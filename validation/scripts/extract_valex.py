@@ -16,7 +16,7 @@ import sys
 
 import openpyxl
 
-SCRIPT_VERSION = "1.0.0"
+SCRIPT_VERSION = "1.1.0"
 SOURCE_ID = "itu-r-sg3-valex-8.3.0"
 EDITION = "CG-3M3J-13-ValEx-Rev8.3.0"
 
@@ -150,14 +150,15 @@ def main():
 
     ws = wb["P.676-13 A_Gas_A1_2.2.1b"]
     ex = []
-    for fc, lo, hi, elc, bc, ac, row in (("C", "D", "E", "F", "AE", "AF", 24), ("AI", "AJ", "AK", "AL", "BK", "BL", 24)):
-        ex.append({"f_GHz": ws[f"{fc}{row}"].value, "hLower_km": ws[f"{lo}{row}"].value, "hUpper_km": ws[f"{hi}{row}"].value,
+    for fc, lo, hi, elc, bc, ac, il, iu, mc, row in (("C", "D", "E", "F", "AE", "AF", "H", "I", "J", 24),
+                                                     ("AI", "AJ", "AK", "AL", "BK", "BL", "AN", "AO", "AP", 24)):
+        ex.append({"iLower": ws[f"{il}{row}"].value, "iUpper": ws[f"{iu}{row}"].value, "m": ws[f"{mc}{row}"].value,"f_GHz": ws[f"{fc}{row}"].value, "hLower_km": ws[f"{lo}{row}"].value, "hUpper_km": ws[f"{hi}{row}"].value,
                    "el_deg": ws[f"{elc}{row}"].value, "bending_rad": ws[f"{bc}{row}"].value, "Agas_dB": ws[f"{ac}{row}"].value,
                    "resultCells": f"{bc}{row},{ac}{row}"})
     write(out_dir, "p676-13-annex1-slant-b-examples.json",
           {"model": "PROP-GAS-P676-A1-SLANT", "method": "ITU-R P.676-13 Annex 1 section 2.2.1 eq. 16a-d", "sheet": ws.title,
-           "edition_match": "same-edition", "inputs": ["f_GHz", "hLower_km", "hUpper_km", "el_deg"], "outputs": ["bending_rad", "Agas_dB"]},
-          [("f_GHz", "GHz", "-"), ("hLower_km", "km", "-"), ("hUpper_km", "km", "-"), ("el_deg", "deg", "-"),
+           "edition_match": "same-edition", "inputs": ["f_GHz", "hLower_km", "hUpper_km", "el_deg"], "outputs": ["iLower", "iUpper", "m", "bending_rad", "Agas_dB"]},
+          [("iLower", "1", "H|AN"), ("iUpper", "1", "I|AO"), ("m", "km", "J|AP"), ("f_GHz", "GHz", "-"), ("hLower_km", "km", "-"), ("hUpper_km", "km", "-"), ("el_deg", "deg", "-"),
            ("bending_rad", "rad", "-"), ("Agas_dB", "dB", "-")],
           [{"sourceRow": 24, "values": {k: float(v) for k, v in e.items() if k != "resultCells"}, "cells": e["resultCells"]} for e in ex],
           digest)

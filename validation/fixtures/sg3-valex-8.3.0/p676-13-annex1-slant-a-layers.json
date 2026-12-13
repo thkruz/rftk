@@ -4,7 +4,7 @@
   "sourceId": "itu-r-sg3-valex-8.3.0",
   "edition": "CG-3M3J-13-ValEx-Rev8.3.0",
   "sha256": "5d2f4b6789de111de50b2be0cc91d9518c873d0e97299e4328abce55088af768",
-  "extractor": "validation/scripts/extract_valex.py@1.0.0",
+  "extractor": "validation/scripts/extract_valex.py@1.1.0",
   "expectedRowCount": 922,
   "model": "PROP-GAS-P676-A1-SLANT",
   "method": "ITU-R P.676-13 Annex 1 section 2.2.1 eq. 13-19, P.835-6 mean annual global profile, P.453",

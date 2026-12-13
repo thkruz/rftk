@@ -4,7 +4,7 @@
   "sourceId": "itu-r-sg3-valex-8.3.0",
   "edition": "CG-3M3J-13-ValEx-Rev8.3.0",
   "sha256": "5d2f4b6789de111de50b2be0cc91d9518c873d0e97299e4328abce55088af768",
-  "extractor": "validation/scripts/extract_valex.py@1.0.0",
+  "extractor": "validation/scripts/extract_valex.py@1.1.0",
   "expectedRowCount": 2,
   "model": "PROP-GAS-P676-A1-SLANT",
   "method": "ITU-R P.676-13 Annex 1 section 2.2.1 eq. 16a-d",
@@ -17,11 +17,29 @@
    "el_deg"
   ],
   "outputs": [
+   "iLower",
+   "iUpper",
+   "m",
    "bending_rad",
    "Agas_dB"
   ]
  },
  "columns": [
+  {
+   "key": "iLower",
+   "unit": "1",
+   "column": "H|AN"
+  },
+  {
+   "key": "iUpper",
+   "unit": "1",
+   "column": "I|AO"
+  },
+  {
+   "key": "m",
+   "unit": "km",
+   "column": "J|AP"
+  },
   {
    "key": "f_GHz",
    "unit": "GHz",
@@ -57,6 +75,9 @@
   {
    "sourceRow": 24,
    "values": {
+    "iLower": 489.0,
+    "iUpper": 671.0,
+    "m": 9.891095224031243e-05,
     "f_GHz": 28.0,
     "hLower_km": 1.3,
     "hUpper_km": 8.0,
@@ -69,6 +90,9 @@
   {
    "sourceRow": 24,
    "values": {
+    "iLower": 489.0,
+    "iUpper": 923.0,
+    "m": 9.953921972956193e-05,
     "f_GHz": 28.0,
     "hLower_km": 1.3,
     "hUpper_km": 100.0,
