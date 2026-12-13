@@ -1,0 +1,3343 @@
+[
+  {
+    "id": "FUND-DB-01",
+    "srRegistryId": null,
+    "quantity": "Power ratio <-> dB; dBm <-> mW <-> W <-> dBW (10log10, 10^(x/10), -30 dB offset)",
+    "implementation": [
+      "src/simulation/noise-model.ts:37",
+      "src/simulation/noise-model.ts:76",
+      "src/simulation/noise-model.ts:81",
+      "src/equipment/rf-front-end/amplifier-models.ts:42",
+      "src/equipment/rf-front-end/amplifier-models.ts:43",
+      "src/equipment/satellite/transponder-model.ts:186",
+      "src/equipment/satellite/transponder-model.ts:187",
+      "src/equipment/receiver/adc-degradation.ts:72",
+      "src/equipment/antenna/antenna-core.ts:2635"
+    ],
+    "callers": [
+      "essentially every file under src/equipment, src/simulation, src/link-budget, src/ham"
+    ],
+    "inputUnits": "dB | dBm | mW | W",
+    "outputUnits": "linear ratio | dBm | dBW",
+    "plane": "n/a (pure function)",
+    "assumptions": "No shared helper exists; each file inlines Math.log10 / 10 ** (x/10). Zero/negative power handling differs by site (-Infinity, floor 1e-3 or 1, or NaN).",
+    "validity": "power > 0",
+    "references": [
+      "ITU-R V.574"
+    ],
+    "tests": [
+      "test/equipment/rf-front-end/amplifier-models via hpa-module-core.test.ts",
+      "test/reference/*.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/ham/radio/noise-sources.ts:59",
+      "src/ham/radio/noise-sources.ts:60",
+      "src/ham/radio/spectrum-bins.ts:45",
+      "about 190 inline occurrences in 44 files outside campaigns (grep \"Math.log10|10 \\*\\* \" src)"
+    ],
+    "notes": "Single rftk module with explicit zero/negative-power policy. Branded types (dB, dBm, Hertz) stay in SignalRange; rftk takes plain numbers."
+  },
+  {
+    "id": "FUND-DB-02",
+    "srRegistryId": null,
+    "quantity": "Power sum of dBm terms (incoherent, mW domain)",
+    "implementation": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:328",
+      "src/equipment/rf-front-end/coupler-module/coupler-module.ts:395",
+      "src/equipment/rf-front-end/agc-module/agc-module-core.ts:172",
+      "src/equipment/receiver/receiver.ts:752",
+      "src/equipment/receiver/receiver.ts:908",
+      "src/equipment/receiver/receiver.ts:1086",
+      "src/equipment/satellite/satellite.ts:741",
+      "src/ham/radio/noise-sources.ts:85",
+      "src/ham/station/station-rx.ts:96"
+    ],
+    "callers": [
+      "src/equipment/rf-front-end",
+      "src/equipment/receiver",
+      "src/ham"
+    ],
+    "inputUnits": "dBm[]",
+    "outputUnits": "dBm",
+    "plane": "n/a (pure function)",
+    "assumptions": "Uncorrelated power addition.",
+    "validity": "finite inputs; -Infinity contributes 0",
+    "references": [],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/rf-front-end/agc-module/agc-module-core.ts:220",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:579"
+    ],
+    "notes": "About 9 reimplementations of the same reduce."
+  },
+  {
+    "id": "FUND-DB-03",
+    "srRegistryId": null,
+    "quantity": "Combine inverse terms (C/N, C/N0, C/I in series: 1/(sum 1/x))",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:190",
+      "src/link-budget/link-budget-manager.ts:193",
+      "src/pages/mission-control/tabs/receiver-adapter.ts:887",
+      "src/equipment/rf-front-end/lo-reference.ts:71",
+      "src/equipment/receiver/receiver.ts:873"
+    ],
+    "callers": [
+      "src/equipment/satellite/satellite.ts",
+      "src/link-budget/link-budget-manager.ts",
+      "src/equipment/receiver/receiver.ts"
+    ],
+    "inputUnits": "dB-Hz | dB (ratios)",
+    "outputUnits": "same as input",
+    "plane": "n/a (pure function)",
+    "assumptions": "Noise powers add. combineCn0DbHz returns -Inf if any term is -Inf; combineCnDb same. receiver.ts:873 does the same inline for the LO phase noise SNR ceiling.",
+    "validity": "finite terms",
+    "references": [],
+    "tests": [
+      "test/link-budget/link-budget-manager.test.ts",
+      "test/reference/transponder.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/satellite/transponder-model.ts:190",
+      "src/link-budget/link-budget-manager.ts:193",
+      "src/pages/mission-control/tabs/receiver-adapter.ts:887"
+    ],
+    "notes": "Three near-identical implementations with the same semantics; one rftk function."
+  },
+  {
+    "id": "FUND-CONST-01",
+    "srRegistryId": null,
+    "quantity": "Physical constants: c, k_B, T0, CMB, mean radiating temperature, Earth radii",
+    "implementation": [
+      "src/simulation/noise-model.ts:22",
+      "src/simulation/noise-model.ts:25",
+      "src/simulation/noise-model.ts:31",
+      "src/simulation/noise-model.ts:34",
+      "src/equipment/satellite/transponder-model.ts:36",
+      "src/link-budget/link-budget-manager.ts:29",
+      "src/link-budget/link-budget-manager.ts:31",
+      "src/ham/rf/rf-path.ts:83",
+      "src/services/geolocation-service.ts:94",
+      "src/equipment/antenna/antenna-core.ts:2658",
+      "src/equipment/antenna/antenna-core.ts:2681",
+      "src/equipment/antenna/antenna-core.ts:2692",
+      "src/equipment/antenna/antenna-core.ts:2982",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:471",
+      "src/simulation/signal-path-manager.ts:111",
+      "src/simulation/signal-path-manager.ts:231",
+      "src/simulation/rf-geometry.ts:23",
+      "src/simulation/geo-geometry.ts"
+    ],
+    "callers": [
+      "see implementation"
+    ],
+    "inputUnits": "n/a",
+    "outputUnits": "SI",
+    "plane": "n/a (pure function)",
+    "assumptions": "c = 299792458 (transponder-model, rf-path), 299792.458 km/s (geolocation), 3e8 (antenna-core x4, tests). k = 1.380649e-23 exact in noise-model/link-budget, 1.38e-23 in a comment and -198.6 dBm/Hz/K hardcoded in lnb-module-core. T0 = 290 K as noise-model T0_K but also literal 290 in 6 non-test src sites + 13 antenna-configs.ts rxPhysTemp_K. Earth radius 6371 in rf-geometry.ts and geo-geometry.ts (mean), 6378.137 WGS84 elsewhere.",
+    "validity": "n/a",
+    "references": [
+      "CODATA 2018",
+      "ITU-R P.372 (T0=290 K)"
+    ],
+    "tests": [
+      "test/reference/reference-helpers.ts",
+      "test/reference/link.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/antenna/antenna-core.ts:2658",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:471",
+      "src/simulation/signal-path-manager.ts:111",
+      "src/simulation/signal-path-manager.ts:231",
+      "src/ham/radio/link-model.ts:99",
+      "test/reference/reference-helpers.ts:63",
+      "test/reference/reference-helpers.ts:67",
+      "src/ham/rf/rf-path.ts:83"
+    ],
+    "notes": "The 3e8 vs 299792458 split makes wavelength differ by 0.07 percent between the antenna (gain, beamwidth) and the transponder (flux) paths (about 0.006 dB; suspected harmless but inconsistent). Test helper copies the constants rather than importing them."
+  },
+  {
+    "id": "FUND-FREQ-01",
+    "srRegistryId": null,
+    "quantity": "Frequency <-> wavelength; band centre lookup; Hz/MHz/GHz scaling",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2658",
+      "src/equipment/antenna/antenna-core.ts:2681",
+      "src/equipment/antenna/antenna-core.ts:2692",
+      "src/equipment/antenna/antenna-core.ts:2982",
+      "src/equipment/satellite/transponder-model.ts:115",
+      "src/equipment/antenna/antenna-core.ts:221"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "m",
+    "plane": "n/a (pure function)",
+    "assumptions": "c = 3e8 in antenna-core; exact c in transponder-model.",
+    "validity": "f > 0",
+    "references": [],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-CONST-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "test/reference/antenna.reference.test.ts:135",
+      "test/campaigns/ham-sdr.test.ts:88"
+    ],
+    "notes": "BAND_CENTRE_HZ (antenna-core.ts:221) is a band-letter table (VHF..V) to centre frequency; belongs in rftk band registry."
+  },
+  {
+    "id": "FUND-GEOM-01",
+    "srRegistryId": null,
+    "quantity": "Great-circle bearing and distance (spherical, R=6371 km)",
+    "implementation": [
+      "src/simulation/rf-geometry.ts:15"
+    ],
+    "callers": [
+      "src/ham/radio/link-model.ts",
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "deg",
+    "outputUnits": "deg true, km",
+    "plane": "n/a (pure function)",
+    "assumptions": "Spherical Earth.",
+    "validity": "terrestrial distances",
+    "references": [],
+    "tests": [
+      "test/ham/radio/models.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "ootk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Geodesy belongs in ootk/geo library, not rftk; listed for completeness."
+  },
+  {
+    "id": "PROP-FSPL-01",
+    "srRegistryId": "Free-space path loss (registry row; no DEV)",
+    "quantity": "Free-space path loss, 32.45 + 20log d_km + 20log f_MHz",
+    "implementation": [
+      "src/simulation/rf-geometry.ts:8",
+      "src/equipment/antenna/antenna-core.ts:2483"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2438",
+      "src/equipment/antenna/antenna-core.ts:2478",
+      "src/equipment/antenna/antenna-core.ts:2932",
+      "src/ham/radio/link-model.ts:55",
+      "src/simulation/rf-narrowing.ts:318"
+    ],
+    "inputUnits": "Hz, km",
+    "outputUnits": "dB",
+    "plane": "isotropic-to-isotropic (gain-free), distance = slant range",
+    "assumptions": "32.45 is rounded (exact 32.4478 with exact c); no distance clamp (log10(0) = -Inf for d=0).",
+    "validity": "d > 0, far field",
+    "references": [
+      "ITU-R P.525-4"
+    ],
+    "tests": [
+      "test/reference/propagation.reference.test.ts",
+      "test/ham/radio/models.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/satellite/satellite.ts:14",
+      "src/ham/ops/hf-propagation.ts:74",
+      "test/reference/reference-helpers.ts:62"
+    ],
+    "notes": "Four variants: rf-geometry.ts:8 (canonical), satellite.ts:14 (clamps distance at 1e-3 km), hf-propagation.ts:75 (32.44 constant, clamp 0.1 km, argument order d,f swapped), test helper (first principles, exact). Difference 32.44 vs 32.45 is 0.01 dB."
+  },
+  {
+    "id": "PROP-GAS-01",
+    "srRegistryId": "Gaseous attenuation (DEV-PROP-03)",
+    "quantity": "Gaseous (O2 + H2O) slant-path attenuation",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2495"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2431",
+      "src/equipment/antenna/antenna-core.ts:2813",
+      "src/equipment/antenna/antenna-core.ts:2928",
+      "src/equipment/antenna/antenna-core.ts:2589"
+    ],
+    "inputUnits": "Hz, deg elevation",
+    "outputUnits": "dB",
+    "plane": "whole atmosphere path",
+    "assumptions": "Piecewise-linear zenith loss in 4 bands (0.01 dB below 1 GHz; 0.02+0.005(f-1); 0.1+0.02(f-10); 0.3+0.05(f-20)) times min(csc el, 3). Discontinuous at 10 and 20 GHz. No humidity, temperature, pressure. Cap of 3 means 19.5 deg and below all read 3x zenith.",
+    "validity": "1-40 GHz only roughly; wrong near 22 GHz H2O and 60 GHz O2 lines",
+    "references": [
+      "ITU-R P.676-13"
+    ],
+    "tests": [
+      "test/reference/propagation.reference.test.ts (deviation case)"
+    ],
+    "deviations": [
+      "DEV-PROP-03",
+      "DEV-NOISE-06"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Replace with P.676 line-by-line (or the Annex 2 approximation). Feeds sky noise via clearSkyNoiseK so a wrong a_gas also corrupts T_sky. Reference data in test/reference/data (11 P.676 slant paths)."
+  },
+  {
+    "id": "PROP-GAS-02",
+    "srRegistryId": null,
+    "quantity": "P.676-13 gaseous attenuation (line-by-line / Annex 2)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "GHz, deg, hPa, K, g/m3",
+    "outputUnits": "dB, dB/km",
+    "plane": "n/a (pure function)",
+    "assumptions": "Needed for accurate model; SignalRange has only PROP-GAS-01 heuristic.",
+    "validity": "1-1000 GHz",
+    "references": [
+      "ITU-R P.676-13",
+      "ITU-R P.835 (reference atmospheres)"
+    ],
+    "tests": [
+      "test/reference/data (P.676 validation examples already present)"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-GAS-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Replaces PROP-GAS-01; validation data already in repo."
+  },
+  {
+    "id": "PROP-RAIN-01",
+    "srRegistryId": "Specific rain attenuation gamma",
+    "quantity": "Specific rain attenuation gamma = k R^alpha (P.838-3)",
+    "implementation": [
+      "src/simulation/rain-loss.ts:40"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:1516",
+      "src/simulation/rain-loss.ts:87"
+    ],
+    "inputUnits": "GHz, mm/h, deg el, deg tilt",
+    "outputUnits": "dB/km",
+    "plane": "point rain",
+    "assumptions": "Tilt 0 (horizontal) in live use; tilt 45 for circular must be passed by caller (not done in antenna-core.ts:1516: always 0). Returns 0 for R=0.",
+    "validity": "1-1000 GHz per P.838-3; antenna-core clamps to 1-40 GHz",
+    "references": [
+      "ITU-R P.838-3 eq 1-5, Tables 1-4"
+    ],
+    "tests": [
+      "test/reference/propagation.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Coefficient tables KH,KV,AH,AV at rain-loss.ts:12-37."
+  },
+  {
+    "id": "PROP-RAIN-02",
+    "srRegistryId": "Annual slant-path rain attenuation",
+    "quantity": "Annual exceedance rain attenuation A_p (P.618-14 2.2.1.1)",
+    "implementation": [
+      "src/simulation/rain-loss.ts:70"
+    ],
+    "callers": [
+      "src/link-budget/link-budget-manager.ts:151",
+      "src/link-budget/link-budget-manager.ts:179"
+    ],
+    "inputUnits": "GHz, deg, km, mm/h, percent",
+    "outputUnits": "dB",
+    "plane": "slant path to satellite",
+    "assumptions": "Needs rain height (P.839) and R0.01 (P.837) supplied by caller; throws RangeError out of domain. Rain height not computed internally.",
+    "validity": "0.001-5 percent, 1-55 GHz, |lat|<=90",
+    "references": [
+      "ITU-R P.618-14"
+    ],
+    "tests": [
+      "test/reference/propagation.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-RAIN-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "P.837 R0.01 map and P.839 rain height are not implemented (missing: PROP-RAIN-03, PROP-RAIN-04)."
+  },
+  {
+    "id": "PROP-RAIN-03",
+    "srRegistryId": "Live rain fade (DEV-PROP-01)",
+    "quantity": "Instantaneous (scenario) rain fade with finite cell",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:1508",
+      "src/equipment/antenna/antenna-core.ts:219"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2589",
+      "src/equipment/antenna/antenna-core.ts:2822",
+      "src/equipment/antenna/antenna-core.ts:1884",
+      "src/equipment/antenna/antenna-core.ts:2860",
+      "src/equipment/antenna/antenna-core.ts:2869"
+    ],
+    "inputUnits": "Hz, deg el (state.rainRate_mmh)",
+    "outputUnits": "dB",
+    "plane": "slant path",
+    "assumptions": "Rain height constant 2.5 km above station; elevation clamped 5-90; f clamped 1-40 GHz; path reduction 1/(1+L_G/(35 exp(-0.015R))) (P.530-style horizontal reduction, not P.618 r_0.01); uses P.838 with tilt 0 (H pol) always.",
+    "validity": "authored weather only",
+    "references": [
+      "ITU-R P.838-3",
+      "P.530 (reduction factor form)"
+    ],
+    "tests": [
+      "test/reference/propagation.reference.test.ts",
+      "test/equipment/antenna/antenna-propagation.test.ts"
+    ],
+    "deviations": [
+      "DEV-PROP-01"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "PROP-RAIN-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "The formula belongs in rftk (rainFadeDb(f, el, R, cellModel)); weather authoring and the rain state stay in SignalRange. Uplink and downlink both call it with different elevation arguments (antenna-core.ts:1884 uses state.elevation, 2589 uses path elevation)."
+  },
+  {
+    "id": "PROP-RAIN-04",
+    "srRegistryId": null,
+    "quantity": "P.837 rainfall rate map R0.01 and P.839 rain height from lat/lon",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "deg lat/lon",
+    "outputUnits": "mm/h, km",
+    "plane": "n/a (pure function)",
+    "assumptions": "Caller must hand-author these today (RainClimatePath).",
+    "validity": "global",
+    "references": [
+      "ITU-R P.837-8",
+      "ITU-R P.839-4"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Requires ITU digital map data; ITU-Rpy (MIT) already referenced by test/reference/data."
+  },
+  {
+    "id": "PROP-CLOUD-01",
+    "srRegistryId": "Cloud, scintillation (DEV-PROP-02, DEV-PROP-03, DEV-PROP-05)",
+    "quantity": "Cloud and fog attenuation (P.840)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "GHz, deg, kg/m2 liquid water, K",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Absent: cloud/fog/dust weather events do nothing (DEV-PROP-05).",
+    "validity": "1-200 GHz",
+    "references": [
+      "ITU-R P.840-9"
+    ],
+    "tests": [],
+    "deviations": [
+      "DEV-PROP-02",
+      "DEV-PROP-03",
+      "DEV-PROP-05"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Also couples to sky noise through a_cloud (see NOISE-SKY-03)."
+  },
+  {
+    "id": "PROP-SCINT-01",
+    "srRegistryId": "DEV-PROP-02",
+    "quantity": "Tropospheric scintillation fade depth and variance (P.618 2.4)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "GHz, deg, antenna diameter, N_wet",
+    "outputUnits": "dB (std dev and exceedance)",
+    "plane": "n/a (pure function)",
+    "assumptions": "None in SignalRange since 19.2 deleted the random +-0.15 dB term.",
+    "validity": "4-20 GHz, el >= 5 deg",
+    "references": [
+      "ITU-R P.618-14 sec 2.4"
+    ],
+    "tests": [],
+    "deviations": [
+      "DEV-PROP-02"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "PROP-TOTAL-01",
+    "srRegistryId": null,
+    "quantity": "Total tropospheric attenuation combining rain, gas, cloud, scintillation (P.618 2.5)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange adds gas + rain linearly and independently (antenna-core.ts:2932-2938); no combination rule.",
+    "validity": "",
+    "references": [
+      "ITU-R P.618-14 eq 64"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-RAIN-02",
+      "PROP-GAS-02",
+      "PROP-CLOUD-01",
+      "PROP-SCINT-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "PROP-DEPOL-01",
+    "srRegistryId": null,
+    "quantity": "Rain/ice depolarisation XPD (P.618 4.1)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB, GHz, deg",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "None; antenna uses a static xpd_dB config (default 30).",
+    "validity": "",
+    "references": [
+      "ITU-R P.618-14 sec 4.1"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "PROP-HF-01",
+    "srRegistryId": null,
+    "quantity": "HF ionospheric / ground-wave loss, skip, absorption, fade (game model)",
+    "implementation": [
+      "src/ham/ops/hf-propagation.ts:74",
+      "src/ham/ops/hf-propagation.ts:104",
+      "src/ham/ops/hf-propagation.ts:109",
+      "src/ham/ops/hf-propagation.ts:120"
+    ],
+    "callers": [
+      "src/ham/station/station-core.ts:304",
+      "src/ham/station/station-ops.ts:111"
+    ],
+    "inputUnits": "km, Hz",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Authored conditions table (ABSORPTION[cond]) plus 8 dB ground-wave loss; reference noise floor NOISE_FLOOR_DBM normalised to 2400 Hz. Not physics-based.",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/ham/ops"
+    ],
+    "deviations": [],
+    "ownership": "signalrange",
+    "dependencies": [
+      "PROP-FSPL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Stays in SignalRange as authored gameplay; a physical HF model (P.533 / P.372) would be a missing rftk item."
+  },
+  {
+    "id": "PROP-TERR-01",
+    "srRegistryId": "DEV-PROP-06",
+    "quantity": "Terrestrial link loss: FSPL + beyond-horizon diffraction (20 dB + 0.5 dB/km) + obstruction",
+    "implementation": [
+      "src/ham/radio/link-model.ts:48",
+      "src/ham/radio/link-model.ts:37",
+      "src/ham/radio/link-model.ts:13"
+    ],
+    "callers": [
+      "src/ham/station"
+    ],
+    "inputUnits": "Hz, m, km",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Authored slope for beyond horizon; radio horizon via radioHorizonKm.",
+    "validity": "VHF/UHF ham",
+    "references": [
+      "ITU-R P.526 (not implemented)"
+    ],
+    "tests": [
+      "test/ham/radio/models.test.ts"
+    ],
+    "deviations": [
+      "DEV-PROP-06"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "PROP-FSPL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Proper knife-edge / P.452 model missing from rftk; the authored slope stays as game tuning."
+  },
+  {
+    "id": "PROP-DOPPLER-01",
+    "srRegistryId": "Doppler (ootk dopplerFactor)",
+    "quantity": "Doppler factor f_rx/f_tx = 1 - rangeRate/c, applied on uplink arrival and on downlink",
+    "implementation": [
+      "src/equipment/satellite/orbital-satellite.ts:280",
+      "src/equipment/satellite/orbital-satellite.ts:338",
+      "src/equipment/satellite/orbital-satellite.ts:428",
+      "src/equipment/antenna/antenna-core.ts:2040",
+      "src/equipment/antenna/antenna-core.ts:2069",
+      "src/equipment/antenna/antenna-core.ts:2461",
+      "src/ham/ops/satellite-link.ts:19"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts",
+      "src/ham/ops/satellite-link.ts"
+    ],
+    "inputUnits": "ECI state (km, km/s), Hz",
+    "outputUnits": "ratio, Hz",
+    "plane": "station-satellite line of sight",
+    "assumptions": "ootk Satellite.dopplerFactor computes the factor; SignalRange multiplies frequency (first order, non-relativistic). Uplink Doppler uses downlink-direction factor at the uplink frequency (same factor, correct to first order). Light-time not modelled (DEV-XPDR-08).",
+    "validity": "v << c",
+    "references": [
+      "standard first-order Doppler"
+    ],
+    "tests": [
+      "test/reference/orbit.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-XPDR-08"
+    ],
+    "ownership": "ootk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Factor lives in ootk. Applying the factor to a carrier, and the transponder double-Doppler composition, is plain arithmetic; rftk could carry a dopplerShiftHz() helper but the range-rate is ootk territory."
+  },
+  {
+    "id": "PROP-DOPPLER-02",
+    "srRegistryId": null,
+    "quantity": "TDOA / FDOA forward model for two-satellite geolocation",
+    "implementation": [
+      "src/services/geolocation-service.ts:94",
+      "src/services/geolocation-service.ts:278"
+    ],
+    "callers": [
+      "src/pages/mission-control/tabs/geolocation"
+    ],
+    "inputUnits": "km, km/s, Hz",
+    "outputUnits": "s, Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "sigma authored (1.5 us / 3 Hz).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/services"
+    ],
+    "deviations": [
+      "DEV-MEAS-02"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "FUND-CONST-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Geometry belongs to ootk; the sigma-from-SNR model (CRLB) would be a missing rftk item."
+  },
+  {
+    "id": "PROP-GEO-01",
+    "srRegistryId": "GEO slant range",
+    "quantity": "GEO slant range, look angles and polarization skew from a station",
+    "implementation": [
+      "src/simulation/geo-geometry.ts:41",
+      "src/simulation/geo-geometry.ts:82",
+      "src/simulation/geo-geometry.ts:113",
+      "src/simulation/geo-geometry.ts:128",
+      "src/simulation/geo-geometry.ts:133"
+    ],
+    "callers": [
+      "src/equipment/satellite/satellite.ts",
+      "src/equipment/antenna/antenna-core.ts:2040"
+    ],
+    "inputUnits": "deg, km",
+    "outputUnits": "deg, km",
+    "plane": "station",
+    "assumptions": "Slant range uses spherical R=6371 and r_geo=42164.17 while look angles use WGS84 ellipsoid: two Earth models in one file. Skew = atan2(sin dLon, tan lat).",
+    "validity": "GEO",
+    "references": [
+      "Maral & Bousquet",
+      "ITU-R S.1257"
+    ],
+    "tests": [
+      "test/equipment/satellite/geo-polarization-skew.test.ts",
+      "test/reference/pointing.reference.test.ts",
+      "test/reference/transponder.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-XPDR-04",
+      "DEV-ANT-04"
+    ],
+    "ownership": "ootk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Pure geodesy and orbit geometry; ootk owns it. Polarization skew is the RF-relevant piece; rftk should accept the skew angle as an input."
+  },
+  {
+    "id": "ANT-GAIN-01",
+    "srRegistryId": "Boresight gain",
+    "quantity": "Parabolic dish boresight gain G = eta (pi D / lambda)^2 with Ruze and blockage",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2959",
+      "src/equipment/antenna/antenna-core.ts:2656"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2509",
+      "src/equipment/antenna/antenna-core.ts:2635",
+      "src/equipment/antenna/antenna-core.ts:2735",
+      "src/equipment/antenna/antenna-core.ts:2893"
+    ],
+    "inputUnits": "Hz, m, efficiency, m rms, fraction",
+    "outputUnits": "dBi",
+    "plane": "feed flange (datasheet gain quoted at flange; feed loss charged separately)",
+    "assumptions": "eta = base * exp(-(4 pi sigma/lambda)^2) * (1-eps)^2; base clamp 0.01-0.95; gainModel \"fixed\" bypasses aperture math. console.warn on every out-of-band call (noisy in hot loops).",
+    "validity": "D/lambda >> 1",
+    "references": [
+      "Ruze 1966",
+      "CPI 9.0 m and Prodelin 1244 datasheets"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts",
+      "test/equipment/antenna/antenna-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-FREQ-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/plugins-builtin/phased-array/phased-array-core.ts:168"
+    ],
+    "notes": "Aperture efficiency (antenna-core.ts:2656) is a separable function."
+  },
+  {
+    "id": "ANT-BW-01",
+    "srRegistryId": "-3 dB beamwidth",
+    "quantity": "Half-power beamwidth 70 lambda / D (k configurable)",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2675",
+      "src/plugins-builtin/phased-array/phased-array-core.ts:174"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2735",
+      "src/equipment/antenna/antenna-core.ts:2987",
+      "src/equipment/antenna/antenna-core.ts:2145"
+    ],
+    "inputUnits": "Hz, m",
+    "outputUnits": "deg",
+    "plane": "n/a (pure function)",
+    "assumptions": "k=70 default; phased array broadens by 1/cos(scan).",
+    "validity": "D/lambda > ~10",
+    "references": [
+      "Balanis"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts",
+      "test/campaigns/ham-sdr.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-FREQ-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-PAT-01",
+    "srRegistryId": "Off-axis pattern",
+    "quantity": "Dish off-axis gain: parabolic main lobe, G1 plateau, ITU S.580-6 / S.465-6 sidelobe envelope",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2728",
+      "src/equipment/antenna/antenna-core.ts:2704",
+      "src/equipment/antenna/antenna-core.ts:2690",
+      "src/equipment/antenna/antenna-core.ts:2150"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2450",
+      "src/equipment/antenna/antenna-core.ts:2925",
+      "src/simulation/rf-narrowing.ts:318"
+    ],
+    "inputUnits": "deg off-axis, Hz",
+    "outputUnits": "dBi",
+    "plane": "feed flange",
+    "assumptions": "Gmax - 12 (theta/theta3)^2; G1 = 2 + 15 log(D/lambda); S.580 if D/lambda > 50 else S.465; -10 dBi floor beyond 48 deg. Fixed (wire) model: main lobe floored at front-to-back ratio.",
+    "validity": "D/lambda > 10; copolar only",
+    "references": [
+      "ITU-R S.580-6",
+      "ITU-R S.465-6",
+      "ITU-R RR Appendix 8"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-09"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-GAIN-01",
+      "ANT-BW-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "S.580 text claims \"-3.5 dBi to 26.3 deg\" which the code implements as min(-3.5, 32-25log); verify against the standard. Also copol only: no S.1428 / S.731 cross-polar patterns or Recommendation F.1245 for fixed wireless."
+  },
+  {
+    "id": "ANT-PAT-02",
+    "srRegistryId": null,
+    "quantity": "Satellite-specific patterns (ITU-R S.1528 non-GSO, S.672 satellite antenna, Bessel main lobe)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "deg",
+    "outputUnits": "dBi",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange has no satellite antenna pattern at all: satellite EIRP is authored and not reduced off-nadir.",
+    "validity": "",
+    "references": [
+      "ITU-R S.672-4",
+      "ITU-R S.1528"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Needed for footprints / adjacent-satellite interference modelling."
+  },
+  {
+    "id": "ANT-PAT-03",
+    "srRegistryId": null,
+    "quantity": "Wire/yagi/dipole patterns (ham): sin(theta) dipole, parabolic-rolloff yagis with front-to-back floor",
+    "implementation": [
+      "src/ham/rf/antenna-model.ts:109",
+      "src/ham/rf/antenna-model.ts:124"
+    ],
+    "callers": [
+      "src/ham/station"
+    ],
+    "inputUnits": "MHz, deg az/el",
+    "outputUnits": "dBi",
+    "plane": "n/a (pure function)",
+    "assumptions": "Authored peak/bw/fb constants per antenna kind; dipole 20log(sin) floored at sinT=0.03 (-30.5 dB).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/ham/rf/rf-model.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Pattern formula rftk; kind catalogue stays in SignalRange."
+  },
+  {
+    "id": "ANT-PAT-04",
+    "srRegistryId": null,
+    "quantity": "Phased-array scan loss G(theta_s) = G0 + 10 n log10(cos theta_s), 1/cos beamwidth broadening",
+    "implementation": [
+      "src/plugins-builtin/phased-array/phased-array-core.ts:156",
+      "src/plugins-builtin/phased-array/phased-array-core.ts:168",
+      "src/plugins-builtin/phased-array/phased-array-core.ts:174"
+    ],
+    "callers": [
+      "src/plugins-builtin/phased-array/phased-array-core.ts"
+    ],
+    "inputUnits": "deg",
+    "outputUnits": "dB, deg",
+    "plane": "n/a (pure function)",
+    "assumptions": "Scan exponent configurable; floor MIN_COS_SCAN.",
+    "validity": "scan < 60 deg",
+    "references": [],
+    "tests": [
+      "test/plugins-builtin/phased-array/phased-array-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-BW-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-OFFAX-01",
+    "srRegistryId": "Off-axis angle",
+    "quantity": "Off-axis angle: great-circle separation with wind de-pointing and servo jitter in quadrature",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2100"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2430",
+      "src/equipment/antenna/antenna-core.ts:2909"
+    ],
+    "inputUnits": "deg",
+    "outputUnits": "deg",
+    "plane": "n/a (pure function)",
+    "assumptions": "Independent RSS of three error terms.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/reference/antenna.reference.test.ts",
+      "test/reference/pointing.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-08"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Angular separation formula rftk or ootk; wind and servo terms are SignalRange."
+  },
+  {
+    "id": "ANT-POINT-01",
+    "srRegistryId": "Pointing loss",
+    "quantity": "Pointing loss = pattern gain at the effective off-axis angle (charged once)",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2925",
+      "src/equipment/antenna/antenna-core.ts:811"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "deg",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Single term (second 12 (theta/theta3)^2 removed in 19.4, DEV-ANT-02).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-PAT-01",
+      "ANT-OFFAX-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Note antenna-core.ts:811 pointingLossDb is a separate accessor (check it uses the same pattern term; not read)."
+  },
+  {
+    "id": "ANT-POL-01",
+    "srRegistryId": "Polarization skew (geoPolarizationSkewDeg)",
+    "quantity": "Polarization mismatch loss, linear skew -20log10|cos(dtheta)| limited by XPD floor, circular handedness, cross-pol",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2747",
+      "src/equipment/antenna/antenna-core.ts:2528",
+      "src/ham/rf/antenna-model.ts:143",
+      "src/ham/radio/link-model.ts:64"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2917",
+      "src/equipment/antenna/antenna-core.ts:1885",
+      "src/equipment/antenna/antenna-core.ts:2565 (calculatePolarizationLoss_ callers: none found in src)"
+    ],
+    "inputUnits": "deg, polarization labels",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Four incompatible implementations. antenna-core polMismatchLoss_dB_: linear min(xpd(30), ideal); circular 0.5 dB matched / 3 dB mismatched / configurable crossPol; linear vs circular 3 dB. calculatePolarizationLoss_: cross-pol flat 20 dB, no XPD floor, circular vs linear returns 0 (!). ham antenna-model: cap 20 dB, circular vs linear 3. ham link-model: V/H 20 dB flat, no skew.",
+    "validity": "",
+    "references": [
+      "IEEE Std 149",
+      "Balanis 2.12"
+    ],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts",
+      "test/equipment/satellite/geo-polarization-skew.test.ts",
+      "test/ham/radio/models.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/antenna/antenna-core.ts:2528",
+      "src/ham/rf/antenna-model.ts:143",
+      "src/ham/radio/link-model.ts:64"
+    ],
+    "notes": "Polarization ellipse / axial ratio loss (general 1+/- formula) is missing: PolarizationLoss from axial ratios needed for circular-vs-elliptic accuracy."
+  },
+  {
+    "id": "ANT-POL-02",
+    "srRegistryId": null,
+    "quantity": "General polarization mismatch from axial ratios and tilt angles (polarization efficiency)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB axial ratio, deg tilt",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange uses fixed 0.5 / 3 / 20 dB constants for circular cases.",
+    "validity": "",
+    "references": [
+      "Stutzman, Polarization in Electromagnetic Systems"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-POL-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-FEED-01",
+    "srRegistryId": null,
+    "quantity": "Frequency-dependent feed loss a + b sqrt(f) + c f; ice loss added",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2643"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2630",
+      "src/equipment/antenna/antenna-core.ts:2811",
+      "src/equipment/antenna/antenna-core.ts:2893",
+      "src/equipment/antenna/antenna-core.ts:2931"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "dB",
+    "plane": "feed flange to LNA input",
+    "assumptions": "Includes the OMT nominal insertion loss on RX (DEV-RF-05); config feedLoss static fallback.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts"
+    ],
+    "deviations": [
+      "DEV-RF-05"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Formula rftk; coefficients are SignalRange config."
+  },
+  {
+    "id": "ANT-GT-01",
+    "srRegistryId": "G/T",
+    "quantity": "G/T = G - L_feed - L_ice - 10 log Tsys (all at LNA input plane)",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2891"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2605"
+    ],
+    "inputUnits": "dBi, dB, K",
+    "outputUnits": "dB/K",
+    "plane": "LNA input",
+    "assumptions": "Gain at boresight (not at offaxis); includes weather, rain, sun in Tsys.",
+    "validity": "",
+    "references": [
+      "datasheet G/T"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-GAIN-01",
+      "ANT-FEED-01",
+      "NOISE-SYS-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-EIRP-01",
+    "srRegistryId": null,
+    "quantity": "EIRP = Pt(dBW) + G - L_feed (display metric) and uplink EIRP in txSignalsOut",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2627",
+      "src/equipment/antenna/antenna-core.ts:1874",
+      "src/equipment/antenna/antenna-core.ts:2589"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2605"
+    ],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "dBW (display) / dBm (signal)",
+    "plane": "antenna output (isotropic reference)",
+    "assumptions": "Two different computations: calculateEirp_ (metric, dBW) deducts feed loss only; txSignalsOut also deducts polarization mismatch, ice and rain attenuation (uplink fade charged at the transmitter, not on the path) and relies on the OMT already subtracting its TX insertion loss. dBm vs dBW at the boundary (-30).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts",
+      "test/equipment/uplink-tx-path.test.ts"
+    ],
+    "deviations": [
+      "DEV-UNIT-01"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "ANT-GAIN-01",
+      "ANT-FEED-01",
+      "ANT-POL-01",
+      "PROP-RAIN-03"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/antenna/antenna-core.ts:2627",
+      "src/equipment/antenna/antenna-core.ts:1874"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "ANT-TEMP-01",
+    "srRegistryId": "Antenna temperature",
+    "quantity": "Antenna noise temperature at aperture (sky + spillover + sun) and through the feed",
+    "implementation": [
+      "src/simulation/noise-model.ts:125",
+      "src/equipment/antenna/antenna-core.ts:2807"
+    ],
+    "callers": [
+      "src/simulation/signal-path-manager.ts:90",
+      "src/simulation/signal-path-manager.ts:105"
+    ],
+    "inputUnits": "K, dB",
+    "outputUnits": "K",
+    "plane": "aperture and LNA input",
+    "assumptions": "Spillover a flat 5 K (dish) / 60 K (wire); T_phys of feed from rxPhysTemp_K (290).",
+    "validity": "",
+    "references": [
+      "ITU-R P.372",
+      "P.618 sec 3"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-NOISE-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-SKY-01",
+      "NOISE-LOSS-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-SIDELOBE-01",
+    "srRegistryId": "Satellites heard",
+    "quantity": "Satellites heard through sidelobes (adjacent-satellite C/I selection: spectral-density comparison with 10 dB / 15 dB thresholds and overlap rules)",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:2248",
+      "src/equipment/antenna/antenna-core.ts:2289"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "boolean blocked / degraded flags",
+    "plane": "n/a (pure function)",
+    "assumptions": "Game rule layered over a PSD ratio: C/I < 10 dB and overlap >= 50 percent degrades; C/I < 0 and mutual overlap >= 50 percent blocks; RX_DETECTION_FLOOR_DB gate.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/antenna-propagation.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-09"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "The density C/I (spectral overlap integral) is rftk-able (see INTF-CI-01); the blocking thresholds are gameplay."
+  },
+  {
+    "id": "ANT-STEP-01",
+    "srRegistryId": "Step-track",
+    "quantity": "Step-track hill climb on linear-averaged beacon C/N",
+    "implementation": [
+      "src/equipment/antenna/step-track-controller.ts:193",
+      "src/equipment/antenna/step-track-controller.ts:200"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Mean of linear then to dB. Dither 0.1 theta3.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/step-track-controller.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-10"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Controller logic is gameplay/hardware emulation."
+  },
+  {
+    "id": "ANT-SERVO-01",
+    "srRegistryId": "Servo / wind de-pointing",
+    "quantity": "Servo slew limits and wind de-pointing",
+    "implementation": [
+      "src/equipment/antenna/antenna-core.ts:574"
+    ],
+    "callers": [],
+    "inputUnits": "deg/s, m/s",
+    "outputUnits": "deg",
+    "plane": "n/a (pure function)",
+    "assumptions": "Class values.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts"
+    ],
+    "deviations": [
+      "DEV-ANT-08"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-ARRAY-01",
+    "srRegistryId": null,
+    "quantity": "Array factor, element patterns, grating lobes, mutual coupling",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "deg, wavelengths",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Phased array is a cos^n scan-loss approximation.",
+    "validity": "",
+    "references": [
+      "Balanis ch.6"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "ANT-MISMATCH-01",
+    "srRegistryId": null,
+    "quantity": "Gamma/VSWR/return loss/mismatch loss from complex impedance and reflection coefficient",
+    "implementation": [
+      "src/ham/rf/complex.ts:24",
+      "src/ham/rf/complex.ts:29",
+      "src/ham/rf/complex.ts:36",
+      "src/ham/rf/complex.ts:41",
+      "src/ham/rf/antenna-model.ts:79",
+      "src/ham/rf/antenna-model.ts:93"
+    ],
+    "callers": [
+      "src/ham/rf/rf-path.ts",
+      "src/ham/rf/instruments.ts",
+      "src/ham/rf/tx-protection.ts"
+    ],
+    "inputUnits": "ohm, dimensionless",
+    "outputUnits": "ratio, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Z0 = 50 ohm default; mismatchLossDb clamps |G| at 0.99 (20 dB); antenna impedance = series R + jXq(f/f0 - f0/f) resonance model.",
+    "validity": "narrow band near resonance",
+    "references": [
+      "Pozar ch.2"
+    ],
+    "tests": [
+      "test/ham/rf/rf-model.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "No satellite-side VSWR / return-loss anywhere: the satellite chain assumes perfect match. Return loss as a displayed quantity not found by grep (only SWR)."
+  },
+  {
+    "id": "LINE-COAX-01",
+    "srRegistryId": null,
+    "quantity": "Coax loss vs frequency, faults, discontinuity reflection and cascaded single-bounce Gamma",
+    "implementation": [
+      "src/ham/rf/feedline.ts:77",
+      "src/ham/rf/feedline.ts:82",
+      "src/ham/rf/rf-path.ts:158",
+      "src/ham/rf/rf-path.ts:162"
+    ],
+    "callers": [
+      "src/ham/rf/rf-path.ts:122"
+    ],
+    "inputUnits": "MHz, m, ohm",
+    "outputUnits": "dB, complex",
+    "plane": "n/a (pure function)",
+    "assumptions": "Single-bounce reflections attenuated by 2x cable loss; round-trip phase 2 k L with k = 2 pi f / c (c, velocity factor handled in electricalLength). Multi-reflection (mismatch at both ends) not modelled.",
+    "validity": "low mismatch",
+    "references": [
+      "Pozar"
+    ],
+    "tests": [
+      "test/ham/rf/rf-model.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-MISMATCH-01",
+      "FUND-CONST-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/ham/rf/rf-path.ts:83"
+    ],
+    "notes": "Transmission-line input-impedance transform (full) is not implemented."
+  },
+  {
+    "id": "LINE-PWR-01",
+    "srRegistryId": null,
+    "quantity": "Forward/reflected power through path, SWR meter reading, foldback, dummy-load heating",
+    "implementation": [
+      "src/ham/rf/tx-protection.ts:14",
+      "src/ham/rf/tx-protection.ts:36",
+      "src/ham/rf/instruments.ts:34",
+      "src/ham/station/station-tx.ts:47",
+      "src/ham/station/station-tx.ts:48"
+    ],
+    "callers": [
+      "src/ham/station"
+    ],
+    "inputUnits": "W, ratio",
+    "outputUnits": "W, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "foldback ramp 2:1 to 3:1 to 25 percent floor (authored). Power delivered = out (1-|G|^2) 10^(-loss/10).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/ham/rf/rf-model.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "ANT-MISMATCH-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Power-through-path arithmetic is rftk; foldback ramp and dummy-load thermal model stay in SignalRange."
+  },
+  {
+    "id": "NOISE-KTB-01",
+    "srRegistryId": null,
+    "quantity": "Thermal noise power kTB (dBm), noise density N0 (dBm/Hz), noise floor from NF",
+    "implementation": [
+      "src/simulation/noise-model.ts:34",
+      "src/simulation/noise-model.ts:85",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:466",
+      "src/link-budget/link-budget-manager.ts:165",
+      "src/ham/radio/link-model.ts:98"
+    ],
+    "callers": [
+      "src/simulation/signal-path-manager.ts:210",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:561",
+      "src/equipment/antenna/antenna-core.ts:2254",
+      "src/equipment/antenna/antenna-core.ts:2878",
+      "src/simulation/rf-narrowing.ts:319"
+    ],
+    "inputUnits": "K, Hz",
+    "outputUnits": "dBm, dBW",
+    "plane": "n/a (pure function)",
+    "assumptions": "Clamps T >= 1e-3 K and B >= 1 Hz in thermalNoiseDbm. LNB uses literal -198.6; link budget computes in W then +30 dB; reference tests use dBW.",
+    "validity": "classical regime (hf << kT)",
+    "references": [
+      "Johnson-Nyquist"
+    ],
+    "tests": [
+      "test/reference/analyzer.reference.test.ts",
+      "test/reference/link.reference.test.ts",
+      "test/equipment/rf-front-end/lnb-module/lnb-module-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-CONST-01",
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:471",
+      "src/link-budget/link-budget-manager.ts:165",
+      "src/link-budget/link-budget-manager.ts:182",
+      "src/ham/radio/link-model.ts:99"
+    ],
+    "notes": "Four implementations; -198.6 literal is a 3-digit rounding (exact -198.599...)."
+  },
+  {
+    "id": "NOISE-NF-01",
+    "srRegistryId": null,
+    "quantity": "Noise figure <-> noise temperature (T0 = 290)",
+    "implementation": [
+      "src/simulation/noise-model.ts:75",
+      "src/simulation/noise-model.ts:80"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2796",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:561",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:366"
+    ],
+    "inputUnits": "dB | K",
+    "outputUnits": "K | dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "T0 = 290 K.",
+    "validity": "",
+    "references": [
+      "IEEE 1965 T0"
+    ],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts",
+      "test/plugins-builtin/phased-array/phased-array-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-CONST-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:366",
+      "src/plugins-builtin/phased-array/phased-array-core.ts",
+      "test/reference/antenna.reference.test.ts:70",
+      "test/reference/link.reference.test.ts:41"
+    ],
+    "notes": "lnb-module-core.ts:366 recomputes 290*(F-1) inline instead of calling noiseFigureToK."
+  },
+  {
+    "id": "NOISE-CASCADE-01",
+    "srRegistryId": null,
+    "quantity": "Friis cascade of LNA + mixer noise (T_rx)",
+    "implementation": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:349",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:358"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2790",
+      "src/simulation/signal-path-manager.ts:91"
+    ],
+    "inputUnits": "dB NF, dB gain",
+    "outputUnits": "K",
+    "plane": "LNB input (LNA input)",
+    "assumptions": "F = F_lna + (F_mix - 1)/G_lna, gain forced to 1 if <= 0 dB; power-on warmup multiplies up to 2x then relaxes; smoothing 0.1/0.005 per frame (frame-rate dependent!). IF stage after the mixer not cascaded.",
+    "validity": "",
+    "references": [
+      "Friis 1944"
+    ],
+    "tests": [
+      "test/equipment/rf-front-end/lnb-module/lnb-module-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "NOISE-NF-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/rf-front-end/rf-front-end-core.ts:376"
+    ],
+    "notes": "Cascade formula rftk (general N-stage with per-stage gain and temperature); warm-up and smoothing are SignalRange dynamics. See Finding F2 for the second, wrong cascade at rf-front-end-core.ts:376."
+  },
+  {
+    "id": "NOISE-CASCADE-02",
+    "srRegistryId": null,
+    "quantity": "General N-stage Friis cascade (NF, T, G) including passive losses and mismatch",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB, K",
+    "outputUnits": "dB, K",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange handles the antenna feed as an ad-hoc lossy first stage (NOISE-LOSS-01) and the LNB as a 2-stage formula; no generic cascade.",
+    "validity": "",
+    "references": [
+      "Pozar 10.1"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-CASCADE-01",
+      "NOISE-LOSS-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "NOISE-LOSS-01",
+    "srRegistryId": null,
+    "quantity": "Noise of a lossy passive element: T_out = T_phys (1 - 1/L); input-referred through feed T_A/L + T_phys(1 - 1/L)",
+    "implementation": [
+      "src/simulation/noise-model.ts:70",
+      "src/simulation/noise-model.ts:129",
+      "src/simulation/signal-path-manager.ts:105",
+      "src/simulation/signal-path-manager.ts:109",
+      "src/simulation/signal-path-manager.ts:111"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:2807"
+    ],
+    "inputUnits": "dB, K",
+    "outputUnits": "K",
+    "plane": "output of passive",
+    "assumptions": "T_phys of 290 K for OMT excess loss in signal-path-manager (hard-coded, not rxPhysTemp_K).",
+    "validity": "",
+    "references": [
+      "Pozar"
+    ],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts:1657"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/simulation/signal-path-manager.ts:111"
+    ],
+    "notes": "signal-path-manager.ts:105-111 reimplements the passive-loss noise inline with literal 290."
+  },
+  {
+    "id": "NOISE-SKY-01",
+    "srRegistryId": "Sky temperature",
+    "quantity": "Clear-sky brightness temperature T_mr(1-a) + (T_cmb + T_gal) a",
+    "implementation": [
+      "src/simulation/noise-model.ts:56"
+    ],
+    "callers": [
+      "src/simulation/noise-model.ts:126"
+    ],
+    "inputUnits": "Hz, dB",
+    "outputUnits": "K",
+    "plane": "aperture",
+    "assumptions": "T_mr = 275 K constant for all frequencies; a from heuristic gas attenuation (PROP-GAS-01) capped at 3x zenith so low-elevation sky noise is under-read.",
+    "validity": "",
+    "references": [
+      "ITU-R P.372-16",
+      "P.618 sec 3"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-NOISE-06",
+      "DEV-PROP-03"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-GAS-01",
+      "NOISE-GAL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "NOISE-SKY-02",
+    "srRegistryId": "Sky temperature",
+    "quantity": "Sky brightness behind rain: T_sky a_rain + T_mr (1 - a_rain)",
+    "implementation": [
+      "src/simulation/noise-model.ts:63"
+    ],
+    "callers": [
+      "src/simulation/noise-model.ts:127"
+    ],
+    "inputUnits": "K, dB",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "Rain layer at 275 K; correct only if T_mr is the rain physical temperature (P.618 uses 275 K).",
+    "validity": "",
+    "references": [
+      "ITU-R P.618-14 sec 3 eq 44"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-RAIN-03"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "NOISE-SKY-03",
+    "srRegistryId": null,
+    "quantity": "Atmospheric emission coupling: T_mr from attenuation of gas, cloud, rain combined (T_mr(1 - 10^(-A_total/10))) with frequency/elevation-dependent mean radiating temperature",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB, K",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange handles gas and rain as two separate layers, no cloud layer, and T_mr is a constant 275 K independent of f and weather.",
+    "validity": "",
+    "references": [
+      "ITU-R P.618-14 sec 3",
+      "ITU-R P.840",
+      "ITU-R P.676 Annex 1"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-CLOUD-01",
+      "PROP-GAS-02",
+      "NOISE-SKY-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Also the physical consistency rule: any loss added to the carrier path (cloud, gas, rain) must add its emission to T_sky. Gas and rain obey it; ice on feed obeys it (feed loss). Sun-transit does not (DEV-PROP-04 authored)."
+  },
+  {
+    "id": "NOISE-GAL-01",
+    "srRegistryId": "Galactic noise (DEV-NOISE-04)",
+    "quantity": "Galactic noise temperature Fa = 52 - 23 log f_MHz (median)",
+    "implementation": [
+      "src/simulation/noise-model.ts:44"
+    ],
+    "callers": [
+      "src/simulation/noise-model.ts:59"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "Median curve, no direction or latitude dependence, no man-made noise, no HF below 1 MHz clamp; valid 0.1-2 GHz.",
+    "validity": "0.1-2 GHz",
+    "references": [
+      "ITU-R P.372-16 sec 5"
+    ],
+    "tests": [],
+    "deviations": [
+      "DEV-NOISE-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "No reference test case for this function in test/reference."
+  },
+  {
+    "id": "NOISE-MANMADE-01",
+    "srRegistryId": null,
+    "quantity": "Man-made noise (residential/rural/business) and other P.372 components",
+    "implementation": [
+      "src/ham/radio/noise-sources.ts:55",
+      "src/ham/radio/noise-sources.ts:63",
+      "src/ham/radio/noise-sources.ts:85",
+      "src/ham/radio/noise-sources.ts:138",
+      "src/ham/radio/noise-sources.ts:150"
+    ],
+    "callers": [
+      "src/ham/station/station-rx.ts:232"
+    ],
+    "inputUnits": "dBm/Hz, m",
+    "outputUnits": "dB rise",
+    "plane": "n/a (pure function)",
+    "assumptions": "Ham layer models discrete RFI sources (1/d^2 from authored PSD at 1 m); no man-made noise model for the satellite chain (DEV-NOISE-04). overloadRiseDb uses a fixed compression level -25 dBm; effectiveNoiseFigureDb adds 0.4 dB per dB below 25 dB RF gain (authored).",
+    "validity": "game",
+    "references": [
+      "ITU-R P.372"
+    ],
+    "tests": [
+      "test/ham/radio"
+    ],
+    "deviations": [
+      "DEV-NOISE-04"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "P.372 man-made noise table as an rftk missing item (NOISE-MANMADE-02)."
+  },
+  {
+    "id": "NOISE-MANMADE-02",
+    "srRegistryId": null,
+    "quantity": "P.372 man-made noise temperature by environment category",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "Hz",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "Not in SignalRange.",
+    "validity": "0.3 MHz - 250 GHz",
+    "references": [
+      "ITU-R P.372-16 sec 3"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "NOISE-SYS-01",
+    "srRegistryId": "System noise temperature",
+    "quantity": "System noise temperature at the LNA input T_sys = T_A/L + T_phys(1-1/L) + T_rx",
+    "implementation": [
+      "src/simulation/noise-model.ts:125",
+      "src/equipment/antenna/antenna-core.ts:2807",
+      "src/simulation/signal-path-manager.ts:86"
+    ],
+    "callers": [
+      "src/simulation/signal-path-manager.ts:210",
+      "src/simulation/signal-path-manager.ts:225",
+      "src/equipment/antenna/antenna-core.ts:2883",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:566"
+    ],
+    "inputUnits": "Hz, dB, K",
+    "outputUnits": "K",
+    "plane": "LNA input",
+    "assumptions": "Constellation aggregate K added at LNA plane (antenna-core.ts:2825); sun-transit injected as noiseRiseToK referred to aperture (antenna-core.ts:2831).",
+    "validity": "",
+    "references": [
+      "ITU-R P.618 sec 3"
+    ],
+    "tests": [
+      "test/reference/antenna.reference.test.ts",
+      "test/reference/link.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-NOISE-04",
+      "DEV-NOISE-06",
+      "DEV-PROP-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-SKY-01",
+      "NOISE-SKY-02",
+      "NOISE-LOSS-01",
+      "NOISE-CASCADE-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "systemNoise() is called twice per signal-path query (signal-path-manager.ts:90, :105), recomputing rain attenuation and galactic noise each time."
+  },
+  {
+    "id": "NOISE-RISE-01",
+    "srRegistryId": null,
+    "quantity": "Noise rise dB <-> noise temperature (sun transit authored rise to solar K; weather C/N loss)",
+    "implementation": [
+      "src/simulation/noise-model.ts:141",
+      "src/simulation/noise-model.ts:150",
+      "src/equipment/antenna/antenna-core.ts:2831",
+      "src/equipment/antenna/antenna-core.ts:2851",
+      "src/equipment/antenna/antenna-core.ts:2865"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts"
+    ],
+    "inputUnits": "K, dB",
+    "outputUnits": "K, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Sun transit (DEV-PROP-04) is an authored dB rise converted to K; physical solar flux model absent.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/antenna/antenna-core.test.ts"
+    ],
+    "deviations": [
+      "DEV-PROP-04"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "The K<->dB conversions are rftk; the scenario-authored dB rise is SignalRange."
+  },
+  {
+    "id": "NOISE-SUN-01",
+    "srRegistryId": null,
+    "quantity": "Solar and lunar antenna temperature from flux density, beam solid angle and sun position (sun outage prediction)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "sfu, deg, GHz",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "Authored sin^2 profile of linkMarginDegradation dB; sun outage geometry is authored.",
+    "validity": "",
+    "references": [
+      "ITU-R P.618 sec 3 / Maral"
+    ],
+    "tests": [],
+    "deviations": [
+      "DEV-PROP-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "ANT-PAT-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Sun ephemeris belongs to ootk/meeus (src/engine/utils/external/meuusjs.ts in SignalRange)."
+  },
+  {
+    "id": "NOISE-ENV-01",
+    "srRegistryId": null,
+    "quantity": "Receiver noise floor at tap points (RX IF, post-LNA, TX path stand-in 290 K)",
+    "implementation": [
+      "src/simulation/signal-path-manager.ts:200",
+      "src/simulation/signal-path-manager.ts:163"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:742",
+      "src/equipment/receiver/receiver.ts:760",
+      "src/equipment/receiver/receiver.ts:761",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:566",
+      "src/equipment/rf-front-end/agc-module/agc-module-core.ts:260"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "dBm",
+    "plane": "referred to LNA input; add getTotalRxGain to reach the IF plane",
+    "assumptions": "noise at IF = kTsys B + (G_lnb + G_agc - L_filter). The rxIf cable loss and plant post-LNA loss are in the carrier path (lnb-module-core.ts:237) but not in getTotalRxGain (see Finding F1).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts",
+      "test/campaigns/c4-c5-receive-chain.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "NOISE-SYS-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Gain-bookkeeping along the chain is SignalRange structure; the generic \"noise referred through gain\" is rftk."
+  },
+  {
+    "id": "LINK-CN-01",
+    "srRegistryId": "Worksheet C/N",
+    "quantity": "Downlink C/N = EIRP - FSPL + G - L_misc - A_rain(annual) - 10 log(kTB)",
+    "implementation": [
+      "src/link-budget/link-budget-manager.ts:162"
+    ],
+    "callers": [
+      "src/link-budget/link-budget-manager.ts:213",
+      "src/link-budget/link-budget-manager.ts:229"
+    ],
+    "inputUnits": "dBm, dB, dBi, K, Hz",
+    "outputUnits": "dB",
+    "plane": "receive antenna output / LNA input (gain minus misc loss)",
+    "assumptions": "Uses G and T_sys supplied separately; no feed loss term (callers put it in miscLossDb); EIRP in dBm but uplink counterpart in dBW (unit mismatch between sibling functions).",
+    "validity": "",
+    "references": [
+      "Maral & Bousquet",
+      "Ippolito"
+    ],
+    "tests": [
+      "test/link-budget/link-budget-manager.test.ts",
+      "test/reference/link.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-FSPL-01",
+      "NOISE-KTB-01",
+      "PROP-RAIN-02"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Engine path (antenna-core + receiver) computes the same quantity independently; the worksheet is a closed-form copy used for grading."
+  },
+  {
+    "id": "LINK-CN-02",
+    "srRegistryId": "Worksheet uplink half",
+    "quantity": "Uplink C/N = EIRP_up - FSPL_up - L + G/T_sat - k - 10 log B",
+    "implementation": [
+      "src/link-budget/link-budget-manager.ts:174"
+    ],
+    "callers": [
+      "src/link-budget/link-budget-manager.ts:215"
+    ],
+    "inputUnits": "dBW, dB, dB/K, Hz",
+    "outputUnits": "dB",
+    "plane": "satellite receive input",
+    "assumptions": "k = -228.6 dBW/K/Hz computed from 1.380649e-23.",
+    "validity": "",
+    "references": [
+      "Maral"
+    ],
+    "tests": [
+      "test/link-budget/link-budget-manager.test.ts:64"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "LINK-CN-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "LINK-CN-03",
+    "srRegistryId": "Composite C/N",
+    "quantity": "Composite C/N = 1/(1/CNup + 1/CNdown + 1/CIM3)",
+    "implementation": [
+      "src/link-budget/link-budget-manager.ts:206",
+      "src/link-budget/link-budget-manager.ts:193",
+      "src/equipment/satellite/transponder-model.ts:190",
+      "src/equipment/receiver/receiver.ts:752"
+    ],
+    "callers": [
+      "src/link-budget/link-budget-manager.ts:227"
+    ],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Linear transponder (no AM/AM) at worksheet level; engine path composes C/N0 terms (FUND-DB-03).",
+    "validity": "",
+    "references": [
+      "Maral"
+    ],
+    "tests": [
+      "test/link-budget/link-budget-manager.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-03"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "LINK-CN0-01",
+    "srRegistryId": null,
+    "quantity": "C/N0, C/N, Eb/N0, Es/N0 conversions (bandwidth, symbol rate, bit rate)",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:178",
+      "src/equipment/receiver/modcod.ts:185",
+      "src/equipment/receiver/modcod.ts:190",
+      "src/equipment/receiver/receiver.ts:764",
+      "src/equipment/receiver/receiver.ts:770",
+      "src/pages/mission-control/tabs/iq-constellation-adapter.ts:312",
+      "src/equipment/receiver/fec-simulator.ts:314"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts",
+      "src/equipment/receiver/fec-simulator.ts",
+      "src/pages/mission-control/tabs/iq-constellation-adapter.ts"
+    ],
+    "inputUnits": "dB, Hz, bit/s",
+    "outputUnits": "dB, dB-Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "Rs = B_occ/(1+alpha) with alpha 0.2 (DVB-S2 roll-off constant), Es/N0 = C/N + 10 log(B_noise/Rs). No Eb/N0 anywhere (grep Eb finds only text) despite spec asking: Eb/N0 = Es/N0 - 10log(bits per symbol * code rate).",
+    "validity": "matched-filter AWGN",
+    "references": [
+      "ETSI EN 302 307-1",
+      "Sklar"
+    ],
+    "tests": [
+      "test/reference/modem.reference.test.ts",
+      "test/equipment/receiver/receiver.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/pages/mission-control/tabs/iq-constellation-adapter.ts:312",
+      "src/equipment/receiver/fec-simulator.ts:314",
+      "src/equipment/rf-front-end/filter-response.ts:17"
+    ],
+    "notes": "esN0FromCnDb() exists but iq-constellation-adapter (hard-coded 1.2) and fec-simulator (1 + DVB_S2_ROLL_OFF) re-derive it; CARRIER_ROLL_OFF (filter-response.ts:17) and DVB_S2_ROLL_OFF (modcod.ts:26) are two constants for one 0.2."
+  },
+  {
+    "id": "LINK-EBN0-01",
+    "srRegistryId": null,
+    "quantity": "Eb/N0 from Es/N0 and spectral efficiency; information rate",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:287"
+    ],
+    "callers": [
+      "src/equipment/receiver/fec-simulator.ts"
+    ],
+    "inputUnits": "dB, bit/s",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Only informationRateBps exists; Eb/N0 is not computed.",
+    "validity": "",
+    "references": [],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "LINK-CN0-01",
+      "MODEM-MODCOD-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "LINK-MARGIN-01",
+    "srRegistryId": null,
+    "quantity": "Link margin = achieved - required (worksheet) and lock margin = Es/N0_eff - Es/N0_req",
+    "implementation": [
+      "src/link-budget/link-budget-manager.ts:288",
+      "src/equipment/receiver/receiver.ts:807"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:811"
+    ],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Worksheet margin vs thresholdCNRDb (C/N); lock margin vs Es/N0: different reference quantities.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/link-budget/link-budget-manager.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Arithmetic is trivial; threshold selection is gameplay."
+  },
+  {
+    "id": "LINK-AVAIL-01",
+    "srRegistryId": null,
+    "quantity": "Link availability and outage from rain statistics, fade margin to exceedance, annual availability",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "%, dB",
+    "outputUnits": "% , min/yr",
+    "plane": "n/a (pure function)",
+    "assumptions": "annualRainLossDb gives A_p at one p only; inverse (availability for a margin) absent.",
+    "validity": "",
+    "references": [
+      "ITU-R P.618-14 sec 2.2"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "PROP-RAIN-02"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "XPDR-FLUX-01",
+    "srRegistryId": null,
+    "quantity": "Flux density <-> isotropic received power via lambda^2/4pi",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:114",
+      "src/equipment/satellite/transponder-model.ts:121",
+      "src/equipment/satellite/transponder-model.ts:126"
+    ],
+    "callers": [
+      "src/equipment/satellite/transponder-model.ts:219"
+    ],
+    "inputUnits": "dBW/m2, Hz",
+    "outputUnits": "dBm",
+    "plane": "isotropic receive point at satellite",
+    "assumptions": "Exact c.",
+    "validity": "",
+    "references": [
+      "Maral"
+    ],
+    "tests": [
+      "test/reference/transponder.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-CONST-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "XPDR-NOISE-01",
+    "srRegistryId": null,
+    "quantity": "Uplink noise density referred to isotropic plane N0 = k/(G/T)",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:131"
+    ],
+    "callers": [
+      "src/equipment/satellite/transponder-model.ts:208"
+    ],
+    "inputUnits": "dB/K",
+    "outputUnits": "dBm/Hz",
+    "plane": "isotropic",
+    "assumptions": "DEV-UNIT-01: typed dBi in config while really dB/K.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/reference/transponder.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-UNIT-01"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-KTB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "XPDR-OP-01",
+    "srRegistryId": "Transponder",
+    "quantity": "Transponder operating point: IBO from SFD, OBO from Saleh/Rapp curve, ALC/FGM, carrier share of output, C/N0_up and C/IM3 density",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:208",
+      "src/equipment/satellite/transponder-model.ts:148",
+      "src/equipment/satellite/transponder-model.ts:163",
+      "src/equipment/satellite/transponder-model.ts:182"
+    ],
+    "callers": [
+      "src/equipment/satellite/satellite.ts:566"
+    ],
+    "inputUnits": "dBm isotropic, Hz, dBW/m2, dB/K, dBW",
+    "outputUnits": "dBm EIRP per carrier, dB-Hz",
+    "plane": "isotropic at satellite RX; EIRP at satellite TX",
+    "assumptions": "Output share by input share (including uplink noise power in the denominator); one fixed physical SFD and EIRP per transponder; no AM/PM mixing into C/N; IM across passband flat; carrier counted for IM only above -10 dB C/N.",
+    "validity": "single beam, linearised aside from AM/AM",
+    "references": [
+      "Maral ch.6",
+      "Saleh 1981"
+    ],
+    "tests": [
+      "test/reference/transponder.reference.test.ts",
+      "test/equipment/satellite/transponder-relay.test.ts",
+      "test/campaigns/nats-transponder-validation.test.ts"
+    ],
+    "deviations": [
+      "DEV-XPDR-05",
+      "DEV-XPDR-06",
+      "DEV-XPDR-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "XPDR-FLUX-01",
+      "XPDR-NOISE-01",
+      "AMP-MODEL-01",
+      "FUND-DB-03"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Frequency translation and polarization flip are done in satellite.ts:584-596 (SignalRange); the power-domain arithmetic is rftk."
+  },
+  {
+    "id": "XPDR-EXT-01",
+    "srRegistryId": "DEV-XPDR-06",
+    "quantity": "Authored third-party uplink EIRP referred to satellite: EIRP - FSPL(reference range)",
+    "implementation": [
+      "src/equipment/satellite/satellite.ts:561",
+      "src/equipment/satellite/satellite.ts:14"
+    ],
+    "callers": [
+      "src/equipment/satellite/satellite.ts:519"
+    ],
+    "inputUnits": "dBm, Hz, km",
+    "outputUnits": "dBm isotropic",
+    "plane": "n/a (pure function)",
+    "assumptions": "Reference range via uplinkReferenceRangeKm (GEO table); uses private FSPL copy (satellite.ts:14).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/satellite/satellite.test.ts"
+    ],
+    "deviations": [
+      "DEV-XPDR-06"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "PROP-FSPL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "XPDR-DOWN-01",
+    "srRegistryId": null,
+    "quantity": "Downlink power budget as authored EIRP (beacons, SAR video, service carriers) with power-variation noise and interference summing at the satellite",
+    "implementation": [
+      "src/equipment/satellite/satellite.ts:725",
+      "src/equipment/satellite/satellite.ts:741",
+      "src/simulation/geo-beacon.ts",
+      "src/simulation/satellite-rf-templates.ts:86",
+      "src/simulation/satellite-rf-templates.ts:105"
+    ],
+    "callers": [
+      "src/equipment/satellite/satellite.ts"
+    ],
+    "inputUnits": "dBm",
+    "outputUnits": "dBm",
+    "plane": "n/a (pure function)",
+    "assumptions": "DEV-XPDR-05: authored dBm EIRP; applyInterference_inPlace adds interference power linearly to the carrier power (an additive power not a noise term).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/equipment/satellite/satellite.test.ts",
+      "test/simulation/geo-beacon.test.ts"
+    ],
+    "deviations": [
+      "DEV-XPDR-05"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Authored RF templates (EIRP per band, STARLINK_KU_USER_DL) are content."
+  },
+  {
+    "id": "AMP-MODEL-01",
+    "srRegistryId": "HPA AM/AM, AM/PM",
+    "quantity": "Memoryless amplifier AM/AM and AM/PM: Saleh TWTA, Rapp SSPA, P1dB/Psat conversion, inverse",
+    "implementation": [
+      "src/equipment/rf-front-end/amplifier-models.ts:49",
+      "src/equipment/rf-front-end/amplifier-models.ts:77",
+      "src/equipment/rf-front-end/amplifier-models.ts:87",
+      "src/equipment/rf-front-end/amplifier-models.ts:92",
+      "src/equipment/rf-front-end/amplifier-models.ts:105",
+      "src/equipment/rf-front-end/amplifier-models.ts:122",
+      "src/equipment/rf-front-end/amplifier-models.ts:133",
+      "src/equipment/rf-front-end/amplifier-models.ts:141"
+    ],
+    "callers": [
+      "src/equipment/rf-front-end/hpa-module/hpa-module-core.ts",
+      "src/equipment/rf-front-end/buc-module/buc-module-core.ts:218",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:338",
+      "src/equipment/satellite/transponder-model.ts"
+    ],
+    "inputUnits": "dBm",
+    "outputUnits": "dBm, dB",
+    "plane": "amplifier input/output",
+    "assumptions": "alpha_phi = pi/3, beta_phi = 1, P1dB 4.12 dB under Psat (Saleh); Rapp smoothness from P1dB-Psat gap; normalised.",
+    "validity": "memoryless",
+    "references": [
+      "Saleh 1981",
+      "Rapp 1991"
+    ],
+    "tests": [
+      "test/reference/rf-modules.reference.test.ts",
+      "test/equipment/rf-front-end/hpa-module/hpa-module-core.test.ts"
+    ],
+    "deviations": [
+      "DEV-RF-07"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "AMP-IM3-01",
+    "srRegistryId": "Intermodulation",
+    "quantity": "Two-tone IM3 through the curve (512-sample Fourier) and C/IM3; SSPA OIP3 = P1dB + 10",
+    "implementation": [
+      "src/equipment/rf-front-end/amplifier-models.ts:168",
+      "src/equipment/rf-front-end/amplifier-models.ts:176",
+      "src/equipment/rf-front-end/amplifier-models.ts:187",
+      "src/equipment/rf-front-end/amplifier-models.ts:198",
+      "src/equipment/rf-front-end/hpa-module/hpa-module-core.ts"
+    ],
+    "callers": [
+      "src/equipment/satellite/transponder-model.ts:182",
+      "src/equipment/rf-front-end/hpa-module/hpa-module-core.ts"
+    ],
+    "inputUnits": "dBm",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Equal tones; products at 1/2 and 3/2 of spacing; many-carrier IM treated as flat noise.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/reference/rf-modules.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "AMP-MODEL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "IM5, multi-carrier IM spectral shape, spectral regrowth missing."
+  },
+  {
+    "id": "AMP-HPA-01",
+    "srRegistryId": "HPA gain control",
+    "quantity": "HPA ALC / fixed-gain control, attenuator servo, back-off (OBO/IBO)",
+    "implementation": [
+      "src/equipment/rf-front-end/hpa-module/hpa-module-core.ts:199"
+    ],
+    "callers": [
+      "src/equipment/rf-front-end/rf-front-end-core.ts"
+    ],
+    "inputUnits": "dBm, dB",
+    "outputUnits": "dBm",
+    "plane": "HPA flange",
+    "assumptions": "Composite gain on every carrier; ALC output = P1dB - backoff.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/rf-front-end/hpa-module"
+    ],
+    "deviations": [
+      "DEV-RF-07"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "AMP-MODEL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Control loop is equipment gameplay; transfer curves rftk."
+  },
+  {
+    "id": "AMP-THERM-01",
+    "srRegistryId": "HPA, BUC thermal and current",
+    "quantity": "DC input, equilibrium temperature and current vs RF output",
+    "implementation": [
+      "src/equipment/rf-front-end/hpa-module/hpa-module-core.ts",
+      "src/equipment/rf-front-end/buc-module/buc-module-core.ts",
+      "src/equipment/rf-front-end/thermal-trend.ts"
+    ],
+    "callers": [],
+    "inputUnits": "W, K",
+    "outputUnits": "C, A",
+    "plane": "n/a (pure function)",
+    "assumptions": "Class AB model idle + saturated draw x sqrt(Pout/Psat).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/equipment/rf-front-end/thermal-trend.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "AMP-BUC-01",
+    "srRegistryId": "BUC compression",
+    "quantity": "Block up-converter gain and Rapp s=2 compression",
+    "implementation": [
+      "src/equipment/rf-front-end/buc-module/buc-module-core.ts:206",
+      "src/equipment/rf-front-end/buc-module/buc-module-core.ts:249"
+    ],
+    "callers": [],
+    "inputUnits": "dBm",
+    "outputUnits": "dBm",
+    "plane": "n/a (pure function)",
+    "assumptions": "P1dB = saturationPower.",
+    "validity": "",
+    "references": [
+      "Rapp 1991"
+    ],
+    "tests": [
+      "test/equipment/rf-front-end/buc-module/buc-module-core.test.ts"
+    ],
+    "deviations": [
+      "DEV-RF-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "AMP-MODEL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "AMP-LNB-01",
+    "srRegistryId": null,
+    "quantity": "LNB compression from total input and output P1dB; LNB passband skirts; IF = |LO - RF|",
+    "implementation": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:328",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:253",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:553"
+    ],
+    "callers": [],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "dB, Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "LNB_OUTPUT_P1DB_DBM constant; 3rd-order skirts; high/low side injection.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/rf-front-end/lnb-module/lnb-module-core.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "AMP-MODEL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Image frequency and image-reject mixers are not modelled (missing MIX-IMAGE-01)."
+  },
+  {
+    "id": "MIX-IMAGE-01",
+    "srRegistryId": null,
+    "quantity": "Mixer conversion: image frequency, image rejection, spurs (m*LO +/- n*RF), conversion loss",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "Hz, dB",
+    "outputUnits": "Hz, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange translates RF to IF by |LO - RF| only (lnb-module-core.ts:553) and drops anything outside 950-2150 MHz; no image noise folding (noise from the image band does not add), no spurs.",
+    "validity": "",
+    "references": [
+      "Pozar ch.10 / Maas"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": "Image-band noise folding doubles the noise of a double-sideband down-converter without an image filter."
+  },
+  {
+    "id": "FILT-BUTTER-01",
+    "srRegistryId": "IF filter, notch",
+    "quantity": "Butterworth band-pass and notch |H|^2, carrier transmission as overlap integral with raised-cosine PSD, insertion loss",
+    "implementation": [
+      "src/equipment/rf-front-end/filter-response.ts:22",
+      "src/equipment/rf-front-end/filter-response.ts:32",
+      "src/equipment/rf-front-end/filter-response.ts:51",
+      "src/equipment/rf-front-end/filter-response.ts:69",
+      "src/equipment/rf-front-end/filter-response.ts:76"
+    ],
+    "callers": [
+      "src/equipment/rf-front-end/filter-module",
+      "src/equipment/rf-front-end/notch-filter-module"
+    ],
+    "inputUnits": "Hz, order, dB",
+    "outputUnits": "power ratio, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "96-point numerical integration; CARRIER_ROLL_OFF = 0.2; filter noise bandwidth not tracked in SNR (filter does not change the noise floor except via insertion loss and an IF-filter-off gate).",
+    "validity": "order >= 1",
+    "references": [
+      "Butterworth"
+    ],
+    "tests": [
+      "test/reference/rf-modules.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-RF-09"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/receiver/modcod.ts:26"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "LO-PN-01",
+    "srRegistryId": "LO phase noise -> Es/N0",
+    "quantity": "LO phase noise plateau -> residual phase jitter sigma^2 = 2 int L(f) df -> SNR ceiling; combining LO terms",
+    "implementation": [
+      "src/equipment/rf-front-end/lo-reference.ts:42",
+      "src/equipment/rf-front-end/lo-reference.ts:64",
+      "src/equipment/rf-front-end/lo-reference.ts:71",
+      "src/equipment/receiver/receiver.ts:865"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:791"
+    ],
+    "inputUnits": "dBc/Hz, Hz",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Plateau to 10 kHz, 20 dB/decade beyond; carrier loop = Rs x 1e-4 (min 100 Hz).",
+    "validity": "",
+    "references": [
+      "Rapp / Demir phase noise"
+    ],
+    "tests": [
+      "test/reference/rf-modules.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-RF-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-03"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "LO-FREQ-01",
+    "srRegistryId": "LO frequency error",
+    "quantity": "LO frequency error: GPSDO disciplined/holdover offset, free-running ppm drift, unlocked random walk",
+    "implementation": [
+      "src/equipment/rf-front-end/gpsdo-module/gpsdo-module-core.ts",
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:442",
+      "src/equipment/rf-front-end/buc-module/buc-module-core.ts"
+    ],
+    "callers": [
+      "src/equipment/rf-front-end/lnb-module/lnb-module-core.ts:553"
+    ],
+    "inputUnits": "ppm, Hz",
+    "outputUnits": "Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "Class values.",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/equipment/rf-front-end/gpsdo-module"
+    ],
+    "deviations": [
+      "DEV-RF-10"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "RF-OMT-01",
+    "srRegistryId": "OMT, cables, coupler",
+    "quantity": "OMT TX/RX insertion loss and cross-pol isolation; cable segment losses; coupler tap (power sum less coupling factor)",
+    "implementation": [
+      "src/equipment/rf-front-end/omt-module/omt-module.ts:161",
+      "src/equipment/rf-front-end/omt-module/omt-module.ts:181",
+      "src/equipment/rf-front-end/omt-module/omt-module.ts:198",
+      "src/equipment/rf-front-end/rf-front-end-core.ts:131",
+      "src/equipment/rf-front-end/coupler-module/coupler-module.ts:395"
+    ],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "dBm",
+    "plane": "feed/OMT/coupler",
+    "assumptions": "RX: nominal OMT loss counted in antenna feedLoss, only excess charged on carriers and noise (DEV-RF-05). TX: whole OMT insertion loss + hpaToFeed charged in OMT, plus feedLoss again in antenna txSignalsOut (see Finding F3).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/rf-front-end/omt-module",
+      "test/equipment/rf-front-end/coupler-module"
+    ],
+    "deviations": [
+      "DEV-RF-05"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Passive two-port math is rftk; wiring/faults are SignalRange."
+  },
+  {
+    "id": "RF-ATTEN-01",
+    "srRegistryId": null,
+    "quantity": "Attenuator/coupler/splitter/hybrid/directional-coupler S-parameter models (directivity, isolation, insertion loss, coupling)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "S-parameters",
+    "plane": "n/a (pure function)",
+    "assumptions": "Coupler is a scalar coupling factor only; no directivity or isolation.",
+    "validity": "",
+    "references": [
+      "Pozar ch.7"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-MODCOD-01",
+    "srRegistryId": "Lock threshold",
+    "quantity": "DVB-S2 MODCOD table (Es/N0 QEF), implementation loss, label mapping, spectral efficiency, FECFRAME rate",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:14",
+      "src/equipment/receiver/modcod.ts:30",
+      "src/equipment/receiver/modcod.ts:150",
+      "src/equipment/receiver/modcod.ts:287",
+      "src/equipment/receiver/modcod.ts:292"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:805",
+      "src/equipment/receiver/fec-simulator.ts"
+    ],
+    "inputUnits": "labels",
+    "outputUnits": "dB Es/N0, bit/s",
+    "plane": "n/a (pure function)",
+    "assumptions": "threshold = Table 13 + 1.0 dB implementation loss; legacy labels mapped to MODCODs; DVB-S2 only (no DVB-S2X, DVB-RCS2, CCSDS).",
+    "validity": "normal FECFRAME AWGN",
+    "references": [
+      "ETSI EN 302 307-1 Table 13"
+    ],
+    "tests": [
+      "test/reference/modem.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-MODEM-06",
+      "DEV-MODEM-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "LINK-CN0-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-BER-01",
+    "srRegistryId": "Uncoded BER",
+    "quantity": "Uncoded BER: BPSK, QPSK, 8PSK, 16QAM approximations; erfc and Q function",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:199",
+      "src/equipment/receiver/modcod.ts:213",
+      "src/equipment/receiver/modcod.ts:222"
+    ],
+    "callers": [
+      "src/equipment/receiver/modcod.ts:282",
+      "src/equipment/receiver/fec-simulator.ts"
+    ],
+    "inputUnits": "dB Es/N0",
+    "outputUnits": "probability",
+    "plane": "n/a (pure function)",
+    "assumptions": "Numerical Recipes erfcc (1.2e-7 relative); \"8QAM\" label mapped to 8PSK formula (2/3) Q(sqrt(2 Es/N0) sin pi/8) with factor mis-labeled (suspected, see Finding F7); 16QAM (3/4) Q(sqrt(Es/5N0)); clamp 1e-15..0.5. Es/N0 used where textbook gives Eb/N0 only for BPSK/QPSK coincidences.",
+    "validity": "",
+    "references": [
+      "Sklar Fig 4.25",
+      "Proakis Fig 4.3-8"
+    ],
+    "tests": [
+      "test/reference/modem.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-PER-01",
+    "srRegistryId": "Coded PER, decoded BER",
+    "quantity": "Coded PER waterfall (interpolated table anchored at threshold), decoded BER, frame sync, uncorrectable frames",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:236",
+      "src/equipment/receiver/modcod.ts:261",
+      "src/equipment/receiver/modcod.ts:282",
+      "src/equipment/receiver/fec-simulator.ts:146",
+      "src/equipment/receiver/fec-simulator.ts:314",
+      "src/equipment/receiver/fec-simulator.ts:338"
+    ],
+    "callers": [
+      "src/equipment/receiver/fec-simulator.ts",
+      "src/pages/mission-control/tabs/receiver-adapter.ts"
+    ],
+    "inputUnits": "dB",
+    "outputUnits": "probability",
+    "plane": "n/a (pure function)",
+    "assumptions": "One representative waterfall shifted per MODCOD; BER = PER x pre-FEC BER (not a post-decode BER).",
+    "validity": "",
+    "references": [
+      "ETSI EN 302 307-1"
+    ],
+    "tests": [
+      "test/reference/modem.reference.test.ts",
+      "test/equipment/receiver/fec-simulator.test.ts"
+    ],
+    "deviations": [
+      "DEV-MODEM-06"
+    ],
+    "ownership": "split",
+    "dependencies": [
+      "MODEM-MODCOD-01",
+      "MODEM-BER-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-LOCK-01",
+    "srRegistryId": "Lock",
+    "quantity": "Demodulator lock, hysteresis, degraded margin, acquisition time, carrier centred/fits, detection floor",
+    "implementation": [
+      "src/equipment/receiver/receiver.ts:977",
+      "src/equipment/receiver/receiver.ts:890",
+      "src/equipment/receiver/receiver.ts:1044",
+      "src/equipment/receiver/modcod.ts:306",
+      "src/equipment/receiver/modcod.ts:34",
+      "src/equipment/receiver/rx-signal-quality.ts:34"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:811"
+    ],
+    "inputUnits": "dB, Hz, ms",
+    "outputUnits": "state",
+    "plane": "n/a (pure function)",
+    "assumptions": "Lock >= threshold + 0.5 dB for acquisition time; drop below threshold - 0.5 dB; degraded < 1 dB.",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts",
+      "test/equipment/receiver/rx-signal-quality.test.ts"
+    ],
+    "deviations": [
+      "DEV-MEAS-03"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-ADC-01",
+    "srRegistryId": "ADC",
+    "quantity": "ADC quantization SNR (6.02N + 1.76), clipping SDR, dBm <-> dBFS, total Es/N0 penalty",
+    "implementation": [
+      "src/equipment/receiver/adc-degradation.ts:50",
+      "src/equipment/receiver/adc-degradation.ts:66",
+      "src/equipment/receiver/adc-degradation.ts:85",
+      "src/equipment/receiver/adc-constants.ts:58",
+      "src/equipment/receiver/adc-constants.ts:71"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:786"
+    ],
+    "inputUnits": "dBm, dBFS, Hz",
+    "outputUnits": "dB",
+    "plane": "ADC input after tuner IF AGC",
+    "assumptions": "8 bits ENOB, 200 Msps, full scale -22 dBm; AGC target -8 dBFS.",
+    "validity": "",
+    "references": [
+      "IEEE 1241"
+    ],
+    "tests": [
+      "test/equipment/receiver/adc-degradation.test.ts",
+      "test/reference/modem.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-MODEM-07"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Formulae rftk; ADC class values SignalRange."
+  },
+  {
+    "id": "MODEM-IQ-01",
+    "srRegistryId": "IQ scatter",
+    "quantity": "IQ constellation noise spread sigma = 1/sqrt(2 Es/N0) per axis; EVM/MER from SNR",
+    "implementation": [
+      "src/pages/mission-control/tabs/iq-constellation-adapter.ts:312"
+    ],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "linear",
+    "plane": "n/a (pure function)",
+    "assumptions": "Unit symbol energy complex AWGN; derives Es/N0 from C/N + 10log(1.2) rather than the receiver's own esN0 (see Finding F6).",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/reference/modem.reference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/receiver/modcod.ts:185"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-BW-01",
+    "srRegistryId": null,
+    "quantity": "Occupied bandwidth / symbol rate / roll-off / spectral efficiency; FEC minimum bandwidth ratio; raised-cosine PSD",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:178",
+      "src/equipment/receiver/receiver.ts:1190",
+      "src/equipment/rf-front-end/filter-response.ts:32",
+      "src/equipment/receiver/modcod.ts:287"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:758",
+      "src/equipment/receiver/receiver.ts:834"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "Roll-off 0.2 constant across all carriers (including 2-D FM/APT labels).",
+    "validity": "",
+    "references": [
+      "ETSI EN 302 307-1"
+    ],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts"
+    ],
+    "deviations": [
+      "DEV-MODEM-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [
+      "src/equipment/rf-front-end/filter-response.ts:17"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-FM-01",
+    "srRegistryId": "DEV-MODEM-08",
+    "quantity": "Analog FM / APT demodulation threshold, FM improvement, pre-emphasis, SNR-vs-C/N curve",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Not modelled; APT/FM payloads use digital labels.",
+    "validity": "",
+    "references": [
+      "Carlson"
+    ],
+    "tests": [],
+    "deviations": [
+      "DEV-MODEM-08"
+    ],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "MODEM-ACM-01",
+    "srRegistryId": null,
+    "quantity": "Adaptive coding and modulation selection, Doppler/AFC acquisition range, carrier-recovery loop bandwidth",
+    "implementation": [
+      "src/equipment/receiver/receiver.ts:291"
+    ],
+    "callers": [],
+    "inputUnits": "Hz",
+    "outputUnits": "Hz",
+    "plane": "n/a (pure function)",
+    "assumptions": "AFC is gameplay",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "SA-RBW-01",
+    "srRegistryId": "Analyzer floor",
+    "quantity": "Spectrum analyzer RBW selection, Gaussian ENBW factor (1.065), noise floor = kT ENBW + instrument kT0 ENBW F",
+    "implementation": [
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:30",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:42",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:535",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:561",
+      "src/equipment/real-time-spectrum-analyzer/real-time-spectrum-analyzer.ts:715"
+    ],
+    "callers": [
+      "src/equipment/real-time-spectrum-analyzer"
+    ],
+    "inputUnits": "Hz",
+    "outputUnits": "dBm",
+    "plane": "selected tap point with instrument input at coupler tap",
+    "assumptions": "Auto RBW = span/300 in 1-3 steps; ENBW = 1.065 RBW; line noise + instrument noise power-summed (not coupling-referred).",
+    "validity": "",
+    "references": [
+      "Keysight AN 150"
+    ],
+    "tests": [
+      "test/reference/analyzer.reference.test.ts",
+      "test/equipment/real-time-spectrum-analyzer/rbw-coupling.test.ts"
+    ],
+    "deviations": [
+      "DEV-NOISE-07"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-KTB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "SA-DET-01",
+    "srRegistryId": "Analyzer traces",
+    "quantity": "Detectors: Rayleigh log-detected noise (mean -2.51 dB, sigma 5.57 dB), VBW averaging, sample/peak/average, Gaussian RBW convolution of raised-cosine carriers, integrated power",
+    "implementation": [
+      "src/equipment/real-time-spectrum-analyzer/spectrum-data-processor.ts:87",
+      "src/equipment/real-time-spectrum-analyzer/spectrum-data-processor.ts:153",
+      "src/equipment/real-time-spectrum-analyzer/spectrum-data-processor.ts:211",
+      "src/equipment/real-time-spectrum-analyzer/spectrum-data-processor.ts:242",
+      "src/equipment/real-time-spectrum-analyzer/rtsa-screen/spectral-density-plot.ts:968"
+    ],
+    "callers": [],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "dBm per bin",
+    "plane": "n/a (pure function)",
+    "assumptions": "Statistical not FFT; carriers steady.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/equipment/real-time-spectrum-analyzer",
+      "test/reference/analyzer.reference.test.ts"
+    ],
+    "deviations": [
+      "DEV-NOISE-07"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Detector statistics (-2.51 dB bias, 5.57 dB sigma) rftk; display shaping is SignalRange."
+  },
+  {
+    "id": "SA-CHPWR-01",
+    "srRegistryId": null,
+    "quantity": "Channel power / occupied bandwidth / ACPR / marker integrated power measurements",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "dBm",
+    "plane": "n/a (pure function)",
+    "assumptions": "No integrated power measurement helper found; sdr-console-tab.ts sums bins ad hoc.",
+    "validity": "",
+    "references": [],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "INTF-CI-01",
+    "srRegistryId": "Composite C/N (C/I)",
+    "quantity": "In-band interference: C/I by PSD over overlap, interference sum in modem bandwidth and in carrier occupied band, relayed co-channel carriers",
+    "implementation": [
+      "src/equipment/receiver/receiver.ts:1063",
+      "src/equipment/receiver/receiver.ts:902",
+      "src/equipment/receiver/receiver.ts:760",
+      "src/equipment/antenna/antenna-core.ts:2289"
+    ],
+    "callers": [
+      "src/equipment/receiver/receiver.ts:752"
+    ],
+    "inputUnits": "dBm, Hz",
+    "outputUnits": "dBm, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Overlap fraction x power, flat PSD assumption (no filter shape for the overlapped carrier).",
+    "validity": "",
+    "references": [
+      "ITU-R S.738"
+    ],
+    "tests": [
+      "test/equipment/receiver/receiver.test.ts",
+      "test/interference"
+    ],
+    "deviations": [
+      "DEV-ANT-09"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "FUND-DB-02"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "INTF-EA-01",
+    "srRegistryId": "DEV-MEAS-04",
+    "quantity": "Jammer J/S = HPA output + authored path gain - victim power",
+    "implementation": [
+      "src/electronic-attack/electronic-attack-manager.ts"
+    ],
+    "callers": [],
+    "inputUnits": "dBm",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "Authored path gain; no jammer link budget.",
+    "validity": "game",
+    "references": [
+      "EW 101"
+    ],
+    "tests": [
+      "test/electronic-attack"
+    ],
+    "deviations": [
+      "DEV-MEAS-04"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "A proper J/S from two link budgets would be rftk (INTF-JS-02, missing)."
+  },
+  {
+    "id": "INTF-JS-02",
+    "srRegistryId": null,
+    "quantity": "J/S from independent jammer and signal link budgets (EIRP, FSPL, antenna discrimination, polarization, bandwidth ratio)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "DEV-MEAS-04",
+    "validity": "",
+    "references": [],
+    "tests": [],
+    "deviations": [
+      "DEV-MEAS-04"
+    ],
+    "ownership": "rftk",
+    "dependencies": [
+      "LINK-CN-01"
+    ],
+    "status": "missing",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "INTF-CNST-01",
+    "srRegistryId": null,
+    "quantity": "Constellation aggregate interference / noise rise (Starlink-class) with duty and pointing",
+    "implementation": [
+      "src/simulation/rf-narrowing.ts:30",
+      "src/simulation/rf-narrowing.ts:318",
+      "src/simulation/rf-narrowing.ts:319"
+    ],
+    "callers": [
+      "src/equipment/antenna/antenna-core.ts:1986"
+    ],
+    "inputUnits": "dBm, Hz, km",
+    "outputUnits": "K",
+    "plane": "n/a (pure function)",
+    "assumptions": "EIRP density per member x aggregate duty - FSPL - atm - feed + off-axis pattern, summed as K via PSD/k.",
+    "validity": "game scale",
+    "references": [
+      "ITU-R S.1503"
+    ],
+    "tests": [
+      "test/simulation/rf-narrowing.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "PROP-FSPL-01",
+      "ANT-PAT-01",
+      "NOISE-KTB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": ""
+  },
+  {
+    "id": "PRIV-AUTHORED-01",
+    "srRegistryId": null,
+    "quantity": "Scenario-authored RF numbers (EIRP dBm, G/T, SFD, noise temperature, link budgets, rain climate cases)",
+    "implementation": [
+      "src/campaigns/ccs",
+      "src/campaigns/ham-sdr",
+      "src/campaigns/nats",
+      "src/campaigns/nats-eu",
+      "src/campaigns/signal-hunter",
+      "src/simulation/satellite-rf-templates.ts",
+      "src/equipment/antenna/antenna-configs.ts",
+      "src/campaigns/nats/ground-stations.ts:317"
+    ],
+    "callers": [],
+    "inputUnits": "mixed (dBm for EIRP, dBW in satEirpDbw)",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "Content, not calculation. Grep of src/campaigns, src/scenarios and src/private (a plans/notes submodule, no RF code) found no Math.log10 or 10 ** use; all physics runs in src/equipment and src/simulation. test/calibration/*.json (68 files) pin engine C/N against authored expectedCNRDb.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/calibration (68 json)",
+      "test/campaigns"
+    ],
+    "deviations": [
+      "DEV-UNIT-01",
+      "DEV-XPDR-05"
+    ],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "rftk must not import scenario content; it needs reference fixtures instead."
+  },
+  {
+    "id": "GRADE-01",
+    "srRegistryId": null,
+    "quantity": "Graded RF quantities: receiver-snr-threshold objective (uses raw cnRatio_dB), worksheet tolerance (1.0 dB), lock/degraded badges, transmit power-budget (min power W -> dBm)",
+    "implementation": [
+      "src/objectives/objectives-manager.ts:2864",
+      "src/objectives/objectives-manager.ts:2879",
+      "src/objectives/objectives-manager.ts:2824",
+      "src/equipment/receiver/receiver.ts:664",
+      "src/link-budget/link-budget-manager.ts:300",
+      "src/equipment/receiver/rx-signal-quality.ts:34",
+      "src/equipment/transmitter/transmitter.ts:666"
+    ],
+    "callers": [],
+    "inputUnits": "dB",
+    "outputUnits": "boolean",
+    "plane": "n/a (pure function)",
+    "assumptions": "Objective checks pre-ADC pre-phase-noise C/N in modem bandwidth; lock uses effective Es/N0. Transmitter power-budget metric adds 10log(BW in MHz) to dBm (an energy-style metric, not a physical quantity).",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/objectives/objectives-manager.test.ts",
+      "test/link-budget/link-budget-manager.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "signalrange",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Grading and thresholds stay in SignalRange."
+  },
+  {
+    "id": "MEAS-RANGE-01",
+    "srRegistryId": "DEV-MEAS-01",
+    "quantity": "Ranging: exact range without noise/bias/light-time",
+    "implementation": [
+      "src/commanding/commanding-manager.ts"
+    ],
+    "callers": [],
+    "inputUnits": "km",
+    "outputUnits": "s, km",
+    "plane": "n/a (pure function)",
+    "assumptions": "No noise, delay or light time.",
+    "validity": "",
+    "references": [],
+    "tests": [],
+    "deviations": [
+      "DEV-MEAS-01"
+    ],
+    "ownership": "split",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Ranging error model (CRLB from SNR and bandwidth) missing in rftk."
+  },
+  {
+    "id": "HAM-BAND-01",
+    "srRegistryId": null,
+    "quantity": "Ham receiver noise floor kTB + NF + external rise, SDR front-end overload, device NF defaults",
+    "implementation": [
+      "src/ham/radio/link-model.ts:93",
+      "src/ham/radio/link-model.ts:98",
+      "src/ham/radio/noise-sources.ts:138",
+      "src/ham/radio/noise-sources.ts:150",
+      "src/ham/radio/transmit.ts:80",
+      "src/ham/ops/satellite-link.ts:126",
+      "src/ham/ui/panels/satellite-panel.ts:125",
+      "src/ham/station/station-rx.ts:103"
+    ],
+    "callers": [
+      "src/ham/station"
+    ],
+    "inputUnits": "dBm, Hz, W",
+    "outputUnits": "dBm, dB",
+    "plane": "n/a (pure function)",
+    "assumptions": "W -> dBm 10log(W*1000) reimplemented 5x; NF defaults sdr 6 dB / other 8 dB authored.",
+    "validity": "game",
+    "references": [],
+    "tests": [
+      "test/ham/radio",
+      "test/ham/ops"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "NOISE-KTB-01",
+      "FUND-DB-01"
+    ],
+    "status": "not-started",
+    "duplicates": [
+      "src/ham/radio/transmit.ts:80",
+      "src/ham/ops/satellite-link.ts:126",
+      "src/ham/ui/panels/satellite-panel.ts:125",
+      "src/ham/station/station-rx.ts:103",
+      "src/ham/station/station-tx.ts:47"
+    ],
+    "notes": ""
+  },
+  {
+    "id": "HAM-SATLINK-01",
+    "srRegistryId": null,
+    "quantity": "Ham satellite link (FSPL + Doppler + polarisation + pattern into a SignalRange-like downlink)",
+    "implementation": [
+      "src/ham/ops/satellite-link.ts:126",
+      "src/ham/ops/satellite-link.ts:19"
+    ],
+    "callers": [],
+    "inputUnits": "dBm",
+    "outputUnits": "dBm",
+    "plane": "n/a (pure function)",
+    "assumptions": "Separate path from the main antenna-core chain; same quantities, different code.",
+    "validity": "",
+    "references": [],
+    "tests": [
+      "test/ham/ops"
+    ],
+    "deviations": [],
+    "ownership": "split",
+    "dependencies": [
+      "PROP-FSPL-01",
+      "PROP-DOPPLER-01",
+      "ANT-POL-01"
+    ],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "Second independent link-budget implementation (ham) next to antenna-core.applyPropagationEffects_: unify through rftk."
+  },
+  {
+    "id": "PROP-TEST-01",
+    "srRegistryId": null,
+    "quantity": "Test helpers: fsplDb, BOLTZMANN_DBW, expectWithinRel/Abs; reference anchors (CPI 9 m, Prodelin 1244)",
+    "implementation": [
+      "test/reference/reference-helpers.ts:62",
+      "test/reference/reference-helpers.ts:67",
+      "test/reference/anchors.ts"
+    ],
+    "callers": [
+      "test/reference/*.reference.test.ts"
+    ],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "Independent first-principles copies used to validate the engine; should become rftk reference fixtures.",
+    "validity": "",
+    "references": [
+      "CPI 655-0025C",
+      "Prodelin 1000-057"
+    ],
+    "tests": [],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "not-started",
+    "duplicates": [],
+    "notes": "test/helpers contains only css-escape and sim-time (no RF helpers)."
+  }
+]
