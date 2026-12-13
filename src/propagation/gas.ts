@@ -202,15 +202,30 @@ export interface SlantPathAnnex1Result {
 
 const LN_E01 = Math.exp(0.01) - 1;
 
+/** Annex 1 path inputs that do not depend on elevation: one prepared profile serves every elevation. */
+export type SlantPathAnnex1ProfileInput = Omit<SlantPathAnnex1Input, 'elevationDeg'>;
+
+/** A prepared Annex 1 layer stack (geometry, refractive index and specific attenuation per layer). */
+export interface SlantPathAnnex1Profile {
+  readonly frequencyGHz: number;
+  readonly iLower: number;
+  readonly iUpper: number;
+  readonly m: number;
+  readonly layers: number;
+  /** Integrates eq. 13 and 17-19 along the ray for one apparent elevation, degrees, [0, 90]. */
+  attenuationAt(elevationDeg: number): SlantPathAnnex1Result;
+}
+
 /**
- * P.676-13 Annex 1 eq. 13-19 and 16a-d. Layer i (1-based) has thickness m exp((i-1)/100) km. Integration covers
- * layers iLower .. iUpper-1. Complexity: up to 922 layers x 79 lines (~7e4 line evaluations); about a
- * millisecond in V8. Negative apparent elevation (section 2.2.2) is not implemented and throws.
+ * P.676-13 Annex 1 eq. 14-16d layer stack with the P.835-6 profile and eq. 1 specific attenuation per layer.
+ * The layer set, refractive indices and specific attenuations do not depend on elevation, so a caller that needs
+ * many elevations at one frequency prepares once and integrates each ray with attenuationAt(). Results are
+ * bit-identical to slantPathGasAttenuationP676Annex1 (which is implemented on top of this).
+ * Complexity: up to 922 layers x 79 lines to prepare (~7e4 line evaluations); 922 layers per ray.
  */
-export function slantPathGasAttenuationP676Annex1(input: SlantPathAnnex1Input): SlantPathAnnex1Result {
-  const { frequencyGHz: f, elevationDeg, lowerHeightKm: hl, upperHeightKm: hu } = input;
+export function prepareSlantPathP676Annex1(input: SlantPathAnnex1ProfileInput): SlantPathAnnex1Profile {
+  const { frequencyGHz: f, lowerHeightKm: hl, upperHeightKm: hu } = input;
   requireRange('frequencyGHz', f, ...P676_FREQUENCY_RANGE_GHZ, 'GHz');
-  requireRange('elevationDeg', elevationDeg, 0, 90, 'deg');
   requireRange('lowerHeightKm', hl, 0, 100, 'km');
   requireRange('upperHeightKm', hu, 0, 100, 'km');
   requireNonNegative('surfaceWaterVapourDensityGm3', input.surfaceWaterVapourDensityGm3, 'g/m3');
@@ -261,23 +276,47 @@ export function slantPathGasAttenuationP676Annex1(input: SlantPathAnnex1Input): 
     hBottom += d;
   }
 
-  let beta = Math.PI / 2 - elevationDeg * DEG_TO_RAD; // incidence angle at the bottom of the first layer
-  let attenuationDb = 0;
-  let bendingRad = 0;
-  for (let k = 0; k < n; k++) {
-    const r = radius[k] as number;
-    const d = thickness[k] as number;
-    const cb = Math.cos(beta);
-    const a = -r * cb + 0.5 * Math.sqrt(4 * r * r * cb * cb + 8 * r * d + 4 * d * d); // eq. 17
-    const alpha = Math.asin((r / (r + d)) * Math.sin(beta)); // eq. 18b
-    attenuationDb += a * (gamma[k] as number); // eq. 13
-    if (k + 1 < n) {
-      const next = Math.asin(((index[k] as number) / (index[k + 1] as number)) * Math.sin(alpha)); // eq. 19
-      bendingRad += next - alpha;
-      beta = next;
-    }
-  }
-  return { attenuationDb, bendingRad, iLower, iUpper, m, layers: n };
+  const fixedIUpper = iUpper;
+  const fixedM = m;
+  return {
+    frequencyGHz: f,
+    iLower,
+    iUpper: fixedIUpper,
+    m: fixedM,
+    layers: n,
+    attenuationAt(elevationDeg: number): SlantPathAnnex1Result {
+      requireRange('elevationDeg', elevationDeg, 0, 90, 'deg');
+      let beta = Math.PI / 2 - elevationDeg * DEG_TO_RAD; // incidence angle at the bottom of the first layer
+      let attenuationDb = 0;
+      let bendingRad = 0;
+      for (let k = 0; k < n; k++) {
+        const r = radius[k] as number;
+        const d = thickness[k] as number;
+        const cb = Math.cos(beta);
+        const a = -r * cb + 0.5 * Math.sqrt(4 * r * r * cb * cb + 8 * r * d + 4 * d * d); // eq. 17
+        const alpha = Math.asin((r / (r + d)) * Math.sin(beta)); // eq. 18b
+        attenuationDb += a * (gamma[k] as number); // eq. 13
+        if (k + 1 < n) {
+          const next = Math.asin(((index[k] as number) / (index[k + 1] as number)) * Math.sin(alpha)); // eq. 19
+          bendingRad += next - alpha;
+          beta = next;
+        }
+      }
+      return { attenuationDb, bendingRad, iLower, iUpper: fixedIUpper, m: fixedM, layers: n };
+    },
+  };
+}
+
+/**
+ * P.676-13 Annex 1 eq. 13-19 and 16a-d. Layer i (1-based) has thickness m exp((i-1)/100) km. Integration covers
+ * layers iLower .. iUpper-1. Complexity: up to 922 layers x 79 lines (~7e4 line evaluations); about a
+ * millisecond in V8. Negative apparent elevation (section 2.2.2) is not implemented and throws. For many
+ * elevations at one frequency, use prepareSlantPathP676Annex1.
+ */
+export function slantPathGasAttenuationP676Annex1(input: SlantPathAnnex1Input): SlantPathAnnex1Result {
+  requireRange('elevationDeg', input.elevationDeg, 0, 90, 'deg');
+  const { elevationDeg, ...profileInput } = input;
+  return prepareSlantPathP676Annex1(profileInput).attenuationAt(elevationDeg);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
