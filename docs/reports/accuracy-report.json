@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
- "version": "0.1.0-rc.1",
- "revision": "d95a73f",
- "generated": "2026-12-13T12:07:08.070Z",
+ "version": "0.0.0-development",
+ "revision": "e4cdcdb-dirty",
+ "generated": "2026-12-13T18:28:27.554Z",
  "node": "v24.22.1",
  "totalCases": 9593,
  "problems": [],
@@ -137,6 +137,10 @@
     {
      "id": "low elevation (< 5 deg)",
      "coveredBy": ""
+    },
+    {
+     "id": "prepared profile reused across elevations (prepareSlantPathP676Annex1)",
+     "coveredBy": "bit-identical to the one-shot function: test/gas-annex1-profile.test.ts"
     }
    ],
    "outputs": 15,

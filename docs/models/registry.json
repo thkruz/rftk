@@ -63,7 +63,8 @@
       "branches": [
         { "id": "fixed layering eq. 14-15", "coveredBy": "SG3 A1a" },
         { "id": "scaled layering eq. 16", "coveredBy": "SG3 A1b examples 1-2" },
-        { "id": "low elevation (< 5 deg)", "coveredBy": "" }
+        { "id": "low elevation (< 5 deg)", "coveredBy": "" },
+        { "id": "prepared profile reused across elevations (prepareSlantPathP676Annex1)", "coveredBy": "bit-identical to the one-shot function: test/gas-annex1-profile.test.ts" }
       ]
     },
     {
