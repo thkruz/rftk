@@ -1,0 +1,2066 @@
+[
+ {
+  "id": "neets-01",
+  "title": "Introduction to Matter, Energy, and Direct Current",
+  "edition": "NAVEDTRA 14173",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-02",
+  "title": "Introduction to Alternating Current and Transformers",
+  "edition": "NAVEDTRA 14174",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Review-only; extracted text only: AC, reactance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-03",
+  "title": "Introduction to Circuit Protection, Control, and Measurement",
+  "edition": "NAVEDTRA 14175",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-04",
+  "title": "Introduction to Electrical Conductors, Wiring Techniques, and Schematic Reading",
+  "edition": "NAVEDTRA 14176",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-05",
+  "title": "Introduction to Generators and Motors",
+  "edition": "NAVEDTRA 14177",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-06",
+  "title": "Introduction to Electronic Emission, Tubes, and Power Supplies",
+  "edition": "NAVEDTRA 14178",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-07",
+  "title": "Introduction to Solid-State Devices and Power Supplies",
+  "edition": "NAVEDTRA 14179",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-08",
+  "title": "Introduction to Amplifiers",
+  "edition": "NAVEDTRA 14180",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Review-only; extracted text only: Amplifier classes, gain, bias background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-09",
+  "title": "Introduction to Wave-Generation and Wave-Shaping",
+  "edition": "NAVEDTRA 14181",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Review-only; extracted text only: Oscillators and wave shaping background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-10",
+  "title": "Introduction to Wave Propagation, Transmission Lines, and Antennas",
+  "edition": "NAVEDTRA 14182",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "PROP"
+  ],
+  "usefulFor": "Review-only; extracted text only: Transmission line, VSWR, antenna and propagation basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-11",
+  "title": "Microwave Principles",
+  "edition": "NAVEDTRA 14183",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP",
+   "ANT"
+  ],
+  "usefulFor": "Review-only; extracted text only: Waveguides, microwave components, couplers",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-12",
+  "title": "Modulation",
+  "edition": "NAVEDTRA 14184",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Review-only; extracted text only: AM/FM/pulse modulation background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-13",
+  "title": "Introduction to Number Systems and Logic",
+  "edition": "NAVEDTRA 14185",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-14",
+  "title": "Introduction to Microelectronics",
+  "edition": "NAVEDTRA 14186",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-15",
+  "title": "Principles of Synchros, Servos, and Gyros",
+  "edition": "NAVEDTRA 14187",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-16",
+  "title": "Introduction to Test Equipment",
+  "edition": "NAVEDTRA 14188",
+  "aiProcessing": "review",
+  "dispositions": [
+   "test-methodology"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Review-only; extracted text only: Test equipment basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-17",
+  "title": "Radio-Frequency Communications Principles",
+  "edition": "NAVEDTRA 14189",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Review-only; extracted text only: RF comms transmitters/receivers background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-18",
+  "title": "Radar Principles",
+  "edition": "NAVEDTRA 14190",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "ANT",
+   "FUND"
+  ],
+  "usefulFor": "Review-only; extracted text only: Radar principles, beamwidth and range background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-19",
+  "title": "The Technician’s Handbook",
+  "edition": "NAVEDTRA 14191",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-20",
+  "title": "Master Glossary",
+  "edition": "NAVEDTRA 14192",
+  "aiProcessing": "review",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Review-only; extracted text only: Glossary of terms",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-21",
+  "title": "Test Methods and Practices",
+  "edition": "NAVEDTRA 14193",
+  "aiProcessing": "review",
+  "dispositions": [
+   "test-methodology"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Review-only; extracted text only: Test methods and measurement practice",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-22",
+  "title": "Introduction to Digital Computers",
+  "edition": "NAVEDTRA 14194",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-23",
+  "title": "Magnetic Recording",
+  "edition": "NAVEDTRA 14195",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-24",
+  "title": "Introduction to Fiber Optics",
+  "edition": "NAVEDTRA 14196",
+  "aiProcessing": "review",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Review-only; extracted text only: Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ncvec-extra-2024-2028",
+  "title": "extra 2024-2028 examination pool",
+  "edition": "extra-2024-2028",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "test-methodology",
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "COMP",
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Exam questions with answers: dB, impedance, SWR, antenna, modulation sanity checks (low rigor)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ncvec-extra-2024-2028-official-figures-e4-svgs",
+  "title": "official-figures-e4-svgs",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Exam figure; review only, not a numeric source",
+  "humanReviewTask": "Human decides whether figure may be reused in docs; otherwise skip."
+ },
+ {
+  "id": "ncvec-general-2023-2027",
+  "title": "general 2023-2027 examination pool",
+  "edition": "general-2023-2027",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "test-methodology",
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "COMP",
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Exam questions with answers: dB, impedance, SWR, antenna, modulation sanity checks (low rigor)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ncvec-general-2023-2027-official-figure-G7-1",
+  "title": "official-figure-G7-1",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Exam figure; review only, not a numeric source",
+  "humanReviewTask": "Human decides whether figure may be reused in docs; otherwise skip."
+ },
+ {
+  "id": "ncvec-technician-2026-2030",
+  "title": "technician 2026-2030 examination pool",
+  "edition": "technician-2026-2030",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "test-methodology",
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "COMP",
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Exam questions with answers: dB, impedance, SWR, antenna, modulation sanity checks (low rigor)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ncvec-technician-2026-2030-figure-T1",
+  "title": "figure-T1",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Exam figure; review only, not a numeric source",
+  "humanReviewTask": "Human decides whether figure may be reused in docs; otherwise skip."
+ },
+ {
+  "id": "ncvec-technician-2026-2030-figure-T2",
+  "title": "figure-T2",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Exam figure; review only, not a numeric source",
+  "humanReviewTask": "Human decides whether figure may be reused in docs; otherwise skip."
+ },
+ {
+  "id": "ncvec-technician-2026-2030-figure-T3",
+  "title": "figure-T3",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Exam figure; review only, not a numeric source",
+  "humanReviewTask": "Human decides whether figure may be reused in docs; otherwise skip."
+ },
+ {
+  "id": "kuphaldt-dc",
+  "title": "Lessons in Electric Circuits: Direct Current",
+  "edition": "Fifth Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Circuit theory, decibels, impedance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-ac",
+  "title": "Lessons in Electric Circuits: Alternating Current",
+  "edition": "Sixth Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Circuit theory, decibels, impedance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-semi",
+  "title": "Lessons in Electric Circuits: Semiconductors",
+  "edition": "Fifth Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Amplifier/semiconductor background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-digi",
+  "title": "Lessons in Electric Circuits: Digital",
+  "edition": "Fourth Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Digital/lab content, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-ref",
+  "title": "Lessons in Electric Circuits: Reference",
+  "edition": "Fourth Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Circuit theory, decibels, impedance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-exp",
+  "title": "Lessons in Electric Circuits: Experiments",
+  "edition": "First Edition, last update November 06, 2021",
+  "aiProcessing": "review selected passages",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Digital/lab content, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "fcc-part97-2025",
+  "title": "47 CFR Part 97, Amateur Radio Service",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Amateur service rules (power limits, bands); only band/power constants if rftk ships presets",
+  "humanReviewTask": null
+ },
+ {
+  "id": "fcc-part97-2026-12-10",
+  "title": "47 CFR Part 97, Amateur Radio Service",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Amateur service rules (power limits, bands); only band/power constants if rftk ships presets",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nasa-soa-2026",
+  "title": "State-of-the-Art Small Spacecraft Technology",
+  "edition": "",
+  "aiProcessing": "review",
+  "dispositions": [
+   "hardware-performance"
+  ],
+  "modelAreas": [
+   "NOISE/LINK",
+   "COMP",
+   "ANT"
+  ],
+  "usefulFor": "Small-spacecraft comms survey: typical radio EIRP, antenna gain, data rates for sanity ranges",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nasa-basics",
+  "title": "Basics of Space Flight (including Electromagnetics and Deep Space Network)",
+  "edition": "18 chapter HTML snapshot, 2026-12-12. External media remain at publisher.",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT"
+  ],
+  "usefulFor": "Excluded; metadata only: EM and antenna background, not citable for numbers",
+  "humanReviewTask": null
+ },
+ {
+  "id": "openstax-physics",
+  "title": "Physics",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: general physics background (waves, Doppler)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "steer-1",
+  "title": "Microwave and RF Design: Radio Systems",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK",
+   "ANT",
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Excluded; metadata only: textbook for derivations (Friis, noise, S-parameters, mixers, amplifiers); human consults",
+  "humanReviewTask": "Human consults Microwave and RF Design: Radio Systems for derivation cross-check of the matching rftk NOISE/LINK/ANT/MOD/INSTR formulas; no AI reading."
+ },
+ {
+  "id": "steer-2",
+  "title": "Microwave and RF Design: Transmission Lines",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: textbook for derivations (Friis, noise, S-parameters, mixers, amplifiers); human consults",
+  "humanReviewTask": "Human consults Microwave and RF Design: Transmission Lines for derivation cross-check of the matching rftk FUND formulas; no AI reading."
+ },
+ {
+  "id": "steer-3",
+  "title": "Microwave and RF Design: Networks",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP",
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: textbook for derivations (Friis, noise, S-parameters, mixers, amplifiers); human consults",
+  "humanReviewTask": "Human consults Microwave and RF Design: Networks for derivation cross-check of the matching rftk COMP/FUND formulas; no AI reading."
+ },
+ {
+  "id": "steer-4",
+  "title": "Microwave and RF Design: Modules",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: textbook for derivations (Friis, noise, S-parameters, mixers, amplifiers); human consults",
+  "humanReviewTask": "Human consults Microwave and RF Design: Modules for derivation cross-check of the matching rftk COMP formulas; no AI reading."
+ },
+ {
+  "id": "steer-5",
+  "title": "Microwave and RF Design: Amplifiers and Oscillators",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: textbook for derivations (Friis, noise, S-parameters, mixers, amplifiers); human consults",
+  "humanReviewTask": "Human consults Microwave and RF Design: Amplifiers and Oscillators for derivation cross-check of the matching rftk COMP/NOISE/LINK formulas; no AI reading."
+ },
+ {
+  "id": "adi-mt080",
+  "title": "MT-080 Mixers and Modulators",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: mixer spurs and conversion loss tutorial",
+  "humanReviewTask": "Human checks mixer conversion loss, image and spur-product formulas against MT-080."
+ },
+ {
+  "id": "keysight-an150",
+  "title": "AN 150 Spectrum Analysis Basics",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "test-methodology",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Excluded; metadata only: spectrum analyzer RBW, detectors, DANL, noise marker corrections",
+  "humanReviewTask": "Human checks RBW noise-bandwidth, detector (peak/sample/average) and noise-marker correction behavior against AN 150."
+ },
+ {
+  "id": "rs",
+  "title": "RF measurement application notes",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "test-methodology",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR",
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: vendor measurement notes (EVM, ACPR, compression)",
+  "humanReviewTask": "Human selects relevant app notes for compression/ACPR/EVM definitions."
+ },
+ {
+  "id": "mini-circuits",
+  "title": "RF engineering articles",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "hardware-performance",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: component datasheet/article collection (P1dB, IP3, filters, couplers)",
+  "humanReviewTask": "Human picks datasheet values to use as hardware-performance sanity ranges."
+ },
+ {
+  "id": "ntrs",
+  "title": "Technical Reports Server",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "libretexts",
+  "title": "Engineering library",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "mit-ocw",
+  "title": "Electrical engineering courses",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "hambook",
+  "title": "Technician and General HamBooks",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kb6nu",
+  "title": "No Nonsense Study Guides",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "arrl-manual",
+  "title": "Ham Radio License Manual",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "arrl-instructors",
+  "title": "Instructor resources",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "arrl-tech-prep",
+  "title": "Tech Prep Resource Library",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded collection record; metadata only, human reference at most",
+  "humanReviewTask": null
+ },
+ {
+  "id": "signal-hunter",
+  "title": "Signal Hunter campaign scenarios",
+  "edition": "",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Game campaign scenarios; not a physical reference",
+  "humanReviewTask": null
+ },
+ {
+  "id": "hq-standing-wave-ratio",
+  "title": "Standing-wave ratio on a feed line",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "VSWR / reflection explanation; check VSWR, return loss, mismatch loss formulas",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-10-p15",
+  "title": "Introduction to Wave Propagation, Transmission Lines, and Antennas, selected prose on PDF page 15",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "PROP"
+  ],
+  "usefulFor": "Approved selected passage: Transmission line, VSWR, antenna and propagation basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-12-p14",
+  "title": "Modulation, selected prose on PDF page 14",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Approved selected passage: AM/FM/pulse modulation background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-17-p16",
+  "title": "Radio-Frequency Communications Principles, selected prose on PDF page 16",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Approved selected passage: RF comms transmitters/receivers background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "kuphaldt-dc-p67",
+  "title": "Lessons in Electric Circuits: Direct Current, selected prose on PDF page 67",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Circuit theory, decibels, impedance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-01-a",
+  "title": "NEETS Module 1: Matter, Energy, and Direct Current",
+  "edition": "NAVEDTRA 14173A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-02-a",
+  "title": "NEETS Module 2: Alternating Current and Transformers",
+  "edition": "NAVEDTRA 14174A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): AC, reactance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-03-a",
+  "title": "NEETS Module 3: Circuit Protection, Control, and Measurement",
+  "edition": "NAVEDTRA 14175A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-04-a",
+  "title": "NEETS Module 4: Electrical Conductors, Wiring Techniques, and Schematic Reading",
+  "edition": "NAVEDTRA 14176A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-05-a",
+  "title": "NEETS Module 5: Generators and Motors",
+  "edition": "NAVEDTRA 14177A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-06-a",
+  "title": "NEETS Module 6: Electronic Emission, Tubes, and Power Supplies",
+  "edition": "NAVEDTRA 14178A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-07-a",
+  "title": "NEETS Module 7: Solid-State Devices and Power Supplies",
+  "edition": "NAVEDTRA 14179A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-08-a",
+  "title": "NEETS Module 8: Amplifiers",
+  "edition": "NAVEDTRA 14180A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Amplifier classes, gain, bias background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-09-a",
+  "title": "NEETS Module 9: Wave Generation and Wave Shaping",
+  "edition": "NAVEDTRA 14181A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Oscillators and wave shaping background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-10-a",
+  "title": "NEETS Module 10: Wave Propagation, Transmission Lines, and Antennas",
+  "edition": "NAVEDTRA 14182A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "PROP"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Transmission line, VSWR, antenna and propagation basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-11-a",
+  "title": "NEETS Module 11: Microwave Principles",
+  "edition": "NAVEDTRA 14183A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP",
+   "ANT"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Waveguides, microwave components, couplers",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-12-a",
+  "title": "NEETS Module 12: Modulation",
+  "edition": "NAVEDTRA 14184A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): AM/FM/pulse modulation background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-13-a",
+  "title": "NEETS Module 13: Number Systems and Logic Circuits",
+  "edition": "NAVEDTRA 14185A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-15-a",
+  "title": "NEETS Module 15: Principles of Synchros, Servos, and Gyros",
+  "edition": "NAVEDTRA 14187A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-16-a",
+  "title": "NEETS Module 16: Test Equipment",
+  "edition": "NAVEDTRA 14188A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "test-methodology",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Test equipment basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-17-a",
+  "title": "NEETS Module 17: Radio-Frequency Communications Principles",
+  "edition": "NAVEDTRA 14189A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): RF comms transmitters/receivers background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-18-a",
+  "title": "NEETS Module 18: Radar Principles",
+  "edition": "NAVEDTRA 14190A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "ANT",
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Radar principles, beamwidth and range background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-21-a",
+  "title": "NEETS Module 21: Test Methods and Practices",
+  "edition": "NAVEDTRA 14193A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "test-methodology",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Excluded; metadata only (A edition of module): Test methods and measurement practice",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-22-a",
+  "title": "NEETS Module 22: Digital Computing",
+  "edition": "NAVEDTRA 14194A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-23-a",
+  "title": "NEETS Module 23: Magnetic Recording",
+  "edition": "NAVEDTRA 14195A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-24-a",
+  "title": "NEETS Module 24: Fiber Optics",
+  "edition": "NAVEDTRA 14196A",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; metadata only (A edition of module): Not RF math (DC, power, digital, recording, fiber, synchros)",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nps-ec3630-overview",
+  "title": "Overview of Electromagnetic Wave Propagation",
+  "edition": "EC3630, version 1.2.4",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "PROP",
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: propagation course notes (refraction, ducting, near-surface)",
+  "humanReviewTask": "Human checks sky/surface propagation assumptions against EC3630 notes if rftk models refractivity."
+ },
+ {
+  "id": "nps-ec3630-near-surface",
+  "title": "Propagation Near the Earth’s Surface",
+  "edition": "EC3630, version 1.8.4",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "PROP",
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: propagation course notes (refraction, ducting, near-surface)",
+  "humanReviewTask": "Human checks sky/surface propagation assumptions against EC3630 notes if rftk models refractivity."
+ },
+ {
+  "id": "nps-ew-2016",
+  "title": "Fleet Concentration Areas quarterly newsletter",
+  "edition": "Spring 2016 program announcements",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; newsletter/brochure, not technical",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nps-ew-brochure",
+  "title": "Electronic warfare certificate program brochure",
+  "edition": "April 2021 imprint",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; newsletter/brochure, not technical",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nawcwd-tp8347-2013",
+  "title": "Electronic Warfare and Radar Systems Engineering Handbook",
+  "edition": "NAWCWD TP 8347, fourth edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "NOISE/LINK",
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: EW/radar handbook with link, antenna, receiver equations (dB, Friis, radar equation)",
+  "humanReviewTask": "Human cross-checks rftk dB conversions, free-space loss, antenna gain/beamwidth and receiver sensitivity against the handbook."
+ },
+ {
+  "id": "nawcwd-tp8347-2013-complete",
+  "title": "Electronic Warfare and Radar Systems Engineering Handbook",
+  "edition": "NAWCWD TP 8347, fourth edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "NOISE/LINK",
+   "COMP"
+  ],
+  "usefulFor": "Excluded; metadata only: EW/radar handbook with link, antenna, receiver equations (dB, Friis, radar equation)",
+  "humanReviewTask": "Human cross-checks rftk dB conversions, free-space loss, antenna gain/beamwidth and receiver sensitivity against the handbook."
+ },
+ {
+  "id": "mit-ocw-6.013",
+  "title": "MIT 6.013: Electromagnetics and Applications",
+  "edition": "Spring 2009",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "ANT",
+   "FUND"
+  ],
+  "usefulFor": "Excluded; metadata only: university course materials for derivations",
+  "humanReviewTask": "Human consults course for derivation cross-check of ANT/FUND formulas."
+ },
+ {
+  "id": "mit-ocw-6.776",
+  "title": "MIT 6.776: High Speed Communication Circuits",
+  "edition": "Spring 2005",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "COMP",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: university course materials for derivations",
+  "humanReviewTask": "Human consults course for derivation cross-check of COMP/NOISE/LINK formulas."
+ },
+ {
+  "id": "mit-ocw-6.630",
+  "title": "MIT 6.630: Electromagnetics",
+  "edition": "Fall 2006",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT"
+  ],
+  "usefulFor": "Excluded; metadata only: university course materials for derivations",
+  "humanReviewTask": "Human consults course for derivation cross-check of FUND/ANT formulas."
+ },
+ {
+  "id": "mit-ocw-res.ll-001",
+  "title": "MIT RES.LL-001: Introduction to Radar Systems",
+  "edition": "Spring 2007",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "ANT",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: university course materials for derivations",
+  "humanReviewTask": "Human consults course for derivation cross-check of ANT/NOISE/LINK formulas."
+ },
+ {
+  "id": "mit-ocw-16.851",
+  "title": "MIT 16.851: Satellite Engineering",
+  "edition": "Fall 2003",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "independent-derivation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK",
+   "ANT"
+  ],
+  "usefulFor": "Excluded; metadata only: university course materials for derivations",
+  "humanReviewTask": "Human consults course for derivation cross-check of NOISE/LINK/ANT formulas."
+ },
+ {
+  "id": "stp-11-25s14-2005",
+  "title": "Soldier's Manual and Trainer's Guide, MOS 25S, Satellite Communications Systems Operator-Maintainer, Skill Levels 1, 2, 3, and 4",
+  "edition": "STP 11-25S14-SM-TG",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: satcom operations primer, frequency bands and link concepts",
+  "humanReviewTask": "Human may check band/terminology usage in docs against the source."
+ },
+ {
+  "id": "atp-6-02-54-2020",
+  "title": "Techniques for Satellite Communications",
+  "edition": "ATP 6-02.54",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: satcom operations primer, frequency bands and link concepts",
+  "humanReviewTask": "Human may check band/terminology usage in docs against the source."
+ },
+ {
+  "id": "usaf-au18-2023",
+  "title": "AU-18 Space Primer",
+  "edition": "Third edition",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: satcom operations primer, frequency bands and link concepts",
+  "humanReviewTask": "Human may check band/terminology usage in docs against the source."
+ },
+ {
+  "id": "uscg-gmdss-2023",
+  "title": "Global Maritime Distress and Safety System (GMDSS) Guide for U.S. Flagged Vessels",
+  "edition": "Revision 2",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; GMDSS/exam syllabus, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "canada-ric26",
+  "title": "RIC-26: Syllabus for the General Operator Certificate (GOC)",
+  "edition": "Issue 5; updated October 2011; Annex A updated September 2025",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; GMDSS/exam syllabus, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ussf-sfdd1-2025",
+  "title": "Space Force Doctrine Document 1: The Space Force",
+  "edition": "SFDD-1",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ussf-mission-delta-8",
+  "title": "Mission Delta 8: Satellite Communications",
+  "edition": "Unit fact sheet",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "qualitative-explanation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Excluded; metadata only: satcom operations primer, frequency bands and link concepts",
+  "humanReviewTask": "Human may check band/terminology usage in docs against the source."
+ },
+ {
+  "id": "ccg-course-211",
+  "title": "211: Global Maritime Distress and Safety System (GMDSS)",
+  "edition": "Marine Navigation training course outline",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; GMDSS/exam syllabus, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "royal-navy-imtt-gmdss",
+  "title": "IMTT: Global Maritime Distress Safety System (GMDSS)",
+  "edition": "International Maritime Training Team course outline",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "standards-implementation"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Excluded; GMDSS/exam syllabus, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nato-nci-catalogue-2024",
+  "title": "NCI Academy Cyberspace Learning Catalogue",
+  "edition": "2024 v8",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nato-nci-catalogue-2021",
+  "title": "NCI Academy Course Catalogue",
+  "edition": "2021 v5",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nist-ir-8401",
+  "title": "Satellite Ground Segment: Applying the Cybersecurity Framework to Satellite Command and Control",
+  "edition": "NIST IR 8401, December 2022",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "cisa-fbi-aa22-076a",
+  "title": "Strengthening Cybersecurity of SATCOM Network Providers and Customers",
+  "edition": "AA22-076A, updated May 10, 2022",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "itu-r-p618-14",
+  "title": "Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+  "edition": "Recommendation ITU-R P.618-14",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "standards-implementation",
+   "human-only-review"
+  ],
+  "modelAreas": [
+   "PROP",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Authoritative P.618-14 text for rain/scintillation/total attenuation; excluded from AI, so only humans can check conformance",
+  "humanReviewTask": "Human reviewer compares rftk P.618-14 implementation (rain exceedance scaling, scintillation, cloud/gas combination, sky noise temperature) to the licensed PDF, section by section, and records edition and equation numbers."
+ },
+ {
+  "id": "viasat-ka-sat-2022",
+  "title": "KA-SAT Network cyber attack overview",
+  "edition": "Operator incident report",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "ccsds-350-7-g-2",
+  "title": "Security Guide for Mission Planners",
+  "edition": "CCSDS 350.7-G-2, Green Book, issue 2",
+  "aiProcessing": "excluded",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nist-ir-8401-audience",
+  "title": "Satellite Ground Segment: Applying the Cybersecurity Framework to Satellite Command and Control (audience)",
+  "edition": "NIST IR 8401, December 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nist-ir-8401-profile-design",
+  "title": "Satellite Ground Segment: Applying the Cybersecurity Framework to Satellite Command and Control (profile design)",
+  "edition": "NIST IR 8401, December 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nist-ir-8401-event-correlation",
+  "title": "Satellite Ground Segment: Applying the Cybersecurity Framework to Satellite Command and Control (event correlation)",
+  "edition": "NIST IR 8401, December 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nist-ir-8401-recovery-testing",
+  "title": "Satellite Ground Segment: Applying the Cybersecurity Framework to Satellite Command and Control (recovery testing)",
+  "edition": "NIST IR 8401, December 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "cisa-fbi-aa22-076a-action-summary",
+  "title": "Strengthening Cybersecurity of SATCOM Network Providers and Customers (action summary)",
+  "edition": "AA22-076A, updated May 10, 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "cisa-fbi-aa22-076a-provider-monitoring",
+  "title": "Strengthening Cybersecurity of SATCOM Network Providers and Customers (provider monitoring)",
+  "edition": "AA22-076A, updated May 10, 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "cisa-fbi-aa22-076a-joint-mitigations",
+  "title": "Strengthening Cybersecurity of SATCOM Network Providers and Customers (joint mitigations)",
+  "edition": "AA22-076A, updated May 10, 2022",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Cybersecurity/doctrine/training catalogue; no RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-01-rf-glossary",
+  "title": "Introduction to Matter, Energy, and Direct Current — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-02-rf-glossary",
+  "title": "Introduction to Alternating Current and Transformers — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Approved glossary entries: AC, reactance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-03-rf-glossary",
+  "title": "Introduction to Circuit Protection, Control, and Measurement — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-06-rf-glossary",
+  "title": "Introduction to Electronic Emission, Tubes, and Power Supplies — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-07-rf-glossary",
+  "title": "Introduction to Solid-State Devices and Power Supplies — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-08-rf-glossary",
+  "title": "Introduction to Amplifiers — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Approved glossary entries: Amplifier classes, gain, bias background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-09-rf-glossary",
+  "title": "Introduction to Wave-Generation and Wave-Shaping — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Approved glossary entries: Oscillators and wave shaping background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-10-rf-glossary",
+  "title": "Introduction to Wave Propagation, Transmission Lines, and Antennas — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "PROP"
+  ],
+  "usefulFor": "Approved glossary entries: Transmission line, VSWR, antenna and propagation basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-12-rf-glossary",
+  "title": "Modulation — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Approved glossary entries: AM/FM/pulse modulation background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-15-rf-glossary",
+  "title": "Principles of Synchros, Servos, and Gyros — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-20-rf-glossary",
+  "title": "Master Glossary — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Approved glossary entries: Glossary of terms",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-02-a-rf-glossary",
+  "title": "NEETS Module 2: Alternating Current and Transformers — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Approved glossary entries: AC, reactance, resonance background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-03-a-rf-glossary",
+  "title": "NEETS Module 3: Circuit Protection, Control, and Measurement — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-06-a-rf-glossary",
+  "title": "NEETS Module 6: Electronic Emission, Tubes, and Power Supplies — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-07-a-rf-glossary",
+  "title": "NEETS Module 7: Solid-State Devices and Power Supplies — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-08-a-rf-glossary",
+  "title": "NEETS Module 8: Amplifiers — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Approved glossary entries: Amplifier classes, gain, bias background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-09-a-rf-glossary",
+  "title": "NEETS Module 9: Wave Generation and Wave Shaping — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "COMP"
+  ],
+  "usefulFor": "Approved glossary entries: Oscillators and wave shaping background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-10-a-rf-glossary",
+  "title": "NEETS Module 10: Wave Propagation, Transmission Lines, and Antennas — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation",
+   "independent-derivation"
+  ],
+  "modelAreas": [
+   "FUND",
+   "ANT",
+   "PROP"
+  ],
+  "usefulFor": "Approved glossary entries: Transmission line, VSWR, antenna and propagation basics",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-12-a-rf-glossary",
+  "title": "NEETS Module 12: Modulation — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "MOD/INSTR"
+  ],
+  "usefulFor": "Approved glossary entries: AM/FM/pulse modulation background",
+  "humanReviewTask": null
+ },
+ {
+  "id": "neets-15-a-rf-glossary",
+  "title": "NEETS Module 15: Principles of Synchros, Servos, and Gyros — selected glossary entries",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "Approved glossary entries, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "itu-r-p618-14-lesson",
+  "title": "Rain attenuation and link margin",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "PROP",
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Approved prose on rain attenuation and link margin for docs wording",
+  "humanReviewTask": null
+ },
+ {
+  "id": "usaf-au18-2023-lesson",
+  "title": "Uplink and downlink frequencies",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Approved lesson prose for docs wording",
+  "humanReviewTask": null
+ },
+ {
+  "id": "atp-6-02-54-2020-lesson",
+  "title": "Reading a bandwidth specification",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Approved lesson prose for docs wording",
+  "humanReviewTask": null
+ },
+ {
+  "id": "nawcwd-tp8347-2013-lesson",
+  "title": "Cable termination and reflected power",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "FUND"
+  ],
+  "usefulFor": "Approved lesson on cable termination and reflected power; VSWR wording",
+  "humanReviewTask": null
+ },
+ {
+  "id": "uscg-gmdss-2023-lesson",
+  "title": "What a distress alert tells a rescue coordinator",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "qualitative-explanation"
+  ],
+  "modelAreas": [
+   "NOISE/LINK"
+  ],
+  "usefulFor": "Approved lesson prose for docs wording",
+  "humanReviewTask": null
+ },
+ {
+  "id": "royal-navy-imtt-gmdss-overview",
+  "title": "Introduction to GMDSS course overview",
+  "edition": "",
+  "aiProcessing": "approved-text",
+  "dispositions": [
+   "unrelated"
+  ],
+  "modelAreas": [],
+  "usefulFor": "GMDSS overview prose, not RF math",
+  "humanReviewTask": null
+ },
+ {
+  "id": "itu-rpy",
+  "title": "ITU-Rpy (Python ITU-R propagation library)",
+  "edition": "MIT, commit f739993c",
+  "aiProcessing": "not-in-manifest (MIT code, validation vectors)",
+  "dispositions": [
+   "numerical-validation"
+  ],
+  "modelAreas": [
+   "PROP"
+  ],
+  "usefulFor": "Independent-implementation oracle for P.838, P.618, P.676, P.840, P.372 etc.; shares ValEx vectors with itupm-jl, so not independent of it",
+  "humanReviewTask": "Human adds both new sources to source-manifest.json with license evidence and notes shared ITU SG3 ValEx lineage.",
+  "lineage": "ITU SG3 validation examples (CG-3M3J-13-ValEx-Rev8.3.0.xlsx)"
+ },
+ {
+  "id": "itupm-jl-valex-8.3.0",
+  "title": "ITUPropagationModels.jl and ITU SG3 validation workbook CG-3M3J-13-ValEx-Rev8.3.0.xlsx",
+  "edition": "MIT, commit cc49deb0; xlsx sha256 5d2f4b6789de111de50b2be0cc91d9518c873d0e97299e4328abce55088af768",
+  "aiProcessing": "not-in-manifest (MIT code, validation vectors)",
+  "dispositions": [
+   "numerical-validation",
+   "test-methodology"
+  ],
+  "modelAreas": [
+   "PROP"
+  ],
+  "usefulFor": "Official SG3 validation example workbook (vectors for P.838/P.618/P.676/P.840 etc.) plus Julia implementation; vectors shared with itu-rpy, so agreement between the two is not independent proof",
+  "humanReviewTask": "Human confirms workbook revision 8.3.0 matches the ITU edition of each rftk propagation model, and that the workbook supplies tolerances.",
+  "lineage": "ITU SG3 validation examples (shared with itu-rpy)"
+ }
+]

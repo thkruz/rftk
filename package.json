@@ -1,0 +1,46 @@
+{
+  "name": "rftk",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "description": "RF Toolkit: independently validated RF engineering mathematics (decibels, link budgets, noise, ITU-R propagation).",
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check src test validation/lib scripts",
+    "test": "vitest run",
+    "test:full": "RFTK_FULL=1 vitest run",
+    "report": "tsx scripts/accuracy-report.ts",
+    "mutate": "tsx scripts/mutation-check.ts",
+    "bench": "tsx scripts/bench.ts",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm verify:pack"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "fast-check": "^4.11.0",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

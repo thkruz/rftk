@@ -1,0 +1,162 @@
+{
+ "schema": "rftk-fixture/1",
+ "meta": {
+  "sourceId": "itu-r-sg3-valex-8.3.0",
+  "edition": "CG-3M3J-13-ValEx-Rev8.3.0",
+  "sha256": "5d2f4b6789de111de50b2be0cc91d9518c873d0e97299e4328abce55088af768",
+  "extractor": "validation/scripts/extract_valex.py@1.0.0",
+  "expectedRowCount": 5,
+  "model": "PROP-GAS-P676-SPECIFIC",
+  "method": "ITU-R P.676-13 Annex 1 eq. 1-9",
+  "sheet": "P.676-13 SpAtt",
+  "edition_match": "same-edition",
+  "inputs": [
+   "f",
+   "p_dry",
+   "T",
+   "rho"
+  ],
+  "outputs": [
+   "e",
+   "d",
+   "NppOxygen",
+   "gammaO",
+   "NppWater",
+   "gammaW"
+  ]
+ },
+ "columns": [
+  {
+   "key": "f",
+   "unit": "GHz",
+   "column": "row19"
+  },
+  {
+   "key": "p_dry",
+   "unit": "hPa",
+   "column": "row20"
+  },
+  {
+   "key": "e",
+   "unit": "hPa",
+   "column": "row21"
+  },
+  {
+   "key": "T",
+   "unit": "K",
+   "column": "row22"
+  },
+  {
+   "key": "rho",
+   "unit": "g/m3",
+   "column": "row23"
+  },
+  {
+   "key": "d",
+   "unit": "GHz",
+   "column": "row26"
+  },
+  {
+   "key": "NppOxygen",
+   "unit": "1",
+   "column": "row27"
+  },
+  {
+   "key": "gammaO",
+   "unit": "dB/km",
+   "column": "row28"
+  },
+  {
+   "key": "NppWater",
+   "unit": "1",
+   "column": "row27"
+  },
+  {
+   "key": "gammaW",
+   "unit": "dB/km",
+   "column": "row28"
+  }
+ ],
+ "rows": [
+  {
+   "sourceRow": 19,
+   "column": "E",
+   "values": {
+    "f": 12.0,
+    "p_dry": 1013.25,
+    "e": 9.97288878634056,
+    "T": 288.15,
+    "rho": 7.5,
+    "d": 0.59178012888566,
+    "NppOxygen": 0.00398272164321134,
+    "gammaO": 0.00869826406877357,
+    "NppWater": 0.00436602024736535,
+    "gammaW": 0.00953538822024593
+   }
+  },
+  {
+   "sourceRow": 19,
+   "column": "F",
+   "values": {
+    "f": 20.0,
+    "p_dry": 1013.25,
+    "e": 9.97288878634056,
+    "T": 288.15,
+    "rho": 7.5,
+    "d": 0.59178012888566,
+    "NppOxygen": 0.00326471166972736,
+    "gammaO": 0.0118835504778076,
+    "NppWater": 0.026661347476679,
+    "gammaW": 0.0970473048151117
+   }
+  },
+  {
+   "sourceRow": 19,
+   "column": "G",
+   "values": {
+    "f": 60.0,
+    "p_dry": 1013.25,
+    "e": 9.97288878634056,
+    "T": 288.15,
+    "rho": 7.5,
+    "d": 0.59178012888566,
+    "NppOxygen": 1.33914604363425,
+    "gammaO": 14.6234747964861,
+    "NppWater": 0.01417965573592,
+    "gammaW": 0.154841840636247
+   }
+  },
+  {
+   "sourceRow": 19,
+   "column": "H",
+   "values": {
+    "f": 90.0,
+    "p_dry": 1013.25,
+    "e": 9.97288878634056,
+    "T": 288.15,
+    "rho": 7.5,
+    "d": 0.59178012888566,
+    "NppOxygen": 0.00237299823396969,
+    "gammaO": 0.0388697110724235,
+    "NppWater": 0.0208774966069708,
+    "gammaW": 0.341973394422181
+   }
+  },
+  {
+   "sourceRow": 19,
+   "column": "I",
+   "values": {
+    "f": 130.0,
+    "p_dry": 1013.25,
+    "e": 9.97288878634056,
+    "T": 288.15,
+    "rho": 7.5,
+    "d": 0.59178012888566,
+    "NppOxygen": 0.00175439913776512,
+    "gammaO": 0.0415090835995228,
+    "NppWater": 0.0317770373476809,
+    "gammaW": 0.751844703646129
+   }
+  }
+ ]
+}
