@@ -76,9 +76,9 @@ export function mismatchFromReflection(gammaMagnitude: number): MismatchResult {
 
 /** Real load on a real (lossless line) characteristic impedance, measured at the load: |Gamma| = |ZL - Z0| / (ZL + Z0). */
 export function mismatchForResistiveLoad(params: { loadOhms: number; characteristicOhms: number }): MismatchResult {
-  requireNonNegative('loadOhms', params.loadOhms, 'ohm');
   requirePositive('characteristicOhms', params.characteristicOhms, 'ohm');
-  if (params.loadOhms === Number.POSITIVE_INFINITY) return mismatchFromReflection(1);
+  if (params.loadOhms === Number.POSITIVE_INFINITY) return mismatchFromReflection(1); // open circuit
+  requireNonNegative('loadOhms', params.loadOhms, 'ohm');
   return mismatchFromReflection(Math.abs(params.loadOhms - params.characteristicOhms) / (params.loadOhms + params.characteristicOhms));
 }
 
