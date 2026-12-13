@@ -1,0 +1,2629 @@
+{
+ "schema": "rftk-accuracy-report/1",
+ "version": "0.1.0-rc.1",
+ "revision": "d95a73f",
+ "generated": "2026-12-13T12:07:08.070Z",
+ "node": "v24.22.1",
+ "totalCases": 9593,
+ "problems": [],
+ "models": [
+  {
+   "id": "PROP-RAIN-P838",
+   "title": "Specific rain attenuation",
+   "status": "validated",
+   "method": "ITU-R P.838-3",
+   "domain": "1-1000 GHz (validated vectors at 14.25 and 29 GHz only; coefficient curves otherwise unverified against a second source)",
+   "approximations": [
+    "P.838-3 is a regression fit to scattering calculations; fit error is not stated by this library"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "tilt 0 (horizontal)",
+     "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 0)"
+    },
+    {
+     "id": "tilt 90 (vertical)",
+     "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 90)"
+    },
+    {
+     "id": "oblique tilt (e.g. 45 circular)",
+     "coveredBy": ""
+    },
+    {
+     "id": "zero rain",
+     "coveredBy": "test/rain.test.ts analytical limit"
+    }
+   ],
+   "outputs": 7,
+   "cases": 448,
+   "failed": 0,
+   "uncoveredBranches": [
+    "oblique tilt (e.g. 45 circular)"
+   ]
+  },
+  {
+   "id": "PROP-RAIN-P618",
+   "title": "Annual rain attenuation statistics",
+   "status": "partially-validated",
+   "method": "ITU-R P.618-14 section 2.2.1.1",
+   "domain": "1-55 GHz, p 0.001-5 %, elevation (0, 90] deg",
+   "approximations": [
+    "P.618 is a statistical prediction; real annual statistics scatter by tens of percent (P.618 test variable)"
+   ],
+   "unsupported": [
+    "P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR)",
+    "frequency scaling, site diversity"
+   ],
+   "branches": [
+    {
+     "id": "elevation >= 5 deg slant length",
+     "coveredBy": "SG3 8.3.0 P.618-14 A_Rain rows"
+    },
+    {
+     "id": "elevation < 5 deg curved-Earth slant length",
+     "coveredBy": ""
+    },
+    {
+     "id": "zeta > theta / zeta <= theta (step 6)",
+     "coveredBy": "SG3 8.3.0 rows (zeta > theta only verified)"
+    },
+    {
+     "id": "|lat| < 36 beta branch",
+     "coveredBy": "SG3 8.3.0 row 28 (33.94 N, beta 0.0103)"
+    },
+    {
+     "id": "elevation < 25 deg beta term",
+     "coveredBy": ""
+    },
+    {
+     "id": "station above rain height",
+     "coveredBy": "test/rain.test.ts analytical limit"
+    }
+   ],
+   "outputs": 9,
+   "cases": 576,
+   "failed": 0,
+   "uncoveredBranches": [
+    "elevation < 5 deg curved-Earth slant length",
+    "elevation < 25 deg beta term"
+   ]
+  },
+  {
+   "id": "PROP-GAS-P676-SPECIFIC",
+   "title": "Specific attenuation by oxygen and water vapour",
+   "status": "validated",
+   "method": "ITU-R P.676-13 Annex 1 eq. 1-9",
+   "domain": "1-1000 GHz; validated 1-350 GHz at one surface atmosphere and 2.8e-4 to 1013 hPa along the P.835 profile at 28 GHz",
+   "approximations": [],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "oxygen lines + dry continuum",
+     "coveredBy": "SpAtt sweep, layers"
+    },
+    {
+     "id": "water-vapour lines",
+     "coveredBy": "SpAtt sweep, layers"
+    }
+   ],
+   "outputs": 7,
+   "cases": 1080,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-GAS-P676-A1-SLANT",
+   "title": "Slant-path gaseous attenuation by layered integration",
+   "status": "validated",
+   "method": "ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453",
+   "domain": "non-negative apparent elevation; heights 0-100 km; validated at 28 GHz, 30 deg",
+   "approximations": [
+    "P.835-6 global mean profile stands in for the actual atmosphere"
+   ],
+   "unsupported": [
+    "negative apparent elevation (section 2.2.2)",
+    "seasonal/latitude P.835 profiles"
+   ],
+   "branches": [
+    {
+     "id": "fixed layering eq. 14-15",
+     "coveredBy": "SG3 A1a"
+    },
+    {
+     "id": "scaled layering eq. 16",
+     "coveredBy": "SG3 A1b examples 1-2"
+    },
+    {
+     "id": "low elevation (< 5 deg)",
+     "coveredBy": ""
+    }
+   ],
+   "outputs": 15,
+   "cases": 7388,
+   "failed": 0,
+   "uncoveredBranches": [
+    "low elevation (< 5 deg)"
+   ]
+  },
+  {
+   "id": "PROP-GAS-P676-A2-INST",
+   "title": "Instantaneous slant-path gaseous attenuation from surface conditions",
+   "status": "partially-validated",
+   "method": "ITU-R P.676-13 Annex 2 sections 1.1 and 2.1",
+   "domain": "1-350 GHz, 5-90 deg; validated only at 38.5 and 39.5 GHz, 45 deg",
+   "approximations": [
+    "equivalent-height approximation; h0 interpolated linearly on a 0.5 GHz grid"
+   ],
+   "unsupported": [
+    "Annex 2 statistical method (needs P.2145 maps)",
+    "elevation < 5 deg"
+   ],
+   "branches": [
+    {
+     "id": "h0 at table node",
+     "coveredBy": "SG3 A2_INST (38.5, 39.5 GHz)"
+    },
+    {
+     "id": "h0 interpolated between nodes",
+     "coveredBy": ""
+    },
+    {
+     "id": "C and Ku band",
+     "coveredBy": ""
+    }
+   ],
+   "outputs": 9,
+   "cases": 90,
+   "failed": 0,
+   "uncoveredBranches": [
+    "h0 interpolated between nodes",
+    "C and Ku band"
+   ]
+  },
+  {
+   "id": "FUND-FSPL",
+   "title": "Free-space path loss",
+   "status": "validated",
+   "method": "20 log10(4 pi d f / c)",
+   "domain": "far field, vacuum",
+   "approximations": [],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "closed form",
+     "coveredBy": "mpmath benchmark + doubling property"
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "FUND-MISMATCH",
+   "title": "Reflection, VSWR, return and mismatch loss",
+   "status": "validated",
+   "method": "lossless line, resistive load",
+   "domain": "real impedances",
+   "approximations": [],
+   "unsupported": [
+    "complex loads",
+    "lossy lines"
+   ],
+   "branches": [
+    {
+     "id": "resistive load",
+     "coveredBy": "HQ 50/75 ohm benchmark"
+    },
+    {
+     "id": "open/short/matched",
+     "coveredBy": "analytical limits"
+    }
+   ],
+   "outputs": 3,
+   "cases": 3,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "NOISE-THERMAL",
+   "title": "kT and kTB",
+   "status": "validated",
+   "method": "SI exact k",
+   "domain": "T >= 0",
+   "approximations": [
+    "Rayleigh-Jeans (hf << kT); error ~hf/2kT, 1e-3 at 12 GHz and 290 K"
+   ],
+   "unsupported": [
+    "quantum noise correction"
+   ],
+   "branches": [
+    {
+     "id": "closed form",
+     "coveredBy": "mpmath benchmarks"
+    }
+   ],
+   "outputs": 2,
+   "cases": 2,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "NOISE-NF",
+   "title": "Noise figure / temperature",
+   "status": "validated",
+   "method": "T0 = 290 K",
+   "domain": "NF >= 0 dB",
+   "approximations": [],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "closed form",
+     "coveredBy": "mpmath benchmark"
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "NOISE-CASCADE",
+   "title": "Friis noise cascade",
+   "status": "validated",
+   "method": "Friis",
+   "domain": "matched stages, available gains",
+   "approximations": [
+    "matched interfaces assumed"
+   ],
+   "unsupported": [
+    "mismatch between stages"
+   ],
+   "branches": [
+    {
+     "id": "passive first stage",
+     "coveredBy": "NOISE-CASCADE-01"
+    },
+    {
+     "id": "active chain",
+     "coveredBy": "NOISE-CASCADE-02"
+    }
+   ],
+   "outputs": 1,
+   "cases": 2,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "NOISE-SKY",
+   "title": "Sky noise through an absorbing medium",
+   "status": "validated",
+   "method": "uniform slab radiative transfer",
+   "domain": "A >= 0 dB",
+   "approximations": [
+    "single mean medium temperature (caller supplies, typically 260-280 K)"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "closed form",
+     "coveredBy": "mpmath benchmark + limits"
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "LINK-COMBINE",
+   "title": "C/(N+I) combination",
+   "status": "validated",
+   "method": "reciprocal sum",
+   "domain": "independent contributions",
+   "approximations": [],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "closed form",
+     "coveredBy": "mpmath benchmark"
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": []
+  }
+ ],
+ "outputs": [
+  {
+   "model": "FUND-FSPL",
+   "output": "fsplDb",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "FUND-FSPL-01",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "FUND-MISMATCH",
+   "output": "gamma",
+   "unit": "1",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "FUND-MISMATCH-01:gamma",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "FUND-MISMATCH",
+   "output": "reflectedFraction",
+   "unit": "1",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.938893903907228e-18,
+   "maxRelError": 1.734723475976807e-16,
+   "meanSignedError": 6.938893903907228e-18,
+   "worstCase": "FUND-MISMATCH-01:fraction",
+   "errorPercentiles": {
+    "p50": 6.938893903907228e-18,
+    "p95": 6.938893903907228e-18,
+    "max": 6.938893903907228e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "FUND-MISMATCH",
+   "output": "vswr",
+   "unit": "1",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 1.4802973661668753e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "FUND-MISMATCH-01:vswr",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-COMBINE",
+   "output": "CNI",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": 1.2865914286781812e-16,
+   "meanSignedError": 1.7763568394002505e-15,
+   "worstCase": "LINK-COMBINE-01",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "NOISE-CASCADE",
+   "output": "Te",
+   "unit": "K",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "NOISE-CASCADE-01",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "NOISE-NF",
+   "output": "Te",
+   "unit": "K",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 2.422716944107848e-16,
+   "meanSignedError": 1.4210854715202004e-14,
+   "worstCase": "NOISE-NF-01",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "NOISE-SKY",
+   "output": "Tsky",
+   "unit": "K",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.842170943040401e-14,
+   "maxRelError": 2.0517132140980123e-16,
+   "meanSignedError": 2.842170943040401e-14,
+   "worstCase": "NOISE-SKY-01",
+   "errorPercentiles": {
+    "p50": 2.842170943040401e-14,
+    "p95": 2.842170943040401e-14,
+    "max": 2.842170943040401e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "NOISE-THERMAL",
+   "output": "kDb",
+   "unit": "dBW/K/Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "NOISE-K-01",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "NOISE-THERMAL",
+   "output": "kTB",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 1.2468375850074204e-16,
+   "meanSignedError": -1.4210854715202004e-14,
+   "worstCase": "NOISE-KTB-01",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "Agas",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.736589147100403e-13,
+   "maxRelError": 1.6432447571763368e-12,
+   "meanSignedError": 7.736589147100403e-13,
+   "worstCase": "itu-r-sg3-valex-8.3.0:A1a:Agas",
+   "errorPercentiles": {
+    "p50": 7.736589147100403e-13,
+    "p95": 7.736589147100403e-13,
+    "max": 7.736589147100403e-13
+   },
+   "domain": {
+    "f": [
+     28,
+     28
+    ],
+    "el": [
+     30,
+     30
+    ],
+    "h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "Agas_dB",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 1.7569279364693102e-13,
+   "maxRelError": 6.332615817138605e-13,
+   "meanSignedError": 8.97615315409439e-14,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1b:r24",
+   "errorPercentiles": {
+    "p50": 1.7569279364693102e-13,
+    "p95": 1.7569279364693102e-13,
+    "max": 1.7569279364693102e-13
+   },
+   "domain": {
+    "f_GHz": [
+     28,
+     28
+    ],
+    "hLower_km": [
+     1.3,
+     1.3
+    ],
+    "hUpper_km": [
+     8,
+     100
+    ],
+    "el_deg": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "bending",
+   "unit": "rad",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.774758283725532e-15,
+   "maxRelError": 6.888486276249612e-12,
+   "meanSignedError": 3.774758283725532e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:A1a:bending",
+   "errorPercentiles": {
+    "p50": 3.774758283725532e-15,
+    "p95": 3.774758283725532e-15,
+    "max": 3.774758283725532e-15
+   },
+   "domain": {
+    "f": [
+     28,
+     28
+    ],
+    "el": [
+     30,
+     30
+    ],
+    "h": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "bending_rad",
+   "unit": "rad",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 1.4832579608992091e-13,
+   "maxRelError": 3.2542321379839143e-10,
+   "meanSignedError": -4.3520742565306136e-14,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1b:r24",
+   "errorPercentiles": {
+    "p50": 1.4832579608992091e-13,
+    "p95": 1.4832579608992091e-13,
+    "max": 1.4832579608992091e-13
+   },
+   "domain": {
+    "f_GHz": [
+     28,
+     28
+    ],
+    "hLower_km": [
+     1.3,
+     1.3
+    ],
+    "hUpper_km": [
+     8,
+     100
+    ],
+    "el_deg": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "e",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 1.3552527156068805e-20,
+   "maxRelError": 5.690521129593503e-14,
+   "meanSignedError": -4.798679285675713e-24,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r805",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 6.617444900424222e-24,
+    "max": 1.3552527156068805e-20
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "gammaO",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 3.122502256758253e-17,
+   "maxRelError": 1.9948713006349496e-15,
+   "meanSignedError": 1.1121783044686332e-19,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r115",
+   "errorPercentiles": {
+    "p50": 3.469446951953614e-18,
+    "p95": 1.3877787807814457e-17,
+    "max": 3.122502256758253e-17
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "gammaW",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 4.163336342344337e-17,
+   "maxRelError": 5.762494636022265e-16,
+   "meanSignedError": -3.4402997876082676e-19,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r82",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 1.3877787807814457e-17,
+    "max": 4.163336342344337e-17
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "iLower",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1b:r24",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "f_GHz": [
+     28,
+     28
+    ],
+    "hLower_km": [
+     1.3,
+     1.3
+    ],
+    "hUpper_km": [
+     8,
+     100
+    ],
+    "el_deg": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "iUpper",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1b:r24",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "f_GHz": [
+     28,
+     28
+    ],
+    "hLower_km": [
+     1.3,
+     1.3
+    ],
+    "hUpper_km": [
+     8,
+     100
+    ],
+    "el_deg": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "m",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 2,
+   "distinctInputs": 2,
+   "passed": 2,
+   "failed": 0,
+   "maxAbsError": 7.589415207398531e-19,
+   "maxRelError": 7.67297759803122e-15,
+   "meanSignedError": -7.115076756936123e-19,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1b:r24",
+   "errorPercentiles": {
+    "p50": 7.589415207398531e-19,
+    "p95": 7.589415207398531e-19,
+    "max": 7.589415207398531e-19
+   },
+   "domain": {
+    "f_GHz": [
+     28,
+     28
+    ],
+    "hLower_km": [
+     1.3,
+     1.3
+    ],
+    "hUpper_km": [
+     8,
+     100
+    ],
+    "el_deg": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "n",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.2201403569593168e-16,
+   "meanSignedError": -2.4082928950654156e-19,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r674",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "P",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 5.685374729427631e-14,
+   "meanSignedError": -6.943341249478096e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r352",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 5.919743861770854e-17,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "p_dry",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 5.685386100199832e-14,
+   "meanSignedError": -6.943341249478096e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r352",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 5.919743861770854e-17,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "rho",
+   "unit": "g/m3",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 1.3552527156068805e-20,
+   "maxRelError": 5.694726307022444e-14,
+   "meanSignedError": -6.116493734985722e-24,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r805",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 1.3234889800848443e-23,
+    "max": 1.3552527156068805e-20
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A1-SLANT",
+   "output": "T",
+   "unit": "K",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 922,
+   "distinctInputs": 922,
+   "passed": 922,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A1_2.2.1a:r23",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "hMid": [
+     0.00005,
+     99.95685155939651
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "Agas",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 7.424862408432287e-16,
+   "meanSignedError": 4.4408920985006264e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r29",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "AOzenith",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 2.498001805406602e-16,
+   "maxRelError": 1.242707628680652e-15,
+   "meanSignedError": 6.106226635438361e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r29",
+   "errorPercentiles": {
+    "p50": 8.326672684688674e-17,
+    "p95": 2.498001805406602e-16,
+    "max": 2.498001805406602e-16
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "AWzenith",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 1.6653345369377348e-16,
+   "maxRelError": 7.186091056012654e-16,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 1.6653345369377348e-16,
+    "max": 1.6653345369377348e-16
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "es",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.839262725416622e-16,
+   "meanSignedError": 3.552713678800501e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r26",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "gammaO",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 4.85722573273506e-17,
+   "maxRelError": 1.320418666032658e-15,
+   "meanSignedError": 6.245004513516506e-18,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r29",
+   "errorPercentiles": {
+    "p50": 2.0816681711721685e-17,
+    "p95": 4.85722573273506e-17,
+    "max": 4.85722573273506e-17
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "gammaW",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 8.326672684688674e-17,
+   "maxRelError": 6.637571558800049e-16,
+   "meanSignedError": -1.3877787807814457e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 8.326672684688674e-17,
+    "max": 8.326672684688674e-17
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "hO",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r24",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "hW",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 1.2026594259765047e-16,
+   "meanSignedError": 2.2204460492503132e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r33",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-A2-INST",
+   "output": "ps",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 A_Gas_A2_INST:r24",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "Ps": [
+     1007.4,
+     1010.8
+    ],
+    "Ts": [
+     294.45,
+     304.05
+    ],
+    "f": [
+     38.5,
+     39.5
+    ],
+    "rhoWs": [
+     12.932952957874935,
+     15.942511766465097
+    ],
+    "el": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "d",
+   "unit": "GHz",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 5,
+   "distinctInputs": 5,
+   "passed": 5,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 3.7521470236445425e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r19:E",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {
+    "f": [
+     12,
+     130
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "e",
+   "unit": "hPa",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 5,
+   "distinctInputs": 5,
+   "passed": 5,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 3.562371700832061e-16,
+   "meanSignedError": 3.552713678800501e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r19:E",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {
+    "f": [
+     12,
+     130
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "gamma",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 350,
+   "distinctInputs": 350,
+   "passed": 350,
+   "failed": 0,
+   "maxAbsError": 5.1514348342607263e-14,
+   "maxRelError": 4.682551155103269e-15,
+   "meanSignedError": 1.497140705059812e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r96",
+   "errorPercentiles": {
+    "p50": 1.3322676295501878e-15,
+    "p95": 2.842170943040401e-14,
+    "max": 5.1514348342607263e-14
+   },
+   "domain": {
+    "f": [
+     1,
+     350
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "gammaO",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 355,
+   "distinctInputs": 355,
+   "passed": 355,
+   "failed": 0,
+   "maxAbsError": 4.973799150320701e-14,
+   "maxRelError": 1.2535661356489993e-14,
+   "meanSignedError": 8.777945115692782e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r95",
+   "errorPercentiles": {
+    "p50": 4.163336342344337e-17,
+    "p95": 8.881784197001252e-16,
+    "max": 4.973799150320701e-14
+   },
+   "domain": {
+    "f": [
+     1,
+     350
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "gammaW",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 355,
+   "distinctInputs": 355,
+   "passed": 355,
+   "failed": 0,
+   "maxAbsError": 5.1514348342607263e-14,
+   "maxRelError": 4.808586546436762e-15,
+   "meanSignedError": -7.192346395076117e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r367",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 2.1316282072803006e-14,
+    "max": 5.1514348342607263e-14
+   },
+   "domain": {
+    "f": [
+     1,
+     350
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "NppOxygen",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 5,
+   "distinctInputs": 5,
+   "passed": 5,
+   "failed": 0,
+   "maxAbsError": 4.884981308350689e-15,
+   "maxRelError": 3.6478331333403725e-15,
+   "meanSignedError": 9.784274085378186e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r19:G",
+   "errorPercentiles": {
+    "p50": 3.686287386450715e-18,
+    "p95": 4.884981308350689e-15,
+    "max": 4.884981308350689e-15
+   },
+   "domain": {
+    "f": [
+     12,
+     130
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-GAS-P676-SPECIFIC",
+   "output": "NppWater",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 5,
+   "distinctInputs": 5,
+   "passed": 5,
+   "failed": 0,
+   "maxAbsError": 4.85722573273506e-17,
+   "maxRelError": 1.8350834903372096e-15,
+   "meanSignedError": -2.6020852139652106e-18,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.676-13 SpAtt:r19:I",
+   "errorPercentiles": {
+    "p50": 3.469446951953614e-17,
+    "p95": 4.85722573273506e-17,
+    "max": 4.85722573273506e-17
+   },
+   "domain": {
+    "f": [
+     12,
+     130
+    ],
+    "p_dry": [
+     1013.25,
+     1013.25
+    ],
+    "T": [
+     288.15,
+     288.15
+    ],
+    "rho": [
+     7.5,
+     7.5
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "A001",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 8.526512829121202e-14,
+   "maxRelError": 3.902568754887608e-15,
+   "meanSignedError": 9.547918011776346e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r56",
+   "errorPercentiles": {
+    "p50": 4.618527782440651e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 8.526512829121202e-14
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "Ap",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 6.261423811378174e-15,
+   "meanSignedError": 5.149526638437152e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r62",
+   "errorPercentiles": {
+    "p50": 1.5987211554602254e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "beta",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 1.1657341758564144e-15,
+   "maxRelError": 4.58412095534855e-15,
+   "meanSignedError": -9.513874063560301e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r49",
+   "errorPercentiles": {
+    "p50": 6.938893903907228e-18,
+    "p95": 1.1657341758564144e-15,
+    "max": 1.1657341758564144e-15
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "gammaR",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 4.973799150320701e-14,
+   "maxRelError": 3.047525702813262e-15,
+   "meanSignedError": 8.743006318923108e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r76",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 4.973799150320701e-14,
+    "max": 4.973799150320701e-14
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "LE",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-15,
+   "maxRelError": 1.8927660880234073e-15,
+   "meanSignedError": 1.2490009027033011e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r77",
+   "errorPercentiles": {
+    "p50": 3.1086244689504383e-15,
+    "p95": 8.881784197001252e-15,
+    "max": 8.881784197001252e-15
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "LG",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 3.375077994860476e-14,
+   "maxRelError": 1.202970428350034e-14,
+   "meanSignedError": -4.288236432614667e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r47",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-15,
+    "p95": 3.375077994860476e-14,
+    "max": 3.375077994860476e-14
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "Ls",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 4.085620730620576e-14,
+   "maxRelError": 3.72437344796587e-15,
+   "meanSignedError": -4.6629367034256575e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r47",
+   "errorPercentiles": {
+    "p50": 6.217248937900877e-15,
+    "p95": 4.085620730620576e-14,
+    "max": 4.085620730620576e-14
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "nu001",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 4.6629367034256575e-15,
+   "maxRelError": 4.4594342577819834e-15,
+   "meanSignedError": 4.0939474033052647e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r23",
+   "errorPercentiles": {
+    "p50": 1.9984014443252818e-15,
+    "p95": 4.6629367034256575e-15,
+    "max": 4.6629367034256575e-15
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P618",
+   "output": "r001",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 64,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 7.771561172376096e-16,
+   "maxRelError": 9.16371705338535e-16,
+   "meanSignedError": -3.8163916471489756e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Rain:r24",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 7.771561172376096e-16,
+    "max": 7.771561172376096e-16
+   },
+   "domain": {
+    "lat": [
+     3.133,
+     51.5
+    ],
+    "hs": [
+     0,
+     2.5398618775
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "p": [
+     0.001,
+     1
+    ],
+    "hR": [
+     2.45273333333333,
+     5.25820404444445
+    ],
+    "R001": [
+     26.48052,
+     99.15117186
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "alpha",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 4.6629367034256575e-15,
+   "maxRelError": 4.129221025117308e-15,
+   "meanSignedError": 1.734723475976807e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r44",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 4.6629367034256575e-15,
+    "max": 4.6629367034256575e-15
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "alphaH",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 1.3322676295501878e-15,
+   "maxRelError": 1.173514492190105e-15,
+   "meanSignedError": -6.661338147750939e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r20",
+   "errorPercentiles": {
+    "p50": 1.3322676295501878e-15,
+    "p95": 1.3322676295501878e-15,
+    "max": 1.3322676295501878e-15
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "alphaV",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 6.661338147750939e-16,
+   "maxRelError": 6.289901121881067e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r20",
+   "errorPercentiles": {
+    "p50": 6.661338147750939e-16,
+    "p95": 6.661338147750939e-16,
+    "max": 6.661338147750939e-16
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "gammaR",
+   "unit": "dB/km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 6.394884621840902e-14,
+   "maxRelError": 3.91882594256024e-15,
+   "meanSignedError": 4.5102810375396984e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r73",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 6.394884621840902e-14,
+    "max": 6.394884621840902e-14
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "k",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 5.828670879282072e-16,
+   "maxRelError": 2.6456193359762902e-15,
+   "meanSignedError": -2.6020852139652106e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r33",
+   "errorPercentiles": {
+    "p50": 8.326672684688674e-17,
+    "p95": 5.828670879282072e-16,
+    "max": 5.828670879282072e-16
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "kH",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 5.312174638545162e-16,
+   "meanSignedError": -4.5102810375396984e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r32",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P838",
+   "output": "kV",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 64,
+   "distinctInputs": 16,
+   "passed": 64,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-16,
+   "maxRelError": 1.3067874608663108e-15,
+   "meanSignedError": 1.2836953722228372e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.838-3 Sp.Att:r32",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-16,
+    "p95": 2.7755575615628914e-16,
+    "max": 2.7755575615628914e-16
+   },
+   "domain": {
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "R": [
+     26.48052,
+     99.13558978
+    ],
+    "tau": [
+     0,
+     90
+    ]
+   }
+  }
+ ]
+}

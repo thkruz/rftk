@@ -1,0 +1,91 @@
+{
+  "schema": "rftk-model-registry/1",
+  "statusValues": {
+    "validated": "Independent evidence covers the stated domain; included in accuracy claims.",
+    "partially-validated": "Some outputs or branches validated; the rest listed as uncovered.",
+    "implemented": "Code exists with property tests only; no accuracy claim.",
+    "unsupported": "Not offered."
+  },
+  "models": [
+    {
+      "id": "PROP-RAIN-P838",
+      "title": "Specific rain attenuation",
+      "status": "validated",
+      "method": "ITU-R P.838-3",
+      "domain": "1-1000 GHz (validated vectors at 14.25 and 29 GHz only; coefficient curves otherwise unverified against a second source)",
+      "approximations": ["P.838-3 is a regression fit to scattering calculations; fit error is not stated by this library"],
+      "unsupported": [],
+      "branches": [
+        { "id": "tilt 0 (horizontal)", "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 0)" },
+        { "id": "tilt 90 (vertical)", "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 90)" },
+        { "id": "oblique tilt (e.g. 45 circular)", "coveredBy": "" },
+        { "id": "zero rain", "coveredBy": "test/rain.test.ts analytical limit" }
+      ]
+    },
+    {
+      "id": "PROP-RAIN-P618",
+      "title": "Annual rain attenuation statistics",
+      "status": "partially-validated",
+      "method": "ITU-R P.618-14 section 2.2.1.1",
+      "domain": "1-55 GHz, p 0.001-5 %, elevation (0, 90] deg",
+      "approximations": ["P.618 is a statistical prediction; real annual statistics scatter by tens of percent (P.618 test variable)"],
+      "unsupported": ["P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR)", "frequency scaling, site diversity"],
+      "branches": [
+        { "id": "elevation >= 5 deg slant length", "coveredBy": "SG3 8.3.0 P.618-14 A_Rain rows" },
+        { "id": "elevation < 5 deg curved-Earth slant length", "coveredBy": "" },
+        { "id": "zeta > theta / zeta <= theta (step 6)", "coveredBy": "SG3 8.3.0 rows (zeta > theta only verified)" },
+        { "id": "|lat| < 36 beta branch", "coveredBy": "SG3 8.3.0 row 28 (33.94 N, beta 0.0103)" },
+        { "id": "elevation < 25 deg beta term", "coveredBy": "" },
+        { "id": "station above rain height", "coveredBy": "test/rain.test.ts analytical limit" }
+      ]
+    },
+    {
+      "id": "PROP-GAS-P676-SPECIFIC",
+      "title": "Specific attenuation by oxygen and water vapour",
+      "status": "validated",
+      "method": "ITU-R P.676-13 Annex 1 eq. 1-9",
+      "domain": "1-1000 GHz; validated 1-350 GHz at one surface atmosphere and 2.8e-4 to 1013 hPa along the P.835 profile at 28 GHz",
+      "approximations": [],
+      "unsupported": [],
+      "branches": [
+        { "id": "oxygen lines + dry continuum", "coveredBy": "SpAtt sweep, layers" },
+        { "id": "water-vapour lines", "coveredBy": "SpAtt sweep, layers" }
+      ]
+    },
+    {
+      "id": "PROP-GAS-P676-A1-SLANT",
+      "title": "Slant-path gaseous attenuation by layered integration",
+      "status": "validated",
+      "method": "ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453",
+      "domain": "non-negative apparent elevation; heights 0-100 km; validated at 28 GHz, 30 deg",
+      "approximations": ["P.835-6 global mean profile stands in for the actual atmosphere"],
+      "unsupported": ["negative apparent elevation (section 2.2.2)", "seasonal/latitude P.835 profiles"],
+      "branches": [
+        { "id": "fixed layering eq. 14-15", "coveredBy": "SG3 A1a" },
+        { "id": "scaled layering eq. 16", "coveredBy": "SG3 A1b examples 1-2" },
+        { "id": "low elevation (< 5 deg)", "coveredBy": "" }
+      ]
+    },
+    {
+      "id": "PROP-GAS-P676-A2-INST",
+      "title": "Instantaneous slant-path gaseous attenuation from surface conditions",
+      "status": "partially-validated",
+      "method": "ITU-R P.676-13 Annex 2 sections 1.1 and 2.1",
+      "domain": "1-350 GHz, 5-90 deg; validated only at 38.5 and 39.5 GHz, 45 deg",
+      "approximations": ["equivalent-height approximation; h0 interpolated linearly on a 0.5 GHz grid"],
+      "unsupported": ["Annex 2 statistical method (needs P.2145 maps)", "elevation < 5 deg"],
+      "branches": [
+        { "id": "h0 at table node", "coveredBy": "SG3 A2_INST (38.5, 39.5 GHz)" },
+        { "id": "h0 interpolated between nodes", "coveredBy": "" },
+        { "id": "C and Ku band", "coveredBy": "" }
+      ]
+    },
+    { "id": "FUND-FSPL", "title": "Free-space path loss", "status": "validated", "method": "20 log10(4 pi d f / c)", "domain": "far field, vacuum", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark + doubling property" }] },
+    { "id": "FUND-MISMATCH", "title": "Reflection, VSWR, return and mismatch loss", "status": "validated", "method": "lossless line, resistive load", "domain": "real impedances", "approximations": [], "unsupported": ["complex loads", "lossy lines"], "branches": [{ "id": "resistive load", "coveredBy": "HQ 50/75 ohm benchmark" }, { "id": "open/short/matched", "coveredBy": "analytical limits" }] },
+    { "id": "NOISE-THERMAL", "title": "kT and kTB", "status": "validated", "method": "SI exact k", "domain": "T >= 0", "approximations": ["Rayleigh-Jeans (hf << kT); error ~hf/2kT, 1e-3 at 12 GHz and 290 K"], "unsupported": ["quantum noise correction"], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmarks" }] },
+    { "id": "NOISE-NF", "title": "Noise figure / temperature", "status": "validated", "method": "T0 = 290 K", "domain": "NF >= 0 dB", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark" }] },
+    { "id": "NOISE-CASCADE", "title": "Friis noise cascade", "status": "validated", "method": "Friis", "domain": "matched stages, available gains", "approximations": ["matched interfaces assumed"], "unsupported": ["mismatch between stages"], "branches": [{ "id": "passive first stage", "coveredBy": "NOISE-CASCADE-01" }, { "id": "active chain", "coveredBy": "NOISE-CASCADE-02" }] },
+    { "id": "NOISE-SKY", "title": "Sky noise through an absorbing medium", "status": "validated", "method": "uniform slab radiative transfer", "domain": "A >= 0 dB", "approximations": ["single mean medium temperature (caller supplies, typically 260-280 K)"], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark + limits" }] },
+    { "id": "LINK-COMBINE", "title": "C/(N+I) combination", "status": "validated", "method": "reciprocal sum", "domain": "independent contributions", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark" }] }
+  ]
+}
