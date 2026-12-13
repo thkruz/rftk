@@ -1,6 +1,6 @@
 {
   "name": "rftk",
-  "version": "0.1.0-rc.1",
+  "version": "0.0.0-development",
   "description": "Validated RF engineering mathematics: ITU-R rain and gas propagation, link budgets, noise",
   "type": "module",
   "license": "AGPL-3.0-or-later",
@@ -29,17 +29,19 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check src test validation/lib scripts",
     "test": "vitest run",
-    "test:full": "RFTK_FULL=1 vitest run",
     "report": "tsx scripts/accuracy-report.ts",
-    "mutate": "tsx scripts/mutation-check.ts",
-    "bench": "tsx scripts/bench.ts",
     "verify:pack": "node scripts/verify-pack.mjs",
     "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm verify:pack"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^10.0.1",
     "@types/node": "^26.6.12",
+    "auto-changelog": "^2.7.0",
+    "conventional-changelog-conventionalcommits": "^10.4.1",
     "fast-check": "^4.11.0",
+    "semantic-release": "^25.0.9",
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
@@ -53,5 +55,14 @@
     "p618",
     "p676",
     "p838"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thkruz/rftk.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "packageManager": "pnpm@10.33.0"
 }
