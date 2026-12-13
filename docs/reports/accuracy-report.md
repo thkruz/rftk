@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision e4cdcdb-dirty, 2026-12-13T18:28:27.554Z, Node v24.22.1. 9593 recorded checks.
+Version 0.0.0-development, revision b2229b9, 2026-12-13T21:22:31.861Z, Node v24.22.1. 9593 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -14,7 +14,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-RAIN-P838 | validated | ITU-R P.838-3 | 7 | 448 | 0 | oblique tilt (e.g. 45 circular) | none |
 | PROP-RAIN-P618 | partially-validated | ITU-R P.618-14 section 2.2.1.1 | 9 | 576 | 0 | elevation < 5 deg curved-Earth slant length, elevation < 25 deg beta term | P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR); frequency scaling, site diversity |
 | PROP-GAS-P676-SPECIFIC | validated | ITU-R P.676-13 Annex 1 eq. 1-9 | 7 | 1080 | 0 | none | none |
-| PROP-GAS-P676-A1-SLANT | validated | ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453 | 15 | 7388 | 0 | low elevation (< 5 deg) | negative apparent elevation (section 2.2.2); seasonal/latitude P.835 profiles |
+| PROP-GAS-P676-A1-SLANT | validated | ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453 | 15 | 7388 | 0 | none | negative apparent elevation (section 2.2.2); seasonal/latitude P.835 profiles |
 | PROP-GAS-P676-A2-INST | partially-validated | ITU-R P.676-13 Annex 2 sections 1.1 and 2.1 | 9 | 90 | 0 | h0 interpolated between nodes, C and Ku band | Annex 2 statistical method (needs P.2145 maps); elevation < 5 deg |
 | FUND-FSPL | validated | 20 log10(4 pi d f / c) | 1 | 1 | 0 | none | none |
 | FUND-MISMATCH | validated | lossless line, resistive load | 3 | 3 | 0 | none | complex loads; lossy lines |

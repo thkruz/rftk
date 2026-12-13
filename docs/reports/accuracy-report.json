@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "e4cdcdb-dirty",
- "generated": "2026-12-13T18:28:27.554Z",
+ "revision": "b2229b9",
+ "generated": "2026-12-13T21:22:31.861Z",
  "node": "v24.22.1",
  "totalCases": 9593,
  "problems": [],
@@ -136,7 +136,7 @@
     },
     {
      "id": "low elevation (< 5 deg)",
-     "coveredBy": ""
+     "coveredBy": "ray geometry only: eq. 17-19 recursion equals the Bouguer-invariant closed form within 1e-9 at 0-5 deg (test/gas-annex1-low-elevation.test.ts); no published numeric oracle below 30 deg"
     },
     {
      "id": "prepared profile reused across elevations (prepareSlantPathP676Annex1)",
@@ -146,9 +146,7 @@
    "outputs": 15,
    "cases": 7388,
    "failed": 0,
-   "uncoveredBranches": [
-    "low elevation (< 5 deg)"
-   ]
+   "uncoveredBranches": []
   },
   {
    "id": "PROP-GAS-P676-A2-INST",
