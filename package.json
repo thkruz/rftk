@@ -1,10 +1,9 @@
 {
   "name": "rftk",
   "version": "0.1.0-rc.1",
-  "private": true,
-  "description": "RF Toolkit: independently validated RF engineering mathematics (decibels, link budgets, noise, ITU-R propagation).",
+  "description": "Validated RF engineering mathematics: ITU-R rain and gas propagation, link budgets, noise",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "AGPL-3.0-or-later",
   "sideEffects": false,
   "exports": {
     ".": {
@@ -17,7 +16,10 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
   ],
   "engines": {
     "node": ">=20"
@@ -42,5 +44,14 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "keywords": [
+    "rf",
+    "itu-r",
+    "link-budget",
+    "propagation",
+    "p618",
+    "p676",
+    "p838"
+  ]
 }

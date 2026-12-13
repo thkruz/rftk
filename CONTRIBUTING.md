@@ -19,3 +19,8 @@
    approximation goes in the registry with its error bound.
 7. **Also add** analytical limits, invalid-input tests and seeded property tests (fast-check, fixed seed).
 8. **Commits** keep extraction (verbatim port) apart from correction, so each numerical change can be reviewed on its own.
+
+## Licence
+
+rftk is AGPL-3.0-or-later. Contributions are accepted only under the contributor terms the project
+publishes (to be added before the first outside pull request is merged).
