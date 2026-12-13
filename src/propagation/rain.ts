@@ -177,7 +177,8 @@ export function rainAttenuationP618(input: RainAttenuationP618Input): RainAttenu
   const length = Math.atan2(thickness, ground * reduction) > angle ? slant * reduction : thickness / sin; // Step 6
   const absLat = Math.abs(latitudeDeg);
   const chi = Math.max(0, 36 - absLat);
-  const vertical = 1 / (1 + Math.sqrt(sin) * ((31 * (1 - Math.exp(-elevationDeg / (1 + chi))) * Math.sqrt(length * gamma)) / f ** 2 - 0.45)); // Step 7
+  const vertical =
+    1 / (1 + Math.sqrt(sin) * ((31 * (1 - Math.exp(-elevationDeg / (1 + chi))) * Math.sqrt(length * gamma)) / f ** 2 - 0.45)); // Step 7
   const effective = length * vertical; // Step 8
   const a001 = gamma * effective; // Step 9
   let beta = 0; // Step 10

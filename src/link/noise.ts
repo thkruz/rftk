@@ -78,7 +78,11 @@ export function systemNoiseTemperatureK(params: { antennaTemperatureK: number; r
  * Antenna noise temperature after an attenuating medium (rain, gas) of loss A at mean physical temperature Tm:
  * T = Tbackground / A + Tm (1 - 1/A). Radiative transfer for a uniform absorbing slab (P.618 section 3.2 form).
  */
-export function skyNoiseTemperatureK(params: { attenuationDb: number; mediumTemperatureK: number; backgroundTemperatureK: number }): number {
+export function skyNoiseTemperatureK(params: {
+  attenuationDb: number;
+  mediumTemperatureK: number;
+  backgroundTemperatureK: number;
+}): number {
   requireNonNegative('attenuationDb', params.attenuationDb, 'dB');
   requireNonNegative('mediumTemperatureK', params.mediumTemperatureK, 'K');
   requireNonNegative('backgroundTemperatureK', params.backgroundTemperatureK, 'K');

@@ -64,9 +64,7 @@ export function specificGasAttenuationP676(input: SpecificGasInput): SpecificGas
     let df = a3 * 1e-4 * (p * theta ** (0.8 - a4) + 1.1 * e * theta); // eq. 6a
     df = Math.sqrt(df * df + 2.25e-6); // eq. 6b
     const delta = (a5 + a6 * theta) * 1e-4 * (p + e) * theta ** 0.8; // eq. 7
-    const F =
-      (f / f0) *
-      ((df - delta * (f0 - f)) / ((f0 - f) ** 2 + df * df) + (df - delta * (f0 + f)) / ((f0 + f) ** 2 + df * df)); // eq. 5
+    const F = (f / f0) * ((df - delta * (f0 - f)) / ((f0 - f) ** 2 + df * df) + (df - delta * (f0 + f)) / ((f0 + f) ** 2 + df * df)); // eq. 5
     nppOx += s * F;
   }
   const d = 5.6e-4 * (p + e) * theta ** 0.8; // eq. 9
@@ -164,7 +162,8 @@ export function radioRefractiveIndexP453(dryPressureHPa: number, vapourPressureH
   requireNonNegative('dryPressureHPa', dryPressureHPa, 'hPa');
   requireNonNegative('vapourPressureHPa', vapourPressureHPa_, 'hPa');
   requirePositive('temperatureK', temperatureK, 'K');
-  const N = (77.6 * dryPressureHPa) / temperatureK + (72 * vapourPressureHPa_) / temperatureK + (3.75e5 * vapourPressureHPa_) / temperatureK ** 2;
+  const N =
+    (77.6 * dryPressureHPa) / temperatureK + (72 * vapourPressureHPa_) / temperatureK + (3.75e5 * vapourPressureHPa_) / temperatureK ** 2;
   return 1 + N * 1e-6;
 }
 
@@ -220,7 +219,10 @@ export function slantPathGasAttenuationP676Annex1(input: SlantPathAnnex1Input): 
   let iUpper: number;
   let m: number;
   if (input.layering === 'fixed') {
-    if (hl !== 0 || hu !== 100) throw new RftkDomainError("layering 'fixed' integrates eq. 14-15 from 0 km to the top layer; use lowerHeightKm 0 and upperHeightKm 100, or 'scaled'");
+    if (hl !== 0 || hu !== 100)
+      throw new RftkDomainError(
+        "layering 'fixed' integrates eq. 14-15 from 0 km to the top layer; use lowerHeightKm 0 and upperHeightKm 100, or 'scaled'",
+      );
     iLower = 1;
     iUpper = 923;
     m = 1e-4;

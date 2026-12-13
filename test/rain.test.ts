@@ -1,7 +1,5 @@
 import fc from 'fast-check';
 import { afterAll, describe, expect, it } from 'vitest';
-import { conflictingExpectations, distinctInputs, loadFixture, type Tolerance } from '../validation/lib/fixtures';
-import { recorder } from '../validation/lib/recorder';
 import {
   RftkDomainError,
   rainAttenuationP618,
@@ -9,6 +7,8 @@ import {
   rainPolarizationCoefficientsP838,
   specificRainAttenuationP838,
 } from '../src';
+import { conflictingExpectations, distinctInputs, loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('rain');
 afterAll(() => rec.flush());
@@ -158,7 +158,7 @@ describe('rain: analytical limits, properties and invalid input', () => {
     );
   });
 
-  it('low-elevation branch (theta < 5 deg): curved-Earth slant length, with the method\'s known step at 5 deg', () => {
+  it("low-elevation branch (theta < 5 deg): curved-Earth slant length, with the method's known step at 5 deg", () => {
     // P.618-14 step 2 switches from the curved-Earth expression to (hR-hs)/sin(theta) at 5 deg. The two are not
     // continuous: with hR-hs = 2.42 km the curved form is about 1.8 % shorter at 5 deg. This step belongs to the
     // Recommendation, not to the implementation; it is pinned here so a change in either branch is detected.
@@ -167,7 +167,9 @@ describe('rain: analytical limits, properties and invalid input', () => {
     const expectedCurved = (2 * t) / (Math.sqrt(s * s + (2 * t) / 8500) + s);
     expect(rainAttenuationP618({ ...base, elevationDeg: 4.999999 }).slantPathKm).toBeCloseTo(expectedCurved, 12);
     expect(rainAttenuationP618({ ...base, elevationDeg: 5 }).slantPathKm).toBeCloseTo(t / Math.sin((5 * Math.PI) / 180), 12);
-    expect(rainAttenuationP618({ ...base, elevationDeg: 2 }).attenuationDb).toBeGreaterThan(rainAttenuationP618({ ...base, elevationDeg: 10 }).attenuationDb);
+    expect(rainAttenuationP618({ ...base, elevationDeg: 2 }).attenuationDb).toBeGreaterThan(
+      rainAttenuationP618({ ...base, elevationDeg: 10 }).attenuationDb,
+    );
   });
 
   it('beta branch boundaries: |lat| = 36, p = 1 %, elevation 25 deg', () => {
@@ -196,6 +198,8 @@ describe('rain: analytical limits, properties and invalid input', () => {
     ];
     for (const b of bad) expect(() => rainAttenuationP618({ ...base, ...b }), JSON.stringify(b)).toThrow(RftkDomainError);
     expect(() => rainCoefficientsP838(1001)).toThrow(RftkDomainError);
-    expect(() => specificRainAttenuationP838({ frequencyGHz: 12, rainRateMmPerH: -1, elevationDeg: 30, tiltDeg: 0 })).toThrow(RftkDomainError);
+    expect(() => specificRainAttenuationP838({ frequencyGHz: 12, rainRateMmPerH: -1, elevationDeg: 30, tiltDeg: 0 })).toThrow(
+      RftkDomainError,
+    );
   });
 });

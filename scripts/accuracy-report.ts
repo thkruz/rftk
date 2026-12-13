@@ -7,14 +7,23 @@
  * are rejected (run `pnpm test` first).
  */
 import { execSync } from 'node:child_process';
-import { readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CaseResult } from '../validation/lib/fixtures';
 
 const root = join(import.meta.dirname, '..');
 const tmp = join(root, 'reports', 'tmp');
 const registry = JSON.parse(readFileSync(join(root, 'docs', 'models', 'registry.json'), 'utf8')) as {
-  models: { id: string; title: string; status: string; method: string; domain: string; approximations: string[]; unsupported: string[]; branches: { id: string; coveredBy: string }[] }[];
+  models: {
+    id: string;
+    title: string;
+    status: string;
+    method: string;
+    domain: string;
+    approximations: string[];
+    unsupported: string[];
+    branches: { id: string; coveredBy: string }[];
+  }[];
 };
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
 
@@ -59,10 +68,12 @@ for (const rs of groups.values()) {
   const rel = rs.filter((r) => r.relError !== null).map((r) => Math.abs(r.relError as number));
   const worst = rs.reduce((w, r) => (Math.abs(r.absError) > Math.abs(w.absError) ? r : w));
   const domain: Record<string, [number, number]> = {};
-  for (const r of rs) for (const [k, v] of Object.entries(r.domain)) if (typeof v === 'number') {
-    const d = domain[k] ?? [v, v];
-    domain[k] = [Math.min(d[0], v), Math.max(d[1], v)];
-  }
+  for (const r of rs)
+    for (const [k, v] of Object.entries(r.domain))
+      if (typeof v === 'number') {
+        const d = domain[k] ?? [v, v];
+        domain[k] = [Math.min(d[0], v), Math.max(d[1], v)];
+      }
   const q = (p: number) => abs[Math.min(abs.length - 1, Math.floor(p * abs.length))] as number;
   stats.push({
     model: rs[0]!.model,
@@ -93,11 +104,26 @@ const models = registry.models.map((m) => {
   const uncovered = m.branches.filter((b) => !b.coveredBy).map((b) => b.id);
   return { ...m, outputs: own.length, cases: own.reduce((n, s) => n + s.total, 0), failed, uncoveredBranches: uncovered };
 });
-for (const s of stats) if (!registry.models.some((m) => m.id === s.model)) problems.push(`${s.model}: results exist but model is not in the registry`);
+for (const s of stats)
+  if (!registry.models.some((m) => m.id === s.model)) problems.push(`${s.model}: results exist but model is not in the registry`);
 
 let rev = 'unknown';
-try { rev = execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() + (execSync('git status --porcelain src validation', { cwd: root }).toString().trim() ? '-dirty' : ''); } catch {}
-const report = { schema: 'rftk-accuracy-report/1', version: pkg.version, revision: rev, generated: new Date().toISOString(), node: process.version, totalCases: results.length, problems, models, outputs: stats };
+try {
+  rev =
+    execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() +
+    (execSync('git status --porcelain src validation', { cwd: root }).toString().trim() ? '-dirty' : '');
+} catch {}
+const report = {
+  schema: 'rftk-accuracy-report/1',
+  version: pkg.version,
+  revision: rev,
+  generated: new Date().toISOString(),
+  node: process.version,
+  totalCases: results.length,
+  problems,
+  models,
+  outputs: stats,
+};
 mkdirSync(join(root, 'docs', 'reports'), { recursive: true });
 writeFileSync(join(root, 'docs', 'reports', 'accuracy-report.json'), `${JSON.stringify(report, null, 1)}\n`);
 
@@ -116,13 +142,23 @@ const md: string[] = [
   '',
   '| Model | Status | Method | Outputs | Checks | Failed | Uncovered branches | Unsupported |',
   '| --- | --- | --- | ---: | ---: | ---: | --- | --- |',
-  ...models.map((m) => `| ${m.id} | ${m.status} | ${m.method} | ${m.outputs} | ${m.cases} | ${m.failed} | ${m.uncoveredBranches.join(', ') || 'none'} | ${m.unsupported.join('; ') || 'none'} |`),
+  ...models.map(
+    (m) =>
+      `| ${m.id} | ${m.status} | ${m.method} | ${m.outputs} | ${m.cases} | ${m.failed} | ${m.uncoveredBranches.join(', ') || 'none'} | ${m.unsupported.join('; ') || 'none'} |`,
+  ),
   '',
   '## Outputs',
   '',
   '| Model | Output | Unit | Checks | Distinct inputs | Pass | Fail | Max abs err | Max rel err | Mean signed | p95 abs | Evidence | Domain covered |',
   '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
-  ...stats.map((s) => `| ${s.model} | ${s.output} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${Object.entries(s.domain).map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`).join('; ')} |`),
+  ...stats.map(
+    (s) =>
+      `| ${s.model} | ${s.output} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${Object.entries(
+        s.domain,
+      )
+        .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
+        .join('; ')} |`,
+  ),
   '',
   '## Sources',
   '',

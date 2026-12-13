@@ -1,6 +1,4 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
-import { recorder } from '../validation/lib/recorder';
 import {
   RftkDomainError,
   radioRefractiveIndexP453,
@@ -9,6 +7,8 @@ import {
   slantPathGasAttenuationP676Annex2,
   specificGasAttenuationP676,
 } from '../src';
+import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('gas');
 afterAll(() => rec.flush());
@@ -18,7 +18,11 @@ afterAll(() => rec.flush());
 const DOUBLE_REPRO: Tolerance = { abs: 1e-14, rel: 1e-10, why: 'double-precision reproduction of SG3 workbook formulas' };
 
 describe('P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350 GHz', () => {
-  const fx = loadFixture('sg3-valex-8.3.0/p676-13-specific-attenuation-sweep.json', { f: 'GHz', gammaO: 'dB/km', gammaW: 'dB/km', gamma: 'dB/km' }, 350);
+  const fx = loadFixture(
+    'sg3-valex-8.3.0/p676-13-specific-attenuation-sweep.json',
+    { f: 'GHz', gammaO: 'dB/km', gammaW: 'dB/km', gamma: 'dB/km' },
+    350,
+  );
   const c = fx.meta.conditions as { p_dry_hPa: number; T_K: number; rho_gm3: number; e_hPa: number };
 
   it('declared conditions: dry pressure 1013.25 hPa, 288.15 K, 7.5 g/m3', () => {
@@ -27,18 +31,32 @@ describe('P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350
   });
 
   it.each(fx.rows.map((r) => [r.values.f, r] as const))('%d GHz', (_f, row) => {
-    const g = specificGasAttenuationP676({ frequencyGHz: row.values.f!, dryPressureHPa: c.p_dry_hPa, temperatureK: c.T_K, waterVapourDensityGm3: c.rho_gm3 });
+    const g = specificGasAttenuationP676({
+      frequencyGHz: row.values.f!,
+      dryPressureHPa: c.p_dry_hPa,
+      temperatureK: c.T_K,
+      waterVapourDensityGm3: c.rho_gm3,
+    });
     rec.checkRow(fx, row, 'gammaO', g.oxygenDbPerKm, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'gammaW', g.waterVapourDbPerKm, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'gamma', g.totalDbPerKm, DOUBLE_REPRO);
   });
 });
 
-describe('P.676-13 Annex 1 intermediates (d, N\'\') at 12, 20, 60, 90, 130 GHz', () => {
-  const fx = loadFixture('sg3-valex-8.3.0/p676-13-specific-attenuation-intermediates.json', { f: 'GHz', p_dry: 'hPa', T: 'K', rho: 'g/m3' }, 5);
+describe("P.676-13 Annex 1 intermediates (d, N'') at 12, 20, 60, 90, 130 GHz", () => {
+  const fx = loadFixture(
+    'sg3-valex-8.3.0/p676-13-specific-attenuation-intermediates.json',
+    { f: 'GHz', p_dry: 'hPa', T: 'K', rho: 'g/m3' },
+    5,
+  );
   it.each(fx.rows.map((r) => [r.values.f, r] as const))('%d GHz', (_f, row) => {
     const v = row.values as Record<string, number>;
-    const g = specificGasAttenuationP676({ frequencyGHz: v.f!, dryPressureHPa: v.p_dry!, temperatureK: v.T!, waterVapourDensityGm3: v.rho! });
+    const g = specificGasAttenuationP676({
+      frequencyGHz: v.f!,
+      dryPressureHPa: v.p_dry!,
+      temperatureK: v.T!,
+      waterVapourDensityGm3: v.rho!,
+    });
     rec.checkRow(fx, row, 'e', g.vapourPressureHPa, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'd', g.debyeWidthGHz, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'NppOxygen', g.nppOxygen, DOUBLE_REPRO);
@@ -93,25 +111,73 @@ describe('P.835-6 reference atmosphere, P.453 index and per-layer specific atten
     rec.checkRow(fx, row, 'e', a.vapourPressureHPa, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'p_dry', a.dryPressureHPa, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'n', radioRefractiveIndexP453(v.p_dry!, v.e!, v.T!), DOUBLE_REPRO);
-    const g = specificGasAttenuationP676({ frequencyGHz: ex.f_GHz, dryPressureHPa: v.p_dry!, temperatureK: v.T!, waterVapourDensityGm3: v.rho! });
+    const g = specificGasAttenuationP676({
+      frequencyGHz: ex.f_GHz,
+      dryPressureHPa: v.p_dry!,
+      temperatureK: v.T!,
+      waterVapourDensityGm3: v.rho!,
+    });
     rec.checkRow(fx, row, 'gammaO', g.oxygenDbPerKm, DOUBLE_REPRO);
     rec.checkRow(fx, row, 'gammaW', g.waterVapourDbPerKm, DOUBLE_REPRO);
   });
 
   it('example 1 total: 28 GHz, 0 km, 30 deg', () => {
-    const r = slantPathGasAttenuationP676Annex1({ frequencyGHz: ex.f_GHz, elevationDeg: ex.el_deg, lowerHeightKm: ex.h_km, upperHeightKm: 100, surfaceWaterVapourDensityGm3: 7.5, layering: 'fixed' });
+    const r = slantPathGasAttenuationP676Annex1({
+      frequencyGHz: ex.f_GHz,
+      elevationDeg: ex.el_deg,
+      lowerHeightKm: ex.h_km,
+      upperHeightKm: 100,
+      surfaceWaterVapourDensityGm3: 7.5,
+      layering: 'fixed',
+    });
     expect(r.layers).toBe(922);
-    const base = { model: fx.meta.model, sourceId: fx.meta.sourceId, edition: fx.meta.edition, inputKey: 'f=28|h=0|el=30', evidence: 'published-vector' as const, domain: { f: 28, el: 30, h: 0 } };
-    rec.check({ ...base, caseId: `${fx.meta.sourceId}:A1a:Agas`, output: 'Agas', unit: 'dB', locator: `${fx.meta.sheet}!AB23`, expected: ex.Agas_dB, actual: r.attenuationDb, tol: { abs: 1e-9, rel: 1e-9, why: '922-layer sum in double precision' } });
-    rec.check({ ...base, caseId: `${fx.meta.sourceId}:A1a:bending`, output: 'bending', unit: 'rad', locator: `${fx.meta.sheet}!AA23`, expected: ex.bending_rad, actual: r.bendingRad, tol: { abs: 1e-12, rel: 1e-8, why: 'difference of nearly equal angles summed over 921 boundaries' } });
+    const base = {
+      model: fx.meta.model,
+      sourceId: fx.meta.sourceId,
+      edition: fx.meta.edition,
+      inputKey: 'f=28|h=0|el=30',
+      evidence: 'published-vector' as const,
+      domain: { f: 28, el: 30, h: 0 },
+    };
+    rec.check({
+      ...base,
+      caseId: `${fx.meta.sourceId}:A1a:Agas`,
+      output: 'Agas',
+      unit: 'dB',
+      locator: `${fx.meta.sheet}!AB23`,
+      expected: ex.Agas_dB,
+      actual: r.attenuationDb,
+      tol: { abs: 1e-9, rel: 1e-9, why: '922-layer sum in double precision' },
+    });
+    rec.check({
+      ...base,
+      caseId: `${fx.meta.sourceId}:A1a:bending`,
+      output: 'bending',
+      unit: 'rad',
+      locator: `${fx.meta.sheet}!AA23`,
+      expected: ex.bending_rad,
+      actual: r.bendingRad,
+      tol: { abs: 1e-12, rel: 1e-8, why: 'difference of nearly equal angles summed over 921 boundaries' },
+    });
   });
 });
 
 describe('P.676-13 Annex 1 slant path between heights (A_Gas_A1_2.2.1b, eq. 16a-d)', () => {
-  const fx = loadFixture('sg3-valex-8.3.0/p676-13-annex1-slant-b-examples.json', { f_GHz: 'GHz', hLower_km: 'km', hUpper_km: 'km', el_deg: 'deg', Agas_dB: 'dB' }, 2);
+  const fx = loadFixture(
+    'sg3-valex-8.3.0/p676-13-annex1-slant-b-examples.json',
+    { f_GHz: 'GHz', hLower_km: 'km', hUpper_km: 'km', el_deg: 'deg', Agas_dB: 'dB' },
+    2,
+  );
   it.each(fx.rows.map((r) => [r.values.hUpper_km, r] as const))('upper %d km', (_h, row) => {
     const v = row.values as Record<string, number>;
-    const r = slantPathGasAttenuationP676Annex1({ frequencyGHz: v.f_GHz!, elevationDeg: v.el_deg!, lowerHeightKm: v.hLower_km!, upperHeightKm: v.hUpper_km!, surfaceWaterVapourDensityGm3: 7.5, layering: 'scaled' });
+    const r = slantPathGasAttenuationP676Annex1({
+      frequencyGHz: v.f_GHz!,
+      elevationDeg: v.el_deg!,
+      lowerHeightKm: v.hLower_km!,
+      upperHeightKm: v.hUpper_km!,
+      surfaceWaterVapourDensityGm3: 7.5,
+      layering: 'scaled',
+    });
     rec.checkRow(fx, row, 'iLower', r.iLower, { abs: 0, why: 'integer index' });
     rec.checkRow(fx, row, 'iUpper', r.iUpper, { abs: 0, why: 'integer index' });
     rec.checkRow(fx, row, 'm', r.m, DOUBLE_REPRO);
@@ -142,7 +208,15 @@ describe('gas: limits, properties and invalid input', () => {
     }
   });
   it('Annex 1 slant path decreases monotonically with elevation and scales near 1/sin at high elevation', () => {
-    const at = (el: number) => slantPathGasAttenuationP676Annex1({ frequencyGHz: 12, elevationDeg: el, lowerHeightKm: 0, upperHeightKm: 100, surfaceWaterVapourDensityGm3: 7.5, layering: 'scaled' }).attenuationDb;
+    const at = (el: number) =>
+      slantPathGasAttenuationP676Annex1({
+        frequencyGHz: 12,
+        elevationDeg: el,
+        lowerHeightKm: 0,
+        upperHeightKm: 100,
+        surfaceWaterVapourDensityGm3: 7.5,
+        layering: 'scaled',
+      }).attenuationDb;
     const z = at(90);
     expect(at(30)).toBeGreaterThan(at(60));
     expect(at(5)).toBeGreaterThan(at(10));
@@ -152,8 +226,21 @@ describe('gas: limits, properties and invalid input', () => {
     expect(at(0)).toBeGreaterThan(at(1)); // horizon allowed for Annex 1
   });
   it('Annex 2 and Annex 1 agree to within the Annex 2 approximation at Ku band, 30 deg, global mean atmosphere', () => {
-    const a1 = slantPathGasAttenuationP676Annex1({ frequencyGHz: 12, elevationDeg: 30, lowerHeightKm: 0, upperHeightKm: 100, surfaceWaterVapourDensityGm3: 7.5, layering: 'scaled' }).attenuationDb;
-    const a2 = slantPathGasAttenuationP676Annex2({ frequencyGHz: 12, elevationDeg: 30, surfacePressureHPa: 1013.25, surfaceTemperatureK: 288.15, surfaceWaterVapourDensityGm3: 7.5 }).attenuationDb;
+    const a1 = slantPathGasAttenuationP676Annex1({
+      frequencyGHz: 12,
+      elevationDeg: 30,
+      lowerHeightKm: 0,
+      upperHeightKm: 100,
+      surfaceWaterVapourDensityGm3: 7.5,
+      layering: 'scaled',
+    }).attenuationDb;
+    const a2 = slantPathGasAttenuationP676Annex2({
+      frequencyGHz: 12,
+      elevationDeg: 30,
+      surfacePressureHPa: 1013.25,
+      surfaceTemperatureK: 288.15,
+      surfaceWaterVapourDensityGm3: 7.5,
+    }).attenuationDb;
     expect(Math.abs(a2 - a1) / a1).toBeLessThan(0.1);
   });
   it('rejects invalid inputs instead of clamping', () => {
@@ -162,12 +249,39 @@ describe('gas: limits, properties and invalid input', () => {
     expect(() => specificGasAttenuationP676({ ...base, temperatureK: 0 })).toThrow(RftkDomainError);
     expect(() => specificGasAttenuationP676({ ...base, waterVapourDensityGm3: -1 })).toThrow(RftkDomainError);
     expect(() => specificGasAttenuationP676({ ...base, frequencyGHz: 12e9 })).toThrow(RftkDomainError); // Hz vs GHz slip
-    const a2 = { frequencyGHz: 12, elevationDeg: 30, surfacePressureHPa: 1013, surfaceTemperatureK: 288, surfaceWaterVapourDensityGm3: 7.5 };
+    const a2 = {
+      frequencyGHz: 12,
+      elevationDeg: 30,
+      surfacePressureHPa: 1013,
+      surfaceTemperatureK: 288,
+      surfaceWaterVapourDensityGm3: 7.5,
+    };
     expect(() => slantPathGasAttenuationP676Annex2({ ...a2, elevationDeg: 4 })).toThrow(RftkDomainError);
     expect(() => slantPathGasAttenuationP676Annex2({ ...a2, frequencyGHz: 400 })).toThrow(RftkDomainError);
-    expect(() => slantPathGasAttenuationP676Annex2({ ...a2, surfaceTemperatureK: 15 + 0 * 273.15, surfaceWaterVapourDensityGm3: 7.5 }).attenuationDb).not.toThrow(); // 15 K is valid input, just cold
+    expect(
+      () =>
+        slantPathGasAttenuationP676Annex2({ ...a2, surfaceTemperatureK: 15 + 0 * 273.15, surfaceWaterVapourDensityGm3: 7.5 }).attenuationDb,
+    ).not.toThrow(); // 15 K is valid input, just cold
     expect(() => referenceAtmosphereP835(101, 7.5)).toThrow(RftkDomainError);
-    expect(() => slantPathGasAttenuationP676Annex1({ frequencyGHz: 12, elevationDeg: -1, lowerHeightKm: 0, upperHeightKm: 100, surfaceWaterVapourDensityGm3: 7.5, layering: 'scaled' })).toThrow(RftkDomainError);
-    expect(() => slantPathGasAttenuationP676Annex1({ frequencyGHz: 12, elevationDeg: 30, lowerHeightKm: 5, upperHeightKm: 5, surfaceWaterVapourDensityGm3: 7.5, layering: 'scaled' })).toThrow(RftkDomainError);
+    expect(() =>
+      slantPathGasAttenuationP676Annex1({
+        frequencyGHz: 12,
+        elevationDeg: -1,
+        lowerHeightKm: 0,
+        upperHeightKm: 100,
+        surfaceWaterVapourDensityGm3: 7.5,
+        layering: 'scaled',
+      }),
+    ).toThrow(RftkDomainError);
+    expect(() =>
+      slantPathGasAttenuationP676Annex1({
+        frequencyGHz: 12,
+        elevationDeg: 30,
+        lowerHeightKm: 5,
+        upperHeightKm: 5,
+        surfaceWaterVapourDensityGm3: 7.5,
+        layering: 'scaled',
+      }),
+    ).toThrow(RftkDomainError);
   });
 });

@@ -6,15 +6,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect } from 'vitest';
-import {
-  type CaseResult,
-  compare,
-  type EvidenceClass,
-  type Fixture,
-  type FixtureRow,
-  inputKey,
-  type Tolerance,
-} from './fixtures';
+import { type CaseResult, compare, type EvidenceClass, type Fixture, type FixtureRow, inputKey, type Tolerance } from './fixtures';
 
 export const RESULTS_DIR = join(import.meta.dirname, '..', '..', 'reports', 'tmp');
 
@@ -63,10 +55,12 @@ export function recorder(suite: string): Recorder {
         pass,
         domain: a.domain ?? {},
       });
-      expect.soft(
-        pass,
-        `${a.caseId} ${a.output}: actual ${a.actual} expected ${a.expected} (err ${absError}, tol abs ${a.tol.abs} rel ${a.tol.rel ?? 0})`,
-      ).toBe(true);
+      expect
+        .soft(
+          pass,
+          `${a.caseId} ${a.output}: actual ${a.actual} expected ${a.expected} (err ${absError}, tol abs ${a.tol.abs} rel ${a.tol.rel ?? 0})`,
+        )
+        .toBe(true);
     },
     checkRow(fx, row, output, actual, tol, evidence) {
       const col = fx.columns.find((c) => c.key === output);

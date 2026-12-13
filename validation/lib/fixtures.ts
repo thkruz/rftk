@@ -157,11 +157,7 @@ export interface Tolerance {
   why: string;
 }
 
-export function compare(
-  expected: number,
-  actual: number,
-  tol: Tolerance,
-): { absError: number; relError: number | null; pass: boolean } {
+export function compare(expected: number, actual: number, tol: Tolerance): { absError: number; relError: number | null; pass: boolean } {
   const absError = actual - expected;
   const relError = expected !== 0 ? absError / Math.abs(expected) : null;
   const limit = Math.max(tol.abs, (tol.rel ?? 0) * Math.abs(expected));
