@@ -7332,14 +7332,14 @@
       "quantity": "Effective LO = LO (1 + y)",
       "units": "Hz",
       "source": {
-        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
-        "revision": "NIST 1840 (2002)",
-        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
-        "equation": null,
-        "sourceException": "definition: nominal LO plus fractional error times LO",
+        "publication": "M. A. Lombardi, \"Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators\", NIST publication 2683 (2013 NCSL International Workshop and Symposium): fractional frequency offset f_off = (f_meas - f_nom) / f_nom. Secondary: NIST 1840 eq. (9) (nist-1840-howe-2002).",
+        "revision": "NIST 2683 (2013)",
+        "section": "section 3, Eq. (1) and the worked example after it (f_off = 1e-6 is 1 Hz at 1 MHz, 10 Hz at 10 MHz); derivations.md#ppm-frequency-offset",
+        "equation": "1",
+        "sourceException": "Eq. (1) solved for f_meas: f_meas = f_nom (1 + f_off); ppm is the factor 1e-6, which no publication read here prints as an equation",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
-        "refId": "nist-1840-howe-2002"
+        "refId": "nist-2683-lombardi-2013"
       },
       "status": "Verified",
       "evidence": [
@@ -7353,6 +7353,39 @@
           "describe": [
             "P2 mixers: frequency plan"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 1 Hz at a nominal 1 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 1 MHz is 1 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 10 Hz at a nominal 10 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 10 MHz is 10 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "analytical",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 Eq. (1) round trip: (f_meas - f_nom) / f_nom recovers f_off from the effective LO",
+          "origin": "Eq. (1) of NIST 2683 applied to the effective LO; 10 MHz x 3.5e-7 = 3.5 Hz by hand"
         }
       ],
       "tolerance": {
@@ -7368,7 +7401,9 @@
       ],
       "mathematicalDomain": "LO > 0, finite fractional error",
       "testedDomain": "10.6 GHz at 1 ppm and at zero error; non-positive LO throws",
-      "limitations": [],
+      "limitations": [
+        "Primary source NIST 2683 (Eq. (1) defines f_off; ppm = 1e-6 is a unit convention). NIST 1840 eq. (9) is kept as secondary: it relates delta nu / nu0 to the timing deviation. The schema allows one refId per row; 2683 is primary because it prints the definition itself."
+      ],
       "defects": []
     },
     {
@@ -7449,14 +7484,14 @@
       "quantity": "Absolute LO error = fractional error x LO",
       "units": "Hz",
       "source": {
-        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
-        "revision": "NIST 1840 (2002)",
-        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
-        "equation": null,
-        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation",
+        "publication": "M. A. Lombardi, \"Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators\", NIST publication 2683 (2013 NCSL International Workshop and Symposium): fractional frequency offset f_off = (f_meas - f_nom) / f_nom. Secondary: NIST 1840 eq. (9) (nist-1840-howe-2002).",
+        "revision": "NIST 2683 (2013)",
+        "section": "section 3, Eq. (1) and the worked example after it (f_off = 1e-6 is 1 Hz at 1 MHz, 10 Hz at 10 MHz); derivations.md#ppm-frequency-offset",
+        "equation": "1",
+        "sourceException": "Eq. (1) solved for f_meas - f_nom: f_off x f_nom; ppm is the factor 1e-6, which no publication read here prints as an equation",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
-        "refId": "nist-1840-howe-2002"
+        "refId": "nist-2683-lombardi-2013"
       },
       "status": "Verified",
       "evidence": [
@@ -7481,6 +7516,28 @@
           "describe": [
             "P2 mixers: frequency plan"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 1 Hz at a nominal 1 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 1 MHz is 1 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 10 Hz at a nominal 10 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 10 MHz is 10 Hz; not computed with rftk"
         }
       ],
       "tolerance": {
@@ -7495,7 +7552,8 @@
       "mathematicalDomain": "LO > 0, finite fractional error",
       "testedDomain": "1 ppm of 10.6 GHz, -2.5 ppm of 12.8 GHz, zero error; non-positive LO and non-finite error throw",
       "limitations": [
-        "Arithmetic definition only, not a specification of any oscillator."
+        "Arithmetic definition only, not a specification of any oscillator.",
+        "Primary source NIST 2683 (Eq. (1) defines f_off; ppm = 1e-6 is a unit convention). NIST 1840 eq. (9) is kept as secondary: it relates delta nu / nu0 to the timing deviation. The schema allows one refId per row; 2683 is primary because it prints the definition itself."
       ],
       "defects": []
     },
@@ -8961,7 +9019,8 @@
       "mathematicalDomain": "M a power of two from 4 to 2^20, Gray mapping; the approximation holds at high Es/N0 (small SER).",
       "testedDomain": "M = 8 and 16 at SER 1e-6, 1e-9, 1e-12. Not tested: M = 4, 32, 64 against an exact Gray BER, SER above 1e-6.",
       "limitations": [
-        "Approximation (one bit error per symbol error) is poorest at low SNR; not checked."
+        "Approximation (one bit error per symbol error) is poorest at low SNR; not checked.",
+        "SER / log2(M) assumes Gray mapping and one bit error per symbol error to an adjacent symbol; valid only at high Es/N0 where adjacent errors dominate, and it inherits the SER approximation limits (overestimate, meaningful below about 0.1). Not tested at SER above 1e-6 or against an exact Gray BER for M = 4, 32, 64 (docs/validation/modem-notes.md, M-PSK bit error rate)."
       ],
       "defects": []
     },
@@ -9022,7 +9081,8 @@
       "mathematicalDomain": "M a power of two from 4 to 2^20, any finite Es/N0. The approximation is meaningful only when the result is below about 0.1 and can exceed 1 at very low Es/N0.",
       "testedDomain": "M = 4, 8, 16, 32, 64 at Es/N0 for SER 1e-3, 1e-6, 1e-9, 1e-12 (4 points per M). Bound and accuracy against the exact SER: same grid. Not tested: SER above 1e-3 against the exact value, M above 64.",
       "limitations": [
-        "The approximation error against the exact SER is stated, not removed: about 2.5e-4 relative at SER 1e-3 for M = 4 (the Q^2 term)."
+        "The approximation error against the exact SER is stated, not removed: about 2.5e-4 relative at SER 1e-3 for M = 4 (the Q^2 term).",
+        "Nearest-neighbour (union-edge) approximation 2 Q(sqrt(2 Es/N0) sin(pi/M)): it overestimates the exact SER, converges to it at high Es/N0, is meaningful only below a result of about 0.1 and can exceed 1 at very low Es/N0. Not tested above SER 1e-3 or for M above 64 (docs/validation/modem-notes.md, M-PSK nearest neighbour)."
       ],
       "defects": []
     },
@@ -14242,6 +14302,102 @@
         "Boresight phi = 0 returns Gmax (the main-lobe term at phi = 0), including Gmax = G1 where phi_m = 0 and the printed main-lobe interval is empty.",
         "Gmax = G1 at phi > 0 is physically inconsistent as printed and is not clamped. D/lambda <= 100: the logarithmic segment exceeds Gmax for 0 < phi < 30.2 (D/lambda)^-0.8 deg (0.759 deg at D/lambda = 100; 104 dBi at 0.001 deg against Gmax = 32 dBi). D/lambda > 100: flat G1 to phi_r, wider than the 35 lambda/D half-power angle.",
         "D/lambda <= 100 with Gmax only slightly above G1: the pattern steps up at phi_m (about 14.5 dB for Gmax - G1 = 1 dB at D/lambda = 100); segments meet at Gmax - G1 = 14.39 dB (Note 2 default 15.7 dB). Gmax below G1 throws (no rule in the Recommendation). Detail: derivations.md#antenna-f1245-degenerate."
+      ],
+      "defects": []
+    },
+    {
+      "id": "f1245Applicability",
+      "kind": "export",
+      "export": "f1245Applicability",
+      "module": "src/antenna/f1245.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Applicability of the printed F.1245-3 pattern: whether it can exceed Gmax near boresight or step upward at phi_m, with the threshold angles and step",
+      "units": null,
+      "source": {
+        "publication": "ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless system antennas for use in interference assessment in the frequency range from 1 GHz to 86 GHz; thresholds derived from the printed formulas",
+        "revision": "F.1245-3 (01/2019)",
+        "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100), clauses 2.1.1, 2.2.1; Notes 2 and 7",
+        "equation": null,
+        "sourceException": "the Recommendation prints no applicability rule; the diagnostic evaluates the printed segments at phi_m and solves for where the logarithmic segment equals Gmax. It does not change the pattern (F.1245-3 is kept as published)",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#antenna-f1245-degenerate",
+        "refId": "itu-r-f1245-3"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax = G1 at D/lambda = 100 (32 dBi): exceeds Gmax below 0.7585775750291838 deg, phi_m = 0, infinite log segment",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; Gmax = G1 = 32 dBi",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax - G1 = 1 dB at D/lambda = 100: phi_m = 0.2 deg, log segment 46.47425010840047, step 14.47425010840047 dB",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; step 14.474 dB at Gmax - G1 = 1 dB",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "the Note 2 default Gmax is applicable: step -0.4744955467149516 dB at D/lambda = 100, -1.432534973259956 dB at 50",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; Note 2 default Gmax",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax = G1: plateau to 0.392312110519298 deg at D/lambda = 300 against half-power 0.1154700538379252 deg",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; D/lambda > 100 plateau",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda > 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax - G1 = 3 dB at D/lambda = 300 is applicable (phi_m = 0.1154700538379252 deg = the exact half-power angle)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; threshold Gmax - G1 = 3 dB",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda > 100"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 (angles in deg, steps in dB)",
+        "justification": "a few double-precision logs and square roots against 40-digit mpmath: error below 1e-13"
+      },
+      "gaps": [],
+      "deps": [
+        "f1245AveragePatternDbi"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "D/lambda > 0 and finite, Gmax finite. Gmax below G1 is reported (gmaxBelowG1), not thrown.",
+      "testedDomain": "D/lambda 10, 50, 100 (Gmax = G1, G1 + 1 dB, Note 2 default, 46.4 dBi) and 300, 1000 (Gmax = G1, G1 + 2 dB, G1 + 3 dB, Note 2 default).",
+      "limitations": [
+        "Diagnostic only: f1245AveragePatternDbi still applies the printed formulas unchanged (no clamp, no throw above G1). Decision 2026-12-14: F.1245-3 preserved as published.",
+        "Thresholds hold for the 1 to 70 GHz and 70 to 86 GHz ranges alike; the band moves only the 48 and 120 degree edges, which the diagnostic does not use.",
+        "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
+        "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
       ],
       "defects": []
     }

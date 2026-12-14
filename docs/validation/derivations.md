@@ -351,8 +351,21 @@ Gmax the step is -0.47 dB (D/lambda = 100) and -1.43 dB (D/lambda = 50). So for 
 is physically consistent (monotone decreasing, near-continuous) only for `Gmax` within about 1.3 dB of the default.
 `D/lambda > 100` has no step: the G1 segment joins the main lobe at `phi_m` and the `29 - 25 log10` segment at `phi_r`.
 
-Decision recorded for Ted: rftk applies the formulas as printed and does not clamp or throw for Gmax at or just above
-G1 with `phi > 0` (the result can exceed Gmax or step upward). See the result file for the question.
+Decision (Ted, 2026-12-14): F.1245-3 is preserved as published. rftk applies the formulas as printed and does not clamp or
+throw for Gmax at or just above G1 with `phi > 0` (the result can exceed Gmax or step upward). Instead
+`f1245Applicability(dOverLambda, gMaxDbi)` reports where that happens (`validation/benchmarks/f1245-applicability.py`,
+mpmath 40 digits):
+
+- `D/lambda <= 100`: the logarithmic segment at `phi_m`, `L = 39 - 5 log10(D/lambda) - 25 log10(phi_m)` (infinite at
+  `phi_m = 0`). The pattern exceeds Gmax when `L > Gmax`, for `phi_m <= phi < 10^((39 - 5 log10(D/lambda) - Gmax)/25)`
+  degrees (0.7585775750 deg at `D/lambda = 100`, `Gmax = 32`). It steps up at `phi_m` when `L - G1 > 0` (14.47425010840047
+  dB at `D/lambda = 100`, `Gmax - G1 = 1`; -0.4744955467 dB at the Note 2 default, so the default is applicable).
+- `D/lambda > 100`: not applicable when `Gmax - G1 < 3` dB and the plateau end `max(phi_m, phi_r)` exceeds the exact
+  main-lobe -3 dB angle `sqrt(1200) lambda/D = 34.64 lambda/D` (0.3923121105 deg against 0.1154700538 deg at
+  `D/lambda = 300`, `Gmax = G1`). At `Gmax - G1 = 3` dB `phi_m` equals that angle and the pattern is applicable.
+- `Gmax < G1`: reported as `gmaxBelowG1`; the pattern function keeps throwing.
+
+The draft report for the ITU-R is `docs/validation/upstream/itu-r-f1245-3-discrepancy.md` (not submitted).
 
 ## gaussian-rbw-enbw-factor
 
@@ -368,7 +381,7 @@ Limits: Gaussian response only; real analyzer filters are near-Gaussian.
 
 ## ppm-frequency-offset
 
-Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`. The matrix previously cited an "SI prefix convention" for these two
+Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`. Primary source (2026-12-14): NIST 2683 (Lombardi 2013) Eq. (1), `f_off = (f_meas - f_nom) / f_nom`, with the worked example that `f_off = 1e-6` is 1 Hz at 1 MHz and 10 Hz at 10 MHz (named tests `NIST 2683 example ...`). The two rows are Eq. (1) solved for `f_meas` and for `f_meas - f_nom`; ppm is the factor 1e-6. NIST 1840 below is the secondary reference. The matrix previously cited an "SI prefix convention" for these two
 rows; no publication was read that prints ppm as a unit, so the rows are now independently derived. Assumption: a
 fractional frequency offset `y = delta f / f0` (NIST 1840 eq. (9) relates `delta nu / nu0` to the timing deviation, so the
 fractional form is the published quantity) is quoted in parts per million, meaning `y = e x 10^-6` for a stated number

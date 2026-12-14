@@ -44,7 +44,9 @@ SER; the script asserts that it equals 2p - p^2 at M = 4 and Q(sqrt(2 Es/N0)) at
 probabilities from the density sum to 1 within 1e-30.
 
 **M-PSK bit error rate.** BER ~ SER / k: one bit error per symbol error to an adjacent symbol, valid when adjacent
-errors dominate (high SNR).
+errors dominate (high SNR). Limits kept with the rows: it assumes Gray mapping, inherits the SER approximation (an overestimate of
+the exact SER, meaningful only below a result of about 0.1, can exceed 1 at very low Es/N0), is poorest at low Es/N0, and
+is not tested at SER above 1e-6 or against an exact Gray BER for M = 4, 32, 64.
 
 **Square M-QAM.** M = L^2, each axis an L-level PAM with levels (2 i - L + 1) d, i = 0 to L-1, thresholds midway.
 Each axis has mean square level d^2 (L^2 - 1) / 3, so Es = 2 d^2 (L^2 - 1) / 3 = 2 d^2 (M - 1) / 3. With

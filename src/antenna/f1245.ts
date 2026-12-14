@@ -68,3 +68,109 @@ export function f1245AveragePatternDbi(params: F1245PatternParams): number {
   if (phi < edgeDeg) return 39 - 5 * Math.log10(dOverLambda) - 25 * Math.log10(phi);
   return (high ? -13 : -3) - 5 * Math.log10(dOverLambda);
 }
+
+/** Result of {@link f1245Applicability}. All angles are degrees, all gains dBi, all steps dB. */
+export interface F1245Applicability {
+  /** True when none of the flags below is set: the printed formulas give a monotone pattern that never exceeds Gmax. */
+  applicable: boolean;
+  /** G1 = 2 + 15 log10(D / lambda). */
+  g1Dbi: number;
+  /** Gmax - G1 (negative: the pattern function throws for these inputs). */
+  gmaxMinusG1Db: number;
+  /** phi_m = 20 (lambda / D) sqrt(Gmax - G1); NaN when Gmax < G1. */
+  phiMDeg: number;
+  /** Gmax < G1: phi_m is undefined and `f1245AveragePatternDbi` throws. */
+  gmaxBelowG1: boolean;
+  /** D / lambda <= 100 only: the printed logarithmic segment exceeds Gmax for phi_m <= phi < `exceedsGmaxBelowDeg`. */
+  exceedsGmax: boolean;
+  /** Upper angle of the region above Gmax, 10^((39 - 5 log10(D / lambda) - Gmax) / 25); null when `exceedsGmax` is false. */
+  exceedsGmaxBelowDeg: number | null;
+  /** D / lambda <= 100: the logarithmic segment at phi_m, 39 - 5 log10(D / lambda) - 25 log10(phi_m); Infinity at phi_m = 0. */
+  logSegmentAtPhiMDbi: number | null;
+  /** D / lambda <= 100: logarithmic segment at phi_m minus the main lobe at phi_m (= G1); positive is an upward step. */
+  stepAtPhiMDb: number | null;
+  /** D / lambda <= 100 and `stepAtPhiMDb` > 0: the pattern rises at phi_m. */
+  stepsUpAtPhiM: boolean;
+  /** D / lambda > 100 only: the G1 plateau ends at max(phi_m, phi_r), phi_r = 12.02 (D / lambda)^-0.6. */
+  plateauEndDeg: number | null;
+  /** The Note 7 half-power angle printed in the Recommendation, 35 lambda / D. */
+  halfPowerAngleDeg: number;
+  /** D / lambda > 100, Gmax - G1 < 3 dB (the plateau is within 3 dB of Gmax) and the plateau runs past the exact -3 dB main-lobe angle 34.64 lambda / D. */
+  plateauBeyondHalfPower: boolean;
+  /** One sentence per set flag. */
+  reasons: string[];
+}
+
+/**
+ * Applicability diagnostic for {@link f1245AveragePatternDbi}. It never changes the pattern: F.1245-3 is applied as
+ * printed, and this function reports where the printed formulas are physically inconsistent for the given inputs.
+ * The pattern is not applicable (`applicable === false`) when
+ * - Gmax < G1 (the function throws),
+ * - D / lambda <= 100 and the logarithmic segment exceeds Gmax near boresight (always when Gmax = G1),
+ * - D / lambda <= 100 and the pattern steps up at phi_m (Gmax - G1 below about 14.4 dB at D / lambda = 100),
+ * - D / lambda > 100 and the G1 plateau lies within 3 dB of Gmax and extends past the half-power angle.
+ * Numbers and thresholds: docs/validation/derivations.md#antenna-f1245-degenerate.
+ */
+export function f1245Applicability(dOverLambda: number, gMaxDbi: number): F1245Applicability {
+  requirePositive('dOverLambda', dOverLambda, '');
+  requireFinite('gMaxDbi', gMaxDbi);
+  const g1Dbi = 2 + 15 * Math.log10(dOverLambda);
+  const gmaxMinusG1Db = gMaxDbi - g1Dbi;
+  const gmaxBelowG1 = gmaxMinusG1Db < 0;
+  const phiMDeg = gmaxBelowG1 ? Number.NaN : (20 / dOverLambda) * Math.sqrt(gmaxMinusG1Db);
+  const halfPowerAngleDeg = 35 / dOverLambda;
+  const reasons: string[] = [];
+  if (gmaxBelowG1) {
+    reasons.push(`Gmax ${gMaxDbi} dBi is below G1 ${g1Dbi} dBi: phi_m is undefined and the pattern function throws`);
+  }
+
+  let exceedsGmax = false;
+  let exceedsGmaxBelowDeg: number | null = null;
+  let logSegmentAtPhiMDbi: number | null = null;
+  let stepAtPhiMDb: number | null = null;
+  let stepsUpAtPhiM = false;
+  let plateauEndDeg: number | null = null;
+  let plateauBeyondHalfPower = false;
+
+  if (!gmaxBelowG1) {
+    if (dOverLambda <= 100) {
+      const logTerm = 39 - 5 * Math.log10(dOverLambda);
+      logSegmentAtPhiMDbi = phiMDeg === 0 ? Number.POSITIVE_INFINITY : logTerm - 25 * Math.log10(phiMDeg);
+      stepAtPhiMDb = logSegmentAtPhiMDbi - g1Dbi;
+      stepsUpAtPhiM = stepAtPhiMDb > 0;
+      exceedsGmax = logSegmentAtPhiMDbi > gMaxDbi;
+      if (exceedsGmax) {
+        exceedsGmaxBelowDeg = 10 ** ((logTerm - gMaxDbi) / 25);
+        reasons.push(`the logarithmic segment exceeds Gmax ${gMaxDbi} dBi from phi_m = ${phiMDeg} deg up to ${exceedsGmaxBelowDeg} deg`);
+      }
+      if (stepsUpAtPhiM) {
+        reasons.push(`the pattern steps up by ${stepAtPhiMDb} dB at phi_m = ${phiMDeg} deg`);
+      }
+    } else {
+      plateauEndDeg = Math.max(phiMDeg, 12.02 * dOverLambda ** -0.6);
+      const exactHalfPowerDeg = Math.sqrt(1200) / dOverLambda;
+      plateauBeyondHalfPower = gmaxMinusG1Db < 3 && plateauEndDeg > exactHalfPowerDeg;
+      if (plateauBeyondHalfPower) {
+        reasons.push(
+          `the G1 plateau (${g1Dbi} dBi, within 3 dB of Gmax) runs to ${plateauEndDeg} deg, past the half-power angle ${exactHalfPowerDeg} deg`,
+        );
+      }
+    }
+  }
+  return {
+    applicable: reasons.length === 0,
+    g1Dbi,
+    gmaxMinusG1Db,
+    phiMDeg,
+    gmaxBelowG1,
+    exceedsGmax,
+    exceedsGmaxBelowDeg,
+    logSegmentAtPhiMDbi,
+    stepAtPhiMDb,
+    stepsUpAtPhiM,
+    plateauEndDeg,
+    halfPowerAngleDeg,
+    plateauBeyondHalfPower,
+    reasons,
+  };
+}

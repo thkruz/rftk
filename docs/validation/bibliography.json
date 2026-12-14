@@ -105,6 +105,35 @@
       "notes": "Image-only PDF, read from page images. Printed pages 14 to 17 of the proceedings."
     },
     {
+      "id": "nist-2683-lombardi-2013",
+      "type": "conference-paper",
+      "title": "Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators",
+      "authors": [
+        "M. A. Lombardi"
+      ],
+      "organisation": "National Institute of Standards and Technology, Time and Frequency Division",
+      "edition": "NIST publication 2683, 2013 NCSL International Workshop and Symposium",
+      "year": 2013,
+      "url": "https://tf.nist.gov/general/pdf/2683.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 3, Eq. (1)",
+          "used": "f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (the prose after Eq. (1) states the form; the symbols in the PDF text layer are lost)"
+        },
+        {
+          "where": "section 3, worked example after Eq. (1) (p. 6)",
+          "used": "f_off = 1e-6 is a 1 Hz offset at a nominal 1 MHz and a 10 Hz offset at a nominal 10 MHz"
+        },
+        {
+          "where": "section 3, Eq. (2)",
+          "used": "the same offset written as delta f / f, delta f the measured minus the nominal frequency"
+        }
+      ],
+      "notes": "Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer; Eq. (1) and Eq. (2) are taken from the surrounding prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used."
+    },
+    {
       "id": "ti-slyt379",
       "type": "application-note",
       "title": "Clock jitter analyzed in the time domain, Part 1",
@@ -1021,7 +1050,7 @@
           "used": "E{e^2} = VQ^2/12, full-scale sine SNR = 6.02 N + 1.76 dB; Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB for 6 to 16 bits; FFT-bin spread of the noise over fs/2"
         }
       ],
-      "notes": "PDF read with pypdf; url verified to resolve 2026-12-14."
+      "notes": "PDF read with pypdf; url verified to resolve 2026-12-14. Confirmed 2026-12-14 by the maintainer as the correct document for the Lundberg citation."
     }
   ]
 }

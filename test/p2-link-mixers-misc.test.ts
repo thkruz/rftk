@@ -116,6 +116,27 @@ describe('P2 mixers: frequency plan', () => {
   });
 });
 
+describe('NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom', () => {
+  // Expected values typed from M. A. Lombardi, NIST 2683, section 3 (p. 6): "if f_off is 1e-6 then the frequency offset
+  // would be 1 Hz for an oscillator with a nominal frequency of 1 MHz, or 10 Hz for an oscillator with a nominal
+  // frequency of 10 MHz". Eq. (1) solved for f_meas gives f_nom + f_off f_nom. Not computed with rftk.
+  it('NIST 2683 example: f_off = 1e-6 is 1 Hz at a nominal 1 MHz', () => {
+    expect(loFrequencyErrorHz({ loHz: 1e6, fractionalError: 1e-6 })).toBeCloseTo(1, 9);
+    expect(effectiveLoFrequencyHz({ loHz: 1e6, fractionalError: 1e-6 })).toBeCloseTo(1_000_001, 6);
+  });
+  it('NIST 2683 example: f_off = 1e-6 is 10 Hz at a nominal 10 MHz', () => {
+    expect(loFrequencyErrorHz({ loHz: 10e6, fractionalError: 1e-6 })).toBeCloseTo(10, 9);
+    expect(effectiveLoFrequencyHz({ loHz: 10e6, fractionalError: 1e-6 })).toBeCloseTo(10_000_010, 6);
+  });
+  it('NIST 2683 Eq. (1) round trip: (f_meas - f_nom) / f_nom recovers f_off from the effective LO', () => {
+    const fOff = 3.5e-7;
+    const fMeas = effectiveLoFrequencyHz({ loHz: 10e6, fractionalError: fOff });
+    // 10 MHz x 3.5e-7 = 3.5 Hz, so f_meas = 10 000 003.5 Hz (hand arithmetic)
+    expect(fMeas).toBeCloseTo(10_000_003.5, 6);
+    expect((fMeas - 10e6) / 10e6).toBeCloseTo(fOff, 13);
+  });
+});
+
 describe('P2 link: EIRP and spectral overlap', () => {
   it('eirpDbw: TP 8347 p. 4-2.2 prints Pt 100 W (50 dBm) with Gt 10 dB giving EIRP 60 dBm, which is 30 dBW', () => {
     expect(eirpDbw({ txPowerDbw: 20, antennaGainDbi: 10 })).toBe(30);
