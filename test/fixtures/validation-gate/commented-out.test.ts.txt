@@ -1,0 +1,6 @@
+import { describe } from 'vitest';
+
+describe('suite', () => {
+  // it('real test', () => { expect(1).toBe(1); });
+  /* it('real test', () => {}); */
+});

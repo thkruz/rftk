@@ -2,9 +2,19 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkMatrix, enumerateExports, type MatrixRow, renderMatrixMd } from '../scripts/validation-lib';
+import {
+  checkMatrix,
+  type EvidenceEntry,
+  enumerateExports,
+  type MatrixRow,
+  renderMatrixMd,
+  scanTestFile,
+  type TestEvidence,
+} from '../scripts/validation-lib';
 
-const realSchema = join(import.meta.dirname, '..', 'docs', 'validation', 'matrix.schema.json');
+const repoRoot = join(import.meta.dirname, '..');
+const realSchema = join(repoRoot, 'docs', 'validation', 'matrix.schema.json');
+const fixtureDir = join(import.meta.dirname, 'fixtures', 'validation-gate');
 const dirs: string[] = [];
 
 function row(over: Partial<MatrixRow> & { id: string }): MatrixRow {
@@ -18,19 +28,47 @@ function row(over: Partial<MatrixRow> & { id: string }): MatrixRow {
     source: { publication: 'Definition', revision: '', section: '', equation: '' },
     status: 'Implemented',
     evidence: [],
-    domain: '',
-    boundaryTests: { tested: null, detail: '' },
+    mathematicalDomain: '',
+    testedDomain: '',
+    defects: [],
+    limitations: [],
     tolerance: { value: 'exact', justification: 'exact' },
     gaps: [],
-    discrepancies: [],
     deps: [],
     auditRows: [],
     ...over,
   };
 }
 
-/** Builds a throwaway package: src/index.ts with two functions, a constant, a type and a class. */
-function fixture(rows: MatrixRow[], withMd = true): string {
+/** A Verified row that satisfies every rule except the evidence passed in. */
+function verified(id: string, evidence: EvidenceEntry[], over: Partial<MatrixRow> = {}): MatrixRow {
+  return row({
+    id,
+    status: 'Verified',
+    source: { publication: 'Some Standard', revision: 'rev 1', section: '2.1', equation: '(3)' },
+    mathematicalDomain: 'x > 0',
+    testedDomain: 'x = 1',
+    evidence,
+    ...over,
+  });
+}
+
+const goodTest = (over: Partial<TestEvidence> = {}): TestEvidence => ({
+  kind: 'test',
+  testFile: 'test/case.test.ts',
+  testName: 'real test',
+  describe: ['suite'],
+  class: 'analytical',
+  origin: 'hand calculation',
+  independent: true,
+  ...over,
+});
+
+/**
+ * Builds a throwaway package: src/index.ts with a constant, two functions, a type and a class, and
+ * (when given) one fixture copied to test/case.test.ts.
+ */
+function fixture(rows: MatrixRow[], opts: { testFixture?: string; withMd?: boolean } = {}): string {
   const root = mkdtempSync(join(tmpdir(), 'rftk-gate-'));
   dirs.push(root);
   mkdirSync(join(root, 'src'));
@@ -40,16 +78,62 @@ function fixture(rows: MatrixRow[], withMd = true): string {
     join(root, 'src', 'index.ts'),
     'export const A = 1;\nexport function fa(x: number): number { return x; }\nexport const fb = (x: number): number => x;\nexport type T = number;\nexport interface I { a: number }\nexport class E extends Error {}\n',
   );
-  writeFileSync(join(root, 'test', 'real.test.ts'), "// it('real test')\n");
+  if (opts.testFixture) copyFileSync(join(fixtureDir, opts.testFixture), join(root, 'test', 'case.test.ts'));
   copyFileSync(realSchema, join(root, 'docs', 'validation', 'matrix.schema.json'));
-  const matrix = { schemaVersion: 1, rows };
+  const matrix = { schemaVersion: 2, rows };
   writeFileSync(join(root, 'docs', 'validation', 'matrix.json'), JSON.stringify(matrix));
-  if (withMd) writeFileSync(join(root, 'docs', 'validation', 'MATRIX.md'), renderMatrixMd(matrix));
+  if (opts.withMd !== false) writeFileSync(join(root, 'docs', 'validation', 'MATRIX.md'), renderMatrixMd(matrix));
   return root;
 }
 
+/** Runs the gate over a matrix whose only Verified row is A, backed by the given evidence. */
+function gate(testFixture: string | undefined, evidence: EvidenceEntry[]): string[] {
+  const rows = [verified('A', evidence), row({ id: 'fa' }), row({ id: 'fb' })];
+  return checkMatrix({ root: fixture(rows, testFixture ? { testFixture } : {}) });
+}
+
+const has = (errors: string[], ...parts: string[]) => errors.some((e) => parts.every((p) => e.includes(p)));
+
 afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
+});
+
+describe('scanTestFile', () => {
+  const scan = (text: string) => scanTestFile('x.test.ts', text);
+
+  it('collects literal titles with their describe chain', () => {
+    const s = scan("describe('a', () => { describe('b', () => { it('t1', () => {}); test('t2', () => {}); }); });");
+    expect(s.tests.map((t) => [t.path.join(' > '), t.title])).toEqual([
+      ['a > b', 't1'],
+      ['a > b', 't2'],
+    ]);
+  });
+
+  it('ignores skipped, todo and commented-out tests and anything in a skipped describe', () => {
+    const s = scan(
+      [
+        "it.skip('s1', () => {});",
+        "it.todo('s2');",
+        "xit('s3', () => {});",
+        "// it('s4', () => {});",
+        "describe.skip('d', () => { it('s5', () => {}); });",
+        "xdescribe('d2', () => { it('s6', () => {}); });",
+        "it('kept', () => {});",
+      ].join('\n'),
+    );
+    expect(s.tests.map((t) => t.title)).toEqual(['kept']);
+  });
+
+  it('reports .only and ignores titles that are not literals', () => {
+    const s = scan("it.only('focus', () => {}); const n = 3; it(`computed \${n}`, () => {}); it('plain', () => {});");
+    expect(s.only).toHaveLength(1);
+    expect(s.tests.map((t) => t.title)).toEqual(['focus', 'plain']);
+  });
+
+  it('keeps table-driven tests under their literal template title', () => {
+    const s = scan("it.each([1, 2])('row %i', () => {});");
+    expect(s.tests.map((t) => t.title)).toEqual(['row %i']);
+  });
 });
 
 describe('validation gate', () => {
@@ -58,62 +142,139 @@ describe('validation gate', () => {
     expect(enumerateExports(root, 'src/index.ts').map((e) => e.name)).toEqual(['A', 'fa', 'fb']);
   });
 
-  it('passes a complete matrix', () => {
-    const rows = [
-      row({
-        id: 'A',
-        status: 'Verified',
-        evidence: [{ testFile: 'test/real.test.ts', testName: 'real test', class: 'analytical', origin: 'hand' }],
-      }),
-      row({ id: 'fa' }),
-      row({ id: 'fb', status: 'Policy' }),
-    ];
-    expect(checkMatrix({ root: fixture(rows) })).toEqual([]);
+  it('passes a Verified row backed by a runnable named test', () => {
+    expect(gate('good.test.ts.txt', [goodTest()])).toEqual([]);
   });
 
-  it('fails on a missing export row and on a Verified row without evidence', () => {
-    const rows = [row({ id: 'A', status: 'Verified' }), row({ id: 'fa' })]; // fb has no row
-    const errors = checkMatrix({ root: fixture(rows) });
-    expect(errors.some((e) => e.includes('export fb') && e.includes('no matrix row'))).toBe(true);
-    expect(errors.some((e) => e.startsWith('A:') && e.includes('Verified but no evidence'))).toBe(true);
+  it('passes a Verified row backed by reference evidence with no test', () => {
+    const ref: EvidenceEntry = {
+      kind: 'reference',
+      class: 'published',
+      publication: 'SI Brochure',
+      revision: '9th edition',
+      section: 'Table 1',
+      value: 'k = 1.380649e-23 J/K',
+      origin: 'printed value',
+      independent: true,
+    };
+    expect(gate(undefined, [ref])).toEqual([]);
   });
 
-  it('rejects a Verified row whose only evidence is regression', () => {
+  // Negative fixtures: each of these must make the gate fail.
+  it('fails when the named test is commented out', () => {
+    const errors = gate('commented-out.test.ts.txt', [goodTest()]);
+    expect(has(errors, '"real test"', 'not as a runnable test')).toBe(true);
+  });
+
+  it('fails when the named test is it.skip', () => {
+    const errors = gate('it-skip.test.ts.txt', [goodTest()]);
+    expect(has(errors, '"real test"', 'not as a runnable test')).toBe(true);
+  });
+
+  it('fails when the named test sits inside describe.skip', () => {
+    const errors = gate('describe-skip.test.ts.txt', [goodTest()]);
+    expect(has(errors, '"real test"', 'not as a runnable test')).toBe(true);
+  });
+
+  it('fails when the test was deleted (title absent from the file)', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ testName: 'a test that was deleted' })]);
+    expect(has(errors, '"a test that was deleted"', 'not found')).toBe(true);
+  });
+
+  it('fails when the describe path does not match', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ describe: ['other suite'] })]);
+    expect(has(errors, '"real test"', 'appears in')).toBe(true);
+  });
+
+  it('fails when the test file path is wrong', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ testFile: 'test/nope.test.ts' })]);
+    expect(has(errors, 'test/nope.test.ts does not exist')).toBe(true);
+  });
+
+  it('fails when the test title is empty on a Verified row', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ testName: '' })]);
+    expect(has(errors, 'empty test name')).toBe(true);
+  });
+
+  it('fails when the test title is a generic marker', () => {
+    for (const marker of ['[published]', '[analytical]', 'published', '[published] analytical']) {
+      const errors = gate('good.test.ts.txt', [goodTest({ testName: marker })]);
+      expect(has(errors, 'generic marker'), marker).toBe(true);
+    }
+  });
+
+  it('fails on .only anywhere in a test file', () => {
+    const errors = gate('only.test.ts.txt', [goodTest()]);
+    expect(has(errors, 'focused test (.only)')).toBe(true);
+  });
+
+  it('fails when the test is not attested independent', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ independent: false })]);
+    expect(has(errors, 'not attested independent')).toBe(true);
+  });
+
+  it('fails when the only evidence is regression', () => {
+    const errors = gate('good.test.ts.txt', [goodTest({ class: 'regression' })]);
+    expect(has(errors, 'no evidence of class published or analytical')).toBe(true);
+  });
+
+  it('fails when a Verified row has an unresolved in-domain defect', () => {
     const rows = [
-      row({
-        id: 'A',
-        status: 'Verified',
-        evidence: [{ testFile: 'test/real.test.ts', testName: '', class: 'regression', origin: 'snapshot' }],
-      }),
+      verified('A', [goodTest()], { defects: [{ summary: 'wrong at the edge', inDomain: true, evidence: 'probe' }] }),
       row({ id: 'fa' }),
       row({ id: 'fb' }),
     ];
-    expect(checkMatrix({ root: fixture(rows) }).some((e) => e.includes('Verified but no evidence'))).toBe(true);
+    const errors = checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) });
+    expect(has(errors, 'unresolved in-domain defect')).toBe(true);
   });
 
-  it('fails on unknown exports, missing evidence files, empty source and stale MATRIX.md', () => {
+  it('allows a Verified row to carry an out-of-domain defect', () => {
     const rows = [
-      row({ id: 'A', evidence: [{ testFile: 'test/nope.test.ts', testName: '', class: 'published', origin: 'x' }] }),
+      verified('A', [goodTest()], { defects: [{ summary: 'doc typo', inDomain: false, evidence: 'review' }] }),
+      row({ id: 'fa' }),
+      row({ id: 'fb' }),
+    ];
+    expect(checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) })).toEqual([]);
+  });
+
+  it('fails when the source is incomplete or the equation is null without an exception', () => {
+    const rows = [
+      verified('A', [goodTest()], { source: { publication: 'Std', revision: '', section: '', equation: null } }),
+      row({ id: 'fa' }),
+      row({ id: 'fb' }),
+    ];
+    const errors = checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) });
+    expect(has(errors, 'source.revision is empty')).toBe(true);
+    expect(has(errors, 'equation is null without a sourceException')).toBe(true);
+  });
+
+  it('fails when a Verified row lacks a tested domain', () => {
+    const rows = [verified('A', [goodTest()], { testedDomain: '' }), row({ id: 'fa' }), row({ id: 'fb' })];
+    const errors = checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) });
+    expect(has(errors, 'testedDomain is empty')).toBe(true);
+  });
+
+  it('fails on a missing export row, unknown exports, empty source and missing MATRIX.md', () => {
+    const rows = [
+      row({ id: 'A' }),
       row({ id: 'fa', source: { publication: '', revision: '', section: '', equation: '' } }),
-      row({ id: 'fb' }),
       row({ id: 'ghost' }),
     ];
-    const root = fixture(rows, false);
-    const errors = checkMatrix({ root });
-    expect(errors.some((e) => e.includes('ghost') && e.includes('does not export'))).toBe(true);
-    expect(errors.some((e) => e.includes('test/nope.test.ts does not exist'))).toBe(true);
+    const errors = checkMatrix({ root: fixture(rows, { withMd: false }) });
+    expect(has(errors, 'export fb', 'no matrix row')).toBe(true);
+    expect(has(errors, 'ghost', 'does not export')).toBe(true);
     expect(errors.some((e) => e.startsWith('fa:') && e.includes('source.publication'))).toBe(true);
-    expect(errors.some((e) => e.includes('MATRIX.md is missing'))).toBe(true);
+    expect(has(errors, 'MATRIX.md is missing')).toBe(true);
   });
 
   it('fails on a schema violation', () => {
     const bad = row({ id: 'A' }) as unknown as Record<string, unknown>;
     bad.status = 'Perfect';
-    const root = fixture([bad as unknown as MatrixRow], false);
+    const root = fixture([bad as unknown as MatrixRow], { withMd: false });
     expect(checkMatrix({ root }).some((e) => e.startsWith('schema:') && e.includes('status'))).toBe(true);
   });
 
   it('passes for the real repository matrix', () => {
-    expect(checkMatrix({ root: join(import.meta.dirname, '..') })).toEqual([]);
+    expect(checkMatrix({ root: repoRoot })).toEqual([]);
   });
 });
