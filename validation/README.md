@@ -48,8 +48,29 @@ byte-for-byte in the hashed-lock environment on a second run; `filters-reference
 committed before this change only in its `scipy` and `numpy` version fields (1.13.1/1.26.4 to 1.15.1/2.2.6), every
 number identical. The `benchmarks/` scripts run and print identical output on repeat.
 
-Not established: whether the values pasted into tests from the `benchmarks/` scripts still match what the scripts
-print. A heuristic search (first 8 digits of each printed value against `test/*.ts`) did not find 32 of 99 values
-(amplifier-rapp-large-s 1 of 6, antenna-misc 15 of 21, dvbs2-framing 2 of 15, p618-scintillation 14 of 30,
-amplifier 0 of 19, fundamentals 0 of 8). Tests round differently, so this is inconclusive; converting these
-scripts to committed fixtures would settle it.
+Benchmark values checked against the tests (2026-12-14). Each `benchmarks/` script was run (Python 3.12.4, pinned
+environment) and every printed number with 5 or more significant digits (97 values; an earlier looser parse counted 99) was searched for in `test/` by value: a test literal of 6 or more significant digits matches when
+the printed value rounds to it. 66 of 97 match. The 31 that do not match were then read against the tests by hand:
+
+- Asserted by other means (8): G1 at D/lambda = 10 and 1000 (exact 17 and 47, the G1 test in `antenna.test.ts`);
+  Rapp P1dB gap at s = 5000 (true value 8.7e-504 underflows; the test asserts the limit 0, `amplifier.test.ts`, the s = 5000 test);
+  the p618 inputs echoed by the script (D = 0.6 m; x = 6.99, 7.001, 7.01 from the boundary diameters, x = 9.76 checked as
+  greater than 9.7).
+- Not asserted anywhere (23 values in 16 cases). These are the Phase 2 gaps for this directory:
+  1. `amplifier-rapp-large-s.py`: Rapp P1dB gap at s = 20000 (2.17e-2004, underflows; the s = 5000 limit test covers the
+     same behaviour, but this case is not run).
+  2. `antenna-misc.py`: first-sidelobe gain G1 at D/lambda = 100 (32 dBi); circular-polarization efficiency, loss and
+     opposite-hand values at axial ratio 0 dB, 1 dB (r = 1.122018454302: matched 0.996704516423494, loss 0.014335737914741 dB,
+     opposite 0.003295483576506) and 6 dB (r = 1.995262314969: matched 0.900568880137128, loss 0.454830644997062 dB, opposite
+     0.099431119862872). Only the 3 dB row is asserted (`antenna.test.ts`, the AR 3 dB test).
+  3. `dvbs2-framing.py`: Eb/N0 for 8PSK 2/3 (3.651953314866 dB) and 16APSK 3/4 (5.487222694951 dB), computed from the
+     printed spectral efficiency. The test for the same modes uses the nominal bits per symbol times code rate
+     (6.62 - 3.0103 dB); the two definitions differ and the script's one is not tested.
+  4. `p618-scintillation.py`: the radicand of the step-6 square root at 30, 50 and 55 GHz and at the boundary cases
+     (8.869583e-01, 9.484562e-01, 9.640794e-01, -1.765524e-03, -1.079049e-02, 5.418132e-05, 1.239127e-06,
+     -4.199541e-05, 6.047502e-06). Three of them are quoted in test comments but no test asserts a radicand.
+
+The tests whose values did match were not individually re-derived; a match proves the number was pasted, not that the
+script still prints it today for the same inputs (the second point is shown by the identical re-run above). Converting
+the scripts to committed fixtures, with a test per printed value, would close both gaps. No expectation was loosened and
+no source file changed.

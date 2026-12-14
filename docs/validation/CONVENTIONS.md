@@ -71,8 +71,8 @@ Planned type: `Iq = { re: Float64Array; im: Float64Array }` (split arrays) for c
 | F5 | RBW is defined at -3 dB; analyzers also use -6 dB and impulse bandwidth. dBFS is sine-RMS referenced, other tools use peak | `src/instruments/spectrum-analyzer.ts`, `src/modem/adc.ts` | State the definition in each row; add alternative definitions only when a source is cited |
 | F6 | No reference-impedance parameter anywhere: sample-based power needs a rule | grep of `ohm`/`impedance` in `src/` | Normalized-sample power plus optional `referenceOhms` (section 3) |
 | F7 | `squareQamSymbolErrorRate` uses `1-(1-pc)^2`, which cancels at low SER (relative error about 2e-16/SER; 1.2e-10 relative at M=4, Es/N0=14 dB) | `test/modem-scipy-crosscheck.test.ts` (observed) | Use `pc (2 - pc)` or a log1p form. Suspected only: the replacement has not been tried |
-| F8 | The matrix and Missing row RFTK-MODEM-PULSE-01-MISSING-5 cite ETSI EN 302 307-1 "sec. 5.7"; the baseband shaping section is 5.6 | PDF page 35 read with pypdf | Correct the Missing row (touched by another branch, so left) |
-| F9 | The `erfc` source note cited A&S 7.1.5 for the series that is the 7.1.6 / DLMF 7.6.2 form | matrix row, now replaced | Done on the row |
+| F8 | The matrix and Missing row RFTK-MODEM-PULSE-01-MISSING-5 cite ETSI EN 302 307-1 "sec. 5.7"; the baseband shaping section is 5.6 | PDF page 35 read with pypdf | Done: the Missing row now says 5.6 (section number re-read in the PDF text, 2026-12-14) |
+| F9 | The `erfc` source note cited A&S 7.1.5 for the series that is the 7.1.6 / DLMF 7.6.2 form | matrix row, now replaced; DLMF 7.2.2, 7.4.2, 7.6.2, 7.9.3 and 7.2.3 equation text read online 2026-12-14 | Done on the row |
 | F10 | ADC in-band noise uses fs/2 as the noise bandwidth, not an ENBW of an analysis window | `src/modem/adc.ts` | Fine for the analytic model; any sample-based SNR must state the ENBW it divides by |
 | F11 | `phaseNoiseSnrLimitDb` uses the double-sideband 2 integral L df form, valid for small phase variance | `src/oscillator/phase-noise.ts` | Record the validity limit in `testedDomain` (a small-angle limit to be quantified) |
 

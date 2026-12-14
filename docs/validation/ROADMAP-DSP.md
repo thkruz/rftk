@@ -19,9 +19,9 @@ Phases follow dependency order. Each phase ends with a PR that adds source, test
 
 | Item | Matrix ids | Sources | Validation | Depends on |
 |---|---|---|---|---|
-| Cosine-family windows: boxcar, hann, hamming, blackman, blackman-harris, nuttall, flat-top, `generalCosine` | DSP-WIN-01 to DSP-WIN-08 | harris 1978 (Proc. IEEE 66(1)); Nuttall 1981; Heinzel et al. 2002 (flat-top coefficients); Blackman and Tukey 1958 | Printed coefficients in mpmath at N = 8, 64, 255 (symmetric and periodic); flat-top coefficient table from Heinzel | FFT (for response metrics only) |
+| Cosine-family windows: boxcar, hann, hamming, blackman, blackman-harris, nuttall, flat-top, `generalCosine` | DSP-WIN-01 to DSP-WIN-08 | harris 1978 (Proc. IEEE 66(1)); Nuttall 1981; Heinzel et al. 2002 (read: BH92 eq. 80 and the Nuttall4c coefficients); Blackman and Tukey 1958 (unconfirmed). SciPy's flat-top set (0.21557895, 0.41663158, ...) is cited by SciPy to D'Antona and Ferrero 2006 p. 70 and was not found in Heinzel, so it stays unconfirmed until that book is in hand | Printed coefficients in mpmath at N = 8, 64, 255 (symmetric and periodic); flat-top: one of the sets Heinzel tabulates, not SciPy's, until the D'Antona and Ferrero coefficients are confirmed | FFT (for response metrics only) |
 | Kaiser, Gaussian, Tukey | DSP-WIN-09 to DSP-WIN-11 | Kaiser 1974; Kaiser and Schafer 1980; harris 1978 | Closed forms in mpmath with I0 from A&S | I0 |
-| Window metrics: coherent gain, ENBW, scalloping loss, highest sidelobe, 3 dB and 6 dB width | DSP-WIN-20 | harris 1978 Table I (published values for each window: ENBW, scalloping, sidelobe) | Published harris table values within the rounding of the table (analytical-vs-published evidence, a Verified-capable route); sums by definition in mpmath | window rows, FFT |
+| Window metrics: coherent gain, ENBW, scalloping loss, highest sidelobe, 3 dB and 6 dB width | DSP-WIN-20 | Heinzel et al. 2002 section text and equations (read: for example BH92 NENBW 2.0044 bins and highest side lobe -92.0 dB; Nuttall4c NENBW 1.9761 bins and -98.1 dB; the PDF's summary tables extract one row shifted, so use the section text); harris 1978 Table I is cited by SciPy but has not been read | Published Heinzel values within the rounding printed (analytical-vs-published evidence, a Verified-capable route); sums by definition in mpmath | window rows, FFT |
 | Chebyshev, Taylor, DPSS (later, P3) | DSP-WIN-30 to DSP-WIN-32 | Dolph 1946; Lynch 1997; Taylor 1955; Slepian 1978 | Chebyshev polynomial identity; sidelobe level measured from the DFT; DPSS tridiagonal eigenproblem in mpmath | Phase 0 |
 
 The Gaussian window row also gives the independent check for `gaussianRbwNoiseBandwidthHz` (ENBW factor sqrt(pi/(4 ln 2))).
@@ -47,8 +47,8 @@ The Gaussian window row also gives the independent check for `gaussianRbwNoiseBa
 
 | Item | Matrix ids | Sources | Validation | Depends on |
 |---|---|---|---|---|
-| `kaiserBeta`, `kaiserOrd`, `kaiserAtten` | DSP-FIR-01 to DSP-FIR-03 | Kaiser 1974; OS 7.5.3 (unconfirmed) | Piecewise formulas of the source; achieved attenuation of the designed filter | Kaiser window |
-| `firwin`, `firwin2`, `firls`, `remez` | DSP-FIR-10 to DSP-FIR-13 | OS 7.2-7.4; Parks and McClellan 1972; McClellan, Parks, Rabiner 1973; Parks and Burrus 1987 | Window method against ideal impulse response times window; Remez equiripple (alternation theorem) check; least squares normal equations | windows, freqz |
+| `kaiserBeta`, `kaiserOrd`, `kaiserAtten` | DSP-FIR-01 to DSP-FIR-03 | Kaiser 1974 (unconfirmed); OS pp. 475-476 as cited by the SciPy docstrings (book not read); SciPy `kaiser_atten`: a = 2.285 (N - 1) pi width + 7.95 | Piecewise formulas of the source; achieved attenuation of the designed filter | Kaiser window |
+| `firwin`, `firwin2`, `firls`, `remez` | DSP-FIR-10 to DSP-FIR-13 | OS 7.2-7.4; Parks and McClellan 1972; McClellan, Parks, Rabiner 1973; Selesnick 2005 (cited by SciPy for `firls`); Parks and Burrus 1987 (unconfirmed) | Window method against ideal impulse response times window; Remez equiripple (alternation theorem) check; least squares normal equations | windows, freqz |
 | `upfirdn`, `resamplePoly`, `decimate`, `resampleFft` | DSP-RS-01 to DSP-RS-04 | Crochiere and Rabiner 1981 (Proc. IEEE) and 1983 book ch. 3; Vaidyanathan 1993 ch. 4 | Equals explicit upsample, filter, downsample; in-band tone gain and alias rejection against the designed filter response | FIR design, convolve |
 | Pulse-shaping filters on samples (RC and RRC taps) | DSP-PS-01 | ETSI EN 302 307-1 sec. 5.6 (read); the existing rftk RRC rows | Taps compared with the Verified `rootRaisedCosineSpectrum` and the mpmath inverse transform fixture already in the repo | convolve, `upfirdn` |
 
@@ -69,7 +69,7 @@ Ties to existing rows: once `welch` exists, `channelPowerDbm`, `analyzerNoiseFlo
 
 | Item | Matrix ids | Sources | Validation | Depends on |
 |---|---|---|---|---|
-| `hilbert`, `envelope`, instantaneous phase and frequency | DSP-HIL-01 to DSP-HIL-03 | Marple 1999; OS 12.2 (unconfirmed); Gabor 1946 | Cosine to sine exactly for bin-centred tones; AM tone envelope; chirp instantaneous frequency against the analytic derivative | FFT |
+| `hilbert`, `envelope`, instantaneous phase and frequency | DSP-HIL-01 to DSP-HIL-03 | Marple 1999 (a paper on the FFT construction; SciPy cites Cohen 1995 ch. 2 and OS 2009 ch. 12 instead); Gabor 1946; Lyons 2017 and Kincaid 1966 for `envelope` (cited by SciPy, not read) | Cosine to sine exactly for bin-centred tones; AM tone envelope; chirp instantaneous frequency against the analytic derivative | FFT |
 
 ## Phase 7: waveform generation
 
@@ -142,7 +142,7 @@ Purpose: validate the TypeScript implementations against analytical results thro
 1. FFT (radix-2 and Bluestein), with I0, sinc and polynomial root finder (Phase 0).
 2. Cosine-family windows and `getWindow` (hann, hamming, blackman-harris, flat-top, boxcar, `generalCosine`).
 3. Kaiser and Gaussian windows.
-4. Window metrics: ENBW, coherent gain, scalloping loss (harris 1978 Table I as published evidence).
+4. Window metrics: ENBW, coherent gain, scalloping loss (Heinzel et al. 2002 section text as published evidence; harris 1978 Table I unread).
 5. `convolve`, `correlate`, `fftConvolve`.
 6. `periodogram`.
 7. `welch`.

@@ -7593,10 +7593,10 @@
       "quantity": "Complementary error function",
       "units": null,
       "source": {
-        "publication": "NIST Digital Library of Mathematical Functions (DLMF), ch. 7 Error Functions and Fresnel Integrals. Series branch: 7.6.2 (Maclaurin series of erf z with the e^(-z^2) factor) and 7.2.2 (erfc = 1 - erf). Continued-fraction branch: 7.9.3 (continued fraction of the Faddeeva function w(z)) with 7.2.3 (w(z) = e^(-z^2) erfc(-iz)), evaluated at z = ix. Reflection erfc(-x) = 2 - erfc(x). Equation text of 7.6.1, 7.6.2 and 7.9.1 to 7.9.3 read at dlmf.nist.gov on 2026-12-14; 7.2.2 and 7.2.3 are cited from memory of the DLMF definitions and were not re-read.",
+        "publication": "NIST Digital Library of Mathematical Functions (DLMF), ch. 7 Error Functions and Fresnel Integrals. Definition: 7.2.2 (erfc z = (2/sqrt(pi)) integral from z to infinity of e^(-t^2) dt = 1 - erf z). Series branch (|x| < 2): 7.6.2 (erf z = (2/sqrt(pi)) e^(-z^2) sum 2^n z^(2n+1) / (1.3...(2n+1))) with 7.2.2. Continued-fraction branch (x >= 2): DLMF 7.9.3 gives the Faddeeva function w(z) = (i/sqrt(pi)) / (z - (1/2)/(z - 1/(z - (3/2)/(z - 2/(z - ...))))) for Im z > 0; with 7.2.3 (w(z) = e^(-z^2) erfc(-iz)) and z = ix, w(ix) = e^(x^2) erfc(x), which gives the implemented erfc(x) = e^(-x^2) / (sqrt(pi) (x + (1/2)/(x + 1/(x + (3/2)/(x + ...))))). Reflection for x < 0: 7.4.2 (erfc(-z) = 2 - erfc z). All equation text above was read at dlmf.nist.gov (sections 7.2, 7.4, 7.6, 7.9) on 2026-12-14. DLMF 7.9.1 is a different continued-fraction arrangement (in z^2, sqrt(pi) e^(z^2) erfc z for Re z > 0) and is not the form implemented.",
         "revision": "DLMF online edition, read 2026-12-14",
-        "section": "7.6, 7.9 (and 7.2 for the definitions)",
-        "equation": "7.6.2; 7.9.3 with 7.2.3"
+        "section": "7.2, 7.4, 7.6, 7.9",
+        "equation": "7.2.2; 7.4.2; 7.6.2; 7.9.3 with 7.2.3 at z = ix"
       },
       "status": "Verified",
       "evidence": [
@@ -7616,7 +7616,7 @@
           "testFile": "test/modem-error-rate.test.ts",
           "testName": "analytical: erfc(-x) = 2 - erfc(x)",
           "class": "analytical",
-          "origin": "Reflection identity erfc(-x) = 2 - erfc(x) (erf is odd, DLMF 7.2.2) applied to the 16-digit erfc(1) = 0.15729920705028513, a value reproduced by mpmath in the fixture test above.",
+          "origin": "Reflection identity erfc(-x) = 2 - erfc(x) (DLMF 7.4.2) applied to the 16-digit erfc(1) = 0.15729920705028513, a value reproduced by mpmath in the fixture test above.",
           "independent": true,
           "describe": [
             "erfc and Q: published high-precision values"
@@ -8680,7 +8680,7 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "5.6",
         "equation": null,
-        "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a)."
+        "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a). Re-read 2026-12-14 from the PDF text layer of page 35 (the pi and alpha glyphs do not survive extraction, so the argument was read from the layout and checked by its end points: the sine argument is +pi/2 at f = fN (1 - a), giving H = 1, and -pi/2 at f = fN (1 + a), giving H = 0, which fixes the form). Section number 5.6, roll-offs 0,35 / 0,25 / 0,20 and the three-region definition confirmed in the same text."
       },
       "status": "Verified",
       "evidence": [
@@ -12297,9 +12297,9 @@
       "quantity": "Practical FIR RRC with finite span, DVB-S2 roll-off set",
       "units": null,
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (0.35, 0.25, 0.20)",
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (0.35, 0.25, 0.20)",
         "revision": "EN 302 307-1 V1.4.1",
-        "section": "sec. 5.7",
+        "section": "sec. 5.6",
         "equation": ""
       },
       "status": "Missing",
