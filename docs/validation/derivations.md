@@ -91,3 +91,52 @@ Proposal (API not changed): rename to `intermodBandwidthHz` in the next major ve
 Independent check: `validation/benchmarks/link-b2dec.py` computes `C / (P_IM / B_IM)` in linear units at 50 digits.
 The reciprocal combination of (C/N0)IM with the other terms (Handbook relation (35)) is validated separately
 against `combineCarrierToNoiseDb`.
+
+## polarization-jones
+
+Rows: `linearPolarizationLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`,
+`axialRatioFromOppositeHandLossDb`. Published starting point: NAWCWD TP 8347 section 3-2, Table 1, which prints the
+end points (0 dB, -3 dB, infinite) and the definition of axial ratio. The Jones-vector form is the definition of
+polarization mismatch: the power received is the squared magnitude of the inner product of the unit polarization
+vectors, `eta = |<p_ant, p_wave>|^2`.
+
+Linear to linear at skew angle `psi`: unit vectors `(1, 0)` and `(cos psi, sin psi)` give `eta = cos^2 psi`, so
+`L = -20 log10 |cos psi|`. An antenna of axial ratio `r >= 1` (linear, major to minor axis) has the unit Jones vector
+`(1, +-j/r)/sqrt(1 + 1/r^2)` and the ideal circular wave `(1, -j)/sqrt(2)`. The inner product magnitude squared is
+
+    eta = (r +- 1)^2 / (2 (1 + r^2))      (+ for the matched hand, - for the opposite hand)
+
+At `r = 1` the matched hand is 1 (0 dB) and the opposite hand is a null; as `r -> infinity` (linear antenna) both
+hands give 1/2 (-3 dB), the Table 1 end points. The opposite-hand relation inverts to `r` by solving the quadratic
+`(1 - 2 eta) r^2 - 2 r + (1 - 2 eta) = 0`.
+
+Independent check: `validation/benchmarks/p2hw.py` and `validation/benchmarks/antenna-misc.py` evaluate the Jones
+inner product numerically in mpmath (40 digits) without calling rftk. Assumption: plane wave, ideal circular
+incident wave, no cross-pol from the propagation path. Named tests: `test/p2hw-antenna-polarization.test.ts` (see the
+evidence entries on each row).
+
+## spectrum-analyzer-relations
+
+Rows: `bandpassTransmissionDb`, `butterworthRolloffDbPerDecade`, `channelPowerDbm`, `detectorNoiseBiasDb`,
+`displayedAverageNoiseLevelDbm`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`,
+`noiseDensityFromReadingDbmPerHz`. Published starting point: Keysight AN 150 chapters 2 and 5 (RBW defined at the
+3 dB points, near-Gaussian filter, noise bandwidth 1.05 to 1.13 times the 3 dB width, log-detected noise reads
+2.5 dB low, DANL = kTB + NF + detector term) and SciPy `butter`. AN 150 prints values and worked examples, not
+the closed forms below.
+
+- Gaussian RBW: `|H(f)|^2 = exp(-4 ln2 f^2/RBW^2)` is 3.0103 dB down at `f = RBW/2`. Its noise bandwidth is the
+  integral `RBW sqrt(pi/(4 ln2)) = 1.0644670194 RBW`; a CW line at offset `d` reads `-10 log10(e) 4 ln2 d^2/RBW^2`
+  dB, which is -3.0103 dB at `RBW/2` and -12.0412 dB at `RBW`. A flat rectangular signal reads the Gaussian-weighted
+  fraction of its power times ENBW over its width (normal-interval probability with `sigma = RBW/(2 sqrt(2 ln2))`).
+- Log-detected noise: for `X ~ Exp(1)` (noise power in a bin) `E[10 log10 X] = -(10/ln10) gamma = -2.5068 dB`
+  (`gamma` Euler's constant, DLMF 5.4.12), matching the 2.5 dB of AN 150. The peak over `M` bins is
+  `E[10 log10 max]` with density `M e^-x (1 - e^-x)^(M-1)`, integrated numerically.
+- Sums by definition: channel power is `sum(P_i) * binSpacing / ENBW` in linear units (the integral of the PSD
+  where each bin power is a reading in an ENBW); DANL is `-174 dBm/Hz + 10 log10(B) + NF + bias`; the noise density
+  is that relation solved for the density; net band-pass transmission is `-IL - A(f)`.
+- Butterworth: `|H|^2 = 1/(1 + w^(2n))` tends to `w^(-2n)`, so the stop band falls `20 n` dB per decade.
+
+Independent check: `validation/benchmarks/p2hw.py` (mpmath quadrature, SciPy 1.15.1 `butter`) prints the ENBW,
+the log-noise bias and its standard deviation, the peak-over-M-bins values, the rectangular-signal readings, the
+band-pass ENBW and the low-pass slope without rftk. Limits: Gaussian RBW only (real analyzers are near-Gaussian);
+noise assumed white and Gaussian; detector biases are for independent bins.

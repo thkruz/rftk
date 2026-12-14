@@ -68,7 +68,8 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 6, pp. 89-91: third-order products fall 3 dB per 1 dB of fundamental, TOI = fundamental level - distortion/2",
         "equation": null,
-        "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on."
+        "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -1159,8 +1160,9 @@
         "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-1.1, rule 1: G = eta 4 pi A / lambda^2",
-        "equation": null,
-        "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on."
+        "equation": "p. 3-1.1 rule 1 (unnumbered): G = eta 4 pi A / lambda^2",
+        "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1536,8 +1538,9 @@
         "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-1.1, rule 7: parabolic dish beamwidth BW = 70 lambda / d",
-        "equation": null,
-        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source."
+        "equation": "p. 3-1.1 rule 7 (unnumbered): BW = 70 lambda / d (k = 70)",
+        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1821,7 +1824,8 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.2 (axial ratio expressed in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -1867,7 +1871,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -1915,7 +1921,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -2006,7 +2014,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -2077,7 +2087,8 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear to circular -3 dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2123,7 +2134,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (V-V and H-H 0 dB, V to 45 degree slant -3 dB, V-H infinite)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -3621,7 +3634,9 @@
         "revision": "SciPy 1.15.1",
         "section": "scipy.signal.butter, btype bandpass, analog=True",
         "equation": null,
-        "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy."
+        "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4050,7 +4065,9 @@
         "revision": "SciPy 1.15.1",
         "section": "scipy.signal.butter, analog=True",
         "equation": null,
-        "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope."
+        "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4881,7 +4898,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 85 (\"total noise in a 4 MHz channel: add 10 log(4,000,000 / 1) = 66 dB\", channel power function)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4938,7 +4957,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 84 (Noise as a signal: Rayleigh linear detection +1.05 dB, log mode +1.45 dB more, total 2.5 dB too low; power averaging 0 dB)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5009,7 +5030,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, pp. 76-80 (DANL = kTB(1 Hz) + 10 log NBW + NF + log correction) and p. 85 (2.5 dB log-detection term)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5128,7 +5151,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 2 p. 19 (RBW is the 3 dB bandwidth, near-Gaussian filter) and chapter 5 p. 84 (noise-power bandwidth 1.05 to 1.13 times the 3 dB bandwidth)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5176,7 +5201,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 2 p. 19 (RBW defined at the 3 dB points; near-Gaussian shape, -3.01 dB at half the RBW)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5417,7 +5444,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 85 (noise marker: normalised to 1 Hz with a detector bias correction; NF(N) example)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
