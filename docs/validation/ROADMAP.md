@@ -1,0 +1,81 @@
+# rftk validation roadmap
+
+Goal: an audit-ready library in which every Verified function can be defended to an independent RF engineer.
+Verified counts are only useful when every entry is checkable, so phases 0 to 3 raise the number of defensible
+functions before phase 4 adds new ones. A function moves to Verified in `docs/validation/matrix.json` only with
+the evidence the gate checks (see README.md). Agreement with a consumer's output is never evidence.
+
+## Phase 0: validation integrity (this change)
+
+- Structured source on every Verified row (publication, revision, section, equation or a stated exception).
+- Verified evidence names an existing runnable test (AST-checked) or carries a printed reference; no
+  substring matching, no generic markers, no skipped, commented-out or focused tests.
+- `mathematicalDomain` and `testedDomain` are separate fields and separate columns in MATRIX.md.
+- Every discrepancy note is classified as a `defects` entry or a `limitations` entry; rows with an open in-domain
+  defect are not Verified.
+- Result: 21 Verified (was 75), 145 Implemented, 15 Unverified, 60 Missing, 4 Policy.
+
+## Phase 1: resolve every known discrepancy
+
+Each item starts with a reference test that fails against the current code, taken from the source or an
+independent computation, then the fix. Matrix ids are export names.
+
+In-domain defects:
+
+- `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` is -Infinity; the large-s limit is 0 dB.
+- `scintillationFadeP618` (and the range constant `SCINTILLATION_TURBULENCE_HEIGHT_M` documentation): frequency
+  limited to 4-20 GHz where P.618-14 section 2.4.1 gives 4-55 GHz; x >= 7 must return zero fade, not throw.
+- `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
+- `dishPatternGainDbi`: the S.580 rule uses D/lambda > 50; the source gives >= 50.
+- `butterworthBandpassPowerRatio`, `butterworthBandpassAttenuationDb`, `prepareButterworthBandpass`,
+  `bandpassTransmissionDb`: linear narrow-band mapping against the exact low-pass to band-pass substitution (24.10 dB against about 23 dB at n = 4, 1.5 GHz, 36 MHz).
+- `notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop.
+
+Defects outside the valid input domain (documentation, citation, test, internal helper):
+
+- `circularPolarizationEfficiency`, `circularPolarizationLossDb`: the 3 dB axial-ratio test title says 0.9859 (0.0617 dB); the asserted and correct value is 0.97163 (0.1252 dB). Fix the title and replace the retyped formula with an independent value.
+- `firstSidelobeLevelDbi`: cite ITU-R F.699-6, not RR Appendix 8.
+- `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` has no NaN guard and `normalIntervalProbability` does not check lo <= hi; merge the duplicate `erfc` with the modem one.
+- `dopplerShiftHz`: the docstring overstates the first-order error by 2x.
+
+## Phase 2: verify every Implemented function
+
+Order by dependency (constants and noise, then link algebra, then modem, then propagation).
+
+- Make named-test evidence possible where titles are built from template expressions: the DVB-S2 per-MODCOD
+  tests, the `erfc` published values, ADC clipping, the demodulator filter cases, low-elevation gas attenuation.
+  Give each a literal title, or name the table-driven title.
+- Locate the exact source section and equation (Proakis, Sklar, Pozar, IEEE 1241, Abramowitz and Stegun,
+  P.525, P.372, Saleh and Rapp) for each downgraded row, and add a published or independent check with
+  expected values produced outside rftk.
+- Extend tested domains: gas above 350 GHz, rain below 20 degrees elevation and below 14 GHz, below-5-degree
+  slant paths, sea and other grounds for smooth-earth diffraction, the S.465 and S.580 branches below D/lambda 50.
+- Use the unused ValEx 8.3.1 sheets (A1a/A1b layers, A2_INST), P.452 rows with omega > 0, P.838-3 Table 5,
+  exact-form M-PSK/QAM BER tests, mismatch and return-loss vectors, Doppler magnitude and AN 150 anchors.
+
+## Phase 3: source or replace every Unverified function
+
+The 15 Unverified rows: the dish pattern family, blockage, beamwidth k, notch, band-pass mapping,
+interference-in-band, IM C/N0 and XPD polarization. Each gets a sourced form, or its scope is stated and the
+function is removed from the public surface.
+
+## Phase 4: expand coverage by dependency
+
+Build from validated inputs upward.
+
+- Noise: P.372-16 (galactic, man-made, solar and lunar), mean radiating temperature from surface temperature, CMB.
+- Propagation: P.840-9 clouds, P.618 section 2.5 total attenuation and section 4.1 XPD, the P.836, P.837,
+  P.839 and P.453 maps, P.618 frequency scaling, site diversity, P.676 Annex 2.
+- Link and interference algebra: dBm power sum, remove-one-term C/N, SFD, J/S, PSD to delta-T/T, multi-carrier operating point.
+- Terrestrial: P.368 ground wave, radio horizon, P.530 terms, P.533 if HF sky-wave stays in scope.
+- Antenna and passive: S.465, S.580, S.1428, S.672, S.1528 patterns, dipole and Yagi, array factor and scan loss,
+  general polarization efficiency, lossy lines, complex reflection, couplers and hybrids.
+- Modem and instruments: exact Butterworth band-pass and a sourced band-stop; DVB-S2 short frames, pilots, S2X;
+  RS(255,223); FM, AM, SSB demodulation; RBW of a modulated band, sweep time, OBW and ACPR, mixer spur chart, TDOA and FDOA.
+
+## Phase 5: migrate consumers (outside the library)
+
+Only after the matching rows are Verified do consuming applications replace their own copies (duplicated
+free-space loss, inline dB arithmetic, link-budget C/N code, inline Friis, polarization coupling, dipole),
+retune equipment and replay their scenarios. `consumer-duplicates.json` is the starting list. Nothing in
+phases 0 to 4 depends on this phase.

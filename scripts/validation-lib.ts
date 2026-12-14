@@ -1,0 +1,514 @@
+/**
+ * Shared code for the validation matrix gate (scripts/validation-gate.ts) and the MATRIX.md generator
+ * (scripts/matrix-md.ts). See docs/validation/README.md.
+ *
+ * Which exports need a row: every value export of the entry module that is a function or a constant
+ * (including arrow-function consts and arrays). Excluded: types, interfaces, type aliases (no math) and
+ * classes (RftkDomainError is an error type, not mathematics). Anything else that is a value (enum,
+ * namespace) is treated like a constant and needs a row.
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import ts from 'typescript';
+
+export interface ExportInfo {
+  name: string;
+  module: string;
+}
+
+/** Lists the value exports (functions and constants) of `entry`, resolved through the type checker. */
+export function enumerateExports(root: string, entry: string): ExportInfo[] {
+  const options: ts.CompilerOptions = {
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    strict: true,
+    skipLibCheck: true,
+    noEmit: true,
+    types: [],
+  };
+  const entryPath = join(root, entry);
+  const program = ts.createProgram([entryPath], options);
+  const checker = program.getTypeChecker();
+  const source = program.getSourceFile(entryPath);
+  if (!source) throw new Error(`cannot read entry ${entryPath}`);
+  const moduleSymbol = checker.getSymbolAtLocation(source);
+  if (!moduleSymbol) throw new Error(`${entry} has no exports`);
+  const out: ExportInfo[] = [];
+  for (const exported of checker.getExportsOfModule(moduleSymbol)) {
+    let symbol = exported;
+    if (symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+    if (symbol.flags & ts.SymbolFlags.Class) continue;
+    if (!(symbol.flags & ts.SymbolFlags.Value)) continue;
+    const decl = symbol.declarations?.[0];
+    const file = decl ? decl.getSourceFile().fileName : entryPath;
+    const rel = file.replace(/\\/gu, '/').replace(`${root.replace(/\\/gu, '/')}/`, '');
+    out.push({ name: exported.name, module: rel });
+  }
+  return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export interface TestCase {
+  /** Describe chain, outermost first. */
+  path: string[];
+  title: string;
+  line: number;
+}
+export interface TestFileScan {
+  /** Runnable tests with a literal title: not skipped, not todo, not inside a skipped describe. */
+  tests: TestCase[];
+  /** `.only` anywhere in the file (it would silently disable the rest of the suite). */
+  only: string[];
+}
+
+const TEST_FNS = new Set(['it', 'test']);
+const SUITE_FNS = new Set(['describe', 'suite']);
+const SKIP_MODS = new Set(['skip', 'todo', 'skipIf', 'runIf', 'fails']);
+
+function literalText(node: ts.Node | undefined): string | null {
+  if (!node) return null;
+  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+  return null;
+}
+
+/** Resolves `it`, `it.concurrent`, `describe.skip`, `xit` ... to a base name and modifiers; null if not a vitest call. */
+function classifyCallee(expr: ts.Expression): { base: 'it' | 'describe'; mods: string[] } | null {
+  const mods: string[] = [];
+  let cur: ts.Expression = expr;
+  // `it.skipIf(cond)(...)` and `it.each(rows)(...)` put a call in the callee chain.
+  for (;;) {
+    if (ts.isCallExpression(cur)) {
+      cur = cur.expression;
+      continue;
+    }
+    if (ts.isPropertyAccessExpression(cur)) {
+      mods.unshift(cur.name.text);
+      cur = cur.expression;
+      continue;
+    }
+    break;
+  }
+  if (!ts.isIdentifier(cur)) return null;
+  const name = cur.text;
+  if (name === 'xit' || name === 'xtest') return { base: 'it', mods: [...mods, 'skip'] };
+  if (name === 'xdescribe' || name === 'xsuite') return { base: 'describe', mods: [...mods, 'skip'] };
+  if (TEST_FNS.has(name)) return { base: 'it', mods };
+  if (SUITE_FNS.has(name)) return { base: 'describe', mods };
+  return null;
+}
+
+/**
+ * Parses a test file with the TypeScript compiler API and lists every vitest `it`/`test` call that has a literal
+ * title (a string, or a template with no expressions) together with its describe chain. Comments never appear in
+ * the AST. Skipped, todo and conditional (`skipIf`, `runIf`) tests are not listed; parameterised (`each`, `for`) tests are listed under their literal title template (for example `row %i`),
+ * and neither is anything inside a skipped describe. `.only` is reported separately.
+ */
+export function scanTestFile(fileName: string, text: string): TestFileScan {
+  const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
+  const tests: TestCase[] = [];
+  const only: string[] = [];
+  const visit = (node: ts.Node, path: string[], dead: boolean): void => {
+    if (ts.isCallExpression(node)) {
+      const kind = classifyCallee(node.expression);
+      const title = kind ? literalText(node.arguments[0]) : null;
+      if (kind && title !== null) {
+        const skipped = kind.mods.some((m) => SKIP_MODS.has(m));
+        const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+        if (kind.mods.includes('only')) only.push(`${[...path, title].join(' > ')} (line ${line})`);
+        if (kind.base === 'it') {
+          if (!dead && !skipped) tests.push({ path, title, line });
+        } else {
+          for (const arg of node.arguments.slice(1)) visit(arg, [...path, title], dead || skipped);
+          return;
+        }
+      }
+    }
+    ts.forEachChild(node, (c) => visit(c, path, dead));
+  };
+  visit(source, [], false);
+  return { tests, only };
+}
+
+type Json = unknown;
+interface SchemaNode {
+  type?: string | string[];
+  enum?: Json[];
+  required?: string[];
+  properties?: Record<string, SchemaNode>;
+  additionalProperties?: boolean;
+  items?: SchemaNode;
+  minLength?: number;
+  $ref?: string;
+  const?: Json;
+  oneOf?: SchemaNode[];
+}
+
+function typeOf(v: Json): string {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return 'array';
+  if (typeof v === 'number') return Number.isInteger(v) ? 'integer' : 'number';
+  return typeof v;
+}
+
+/** Minimal JSON Schema validator for the subset the matrix schema uses. Returns error strings. */
+export function validateSchema(schema: Record<string, unknown>, data: Json): string[] {
+  const defs = (schema.$defs ?? {}) as Record<string, SchemaNode>;
+  const errors: string[] = [];
+  const walk = (node: SchemaNode, value: Json, at: string): void => {
+    if (node.oneOf) {
+      const tried = node.oneOf.map((option) => {
+        const before = errors.length;
+        walk(option, value, at);
+        return errors.splice(before);
+      });
+      if (tried.some((t) => t.length === 0)) return;
+      const kind = (value as { kind?: unknown } | null)?.kind;
+      const pick = node.oneOf.findIndex((o) => o.properties?.kind?.const === kind);
+      errors.push(...(tried[Math.max(pick, 0)] ?? [`${at}: matches no alternative`]));
+      return;
+    }
+    if (node.const !== undefined && value !== node.const) errors.push(`${at}: expected ${JSON.stringify(node.const)}`);
+    if (node.$ref) {
+      const target = defs[node.$ref.replace('#/$defs/', '')];
+      if (!target) {
+        errors.push(`${at}: unresolved ${node.$ref}`);
+        return;
+      }
+      walk(target, value, at);
+      return;
+    }
+    if (node.type) {
+      const allowed = Array.isArray(node.type) ? node.type : [node.type];
+      const actual = typeOf(value);
+      const ok = allowed.some((t) => t === actual || (t === 'number' && actual === 'integer'));
+      if (!ok) {
+        errors.push(`${at}: expected ${allowed.join('|')}, got ${actual}`);
+        return;
+      }
+    }
+    if (node.enum && !node.enum.includes(value as never))
+      errors.push(`${at}: ${JSON.stringify(value)} not in ${JSON.stringify(node.enum)}`);
+    if (node.minLength !== undefined && typeof value === 'string' && value.length < node.minLength)
+      errors.push(`${at}: shorter than ${node.minLength}`);
+    if (Array.isArray(value) && node.items) {
+      for (const [i, v] of value.entries()) walk(node.items, v, `${at}[${i}]`);
+    }
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const obj = value as Record<string, Json>;
+      for (const key of node.required ?? []) if (!(key in obj)) errors.push(`${at}: missing required "${key}"`);
+      if (node.properties) {
+        for (const [k, v] of Object.entries(obj)) {
+          const child = node.properties[k];
+          if (child) walk(child, v, `${at}.${k}`);
+          else if (node.additionalProperties === false) errors.push(`${at}: unexpected property "${k}"`);
+        }
+      }
+    }
+  };
+  walk(schema as SchemaNode, data, '$');
+  return errors;
+}
+
+export interface TestEvidence {
+  kind: 'test';
+  testFile: string;
+  /** Exact title of the `it`/`test` call. Empty only on rows that are not Verified. */
+  testName: string;
+  /** Describe chain, outermost first. Required when the title alone is ambiguous in the file. */
+  describe?: string[];
+  class: 'published' | 'analytical' | 'regression';
+  origin: string;
+  /** Attests that the expected values do not come from rftk or any consumer of it. Required on Verified rows. */
+  independent?: boolean;
+  note?: string;
+}
+export interface ReferenceEvidence {
+  kind: 'reference';
+  class: 'published' | 'analytical';
+  publication: string;
+  revision: string;
+  section: string;
+  /** The value exactly as the publication prints it. */
+  value: string;
+  origin: string;
+  independent?: boolean;
+}
+export type EvidenceEntry = TestEvidence | ReferenceEvidence;
+export interface Source {
+  publication: string;
+  revision: string;
+  section: string;
+  /** Equation number or label; null only with `sourceException`. */
+  equation: string | null;
+  sourceException?: string;
+}
+export interface Defect {
+  summary: string;
+  /** True when the defect is a mathematical correctness defect inside the declared mathematical domain. */
+  inDomain: boolean;
+  evidence: string;
+}
+export interface MatrixRow {
+  id: string;
+  kind: 'export' | 'missing';
+  export?: string;
+  module?: string;
+  area: string;
+  quantity: string;
+  units: string | null;
+  source: Source;
+  status: 'Verified' | 'Implemented' | 'Unverified' | 'Missing' | 'Policy';
+  evidence: EvidenceEntry[];
+  mathematicalDomain: string;
+  testedDomain: string;
+  tolerance: { value: string; justification: string };
+  defects: Defect[];
+  limitations: string[];
+  consumerRequested?: boolean;
+  [k: string]: unknown;
+}
+export interface Matrix {
+  rows: MatrixRow[];
+}
+
+export interface GateOptions {
+  root: string;
+  entry?: string;
+  matrixPath?: string;
+  schemaPath?: string;
+  mdPath?: string;
+  /** Skip the MATRIX.md freshness check (fixtures). */
+  checkMd?: boolean;
+}
+
+/** Markers that name a class of test, not a test. */
+const GENERIC_NAME = /^\s*(\[[\w\s:,.-]*\]\s*)*(published|analytical|regression|benchmark|test|tests|n\/a|none|todo|tbd)?\s*$/iu;
+
+export function isGenericTestName(name: string): boolean {
+  return GENERIC_NAME.test(name);
+}
+
+/** Checks one test-evidence entry against the scanned file. */
+function checkTestEvidence(
+  id: string,
+  ev: TestEvidence,
+  verified: boolean,
+  root: string,
+  scans: Map<string, TestFileScan | null>,
+  texts: Map<string, string>,
+): string[] {
+  const errors: string[] = [];
+  if (!ev.testFile) return [`${id}: test evidence needs a testFile`];
+  const file = join(root, ev.testFile);
+  if (!existsSync(file)) return [`${id}: evidence file ${ev.testFile} does not exist`];
+  if (!scans.has(ev.testFile)) {
+    const text = readFileSync(file, 'utf8');
+    texts.set(ev.testFile, text);
+    scans.set(ev.testFile, scanTestFile(ev.testFile, text));
+  }
+  const scan = scans.get(ev.testFile) as TestFileScan;
+  const name = ev.testName ?? '';
+  if (!name.trim()) {
+    if (verified) errors.push(`${id}: Verified evidence in ${ev.testFile} has an empty test name`);
+    return errors;
+  }
+  if (isGenericTestName(name)) {
+    errors.push(`${id}: test name "${name}" in ${ev.testFile} is a generic marker, not a test title`);
+    return errors;
+  }
+  const byTitle = scan.tests.filter((t) => t.title === name);
+  const matches = ev.describe
+    ? byTitle.filter((t) => t.path.length === ev.describe?.length && t.path.every((p, i) => p === ev.describe?.[i]))
+    : byTitle;
+  if (matches.length === 0) {
+    const where = ev.describe ? ` under describe path "${ev.describe.join(' > ')}"` : '';
+    const present = (texts.get(ev.testFile) ?? '').includes(name);
+    errors.push(
+      present
+        ? `${id}: test "${name}"${where} appears in ${ev.testFile} but not as a runnable test (commented out, skipped, in a skipped describe, or the describe path differs)`
+        : `${id}: test "${name}"${where} not found in ${ev.testFile}`,
+    );
+  } else if (matches.length > 1 && !ev.describe) {
+    errors.push(`${id}: test "${name}" is ambiguous in ${ev.testFile} (${matches.length} matches); add the describe path`);
+  } else if (matches.length > 1) {
+    errors.push(`${id}: test "${name}" under "${ev.describe?.join(' > ')}" is ambiguous in ${ev.testFile} (${matches.length} matches)`);
+  }
+  return errors;
+}
+
+function listTestFiles(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'fixtures') listTestFiles(p, out);
+    } else if (/\.test\.ts$/u.test(entry.name)) out.push(p);
+  }
+  return out;
+}
+
+/** Runs every gate check. An empty result means the matrix passes. */
+export function checkMatrix(opts: GateOptions): string[] {
+  const root = opts.root;
+  const matrixPath = opts.matrixPath ?? join(root, 'docs/validation/matrix.json');
+  const schemaPath = opts.schemaPath ?? join(root, 'docs/validation/matrix.schema.json');
+  const mdPath = opts.mdPath ?? join(root, 'docs/validation/MATRIX.md');
+  const errors: string[] = [];
+
+  const matrix = JSON.parse(readFileSync(matrixPath, 'utf8')) as Matrix;
+  const schema = JSON.parse(readFileSync(schemaPath, 'utf8')) as Record<string, unknown>;
+  const schemaErrors = validateSchema(schema, matrix);
+  for (const e of schemaErrors) errors.push(`schema: ${e}`);
+  if (schemaErrors.length) return errors; // later checks assume a valid shape
+
+  // A focused test silently disables the rest of its file, so no test file may contain one.
+  for (const f of listTestFiles(join(root, 'test'))) {
+    const only = scanTestFile(f, readFileSync(f, 'utf8')).only;
+    for (const o of only) errors.push(`${relative(root, f).replace(/\\/gu, '/')}: focused test (.only): ${o}`);
+  }
+
+  const exports = enumerateExports(root, opts.entry ?? 'src/index.ts');
+  const exportNames = new Set(exports.map((e) => e.name));
+  const rowsByExport = new Map<string, MatrixRow[]>();
+  const ids = new Set<string>();
+  const scans = new Map<string, TestFileScan | null>();
+  const texts = new Map<string, string>();
+
+  for (const row of matrix.rows) {
+    if (ids.has(row.id)) errors.push(`${row.id}: duplicate row id`);
+    ids.add(row.id);
+    if (row.kind === 'export') {
+      if (!row.export) {
+        errors.push(`${row.id}: kind "export" needs an "export" name`);
+        continue;
+      }
+      if (row.status === 'Missing') errors.push(`${row.id}: an export row cannot have status Missing`);
+      if (!exportNames.has(row.export)) errors.push(`${row.id}: names export "${row.export}" which src does not export`);
+      const list = rowsByExport.get(row.export) ?? [];
+      list.push(row);
+      rowsByExport.set(row.export, list);
+    } else {
+      if (row.export) errors.push(`${row.id}: Missing rows carry no "export"`);
+      if (row.status !== 'Missing') errors.push(`${row.id}: kind "missing" needs status Missing`);
+    }
+
+    if (row.status !== 'Policy' && !row.source.publication.trim()) errors.push(`${row.id}: source.publication is empty`);
+    if (row.source.equation === null && !(row.source.sourceException ?? '').trim())
+      errors.push(`${row.id}: source.equation is null without a sourceException`);
+
+    for (const ev of row.evidence) {
+      if (ev.kind === 'test') errors.push(...checkTestEvidence(row.id, ev, row.status === 'Verified', root, scans, texts));
+      else if (!ev.origin.trim()) errors.push(`${row.id}: reference evidence needs an origin`);
+    }
+
+    if (row.status === 'Verified') {
+      const v = (msg: string) => errors.push(`${row.id}: Verified ${msg}`);
+      for (const d of row.defects) if (d.inDomain) v(`but has an unresolved in-domain defect: ${d.summary}`);
+      if (!row.evidence.some((e) => e.class === 'published' || e.class === 'analytical'))
+        v('but no evidence of class published or analytical');
+      if (!row.evidence.some((e) => e.kind === 'reference' || (e.kind === 'test' && e.testName.trim())))
+        v('but no identifiable evidence (a named test or a reference)');
+      for (const ev of row.evidence) {
+        if (ev.kind === 'test') {
+          if (ev.class !== 'regression' && ev.independent !== true) v(`but test "${ev.testName}" is not attested independent`);
+          if (!ev.origin.trim()) v(`but test "${ev.testName}" has no origin for its expected values`);
+        } else {
+          for (const k of ['publication', 'revision', 'section', 'value'] as const)
+            if (!ev[k].trim()) v(`but reference evidence has an empty ${k}`);
+        }
+      }
+      for (const k of ['publication', 'revision', 'section'] as const) if (!row.source[k].trim()) v(`but source.${k} is empty`);
+      if (row.source.equation !== null && !row.source.equation.trim())
+        v('but source.equation is empty (give the equation or null with a sourceException)');
+      if (!row.mathematicalDomain.trim()) v('but mathematicalDomain is empty');
+      if (!row.testedDomain.trim()) v('but testedDomain is empty');
+    }
+  }
+
+  for (const e of exports) if (!rowsByExport.has(e.name)) errors.push(`export ${e.name} (${e.module}) has no matrix row`);
+
+  if (opts.checkMd !== false) {
+    if (!existsSync(mdPath)) errors.push('MATRIX.md is missing (run pnpm matrix:md)');
+    else if (readFileSync(mdPath, 'utf8') !== renderMatrixMd(matrix)) errors.push('MATRIX.md is out of date (run pnpm matrix:md)');
+  }
+  return errors;
+}
+
+const STATUSES = ['Verified', 'Implemented', 'Unverified', 'Missing', 'Policy'] as const;
+
+const cell = (s: string, max = 140): string => {
+  const t = s.replace(/\s+/gu, ' ').replace(/\|/gu, '\\|').trim();
+  return t.length > max ? `${t.slice(0, max - 1)}…` : t;
+};
+
+function sourceCell(s: Source): string {
+  const parts = [s.publication, s.revision, s.section, s.equation ?? '(no equation number)'].filter((p) => p.trim());
+  return cell(parts.join(', '), 130);
+}
+
+/** Renders MATRIX.md from the matrix (deterministic; the gate compares the file byte for byte). */
+export function renderMatrixMd(matrix: Matrix): string {
+  const rows = matrix.rows;
+  const areas = [...new Set(rows.map((r) => r.area))].sort();
+  const out: string[] = [];
+  out.push('# rftk validation matrix', '');
+  out.push('Generated from `matrix.json` by `pnpm matrix:md`. Do not edit by hand. See [README.md](README.md) for the rules,');
+  out.push('the status definitions and how to add a row.', '');
+  out.push(
+    'Each row carries two domains that must not be confused. The **mathematical domain** is where the source and the',
+    'implementation define the quantity. The **tested domain** is only the parameter ranges the independent tests span.',
+    'A tested domain narrower than the mathematical domain means the rest is not validated, whatever the status says.',
+    'A defect with `inDomain` true blocks Verified.',
+    '',
+  );
+  out.push('## Summary by status and area', '');
+  out.push(`| Area | ${STATUSES.join(' | ')} | Total |`, `| --- | ${STATUSES.map(() => '---:').join(' | ')} | ---: |`);
+  const total: Record<string, number> = {};
+  for (const a of areas) {
+    const inArea = rows.filter((r) => r.area === a);
+    const counts = STATUSES.map((s) => inArea.filter((r) => r.status === s).length);
+    STATUSES.forEach((s, i) => {
+      total[s] = (total[s] ?? 0) + (counts[i] ?? 0);
+    });
+    out.push(`| ${a} | ${counts.join(' | ')} | ${inArea.length} |`);
+  }
+  out.push(`| **All** | ${STATUSES.map((s) => total[s] ?? 0).join(' | ')} | ${rows.length} |`, '');
+  const exportRows = rows.filter((r) => r.kind === 'export').length;
+  out.push(
+    `${exportRows} rows cover exports of \`src/index.ts\`; ${rows.length - exportRows} are Missing rows (mathematics rftk should have, keyed by a proposed id).`,
+    '',
+  );
+  const defectRows = rows.filter((r) => r.defects.length);
+  if (defectRows.length) {
+    out.push('## Known defects', '');
+    out.push('| Row | Status | In domain | Defect |', '| --- | --- | --- | --- |');
+    for (const r of defectRows.sort((x, y) => x.id.localeCompare(y.id)))
+      for (const d of r.defects) out.push(`| \`${r.id}\` | ${r.status} | ${d.inDomain ? 'yes' : 'no'} | ${cell(d.summary, 160)} |`);
+    out.push('');
+  }
+  for (const a of areas) {
+    out.push(`## ${a}`, '');
+    out.push(
+      '| Export or id | Quantity | Units | Status | Source (publication, revision, section, equation) | Evidence: named tests / references (published, analytical, regression) | Mathematical domain | Tested domain (independent tests only) | Defects | Tolerance |',
+    );
+    out.push('| --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |');
+    const inArea = rows
+      .filter((r) => r.area === a)
+      .sort((x, y) => (x.kind === y.kind ? (x.export ?? x.id).localeCompare(y.export ?? y.id) : x.kind === 'export' ? -1 : 1));
+    for (const r of inArea) {
+      const n = (c: string) => r.evidence.filter((e) => e.class === c).length;
+      const named = r.evidence.filter((e) => e.kind === 'reference' || e.testName.trim()).length;
+      const ev =
+        r.status === 'Policy' || r.status === 'Missing'
+          ? ''
+          : `${named} named (${n('published')} / ${n('analytical')} / ${n('regression')})`;
+      const name = r.kind === 'export' ? `\`${r.export}\`` : `${r.id}${r.consumerRequested ? ' (consumer request)' : ''}`;
+      const tested = r.status === 'Verified' || r.testedDomain.trim() ? r.testedDomain : 'none';
+      out.push(
+        `| ${name} | ${cell(r.quantity, 80)} | ${cell(r.units ?? '', 20)} | ${r.status} | ${sourceCell(r.source)} | ${ev} | ${cell(r.mathematicalDomain, 90)} | ${cell(tested, 90)} | ${r.defects.length} | ${cell(r.tolerance.value, 50)} |`,
+      );
+    }
+    out.push('');
+  }
+  return `${out.join('\n')}\n`;
+}

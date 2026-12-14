@@ -1,5 +1,7 @@
 # rftk reference coverage matrix
 
+> Superseded for function-level validation status by `docs/validation/matrix.json` (see `docs/validation/README.md`). This file only records which reference sources cover which model area; it does not state what rftk has validated.
+
 Generated from `hq/references/rf/source-manifest.json` (147 records) plus two validation sources not yet in the manifest. Per-record dispositions: `dispositions.json` (149 entries). Excluded records were classified from metadata only; no excluded or review-only source file was opened.
 
 ## Model area by source

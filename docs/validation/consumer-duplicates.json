@@ -1,0 +1,303 @@
+{
+  "scope": "This file belongs to the SignalRange backlog, not to the rftk library. It lists places where SignalRange re-implements mathematics that rftk already exports (or part of it). It is not part of the validation matrix, not enforced by the gate, and rftk makes no claim about SignalRange code.",
+  "source": "rftk audit SR row set, 2026-12-14 (SignalRange dev 4a9a4f39); rows with status \"In rftk\"",
+  "duplicates": [
+    {
+      "id": "FUND-DB-01",
+      "signalrangeLocations": "src/simulation/noise-model.ts:99, src/equipment/transmitter/transmitter.ts:666, plus 161 inline Math.log10/10** lines in 43 files (this sweep)",
+      "quantity": "dB / dBm / W conversions",
+      "rftkExports": "powerRatioToDb, dbToPowerRatio, wattsToDbm, dbmToWatts, dbmToDbw (src/core/fundamentals.ts)",
+      "srState": "duplicate",
+      "note": "Replace inline conversions with the rftk helpers, or document a policy for 0/negative power (SR sites differ: -Infinity, floor 1e-3, NaN).",
+      "inventoryRowState": "stale-in-count (inventory says ~190 in 44 files; sweep counted 161 lines in 43 files, excl. engine/private/campaigns/tests)"
+    },
+    {
+      "id": "FUND-DB-03",
+      "signalrangeLocations": "link-budget-manager.ts:196-213 (combineCnDb, inline); transponder-model.ts:combineCn0DbHz (wraps rftk combineCarrierToNoiseDb); receiver-adapter.ts:893-894",
+      "quantity": "Reciprocal combination of C/N, C/N0, C/I terms; plus subtraction of one term from a combined value",
+      "rftkExports": "combineCarrierToNoiseDb (exists)",
+      "srState": "partly-adopted + duplicate",
+      "note": "Inverse operation (effective minus raw C/N, receiver-adapter.ts:893) has no rftk function.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "FUND-FREQ-01",
+      "signalrangeLocations": "antenna-core.ts:2734 (dOverLambda with c); ham code uses MHz maths inline",
+      "quantity": "f <-> wavelength",
+      "rftkExports": "wavelengthM",
+      "srState": "duplicate",
+      "note": "Use wavelengthM; band-centre lookup is SignalRange policy.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "PROP-FSPL-01",
+      "signalrangeLocations": "rf-geometry.ts:8 freeSpacePathLossDb(f,d_km); satellite.ts:14 freeSpaceLossDb; hf-propagation.ts:74 fsplDb",
+      "quantity": "Free-space path loss",
+      "rftkExports": "freeSpacePathLossDb({distanceM,frequencyHz})",
+      "srState": "duplicate x3",
+      "note": "Replace three SR copies with the rftk function (it throws for d<=0; SR clamps d to 1e-3 km / 0.1 km / 0.01 km, which is policy).",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "PROP-GAS-01",
+      "signalrangeLocations": "simulation/gas-loss.ts (slantPathGasAttenuationP676Annex1) via antenna-core.ts:2602",
+      "quantity": "Gaseous slant-path attenuation",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none for SR; SR table/spline over elevation is performance policy (gas-loss.ts buildTable, 256-table cache, ln-spline).",
+      "inventoryRowState": "stale (not-started -> adopted)"
+    },
+    {
+      "id": "PROP-GAS-02",
+      "signalrangeLocations": "rftk slantPathGasAttenuationP676Annex2, specificGasAttenuationP676",
+      "quantity": "P.676-13 gaseous attenuation",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none from SR side",
+      "inventoryRowState": "stale (missing -> exists)"
+    },
+    {
+      "id": "PROP-RAIN-01",
+      "signalrangeLocations": "simulation/rain-loss.ts:40 specificRainDbPerKm",
+      "quantity": "Specific rain attenuation",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (not-started -> adopted)"
+    },
+    {
+      "id": "PROP-RAIN-02",
+      "signalrangeLocations": "simulation/rain-loss.ts:70 annualRainLossDb -> rainAttenuationP618",
+      "quantity": "Annual-exceedance rain attenuation",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none (inputs R0.01 and h_R come from authored data, see PROP-RAIN-04)",
+      "inventoryRowState": "stale (not-started -> adopted)"
+    },
+    {
+      "id": "ANT-GT-01",
+      "signalrangeLocations": "antenna-core.ts:2929 gOverT_dB_perK_",
+      "quantity": "G/T = G - L_feed - L_ice - 10 log Tsys",
+      "rftkExports": "gOverTDbPerK",
+      "srState": "own formula, duplicate",
+      "note": "Use rftk gOverTDbPerK.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "ANT-EIRP-01",
+      "signalrangeLocations": "antenna-core.ts:2668-2680 calculateEirp_ uses rftk eirpDbw",
+      "quantity": "EIRP",
+      "rftkExports": "none",
+      "srState": "adopted (eirpDbw)",
+      "note": "none",
+      "inventoryRowState": "stale (not-started -> adopted)"
+    },
+    {
+      "id": "ANT-TEMP-01",
+      "signalrangeLocations": "noise-model.ts:123-137 systemNoiseTemperature (rftk skyNoiseTemperatureK, passiveLossNoiseTemperatureK, systemNoiseTemperatureK)",
+      "quantity": "Antenna and system noise temperature",
+      "rftkExports": "partial: antennaK*a chain composed in SR (noise-model.ts:130-133)",
+      "srState": "adopted + inline remainder",
+      "note": "The chain composition (T_A a + T_p(1-a)) could be one rftk function (it equals passiveLossNoiseTemperatureK applied in cascade).",
+      "inventoryRowState": "stale (not-started -> adopted)"
+    },
+    {
+      "id": "NOISE-KTB-01",
+      "signalrangeLocations": "noise-model.ts:99 thermalNoiseDbm (rftk thermalNoisePowerW); link-budget-manager.ts:168-171 inline k T B",
+      "quantity": "Thermal noise power",
+      "rftkExports": "partial",
+      "srState": "adopted + inline",
+      "note": "Replace link-budget-manager.ts:168-171 with thermalNoiseDbm.",
+      "inventoryRowState": "stale (mostly adopted)"
+    },
+    {
+      "id": "NOISE-NF-01",
+      "signalrangeLocations": "noise-model.ts:75-81",
+      "quantity": "NF <-> T",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "NOISE-CASCADE-01",
+      "signalrangeLocations": "lnb-module-core.ts:364-370 (LNA + mixer Friis inline); rf-front-end-core.ts:379-388 updateSystemNoiseFigure_",
+      "quantity": "Friis cascade",
+      "rftkExports": "cascadeNoise",
+      "srState": "duplicate + defect",
+      "note": "Use cascadeNoise. Fix/remove rf-front-end-core.ts:387.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "NOISE-CASCADE-02",
+      "signalrangeLocations": "rftk cascadeNoise",
+      "quantity": "N-stage cascade",
+      "rftkExports": "none",
+      "srState": "exists in rftk",
+      "note": "none",
+      "inventoryRowState": "stale (missing -> exists)"
+    },
+    {
+      "id": "NOISE-LOSS-01",
+      "signalrangeLocations": "noise-model.ts:70 (rftk passiveLossNoiseTemperatureK); signal-path-manager.ts:100-115 antennaNoiseAtLnaK inline T a + 290 (1 - a)",
+      "quantity": "Noise of a lossy passive",
+      "rftkExports": "partial",
+      "srState": "adopted + inline",
+      "note": "Use rftk in signal-path-manager.ts.",
+      "inventoryRowState": "stale (adopted + 1 inline copy)"
+    },
+    {
+      "id": "NOISE-SKY-01",
+      "signalrangeLocations": "noise-model.ts:56-60 clearSkyNoiseK",
+      "quantity": "Clear-sky brightness temperature",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "NOISE-SKY-02",
+      "signalrangeLocations": "noise-model.ts:63 skyWithRainK; link-budget-manager.ts:168 inline rainNoiseK = T_MR (1 - 10^(-A/10))",
+      "quantity": "Sky noise behind rain",
+      "rftkExports": "duplicate at link-budget-manager",
+      "srState": "adopted + inline",
+      "note": "Use skyNoiseTemperatureK in the link budget.",
+      "inventoryRowState": "stale (adopted + 1 copy)"
+    },
+    {
+      "id": "NOISE-SYS-01",
+      "signalrangeLocations": "noise-model.ts:123",
+      "quantity": "System noise temperature",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "LINK-CN-01",
+      "signalrangeLocations": "link-budget-manager.ts:162-173 computeCNRDb",
+      "quantity": "Downlink C/N",
+      "rftkExports": "eirpDbw, carrierToNoiseDb, linkCarrierToNoiseDensityDbHz, gOverTDbPerK",
+      "srState": "own formula, duplicate",
+      "note": "Route through rftk link functions. SR also uses its own rain-noise term (NOISE-SKY-02).",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "LINK-CN-02",
+      "signalrangeLocations": "link-budget-manager.ts:174-190 computeUplinkCNRDb",
+      "quantity": "Uplink C/N",
+      "rftkExports": "linkCarrierToNoiseDensityDbHz",
+      "srState": "own formula, duplicate",
+      "note": "Same as LINK-CN-01",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "LINK-CN-03",
+      "signalrangeLocations": "link-budget-manager.ts:196 combineCnDb",
+      "quantity": "Composite C/N",
+      "rftkExports": "combineCarrierToNoiseDb",
+      "srState": "own formula, duplicate",
+      "note": "Same as FUND-DB-03",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "LINK-CN0-01",
+      "signalrangeLocations": "receiver.ts:787-802 (matched noise density, C/N0); fec-simulator.ts:314; iq-constellation-adapter.ts:312 (+10 log 1.2 hard-coded roll-off)",
+      "quantity": "C/N0, C/N, Eb/N0, Es/N0 conversions",
+      "rftkExports": "esN0DbFromCnDb, cnDbFromEsN0Db, ebN0DbFromEsN0Db",
+      "srState": "partly adopted + inline",
+      "note": "Replace inline conversions; remove hard-coded 0.2 roll-off.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "LINK-EBN0-01",
+      "signalrangeLocations": "rftk ebN0DbFromEsN0Db, informationRateBps (modcod.ts imports informationRateBps)",
+      "quantity": "Eb/N0 and information rate",
+      "rftkExports": "none",
+      "srState": "exists in rftk",
+      "note": "none",
+      "inventoryRowState": "stale (missing -> exists)"
+    },
+    {
+      "id": "XPDR-NOISE-01",
+      "signalrangeLocations": "transponder-model.ts:131 uplinkNoiseDensityDbmHz = k - G/T",
+      "quantity": "Uplink noise density at the satellite",
+      "rftkExports": "linkCarrierToNoiseDensityDbHz",
+      "srState": "own formula",
+      "note": "Use it.",
+      "inventoryRowState": "current"
+    },
+    {
+      "id": "AMP-BUC-01",
+      "signalrangeLocations": "buc-module-core.ts:206-215 (rftk outputPowerDbm, Rapp s = 2)",
+      "quantity": "BUC gain and compression",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "FILT-BUTTER-01",
+      "signalrangeLocations": "filter-response.ts uses rftk",
+      "quantity": "Butterworth response",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "LO-PN-01",
+      "signalrangeLocations": "lo-reference.ts uses rftk phase noise",
+      "quantity": "Phase-noise jitter",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "MODEM-MODCOD-01",
+      "signalrangeLocations": "modcod.ts:60-150 (table via rftk DVB_S2_QEF_ES_N0_DB)",
+      "quantity": "DVB-S2 MODCOD thresholds",
+      "rftkExports": "none",
+      "srState": "adopted + policy",
+      "note": "Policy parts to label: BPSK = QPSK minus 3.01 dB, 8QAM -> 8PSK, 16QAM -> 16APSK, linear interpolation/extrapolation in code rate for rates not in the table (source flagged \"interpolated\"/\"extrapolated\"), IMPLEMENTATION_LOSS_DB.",
+      "inventoryRowState": "stale (adopted); policy remainder"
+    },
+    {
+      "id": "MODEM-BER-01",
+      "signalrangeLocations": "modcod.ts:199-215 uncodedBer (rftk functions; clamp [1e-15, 0.5])",
+      "quantity": "Uncoded BER",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "MODEM-ADC-01",
+      "signalrangeLocations": "adc-degradation.ts:63-125 (rftk adcQuantizationSnrInBandDb, adcClippingSdrLinear); inline 1/(1/snr + 1/snrq + 1/sdr)",
+      "quantity": "ADC SNR, clipping SDR",
+      "rftkExports": "combineSnrDb, esN0PenaltyDb",
+      "srState": "adopted + inline combine",
+      "note": "Use rftk combineSnrDb and esN0PenaltyDb.",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "MODEM-BW-01",
+      "signalrangeLocations": "modcod.ts:178 (rftk symbolRateFromOccupiedBandwidthHz)",
+      "quantity": "Occupied bandwidth and roll-off",
+      "rftkExports": "none",
+      "srState": "adopted",
+      "note": "none",
+      "inventoryRowState": "stale (adopted)"
+    },
+    {
+      "id": "HAM-BAND-01",
+      "signalrangeLocations": "ham/radio/noise-sources.ts:150; reception-model.ts:331 combinedFloorDbm; noise floor via thermalNoiseDbm",
+      "quantity": "Ham receiver noise floor",
+      "rftkExports": "thermalNoisePowerW",
+      "srState": "duplicate + policy",
+      "note": "Use a shared power-sum (FUND-DB-02).",
+      "inventoryRowState": "current"
+    }
+  ]
+}
