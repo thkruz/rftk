@@ -3068,6 +3068,100 @@
       "defects": []
     },
     {
+      "id": "bandpassEdges",
+      "kind": "export",
+      "export": "bandpassEdges",
+      "module": "src/filters/butterworth.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Lower and upper -3.0103 dB edges f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2 from the peak frequency f0 and edge separation B",
+      "units": "Hz",
+      "source": {
+        "publication": "Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pass transform Omega = (f^2 - f0^2)/(B f) = +/-1 (SciPy 1.13.1 scipy.signal.lp2bp_zpk, Notes). Derivation in docs/validation/filters-notes.md.",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": "f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2 (f1 evaluated as 2 f0^2 / (B + sqrt(B^2 + 4 f0^2)))"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "describe": [
+            "bandpassEdges and bandpassFromEdges [analytical]"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/filters.py edges_from() and geo_from(): 30-digit mpmath evaluation of the formulas (13 pairs, B/f0 from 1e-2 to 20); round trips for B/f0 1e-4 to 1e3 including B > 2 f0; the edges are the -3.0103 dB points of the SciPy-validated band-pass.",
+          "independent": true,
+          "testName": "[python] bandpassEdges matches the independent edge values"
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 relative against the 30-digit values; round trip 1e-12 on the centre and 1e-11 on the bandwidth",
+        "justification": "A sqrt and a few arithmetic operations, a few ulp. The round-trip bandwidth is a difference of two edges, so it loses about eps f2/B relative precision for narrow bands (1e-4 fractional bandwidth tested)."
+      },
+      "gaps": [
+        "None."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-02"
+      ],
+      "mathematicalDomain": "Positive finite inputs; bandpassFromEdges also needs lowerHz < upperHz (RftkDomainError otherwise). No upper limit on bandwidthHz/centreHz.",
+      "testedDomain": "B/f0 from 1e-4 to 1e3 (round trip) and 1e-2 to 20 (reference values), centres 1 Hz to 1e12 Hz.",
+      "limitations": [
+        "Defines the band-pass parameters used by the Butterworth band-pass functions; breaking change from the earlier arithmetic-midpoint centre (docs/validation/filters-notes.md)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "bandpassFromEdges",
+      "kind": "export",
+      "export": "bandpassFromEdges",
+      "module": "src/filters/butterworth.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Peak frequency f0 = sqrt(f1 f2) and edge separation B = f2 - f1 from the two -3.0103 dB edges",
+      "units": "Hz",
+      "source": {
+        "publication": "Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pass transform Omega = (f^2 - f0^2)/(B f) = +/-1 (SciPy 1.13.1 scipy.signal.lp2bp_zpk, Notes). Derivation in docs/validation/filters-notes.md.",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": "f0 = sqrt(f1 f2), B = f2 - f1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "describe": [
+            "bandpassEdges and bandpassFromEdges [analytical]"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/filters.py edges_from() and geo_from(): 30-digit mpmath evaluation of the formulas (13 pairs, B/f0 from 1e-2 to 20); round trips for B/f0 1e-4 to 1e3 including B > 2 f0; the edges are the -3.0103 dB points of the SciPy-validated band-pass.",
+          "independent": true,
+          "testName": "[python] bandpassFromEdges matches the independent centre and bandwidth values"
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 relative against the 30-digit values; round trip 1e-12 on the centre and 1e-11 on the bandwidth",
+        "justification": "A sqrt and a few arithmetic operations, a few ulp. The round-trip bandwidth is a difference of two edges, so it loses about eps f2/B relative precision for narrow bands (1e-4 fractional bandwidth tested)."
+      },
+      "gaps": [
+        "None."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-02"
+      ],
+      "mathematicalDomain": "Positive finite inputs; bandpassFromEdges also needs lowerHz < upperHz (RftkDomainError otherwise). No upper limit on bandwidthHz/centreHz.",
+      "testedDomain": "B/f0 from 1e-4 to 1e3 (round trip) and 1e-2 to 20 (reference values), centres 1 Hz to 1e12 Hz.",
+      "limitations": [
+        "Defines the band-pass parameters used by the Butterworth band-pass functions; breaking change from the earlier arithmetic-midpoint centre (docs/validation/filters-notes.md)."
+      ],
+      "defects": []
+    },
+    {
       "id": "bandpassTransmissionDb",
       "kind": "export",
       "export": "bandpassTransmissionDb",
@@ -3089,7 +3183,7 @@
           "testFile": "test/filters.test.ts",
           "testName": "",
           "class": "analytical",
-          "origin": "test: sum of two terms (analytical); at the band edge -IL - 3.0103 dB, at the geometric centre -IL.",
+          "origin": "test: sum of two terms (analytical); at an edge -IL - 3.0103 dB, at the centreHz (exactly) -IL.",
           "derivedBy": "grep-of-tests-for-export"
         }
       ],
@@ -3133,9 +3227,9 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (17 widths, 6 orders)",
           "class": "analytical",
-          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "origin": "about 1900 points, fractional bandwidths B/f0 of 1, 2.4, 5, 20, 60, 100, 160, 200, 300, 500 percent plus the seven old arithmetic-centred filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
           "describe": [
             "Butterworth band-pass against SciPy [analytical]"
@@ -3155,7 +3249,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "testName": "[scipy] both half-power edges are -3.0103 dB, for the SciPy design and for rftk, every width and order",
           "class": "analytical",
           "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3166,7 +3260,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "testName": "[scipy] is symmetric about centreHz on a log axis: |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
           "class": "analytical",
           "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3188,7 +3282,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at upper edge + 1.5 B: SciPy gives the exact value, not the old linear narrow-band value",
           "class": "analytical",
           "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3219,13 +3313,13 @@
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range.",
-      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; bandwidthHz > 0 finite with no upper limit relative to centreHz (B > 2 centreHz is valid); integer order >= 1. The transform is exact for any fractional bandwidth.",
+      "testedDomain": "Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) plus the 7 old arithmetic-centred physical filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (about 1900 SciPy points), plus DC. Orders above 8 are checked only at the band edges.",
       "limitations": [
         "Amplitude response only: no phase or group delay.",
-        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
-        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
-        "Ideal lossless prototype: no finite-Q loss, no ripple."
+        "Ideal lossless prototype: no finite-Q loss, no ripple.",
+        "centreHz is the frequency of peak transmission (0 dB), the geometric centre sqrt(f1 f2) of the -3 dB edges; bandwidthHz = f2 - f1 and f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2 (bandpassEdges, bandpassFromEdges convert). Breaking change: before this change centreHz was the midpoint of the edges (docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md)."
       ],
       "defects": []
     },
@@ -3236,7 +3330,7 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Exact analog Butterworth band-pass power transmission |H|^2 = 1/(1 + Omega^2n), Omega = |(f^2 - f1 f2)/(B f)|, B = f2 - f1, edges f1,2 = centreHz -/+ bandwidthHz/2",
+      "quantity": "Exact analog Butterworth band-pass power transmission |H|^2 = 1/(1 + Omega^2n), Omega = |(f^2 - f1 f2)/(B f)|, B = f2 - f1, peak at f0 = centreHz = sqrt(f1 f2), bandwidthHz = B = f2 - f1, edges f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2",
       "units": null,
       "source": {
         "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
@@ -3249,9 +3343,9 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (17 widths, 6 orders)",
           "class": "analytical",
-          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "origin": "about 1900 points, fractional bandwidths B/f0 of 1, 2.4, 5, 20, 60, 100, 160, 200, 300, 500 percent plus the seven old arithmetic-centred filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
           "describe": [
             "Butterworth band-pass against SciPy [analytical]"
@@ -3271,7 +3365,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "testName": "[scipy] both half-power edges are -3.0103 dB, for the SciPy design and for rftk, every width and order",
           "class": "analytical",
           "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3282,7 +3376,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "testName": "[scipy] is symmetric about centreHz on a log axis: |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
           "class": "analytical",
           "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3304,7 +3398,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at upper edge + 1.5 B: SciPy gives the exact value, not the old linear narrow-band value",
           "class": "analytical",
           "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3324,13 +3418,13 @@
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range.",
-      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; bandwidthHz > 0 finite with no upper limit relative to centreHz (B > 2 centreHz is valid); integer order >= 1. The transform is exact for any fractional bandwidth.",
+      "testedDomain": "Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) plus the 7 old arithmetic-centred physical filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (about 1900 SciPy points), plus DC. Orders above 8 are checked only at the band edges.",
       "limitations": [
         "Amplitude response only: no phase or group delay.",
-        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
-        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
-        "Ideal lossless prototype: no finite-Q loss, no ripple."
+        "Ideal lossless prototype: no finite-Q loss, no ripple.",
+        "centreHz is the frequency of peak transmission (0 dB), the geometric centre sqrt(f1 f2) of the -3 dB edges; bandwidthHz = f2 - f1 and f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2 (bandpassEdges, bandpassFromEdges convert). Breaking change: before this change centreHz was the midpoint of the edges (docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md)."
       ],
       "defects": []
     },
@@ -3574,7 +3668,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only."
       ],
       "defects": []
@@ -3665,7 +3759,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only."
       ],
       "defects": []
@@ -3690,9 +3784,9 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (17 widths, 6 orders)",
           "class": "analytical",
-          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "origin": "about 1900 points, fractional bandwidths B/f0 of 1, 2.4, 5, 20, 60, 100, 160, 200, 300, 500 percent plus the seven old arithmetic-centred filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
           "describe": [
             "Butterworth band-pass against SciPy [analytical]"
@@ -3712,7 +3806,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "testName": "[scipy] both half-power edges are -3.0103 dB, for the SciPy design and for rftk, every width and order",
           "class": "analytical",
           "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3723,7 +3817,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "testName": "[scipy] is symmetric about centreHz on a log axis: |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
           "class": "analytical",
           "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3745,7 +3839,7 @@
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at upper edge + 1.5 B: SciPy gives the exact value, not the old linear narrow-band value",
           "class": "analytical",
           "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
           "independent": true,
@@ -3786,13 +3880,13 @@
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range. Validated once at preparation; a non-finite frequency throws on each call.",
-      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; bandwidthHz > 0 finite with no upper limit relative to centreHz (B > 2 centreHz is valid); integer order >= 1. The transform is exact for any fractional bandwidth. Validated once at preparation; a non-finite frequency throws on each call.",
+      "testedDomain": "Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) plus the 7 old arithmetic-centred physical filters converted to (f0, B), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (about 1900 SciPy points), plus DC. Orders above 8 are checked only at the band edges.",
       "limitations": [
         "Amplitude response only: no phase or group delay.",
-        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
-        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
-        "Ideal lossless prototype: no finite-Q loss, no ripple."
+        "Ideal lossless prototype: no finite-Q loss, no ripple.",
+        "centreHz is the frequency of peak transmission (0 dB), the geometric centre sqrt(f1 f2) of the -3 dB edges; bandwidthHz = f2 - f1 and f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2 (bandpassEdges, bandpassFromEdges convert). Breaking change: before this change centreHz was the midpoint of the edges (docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md)."
       ],
       "defects": []
     },
@@ -3895,7 +3989,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only."
       ],
       "defects": []
@@ -3997,7 +4091,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only.",
         "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
       ],
@@ -4091,7 +4185,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only.",
         "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
       ],
@@ -4196,7 +4290,7 @@
       "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
       "limitations": [
         "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
-        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "centreHz is the null (geometric mean of the -3 dB points) and bandwidthHz the -3 dB edge separation, the same convention as the band-pass: centreHz = f0 = sqrt(f1 f2), bandwidthHz = f2 - f1.",
         "Amplitude response only.",
         "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
       ],

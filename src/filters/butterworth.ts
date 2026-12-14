@@ -6,9 +6,10 @@
  *
  *   Omega = |(f^2 - f0^2) / (B f)|,  f0 = sqrt(f1 f2),  B = f2 - f1,
  *
- * where f1 = centreHz - bandwidthHz / 2 and f2 = centreHz + bandwidthHz / 2 are the two -3.0103 dB edges (so
- * centreHz is the midpoint of the edges, bandwidthHz their spacing). The response peaks at the geometric centre
- * f0 = sqrt(f1 f2), which is slightly below centreHz, and is symmetric about f0 on a logarithmic frequency axis.
+ * where f0 = centreHz is the frequency of peak transmission (the geometric centre of the two -3.0103 dB edges,
+ * f0 = sqrt(f1 f2)) and B = bandwidthHz = f2 - f1 is the separation of the edges. The edges are
+ * f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2 (see {@link bandpassEdges}), and the response is symmetric about f0 on a
+ * logarithmic frequency axis. Any B > 0 is valid, including B > 2 f0.
  * Sources: SciPy scipy.signal.lp2bp_zpk Notes (s -> (s^2 + w0^2) / (s BW), the independent implementation) and the
  * standard low-pass to band-pass transformation of Williams and Taylor, Electronic Filter Design Handbook, and
  * Zverev, Handbook of Filter Synthesis; see docs/validation/filters-notes.md. Amplitude response only: group
@@ -28,9 +29,9 @@ function requireOrder(order: number): void {
 export interface BandpassParams {
   /** Frequency at which the response is evaluated, Hz. */
   frequencyHz: number;
-  /** Midpoint of the two -3.0103 dB edges, Hz (the edges are centreHz +/- bandwidthHz / 2). */
+  /** Frequency of peak transmission (0 dB), Hz: the geometric centre sqrt(f1 f2) of the two -3.0103 dB edges. */
   centreHz: number;
-  /** Full -3.0103 dB bandwidth W = f2 - f1, Hz; must be less than 2 centreHz so that the lower edge is above DC. */
+  /** Separation of the two -3.0103 dB edges B = f2 - f1, Hz (> 0; no upper limit relative to centreHz). */
   bandwidthHz: number;
   /** Number of poles of the low-pass prototype (integer >= 1). */
   order: number;
@@ -40,25 +41,44 @@ function requireBandpassFilter(centreHz: number, bandwidthHz: number, order: num
   requireFinite('centreHz', centreHz);
   requirePositive('centreHz', centreHz, 'Hz');
   requirePositive('bandwidthHz', bandwidthHz, 'Hz');
-  if (bandwidthHz >= 2 * centreHz) {
-    throw new RftkDomainError(
-      `bandwidthHz = ${bandwidthHz} must be less than 2 centreHz = ${2 * centreHz} (the lower -3 dB edge must be above DC)`,
-    );
-  }
   requireOrder(order);
 }
 
 /**
- * Normalised band-pass variable Omega = |(f^2 - f0^2) / (B f)| with f0^2 = f1 f2 = centreHz^2 - W^2 / 4. Infinite at
+ * Lower and upper -3.0103 dB edges of a Butterworth band-pass from its peak frequency (geometric centre) and edge
+ * separation: f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2. The lower edge is computed as 2 f0^2 / (B + sqrt(B^2 + 4 f0^2))
+ * (the same value) so that it does not cancel when B is much larger than f0. Inverse of {@link bandpassFromEdges}.
+ */
+export function bandpassEdges(p: { centreHz: number; bandwidthHz: number }): { lowerHz: number; upperHz: number } {
+  requirePositive('centreHz', p.centreHz, 'Hz');
+  requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
+  const root = Math.hypot(p.bandwidthHz, 2 * p.centreHz);
+  return { lowerHz: (2 * p.centreHz * p.centreHz) / (p.bandwidthHz + root), upperHz: (p.bandwidthHz + root) / 2 };
+}
+
+/**
+ * Peak frequency (geometric centre f0 = sqrt(f1 f2)) and edge separation (B = f2 - f1) of a band-pass from its two
+ * -3.0103 dB edges. Inverse of {@link bandpassEdges}. Needs 0 < lowerHz < upperHz.
+ */
+export function bandpassFromEdges(p: { lowerHz: number; upperHz: number }): { centreHz: number; bandwidthHz: number } {
+  requirePositive('lowerHz', p.lowerHz, 'Hz');
+  requirePositive('upperHz', p.upperHz, 'Hz');
+  if (!(p.upperHz > p.lowerHz)) {
+    throw new RftkDomainError(`upperHz = ${p.upperHz} Hz must be greater than lowerHz = ${p.lowerHz} Hz`);
+  }
+  return { centreHz: Math.sqrt(p.lowerHz) * Math.sqrt(p.upperHz), bandwidthHz: p.upperHz - p.lowerHz };
+}
+
+/**
+ * Normalised band-pass variable Omega = |(f^2 - f0^2) / (B f)| with f0 = centreHz. Infinite at
  * f = 0 (the response is zero at DC). Shared by every band-pass evaluation so that the pointwise and prepared forms
  * are bit-identical. The real filter is even in f, so a negative frequency is evaluated at |f|.
  */
 function bandpassOmega(frequencyHz: number, centreHz: number, bandwidthHz: number): number {
   const f = Math.abs(frequencyHz);
   if (f === 0) return Number.POSITIVE_INFINITY;
-  // f^2 - f0^2 written as (f - c)(f + c) + W^2 / 4 to avoid cancellation near the band.
-  const num = (f - centreHz) * (f + centreHz) + (bandwidthHz * bandwidthHz) / 4;
-  return Math.abs(num) / (bandwidthHz * f);
+  // f^2 - f0^2 written as (f - f0)(f + f0) to avoid cancellation near the band.
+  return Math.abs((f - centreHz) * (f + centreHz)) / (bandwidthHz * f);
 }
 
 function omegaToPower(omega: number, order: number): number {
@@ -73,8 +93,8 @@ function omegaToAttenuationDb(omega: number, order: number): number {
 }
 
 /**
- * Butterworth band-pass power transmission |H|^2 (linear): 1 at the geometric centre sqrt(f1 f2), 1/2 at the edges
- * centreHz +/- bandwidthHz / 2, 0 at DC. Exact analog low-pass to band-pass transform (see the module comment).
+ * Butterworth band-pass power transmission |H|^2 (linear): 1 at centreHz, 1/2 at the two edges
+ * from {@link bandpassEdges}, 0 at DC. Exact analog low-pass to band-pass transform (see the module comment).
  */
 export function butterworthBandpassPowerRatio(p: BandpassParams): number {
   requireFinite('frequencyHz', p.frequencyHz);

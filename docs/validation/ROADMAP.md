@@ -32,9 +32,11 @@ In-domain defects:
 - DONE: `dishPatternGainDbi`: the S.580 rule used D/lambda > 50; S.580-6 Note 3 gives >= 50. Open: enforcing the S.465/S.580 minimum off-axis angle needs an API decision.
 - ~~`butterworthBandpassPowerRatio`, `butterworthBandpassAttenuationDb`, `prepareButterworthBandpass`,
   `bandpassTransmissionDb`: linear narrow-band mapping against the exact low-pass to band-pass substitution~~ Done
-  (branch `fix/filters-exact-bandpass`, breaking change): exact transform, validated against SciPy (882 points, 1 to
-  160 percent bandwidth, orders 1 to 8); the first three promoted to Verified; ENBW formula checked against the exact
-  response and unchanged. See `docs/validation/filters-notes.md`.
+  (branch `fix/filters-exact-bandpass`, breaking change): exact transform, validated against SciPy (about 1900 points,
+  1 to 500 percent fractional bandwidth including B > 2 f0, orders 1 to 8); the first three promoted to Verified; ENBW
+  formula checked against the exact response and unchanged. `centreHz` is the geometric centre (peak) and
+  `bandwidthHz` the edge separation; new `bandpassEdges` and `bandpassFromEdges` convert to and from the edges; the
+  `bandwidthHz < 2 centreHz` restriction is removed. See `docs/validation/filters-notes.md`.
 - ~~`notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop~~
   Done (branch `fix/filters-notch`, breaking change): ideal second-order notch (RBJ Audio EQ Cookbook prototype) and
   a separately named finite-depth notch (`finiteDepthNotch*`, derived -3 dB parametrisation), both validated against

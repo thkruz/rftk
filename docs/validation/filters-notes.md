@@ -22,14 +22,23 @@ On the jw axis this gives Omega = (w^2 - w0^2) / (BW w), so
 At f = f1 or f2, Omega = 1 exactly (f1^2 - f1 f2 = -f1 B), so both edges are -3.0103 dB for every order and
 bandwidth. The response peaks at the geometric centre f0 and has geometric symmetry: |H(f0 r)| = |H(f0 / r)|.
 
-### Parameter meaning in rftk
+### Parameter meaning in rftk (decision: geometric centre)
 
-`centreHz` = (f1 + f2) / 2, the midpoint of the two -3.0103 dB edges; `bandwidthHz` = f2 - f1. This is what the
-function documented before this change (edges at centreHz +/- bandwidthHz / 2), so a datasheet "centre and
--3 dB bandwidth" maps straight on. The peak is at sqrt(f1 f2) = sqrt(centreHz^2 - bandwidthHz^2 / 4), below
-centreHz by about W^2 / (8 centreHz) (108 kHz for 36 MHz at 1.5 GHz, 0.3 percent of W). The alternative
-reading (centreHz is the geometric centre, so the edges are not centreHz +/- W/2) was not chosen; it is a one-line
-change in `bandpassOmega` if wanted. `bandwidthHz` must be less than 2 `centreHz`.
+`centreHz` = f0 = sqrt(f1 f2), the frequency of peak transmission (exactly 0 dB) and, for the notch, of maximum
+rejection; `bandwidthHz` = B = f2 - f1, the separation of the two half-power (-3.0103 dB) edges. The edges follow
+from f1 f2 = f0^2 and f2 - f1 = B:
+
+    f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2
+
+(f1 is evaluated as 2 f0^2 / (B + sqrt(B^2 + 4 f0^2)) in code so that it does not cancel when B is much larger than
+f0). `bandpassEdges({centreHz, bandwidthHz})` returns `{lowerHz, upperHz}`; `bandpassFromEdges({lowerHz, upperHz})`
+returns `{centreHz: sqrt(lowerHz upperHz), bandwidthHz: upperHz - lowerHz}`. A datasheet that quotes the two -3 dB
+edges converts with `bandpassFromEdges`; one that quotes an arithmetic midpoint c and width W converts with
+`bandpassFromEdges({lowerHz: c - W/2, upperHz: c + W/2})`. Any B > 0 is valid, including B > 2 f0 (the lower edge
+2 f0^2 / (B + sqrt(B^2 + 4 f0^2)) stays above DC). Only positive and finite values are required.
+
+The notch uses the same convention (null at `centreHz`, `bandwidthHz` the -3.0103 dB edge separation, edges as above
+with the same formula), so no notch code changed.
 
 ### Equivalent noise bandwidth is unchanged
 
@@ -41,21 +50,33 @@ odd in v and |H|^2 is even in v, so it integrates to zero and
 
 This is the formula rftk already used, so it was exact for the exact response and for any f0, B (not only narrow
 band). `validation/reference/filters.py` integrates the SciPy |H|^2 numerically (scipy.integrate.quad, cross-checked
-with mpmath) for fractional bandwidths 1, 20, 100 and 160 percent and orders 1, 2, 4, 6; agreement is within 1e-11
+with mpmath) for fractional bandwidths B/f0 of 1, 20, 100, 160, 300 and 500 percent and orders 1, 2, 4, 6; agreement is within 1e-11
 relative. No code change was needed; the test now checks it against the exact response.
 
-### Breaking change (band-pass)
+### Breaking changes (band-pass)
 
-Before: x = (f - f0) / (W / 2), |H|^2 = 1 / (1 + x^(2n)), a response symmetric about `centreHz` on a linear axis.
-After: the exact transform above. Consequences for callers:
+Change 1, from the linear model: x = (f - f0) / (W / 2), |H|^2 = 1 / (1 + x^(2n)), symmetric about `centreHz` on a
+linear axis, replaced by the exact transform above (symmetric on a log axis; steeper below the band, shallower above).
+Change 2, from the earlier arithmetic-midpoint exact version (in the unmerged PR only): `centreHz` and `bandwidthHz` now mean
+the geometric centre and the edge separation. Consequences for callers:
 
-- the response is symmetric about sqrt(f1 f2) on a log axis, so the skirts are steeper below the band and shallower
-  above it; at 1.5 GHz, 36 MHz, n = 4 centreHz + W is 23.79 dB (old 24.10), centreHz - W is 24.42 dB (old 24.10), and centreHz + 1.5 W is 37.63 dB (old 38.17);
-- at `centreHz` the loss is no longer exactly 0 dB for wide filters (1.7e-4 dB at n = 4 for a 100 percent
-  bandwidth; below 1e-15 dB for 2.4 percent); the peak is at sqrt(f1 f2);
+- the response is exactly 0 dB at `centreHz` and -3.0103 dB at the edges from `bandpassEdges`, which are no longer
+  `centreHz -/+ bandwidthHz / 2`. For a filter whose datasheet gives the edges f1 and f2, pass
+  `bandpassFromEdges({lowerHz: f1, upperHz: f2})` (its centre is sqrt(f1 f2), below the midpoint by about
+  W^2 / (8 midpoint): 108 kHz for 36 MHz at 1.5 GHz). Passing the midpoint as `centreHz` moves the whole response by that
+  amount;
 - the response is exactly zero at DC (attenuation Infinity) and a negative frequency is evaluated at its magnitude;
-- `bandwidthHz >= 2 * centreHz` and `centreHz <= 0` now throw `RftkDomainError` (the old model accepted them);
-- band edges, order and the argument names are unchanged.
+- `bandwidthHz >= 2 * centreHz` no longer throws; only a non-positive or non-finite `centreHz` or `bandwidthHz` does;
+- two functions are new: `bandpassEdges` and `bandpassFromEdges`; argument names are otherwise unchanged;
+- `butterworthEquivalentNoiseBandwidthHz` is numerically unchanged (it takes `bandwidthHz` = B).
+
+### Validation cases
+
+`validation/reference/filters.py` defines each case by its two edges. Ten geometric cases (B/f0 = 0.01, 0.024, 0.05,
+0.2, 0.6, 1, 1.6, 2, 3, 5) take their edges from the formula above; the seven physical filters of the previous contract
+(edges 1 -/+ frac/2 with frac = 0.01 to 1.6) are kept and their edges converted to (f0, B) with f0 = sqrt(f1 f2),
+B = f2 - f1 (implemented independently in Python with 30-digit mpmath). The edge conversion reference values for
+`bandpassEdges` and `bandpassFromEdges` are written to the same JSON (`edges`, `fromEdges`).
 
 ## Notch
 
