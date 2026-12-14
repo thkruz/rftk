@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-47 entries.
+48 entries.
 
 ## rapp-1991
 
@@ -59,6 +59,22 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - eq. (12): sigma_phi^2 = 2 integral L(f) |H(f)|^2 df with S_phi = 2 L(f) for delta phi << 1; rftk uses H = 1
   - eq. (13): timing variance sigma_x^2 = (1/(2 (pi nu0)^2)) integral L |H|^2 df
 - Notes: Image-only PDF, read from page images. Printed pages 14 to 17 of the proceedings.
+- Rows: none cite this entry by refId
+
+## nist-2683-lombardi-2013
+
+- Title: Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators
+- Type: conference-paper
+- Authors: M. A. Lombardi
+- Edition or revision: NIST publication 2683, 2013 NCSL International Workshop and Symposium
+- Year: 2013
+- URL: https://tf.nist.gov/general/pdf/2683.pdf
+- Retrieved: 2026-12-14 (downloaded)
+- Locations used:
+  - section 3, Eq. (1): f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (the prose after Eq. (1) states the form; the symbols in the PDF text layer are lost)
+  - section 3, worked example after Eq. (1) (p. 6): f_off = 1e-6 is a 1 Hz offset at a nominal 1 MHz and a 10 Hz offset at a nominal 10 MHz
+  - section 3, Eq. (2): the same offset written as delta f / f, delta f the measured minus the nominal frequency
+- Notes: Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer; Eq. (1) and Eq. (2) are taken from the surrounding prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used.
 - Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`
 
 ## ti-slyt379
@@ -680,6 +696,6 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - section 1.2 Resolution and Quantization Noise, Figure 5: E{e^2} = VQ^2/12, full-scale sine SNR = 6.02 N + 1.76 dB; Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB for 6 to 16 bits; FFT-bin spread of the noise over fs/2
-- Notes: PDF read with pypdf; url verified to resolve 2026-12-14.
+- Notes: PDF read with pypdf; url verified to resolve 2026-12-14. Confirmed 2026-12-14 by the maintainer as the correct document for the Lundberg citation.
 - Rows: none cite this entry by refId
 

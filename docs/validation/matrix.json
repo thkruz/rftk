@@ -7332,14 +7332,14 @@
       "quantity": "Effective LO = LO (1 + y)",
       "units": "Hz",
       "source": {
-        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
-        "revision": "NIST 1840 (2002)",
-        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
-        "equation": null,
-        "sourceException": "definition: nominal LO plus fractional error times LO",
+        "publication": "M. A. Lombardi, \"Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators\", NIST publication 2683 (2013 NCSL International Workshop and Symposium): fractional frequency offset f_off = (f_meas - f_nom) / f_nom. Secondary: NIST 1840 eq. (9) (nist-1840-howe-2002).",
+        "revision": "NIST 2683 (2013)",
+        "section": "section 3, Eq. (1) and the worked example after it (f_off = 1e-6 is 1 Hz at 1 MHz, 10 Hz at 10 MHz); derivations.md#ppm-frequency-offset",
+        "equation": "1",
+        "sourceException": "Eq. (1) solved for f_meas: f_meas = f_nom (1 + f_off); ppm is the factor 1e-6, which no publication read here prints as an equation",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
-        "refId": "nist-1840-howe-2002"
+        "refId": "nist-2683-lombardi-2013"
       },
       "status": "Verified",
       "evidence": [
@@ -7353,6 +7353,39 @@
           "describe": [
             "P2 mixers: frequency plan"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 1 Hz at a nominal 1 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 1 MHz is 1 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 10 Hz at a nominal 10 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 10 MHz is 10 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "analytical",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 Eq. (1) round trip: (f_meas - f_nom) / f_nom recovers f_off from the effective LO",
+          "origin": "Eq. (1) of NIST 2683 applied to the effective LO; 10 MHz x 3.5e-7 = 3.5 Hz by hand"
         }
       ],
       "tolerance": {
@@ -7368,7 +7401,9 @@
       ],
       "mathematicalDomain": "LO > 0, finite fractional error",
       "testedDomain": "10.6 GHz at 1 ppm and at zero error; non-positive LO throws",
-      "limitations": [],
+      "limitations": [
+        "Primary source NIST 2683 (Eq. (1) defines f_off; ppm = 1e-6 is a unit convention). NIST 1840 eq. (9) is kept as secondary: it relates delta nu / nu0 to the timing deviation. The schema allows one refId per row; 2683 is primary because it prints the definition itself."
+      ],
       "defects": []
     },
     {
@@ -7449,14 +7484,14 @@
       "quantity": "Absolute LO error = fractional error x LO",
       "units": "Hz",
       "source": {
-        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
-        "revision": "NIST 1840 (2002)",
-        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
-        "equation": null,
-        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation",
+        "publication": "M. A. Lombardi, \"Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators\", NIST publication 2683 (2013 NCSL International Workshop and Symposium): fractional frequency offset f_off = (f_meas - f_nom) / f_nom. Secondary: NIST 1840 eq. (9) (nist-1840-howe-2002).",
+        "revision": "NIST 2683 (2013)",
+        "section": "section 3, Eq. (1) and the worked example after it (f_off = 1e-6 is 1 Hz at 1 MHz, 10 Hz at 10 MHz); derivations.md#ppm-frequency-offset",
+        "equation": "1",
+        "sourceException": "Eq. (1) solved for f_meas - f_nom: f_off x f_nom; ppm is the factor 1e-6, which no publication read here prints as an equation",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
-        "refId": "nist-1840-howe-2002"
+        "refId": "nist-2683-lombardi-2013"
       },
       "status": "Verified",
       "evidence": [
@@ -7481,6 +7516,28 @@
           "describe": [
             "P2 mixers: frequency plan"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 1 Hz at a nominal 1 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 1 MHz is 1 Hz; not computed with rftk"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "class": "published",
+          "independent": true,
+          "describe": [
+            "NIST 2683 Eq. (1) worked examples: f_off = (f_meas - f_nom) / f_nom"
+          ],
+          "testName": "NIST 2683 example: f_off = 1e-6 is 10 Hz at a nominal 10 MHz",
+          "origin": "NIST 2683 section 3 worked example, typed from the paper: 1e-6 of 10 MHz is 10 Hz; not computed with rftk"
         }
       ],
       "tolerance": {
@@ -7495,7 +7552,8 @@
       "mathematicalDomain": "LO > 0, finite fractional error",
       "testedDomain": "1 ppm of 10.6 GHz, -2.5 ppm of 12.8 GHz, zero error; non-positive LO and non-finite error throw",
       "limitations": [
-        "Arithmetic definition only, not a specification of any oscillator."
+        "Arithmetic definition only, not a specification of any oscillator.",
+        "Primary source NIST 2683 (Eq. (1) defines f_off; ppm = 1e-6 is a unit convention). NIST 1840 eq. (9) is kept as secondary: it relates delta nu / nu0 to the timing deviation. The schema allows one refId per row; 2683 is primary because it prints the definition itself."
       ],
       "defects": []
     },
@@ -8961,7 +9019,8 @@
       "mathematicalDomain": "M a power of two from 4 to 2^20, Gray mapping; the approximation holds at high Es/N0 (small SER).",
       "testedDomain": "M = 8 and 16 at SER 1e-6, 1e-9, 1e-12. Not tested: M = 4, 32, 64 against an exact Gray BER, SER above 1e-6.",
       "limitations": [
-        "Approximation (one bit error per symbol error) is poorest at low SNR; not checked."
+        "Approximation (one bit error per symbol error) is poorest at low SNR; not checked.",
+        "SER / log2(M) assumes Gray mapping and one bit error per symbol error to an adjacent symbol; valid only at high Es/N0 where adjacent errors dominate, and it inherits the SER approximation limits (overestimate, meaningful below about 0.1). Not tested at SER above 1e-6 or against an exact Gray BER for M = 4, 32, 64 (docs/validation/modem-notes.md, M-PSK bit error rate)."
       ],
       "defects": []
     },
@@ -9022,7 +9081,8 @@
       "mathematicalDomain": "M a power of two from 4 to 2^20, any finite Es/N0. The approximation is meaningful only when the result is below about 0.1 and can exceed 1 at very low Es/N0.",
       "testedDomain": "M = 4, 8, 16, 32, 64 at Es/N0 for SER 1e-3, 1e-6, 1e-9, 1e-12 (4 points per M). Bound and accuracy against the exact SER: same grid. Not tested: SER above 1e-3 against the exact value, M above 64.",
       "limitations": [
-        "The approximation error against the exact SER is stated, not removed: about 2.5e-4 relative at SER 1e-3 for M = 4 (the Q^2 term)."
+        "The approximation error against the exact SER is stated, not removed: about 2.5e-4 relative at SER 1e-3 for M = 4 (the Q^2 term).",
+        "Nearest-neighbour (union-edge) approximation 2 Q(sqrt(2 Es/N0) sin(pi/M)): it overestimates the exact SER, converges to it at high Es/N0, is meaningful only below a result of about 0.1 and can exceed 1 at very low Es/N0. Not tested above SER 1e-3 or for M above 64 (docs/validation/modem-notes.md, M-PSK nearest neighbour)."
       ],
       "defects": []
     },

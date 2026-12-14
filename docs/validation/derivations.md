@@ -381,7 +381,7 @@ Limits: Gaussian response only; real analyzer filters are near-Gaussian.
 
 ## ppm-frequency-offset
 
-Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`. The matrix previously cited an "SI prefix convention" for these two
+Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`. Primary source (2026-12-14): NIST 2683 (Lombardi 2013) Eq. (1), `f_off = (f_meas - f_nom) / f_nom`, with the worked example that `f_off = 1e-6` is 1 Hz at 1 MHz and 10 Hz at 10 MHz (named tests `NIST 2683 example ...`). The two rows are Eq. (1) solved for `f_meas` and for `f_meas - f_nom`; ppm is the factor 1e-6. NIST 1840 below is the secondary reference. The matrix previously cited an "SI prefix convention" for these two
 rows; no publication was read that prints ppm as a unit, so the rows are now independently derived. Assumption: a
 fractional frequency offset `y = delta f / f0` (NIST 1840 eq. (9) relates `delta nu / nu0` to the timing deviation, so the
 fractional form is the published quantity) is quoted in parts per million, meaning `y = e x 10^-6` for a stated number
