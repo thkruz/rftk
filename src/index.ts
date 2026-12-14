@@ -20,3 +20,4 @@ export * from './oscillator/phase-noise';
 export * from './propagation/gas';
 export * from './propagation/rain';
 export * from './propagation/scintillation';
+export * from './propagation/smooth-earth';

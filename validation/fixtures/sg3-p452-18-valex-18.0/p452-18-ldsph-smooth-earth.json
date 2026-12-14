@@ -1,0 +1,1691 @@
+{
+ "schema": "rftk-fixture/1",
+ "meta": {
+  "sourceId": "itu-r-sg3-p452-18-valex-18.0",
+  "edition": "Validation examples for Recommendation ITU-R P.452-18, Ver 18.0 (16.05.24)",
+  "sha256": "8394280779f71d8e15a6360e677af7af6b390af9db3a9fd005ca278a712ddaea",
+  "url": "https://www.itu.int/en/ITU-R/study-groups/rsg3/rwp3m/Validation%20Example/Validation%20examples%20for%20Recommendation%20ITU-R%20P.452-18%20-%20Ver%2018.0.zip",
+  "extractor": "one-off scripted extraction, results/*.csv column Ldsph (P.452-18 spherical-Earth diffraction, which applies the P.526 section 3.2 method)",
+  "expectedRowCount": 125,
+  "model": "PROP-DIFF-P526-SMOOTH",
+  "method": "P.452-18 Ldsph = P.526 section 3.2 smooth-Earth diffraction, land (eps 22, sigma 0.003), omega = 0 rows only",
+  "sheet": "validation_examples/results/*.csv (column Ldsph)",
+  "edition_match": "cross-edition",
+  "inputs": [
+   "f",
+   "d",
+   "h1",
+   "h2",
+   "ae",
+   "pol"
+  ],
+  "outputs": [
+   "Ldsph"
+  ],
+  "note": "Cross-edition differences from P.526-16 (rftk): P.452-18 uses lambda = 0.2998/f and h_req factor 17.456 (LoS rows, up to 4.1e-4 dB) and beta from K for horizontal polarization (up to 4.8e-5 dB). h1 = hts - hstd, h2 = hrs - hsrd (antenna heights above the smooth Earth); pol 1 horizontal, 2 vertical; rows de-duplicated on inputs; column field gives source csv and line"
+ },
+ "columns": [
+  {
+   "key": "f",
+   "unit": "GHz",
+   "column": "f (GHz)"
+  },
+  {
+   "key": "d",
+   "unit": "km",
+   "column": "dtot"
+  },
+  {
+   "key": "h1",
+   "unit": "m",
+   "column": "hts - hstd"
+  },
+  {
+   "key": "h2",
+   "unit": "m",
+   "column": "hrs - hsrd"
+  },
+  {
+   "key": "ae",
+   "unit": "km",
+   "column": "ae"
+  },
+  {
+   "key": "pol",
+   "unit": "1",
+   "column": "pol (1-h/2-v)"
+  },
+  {
+   "key": "Ldsph",
+   "unit": "dB",
+   "column": "Ldsph"
+  }
+ ],
+ "rows": [
+  {
+   "sourceRow": 1,
+   "column": "b2iseac_dense_urban_land_eqdist:line2",
+   "values": {
+    "f": 0.1,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 43.36225408
+   }
+  },
+  {
+   "sourceRow": 2,
+   "column": "b2iseac_dense_urban_land_eqdist:line4",
+   "values": {
+    "f": 0.25,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 52.61903761
+   }
+  },
+  {
+   "sourceRow": 3,
+   "column": "b2iseac_dense_urban_land_eqdist:line5",
+   "values": {
+    "f": 0.5,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 62.58956934
+   }
+  },
+  {
+   "sourceRow": 4,
+   "column": "b2iseac_dense_urban_land_eqdist:line6",
+   "values": {
+    "f": 0.75,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 69.82000168
+   }
+  },
+  {
+   "sourceRow": 5,
+   "column": "b2iseac_dense_urban_land_eqdist:line7",
+   "values": {
+    "f": 1.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 75.65275079
+   }
+  },
+  {
+   "sourceRow": 6,
+   "column": "b2iseac_dense_urban_land_eqdist:line8",
+   "values": {
+    "f": 2.5,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 98.76319532
+   }
+  },
+  {
+   "sourceRow": 7,
+   "column": "b2iseac_dense_urban_land_eqdist:line9",
+   "values": {
+    "f": 5.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 121.79744328
+   }
+  },
+  {
+   "sourceRow": 8,
+   "column": "b2iseac_dense_urban_land_eqdist:line10",
+   "values": {
+    "f": 7.5,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 137.99608433
+   }
+  },
+  {
+   "sourceRow": 9,
+   "column": "b2iseac_dense_urban_land_eqdist:line11",
+   "values": {
+    "f": 10.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 150.89985001
+   }
+  },
+  {
+   "sourceRow": 10,
+   "column": "b2iseac_dense_urban_land_eqdist:line12",
+   "values": {
+    "f": 15.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 171.32382389
+   }
+  },
+  {
+   "sourceRow": 11,
+   "column": "b2iseac_dense_urban_land_eqdist:line13",
+   "values": {
+    "f": 20.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 187.57971619
+   }
+  },
+  {
+   "sourceRow": 12,
+   "column": "b2iseac_dense_urban_land_eqdist:line14",
+   "values": {
+    "f": 25.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 201.30267894
+   }
+  },
+  {
+   "sourceRow": 13,
+   "column": "b2iseac_dense_urban_land_eqdist:line15",
+   "values": {
+    "f": 30.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 213.29412405
+   }
+  },
+  {
+   "sourceRow": 14,
+   "column": "b2iseac_dense_urban_land_eqdist:line16",
+   "values": {
+    "f": 35.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 224.01369861
+   }
+  },
+  {
+   "sourceRow": 15,
+   "column": "b2iseac_dense_urban_land_eqdist:line17",
+   "values": {
+    "f": 40.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 233.75238072
+   }
+  },
+  {
+   "sourceRow": 16,
+   "column": "b2iseac_dense_urban_land_eqdist:line18",
+   "values": {
+    "f": 45.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 242.7073928
+   }
+  },
+  {
+   "sourceRow": 17,
+   "column": "b2iseac_dense_urban_land_eqdist:line19",
+   "values": {
+    "f": 50.0,
+    "d": 235.1,
+    "h1": 734.536911,
+    "h2": 154.796292,
+    "ae": 8648.087375,
+    "pol": 1.0,
+    "Ldsph": 251.01929983
+   }
+  },
+  {
+   "sourceRow": 18,
+   "column": "cebreros_3995:line2",
+   "values": {
+    "f": 26.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 19,
+   "column": "cebreros_3995:line3",
+   "values": {
+    "f": 0.1,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 20,
+   "column": "cebreros_3995:line4",
+   "values": {
+    "f": 0.25,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 21,
+   "column": "cebreros_3995:line5",
+   "values": {
+    "f": 0.5,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 22,
+   "column": "cebreros_3995:line6",
+   "values": {
+    "f": 0.75,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 23,
+   "column": "cebreros_3995:line7",
+   "values": {
+    "f": 1.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 24,
+   "column": "cebreros_3995:line8",
+   "values": {
+    "f": 2.5,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 25,
+   "column": "cebreros_3995:line9",
+   "values": {
+    "f": 5.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 26,
+   "column": "cebreros_3995:line10",
+   "values": {
+    "f": 7.5,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 27,
+   "column": "cebreros_3995:line11",
+   "values": {
+    "f": 10.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 28,
+   "column": "cebreros_3995:line12",
+   "values": {
+    "f": 15.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 29,
+   "column": "cebreros_3995:line13",
+   "values": {
+    "f": 20.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "cebreros_3995:line14",
+   "values": {
+    "f": 25.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "cebreros_3995:line15",
+   "values": {
+    "f": 30.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "cebreros_3995:line16",
+   "values": {
+    "f": 35.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "cebreros_3995:line17",
+   "values": {
+    "f": 40.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "cebreros_3995:line18",
+   "values": {
+    "f": 45.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "cebreros_3995:line19",
+   "values": {
+    "f": 50.0,
+    "d": 4.5,
+    "h1": 63.889256,
+    "h2": 67.80791,
+    "ae": 9114.374639,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "flat_land_1000km:line2",
+   "values": {
+    "f": 2.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 1115.24527085
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "flat_land_1000km:line3",
+   "values": {
+    "f": 0.1,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 434.86691598
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "flat_land_1000km:line4",
+   "values": {
+    "f": 0.25,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 573.00986352
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "flat_land_1000km:line5",
+   "values": {
+    "f": 0.5,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 712.11242121
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "flat_land_1000km:line6",
+   "values": {
+    "f": 0.75,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 810.68829574
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "flat_land_1000km:line7",
+   "values": {
+    "f": 1.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 889.5844289
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "flat_land_1000km:line8",
+   "values": {
+    "f": 2.5,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 1200.07705164
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "flat_land_1000km:line9",
+   "values": {
+    "f": 5.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 1508.58318914
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "flat_land_1000km:line10",
+   "values": {
+    "f": 7.5,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 1725.40319082
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "flat_land_1000km:line11",
+   "values": {
+    "f": 10.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 1898.12320425
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "flat_land_1000km:line12",
+   "values": {
+    "f": 15.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 2171.74868745
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "flat_land_1000km:line13",
+   "values": {
+    "f": 20.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 2389.82523738
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "flat_land_1000km:line14",
+   "values": {
+    "f": 25.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 2574.0949697
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "flat_land_1000km:line15",
+   "values": {
+    "f": 30.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 2735.23073181
+   }
+  },
+  {
+   "sourceRow": 50,
+   "column": "flat_land_1000km:line16",
+   "values": {
+    "f": 35.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 2879.36027555
+   }
+  },
+  {
+   "sourceRow": 51,
+   "column": "flat_land_1000km:line17",
+   "values": {
+    "f": 40.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 3010.36581617
+   }
+  },
+  {
+   "sourceRow": 52,
+   "column": "flat_land_1000km:line18",
+   "values": {
+    "f": 45.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 3130.88037521
+   }
+  },
+  {
+   "sourceRow": 53,
+   "column": "flat_land_1000km:line19",
+   "values": {
+    "f": 50.0,
+    "d": 1000.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8778.763916,
+    "pol": 2.0,
+    "Ldsph": 3242.78159051
+   }
+  },
+  {
+   "sourceRow": 54,
+   "column": "flat_land_100km:line2",
+   "values": {
+    "f": 2.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 99.60559847
+   }
+  },
+  {
+   "sourceRow": 55,
+   "column": "flat_land_100km:line3",
+   "values": {
+    "f": 0.1,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 67.30014953
+   }
+  },
+  {
+   "sourceRow": 56,
+   "column": "flat_land_100km:line4",
+   "values": {
+    "f": 0.25,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 70.36696319
+   }
+  },
+  {
+   "sourceRow": 57,
+   "column": "flat_land_100km:line5",
+   "values": {
+    "f": 0.5,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 76.11124705
+   }
+  },
+  {
+   "sourceRow": 58,
+   "column": "flat_land_100km:line6",
+   "values": {
+    "f": 0.75,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 81.15092705
+   }
+  },
+  {
+   "sourceRow": 59,
+   "column": "flat_land_100km:line7",
+   "values": {
+    "f": 1.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 85.58724637
+   }
+  },
+  {
+   "sourceRow": 60,
+   "column": "flat_land_100km:line8",
+   "values": {
+    "f": 2.5,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 105.22322083
+   }
+  },
+  {
+   "sourceRow": 61,
+   "column": "flat_land_100km:line9",
+   "values": {
+    "f": 5.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 126.50485015
+   }
+  },
+  {
+   "sourceRow": 62,
+   "column": "flat_land_100km:line10",
+   "values": {
+    "f": 7.5,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 141.84767034
+   }
+  },
+  {
+   "sourceRow": 63,
+   "column": "flat_land_100km:line11",
+   "values": {
+    "f": 10.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 154.17401718
+   }
+  },
+  {
+   "sourceRow": 64,
+   "column": "flat_land_100km:line12",
+   "values": {
+    "f": 15.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 173.96155726
+   }
+  },
+  {
+   "sourceRow": 65,
+   "column": "flat_land_100km:line13",
+   "values": {
+    "f": 20.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 189.95926961
+   }
+  },
+  {
+   "sourceRow": 66,
+   "column": "flat_land_100km:line14",
+   "values": {
+    "f": 25.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 203.58176245
+   }
+  },
+  {
+   "sourceRow": 67,
+   "column": "flat_land_100km:line15",
+   "values": {
+    "f": 30.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 215.55247517
+   }
+  },
+  {
+   "sourceRow": 68,
+   "column": "flat_land_100km:line16",
+   "values": {
+    "f": 35.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 226.29632045
+   }
+  },
+  {
+   "sourceRow": 69,
+   "column": "flat_land_100km:line17",
+   "values": {
+    "f": 40.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 236.08647851
+   }
+  },
+  {
+   "sourceRow": 70,
+   "column": "flat_land_100km:line18",
+   "values": {
+    "f": 45.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 245.11015424
+   }
+  },
+  {
+   "sourceRow": 71,
+   "column": "flat_land_100km:line19",
+   "values": {
+    "f": 50.0,
+    "d": 100.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8735.511968,
+    "pol": 2.0,
+    "Ldsph": 253.50188255
+   }
+  },
+  {
+   "sourceRow": 72,
+   "column": "flat_land_5km:line2",
+   "values": {
+    "f": 2.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 73,
+   "column": "flat_land_5km:line3",
+   "values": {
+    "f": 0.1,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 20.02432081
+   }
+  },
+  {
+   "sourceRow": 74,
+   "column": "flat_land_5km:line4",
+   "values": {
+    "f": 0.25,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 12.69951778
+   }
+  },
+  {
+   "sourceRow": 75,
+   "column": "flat_land_5km:line5",
+   "values": {
+    "f": 0.5,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 7.30775532
+   }
+  },
+  {
+   "sourceRow": 76,
+   "column": "flat_land_5km:line6",
+   "values": {
+    "f": 0.75,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 4.11082622
+   }
+  },
+  {
+   "sourceRow": 77,
+   "column": "flat_land_5km:line7",
+   "values": {
+    "f": 1.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 1.75163653
+   }
+  },
+  {
+   "sourceRow": 78,
+   "column": "flat_land_5km:line8",
+   "values": {
+    "f": 2.5,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 79,
+   "column": "flat_land_5km:line9",
+   "values": {
+    "f": 5.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 80,
+   "column": "flat_land_5km:line10",
+   "values": {
+    "f": 7.5,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 81,
+   "column": "flat_land_5km:line11",
+   "values": {
+    "f": 10.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 82,
+   "column": "flat_land_5km:line12",
+   "values": {
+    "f": 15.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 83,
+   "column": "flat_land_5km:line13",
+   "values": {
+    "f": 20.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 84,
+   "column": "flat_land_5km:line14",
+   "values": {
+    "f": 25.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 85,
+   "column": "flat_land_5km:line15",
+   "values": {
+    "f": 30.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 86,
+   "column": "flat_land_5km:line16",
+   "values": {
+    "f": 35.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 87,
+   "column": "flat_land_5km:line17",
+   "values": {
+    "f": 40.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 88,
+   "column": "flat_land_5km:line18",
+   "values": {
+    "f": 45.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 89,
+   "column": "flat_land_5km:line19",
+   "values": {
+    "f": 50.0,
+    "d": 5.0,
+    "h1": 10.0,
+    "h2": 10.0,
+    "ae": 8738.167287,
+    "pol": 2.0,
+    "Ldsph": 0.0
+   }
+  },
+  {
+   "sourceRow": 90,
+   "column": "land_70km:line2",
+   "values": {
+    "f": 2.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 40.65508633
+   }
+  },
+  {
+   "sourceRow": 91,
+   "column": "land_70km:line3",
+   "values": {
+    "f": 0.1,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 36.76047344
+   }
+  },
+  {
+   "sourceRow": 92,
+   "column": "land_70km:line4",
+   "values": {
+    "f": 0.25,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 34.77051025
+   }
+  },
+  {
+   "sourceRow": 93,
+   "column": "land_70km:line5",
+   "values": {
+    "f": 0.5,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 35.17325787
+   }
+  },
+  {
+   "sourceRow": 94,
+   "column": "land_70km:line6",
+   "values": {
+    "f": 0.75,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 36.18587747
+   }
+  },
+  {
+   "sourceRow": 95,
+   "column": "land_70km:line7",
+   "values": {
+    "f": 1.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 37.22314858
+   }
+  },
+  {
+   "sourceRow": 96,
+   "column": "land_70km:line8",
+   "values": {
+    "f": 2.5,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 42.0926338
+   }
+  },
+  {
+   "sourceRow": 97,
+   "column": "land_70km:line9",
+   "values": {
+    "f": 5.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 48.10720757
+   }
+  },
+  {
+   "sourceRow": 98,
+   "column": "land_70km:line10",
+   "values": {
+    "f": 7.5,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 52.75090308
+   }
+  },
+  {
+   "sourceRow": 99,
+   "column": "land_70km:line11",
+   "values": {
+    "f": 10.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 56.58717553
+   }
+  },
+  {
+   "sourceRow": 100,
+   "column": "land_70km:line12",
+   "values": {
+    "f": 15.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 62.81978329
+   }
+  },
+  {
+   "sourceRow": 101,
+   "column": "land_70km:line13",
+   "values": {
+    "f": 20.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 67.87633702
+   }
+  },
+  {
+   "sourceRow": 102,
+   "column": "land_70km:line14",
+   "values": {
+    "f": 25.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 72.19130773
+   }
+  },
+  {
+   "sourceRow": 103,
+   "column": "land_70km:line15",
+   "values": {
+    "f": 30.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 75.98833849
+   }
+  },
+  {
+   "sourceRow": 104,
+   "column": "land_70km:line16",
+   "values": {
+    "f": 35.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 79.39946048
+   }
+  },
+  {
+   "sourceRow": 105,
+   "column": "land_70km:line17",
+   "values": {
+    "f": 40.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 82.50989646
+   }
+  },
+  {
+   "sourceRow": 106,
+   "column": "land_70km:line18",
+   "values": {
+    "f": 45.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 85.3782312
+   }
+  },
+  {
+   "sourceRow": 107,
+   "column": "land_70km:line19",
+   "values": {
+    "f": 50.0,
+    "d": 69.940429,
+    "h1": 30.613281,
+    "h2": 28.935945,
+    "ae": 9022.61766,
+    "pol": 1.0,
+    "Ldsph": 88.04667248
+   }
+  },
+  {
+   "sourceRow": 108,
+   "column": "rburg_rural_no_clutter:line2",
+   "values": {
+    "f": 6.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 96.90743345
+   }
+  },
+  {
+   "sourceRow": 109,
+   "column": "rburg_rural_no_clutter:line3",
+   "values": {
+    "f": 0.1,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 47.83694683
+   }
+  },
+  {
+   "sourceRow": 110,
+   "column": "rburg_rural_no_clutter:line4",
+   "values": {
+    "f": 0.25,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 50.27846848
+   }
+  },
+  {
+   "sourceRow": 111,
+   "column": "rburg_rural_no_clutter:line5",
+   "values": {
+    "f": 0.5,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 54.94708151
+   }
+  },
+  {
+   "sourceRow": 112,
+   "column": "rburg_rural_no_clutter:line6",
+   "values": {
+    "f": 0.75,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 58.89139027
+   }
+  },
+  {
+   "sourceRow": 113,
+   "column": "rburg_rural_no_clutter:line7",
+   "values": {
+    "f": 1.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 62.2604584
+   }
+  },
+  {
+   "sourceRow": 114,
+   "column": "rburg_rural_no_clutter:line8",
+   "values": {
+    "f": 2.5,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 76.75651091
+   }
+  },
+  {
+   "sourceRow": 115,
+   "column": "rburg_rural_no_clutter:line9",
+   "values": {
+    "f": 5.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 92.10397349
+   }
+  },
+  {
+   "sourceRow": 116,
+   "column": "rburg_rural_no_clutter:line10",
+   "values": {
+    "f": 7.5,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 103.27165124
+   }
+  },
+  {
+   "sourceRow": 117,
+   "column": "rburg_rural_no_clutter:line11",
+   "values": {
+    "f": 10.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 112.3123494
+   }
+  },
+  {
+   "sourceRow": 118,
+   "column": "rburg_rural_no_clutter:line12",
+   "values": {
+    "f": 15.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 126.7919657
+   }
+  },
+  {
+   "sourceRow": 119,
+   "column": "rburg_rural_no_clutter:line13",
+   "values": {
+    "f": 20.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 138.41934267
+   }
+  },
+  {
+   "sourceRow": 120,
+   "column": "rburg_rural_no_clutter:line14",
+   "values": {
+    "f": 25.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 148.28546297
+   }
+  },
+  {
+   "sourceRow": 121,
+   "column": "rburg_rural_no_clutter:line15",
+   "values": {
+    "f": 30.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 156.93610175
+   }
+  },
+  {
+   "sourceRow": 122,
+   "column": "rburg_rural_no_clutter:line16",
+   "values": {
+    "f": 35.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 164.68817501
+   }
+  },
+  {
+   "sourceRow": 123,
+   "column": "rburg_rural_no_clutter:line17",
+   "values": {
+    "f": 40.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 171.74400637
+   }
+  },
+  {
+   "sourceRow": 124,
+   "column": "rburg_rural_no_clutter:line18",
+   "values": {
+    "f": 45.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 178.24158413
+   }
+  },
+  {
+   "sourceRow": 125,
+   "column": "rburg_rural_no_clutter:line19",
+   "values": {
+    "f": 50.0,
+    "d": 96.2,
+    "h1": 44.46183,
+    "h2": 19.07975,
+    "ae": 8401.694267,
+    "pol": 1.0,
+    "Ldsph": 184.27972959
+   }
+  }
+ ]
+}

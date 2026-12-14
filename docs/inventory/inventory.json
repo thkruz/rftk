@@ -3951,5 +3951,42 @@
     "operatingDomain": "Rs <= fs/2; Gaussian composite; SDR above ~1e30 returns very large or Infinity",
     "tolerance": "1e-10 (SQNR), 1e-6 (clipping vs quadrature), 1e-4 vs SignalRange (its erfc error), 0.0058 dB vs 6.02N+1.76 rule",
     "testFile": "test/modem-adc.test.ts"
+  },
+  {
+    "id": "PROP-DIFF-01",
+    "srRegistryId": null,
+    "quantity": "Diffraction loss over a smooth spherical Earth, any distance, 10 MHz and above (P.526-16 section 3)",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "Hz, km, m, km (or k factor), polarization, eps_r, sigma S/m",
+    "outputUnits": "dB (loss, positive)",
+    "plane": "n/a (pure function)",
+    "assumptions": "SignalRange link-model.ts uses a flat 20 dB step plus 0.5 dB/km past the radio horizon; not yet replaced. Effective radius default 8500 km (P.526-16 section 1). Beta = 1 for horizontal; eq. 16 for vertical at every frequency. Beyond the marginal LoS distance the first-term loss is returned as computed and can be slightly negative near the horizon (not clamped).",
+    "validity": "f >= 10 MHz; effective radius > 0; K <= 1; heights >= 0 with at least one > 0",
+    "references": [
+      "ITU-R P.526-16 sections 3.1.1 (eq. 11a-19e) and 3.2 (eq. 21-25)"
+    ],
+    "tests": [
+      "test/smooth-earth.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "No SG3 validation set exists for P.526 smooth-Earth diffraction; validated against the Ldsph column of the SG3 P.452-18 validation examples (cross-edition: P.452 applies the same method). Figures 2-6 not digitized.",
+    "functions": [
+      "smoothEarthDiffractionLossDb",
+      "smoothEarthFirstTermLossDb",
+      "smoothEarthFirstTermMinDistanceKm",
+      "smoothEarthSurfaceAdmittance",
+      "smoothEarthBeta",
+      "smoothEarthDistanceTermDb",
+      "smoothEarthHeightGainDb"
+    ],
+    "validationClass": "published (SG3 P.452-18 ValEx Ver 18.0 column Ldsph, 125 rows, cross-edition) + analytical",
+    "provenance": "validation/fixtures/sg3-p452-18-valex-18.0/p452-18-ldsph-smooth-earth.json (itu.int, sha256 in fixture meta)",
+    "operatingDomain": "f >= 10 MHz, K <= 1; fixture rows cover 0.1-50 GHz, 5-1000 km, land eps 22 sigma 0.003, both polarizations, LoS and trans-horizon",
+    "tolerance": "trans-horizon 1e-4 dB (observed max 4.8e-5), line-of-sight interpolation 1e-3 dB (observed max 4.1e-4); residual cause not identified"
   }
 ]
