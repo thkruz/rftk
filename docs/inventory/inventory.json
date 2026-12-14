@@ -775,11 +775,21 @@
     "dependencies": [
       "FUND-FREQ-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [
       "src/plugins-builtin/phased-array/phased-array-core.ts:168"
     ],
-    "notes": "Aperture efficiency (antenna-core.ts:2656) is a separable function."
+    "notes": "Aperture efficiency (antenna-core.ts:2656) is a separable function.",
+    "rftkNotes": "apertureGainDbi, ruzeEfficiency, ruzeLossDb, blockageEfficiency (src/antenna/dish.ts). SR clamps (efficiency 0.01-0.95, blockage 0.3) and the fixed-gain/out-of-band console.warn are not ported. Evidence: analytical closed forms + CPI 9 m / Prodelin 1244 datasheet gain consistency (efficiency inferred, tolerance 0.1 dB).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit",
+      "manufacturer-datasheet"
+    ],
+    "operatingDomain": "D/lambda >> 1; small uncorrelated surface error",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-BW-01",
@@ -811,9 +821,18 @@
     "dependencies": [
       "FUND-FREQ-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "",
+    "rftkNotes": "halfPowerBeamwidthDeg (kFactorDeg required, no default). SR k=70 vs datasheets: CPI 9 m 4 GHz 0.583 vs 0.53 deg (+10%), Prodelin 1244 0.746 vs 0.70 deg (+6.5%).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "D/lambda > ~10",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-PAT-01",
@@ -851,9 +870,19 @@
       "ANT-GAIN-01",
       "ANT-BW-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": "S.580 text claims \"-3.5 dBi to 26.3 deg\" which the code implements as min(-3.5, 32-25log); verify against the standard. Also copol only: no S.1428 / S.731 cross-polar patterns or Recommendation F.1245 for fixed wireless."
+    "notes": "S.580 text claims \"-3.5 dBi to 26.3 deg\" which the code implements as min(-3.5, 32-25log); verify against the standard. Also copol only: no S.1428 / S.731 cross-polar patterns or Recommendation F.1245 for fixed wireless.",
+    "rftkNotes": "dishMainLobeGainDbi, firstSidelobeLevelDbi, s580EnvelopeDbi, s465EnvelopeDbi, dishPatternGainDbi, dishPointingLossDb. Envelopes are regulatory maxima, the composite is an engineering pattern. Wire (fixed gain) branch and the 1e-3 deg / max(1, D/lambda) clamps not ported. S.580 as printed steps up 0.0257 dB at 20 deg.",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit",
+      "published-vector"
+    ],
+    "operatingDomain": "D/lambda > ~10; copolar; S.580 defined from 100 lambda/D",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-PAT-02",
@@ -991,9 +1020,18 @@
       "ANT-PAT-01",
       "ANT-OFFAX-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": "Note antenna-core.ts:811 pointingLossDb is a separate accessor (check it uses the same pattern term; not read)."
+    "notes": "Note antenna-core.ts:811 pointingLossDb is a separate accessor (check it uses the same pattern term; not read).",
+    "rftkNotes": "dishPointingLossDb = peak - dishPatternGainDbi at the pointing error.",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "copolar",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-POL-01",
@@ -1029,13 +1067,22 @@
     ],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [
       "src/equipment/antenna/antenna-core.ts:2528",
       "src/ham/rf/antenna-model.ts:143",
       "src/ham/radio/link-model.ts:64"
     ],
-    "notes": "Polarization ellipse / axial ratio loss (general 1+/- formula) is missing: PolarizationLoss from axial ratios needed for circular-vs-elliptic accuracy."
+    "notes": "Polarization ellipse / axial ratio loss (general 1+/- formula) is missing: PolarizationLoss from axial ratios needed for circular-vs-elliptic accuracy.",
+    "rftkNotes": "linearPolarizationLossDb, linearPolarizationLossWithXpdDb, linearOnCircularLossDb, circularPolarizationEfficiency/LossDb, axialRatioFromOppositeHandLossDb, axialRatioDbToLinear (src/antenna/polarization.ts). SR min(xpd, ideal) cap and 1e-6 floor not ported (replaced by the cos^2 + L sin^2 power sum).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "ideal incident wave",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-POL-02",
