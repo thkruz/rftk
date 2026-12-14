@@ -140,3 +140,51 @@ Independent check: `validation/benchmarks/p2hw.py` (mpmath quadrature, SciPy 1.1
 the log-noise bias and its standard deviation, the peak-over-M-bins values, the rectangular-signal readings, the
 band-pass ENBW and the low-pass slope without rftk. Limits: Gaussian RBW only (real analyzers are near-Gaussian);
 noise assumed white and Gaussian; detector biases are for independent bins.
+
+## amplifier-curves
+
+Rows: `envelopeResponse`, `outputPowerDbm`, `compressionDb`, `p1dbBelowPsatDb`, `p1dbDbm`, `rappSmoothnessForGap`,
+`inputForOutputDbm`, `salehSaturationInputDbm`, `linearInterceptInputDbm`, `outputBackoffFromP1dbDb`,
+`inputBackoffFromSaturationDb`, `inputBackoffFromLinearInterceptDb`, `inputForOutputBackoffFromSaturationDb`,
+`inputBackoffFromSaturationForOutputBackoffDb`, `inputBackoffFromLinearInterceptForOutputBackoffDb`. Published
+starting point: C. Rapp, ESA SP-332 (1991), section 3: eqs. (11) and (12) (the Saleh AM/AM and AM/PM forms with
+parameters aA, bA, aPhi, bPhi), eq. (14) (the SSPA form with small-signal gain `v`, limiting output amplitude `A0`
+and smoothness `p`), eq. (16) (`OBO = 10 log10(P0/Ps)`). Section 3 says the parameters are chosen for "small signal
+gain v = 1 and the same maximum (saturated) output power P0" for all three models. Decisions (Ted, 2026-12-14): the
+back-off references stay mathematical functions of the curve, classified published-definition (OBO from saturation,
+eq. 16) or independently-derived (the rest).
+
+Parameter conversion. rftk takes the small-signal power gain `G` (dB) and the saturated output power `Psat` (dBm).
+With powers as squared envelope amplitudes in mW (the paper's complex-envelope convention, eqs. 9 and 10) these are
+`v = 10^(G/20)` and `A0 = sqrt(10^(Psat/10))` sqrt(mW).
+
+- Rapp: `v` is `v`, `A0` is `A0`, rftk's `smoothness` is the paper's `p`. Nothing else changes.
+- Saleh: `aA = v` (small-signal slope of eq. 11). Eq. (11) peaks at `A = 1/sqrt(bA)` with value `aA/(2 sqrt(bA))`; the
+  saturated output amplitude is that peak, so `aA/(2 sqrt(bA)) = A0` gives `bA = (v/(2 A0))^2`. The paper's TWT
+  values `aA = 1`, `bA = 0.25` satisfy this with `v = 1`, `A0 = 1`.
+- Saleh phase: with `u^2 = bA A^2`, eq. (12) is `Phi = (aPhi/bA) u^2 / (1 + (bPhi/bA) u^2)`; rftk's `amPm` holds
+  the ratios `alphaPhi = aPhi/bA` and `betaPhi = bPhi/bA` (paper: 1.04 and 1.0). The text does not state the unit
+  of `Phi`; radians is what Fig. 1 shows (asymptote `0.26/0.25` rad = 59.6 degrees against a 60 degree axis, 42.6
+  degrees at +10 dB input).
+
+Dependent functions, from the definitions:
+
+- Output power `Pout = 10 log10(g(A)^2)` for input `Pin = 10 log10(A^2)`; gain compression is `G - (Pout - Pin)`.
+- Saleh P1dB: compression of 1 dB means `g/(vA) = 1/(1 + x) = 10^(-1/20)` with `x = bA A^2`, so `x = 10^0.05 - 1`;
+  `P/Psat = g^2/A0^2 = 4x/(1 + x)^2`, giving the gap `-10 log10(4x/(1+x)^2) = 4.1151` dB.
+- Rapp P1dB: with `u = vA/A0`, `g/(vA) = (1 + u^(2p))^(-1/(2p))`; 1 dB gives `u^(2p) = 10^(0.1p) - 1` and
+  `Pout/Psat = u^2 10^(-0.1)`; the gap is `-(10/ln10) ln(1 - 10^(-0.1p))/p`, which falls to 0 as `p -> infinity`.
+- `rappSmoothnessForGap` is the root `p` of that gap function (the gap falls monotonically with `p`).
+- Input for a target output: with `o = A_target/A0`, Saleh `u = (1 - sqrt(1 - o^2))/o` (`u^2 = bA A^2`, rising
+  branch, `u <= 1`); Rapp `(vA/A0)^(2p) = o^(2p)/(1 - o^(2p))`. A target at or above Psat has no rising-branch input.
+- Back-off references: output from saturation `Psat - Pout` (eq. 16 with `P0 = Psat`); output from P1dB `P1dB - Pout`;
+  input from the Saleh saturating input (`Psat - G + 10 log10 4`, the peak `A = 1/sqrt(bA)` of eq. 11 at `bA =
+  (v/(2 A0))^2`); input from the linear intercept `Psat - G` (where the small-signal line `vA` reaches `A0`, the
+  only input reference a Rapp curve has). Each is a difference of two dB values; the names state the reference.
+
+Independent check: `validation/benchmarks/amplifier-refs.py` evaluates eqs. (11), (12), (14) in mpmath (40 digits)
+from `v` and `A0`, and finds P1dB, the Saleh peak (root of dA/dr), the smoothness for a gap and every inverse input
+by root-finding on the curve, not by the closed forms above. Named tests: `test/refs-amplifier.test.ts`.
+Limits: memoryless (frequency-independent) model; one carrier; power in the complex-envelope convention (the same
+convention for input, output and Psat, so gain is convention-free); Rapp has no AM/PM; the inverse covers the rising
+branch only.

@@ -247,38 +247,44 @@
       "quantity": "Gain compression (small-signal gain minus actual gain), dB",
       "units": "dB",
       "source": {
-        "publication": "Definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11) and (14)",
+        "equation": null,
+        "sourceException": "gain compression is the small-signal gain minus the large-signal gain (Pout - Pin); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "compressionDb: small-signal gain minus actual gain at -40, -20, -10, -5 and 0 dBm input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: 1 dB compression at the model P1dB, Saleh and Rapp (compression definition).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9.",
-        "justification": "1e-9."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "outputPowerDbm"
       ],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "as outputPowerDbm.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "finite inputDbm.",
+      "testedDomain": "-40 to 0 dBm drive, Saleh and Rapp s = 2.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -291,30 +297,44 @@
       "quantity": "Envelope amplitude and phase for a model with gain and Psat parameterisation",
       "units": null,
       "source": {
-        "publication": "A. A. M. Saleh, \"Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers\", IEEE Trans. Commun. COM-29(11), Nov. 1981, eq. (1)-(2) (paper not in HQ library; the equations in code match the published form A = aA r/(1+bA r^2), Phi = aP r^2/(1+bP r^2)). C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", 2nd European Conf. on Satellite Communications, 1991 (not in HQ library). Parameterisation (bA = (aA/(2 Asat))^2 so the peak equals Asat) is rftk's own.",
-        "revision": "",
-        "section": "",
-        "equation": "eq. (1)-(2) (paper not in HQ librar"
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184)",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1 and 3.2, pp. 180-181; derivation in derivations.md",
+        "equation": "(11), (12), (14) with the parameter conversion derived (aA = 10^(G/20), bA = (aA/(2 A0))^2, A0 = sqrt(10^(Psat/10)), aPhi = alphaPhi bA, bPhi = betaPhi bA)",
+        "sourceException": "rftk takes gain and saturated power in dB/dBm; the paper takes aA, bA and A0. The paper states the normalisation (small-signal gain 1, same saturated power P0) but prints no conversion, so it is derived and tested.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "envelopeResponse: gain and Psat map to aA = 10^(G/20), bA = (aA / (2 A0))^2, A0 = sqrt(10^(Psat/10)), phase through aP = 1.04 bA, bP = bA",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: peak and small-signal limits (analytical); AM/PM pi/6 case; Saleh P1dB gap benchmark exercises this.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; three gain/Psat pairs, five drive levels each, Saleh with phase and Rapp s = 2 and 3",
+          "independent": true,
+          "describe": [
+            "rftk parameters against the paper parameters"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "envelopeResponse: the Saleh peak amplitude equals the saturation amplitude, aA / (2 sqrt(bA)) = A0, for three gain and Psat pairs",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; Saleh peak = A0 for three gain and Psat pairs",
+          "independent": true,
+          "describe": [
+            "rftk parameters against the paper parameters"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "As the underlying curves.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "salehAmplitude",
         "salehPhaseRad",
@@ -323,10 +343,10 @@
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "finite gain and Psat; r >= 0; unknown kind throws.",
-      "testedDomain": "yes.",
+      "mathematicalDomain": "finite gainDb and psatDbm, Rapp smoothness > 0, input amplitude r >= 0.",
+      "testedDomain": "(G, Psat) = (0, 0), (20, 30), (-3, 10) dBm; drive -40 to +10 dBm; Rapp s = 2, 3.",
       "limitations": [
-        "Envelope convention: CW power = amplitude^2 (sqrt(mW)); consistent with the two-tone input convention."
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
       ],
       "defects": []
     },
@@ -340,39 +360,44 @@
       "quantity": "Input back-off from the linear intercept, dB",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "linear-intercept input minus the drive; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputBackoffFromSaturationDb and inputBackoffFromLinearInterceptDb: reference input minus drive at -40 to 0 dBm",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "linearInterceptInputDbm"
       ],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "valid model, finite inputDbm.",
+      "testedDomain": "-40 to 0 dBm drive, Saleh and Rapp.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -385,30 +410,33 @@
       "quantity": "Input back-off (linear-intercept reference) for an output back-off",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "input back-off from the linear intercept for an output back-off; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputBackoffFromSaturationForOutputBackoffDb and inputBackoffFromLinearInterceptForOutputBackoffDb: reference input minus the root-found input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; root-found input subtracted from the reference",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "linearInterceptInputDbm",
         "inputForOutputBackoffFromSaturationDb"
@@ -416,9 +444,11 @@
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "valid model, OBO >= 0.",
+      "testedDomain": "OBO 2 to 40 dB, Saleh and Rapp.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -431,39 +461,44 @@
       "quantity": "Input back-off from the Saleh saturating input, dB",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "eq. (11) peak",
+        "equation": null,
+        "sourceException": "Saleh saturating input minus the drive; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputBackoffFromSaturationDb and inputBackoffFromLinearInterceptDb: reference input minus drive at -40 to 0 dBm",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "salehSaturationInputDbm"
       ],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "Saleh model, finite inputDbm.",
+      "testedDomain": "-40 to 0 dBm drive.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -476,30 +511,33 @@
       "quantity": "Input back-off (Saleh reference) for an output back-off",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "input back-off from Saleh saturation for an output back-off; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputBackoffFromSaturationForOutputBackoffDb and inputBackoffFromLinearInterceptForOutputBackoffDb: reference input minus the root-found input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; root-found input subtracted from the reference",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "salehSaturationInputDbm",
         "inputForOutputBackoffFromSaturationDb"
@@ -507,9 +545,11 @@
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "Saleh model, OBO >= 0.",
+      "testedDomain": "OBO 2 to 40 dB.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -522,39 +562,44 @@
       "quantity": "Input power for a stated output back-off from saturation",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "input power for a given output back-off from saturation; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputForOutputDbm and inputForOutputBackoffFromSaturationDb: root-found input for outputs 0, 10, 20, 30 and 38 dBm",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; OBO 40 to 2 dB root-found",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "inputForOutputDbm"
       ],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "outputBackoffDb >= 0, rising branch; zero back-off is the Saleh peak (Rapp throws).",
+      "testedDomain": "OBO 2, 10, 20, 30, 40 dB.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -567,37 +612,42 @@
       "quantity": "Input power for a target output (rising branch), closed form",
       "units": "dBm",
       "source": {
-        "publication": "Inversion of the Saleh and Rapp curves; Saleh u = (1 - sqrt(1 - o^2))/o, Rapp z^(2s) = o^(2s)/(1 - o^(2s)) (I verified both by hand from the definitions).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11) and (14)",
+        "equation": null,
+        "sourceException": "input power for a target output on the rising branch, the inverse of the printed curves; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "inputForOutputDbm and inputForOutputBackoffFromSaturationDb: root-found input for outputs 0, 10, 20, 30 and 38 dBm",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: round trip with outputPowerDbm (seeded property tests), inverse closed form (analytical); target at or above Psat throws.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; targets 0 to 38 dBm, root-found on the curve",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "round trip 1e-9.",
-        "justification": "round trip 1e-9."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark (mpmath root-find).",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "target < Psat.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "target output below Psat.",
+      "testedDomain": "targets 0, 10, 20, 30, 38 dBm for 30 dB / 40 dBm models.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -610,37 +660,42 @@
       "quantity": "Input power where the linear gain line reaches Psat: Psat - G",
       "units": "dBm",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "input power where the small-signal line reaches Psat, Psat - G; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehSaturationInputDbm and linearInterceptInputDbm: peak input found as the root of dA/dr, and Psat - G",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; Psat - G",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "valid model.",
+      "testedDomain": "30 dB / 40 dBm, Saleh and Rapp.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -653,30 +708,33 @@
       "quantity": "Output back-off from P1dB, dB",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "definition",
+        "equation": null,
+        "sourceException": "output back-off from P1dB (HPA rating convention) = P1dB - Pout; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "outputBackoffFromP1dbDb: root-found P1dB minus Pout at -40 to 0 dBm input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "p1dbDbm",
         "outputPowerDbm"
@@ -684,9 +742,11 @@
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "finite inputDbm.",
+      "testedDomain": "-40 to 0 dBm drive.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -699,39 +759,44 @@
       "quantity": "Output back-off from saturation, dB",
       "units": "dB",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184)",
+        "revision": "ESA SP-332, October 1991",
+        "section": "4, eq. (16): OBO = 10 log(P0/Ps), P0 the maximum (saturating) output power",
+        "equation": null,
+        "sourceException": "eq. (16) is printed as a definition of OBO for a mean output power Ps; here Ps is the single-carrier output power",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "outputBackoffFromSaturationDb: Psat - Pout, eq. (16) with P0 = Psat, at -40 to 0 dBm input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. ",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "outputPowerDbm"
       ],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "finite inputDbm, valid model.",
+      "testedDomain": "-40 to 0 dBm drive, Saleh and Rapp s = 2.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW.",
+        "Rapp (1991) defines OBO for the mean power of a multicarrier signal; rftk applies the same definition to the CW output."
+      ],
       "defects": []
     },
     {
@@ -744,47 +809,44 @@
       "quantity": "CW output power for CW input power, dBm",
       "units": "dBm",
       "source": {
-        "publication": "A. A. M. Saleh, \"Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers\", IEEE Trans. Commun. COM-29(11), Nov. 1981, eq. (1)-(2) (paper not in HQ library; the equations in code match the published form A = aA r/(1+bA r^2), Phi = aP r^2/(1+bP r^2)). C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", 2nd European Conf. on Satellite Communications, 1991 (not in HQ library).",
-        "revision": "",
-        "section": "",
-        "equation": "eq. (1)-(2) (paper not in HQ librar"
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definition of output power from the squared envelope amplitude",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3, eqs. (9)-(10) (envelope model), eq. (16)",
+        "equation": null,
+        "sourceException": "power is the squared envelope amplitude in the complex-envelope convention, used for input, output and Psat alike; the paper defines OBO by power ratios (eq. 16) but prints no dBm form",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "outputPowerDbm: 10 log10 of the squared eq. (11) and (14) amplitude at -40, -20, -10, -5 and 0 dBm input",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: Saleh output at the saturating input equals Psat (analytical), output back-off at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) (Saleh, independent); Rapp values only analytical limits and a consuming simulator regression.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/amplifier.test.ts: Saleh output at the saturating input equals Psat (analytical), output back-off at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) (Saleh, independent); Rapp values only analytical limits and a consuming simulator regression.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; -40 to 0 dBm drive, 30 dB / 40 dBm Saleh and Rapp s = 2",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "per benchmark 1e-9 dB class.",
-        "justification": "per benchmark 1e-9 dB class."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Rapp independent benchmark (mpmath output powers at several drives).",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "envelopeResponse"
       ],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "finite input power; zero drive gives -Infinity dBm.",
-      "testedDomain": "yes: zero drive, strong overdrive.",
-      "limitations": [],
+      "mathematicalDomain": "finite inputDbm; returns -Infinity only for amplitude 0.",
+      "testedDomain": "-40 to 0 dBm drive, one gain/Psat pair, Saleh and Rapp s = 2.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
@@ -797,49 +859,41 @@
       "quantity": "Output P1dB below saturated output power, dB (Saleh 4.115, Rapp depends on s)",
       "units": "dB",
       "source": {
-        "publication": "A. A. M. Saleh, \"Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers\", IEEE Trans. Commun. COM-29(11), Nov. 1981, eq. (1)-(2) (paper not in HQ library; the equations in code match the published form A = aA r/(1+bA r^2), Phi = aP r^2/(1+bP r^2)). C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", 2nd European Conf. on Satellite Communications, 1991 (not in HQ library). Closed forms derived in the docstring from the curve definitions.",
-        "revision": "",
-        "section": "",
-        "equation": "eq. (1)-(2) (paper not in HQ librar"
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11) and (14)",
+        "equation": null,
+        "sourceException": "P1dB is the output power where compression is 1 dB; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "p1dbBelowPsatDb: root-found 1 dB compression gaps are 4.1151 dB (Saleh) and 6.8683, 2.1646, 1.0069, 0.3302 dB (Rapp s = 1, 2, 3, 5)",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: Saleh 4.115144895103403 dB and Rapp s = 1, 2, 3, 5 from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier), root-found on the curve definitions without the closed form. My independent python bisection: Saleh 4.115144895103403, Rapp s = 1: 6.868253243801156, s = 2: 2.1646171666812415, s = 3: 1.0068747997610008; rftk agrees to 1e-15.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "P1dB gap at large s [benchmark]: finite and positive to s = 3000, 0 in the limit (no overflow at s = 5000)",
-          "class": "analytical",
-          "origin": "validation/benchmarks/amplifier-rapp-large-s.py: 4000-digit mpmath evaluation of the Rapp 1 dB compression condition (and root-finding on the curve at s = 50 and 200) at s = 50, 200, 1000, 3000, 5000. Independent of src/amplifier.",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; gaps 4.1151 dB (Saleh) and 6.8683, 2.1646, 1.0069, 0.3302 dB (Rapp s = 1, 2, 3, 5), root-found on the curve",
           "independent": true,
           "describe": [
-            "Rapp closed forms [analytical]"
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB (root-finder agreement).",
-        "justification": "1e-9 dB (root-finder agreement)."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Source section and equation number of the Rapp 1991 paper unconfirmed (paper not in HQ library).",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "Saleh: fixed. Rapp: smoothness s > 0; for any finite s the gap is -(10/ln10) ln(1 - 10^(-0.1 s))/s, which underflows to exactly 0 dB above s of about 3100 (the hard-limiter limit). Stable closed form, no overflow.",
-      "testedDomain": "Saleh; Rapp s = 1, 2, 3, 5, 50, 200, 1000, 3000, 5000 and 1e6 (limit 0). s < 1 is untested.",
+      "mathematicalDomain": "kind saleh or rapp, smoothness > 0.",
+      "testedDomain": "Saleh, Rapp s = 1, 2, 3, 5.",
       "limitations": [
-        "Behaviour change 2026-12-14: Rapp s above about 500 previously returned about -2e-16 or -Infinity; it now returns the correct tiny positive value or 0."
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
       ],
       "downgrade": {
         "from": "Verified",
@@ -857,50 +911,44 @@
       "quantity": "Model P1dB, dBm (Psat minus gap)",
       "units": "dBm",
       "source": {
-        "publication": "As p1dbBelowPsatDb.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11) and (14)",
+        "equation": null,
+        "sourceException": "P1dB output power of the model; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "p1dbDbm: output P1dB of the 30 dB, 40 dBm models is 35.884855 dBm (Saleh) and 37.835383 dBm (Rapp s = 2)",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: output compression exactly 1 dB at the returned input-to-output point; \"P1dB input is 9.1357448 dB below the saturating input\" from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier).",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "P1dB gap at large s [benchmark]: finite and positive to s = 3000, 0 in the limit (no overflow at s = 5000)",
-          "class": "analytical",
-          "origin": "validation/benchmarks/amplifier-rapp-large-s.py: 4000-digit mpmath evaluation of the Rapp 1 dB compression condition (and root-finding on the curve at s = 50 and 200) at s = 50, 200, 1000, 3000, 5000. Independent of src/amplifier.",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; 30 dB / 40 dBm models",
           "independent": true,
           "describe": [
-            "Rapp closed forms [analytical]"
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-9.",
-        "justification": "1e-9."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "As p1dbBelowPsatDb (source equation number unconfirmed).",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "p1dbBelowPsatDb"
       ],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "finite gain and Psat; Rapp s > 0 (any size, finite result: Psat in the large-s limit).",
-      "testedDomain": "As p1dbBelowPsatDb, plus p1dbDbm = Psat at Rapp s = 5000.",
-      "limitations": [],
+      "mathematicalDomain": "valid model.",
+      "testedDomain": "30 dB / 40 dBm, Saleh and Rapp s = 2.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "downgrade": {
         "from": "Verified",
         "reason": "Defect fixed 2026-12-14 (log1p/expm1 form, no overflow). Not re-promoted: the Rapp 1991 paper is not in the HQ library, so section and equation number are unconfirmed."
@@ -917,45 +965,52 @@
       "quantity": "Rapp AM/AM A(r) = g r/(1+(g r/Asat)^(2s))^(1/(2s))",
       "units": null,
       "source": {
-        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", 2nd European Conf. on Satellite Communications, 1991 (not in HQ library).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184)",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.2 SSPA, p. 181",
+        "equation": "(14): g(A) = v A / (1 + (v A / A0)^(2p))^(1/(2p)); (15) limit p -> infinity",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "rappAmplitude: eq. (14) for v, A0, p = (1, 1, 1), (1, 1, 2), (1, 1, 3), (1, 1, 10) and (2, 0.7, 1.5) at A = 0.1 to 4",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: [analytical] hard-limiter limit s -> infinity, s = 1 closed form, asymptote; overflow-safe branch for q > 1 tested via strong overdrive. [regression] equivalence with a consuming simulator. Benchmark validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) root-finds P1dB gaps for s = 1, 2, 3, 5 on this definition (4.115 for Saleh; 6.868, 2.1646, 1.0069 for Rapp s = 1, 2, 3, which I reproduced independently by bisection in py",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; v, A0, p = (1,1,1), (1,1,2), (1,1,3), (1,1,10), (2,0.7,1.5), A = 0.1 to 4",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 SSPA AM/AM, eq. (14) and limit (15)"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/amplifier.test.ts: [analytical] hard-limiter limit s -> infinity, s = 1 closed form, asymptote; overflow-safe branch for q > 1 tested via strong overdrive. [regression] equivalence with a consuming simulator. Benchmark validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) root-finds P1dB gaps for s = 1, 2, 3, 5 on this definition (4.115 for Saleh; 6.868, 2.1646, 1.0069 for Rapp s = 1, 2, 3, which I reproduced independently by bisection in py",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "rappAmplitude: smoothness 200 approaches the envelope limiter of eq. (15)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; p = 200 against the envelope limiter of eq. (15) (1e-10)",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 SSPA AM/AM, eq. (14) and limit (15)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Published Rapp curve (vendor SSPA transfer curve).",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "r >= 0, g, Asat, s > 0.",
-      "testedDomain": "yes: strong overdrive.",
-      "limitations": [],
+      "mathematicalDomain": "A >= 0, v > 0, A0 > 0, p > 0 (enforced); rftk gainAmplitude = v, saturationAmplitude = A0, smoothness = p.",
+      "testedDomain": "p = 1 to 10 and 200, 0.7 <= A0 <= 1, A = 0.1 to 4.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW.",
+        "The paper uses p = 3 for a measured 1 W SSPA; other p values are the model family, not measured devices."
+      ],
       "defects": []
     },
     {
@@ -968,38 +1023,44 @@
       "quantity": "Rapp smoothness s that gives a stated P1dB-to-Psat gap (bisection)",
       "units": null,
       "source": {
-        "publication": "Inversion of p1dbBelowPsatDb (rftk method).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.2 curve, eq. (14)",
+        "equation": null,
+        "sourceException": "smoothness p whose P1dB gap equals the request, the root of the gap function; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "rappSmoothnessForGap: P1dB gaps of 3 dB and 1.5 dB need smoothness 1.660069 and 2.442468",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: [benchmark] s = 2 and s = 3 recovered from the mpmath gaps; gap outside (value at s=30, value at s=0.2) throws.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; gaps 3 and 1.5 dB",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 (100 bisection steps).",
-        "justification": "1e-9 (100 bisection steps)."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "p1dbBelowPsatDb"
       ],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "gap between the gap at s = 30 and at s = 0.2 (about 0.13 to 3.9 dB); throws outside.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "gap between the s = 30 and s = 0.2 gaps (throws outside).",
+      "testedDomain": "gaps 3 dB and 1.5 dB.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "downgrade": {
         "from": "Verified",
         "reason": "rftk method (bisection inverse of p1dbBelowPsatDb) with no publication, depending on the overflow defect."
@@ -1016,46 +1077,51 @@
       "quantity": "Saleh AM/AM A(r) = aA r/(1 + bA r^2)",
       "units": null,
       "source": {
-        "publication": "A. A. M. Saleh, \"Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers\", IEEE Trans. Commun. COM-29(11), Nov. 1981, eq. (1)-(2) (paper not in HQ library; the equations in code match the published form A = aA r/(1+bA r^2), Phi = aP r^2/(1+bP r^2)).",
-        "revision": "",
-        "section": "",
-        "equation": "eq. (1)-(2) (paper not in HQ librar"
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184)",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1 TWTA, p. 180",
+        "equation": "(11): g(A) = aA A / (1 + bA A^2); parameters (13): aA = 1.00, bA = 0.25",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/amplifier.test.ts: [analytical] peak at r = 1/sqrt(bA) equals aA/(2 sqrt(bA)) (derivative hand derivation), small-signal limit. validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) uses the same curve definition, so its numbers validate derived quantities (P1dB gap), not the equation itself. No test uses the published Saleh coefficients (aA 2.1587, bA 1.1517).",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehAmplitude: eq. (11) with the paper TWT parameters aA = 1.00, bA = 0.25 at A = 0.1, 0.5, 1, 2, 3.162, 4",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; values at A = 0.1 to 4 for the paper TWT parameters",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 Saleh AM/AM and AM/PM, eqs. (11)-(13)"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehAmplitude: the paper TWT curve peaks at 1 for A = 2 (aA / (2 sqrt(bA)))",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: [analytical] peak at r = 1/sqrt(bA) equals aA/(2 sqrt(bA)) (derivative hand derivation), small-signal limit. validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) uses the same curve definition, so its numbers validate derived quantities (P1dB gap), not the equation itself. No test uses the published Saleh coefficients (aA 2.1587, bA 1.1517).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; peak aA/(2 sqrt(bA)) = 1 at A = 2",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 Saleh AM/AM and AM/PM, eqs. (11)-(13)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 (closed form).",
-        "justification": "1e-12 (closed form)."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Add the published Saleh 1981 TWT coefficient set and a curve value from the paper (or a vendor TWTA transfer curve) as a published check.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "r >= 0; aA, bA > 0; envelope amplitude in sqrt(mW).",
-      "testedDomain": "yes: zero, peak.",
+      "mathematicalDomain": "A >= 0, aA > 0, bA > 0 (enforced); amplitude in the units of the input.",
+      "testedDomain": "A = 0.1 to 4 with aA = 1, bA = 0.25; the same curve through gain/Psat pairs in the conversion test.",
       "limitations": [
-        "Saleh coefficients are fitted to one TWT; the model is generic."
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW.",
+        "Saleh (1981) is the original; its equations are taken from their reproduction in Rapp (1991) eqs. (11)-(12) because the 1981 paper was not read."
       ],
       "defects": []
     },
@@ -1069,37 +1135,52 @@
       "quantity": "Saleh AM/PM Phi(r) = aP r^2/(1 + bP r^2), rad",
       "units": null,
       "source": {
-        "publication": "A. A. M. Saleh, \"Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers\", IEEE Trans. Commun. COM-29(11), Nov. 1981, eq. (1)-(2) (paper not in HQ library; the equations in code match the published form A = aA r/(1+bA r^2), Phi = aP r^2/(1+bP r^2)).",
-        "revision": "",
-        "section": "",
-        "equation": "eq. (1)-(2) (paper not in HQ librar"
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184)",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1 TWTA, p. 180; Fig. 1 p. 181 (phase axis)",
+        "equation": "(12): Phi(A) = aPhi A^2 / (1 + bPhi A^2); parameters (13): aPhi = 0.26, bPhi = 0.25",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehPhaseRad: eq. (12) with aPhi = 0.26, bPhi = 0.25 at A = 0.1, 0.5, 1, 2, 3.162, 4",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: [analytical] aP/bP at infinite drive, half at r^2 = 1/bP; pi/6 at saturating input with (pi/3, 1).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; values at A = 0.1 to 4 for aPhi = 0.26, bPhi = 0.25",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 Saleh AM/AM and AM/PM, eqs. (11)-(13)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehPhaseRad: radians are consistent with Fig. 1, 42.56 degrees at +10 dB input and a 59.59 degree asymptote",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; Fig. 1 asymptote and +10 dB reading, computed from the printed parameters",
+          "independent": true,
+          "describe": [
+            "Rapp 1991 Saleh AM/AM and AM/PM, eqs. (11)-(13)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Published coefficient check as above.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "r >= 0; bP >= 0; aP finite.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "A >= 0, bPhi >= 0, aPhi finite (enforced); output in radians.",
+      "testedDomain": "A = 0.1 to 4 with the paper aPhi, bPhi; the Fig. 1 reading (42.56 deg at +10 dB, 59.59 deg asymptote).",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW.",
+        "The paper does not state the unit of Phi in the text; radians is what Fig. 1 (60 degree axis, asymptote 0.26/0.25 rad = 59.6 deg) shows. Question for Ted recorded in the refs result."
+      ],
       "defects": []
     },
     {
@@ -1112,39 +1193,44 @@
       "quantity": "Saleh saturating input, dBm: Psat - G + 10 log10 4",
       "units": "dBm",
       "source": {
-        "publication": "Back-off definitions: output back-off from saturation (transponder convention) and from P1dB (HPA rating), input back-off from saturating input or linear intercept. rftk-defined reference names; no single standard. IEEE Std 1139 and satellite-engineering texts use IBO/OBO from saturation.",
-        "revision": "IEEE Std 1139",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "eq. (11) peak",
+        "equation": null,
+        "sourceException": "input power at the peak of the Saleh curve, A = 1/sqrt(bA); input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-curves"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/refs-amplifier.test.ts",
+          "testName": "salehSaturationInputDbm and linearInterceptInputDbm: peak input found as the root of dA/dr, and Psat - G",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts 'back-off with an explicit reference': Saleh OBO at IBO 0, 3, 6, 10 dB from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier); the two output references differ by exactly the P1dB gap; inversion round trips. The 6.02 dB term follows from the peak of A(r).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-refs.py (mpmath 40 digits), written from the printed paper equations; peak input root-found as the zero of dA/dr",
+          "independent": true,
+          "describe": [
+            "amplifier dependent functions against root-found curve characteristics (gain 30 dB, Psat 40 dBm)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB or rel 1e-12 against 40-digit mpmath",
+        "justification": "a few double-precision powers and logs against a 40-digit reference: error below 1e-12; the 1e-9 dB and 1e-8 dB (root-found inputs) allow the root-finder tolerance"
       },
-      "gaps": [
-        "Independent benchmark for Rapp references.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
-      ],
+      "gaps": [],
       "deps": [
         "validateModel"
       ],
       "auditRows": [
         "AMP-HPA-01"
       ],
-      "mathematicalDomain": "As models; Rapp has no saturating input (Saleh-only reference throws).",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "Saleh model only (Rapp throws).",
+      "testedDomain": "30 dB / 40 dBm Saleh.",
+      "limitations": [
+        "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
+      ],
       "defects": []
     },
     {
