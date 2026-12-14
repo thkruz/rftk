@@ -36,7 +36,7 @@ Defects outside the valid input domain (documentation, citation, test, internal 
 
 - Done (2026-12-14): `circularPolarizationEfficiency`, `circularPolarizationLossDb`: 3 dB axial-ratio test retitled 0.9716 (0.1252 dB) and now asserts Jones-vector values computed in Python.
 - Done (2026-12-14): `firstSidelobeLevelDbi`: cited as ITU-R F.699-6 recommends 2.1/2.2 (math matches; later revisions not read).
-- `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` has no NaN guard and `normalIntervalProbability` does not check lo <= hi; merge the duplicate `erfc` with the modem one.
+- Done (2026-12-14): `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` now wraps the modem `erfc` (NaN throws, infinite limits), `normalIntervalProbability` enforces lo <= hi.
 - `dopplerShiftHz`: the docstring overstates the first-order error by 2x.
 
 ## Phase 2: verify every Implemented function

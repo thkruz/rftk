@@ -3894,18 +3894,7 @@
       "limitations": [
         "Ideal Gaussian model vs real analyzer: 60 dB/3 dB selectivity 4.46:1 (computed from AN150 H(f) with alpha = 2: (60/3.01)^(1/2)) vs AN150 4.1:1 for alpha = 2.12 (checked: (60/3.01)^(1/2.12) = 4.10); digital RBW and FFT window shapes differ."
       ],
-      "defects": [
-        {
-          "summary": "The private helper erfc in src/instruments/special.ts has no NaN guard (the exported modem erfc throws on NaN); not reachable with validated public inputs (suspected, not probed)",
-          "inDomain": false,
-          "evidence": "Audit row SA-RBW-01; src/instruments/special.ts"
-        },
-        {
-          "summary": "The private helper normalIntervalProbability(lo, hi) in src/instruments/special.ts does not check lo <= hi; the caller always passes an ordered pair",
-          "inDomain": false,
-          "evidence": "Audit row SA-RBW-01; src/instruments/special.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "LOG_DETECTED_NOISE_BIAS_DB",
@@ -6322,8 +6311,7 @@
         "justification": "observed <= 3.5e-14"
       },
       "gaps": [
-        "The 16-digit table in the test comment is not tied to a specific edition printing; replace with a DLMF 7.x table cite or mpmath-derived values stored with their generation script.",
-        "No NaN/Infinity check (error-rate.ts erfc has requireFinite). Remove the duplicate by importing error-rate.ts erfc."
+        "The 16-digit table in the test comment is not tied to a specific edition printing; replace with a DLMF 7.x table cite or mpmath-derived values stored with their generation script."
       ],
       "deps": [],
       "auditRows": [
@@ -6333,8 +6321,7 @@
       "mathematicalDomain": "Any finite x (throws on NaN/Inf). exp underflow below ~1e-308 (x ~ 26.6).",
       "testedDomain": "yes: both branches and the join at 2; negative x",
       "limitations": [
-        "Duplicate implementation: src/instruments/special.ts:32 (switch at 2.5 instead of 2, 80 CF terms). Both agree with mpmath to < 1e-13; two copies is a maintenance finding, not an accuracy one.",
-        "Duplicate of error-rate.ts:16 with different switch point (2.5 vs 2) and CF depth (80 vs 120); both within 7e-14 of mpmath."
+        "Merged 2026-12-14: src/instruments/special.ts no longer has its own erfc; it wraps this one (adds NaN throw and +-Infinity limits). Accuracy unchanged (existing erfc published and mpmath tests pass)."
       ],
       "downgrade": {
         "from": "Verified",
@@ -11202,13 +11189,13 @@
         "justification": "1e-7 absolute (printed decimals)"
       },
       "gaps": [
-        "Duplicate of qFunction in error-rate.ts."
+        "Now delegates to the single erfc in error-rate.ts (merged 2026-12-14); still a thin duplicate of qFunction."
       ],
       "deps": [],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "internalName": "normalUpperTail src/instruments/special.ts:39",
+      "internalName": "normalUpperTail src/instruments/special.ts",
       "evidence": [],
       "kind": "internal",
       "mathematicalDomain": "any finite z",
@@ -11237,17 +11224,17 @@
         "justification": "1e-12"
       },
       "gaps": [
-        "Enforce lo <= hi or document; add a far-tail published value (e.g. Q(8) = 6.22e-16)."
+        "Add a far-tail published value (e.g. Q(8) = 6.22e-16)."
       ],
       "deps": [],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "internalName": "normalIntervalProbability src/instruments/special.ts:44",
+      "internalName": "normalIntervalProbability src/instruments/special.ts",
       "evidence": [],
       "kind": "internal",
-      "mathematicalDomain": "lo <= hi not enforced (returns negative if reversed)",
-      "testedDomain": "partly",
+      "mathematicalDomain": "lo <= hi, infinite bounds allowed; lo > hi or NaN throws RangeError (2026-12-14).",
+      "testedDomain": "Guards tested; symmetric and unit-sum cases.",
       "limitations": [],
       "downgrade": {
         "from": "Verified",
