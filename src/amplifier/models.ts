@@ -102,7 +102,8 @@ export function compressionDb(model: AmplifierModel, inputDbm: number): number {
  * How far the 1 dB compression output point sits below the saturated output power, dB, for a curve shape.
  * Saleh: with x = bA r^2 at 1 dB compression, 1/(1+x) = 10^(-1/20); P/Psat = 4x/(1+x)^2.
  * Rapp: with u = g r / Asat, 1 dB compression is (1 + u^(2s))^(1/s) = 10^0.1 in power, so
- * u^(2s) = 10^(0.1 s) - 1 and Pout/Psat = u^2 / 10^0.1 (4.115 dB for Saleh, 2.16 dB for Rapp s = 2; the gap
+ * u^(2s) = 10^(0.1 s) - 1 and Pout/Psat = u^2 / 10^0.1, evaluated as -(10/ln10) ln(1 - 10^(-0.1 s)) / s to avoid overflow
+ * (Rapp, 2nd European Conf. on Satellite Communications, 1991, AM/AM eq.; 4.115 dB for Saleh, 2.16 dB for Rapp s = 2; the gap
  * falls to 0 as s -> infinity, a hard limiter).
  */
 export function p1dbBelowPsatDb(kind: 'rapp' | 'saleh', smoothness = 2): number {
@@ -111,8 +112,12 @@ export function p1dbBelowPsatDb(kind: 'rapp' | 'saleh', smoothness = 2): number 
     return -10 * Math.log10((4 * x) / (1 + x) ** 2);
   }
   requirePositive('smoothness', smoothness, '');
-  const u2 = (10 ** (0.1 * smoothness) - 1) ** (1 / smoothness);
-  return 1 - 10 * Math.log10(u2);
+  // Stable form: with x = s ln10 / 10, ln u^2 = (1/s) ln(e^x - 1) = ln10/10 + ln(1 - e^-x)/s, so the 1 dB terms cancel and
+  // gap = -(10 / ln10) ln(1 - e^-x) / s. -expm1(-x) is exact for small x, log1p(-exp(-x)) for large x; no overflow, and the
+  // gap tends to 0 (hard limiter) as s grows.
+  const x = (smoothness * Math.LN10) / 10;
+  const lnOneMinusE = x < Math.LN2 ? Math.log(-Math.expm1(-x)) : Math.log1p(-Math.exp(-x));
+  return (-(10 / Math.LN10) * lnOneMinusE) / smoothness;
 }
 
 /** The model's own output-referred P1dB, dBm. */
