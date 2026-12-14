@@ -1,0 +1,111 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { RftkDomainError, scintillationFadeP618, scintillationPercentFactor } from '../src';
+import { conflictingExpectations, loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { recorder } from '../validation/lib/recorder';
+
+const rec = recorder('scintillation');
+afterAll(() => rec.flush());
+
+// Workbook values are doubles computed by Excel from the same closed-form equations. The chain is ~25 operations
+// including pow with fractional exponents, atan and sin; reordering gives a few ulp each, well under 1e-12
+// relative. 1e-10 relative leaves two orders of headroom; a wrong coefficient or step exceeds it by orders.
+const DOUBLE_REPRO: Tolerance = { abs: 1e-12, rel: 1e-10, why: 'double-precision reproduction of closed-form SG3 workbook formulas' };
+
+describe('published: P.618-14 section 2.4.1 against SG3 ValEx rev 8.3.0 (same edition)', () => {
+  const fx = loadFixture(
+    'sg3-valex-8.3.0/p618-14-scintillation.json',
+    { f: 'GHz', el: 'deg', D: 'm', eta: '1', p: '%', Nwet: '1', sigmaRef: 'dB', L: 'm', x: '1', gx: '1', sigma: 'dB', As: 'dB' },
+    48,
+  );
+
+  it('sheet A_Scint cell R21 = 0.261931888971004 dB (London, 14.25 GHz, p = 1 %)', () => {
+    const row = fx.rows.find((r) => r.sourceRow === 21);
+    expect(row?.values.As).toBe(0.261931888971004);
+    const r = scintillationFadeP618({
+      frequencyGHz: 14.25,
+      elevationDeg: 31.076991235657,
+      antennaDiameterM: 1,
+      antennaEfficiency: 0.65,
+      nWet: 50.3892622222222,
+      percent: 1,
+    });
+    expect(Math.abs(r.fadeDepthDb - 0.261931888971004)).toBeLessThan(1e-9);
+  });
+
+  it('fixture has no conflicting expectations', () => {
+    expect(conflictingExpectations(fx)).toEqual([]);
+  });
+
+  it.each(fx.rows.map((r) => [r.sourceRow, r] as const))('row %i', (_n, row) => {
+    const v = row.values as Record<string, number>;
+    const r = scintillationFadeP618({
+      frequencyGHz: v.f!,
+      elevationDeg: v.el!,
+      antennaDiameterM: v.D!,
+      antennaEfficiency: v.eta!,
+      nWet: v.Nwet!,
+      percent: v.p!,
+    });
+    rec.checkRow(fx, row, 'sigmaRef', r.sigmaRefDb, DOUBLE_REPRO);
+    rec.checkRow(fx, row, 'L', r.effectivePathLengthM, DOUBLE_REPRO);
+    rec.checkRow(fx, row, 'x', r.x, DOUBLE_REPRO);
+    rec.checkRow(fx, row, 'gx', r.antennaAveragingFactor, DOUBLE_REPRO);
+    rec.checkRow(fx, row, 'sigma', r.sigmaDb, DOUBLE_REPRO);
+    rec.checkRow(fx, row, 'As', r.fadeDepthDb, DOUBLE_REPRO);
+  });
+});
+
+describe('scintillation: analytical checks, domain and mutations', () => {
+  const base = { frequencyGHz: 12, elevationDeg: 30, antennaDiameterM: 1.2, antennaEfficiency: 0.5, nWet: 60, percent: 1 };
+
+  it('analytical: a(1 %) = 3.0 exactly (log p = 0) and a(0.01 %) hand value', () => {
+    expect(scintillationPercentFactor(1)).toBe(3);
+    // log p = -2: -0.061(-8) + 0.072(4) - 1.71(-2) + 3 = 0.488 + 0.288 + 3.42 + 3 = 7.196
+    expect(scintillationPercentFactor(0.01)).toBeCloseTo(7.196, 12);
+  });
+
+  it('analytical: sigma_ref = 3.6e-3 + 1e-4 Nwet, and L at 90 deg elevation = 2000/(sqrt(1 + 2.35e-4) + 1)', () => {
+    const r = scintillationFadeP618({ ...base, elevationDeg: 90 });
+    expect(r.sigmaRefDb).toBeCloseTo(0.0096, 12);
+    expect(r.effectivePathLengthM).toBeCloseTo(2000 / (Math.sqrt(1.000235) + 1), 9);
+  });
+
+  it('analytical: fade depth is a(p) x sigma, and grows with frequency, falls with antenna size', () => {
+    const r = scintillationFadeP618(base);
+    expect(r.fadeDepthDb).toBeCloseTo(r.percentFactor * r.sigmaDb, 12);
+    expect(scintillationFadeP618({ ...base, frequencyGHz: 18 }).fadeDepthDb).toBeGreaterThan(r.fadeDepthDb);
+    expect(scintillationFadeP618({ ...base, antennaDiameterM: 5 }).fadeDepthDb).toBeLessThan(r.fadeDepthDb);
+    expect(scintillationFadeP618({ ...base, elevationDeg: 6 }).fadeDepthDb).toBeGreaterThan(r.fadeDepthDb);
+  });
+
+  it('enforces the P.618 domain: 4-20 GHz, 5-90 deg, 0.01-50 %', () => {
+    for (const bad of [
+      { frequencyGHz: 3.99 },
+      { frequencyGHz: 20.01 },
+      { elevationDeg: 4.99 },
+      { elevationDeg: 90.01 },
+      { percent: 0.009 },
+      { percent: 50.1 },
+      { antennaDiameterM: 0 },
+      { antennaEfficiency: 0 },
+      { antennaEfficiency: 1.1 },
+      { nWet: -1 },
+      { frequencyGHz: Number.NaN },
+    ]) {
+      expect(() => scintillationFadeP618({ ...base, ...bad })).toThrow(RftkDomainError);
+    }
+    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 4, elevationDeg: 5, percent: 0.01 })).not.toThrow();
+    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 20, elevationDeg: 90, percent: 50 })).not.toThrow();
+  });
+
+  it('mutation: degrees treated as radians would change the fixture result by orders of magnitude', () => {
+    // sin(31.08 rad) = -0.1 ... vs sin(31.08 deg) = 0.516; the workbook row tests above would fail the mutated code.
+    expect(Math.abs(Math.sin(31.076991235657) - Math.sin((31.076991235657 * Math.PI) / 180))).toBeGreaterThan(0.5);
+  });
+
+  it('mutation: dropping the sin^1.2 elevation divisor changes the 5 deg result by a factor of 1/sin(5 deg)^1.2 = 14.5', () => {
+    const r = scintillationFadeP618({ ...base, elevationDeg: 5 });
+    const noDivisor = r.sigmaRefDb * 12 ** (7 / 12) * r.antennaAveragingFactor;
+    expect(r.sigmaDb / noDivisor).toBeCloseTo(1 / Math.sin((5 * Math.PI) / 180) ** 1.2, 9);
+  });
+});
