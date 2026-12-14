@@ -56,3 +56,56 @@ After: the exact transform above. Consequences for callers:
 - the response is exactly zero at DC (attenuation Infinity) and a negative frequency is evaluated at its magnitude;
 - `bandwidthHz >= 2 * centreHz` and `centreHz <= 0` now throw `RftkDomainError` (the old model accepted them);
 - band edges, order and the argument names are unchanged.
+
+## Notch
+
+### Ideal second-order notch
+
+    H(s) = (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2),   Q = f0 / BW
+
+Source: R. Bristow-Johnson, *Cookbook formulae for audio EQ biquad filter coefficients* (W3C Audio EQ Cookbook note),
+section 2, "notch": analog prototype H(s) = (s^2 + 1) / (s^2 + s/Q + 1) (equations are unnumbered on the page;
+read 2026-12-14). The same biquad is the standard second-order notch of analog filter texts (for example Sedra and
+Smith, *Microelectronic Circuits*, second-order filter functions; not read here). Independent implementation:
+`scipy.signal.freqs([1, 0, 1], [1, 1/Q, 1])`.
+
+With x = f / f0 and y = 1/x - x, |H|^2 = y^2 / (y^2 + 1/Q^2). It is 0 at x = 1, 1/2 where |y| = 1/Q, i.e. at
+x1,2 = -/+ 1/(2Q) + sqrt(1 + 1/(4Q^2)), so x1 x2 = 1 (f0 is the geometric mean of the half-power points) and
+x2 - x1 = 1/Q (BW = f0/Q is their spacing). Symmetric on a log axis; at 1.2 f0 and 0.8 f0 it differs for wide
+notches.
+
+### Finite-depth notch (derived; same transfer-function family as the RBJ "peakingEQ" prototype)
+
+    H(s) = (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2)
+
+RBJ peakingEQ (analog prototype H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A = 10^(dBgain/40)) is this with
+Qz = Q/A and Qp = A Q; a cut (dBgain < 0, A < 1) is a finite-depth notch with centre amplitude A^2 = Qp/Qz. In terms
+of y: |H|^2 = (y^2 + 1/Qz^2) / (y^2 + 1/Qp^2).
+
+- Centre (y = 0): |H|^2 = (Qp/Qz)^2, depth D = 20 log10(Qp/Qz), so Qz = Qp r with r = 10^(D/20).
+- Half-power points: (y^2 + 1/Qz^2) = (y^2 + 1/Qp^2)/2, so y^2 = 1/Qp^2 - 2/Qz^2, which has a solution only if
+  Qz^2 > 2 Qp^2, i.e. D > 10 log10 2 = 3.0103 dB. As for the ideal notch the two points have x1 x2 = 1 and
+  |y| = x2 - x1 = BW / f0 =: b.
+- Hence b^2 = (1/Qp^2)(1 - 2/r^2): **Qp = (f0/BW) sqrt(1 - 2 * 10^(-D/10))**, Qz = Qp 10^(D/20). D -> infinity gives
+  Q = f0/BW, the ideal notch.
+
+The script `validation/reference/filters.py` uses this Qp, Qz only to choose the SciPy transfer function; the edge
+values it records are SciPy evaluations at the independently computed x1, x2 and equal 1/2 to 1e-13 (checked by
+the test), which confirms the algebra. The centre depth and the far-off values are SciPy's, not rftk's.
+
+### Breaking change (notch)
+
+Before: `notchPowerRatio({frequencyHz, centreHz, bandwidthHz, order, depthDb})` = 1 - (1 - 10^(-D/10)) B(f), a
+Butterworth-shaped dip with no source, W the width at (1 + 10^(-D/10))/2 (not a -3 dB width), and `order` setting
+the edge steepness. After:
+
+- `notchPowerRatio`, `notchAttenuationDb`, `prepareNotch` take `{frequencyHz, centreHz, bandwidthHz}` only: the ideal
+  second-order notch with infinite rejection at the centre (attenuation Infinity). `order` and `depthDb` are removed
+  from these (a second-order response has no order parameter, and an infinite-depth notch has no depth).
+- `bandwidthHz` is now the -3.0103 dB spacing and `centreHz` the null (the geometric mean of the -3 dB points); the
+  old W was a different width.
+- `finiteDepthNotchPowerRatio`, `finiteDepthNotchAttenuationDb`, `prepareFiniteDepthNotch` are new: they add
+  `depthDb` (> 3.0103 dB; otherwise `RftkDomainError`, where the old function accepted 0 and any depth below).
+- Callers that used `depthDb` should call the finite-depth functions; callers that used `order` have no
+  replacement (the old edge steepness was not a filter model). Notch centre, bandwidth and frequency must be finite;
+  `centreHz` and `bandwidthHz` > 0.

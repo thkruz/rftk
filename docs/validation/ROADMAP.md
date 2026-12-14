@@ -32,7 +32,11 @@ In-domain defects:
   (branch `fix/filters-exact-bandpass`, breaking change): exact transform, validated against SciPy (882 points, 1 to
   160 percent bandwidth, orders 1 to 8); the first three promoted to Verified; ENBW formula checked against the exact
   response and unchanged. See `docs/validation/filters-notes.md`.
-- `notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop.
+- ~~`notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop~~
+  Done (branch `fix/filters-notch`, breaking change): ideal second-order notch (RBJ Audio EQ Cookbook prototype) and
+  a separately named finite-depth notch (`finiteDepthNotch*`, derived -3 dB parametrisation), both validated against
+  SciPy `freqs` and promoted to Verified; `order` and the old `depthDb` semantics removed. See
+  `docs/validation/filters-notes.md`.
 
 Defects outside the valid input domain (documentation, citation, test, internal helper):
 

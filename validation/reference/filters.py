@@ -12,6 +12,15 @@ SciPy builds it by lp2bp_zpk, the exact low-pass to band-pass substitution
     s -> (s^2 + w0^2) / (s BW),  w0 = sqrt(w1 w2) (geometric centre),  BW = w2 - w1
 (SciPy lp2bp_zpk documentation, Notes). Frequencies are in units of c (scale invariant). zpk is used rather than
 (b, a) because (b, a) is ill-conditioned for narrow bands. Sources: docs/validation/filters-notes.md.
+
+Notch. H(s) = (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2), evaluated with scipy.signal.freqs on the
+coefficient lists [1, 1/Qz, 1] and [1, 1/Qp, 1] (w0 = 1, frequencies in units of f0). Ideal notch: 1/Qz = 0 (RBJ audio
+EQ cookbook, "notch" analog prototype, Q = f0/BW with BW the -3 dB bandwidth). Finite depth: the RBJ "peakingEQ"
+prototype H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1) with A < 1 is the same family, Qz = Q/A, Qp = A Q, centre
+power gain A^4 = (Qp/Qz)^2. rftk fixes the -3.0103 dB bandwidth BW instead of Q; solving |H|^2 = 1/2 gives (derivation
+in docs/validation/filters-notes.md) Qp = (f0/BW) sqrt(1 - 2 * 10^(-D/10)), Qz = Qp 10^(D/20), valid for D > 3.0103 dB.
+The script uses that formula only to choose the transfer function; the recorded edge values are SciPy evaluations at
+the independent edge frequencies x = BW/(2 f0) +/- sqrt(1 + (BW/(2 f0))^2), which the test requires to be 1/2.
 """
 import json
 import math
@@ -91,9 +100,40 @@ for frac in [0.01, 0.2, 1.0, 1.6]:
         print("ENBW", frac, n, total / frac, "formula", float((mpi / (2 * n)) / msin(mpi / (2 * n))))
 
 
+def notch_power(qz_inv, qp_inv, x):
+    _, h = sg.freqs([1.0, qz_inv, 1.0], [1.0, qp_inv, 1.0], np.atleast_1d(np.asarray(x, dtype=float)))
+    return np.abs(h) ** 2
+
+
+notch = []
+for bwf in [0.01, 0.1, 0.5, 1.0, 2.0]:  # BW / f0
+    h = bwf / 2
+    x_lo, x_hi = -h + math.sqrt(1 + h * h), h + math.sqrt(1 + h * h)  # independent -3 dB geometry, x = f/f0
+    for depth in [None, 3.5, 10.0, 30.0, 60.0]:
+        if depth is None:
+            qp_inv = bwf
+            qz_inv = 0.0
+        else:
+            qp_inv = bwf / math.sqrt(1 - 2 * 10 ** (-depth / 10))
+            qz_inv = qp_inv * 10 ** (-depth / 20)
+        pts = {"centre": 1.0, "edge_low": x_lo, "edge_high": x_hi}
+        for r in [1.001, 1.01, 1.1, 1.5, 3.0]:
+            pts[f"geo_up_{r}"] = r
+            pts[f"geo_down_{r}"] = 1 / r
+        pts.update({"low_0.001": 1e-3, "low_0.1": 0.1, "high_10": 10.0, "high_1000": 1000.0, "arith_up_0.2": 1.2, "arith_down_0.2": 0.8})
+        names = list(pts)
+        pw = notch_power(qz_inv, qp_inv, [pts[k] for k in names])
+        notch.append(
+            {
+                "bandwidthOverCentre": bwf,
+                "depthDb": depth,
+                "points": [{"name": k, "f": pts[k], "power": float(p)} for k, p in zip(names, pw)],
+            }
+        )
+
 with open(OUT, "w", newline="\n") as fh:
     json.dump(
-        {"scipy": __import__("scipy").__version__, "numpy": np.__version__, "bandpass": cases, "enbw": enbw},
+        {"scipy": __import__("scipy").__version__, "numpy": np.__version__, "bandpass": cases, "enbw": enbw, "notch": notch},
         fh,
         indent=1,
     )

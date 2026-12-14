@@ -1,5 +1,5 @@
 /**
- * Butterworth band-pass and notch power responses, filter insertion loss and noise bandwidth.
+ * Butterworth band-pass and second-order notch power responses, filter insertion loss and noise bandwidth.
  *
  * The band-pass is the exact analog low-pass to band-pass transform of the Butterworth prototype
  * |H|^2 = 1 / (1 + Omega^(2n)) with the band-pass substitution s -> (s^2 + w0^2) / (s B):
@@ -105,35 +105,6 @@ export function bandpassTransmissionDb(p: BandpassParams & { insertionLossDb: nu
 }
 
 /**
- * Narrow-band Butterworth shape 1 / (1 + |x|^(2n)), x = (f - f0) / (W / 2): the band-pass model used before the
- * exact transform. Kept only for the notch below, which is replaced in a separate change.
- */
-function narrowbandShape(p: BandpassParams): number {
-  requireFinite('frequencyHz', p.frequencyHz);
-  requireFinite('centreHz', p.centreHz);
-  requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
-  requireOrder(p.order);
-  const x = (p.frequencyHz - p.centreHz) / (p.bandwidthHz / 2);
-  return 1 / (1 + Math.abs(x) ** (2 * p.order));
-}
-
-export interface NotchParams extends BandpassParams {
-  /** Depth at the notch centre, dB (>= 0; 0 is no notch). */
-  depthDb: number;
-}
-
-/**
- * Notch power transmission: the complement of the Butterworth shape,
- * |H|^2 = 1 - (1 - 10^(-D/10)) * B(f). Equals 10^(-D/10) at the centre and tends to 1 far away; at f0 +/- W/2
- * it is (1 + 10^(-D/10)) / 2, so W is the half-power-of-the-notch-depth width, not a -3 dB width.
- */
-export function notchPowerRatio(p: NotchParams): number {
-  requireNonNegative('depthDb', p.depthDb, 'dB');
-  const floor = 10 ** (-p.depthDb / 10);
-  return 1 - (1 - floor) * narrowbandShape(p);
-}
-
-/**
  * Prepared Butterworth band-pass power transmission for many frequencies through one filter: validates centre,
  * bandwidth and order once and returns f -> |H(f)|^2, the same arithmetic as {@link butterworthBandpassPowerRatio}
  * (bit-identical). Use it inside integrals and sweeps, where per-call validation dominates the cost.
@@ -147,17 +118,117 @@ export function prepareButterworthBandpass(p: Omit<BandpassParams, 'frequencyHz'
   };
 }
 
-/** Prepared notch power transmission (see {@link prepareButterworthBandpass}); bit-identical to {@link notchPowerRatio}. */
-export function prepareNotch(p: Omit<NotchParams, 'frequencyHz'>): (frequencyHz: number) => number {
-  requireNonNegative('depthDb', p.depthDb, 'dB');
-  const shape = (frequencyHz: number): number => narrowbandShape({ ...p, frequencyHz });
-  const notchFraction = 1 - 10 ** (-p.depthDb / 10);
-  return (frequencyHz: number): number => 1 - notchFraction * shape(frequencyHz);
+export interface NotchParams {
+  /** Frequency at which the response is evaluated, Hz. */
+  frequencyHz: number;
+  /** Notch centre f0, Hz: the frequency of the zeros, and the geometric mean of the two -3.0103 dB points. */
+  centreHz: number;
+  /** Full -3.0103 dB bandwidth f2 - f1 between the two half-power points either side of the notch, Hz. */
+  bandwidthHz: number;
 }
 
-/** Notch attenuation, dB (>= 0): -10 log10 of {@link notchPowerRatio}. */
+export interface FiniteDepthNotchParams extends NotchParams {
+  /** Depth of the notch at its centre, dB; must be greater than 10 log10(2) = 3.0103 dB. */
+  depthDb: number;
+}
+
+/** Depth below which no -3.0103 dB bandwidth exists (the response never falls below half power), dB. */
+const MIN_NOTCH_DEPTH_DB = 10 * Math.log10(2);
+
+function requireNotchFilter(centreHz: number, bandwidthHz: number): void {
+  requireFinite('centreHz', centreHz);
+  requirePositive('centreHz', centreHz, 'Hz');
+  requirePositive('bandwidthHz', bandwidthHz, 'Hz');
+}
+
+function requireNotchDepth(depthDb: number): void {
+  requireFinite('depthDb', depthDb);
+  if (depthDb <= MIN_NOTCH_DEPTH_DB) {
+    throw new RftkDomainError(`depthDb = ${depthDb} must be greater than 10 log10(2) = ${MIN_NOTCH_DEPTH_DB} dB`);
+  }
+}
+
+/**
+ * Finite-depth pole and zero damping terms 1/Qp = g and 1/Qz = g 10^(-D/20), with g = (BW/f0) / sqrt(1 - 2 10^(-D/10)),
+ * chosen so that the half-power points are exactly BW apart (derivation in docs/validation/filters-notes.md).
+ */
+function finiteDepthDamping(bandwidthHz: number, centreHz: number, depthDb: number): { poleDamping: number; zeroDamping: number } {
+  const poleDamping = bandwidthHz / centreHz / Math.sqrt(1 - 2 * 10 ** (-depthDb / 10));
+  return { poleDamping, zeroDamping: poleDamping * 10 ** (-depthDb / 20) };
+}
+
+/**
+ * |H|^2 = (d^2 + (f f0 / Qz)^2) / (d^2 + (f f0 / Qp)^2), d = f0^2 - f^2: H(s) = (s^2 + (w0/Qz) s + w0^2) /
+ * (s^2 + (w0/Qp) s + w0^2) on s = j 2 pi f. Qz = infinity (zeroDamping 0) is the ideal notch. A negative frequency is
+ * evaluated at its magnitude.
+ */
+function notchPower(frequencyHz: number, centreHz: number, poleDamping: number, zeroDamping: number): number {
+  const f = Math.abs(frequencyHz);
+  const d = (centreHz - f) * (centreHz + f);
+  const d2 = d * d;
+  const fw = f * centreHz;
+  return (d2 + (fw * zeroDamping) ** 2) / (d2 + (fw * poleDamping) ** 2);
+}
+
+/**
+ * Ideal second-order notch power transmission |H|^2, H(s) = (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2) with
+ * Q = f0 / BW: exactly 0 at the centre (infinite rejection), 1/2 at the two points whose spacing is bandwidthHz and
+ * whose geometric mean is centreHz, 1 at DC and far away. Symmetric on a log frequency axis. Source: R. Bristow-Johnson,
+ * Audio EQ Cookbook, "notch" analog prototype H(s) = (s^2 + 1) / (s^2 + s/Q + 1); SciPy freqs as the independent
+ * implementation (docs/validation/filters-notes.md).
+ */
+export function notchPowerRatio(p: NotchParams): number {
+  requireFinite('frequencyHz', p.frequencyHz);
+  requireNotchFilter(p.centreHz, p.bandwidthHz);
+  return notchPower(p.frequencyHz, p.centreHz, p.bandwidthHz / p.centreHz, 0);
+}
+
+/** Ideal notch attenuation, dB (>= 0): -10 log10 of {@link notchPowerRatio}; Infinity at the centre. */
 export function notchAttenuationDb(p: NotchParams): number {
   return -10 * Math.log10(notchPowerRatio(p));
+}
+
+/** Prepared ideal notch power transmission (see {@link prepareButterworthBandpass}); bit-identical to {@link notchPowerRatio}. */
+export function prepareNotch(p: Omit<NotchParams, 'frequencyHz'>): (frequencyHz: number) => number {
+  requireNotchFilter(p.centreHz, p.bandwidthHz);
+  const { centreHz } = p;
+  const poleDamping = p.bandwidthHz / centreHz;
+  return (frequencyHz: number): number => {
+    if (!Number.isFinite(frequencyHz)) requireFinite('frequencyHz', frequencyHz);
+    return notchPower(frequencyHz, centreHz, poleDamping, 0);
+  };
+}
+
+/**
+ * Finite-depth second-order notch power transmission, H(s) = (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2),
+ * the notch case of the Audio EQ Cookbook "peakingEQ" prototype (Qz = Q/A, Qp = A Q, A < 1). The centre power is
+ * 10^(-D/10) (amplitude Qp/Qz) and the half-power points are bandwidthHz apart with geometric mean centreHz, which
+ * fixes Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)) and Qz = Qp 10^(D/20); this needs D > 3.0103 dB. Tends to
+ * {@link notchPowerRatio} as D grows. Derivation: docs/validation/filters-notes.md.
+ */
+export function finiteDepthNotchPowerRatio(p: FiniteDepthNotchParams): number {
+  requireFinite('frequencyHz', p.frequencyHz);
+  requireNotchFilter(p.centreHz, p.bandwidthHz);
+  requireNotchDepth(p.depthDb);
+  const { poleDamping, zeroDamping } = finiteDepthDamping(p.bandwidthHz, p.centreHz, p.depthDb);
+  return notchPower(p.frequencyHz, p.centreHz, poleDamping, zeroDamping);
+}
+
+/** Finite-depth notch attenuation, dB (>= 0): -10 log10 of {@link finiteDepthNotchPowerRatio}. */
+export function finiteDepthNotchAttenuationDb(p: FiniteDepthNotchParams): number {
+  return -10 * Math.log10(finiteDepthNotchPowerRatio(p));
+}
+
+/** Prepared finite-depth notch power transmission; bit-identical to {@link finiteDepthNotchPowerRatio}. */
+export function prepareFiniteDepthNotch(p: Omit<FiniteDepthNotchParams, 'frequencyHz'>): (frequencyHz: number) => number {
+  requireNotchFilter(p.centreHz, p.bandwidthHz);
+  requireNotchDepth(p.depthDb);
+  const { centreHz } = p;
+  const { poleDamping, zeroDamping } = finiteDepthDamping(p.bandwidthHz, centreHz, p.depthDb);
+  return (frequencyHz: number): number => {
+    if (!Number.isFinite(frequencyHz)) requireFinite('frequencyHz', frequencyHz);
+    return notchPower(frequencyHz, centreHz, poleDamping, zeroDamping);
+  };
 }
 
 /**

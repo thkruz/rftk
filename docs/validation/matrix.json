@@ -3493,50 +3493,91 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Notch attenuation dB = -10 log10 notchPowerRatio",
+      "quantity": "Ideal notch attenuation dB = -10 log10 notchPowerRatio (Infinity at the centre)",
       "units": "dB",
       "source": {
-        "publication": "As notchPowerRatio",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, notch",
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2) at every reference point",
           "class": "analytical",
-          "origin": "test: 30 dB at centre; < 1e-9 dB far; independent recompute of the formula to 1e-15 (my check reproduces the defined function; says nothing about physical correctness).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "95 points, BW/f0 = 1, 10, 50, 100, 200 percent, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has infinite rejection at the centre (power 0, attenuation Infinity), as SciPy gives 0",
+          "class": "analytical",
+          "origin": "SciPy centre power 0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies x = -/+ 1/(2Q) + sqrt(1 + 1/(4Q^2)): 0.5, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis (f0 r and f0 / r equal) and not symmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] far from the centre it tends to 0 dB, the same on the low side and the high side",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-10",
-        "justification": "1e-10"
+        "value": "1e-11 relative against SciPy (second-order evaluation, a few ulp); 1e-15 absolute at the exact null",
+        "justification": "SciPy polynomial evaluation of a second-order transfer function is good to about 1e-15 relative away from cancellation; 1e-11 leaves margin for the near-null points."
       },
-      "gaps": [
-        "As notchPowerRatio."
-      ],
+      "gaps": [],
       "deps": [
         "notchPowerRatio"
       ],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "mathematicalDomain": "as notchPowerRatio",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandwidthHz > 0 finite (RftkDomainError otherwise). No upper limit on bandwidthHz/centreHz.",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
-        "As notchPowerRatio."
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only."
       ],
-      "defects": [
-        {
-          "summary": "No source (see notchPowerRatio)",
-          "inDomain": true,
-          "evidence": "Audit row FILT-NOTCH-01"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "notchPowerRatio",
@@ -3545,50 +3586,89 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Notch power transmission 1 - (1 - 10^(-D/10)) B(f)",
+      "quantity": "Ideal second-order notch power transmission |H|^2 = y^2/(y^2 + 1/Q^2), y = f0/f - f/f0, Q = f0/BW",
       "units": null,
       "source": {
-        "publication": "No authoritative source: a \"complement of the Butterworth shape\" construction (code comment). A real band-stop filter follows the low-pass to band-stop transformation (Pozar sec. 8.3).",
-        "revision": "",
-        "section": "sec. 8.3",
-        "equation": ""
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, notch",
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2) at every reference point",
           "class": "analytical",
-          "origin": "test: depth exact at centre; (1 + 10^(-D/10))/2 at edges; mutation; all analytical on the formula itself, so they test the arithmetic of a defined function, not that it represents a real notch.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "95 points, BW/f0 = 1, 10, 50, 100, 200 percent, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has infinite rejection at the centre (power 0, attenuation Infinity), as SciPy gives 0",
+          "class": "analytical",
+          "origin": "SciPy centre power 0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies x = -/+ 1/(2Q) + sqrt(1 + 1/(4Q^2)): 0.5, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis (f0 r and f0 / r equal) and not symmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] far from the centre it tends to 0 dB, the same on the low side and the high side",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 on the defined formula",
-        "justification": "1e-12 on the defined formula"
+        "value": "1e-11 relative against SciPy (second-order evaluation, a few ulp); 1e-15 absolute at the exact null",
+        "justification": "SciPy polynomial evaluation of a second-order transfer function is good to about 1e-15 relative away from cancellation; 1e-11 leaves margin for the near-null points."
       },
-      "gaps": [
-        "Replace by the exact Butterworth band-stop (1/(1 + (x_bw)^-2n) with finite-depth modification), or document as a policy model; validate against a manufacturer notch response."
-      ],
-      "deps": [
-        "butterworthBandpassPowerRatio"
-      ],
+      "gaps": [],
+      "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "mathematicalDomain": "depth >= 0 dB (throws below), plus bandpass domain",
-      "testedDomain": "yes: centre, far, edge",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandwidthHz > 0 finite (RftkDomainError otherwise). No upper limit on bandwidthHz/centreHz.",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
-        "The edge value (1 + floor)/2 means W is a half-depth width, not a -3 dB width (documented). Behaviour of the skirt depends on the prototype order only through the complement; not equal to any standard filter family (suspected, derived by reading the formula)."
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only."
       ],
-      "defects": [
-        {
-          "summary": "No source: the notch shape is an rftk construction (edge value (1 + floor)/2, so W is a half-depth width) and equals no standard filter family",
-          "inDomain": true,
-          "evidence": "Audit row FILT-NOTCH-01"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "prepareButterworthBandpass",
@@ -3726,47 +3806,401 @@
       "quantity": "Closure form of notchPowerRatio",
       "units": null,
       "source": {
-        "publication": "As notchPowerRatio",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, notch",
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test: bit-identical to notchPowerRatio.",
-          "derivedBy": "grep-of-tests-for-export"
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2) at every reference point",
+          "class": "analytical",
+          "origin": "95 points, BW/f0 = 1, 10, 50, 100, 200 percent, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has infinite rejection at the centre (power 0, attenuation Infinity), as SciPy gives 0",
+          "class": "analytical",
+          "origin": "SciPy centre power 0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies x = -/+ 1/(2Q) + sqrt(1 + 1/(4Q^2)): 0.5, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis (f0 r and f0 / r equal) and not symmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] far from the centre it tends to 0 dB, the same on the low side and the high side",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "prepared ideal notch is bit-identical to the pointwise form and agrees with SciPy",
+          "class": "analytical",
+          "origin": "SciPy values, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "ideal second-order notch against SciPy [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "exact against the pointwise form; 1e-11 against SciPy",
+        "justification": "Same arithmetic as the pointwise form; SciPy tolerance as above."
       },
-      "gaps": [
-        "As notchPowerRatio."
-      ],
+      "gaps": [],
       "deps": [
-        "prepareButterworthBandpass"
+        "notchPowerRatio"
       ],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "mathematicalDomain": "as notchPowerRatio",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandwidthHz > 0 finite (RftkDomainError otherwise). No upper limit on bandwidthHz/centreHz. Validated once at preparation; a non-finite frequency throws on each call.",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the exact null.",
       "limitations": [
-        "As notchPowerRatio."
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only."
       ],
-      "defects": [
+      "defects": []
+    },
+    {
+      "id": "finiteDepthNotchPowerRatio",
+      "kind": "export",
+      "export": "finiteDepthNotchPowerRatio",
+      "module": "src/filters/butterworth.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Finite-depth second-order notch power transmission |H|^2 = (y^2 + 1/Qz^2)/(y^2 + 1/Qp^2), centre power 10^(-D/10), -3.0103 dB spacing BW",
+      "units": null,
+      "source": {
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, peakingEQ",
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+      },
+      "status": "Verified",
+      "evidence": [
         {
-          "summary": "No source (see notchPowerRatio)",
-          "inDomain": true,
-          "evidence": "Audit row FILT-NOTCH-01"
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2) at every reference point",
+          "class": "analytical",
+          "origin": "380 points, five bandwidths, depths 3.5, 10, 30, 60 dB, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has exactly the stated depth at the centre (3.5, 10, 30 and 60 dB)",
+          "class": "analytical",
+          "origin": "SciPy centre power 10^(-D/10), from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies: 0.5 to 1e-12, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis and asymmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy-consistent pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] tends to 0 dB far away and to the ideal notch as the depth grows",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0 from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function); large-depth limit equals the ideal notch.",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "rejects a depth at or below the 3.0103 dB of the -3 dB definition, and invalid input",
+          "class": "analytical",
+          "origin": "Domain check from the derivation: no -3 dB points exist for D <= 3.0103 dB.",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
         }
-      ]
+      ],
+      "tolerance": {
+        "value": "1e-11 relative against SciPy (second-order evaluation, a few ulp); 1e-15 absolute at the exact null",
+        "justification": "SciPy polynomial evaluation of a second-order transfer function is good to about 1e-15 relative away from cancellation; 1e-11 leaves margin for the near-null points."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-NOTCH-01"
+      ],
+      "mathematicalDomain": "As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwise).",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
+      "limitations": [
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only.",
+        "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
+      ],
+      "defects": []
+    },
+    {
+      "id": "finiteDepthNotchAttenuationDb",
+      "kind": "export",
+      "export": "finiteDepthNotchAttenuationDb",
+      "module": "src/filters/butterworth.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Finite-depth notch attenuation dB = -10 log10 finiteDepthNotchPowerRatio",
+      "units": null,
+      "source": {
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, peakingEQ",
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2) at every reference point",
+          "class": "analytical",
+          "origin": "380 points, five bandwidths, depths 3.5, 10, 30, 60 dB, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has exactly the stated depth at the centre (3.5, 10, 30 and 60 dB)",
+          "class": "analytical",
+          "origin": "SciPy centre power 10^(-D/10), from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies: 0.5 to 1e-12, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis and asymmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy-consistent pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] tends to 0 dB far away and to the ideal notch as the depth grows",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0 from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function); large-depth limit equals the ideal notch.",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 relative against SciPy (second-order evaluation, a few ulp); 1e-15 absolute at the exact null",
+        "justification": "SciPy polynomial evaluation of a second-order transfer function is good to about 1e-15 relative away from cancellation; 1e-11 leaves margin for the near-null points."
+      },
+      "gaps": [],
+      "deps": [
+        "finiteDepthNotchPowerRatio"
+      ],
+      "auditRows": [
+        "FILT-NOTCH-01"
+      ],
+      "mathematicalDomain": "As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwise).",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
+      "limitations": [
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only.",
+        "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
+      ],
+      "defects": []
+    },
+    {
+      "id": "prepareFiniteDepthNotch",
+      "kind": "export",
+      "export": "prepareFiniteDepthNotch",
+      "module": "src/filters/butterworth.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Closure form of finiteDepthNotchPowerRatio",
+      "units": null,
+      "source": {
+        "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
+        "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
+        "section": "section 2, peakingEQ",
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] matches scipy.signal.freqs on (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2) at every reference point",
+          "class": "analytical",
+          "origin": "380 points, five bandwidths, depths 3.5, 10, 30, 60 dB, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has exactly the stated depth at the centre (3.5, 10, 30 and 60 dB)",
+          "class": "analytical",
+          "origin": "SciPy centre power 10^(-D/10), from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz",
+          "class": "analytical",
+          "origin": "SciPy evaluated at the independent half-power frequencies: 0.5 to 1e-12, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric on a log axis and asymmetric about the arithmetic mirror at wide bandwidth",
+          "class": "analytical",
+          "origin": "SciPy-consistent pairs at ratios 1.001 to 3 and 1.2 / 0.8 mirror, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] tends to 0 dB far away and to the ideal notch as the depth grows",
+          "class": "analytical",
+          "origin": "0.001 f0 and 1000 f0 from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function); large-depth limit equals the ideal notch.",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "prepared finite-depth notch is bit-identical to the pointwise form and agrees with SciPy",
+          "class": "analytical",
+          "origin": "SciPy values, from validation/reference/filters.py (scipy.signal.freqs on the notch transfer function)",
+          "independent": true,
+          "describe": [
+            "finite-depth notch against SciPy [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact against the pointwise form; 1e-11 against SciPy",
+        "justification": "Same arithmetic as the pointwise form; SciPy tolerance as above."
+      },
+      "gaps": [],
+      "deps": [
+        "finiteDepthNotchPowerRatio"
+      ],
+      "auditRows": [
+        "FILT-NOTCH-01"
+      ],
+      "mathematicalDomain": "As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwise).",
+      "testedDomain": "BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 SciPy points). Depths between 3.0103 and 3.5 dB and above 60 dB are untested except the large-depth limit (300 dB).",
+      "limitations": [
+        "Breaking change from the earlier Butterworth-shaped notch with order and depth (docs/validation/filters-notes.md).",
+        "centreHz is the null (geometric mean of the -3 dB points) here, whereas for the band-pass it is the midpoint of the edges.",
+        "Amplitude response only.",
+        "The -3.0103 dB bandwidth parametrisation is derived here (not printed in the RBJ note); it is validated numerically against SciPy at the half-power points."
+      ],
+      "defects": []
     },
     {
       "id": "analyzerNoiseFloorDbm",

@@ -15,16 +15,16 @@ A defect with `inDomain` true blocks Verified.
 | amplifier | 0 | 23 | 0 | 0 | 0 | 23 |
 | antenna | 2 | 10 | 6 | 12 | 0 | 30 |
 | core | 3 | 17 | 0 | 2 | 4 | 26 |
-| filters | 3 | 4 | 3 | 1 | 0 | 11 |
+| filters | 9 | 4 | 0 | 1 | 0 | 14 |
 | instruments | 3 | 8 | 0 | 6 | 0 | 17 |
 | link | 2 | 18 | 2 | 16 | 0 | 38 |
 | mixers | 0 | 7 | 0 | 2 | 0 | 9 |
 | modem | 0 | 35 | 0 | 7 | 0 | 42 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 11 | 17 | 4 | 13 | 0 | 45 |
-| **All** | 24 | 142 | 15 | 60 | 4 | 245 |
+| **All** | 30 | 142 | 12 | 60 | 4 | 248 |
 
-185 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
+188 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
 ## Known defects
 
@@ -39,11 +39,8 @@ A defect with `inDomain` true blocks Verified.
 | `gaussianRbwSignalReadingDbm` | Implemented | no | The private helper erfc in src/instruments/special.ts has no NaN guard (the exported modem erfc throws on NaN); not reachable with validated public inputs (sus… |
 | `gaussianRbwSignalReadingDbm` | Implemented | no | The private helper normalIntervalProbability(lo, hi) in src/instruments/special.ts does not check lo <= hi; the caller always passes an ordered pair |
 | `informationRateBps` | Implemented | yes | Information rate ignores eta_tot; overstates the DVB-S2 payload by 1 to 2 percent (QPSK 1/2: 1.0 vs 0.988858) |
-| `notchAttenuationDb` | Unverified | yes | No source (see notchPowerRatio) |
-| `notchPowerRatio` | Unverified | yes | No source: the notch shape is an rftk construction (edge value (1 + floor)/2, so W is a half-depth width) and equals no standard filter family |
 | `p1dbBelowPsatDb` | Implemented | yes | p1dbBelowPsatDb('rapp', 5000) returns -Infinity (10^(0.1 s) overflows); the large-s limit is 0 dB |
 | `p1dbDbm` | Implemented | yes | Returns +Infinity for Rapp s = 5000, following p1dbBelowPsatDb |
-| `prepareNotch` | Unverified | yes | No source (see notchPowerRatio) |
 | `scintillationFadeP618` | Implemented | yes | Frequency limited to 4-20 GHz; P.618-14 section 2.4.1 states 4 GHz <= f <= 55 GHz, so valid inputs from 20 to 55 GHz throw |
 | `scintillationFadeP618` | Implemented | yes | When the square-root argument is negative (x >= 7.0) step 6 gives a zero fade depth for any percentage; the code throws RftkDomainError |
 
@@ -151,10 +148,13 @@ A defect with `inDomain` true blocks Verified.
 | `butterworthEquivalentNoiseBandwidthHz` | Equivalent noise bandwidth of the n-pole Butterworth band-pass: integral of \|H… | Hz | Implemented | Closed form of the integral of 1/(1 + x^2n) over the real line = (pi/n)/sin(pi/2n) (standard integral, e.g. Gradshteyn and Ryzhik… | 1 named (0 / 2 / 0) | W > 0, integer order >= 1 (any W, f0: no narrow-band restriction) | W/f0 = 1, 20, 100, 160 percent (SciPy integral); orders 1, 2, 4, 6 against the integral; … | 0 | 1e-12 |
 | `butterworthFilteredNoisePowerW` | White thermal noise power k T ENBW G at the output of the filter |  | Implemented | Nyquist/Johnson thermal noise N = k T B; filtered by ENBW (standard noise bandwidth definition; Pozar sec. 10.3, Friis)., sec. 10… | 0 named (0 / 1 / 0) | T >= 0, W > 0, gain >= 0 | yes | 0 | 1e-12 |
 | `butterworthRolloffDbPerDecade` | Asymptotic stop-band slope 20n dB/decade | dB | Implemented | Butterworth: \|H\|^2 ~ x^-2n, i.e. 20 n dB per decade of amplitude, 6 n dB per octave. | 0 named (0 / 1 / 0) | integer order >= 1 | yes | 0 | 1e-3 dB (remainder 1e-4 relative at n=1) |
-| `notchAttenuationDb` | Notch attenuation dB = -10 log10 notchPowerRatio | dB | Unverified | As notchPowerRatio | 0 named (0 / 1 / 0) | as notchPowerRatio | yes | 1 | 1e-10 |
-| `notchPowerRatio` | Notch power transmission 1 - (1 - 10^(-D/10)) B(f) |  | Unverified | No authoritative source: a "complement of the Butterworth shape" construction (code comment). A real band-stop filter follows the… | 0 named (0 / 1 / 0) | depth >= 0 dB (throws below), plus bandpass domain | yes: centre, far, edge | 1 | 1e-12 on the defined formula |
+| `finiteDepthNotchAttenuationDb` | Finite-depth notch attenuation dB = -10 log10 finiteDepthNotchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 5 named (0 / 5 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `finiteDepthNotchPowerRatio` | Finite-depth second-order notch power transmission \|H\|^2 = (y^2 + 1/Qz^2)/(y^… |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 6 named (0 / 6 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `notchAttenuationDb` | Ideal notch attenuation dB = -10 log10 notchPowerRatio (Infinity at the centre) | dB | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 5 named (0 / 5 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `notchPowerRatio` | Ideal second-order notch power transmission \|H\|^2 = y^2/(y^2 + 1/Q^2), y = f0… |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 5 named (0 / 5 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | 1e-11 relative against SciPy (second-order evalua… |
 | `prepareButterworthBandpass` | Closure form of butterworthBandpassPowerRatio: f -> \|H(f)\|^2 for a prepared f… |  | Verified | SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototy… | 8 named (0 / 7 / 1) | Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0… | Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.… | 0 | exact against the pointwise form; 1e-11 relative … |
-| `prepareNotch` | Closure form of notchPowerRatio |  | Unverified | As notchPowerRatio | 0 named (0 / 0 / 1) | as notchPowerRatio | yes | 1 | exact |
+| `prepareFiniteDepthNotch` | Closure form of finiteDepthNotchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 6 named (0 / 6 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | exact against the pointwise form; 1e-11 against S… |
+| `prepareNotch` | Closure form of notchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 6 named (0 / 6 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | exact against the pointwise form; 1e-11 against S… |
 | FILT-BUTTER-01-MISSING-6 | Band-pass group delay and phase; other families (Chebyshev, elliptic), band-sto… |  | Missing | Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis, sec. 8.3 |  | n/a | none | 0 | n/a |
 
 ## instruments

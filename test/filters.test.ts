@@ -8,9 +8,12 @@ import {
   butterworthEquivalentNoiseBandwidthHz,
   butterworthFilteredNoisePowerW,
   butterworthRolloffDbPerDecade,
+  finiteDepthNotchAttenuationDb,
+  finiteDepthNotchPowerRatio,
   notchAttenuationDb,
   notchPowerRatio,
   prepareButterworthBandpass,
+  prepareFiniteDepthNotch,
   prepareNotch,
   RftkDomainError,
 } from '../src';
@@ -87,6 +90,11 @@ interface BandpassRef {
   fraction: number;
   points: RefPoint[];
 }
+interface NotchRef {
+  bandwidthOverCentre: number;
+  depthDb: number | null;
+  points: RefPoint[];
+}
 interface EnbwRef {
   order: number;
   fraction: number;
@@ -97,6 +105,7 @@ interface EnbwRef {
 const reference = JSON.parse(readFileSync(new URL('../validation/reference/filters-reference.json', import.meta.url), 'utf8')) as {
   bandpass: BandpassRef[];
   enbw: EnbwRef[];
+  notch: NotchRef[];
 };
 // SciPy zpk evaluation agrees with a 30-digit evaluation of the same transform to 2.4e-13 relative (script check).
 const SCIPY_REL = 1e-11;
@@ -215,27 +224,180 @@ describe('Butterworth band-pass against SciPy [analytical]', () => {
   });
 });
 
-describe('notch [analytical]', () => {
-  const n = { ...base, order: 4, depthDb: 30 };
-  it('has exactly the stated depth at the centre and -> 0 dB far away', () => {
-    expect(notchAttenuationDb({ ...n, frequencyHz: f0 })).toBeCloseTo(30, 10);
-    expect(notchAttenuationDb({ ...n, frequencyHz: f0 + 50 * W })).toBeLessThan(1e-9);
+const ideal = reference.notch.filter((n) => n.depthDb === null);
+const finite = reference.notch.filter((n) => n.depthDb !== null);
+const at = (n: NotchRef, name: string): RefPoint => {
+  const pt = n.points.find((q) => q.name === name);
+  if (!pt) throw new Error(`no notch point ${name}`);
+  return pt;
+};
+const idealOf = (n: NotchRef, f: number) => ({ frequencyHz: f * f0, centreHz: f0, bandwidthHz: n.bandwidthOverCentre * f0 });
+const finiteOf = (n: NotchRef, f: number) => ({ ...idealOf(n, f), depthDb: n.depthDb ?? Number.NaN });
+// Expected values: scipy.signal.freqs on H(s) = (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2) from
+// validation/reference/filters.py; the ideal notch is 1/Qz = 0. Not produced by rftk.
+const NOTCH_REL = 1e-11;
+
+describe('ideal second-order notch against SciPy [analytical]', () => {
+  it('[scipy] matches scipy.signal.freqs on (s^2 + w0^2) / (s^2 + (w0/Q) s + w0^2) at every reference point', () => {
+    let count = 0;
+    for (const n of ideal) {
+      for (const pt of n.points) {
+        const p = notchPowerRatio(idealOf(n, pt.f));
+        expect(
+          Math.abs(p - pt.power) / Math.max(pt.power, 1e-300) < NOTCH_REL || Math.abs(p - pt.power) < 1e-15,
+          `${n.bandwidthOverCentre} ${pt.name}`,
+        ).toBe(true);
+        count++;
+      }
+    }
+    expect(count).toBe(95);
   });
-  it('at f0 +/- W/2 the power is (1 + 10^(-D/10)) / 2', () => {
-    const expected = (1 + 10 ** -3) / 2;
-    expect(notchPowerRatio({ ...n, frequencyHz: f0 + W / 2 })).toBeCloseTo(expected, 14);
-    expect(notchPowerRatio({ ...n, frequencyHz: f0 - W / 2 })).toBeCloseTo(expected, 14);
+
+  it('[scipy] has infinite rejection at the centre (power 0, attenuation Infinity), as SciPy gives 0', () => {
+    for (const n of ideal) {
+      expect(at(n, 'centre').power).toBeLessThan(1e-30);
+      expect(notchPowerRatio(idealOf(n, 1))).toBe(0);
+      expect(notchAttenuationDb(idealOf(n, 1))).toBe(Number.POSITIVE_INFINITY);
+    }
   });
-  it('zero depth is no notch', () => {
-    expect(notchPowerRatio({ ...n, depthDb: 0, frequencyHz: f0 })).toBe(1);
+
+  it('[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz', () => {
+    for (const n of ideal) {
+      for (const name of ['edge_low', 'edge_high']) {
+        const pt = at(n, name);
+        expect(pt.power).toBeCloseTo(0.5, 12);
+        expect(relErr(notchPowerRatio(idealOf(n, pt.f)), 0.5)).toBeLessThan(1e-12);
+        expect(Math.abs(notchAttenuationDb(idealOf(n, pt.f)) - 10 * Math.log10(2))).toBeLessThan(1e-11);
+      }
+      expect(Math.abs(at(n, 'edge_high').f - at(n, 'edge_low').f - n.bandwidthOverCentre)).toBeLessThan(1e-12);
+      expect(Math.abs(at(n, 'edge_high').f * at(n, 'edge_low').f - 1)).toBeLessThan(1e-12);
+    }
   });
-  it('mutation check: depth read as amplitude (20 log) would give 10^-6 at centre, not 10^-3', () => {
-    const p = notchPowerRatio({ ...n, frequencyHz: f0 });
-    expect(p / 1e-3).toBeCloseTo(1, 12);
-    expect(p / 1e-6).toBeGreaterThan(100);
+
+  it('[scipy] is symmetric on a log axis (f0 r and f0 / r equal) and not symmetric about the arithmetic mirror at wide bandwidth', () => {
+    for (const n of ideal) {
+      for (const name of ['1.001', '1.01', '1.1', '1.5', '3.0']) {
+        const up = notchPowerRatio(idealOf(n, Number(name)));
+        const down = notchPowerRatio(idealOf(n, 1 / Number(name)));
+        expect(relErr(up, down)).toBeLessThan(1e-11);
+        expect(relErr(at(n, `geo_up_${name}`).power, at(n, `geo_down_${name}`).power)).toBeLessThan(1e-9);
+      }
+    }
+    const wide = ideal.find((n) => n.bandwidthOverCentre === 1);
+    if (!wide) throw new Error('no wide notch');
+    const upPow = notchPowerRatio(idealOf(wide, 1.2));
+    const downPow = notchPowerRatio(idealOf(wide, 0.8));
+    expect(Math.abs(upPow - downPow)).toBeGreaterThan(0.01);
+    expect(relErr(upPow, at(wide, 'arith_up_0.2').power)).toBeLessThan(NOTCH_REL);
+    expect(relErr(downPow, at(wide, 'arith_down_0.2').power)).toBeLessThan(NOTCH_REL);
   });
-  it('rejects a negative depth', () => {
-    expect(() => notchPowerRatio({ ...n, depthDb: -1, frequencyHz: f0 })).toThrow(RftkDomainError);
+
+  it('[scipy] far from the centre it tends to 0 dB, the same on the low side and the high side', () => {
+    for (const n of ideal) {
+      for (const name of ['low_0.001', 'high_1000']) {
+        const pt = at(n, name);
+        expect(relErr(notchPowerRatio(idealOf(n, pt.f)), pt.power)).toBeLessThan(NOTCH_REL);
+        expect(notchAttenuationDb(idealOf(n, pt.f))).toBeLessThan(1e-3);
+      }
+    }
+    expect(notchPowerRatio({ ...idealOf(ideal[0] as NotchRef, 1), frequencyHz: 0 })).toBe(1);
+  });
+
+  it('prepared ideal notch is bit-identical to the pointwise form and agrees with SciPy', () => {
+    for (const n of ideal) {
+      const h = prepareNotch({ centreHz: f0, bandwidthHz: n.bandwidthOverCentre * f0 });
+      for (const pt of n.points) {
+        expect(Object.is(h(pt.f * f0), notchPowerRatio(idealOf(n, pt.f)))).toBe(true);
+        expect(Math.abs(h(pt.f * f0) - pt.power)).toBeLessThan(1e-11 * Math.max(pt.power, 1e-4));
+      }
+    }
+  });
+
+  it('rejects invalid input', () => {
+    const ok = { frequencyHz: f0, centreHz: f0, bandwidthHz: 1e6 };
+    expect(() => notchPowerRatio({ ...ok, bandwidthHz: 0 })).toThrow(RftkDomainError);
+    expect(() => notchPowerRatio({ ...ok, centreHz: 0 })).toThrow(RftkDomainError);
+    expect(() => notchPowerRatio({ ...ok, frequencyHz: Number.NaN })).toThrow(RftkDomainError);
+    expect(() => prepareNotch({ centreHz: f0, bandwidthHz: -1 })).toThrow(RftkDomainError);
+    expect(() => prepareNotch({ centreHz: f0, bandwidthHz: 1e6 })(Number.POSITIVE_INFINITY)).toThrow(RftkDomainError);
+  });
+});
+
+describe('finite-depth notch against SciPy [analytical]', () => {
+  it('[scipy] matches scipy.signal.freqs on (s^2 + (w0/Qz) s + w0^2) / (s^2 + (w0/Qp) s + w0^2) at every reference point', () => {
+    let count = 0;
+    for (const n of finite) {
+      for (const pt of n.points) {
+        const p = finiteDepthNotchPowerRatio(finiteOf(n, pt.f));
+        expect(relErr(p, pt.power), `${n.bandwidthOverCentre} ${n.depthDb} ${pt.name}`).toBeLessThan(NOTCH_REL);
+        count++;
+      }
+    }
+    expect(count).toBe(380);
+  });
+
+  it('[scipy] has exactly the stated depth at the centre (3.5, 10, 30 and 60 dB)', () => {
+    for (const n of finite) {
+      expect(Math.abs(finiteDepthNotchAttenuationDb(finiteOf(n, 1)) - (n.depthDb ?? Number.NaN))).toBeLessThan(1e-10);
+      expect(relErr(at(n, 'centre').power, 10 ** (-(n.depthDb ?? 0) / 10))).toBeLessThan(1e-9);
+    }
+  });
+
+  it('[scipy] has its -3.0103 dB points at the edges with spacing bandwidthHz and geometric mean centreHz', () => {
+    for (const n of finite) {
+      for (const name of ['edge_low', 'edge_high']) {
+        const pt = at(n, name);
+        expect(pt.power).toBeCloseTo(0.5, 12);
+        expect(relErr(finiteDepthNotchPowerRatio(finiteOf(n, pt.f)), 0.5)).toBeLessThan(1e-11);
+      }
+    }
+  });
+
+  it('[scipy] is symmetric on a log axis and asymmetric about the arithmetic mirror at wide bandwidth', () => {
+    for (const n of finite) {
+      for (const name of ['1.001', '1.01', '1.1', '1.5', '3.0']) {
+        const up = finiteDepthNotchPowerRatio(finiteOf(n, Number(name)));
+        const down = finiteDepthNotchPowerRatio(finiteOf(n, 1 / Number(name)));
+        expect(relErr(up, down)).toBeLessThan(1e-11);
+      }
+    }
+    const wide = finite.find((n) => n.bandwidthOverCentre === 1 && n.depthDb === 30);
+    if (!wide) throw new Error('no wide finite notch');
+    expect(Math.abs(finiteDepthNotchPowerRatio(finiteOf(wide, 1.2)) - finiteDepthNotchPowerRatio(finiteOf(wide, 0.8)))).toBeGreaterThan(
+      0.01,
+    );
+  });
+
+  it('[scipy] tends to 0 dB far away and to the ideal notch as the depth grows', () => {
+    for (const n of finite) {
+      for (const name of ['low_0.001', 'high_1000']) {
+        const pt = at(n, name);
+        expect(relErr(finiteDepthNotchPowerRatio(finiteOf(n, pt.f)), pt.power)).toBeLessThan(NOTCH_REL);
+      }
+    }
+    const f = { frequencyHz: 1.05 * f0, centreHz: f0, bandwidthHz: 0.1 * f0 };
+    const ref = notchPowerRatio(f);
+    expect(relErr(finiteDepthNotchPowerRatio({ ...f, depthDb: 300 }), ref)).toBeLessThan(1e-9);
+  });
+
+  it('prepared finite-depth notch is bit-identical to the pointwise form and agrees with SciPy', () => {
+    for (const n of finite) {
+      const h = prepareFiniteDepthNotch({ centreHz: f0, bandwidthHz: n.bandwidthOverCentre * f0, depthDb: n.depthDb ?? Number.NaN });
+      for (const pt of n.points) {
+        expect(Object.is(h(pt.f * f0), finiteDepthNotchPowerRatio(finiteOf(n, pt.f)))).toBe(true);
+        expect(relErr(h(pt.f * f0), pt.power)).toBeLessThan(NOTCH_REL);
+      }
+    }
+  });
+
+  it('rejects a depth at or below the 3.0103 dB of the -3 dB definition, and invalid input', () => {
+    const ok = { frequencyHz: f0, centreHz: f0, bandwidthHz: 1e6, depthDb: 20 };
+    expect(() => finiteDepthNotchPowerRatio({ ...ok, depthDb: 0 })).toThrow(RftkDomainError);
+    expect(() => finiteDepthNotchPowerRatio({ ...ok, depthDb: 10 * Math.log10(2) })).toThrow(RftkDomainError);
+    expect(() => finiteDepthNotchPowerRatio({ ...ok, depthDb: -1 })).toThrow(RftkDomainError);
+    expect(() => finiteDepthNotchPowerRatio({ ...ok, depthDb: Number.POSITIVE_INFINITY })).toThrow(RftkDomainError);
+    expect(() => finiteDepthNotchPowerRatio({ ...ok, bandwidthHz: 0 })).toThrow(RftkDomainError);
+    expect(() => prepareFiniteDepthNotch({ ...ok, depthDb: 1 })).toThrow(RftkDomainError);
   });
 });
 
@@ -325,21 +487,9 @@ describe('prepared responses [analytical: bit-identical to the validated pointwi
       }
     }
   });
-  it('notch matches notchPowerRatio at every swept frequency and depth', () => {
-    for (const f of filters) {
-      for (const depthDb of [0, 3, 20, 60]) {
-        const h = prepareNotch({ ...f, depthDb });
-        for (let k = -400; k <= 400; k++) {
-          const frequencyHz = f.centreHz + (k / 100) * f.bandwidthHz;
-          expect(Object.is(h(frequencyHz), notchPowerRatio({ ...f, depthDb, frequencyHz }))).toBe(true);
-        }
-      }
-    }
-  });
   it('validates the filter once at preparation and the frequency on every call', () => {
     expect(() => prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 0, order: 2 })).toThrow(RangeError);
     expect(() => prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 1e6, order: 1.5 })).toThrow(RangeError);
-    expect(() => prepareNotch({ centreHz: 1e9, bandwidthHz: 1e6, order: 2, depthDb: -1 })).toThrow(RangeError);
     const h = prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 1e6, order: 2 });
     expect(() => h(Number.NaN)).toThrow(RangeError);
     expect(() => h(Number.POSITIVE_INFINITY)).toThrow(RangeError);
