@@ -8490,7 +8490,8 @@
         "section": "5.3, Tables 5a, 5b",
         "equation": null,
         "sourceException": "Definition of the rate as k_ldpc/n_ldpc with the integers printed in Tables 5a and 5b; Table 5b also prints the resulting ratio.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8572,7 +8573,8 @@
         "section": "5.3, Tables 5a, 5b",
         "equation": null,
         "sourceException": "Definition of the combined rate as Kbch/n_ldpc with the integers printed in Tables 5a and 5b (Kbch includes the 80-bit BBHEADER).",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8653,7 +8655,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "5.5, 5.5.2, 5.5.3, Tables 5a, 5b, 11",
         "equation": "PLFRAME = 90(S+1) + P int{(S-1)/16}, P = 36 (Figure 13); S = n_ldpc/(bits per symbol x 90) (Table 11); eta_tot = (Kbch - 80)/PLFRAME (Table 13 convention); derivation in docs/validation/modem-notes.md section 3",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [

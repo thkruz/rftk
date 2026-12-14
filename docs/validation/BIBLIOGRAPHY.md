@@ -375,7 +375,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 5.6: root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
-- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`
+- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`
 
 ## neets-module-12
 
