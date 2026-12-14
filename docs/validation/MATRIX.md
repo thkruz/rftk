@@ -17,12 +17,12 @@ A defect with `inDomain` true blocks Verified.
 | core | 20 | 0 | 0 | 2 | 4 | 26 |
 | filters | 15 | 0 | 0 | 1 | 0 | 16 |
 | instruments | 11 | 0 | 0 | 6 | 0 | 17 |
-| link | 14 | 6 | 2 | 16 | 0 | 38 |
+| link | 15 | 6 | 1 | 16 | 0 | 38 |
 | mixers | 7 | 0 | 0 | 2 | 0 | 9 |
 | modem | 7 | 33 | 0 | 7 | 0 | 47 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 119 | 66 | 6 | 60 | 4 | 255 |
+| **All** | 120 | 66 | 5 | 60 | 4 | 255 |
 
 195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -183,7 +183,7 @@ A defect with `inDomain` true blocks Verified.
 | `ebN0Db` | Eb/N0 = C/N0 - 10 log10(Rb) | dB | Implemented | Definition. | 0 named (0 / 0 / 2) | Rb > 0. | no. | 0 | n/a. |
 | `eirpDbw` | EIRP = P_tx - losses + G, dBW | dBW | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (d… | 3 named (2 / 1 / 0) | finite power and gain, loss >= 0 dB | 20 dBW + 10 dB, 20 dBW + 45 dBi - 5 dB, negative values; negative loss, NaN and Infinity … | 0 | exact (sums of representable values) |
 | `gOverTDbPerK` | G/T, dB/K | dB | Verified | ITU-R S.733-1, Determination of the G/T ratio for earth stations operating in the fixed-satellite service, S.733-1 (1993), consid… | 2 named (0 / 2 / 0) | gain finite, temperature > 0 K | 40 dBi over 100 K and 30 dBi over 290 K; zero, negative temperature and NaN gain throw | 0 | abs 1e-12 dB/K (mpmath) |
-| `interferencePowerInBandW` | Interferer power falling in a receiver passband, flat PSD, ideal brick-wall fil… |  | Unverified | No citation. Modelling assumptions (flat PSD, brick-wall receiver) are stated in the docstring; no standard (e.g. ITU-R SM.337 re… | 0 named (0 / 1 / 0) | P >= 0, bands valid; zero-bandwidth interferer is a line; zero-bandwidth receiver counts … | yes: edges, line. | 0 | exact arithmetic. |
+| `interferencePowerInBandW` | Interferer power falling in a receiver passband: flat PSD over the interferer b… |  | Verified | ITU-R SM.337-6, Frequency and distance separations; derivation for a flat PSD and a brick-wall receiver, SM.337-6 (1948-...-2007-… | 7 named (0 / 7 / 0) | P >= 0, bands valid (finite centre, bandwidth >= 0); zero-bandwidth interferer is a line;… | partial overlap on both sides, full containment both ways, no overlap, touching edges, ze… | 0 | numerical integration cases: abs 1e-12 W and 1e-1… |
 | `intermodCarrierToNoiseDensityDbHz` | C/N0 of intermodulation noise: carrier EIRP - IM EIRP + 10 log10(B) | dB | Unverified | No citation. Treats IM products as flat noise over the transponder bandwidth (documented assumption). | 0 named (0 / 1 / 0) | finite EIRPs, B > 0. | invalid only. | 0 | 1e-9 dB. |
 | `linkCarrierToNoiseDensityDbHz` | One-hop C/N0 = EIRP - L_path - L_other + G/T - 10 log10(k) | dB | Implemented | Standard satellite link equation (Maral and Bousquet; Pratt et al.; ITU-R S.1432 style link budgets). TP 8347 eq. [10] is the rec… | 0 named (0 / 1 / 0) | path loss >= 0, other losses >= 0, finite EIRP and G/T. | yes. | 0 | 1e-9 dB. |
 | `noiseDensityDbwPerHz` | Noise spectral density kT, dBW/Hz | Hz | Verified | ITU-R P.372-16, Radio noise; NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, P.372-16 (08/2022); 4th edition (October … | 2 named (1 / 1 / 0) | T > 0 K | 290 K, 100 K, 2.7 K; zero, negative and NaN throw | 0 | published 0.03 dB (printed -204 is rounded from -… |

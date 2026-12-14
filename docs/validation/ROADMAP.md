@@ -75,8 +75,8 @@ Progress, hardware batch (`src/amplifier/*`, `src/antenna/*`, `src/instruments/s
 
 ## Phase 3: source or replace every Unverified function
 
-The 15 Unverified rows: the dish pattern family, blockage, beamwidth k, notch, band-pass mapping,
-interference-in-band, IM C/N0 and XPD polarization. Each gets a sourced form, or its scope is stated and the
+The 15 Unverified rows (two have since moved to Verified): the dish pattern family, blockage, beamwidth k, notch, band-pass mapping,
+XPD polarization (interference-in-band and IM C/N0 moved to Verified in the batch 2 decisions). Each gets a sourced form, or its scope is stated and the
 function is removed from the public surface.
 
 ## Phase 4: expand coverage by dependency
@@ -88,6 +88,7 @@ Build from validated inputs upward.
   P.839 and P.453 maps, P.618 frequency scaling, site diversity, P.676 Annex 2.
 - Link and interference algebra: dBm power sum, remove-one-term C/N, SFD, J/S, PSD to delta-T/T, multi-carrier operating point.
 - Near-field and far-field boundaries (each with its own independent reference): Fraunhofer distance 2 D^2/lambda, reactive near-field limit 0.62 sqrt(D^3/lambda), and a regime classifier built on them; `freeSpacePathLossDb` stays a pure far-field equation and does not call them. Sources to locate before coding: IEEE Std 145 (definitions of the field regions) and an antenna textbook (for example Balanis, Antenna Theory, field-region section).
+- Generalised spectral integration: interference power for arbitrary PSD shapes (root-raised-cosine, measured spectra) and arbitrary receiver responses H(f), integrating SM.337-6 eq. (2) and (7) directly; `interferencePowerInBandW` stays the flat-PSD, brick-wall special case and its derivation note is the starting point.
 - Terrestrial: P.368 ground wave, radio horizon, P.530 terms, P.533 if HF sky-wave stays in scope.
 - Antenna and passive: S.465, S.580, S.1428, S.672, S.1528 patterns, dipole and Yagi, array factor and scan loss,
   general polarization efficiency, lossy lines, complex reflection, couplers and hybrids.

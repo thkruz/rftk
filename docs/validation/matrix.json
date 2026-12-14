@@ -5557,32 +5557,103 @@
       "module": "src/link/interference.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Interferer power falling in a receiver passband, flat PSD, ideal brick-wall filter",
+      "quantity": "Interferer power falling in a receiver passband: flat PSD over the interferer bandwidth, ideal brick-wall receiver (SM.337-6 eq. 2 specialised)",
       "units": null,
       "source": {
-        "publication": "No citation. Modelling assumptions (flat PSD, brick-wall receiver) are stated in the docstring; no standard (e.g. ITU-R SM.337 receiver selectivity, or S.1432 aggregate interference) is cited and none was checked.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R SM.337-6, Frequency and distance separations; derivation for a flat PSD and a brick-wall receiver",
+        "revision": "SM.337-6 (1948-...-2007-2008)",
+        "section": "recommends: frequency-dependent rejection (FDR); equation (2), and equation (7) for the off-channel rejection with infinite limits",
+        "equation": "(2): FDR = 10 log10( int P(f) df / int P(f)|H(f+df)|^2 df ), specialised to a flat PSD and a unit-gain brick-wall H",
+        "sourceException": "modelling assumption stated and derived: flat power spectral density P/B over the interferer bandwidth and an ideal brick-wall receiver of unit passband gain, so the in-band power is P x overlap / B; SM.337-6 prints the general integral, not this specialisation",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#interference-power-in-band"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: partial overlap (10 MHz at 100 MHz over a 4 MHz receiver at 103 MHz) passes 0.8 of 2 W, FDR 3.9794000867 dB",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] half-overlap -3.0103 dB, full/none/containing, zero-bandwidth line inside or outside. Hand-computed expected values; a 20 log mutation test.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: partial overlap on the lower side (10 MHz at 100 MHz over 6 MHz at 96 MHz) passes 1.2 of 3 W",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: full containment passes all power (2 MHz interferer inside an 8 MHz receiver) and a wide interferer passes the width ratio (5 of 20 MHz)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: no overlap (4 MHz at 100 MHz over 4 MHz at 110 MHz) passes exactly zero",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: half-overlap of a flat spectrum loses 10 log10(1/2) = -3.0103 dB",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: full overlap passes all power, no overlap passes none, containing receiver takes the width ratio",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: a zero-bandwidth line counts fully inside the passband (edges included), not at all outside",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact arithmetic.",
-        "justification": "exact arithmetic."
+        "value": "numerical integration cases: abs 1e-12 W and 1e-10 dB; hand cases: 1e-9 dB",
+        "justification": "quadrature of a piecewise-constant PSD with breakpoints at the edges is exact to working precision; the rftk result is one division"
       },
       "gaps": [
-        "Cite the interference model the assumption comes from (and its validity for shaped spectra, e.g. root-raised-cosine); a published adjacent-channel example; adjacent-channel rejection is delegated to the caller.",
-        "Phase 2 batch 2: the flat-PSD overlap model is a modelling judgement and no source was found. Question for Ted: accept a flat power spectral density across the interferer bandwidth as the documented model, with the source exception stating that? Skipped."
+        "Real carriers (for example root-raised-cosine) are not flat: generalised spectral integration is on the roadmap (Phase 4). Adjacent-channel rejection is delegated to the caller."
       ],
       "deps": [
         "spectralOverlapHz"
@@ -5590,10 +5661,11 @@
       "auditRows": [
         "INTF-CI-01"
       ],
-      "mathematicalDomain": "P >= 0, bands valid; zero-bandwidth interferer is a line; zero-bandwidth receiver counts only an exactly centred line.",
-      "testedDomain": "yes: edges, line.",
+      "mathematicalDomain": "P >= 0, bands valid (finite centre, bandwidth >= 0); zero-bandwidth interferer is a line; zero-bandwidth receiver counts only an exactly centred line. Model: flat PSD, ideal brick-wall receiver of unit passband gain.",
+      "testedDomain": "partial overlap on both sides, full containment both ways, no overlap, touching edges, zero-bandwidth line inside, on the edge and outside, invalid inputs",
       "limitations": [
-        "Flat-spectrum assumption for shaped carriers can misestimate in-band power by several dB near band edges."
+        "Flat-spectrum assumption (documented model, Ted decision Phase 2 batch 2): shaped carriers can misestimate in-band power by several dB near band edges.",
+        "Receiver is an ideal brick-wall of unit gain; selectivity beyond the passband is the caller's job."
       ],
       "defects": []
     },
@@ -5652,7 +5724,7 @@
       "mathematicalDomain": "finite centres, bandwidth >= 0",
       "testedDomain": "8..12 and 10..16 MHz (both orders), disjoint, touching, contained, zero-width bands; negative width and NaN centre throw",
       "limitations": [
-        "Says nothing about spectral shape; interferencePowerInBandW (Unverified) adds the flat-PSD assumption."
+        "Says nothing about spectral shape; interferencePowerInBandW adds the flat-PSD assumption."
       ],
       "defects": []
     },

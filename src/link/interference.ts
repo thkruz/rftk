@@ -29,6 +29,9 @@ export function spectralOverlapHz(a: SpectralBand, b: SpectralBand): number {
 /**
  * Power, W, of an interferer that falls inside a receiver passband. The interferer's power is spread uniformly
  * over its bandwidth (flat power spectral density, P/B), so the in-band power is (P/B) x overlap.
+ * Derived from ITU-R SM.337-6 equation (2) (frequency-dependent rejection, the ratio of the interferer power to
+ * the power passed by the receiver) for a flat PSD and a unit-gain brick-wall receiver; see
+ * docs/validation/derivations.md.
  * A zero-bandwidth interferer is one spectral line: all of its power counts if the line lies inside the passband
  * (closed interval), none otherwise. The receiver passband is an ideal brick-wall filter; the caller applies any
  * selectivity (adjacent-channel rejection) separately.
