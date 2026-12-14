@@ -49,6 +49,7 @@ Defects outside the valid input domain (documentation, citation, test, internal 
 - Done (2026-12-14): `firstSidelobeLevelDbi`: cited as ITU-R F.699-6 recommends 2.1/2.2 (math matches; later revisions not read).
 - Done (2026-12-14): `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` now wraps the modem `erfc` (NaN throws, infinite limits), `normalIntervalProbability` enforces lo <= hi.
 - Done (2026-12-14): `dopplerShiftHz`: docstring now gives the first-order error as v/(2c), 1.7e-5 at 10 km/s.
+- Open: `vapourPressureHPa`: no input validation (negative density or non-positive temperature returns a number); add checks or restate the domain. Found in Phase 2 batch 1; row now Verified because the formula is correct on its domain.
 
 ## Phase 2: verify every Implemented function
 
@@ -64,6 +65,8 @@ Order by dependency (constants and noise, then link algebra, then modem, then pr
   slant paths, sea and other grounds for smooth-earth diffraction, the S.465 and S.580 branches below D/lambda 50.
 - Use the unused ValEx 8.3.1 sheets (A1a/A1b layers, A2_INST), P.452 rows with omega > 0, P.838-3 Table 5,
   exact-form M-PSK/QAM BER tests, mismatch and return-loss vectors, Doppler magnitude and AN 150 anchors.
+
+Progress, propagation batch 1 (`src/propagation/*` and `src/core/constants.ts`, 2026-12-14): 20 of 21 rows promoted to Verified. Gas: `vapourPressureHPa`, the three range constants, `P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM`, `prepareSlantPathP676Annex1` (published A1a/A1b through the prepared API), `slantPathGasAttenuationP676Annex2` (ten published rows, tested domain narrow). Rain: all four constants, P.838-3 Table 5 (116 rows), eq 4-5 at oblique tilt, Ls below 5 degrees against an independent geometric derivation. Scintillation: `SCINTILLATION_TURBULENCE_HEIGHT_M`. Smooth earth: five functions and two radii against `validation/benchmarks/smooth-earth-p526.py`. `REFERENCE_TEMPERATURE_K` stays Implemented: no readable source for T0 = 290 K in the reference library.
 
 ## Phase 3: source or replace every Unverified function
 

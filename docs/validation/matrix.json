@@ -2127,7 +2127,8 @@
         "justification": "exact by convention"
       },
       "gaps": [
-        "Citation is vague (no standard number or clause). Replace with the P.372 / IEEE noise-figure convention with a section reference. The 290 K convention itself is standard."
+        "Citation is vague (no standard number or clause). Replace with the P.372 / IEEE noise-figure convention with a section reference. The 290 K convention itself is standard.",
+        "Phase 2 batch 1: no source text for T0 = 290 K is present in the reference library (hq/references/rf); P.372 and IEEE 1983 are not available to read. Left Implemented."
       ],
       "deps": [],
       "auditRows": [
@@ -8226,23 +8227,44 @@
       "module": "src/propagation/gas.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "Approximate slant-path gas attenuation from surface conditions via equivalent heights h0, hw",
+      "quantity": "Accepted elevation range [5, 90] degrees of the Annex 2 approximate method",
       "units": "deg",
       "source": {
-        "publication": "P.676-13 Annex 2 section 1 eq 28-38, Table 4",
+        "publication": "ITU-R P.676-13 Annex 2 introduction",
         "revision": "P.676-13",
-        "section": "Annex 2",
-        "equation": "eq 28-38, Table 4"
+        "section": "Annex 2 (elevation 5 degrees and above)",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.676-13",
+          "revision": "P.676-13",
+          "section": "Annex 2 introduction",
+          "value": "5 to 90 degrees",
+          "origin": "Range read from the P.676-13 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas.test.ts",
+          "testName": "P676_ANNEX2_FREQUENCY_RANGE_GHZ and P676_ANNEX2_ELEVATION_RANGE_DEG are 1 to 350 GHz and 5 to 90 degrees (P.676-13 Annex 2 introduction)",
+          "class": "published",
+          "origin": "Constants against the printed ranges and the throwing edges of slantPathGasAttenuationP676Annex2",
+          "independent": true,
+          "describe": [
+            "vapourPressureHPa and gas domain constants against printed values"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "abs/rel 1e-9",
         "justification": "abs/rel 1e-9"
       },
-      "gaps": [
-        "Only 10 published rows at two table-node frequencies and one elevation; hw eq 37 and the water-vapour 22.235/183 GHz region (HW_LINES) untested by published numbers; sheet beyond row 33 not extracted; AOslant/AWslant and a0..d0 columns in fixture are not asserted. Statistical variants (Annex 2 section 2) missing."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-GAS-03"
@@ -8252,8 +8274,8 @@
         "P676_ANNEX2_FREQUENCY_RANGE_GHZ",
         "P676_ANNEX2_ELEVATION_RANGE_DEG"
       ],
-      "mathematicalDomain": "1-350 GHz, 5-90 deg",
-      "testedDomain": "Domain edges 1/350 GHz and 5 deg tested for throwing only; no published values at those edges.",
+      "mathematicalDomain": "5 to 90 degrees",
+      "testedDomain": "Range edges and values just outside tested; published numbers only at 45 degrees.",
       "limitations": [],
       "defects": []
     },
@@ -8264,23 +8286,44 @@
       "module": "src/propagation/gas.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "Approximate slant-path gas attenuation from surface conditions via equivalent heights h0, hw",
+      "quantity": "Accepted frequency range [1, 350] GHz of the Annex 2 approximate method",
       "units": "GHz",
       "source": {
-        "publication": "P.676-13 Annex 2 section 1 eq 28-38, Table 4",
+        "publication": "ITU-R P.676-13 Annex 2 introduction",
         "revision": "P.676-13",
-        "section": "Annex 2",
-        "equation": "eq 28-38, Table 4"
+        "section": "Annex 2 (1 to 350 GHz, elevation 5 degrees and above)",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.676-13",
+          "revision": "P.676-13",
+          "section": "Annex 2 introduction",
+          "value": "1 to 350 GHz",
+          "origin": "Range read from the P.676-13 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas.test.ts",
+          "testName": "P676_ANNEX2_FREQUENCY_RANGE_GHZ and P676_ANNEX2_ELEVATION_RANGE_DEG are 1 to 350 GHz and 5 to 90 degrees (P.676-13 Annex 2 introduction)",
+          "class": "published",
+          "origin": "Constants against the printed ranges and the throwing edges of slantPathGasAttenuationP676Annex2",
+          "independent": true,
+          "describe": [
+            "vapourPressureHPa and gas domain constants against printed values"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "abs/rel 1e-9",
         "justification": "abs/rel 1e-9"
       },
-      "gaps": [
-        "Only 10 published rows at two table-node frequencies and one elevation; hw eq 37 and the water-vapour 22.235/183 GHz region (HW_LINES) untested by published numbers; sheet beyond row 33 not extracted; AOslant/AWslant and a0..d0 columns in fixture are not asserted. Statistical variants (Annex 2 section 2) missing."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-GAS-03"
@@ -8290,8 +8333,8 @@
         "P676_ANNEX2_FREQUENCY_RANGE_GHZ",
         "P676_ANNEX2_ELEVATION_RANGE_DEG"
       ],
-      "mathematicalDomain": "1-350 GHz, 5-90 deg",
-      "testedDomain": "Domain edges 1/350 GHz and 5 deg tested for throwing only; no published values at those edges.",
+      "mathematicalDomain": "1 to 350 GHz",
+      "testedDomain": "Range edges and values just outside tested; published numbers only at 38.5 and 39.5 GHz.",
       "limitations": [],
       "defects": []
     },
@@ -8305,24 +8348,45 @@
       "quantity": "Accepted frequency range [1, 1000] GHz for the P.676-13 Annex 1 gas attenuation functions",
       "units": "GHz",
       "source": {
-        "publication": "ITU-R P.676-13 Annex 1 (domain of the line-by-line method, 1-1000 GHz)",
-        "revision": "P.618-14 / P.676-13",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.676-13 Annex 1 section 1",
+        "revision": "P.676-13",
+        "section": "Annex 1 section 1 (frequencies up to 1 000 GHz)",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Unverified",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.676-13",
+          "revision": "P.676-13",
+          "section": "Annex 1 section 1",
+          "value": "1 to 1 000 GHz",
+          "origin": "Range read from the P.676-13 PDF text (Annex 1 scope \"up to 1 000 GHz\"); lower bound 1 GHz is the validity floor of the line table",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas.test.ts",
+          "testName": "P676_FREQUENCY_RANGE_GHZ is the 1 to 1000 GHz range of P.676-13 Annex 1 and bounds the line-by-line function",
+          "class": "published",
+          "origin": "Constant against the printed range; throwing outside is exercised on the exported function",
+          "independent": true,
+          "describe": [
+            "vapourPressureHPa and gas domain constants against printed values"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "constant"
       },
-      "gaps": [
-        "Not covered by any audit row set. Source citation is taken from the code comment and has not been checked against the Recommendation text."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [],
-      "mathematicalDomain": "constant",
-      "testedDomain": "not audited",
+      "mathematicalDomain": "1 to 1000 GHz",
+      "testedDomain": "Exact values 1 and 1000 GHz accepted and values just outside throw; published rows cover 1 to 350 GHz only.",
       "limitations": [],
       "defects": []
     },
@@ -8333,32 +8397,43 @@
       "module": "src/propagation/gas.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "T, P, water-vapour density, vapour pressure, 0-100 km geometric height",
+      "quantity": "Geometric height of the 84.852 km geopotential top of the standard atmosphere, km",
       "units": "km",
       "source": {
-        "publication": "P.835-6 section 1 eq 1-8 (as called by P.676-13)",
+        "publication": "ITU-R P.835-6 section 1",
         "revision": "P.835-6",
-        "section": "section 1",
-        "equation": "eq 1-8 (as called by P.676-13)"
+        "section": "section 1, eq 1b (84.852 km geopotential, printed as 86 km geometric)",
+        "equation": "eq 1b"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.835-6",
+          "revision": "P.835-6",
+          "section": "section 1, eq 1b",
+          "value": "geometric 86 km for geopotential 84.852 km (eq 1b gives 85.99995 km)",
+          "origin": "Printed in P.835-6 section 1; eq 1b h = 6356.766 H / (6356.766 - H) evaluated by hand",
+          "independent": true
+        },
         {
           "kind": "test",
           "testFile": "test/gas.test.ts",
-          "testName": "",
+          "testName": "P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM is the geometric height of the 84.852 km geopotential top, printed as 86 km (P.835-6 eq 1b)",
           "class": "published",
-          "origin": "published: per-layer T, P, rho, e, p_dry in the 922-layer sheet at layer midpoints (all heights 0-100 km). I confirmed eq 2a-g, 3a-g, 4a/4b, 5, 6-8 and the mixing-ratio floor 2e-6 against P.835-6 text. Floor is in the Recommendation.",
-          "derivedBy": "curated-from-audit-text"
+          "origin": "Value against the printed 86 km to 1e-4 km",
+          "independent": true,
+          "describe": [
+            "vapourPressureHPa and gas domain constants against printed values"
+          ]
         }
       ],
       "tolerance": {
         "value": "abs 1e-14, rel 1e-10",
         "justification": "abs 1e-14, rel 1e-10"
       },
-      "gaps": [
-        "(1) P.835-7 (08/2024) exists on itu.int and is newer than the P.835-6 cited here and by P.676-13; I did not diff its T/P sections. (2) Only the standard (global mean) atmosphere is exercised; the low/mid-latitude, seasonal atmospheres of P.835 are not implemented (Missing). (3) No official P.835 workbook exists, validation is only via P.676 layers."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-ATM-P835"
@@ -8367,15 +8442,9 @@
         "referenceAtmosphereP835",
         "P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM"
       ],
-      "mathematicalDomain": "0-100 km, takes surface water-vapour density arg",
-      "testedDomain": "Layer sheet covers 0 and 100 km edges; heights outside 0-100 km throw (tested).",
-      "limitations": [
-        "P.835-7 differences unchecked (suspected small; water-vapour paragraph reworded)"
-      ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Range constant whose quantity text was copied from the function; no test names the constant."
-      },
+      "mathematicalDomain": "constant",
+      "testedDomain": "Single value, checked against the printed 86 km within 1e-4 km.",
+      "limitations": [],
       "defects": []
     },
     {
@@ -8393,23 +8462,29 @@
         "section": "Annex 1",
         "equation": "eq 13-19, 16a-d, 17, 18b, 19a"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/gas-annex1-profile.test.ts",
-          "testName": "",
+          "testName": "prepared profile, A_Gas_A1_2.2.1a: 28 GHz, 0 to 100 km, 30 deg total gas attenuation and bending",
           "class": "published",
-          "origin": "published: ValEx A_Gas_A1_2.2.1a, 922 layers, 28 GHz, 30 deg (total 0.47081173 dB and bending); A_Gas_A1_2.2.1b two example totals; analytical: Bouguer closed-form check for el 0-5 deg, 4 freq x 2 heights, rel 1e-9 (Born & Wolf), which reuses rftk's own per-layer values (so tests geometry only); property tests; bit-identity of prepared vs one-shot. SG3 ValEx workbook rev 8.3.0 (fixtures); rev 8.3.1 on itu.int has identical cached values in every cell the fixtures reference (0 differences, my com",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "ValEx rev 8.3.0 A_Gas_A1_2.2.1a totals, prepared-profile API, double tolerance",
+          "independent": true,
+          "describe": [
+            "prepareSlantPathP676Annex1 against the published SG3 examples"
+          ]
         },
         {
           "kind": "test",
           "testFile": "test/gas-annex1-profile.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "published: ValEx A_Gas_A1_2.2.1a, 922 layers, 28 GHz, 30 deg (total 0.47081173 dB and bending); A_Gas_A1_2.2.1b two example totals; analytical: Bouguer closed-form check for el 0-5 deg, 4 freq x 2 heights, rel 1e-9 (Born & Wolf), which reuses rftk's own per-layer values (so tests geometry only); property tests; bit-identity of prepared vs one-shot. SG3 ValEx workbook rev 8.3.0 (fixtures); rev 8.3.1 on itu.int has identical cached values in every cell the fixtures reference (0 differences, my com",
-          "derivedBy": "grep-of-tests-for-export"
+          "testName": "prepared profile, A_Gas_A1_2.2.1b: both examples (iLower, iUpper, m, total attenuation, bending)",
+          "class": "published",
+          "origin": "ValEx rev 8.3.0 A_Gas_A1_2.2.1b example 1 and 2, prepared-profile API",
+          "independent": true,
+          "describe": [
+            "prepareSlantPathP676Annex1 against the published SG3 examples"
+          ]
         }
       ],
       "tolerance": {
@@ -8417,7 +8492,7 @@
         "justification": "bending abs 1e-12 rel 1e-8"
       },
       "gaps": [
-        "(1) Only one frequency/elevation published case for full layer geometry (28 GHz, 30 deg). (2) 922-layer sheet columns d, r, h, beta, alpha, a (per-layer geometry) are in the fixture but not asserted per layer, only totals. (3) A1b: per-layer table (Example 1: 183 layers, 1.3-8 km, iLower 489, iUpper 671; Example 2: 100 km, iLower 489, iUpper 923) not used; only 2 summary rows. (4) Section 2.2.2 negative apparent elevation not implemented. (5) Analytical low-elevation check is not independent of rftk's layer gamma."
+        "Per-layer geometry columns of A1a are not asserted per layer; section 2.2.2 (negative apparent elevation) is not implemented."
       ],
       "deps": [
         "PROP-GAS-01",
@@ -8432,12 +8507,8 @@
         "slantPathGasAttenuationP676Annex1"
       ],
       "mathematicalDomain": "elevation 0-90 deg; 'fixed' needs hl=0, hu=100; throws otherwise; negative elevation throws",
-      "testedDomain": "Elevation 0 yes (analytical); 90 yes; negative elevation: throws (feature missing).",
+      "testedDomain": "A1a: 28 GHz, 0 to 100 km, 30 degrees. A1b: the two published height pairs. Elevation 0 and 90 only by non-published checks.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Its named tests assert bit equality with the one-shot call, which is not independent."
-      },
       "defects": []
     },
     {
@@ -8615,23 +8686,18 @@
         "section": "Annex 2",
         "equation": "eq 28-38, Table 4"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/gas.test.ts",
-          "testName": "",
+          "testName": "row %i",
           "class": "published",
-          "origin": "published: ValEx A_Gas_A2_INST 10 rows (rows 24-33), el 45 deg, f = 38.5 and 39.5 GHz only. Annex 1 vs Annex 2 agreement within 10% at 12 GHz, 30 deg is a property test (rftk against itself, not evidence). Eq 30/31/36/37 and Table 4 coefficients read against PDF: consistent.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/gas.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "published: ValEx A_Gas_A2_INST 10 rows (rows 24-33), el 45 deg, f = 38.5 and 39.5 GHz only. Annex 1 vs Annex 2 agreement within 10% at 12 GHz, 30 deg is a property test (rftk against itself, not evidence). Eq 30/31/36/37 and Table 4 coefficients read against PDF: consistent.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "ValEx rev 8.3.0 A_Gas_A2_INST rows 24 to 33 (Excel formulas, independent of rftk); all intermediates and Agas, rel 1e-10",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 instantaneous slant path, SG3 rev 8.3.0 A_Gas_A2_INST"
+          ]
         }
       ],
       "tolerance": {
@@ -8639,7 +8705,7 @@
         "justification": "abs/rel 1e-9"
       },
       "gaps": [
-        "Only 10 published rows at two table-node frequencies and one elevation; hw eq 37 and the water-vapour 22.235/183 GHz region (HW_LINES) untested by published numbers; sheet beyond row 33 not extracted; AOslant/AWslant and a0..d0 columns in fixture are not asserted. Statistical variants (Annex 2 section 2) missing."
+        "hw eq 37 near the 22.235 and 183 GHz water-vapour lines and the a0..d0 coefficients of Table 4 away from 38.5/39.5 GHz are untested by published numbers."
       ],
       "deps": [],
       "auditRows": [
@@ -8650,9 +8716,11 @@
         "P676_ANNEX2_FREQUENCY_RANGE_GHZ",
         "P676_ANNEX2_ELEVATION_RANGE_DEG"
       ],
-      "mathematicalDomain": "1-350 GHz, 5-90 deg",
-      "testedDomain": "Domain edges 1/350 GHz and 5 deg tested for throwing only; no published values at those edges.",
-      "limitations": [],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees",
+      "testedDomain": "38.5 and 39.5 GHz at 45 degrees, ten published rows only. Water-vapour hw (eq 37) at 22.235 and 183 GHz, other Table 4 nodes and other elevations are not covered by any published number.",
+      "limitations": [
+        "Published coverage is two table-node frequencies at one elevation; Annex 2 section 2 (statistical variants) is not implemented."
+      ],
       "defects": []
     },
     {
@@ -8721,50 +8789,49 @@
       "module": "src/propagation/gas.ts",
       "area": "propagation",
       "exportKind": "function-or-arrow-const",
-      "quantity": "e = rho*T/216.7",
-      "units": null,
+      "quantity": "Water-vapour partial pressure e = rho T / 216.7, hPa",
+      "units": "hPa",
       "source": {
-        "publication": "P.676-13 eq 4; P.453-14 eq 8 form",
+        "publication": "ITU-R P.676-13 Annex 1 section 1",
         "revision": "P.676-13",
-        "section": "",
+        "section": "Annex 1, eq 4 (same form P.453-14 and P.835-6 eq 8)",
         "equation": "eq 4"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/gas-annex1-low-elevation.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "Used in every layer of the 922-layer workbook test (e per layer is a fixture column). Published, rel 1e-10.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
           "testFile": "test/gas.test.ts",
-          "testName": "",
+          "testName": "vapourPressureHPa: e = rho T / 216.7 reproduces the published SG3 e column (P.676-13 eq 4)",
           "class": "published",
-          "origin": "Used in every layer of the 922-layer workbook test (e per layer is a fixture column). Published, rel 1e-10.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Expected e values are the ValEx rev 8.3.0 A_Gas_A1_2.2.1a e column (Excel, independent of rftk), rel 1e-10",
+          "independent": true,
+          "describe": [
+            "vapourPressureHPa and gas domain constants against printed values"
+          ]
         }
       ],
       "tolerance": {
-        "value": "rel 1e-10 (double reproduction of closed form)",
-        "justification": "rel 1e-10 (double reproduction of closed form)"
+        "value": "rel 1e-10",
+        "justification": "double reproduction of a closed form computed in Excel"
       },
       "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-GAS-VP"
       ],
-      "mathematicalDomain": "rho>=0, T>0 (throws)",
-      "testedDomain": "Zero rho only via property tests",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Exercised only indirectly through the per-layer test; no equation pinned."
-      },
-      "defects": []
+      "mathematicalDomain": "rho >= 0 g/m3, T > 0 K as a formula; the function does not validate its inputs",
+      "testedDomain": "Published e column of the 922-layer A1a sheet (0 to 100 km, temperatures 187 to 288 K, densities from the standard atmosphere); zero density not run against a published row.",
+      "limitations": [
+        "No input validation: negative density or non-positive temperature returns a number instead of throwing (the previous domain text claimed it throws)."
+      ],
+      "defects": [
+        {
+          "summary": "vapourPressureHPa does not validate rho or T although the matrix domain said it throws",
+          "inDomain": false,
+          "evidence": "src/propagation/gas.ts: e = rho*T/216.7 with no checks"
+        }
+      ]
     },
     {
       "id": "P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM",
@@ -8776,25 +8843,47 @@
       "quantity": "Effective Earth radius used in the P.618-14 step 2 low-elevation slant path",
       "units": "km",
       "source": {
-        "publication": "ITU-R P.618-14 section 2.2.1.1 step 2 (8500 km)",
-        "revision": "P.618-14 / P.676-13",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.618-14 section 2.2.1.1 step 2",
+        "revision": "P.618-14",
+        "section": "section 2.2.1.1 step 2 (Re: effective radius of the Earth, 8 500 km)",
+        "equation": "eq 2 symbol list"
       },
-      "status": "Unverified",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.618-14",
+          "revision": "P.618-14",
+          "section": "section 2.2.1.1 step 2",
+          "value": "Re = 8 500 km",
+          "origin": "Value read from the P.618-14 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain.test.ts",
+          "testName": "P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM is 8500 km (P.618-14 section 2.2.1.1 parameter list)",
+          "class": "published",
+          "origin": "Constant against the printed 8 500 km",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 section 2.2.1.1 constants and step 2 below 5 degrees (rain-p838-p618.py)"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "constant"
       },
-      "gaps": [
-        "Not covered by any audit row set. Source citation is taken from the code comment and has not been checked against the Recommendation text."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [],
       "mathematicalDomain": "constant",
-      "testedDomain": "not audited",
-      "limitations": [],
+      "testedDomain": "Single value; the low-elevation Ls rows check its use.",
+      "limitations": [
+        "The same 8500 km is repeated in gas.ts and smooth-earth.ts rather than in core/constants.ts."
+      ],
       "defects": []
     },
     {
@@ -8807,24 +8896,45 @@
       "quantity": "Accepted frequency range [1, 55] GHz for the P.618-14 rain attenuation function",
       "units": "GHz",
       "source": {
-        "publication": "ITU-R P.618-14 section 2.2.1.1 (domain stated in the code comment: up to 55 GHz)",
-        "revision": "P.618-14 / P.676-13",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.618-14 section 2.2.1.1; P.838-3 section 1",
+        "revision": "P.618-14",
+        "section": "section 2.2.1.1 (frequencies up to 55 GHz); lower bound 1 GHz from P.838-3",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Unverified",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.618-14",
+          "revision": "P.618-14",
+          "section": "section 2.2.1.1",
+          "value": "frequencies up to 55 GHz; P.838-3 starts at 1 GHz",
+          "origin": "Upper bound read from the P.618-14 PDF text; lower bound from P.838-3 Table 5",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain.test.ts",
+          "testName": "P618_RAIN_FREQUENCY_RANGE_GHZ and P618_RAIN_PERCENT_RANGE are 1 to 55 GHz and 0.001 to 5 percent, edges accepted and outside rejected",
+          "class": "published",
+          "origin": "Constants against the printed ranges; edges accepted and outside rejected on rainAttenuationP618",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 section 2.2.1.1 constants and step 2 below 5 degrees (rain-p838-p618.py)"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "constant"
       },
-      "gaps": [
-        "Not covered by any audit row set. Source citation is taken from the code comment and has not been checked against the Recommendation text."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [],
-      "mathematicalDomain": "constant",
-      "testedDomain": "not audited",
+      "mathematicalDomain": "1 to 55 GHz",
+      "testedDomain": "Edges 1 and 55 GHz accepted, 0.99 and 55.1 rejected; published rows 14.25 to 29 GHz.",
       "limitations": [],
       "defects": []
     },
@@ -8838,24 +8948,45 @@
       "quantity": "Accepted exceedance-probability range [0.001, 5] percent for the P.618-14 rain attenuation function",
       "units": "%",
       "source": {
-        "publication": "ITU-R P.618-14 section 2.2.1.1 step 8 (0.001 to 5 percent)",
-        "revision": "P.618-14 / P.676-13",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.618-14 section 2.2.1.1 step 10",
+        "revision": "P.618-14",
+        "section": "section 2.2.1.1 step 10 (0.001% to 5%)",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Unverified",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.618-14",
+          "revision": "P.618-14",
+          "section": "section 2.2.1.1 step 10",
+          "value": "0.001% to 5% of an average year",
+          "origin": "Range read from the P.618-14 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain.test.ts",
+          "testName": "P618_RAIN_FREQUENCY_RANGE_GHZ and P618_RAIN_PERCENT_RANGE are 1 to 55 GHz and 0.001 to 5 percent, edges accepted and outside rejected",
+          "class": "published",
+          "origin": "Constants against the printed ranges; edges accepted and outside rejected on rainAttenuationP618",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 section 2.2.1.1 constants and step 2 below 5 degrees (rain-p838-p618.py)"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "constant"
       },
-      "gaps": [
-        "Not covered by any audit row set. Source citation is taken from the code comment and has not been checked against the Recommendation text."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [],
-      "mathematicalDomain": "constant",
-      "testedDomain": "not audited",
+      "mathematicalDomain": "0.001 to 5 percent",
+      "testedDomain": "Edges 0.001 and 5 accepted, 0.0009 and 5.1 rejected; published rows use 0.01 and other percents in the fixture.",
       "limitations": [],
       "defects": []
     },
@@ -8866,32 +8997,45 @@
       "module": "src/propagation/rain.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "k_H, k_V, alpha_H, alpha_V vs frequency, 1-1000 GHz",
+      "quantity": "Accepted frequency range [1, 1000] GHz of the P.838-3 specific rain attenuation coefficients",
       "units": "GHz",
       "source": {
-        "publication": "P.838-3 eq 2, 3, Tables 1-4",
+        "publication": "ITU-R P.838-3 section 1",
         "revision": "P.838-3",
-        "section": "Tables",
-        "equation": "eq 2, 3, Tables 1-4"
+        "section": "Annex 1 (1 to 1000 GHz) and Table 5",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "",
+          "testName": "P838_FREQUENCY_RANGE_GHZ is 1 to 1000 GHz (P.838-3 section 1); both Table 5 edge rows are met and outside throws",
           "class": "published",
-          "origin": "published: ValEx P.838-3 Sp.Att 64 rows (16 distinct tuples at 14.25 and 29 GHz). Independent, my check: all 115 rows of P.838-3 Table 5 (1-900 GHz) plus the 1000 GHz row vs the code via tsx: 0 rows exceed 2e-3 relative, worst 1.12e-3 at 1.5 GHz, consistent with rounding of the table to 3-4 significant figures. Table 1-4 constants and eq 2-5 match the PDF. Table 5 is not used by repo tests.",
-          "derivedBy": "curated-from-audit-text"
+          "origin": "Printed Table 5 edge rows at 1 and 1000 GHz",
+          "independent": true,
+          "describe": [
+            "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain.test.ts",
+          "testName": "Table 5: every printed row from 1 to 1000 GHz agrees with eq 2 and 3 within half a unit of the last printed digit",
+          "class": "published",
+          "origin": "All 116 rows of P.838-3 Table 5 extracted with pdftotext -table from the PDF",
+          "independent": true,
+          "describe": [
+            "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
+          ]
         }
       ],
       "tolerance": {
         "value": "workbook rows: abs 1e-14/1e-12, rel 1e-10. Table 5: rel 2e-3, justified by 3-4 sig-fig rounding of the printed table",
         "justification": "workbook rows: abs 1e-14/1e-12, rel 1e-10. Table 5: rel 2e-3, justified by 3-4 sig-fig rounding of the printed table"
       },
-      "gaps": [
-        "Add Table 5 as a published test (the registry itself says coefficient curves are 'unverified against a second source'); workbook covers only two frequencies."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-01"
@@ -8900,13 +9044,9 @@
         "rainCoefficientsP838",
         "P838_FREQUENCY_RANGE_GHZ"
       ],
-      "mathematicalDomain": "1-1000 GHz, throws outside",
-      "testedDomain": "Edge 1 and 1000 GHz not in tests; I checked them against Table 5 (1000 GHz: code kH 1.37951 aH 0.63962 kV 1.38215 aV 0.63649 vs table 1.3795/0.6396/1.3822/0.6365).",
+      "mathematicalDomain": "1 to 1000 GHz",
+      "testedDomain": "Table 5 rows from 1 to 1000 GHz (116 frequencies); outside the range throws.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Range constant whose quantity text was copied from the function; no test names the constant."
-      },
       "defects": []
     },
     {
@@ -9030,26 +9170,32 @@
       "source": {
         "publication": "P.838-3 eq 4-5",
         "revision": "P.838-3",
-        "section": "",
+        "section": "section 2, eq 4 and 5",
         "equation": "eq 4-5"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "published: P.838 workbook rows with tau = 0 and 90 only, el 20-86 deg. tau = 45 (circular, the common case) has no published row; analytic check in test/rain.test.ts not read in full.",
-          "derivedBy": "named-in-audit"
+          "testName": "rainPolarizationCoefficientsP838: eq 4 and 5 on Table 5 inputs at oblique tilt and elevations below 20 deg",
+          "class": "analytical",
+          "origin": "Independent Python evaluation of eq 4 and 5 on printed Table 5 values (validation/benchmarks/rain-p838-p618.py); 1e-3 relative for 4-digit inputs",
+          "independent": true,
+          "describe": [
+            "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
+          ]
         },
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "published: P.838 workbook rows with tau = 0 and 90 only, el 20-86 deg. tau = 45 (circular, the common case) has no published row; analytic check in test/rain.test.ts not read in full.",
-          "derivedBy": "named-in-audit"
+          "testName": "row %i",
+          "class": "published",
+          "origin": "ValEx rev 8.3.0 P.838-3 sheet, tilt 0 and 90 at 14.25 and 29 GHz",
+          "independent": true,
+          "describe": [
+            "P.838-3 against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
         }
       ],
       "tolerance": {
@@ -9057,14 +9203,14 @@
         "justification": "rel 1e-10"
       },
       "gaps": [
-        "No published value for oblique tilt (e.g. 45 deg circular) or elevation <20 deg. Registry notes the same gap."
+        "No published rows for oblique tilt; the ValEx fixture has tau 0 and 90 only."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-02"
       ],
       "mathematicalDomain": "elevation, tilt",
-      "testedDomain": "tau 0 and 90 yes; 45 no.",
+      "testedDomain": "Tilt 0 and 90 (published); tilts 0 to 90 and elevations 0 to 60 degrees by the independent eq 4-5 script at 10 to 50 GHz.",
       "limitations": [],
       "defects": []
     },
@@ -9080,26 +9226,32 @@
       "source": {
         "publication": "P.618-14 section 2.2.1.1 step 2 (flat for >=5 deg, curved eq 2 below)",
         "revision": "P.618-14",
-        "section": "section 2.2.1.1",
-        "equation": "eq 2 below)"
+        "section": "section 2.2.1.1 step 2",
+        "equation": "eq 1 and 2"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "",
+          "testName": "row %i",
           "class": "published",
-          "origin": "published: ValEx P.618-14 A_Rain Ls column (el 20-86 deg); analytical table for <5 deg; step at 5 deg tested. I compared steps and the eq 2 form with the PDF: consistent.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "ValEx rev 8.3.0 P.618-14 A_Rain Ls column, elevations 20 to 86 degrees",
+          "independent": true,
+          "describe": [
+            "P.618-14 section 2.2.1.1 against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
         },
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "",
+          "testName": "rainSlantPathLengthKmP618: eq 2 below 5 deg agrees with the independent spherical-shell geometry within 5e-4",
           "class": "analytical",
-          "origin": "published: ValEx P.618-14 A_Rain Ls column (el 20-86 deg); analytical table for <5 deg; step at 5 deg tested. I compared steps and the eq 2 form with the PDF: consistent.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Law-of-cosines slant length in an 8500 km sphere (independent derivation, rain-p838-p618.py), not the printed eq 2",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 section 2.2.1.1 constants and step 2 below 5 degrees (rain-p838-p618.py)"
+          ]
         }
       ],
       "tolerance": {
@@ -9107,21 +9259,17 @@
         "justification": "analytic rel 1e-9"
       },
       "gaps": [
-        "No official row for el<5 deg; the curved-earth branch rests on analytical tests (derived from the Recommendation's formula, same formula)."
+        "No official row for elevation below 5 degrees."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-04"
       ],
       "mathematicalDomain": "elevation (0,90], hR>hs",
-      "testedDomain": "Step at 5 deg yes; el<5 deg analytical only (no published row)",
+      "testedDomain": "Published elevations 20 to 86 degrees; 0.1 to 4.99 degrees against an independent geometric derivation (agreement 5e-4, the h^2 term eq 2 drops); no published row below 5 degrees.",
       "limitations": [
-        "Expected values for el<5 deg are from the same equation as the code (not independent)"
+        "No published Ls below 5 degrees; that branch is checked against the spherical-shell geometry, which agrees with eq 2 only to the dropped h^2 term."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Expected values below 5 deg come from the same equation as the code; the published Ls column is not named."
-      },
       "defects": []
     },
     {
@@ -9176,23 +9324,43 @@
       "module": "src/propagation/scintillation.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "Tropospheric scintillation fade depth A(p), dB",
+      "quantity": "Height of the turbulent layer hL, m",
       "units": "m",
       "source": {
-        "publication": "P.618-14 section 2.4.1 eq 43-49",
+        "publication": "ITU-R P.618-14 section 2.4.1 step 4",
         "revision": "P.618-14",
-        "section": "section 2.4.1",
-        "equation": "eq 43-49"
+        "section": "section 2.4.1 step 4 (hL = 1 000 m)",
+        "equation": "eq 43 symbol list"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.618-14",
+          "revision": "P.618-14",
+          "section": "section 2.4.1 step 4",
+          "value": "hL = 1 000 m",
+          "origin": "Value read from the P.618-14 PDF text after eq 43",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation.test.ts",
+          "testName": "SCINTILLATION_TURBULENCE_HEIGHT_M is 1000 m, the hL stated after eq 43 (P.618-14 section 2.4.1 step 4)",
+          "class": "published",
+          "origin": "Constant against the printed 1 000 m; effect on L is covered by the 48 ValEx rows",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.4.1 step 4 turbulent layer height"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "rel 1e-10 on the 48 rows",
         "justification": "rel 1e-10 on the 48 rows"
       },
-      "gaps": [
-        "DISCREPANCY 1: the Recommendation (P.618-14 2.4.1 as in the PDF I read) states 4 GHz <= f <= 55 GHz. The code and its doc comment, and a test, say 20 GHz as the upper limit and throw from 20 to 55 GHz (suspected: older revision wording). DISCREPANCY 2: Step 6 says when the square-root argument is negative (x >= 7.0) the fade depth for any percentage is zero; the code throws RftkDomainError. DISCREPANCY 3 (minor): the Recommendation's range is 0.01% < p <= 50%; code accepts 0.01 inclusive, which the workbook itself uses, so the code is acceptable. Published coverage is thin: one antenna size and efficiency, two frequencies, x<0.016, so the g(x) region near x=7 and D, eta dependence are not published-tested; no 'A_scint_Deep' / 'A_Scint_Shallow' (multipath section 2.4.2) implementation."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-SCINT-01"
@@ -9201,11 +9369,9 @@
         "scintillationFadeP618",
         "SCINTILLATION_TURBULENCE_HEIGHT_M"
       ],
-      "mathematicalDomain": "As coded: f 4-20 GHz, el 5-90, eta in (0,1], throws when sqrt radicand <0.",
-      "testedDomain": "Domain edges throw-tested; 20 GHz edge is in fixture; 4 and 55 GHz not.",
-      "limitations": [
-        "x >= 7 behaviour not run numerically by me (read from code and PDF)"
-      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "Single value; used in every ValEx scintillation row.",
+      "limitations": [],
       "defects": []
     },
     {
@@ -9434,22 +9600,45 @@
       "module": "src/propagation/smooth-earth.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "Effective and geometric earth radii",
+      "quantity": "Default effective Earth radius, km",
       "units": "km",
       "source": {
-        "publication": "P.526-16 (ae = 8500 km for k=4/3 median; 6371 km); P.834 for k",
+        "publication": "ITU-R P.526-16 section 1",
         "revision": "P.526-16",
-        "section": "",
-        "equation": ""
+        "section": "section 1 (equivalent Earth radius 8 500 km if no other information)",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.526-16",
+          "revision": "P.526-16",
+          "section": "section 1",
+          "value": "equivalent Earth radius of 8 500 km",
+          "origin": "Read from the P.526-16 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth.test.ts",
+          "testName": "SMOOTH_EARTH_DEFAULT_RADIUS_KM is 8500 km, the equivalent Earth radius P.526-16 section 1 gives when no other information is available",
+          "class": "published",
+          "origin": "Constant against the printed 8 500 km",
+          "independent": true,
+          "describe": [
+            "published: P.526-16 earth radii"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "exact"
       },
       "gaps": [
-        "The 6371 and 8500 values are repeated locally in gas.ts, rain.ts and smooth-earth.ts instead of core/constants.ts; inventory expects Earth radii in the constants module."
+        "The 8500 km is repeated locally in gas.ts, rain.ts and smooth-earth.ts instead of core/constants.ts."
       ],
       "deps": [],
       "auditRows": [
@@ -9459,9 +9648,11 @@
         "SMOOTH_EARTH_DEFAULT_RADIUS_KM",
         "SMOOTH_EARTH_GEOMETRIC_RADIUS_KM"
       ],
-      "mathematicalDomain": "constants",
-      "testedDomain": "",
-      "limitations": [],
+      "mathematicalDomain": "constant",
+      "testedDomain": "Single value; used in every smooth-earth case.",
+      "limitations": [
+        "Duplicated across three modules"
+      ],
       "defects": []
     },
     {
@@ -9471,22 +9662,45 @@
       "module": "src/propagation/smooth-earth.ts",
       "area": "propagation",
       "exportKind": "const",
-      "quantity": "Effective and geometric earth radii",
+      "quantity": "Geometric Earth radius used for the k-factor, km",
       "units": "km",
       "source": {
-        "publication": "P.526-16 (ae = 8500 km for k=4/3 median; 6371 km); P.834 for k",
+        "publication": "ITU-R P.526-16 section 4 eq 44 text",
         "revision": "P.526-16",
-        "section": "",
-        "equation": ""
+        "section": "section 4, ae = k x 6 371 km",
+        "equation": null,
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.526-16",
+          "revision": "P.526-16",
+          "section": "section 4 (text with eq 44)",
+          "value": "ae = k x 6 371 km",
+          "origin": "Read from the P.526-16 PDF text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth.test.ts",
+          "testName": "SMOOTH_EARTH_GEOMETRIC_RADIUS_KM is 6371 km, the Earth radius in ae = k x 6371 km (P.526-16 eq 44 text)",
+          "class": "published",
+          "origin": "Constant against the printed 6 371 km",
+          "independent": true,
+          "describe": [
+            "published: P.526-16 earth radii"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact",
         "justification": "exact"
       },
       "gaps": [
-        "The 6371 and 8500 values are repeated locally in gas.ts, rain.ts and smooth-earth.ts instead of core/constants.ts; inventory expects Earth radii in the constants module."
+        "The 6371 km is repeated locally in gas.ts, rain.ts and smooth-earth.ts instead of core/constants.ts."
       ],
       "deps": [],
       "auditRows": [
@@ -9496,9 +9710,11 @@
         "SMOOTH_EARTH_DEFAULT_RADIUS_KM",
         "SMOOTH_EARTH_GEOMETRIC_RADIUS_KM"
       ],
-      "mathematicalDomain": "constants",
-      "testedDomain": "",
-      "limitations": [],
+      "mathematicalDomain": "constant",
+      "testedDomain": "Single value.",
+      "limitations": [
+        "Duplicated across modules"
+      ],
       "defects": []
     },
     {
@@ -9513,18 +9729,21 @@
       "source": {
         "publication": "P.526-16 eq 16",
         "revision": "P.526-16",
-        "section": "",
+        "section": "section 3.1.1.1, eq 16",
         "equation": "eq 16"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/smooth-earth.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "Indirect through rows; P.452-18 differs for horizontal (documented 4.8e-5 dB).",
-          "derivedBy": "curated-from-audit-text"
+          "testName": "smoothEarthBeta: eq 16 for vertical polarization (sea at 10 MHz gives beta 0.517), 1 for horizontal",
+          "class": "analytical",
+          "origin": "Independent standard-library transcription of P.526-16 eq 11a to 19e read against the PDF pages (validation/benchmarks/smooth-earth-p526.py), land, sea and dry ground, 10 MHz to 14.25 GHz, both polarizations; 5e-9 relative",
+          "independent": true,
+          "describe": [
+            "analytical: P.526-16 section 3.1.1 transcription (smooth-earth-p526.py)"
+          ]
         }
       ],
       "tolerance": {
@@ -9537,14 +9756,10 @@
         "PROP-DIFF-03"
       ],
       "mathematicalDomain": "polarization enum",
-      "testedDomain": "both",
+      "testedDomain": "Beta 1 (horizontal) and vertical beta from 0.517 (sea, 10 MHz) to near 1 (land).",
       "limitations": [
         "Cross-edition difference known"
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Tested indirectly through the diffraction rows or by a restatement of the same chain; the minimum-distance factor differs from the printed one (17.4558 vs 17.456)."
-      },
       "defects": []
     },
     {
@@ -9660,18 +9875,21 @@
       "source": {
         "publication": "P.526-16 eq 13",
         "revision": "P.526-16",
-        "section": "",
-        "equation": "eq 13"
+        "section": "section 3.1.1.2, eq 13 to 18b",
+        "equation": "eq 13, 14a, 15a, 16, 17a, 17b, 18, 18a, 18b"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/smooth-earth.test.ts",
-          "testName": "",
+          "testName": "smoothEarthFirstTermLossDb: eq 13 with eq 14a to 18b, both polarizations, land, sea and dry ground",
           "class": "analytical",
-          "origin": "analytical restatement (horizontal) in the test, plus rows.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Independent standard-library transcription of P.526-16 eq 11a to 19e read against the PDF pages (validation/benchmarks/smooth-earth-p526.py), land, sea and dry ground, 10 MHz to 14.25 GHz, both polarizations; 5e-9 relative",
+          "independent": true,
+          "describe": [
+            "analytical: P.526-16 section 3.1.1 transcription (smooth-earth-p526.py)"
+          ]
         }
       ],
       "tolerance": {
@@ -9684,12 +9902,8 @@
         "PROP-DIFF-06"
       ],
       "mathematicalDomain": "d>0 etc.",
-      "testedDomain": "yes",
+      "testedDomain": "11 independent cases, land, sea and dry ground, both polarizations, 10 MHz to 14.25 GHz.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Tested indirectly through the diffraction rows or by a restatement of the same chain; the minimum-distance factor differs from the printed one (17.4558 vs 17.456)."
-      },
       "defects": []
     },
     {
@@ -9704,40 +9918,35 @@
       "source": {
         "publication": "P.526-16 eq 19a-e",
         "revision": "P.526-16",
-        "section": "",
-        "equation": "eq 19a-e"
+        "section": "section 3.1.1.2, eq 19a to 19e",
+        "equation": "eq 19a to 19e"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/smooth-earth.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "through LoS vs trans-horizon rows (LoS rows exercise the interpolation); LoS residual 4.1e-4 dB is partly this function.",
-          "derivedBy": "curated-from-audit-text"
+          "testName": "smoothEarthFirstTermMinDistanceKm: eq 19a to 19e with beta below 1 (vertical over sea)",
+          "class": "analytical",
+          "origin": "Independent standard-library transcription of P.526-16 eq 11a to 19e read against the PDF pages (validation/benchmarks/smooth-earth-p526.py), land, sea and dry ground, 10 MHz to 14.25 GHz, both polarizations; 5e-9 relative",
+          "independent": true,
+          "describe": [
+            "analytical: P.526-16 section 3.1.1 transcription (smooth-earth-p526.py)"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-3 dB",
         "justification": "1e-3 dB"
       },
-      "gaps": [
-        "no direct unit test of the 19a-e intermediates against published numbers."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-DIFF-07"
       ],
       "mathematicalDomain": "positive heights",
-      "testedDomain": "yes",
-      "limitations": [
-        "17.4558 vs 17.456 factor difference documented"
-      ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Tested indirectly through the diffraction rows or by a restatement of the same chain; the minimum-distance factor differs from the printed one (17.4558 vs 17.456)."
-      },
+      "testedDomain": "Same 11 cases including beta below 1 (vertical over sea at 10 and 30 MHz).",
+      "limitations": [],
       "defects": []
     },
     {
@@ -9806,33 +10015,34 @@
       "source": {
         "publication": "P.526-16 eq 11a/12a",
         "revision": "P.526-16",
-        "section": "",
-        "equation": "eq 11a"
+        "section": "section 3.1.1.1, eq 11a and 12a",
+        "equation": "eq 11a, 12a"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/smooth-earth.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "Indirect: through diffraction rows (land only in fixture); sea via my out-of-repo check, 1.5e-5 dB.",
-          "derivedBy": "grep-of-tests-for-export"
+          "testName": "smoothEarthSurfaceAdmittance: eq 11a and 12a over land, sea and dry ground, 10 MHz to 14.25 GHz",
+          "class": "analytical",
+          "origin": "Independent standard-library transcription of P.526-16 eq 11a to 19e read against the PDF pages (validation/benchmarks/smooth-earth-p526.py), land, sea and dry ground, 10 MHz to 14.25 GHz, both polarizations; 5e-9 relative",
+          "independent": true,
+          "describe": [
+            "analytical: P.526-16 section 3.1.1 transcription (smooth-earth-p526.py)"
+          ]
         }
       ],
       "tolerance": {
         "value": "see PROP-DIFF-01",
         "justification": "see PROP-DIFF-01"
       },
-      "gaps": [
-        "No direct published K value."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-DIFF-02"
       ],
       "mathematicalDomain": "throws for K>1, f<10 MHz",
-      "testedDomain": "K>1 throw tested",
+      "testedDomain": "Land (22, 0.003), sea (80, 5) and dry (3, 1e-4) ground, 10 MHz to 14.25 GHz, ae 8500 km; K above 1 throws.",
       "limitations": [],
       "defects": []
     },

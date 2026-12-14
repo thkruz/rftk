@@ -1,11 +1,16 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  P676_ANNEX2_ELEVATION_RANGE_DEG,
+  P676_ANNEX2_FREQUENCY_RANGE_GHZ,
+  P676_FREQUENCY_RANGE_GHZ,
+  P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM,
   RftkDomainError,
   radioRefractiveIndexP453,
   referenceAtmosphereP835,
   slantPathGasAttenuationP676Annex1,
   slantPathGasAttenuationP676Annex2,
   specificGasAttenuationP676,
+  vapourPressureHPa,
 } from '../src';
 import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
 import { recorder } from '../validation/lib/recorder';
@@ -283,5 +288,42 @@ describe('gas: limits, properties and invalid input', () => {
         layering: 'scaled',
       }),
     ).toThrow(RftkDomainError);
+  });
+});
+
+describe('vapourPressureHPa and gas domain constants against printed values', () => {
+  it('vapourPressureHPa: e = rho T / 216.7 reproduces the published SG3 e column (P.676-13 eq 4)', () => {
+    const fx = loadFixture(
+      'sg3-valex-8.3.0/p676-13-specific-attenuation-intermediates.json',
+      { f: 'GHz', p_dry: 'hPa', T: 'K', rho: 'g/m3' },
+      5,
+    );
+    for (const row of fx.rows) {
+      const v = row.values as Record<string, number>;
+      expect(Math.abs(vapourPressureHPa(v.rho!, v.T!) - v.e!)).toBeLessThan(1e-14 + 1e-12 * v.e!);
+    }
+    expect(vapourPressureHPa(0, 288.15)).toBe(0);
+  });
+
+  it('P676_FREQUENCY_RANGE_GHZ is the 1 to 1000 GHz range of P.676-13 Annex 1 and bounds the line-by-line function', () => {
+    expect([...P676_FREQUENCY_RANGE_GHZ]).toEqual([1, 1000]);
+    const base = { dryPressureHPa: 1013.25, temperatureK: 288.15, waterVapourDensityGm3: 7.5 };
+    expect(() => specificGasAttenuationP676({ ...base, frequencyGHz: 1 })).not.toThrow();
+    expect(() => specificGasAttenuationP676({ ...base, frequencyGHz: 1000 })).not.toThrow();
+    expect(() => specificGasAttenuationP676({ ...base, frequencyGHz: 0.99 })).toThrow(RangeError);
+    expect(() => specificGasAttenuationP676({ ...base, frequencyGHz: 1000.01 })).toThrow(RangeError);
+  });
+
+  it('P676_ANNEX2_FREQUENCY_RANGE_GHZ and P676_ANNEX2_ELEVATION_RANGE_DEG are 1 to 350 GHz and 5 to 90 degrees (P.676-13 Annex 2 introduction)', () => {
+    expect([...P676_ANNEX2_FREQUENCY_RANGE_GHZ]).toEqual([1, 350]);
+    expect([...P676_ANNEX2_ELEVATION_RANGE_DEG]).toEqual([5, 90]);
+    const base = { surfacePressureHPa: 1013.25, surfaceTemperatureK: 288.15, surfaceWaterVapourDensityGm3: 7.5 };
+    expect(() => slantPathGasAttenuationP676Annex2({ ...base, frequencyGHz: 350, elevationDeg: 5 })).not.toThrow();
+    expect(() => slantPathGasAttenuationP676Annex2({ ...base, frequencyGHz: 350.1, elevationDeg: 45 })).toThrow(RangeError);
+    expect(() => slantPathGasAttenuationP676Annex2({ ...base, frequencyGHz: 20, elevationDeg: 4.9 })).toThrow(RangeError);
+  });
+
+  it('P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM is the geometric height of the 84.852 km geopotential top, printed as 86 km (P.835-6 eq 1b)', () => {
+    expect(Math.abs(P835_GEOPOTENTIAL_TOP_GEOMETRIC_KM - 86)).toBeLessThan(1e-4);
   });
 });

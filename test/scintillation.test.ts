@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { RftkDomainError, scintillationFadeP618, scintillationPercentFactor } from '../src';
+import { RftkDomainError, SCINTILLATION_TURBULENCE_HEIGHT_M, scintillationFadeP618, scintillationPercentFactor } from '../src';
 import { conflictingExpectations, loadFixture, type Tolerance } from '../validation/lib/fixtures';
 import { recorder } from '../validation/lib/recorder';
 
@@ -214,5 +214,11 @@ describe('scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade fo
     expect(r.x).toBeCloseTo(7.01, 12);
     expect(r.antennaAveragingFactor).toBe(0);
     expect(r.fadeDepthDb).toBe(0);
+  });
+});
+
+describe('published: P.618-14 section 2.4.1 step 4 turbulent layer height', () => {
+  it('SCINTILLATION_TURBULENCE_HEIGHT_M is 1000 m, the hL stated after eq 43 (P.618-14 section 2.4.1 step 4)', () => {
+    expect(SCINTILLATION_TURBULENCE_HEIGHT_M).toBe(1000);
   });
 });
