@@ -91,7 +91,8 @@ export function reflectionFromVswr(vswr: number): number {
 /**
  * Non-relativistic one-way Doppler shift for a source/observer separating at `rangeRateMPerS`.
  * Sign convention: positive range rate = receding = negative shift. Returns the shift in Hz.
- * Relative error vs the relativistic form is of order (v/c), about 3e-5 at 10 km/s (documented, not hidden).
+ * Relative error vs the exact relativistic form sqrt((1 - b)/(1 + b)) - 1 (b = v/c) is about v/(2c): 1.7e-5 at 10 km/s
+ * (v/c = 3.3e-5); checked by the exact expression in Python, not by rftk.
  */
 export function dopplerShiftHz(params: { carrierHz: number; rangeRateMPerS: number }): number {
   requirePositive('carrierHz', params.carrierHz, 'Hz');

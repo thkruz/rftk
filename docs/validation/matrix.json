@@ -2487,7 +2487,7 @@
       "mathematicalDomain": "carrier > 0, range rate finite; |v| << c assumed, no check for |v| >= c.",
       "testedDomain": "sign and zero only; |v| near c not tested.",
       "limitations": [
-        "Docstring gives the error vs relativistic as about 3e-5 at 10 km/s (v/c = 3.3e-5); I measured 1.7e-5 relative (about v/(2c)) for the receding case. Docstring overstates by about 2x; not a numerical error in the function."
+        "Docstring corrected 2026-12-14: first-order error against the exact relativistic shift is about v/(2c), 1.7e-5 at 10 km/s (it said 3e-5). No numerical change."
       ],
       "defects": []
     },
