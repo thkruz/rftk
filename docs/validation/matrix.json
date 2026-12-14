@@ -8285,7 +8285,7 @@
           "testFile": "test/scintillation.test.ts",
           "testName": "P.618-14 eq 42-49 analytical, 30 GHz",
           "class": "analytical",
-          "origin": "Independent Python transcription of P.618-14 eq 42-49 (scratch ref.py, not rftk); the workbook has no row above 20 GHz",
+          "origin": "Independent Python transcription of P.618-14 eq 42-49 (validation/benchmarks/p618-scintillation.py, not rftk); the workbook has no row above 20 GHz",
           "independent": true,
           "describe": [
             "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
@@ -8345,6 +8345,50 @@
           "describe": [
             "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation.test.ts",
+          "testName": "step 6 boundary: x = 6.99 is below the threshold and gives the equation value",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p618-scintillation.py (independent plain-Python transcription, no rftk): x = 6.99, nonzero reference fade 0.0012168903541968452 dB; 20 GHz, 90 deg, eta 1",
+          "independent": true,
+          "describe": [
+            "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation.test.ts",
+          "testName": "step 6 boundary: x = 7 exactly gives zero fade although the radicand is +6.05e-6",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p618-scintillation.py (independent plain-Python transcription, no rftk): x = 7 exactly, radicand +6.05e-6; 20 GHz, 90 deg, eta 1",
+          "independent": true,
+          "describe": [
+            "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation.test.ts",
+          "testName": "step 6 boundary: x = 7.001 gives zero fade although the radicand is +1.24e-6",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p618-scintillation.py (independent plain-Python transcription, no rftk): x = 7.001, radicand +1.24e-6; 20 GHz, 90 deg, eta 1",
+          "independent": true,
+          "describe": [
+            "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation.test.ts",
+          "testName": "step 6 boundary: x = 7.01 gives zero fade (radicand -4.2e-5)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p618-scintillation.py (independent plain-Python transcription, no rftk): x = 7.01, radicand -4.2e-5; 20 GHz, 90 deg, eta 1",
+          "independent": true,
+          "describe": [
+            "scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7"
+          ]
         }
       ],
       "tolerance": {
@@ -8365,7 +8409,9 @@
       "mathematicalDomain": "f 4-55 GHz, elevation 5-90 deg, p 0.01-50 %, eta in (0,1], D > 0; x >= 7 returns zero fade (step 6).",
       "testedDomain": "f 4, 14.25, 20, 30, 50, 55 GHz (4 GHz only as a no-throw edge); elevation 5-90 deg; p 0.01, 0.1, 1, 50 %; D 0.6-20 m; eta 0.5-1; x from 0.003 to 9.76 including x >= 7 (zero fade) at 20 and 50 GHz.",
       "limitations": [
-        "g(x) near the x = 7 zero crossing is tested only at x = 7.38 and 9.76 (zero) and x <= 0.016 (nonzero); the continuous approach to zero is not tested"
+        "g(x) near the x = 7 threshold is tested at x = 6.99 (nonzero), 7 exactly, 7.001, 7.01, 7.38 and 9.76 (zero) and x <= 0.016 (nonzero); between 6.99 and 7 the approach to zero is not tested",
+        "Rounded-coefficient discrepancy: step 6 says the fade is zero for x >= 7.0, but with the published rounded coefficients the g(x) radicand is still positive at x = 7.000 (+6.05e-6) and x = 7.001 (+1.24e-6) and turns negative only near x = 7.0013 (-4.2e-5 at x = 7.010). rftk applies the stated threshold x >= 7 explicitly, so 7.0 <= x < 7.0013 returns zero where the bare equation would give a tiny nonzero g. Below 7 a negative radicand cannot occur; the code throws RangeError if it ever does.",
+        "Independent reference: validation/benchmarks/p618-scintillation.py (plain Python, no rftk import)"
       ],
       "defects": []
     },

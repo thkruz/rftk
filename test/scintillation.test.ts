@@ -113,7 +113,7 @@ describe('scintillation: analytical checks, domain and mutations', () => {
 describe('scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7', () => {
   // The SG3 ValEx workbook (8.3.0 and 8.3.1) has A_Scint rows at 14.25 and 20 GHz only, so no workbook row exists
   // above 20 GHz. Expected values below come from an independent Python transcription of eq 42-49 (not rftk), run
-  // by hand: D:/code/tmp/rftk-audit/scint-scratch/ref.py. Chain of ~25 operations in doubles: rel 1e-9 is ample.
+  // by hand: validation/benchmarks/p618-scintillation.py. Chain of ~25 operations in doubles: rel 1e-9 is ample.
   const cases = [
     {
       name: '30 GHz',
@@ -176,6 +176,43 @@ describe('scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade fo
       percent: 1,
     });
     expect(r.x).toBeGreaterThan(9.7);
+    expect(r.fadeDepthDb).toBe(0);
+  });
+
+  // Boundary of step 6 (threshold x >= 7.0). Reference: validation/benchmarks/p618-scintillation.py (not rftk).
+  // 20 GHz, 90 deg, eta 1, p 1 %, Nwet 60; D solved from x = 1.22 D^2 f / L, L = 2000 / (sqrt(1 + 2.35e-4) + 1).
+  // The rounded coefficients leave the radicand positive at x = 7.000 (+6.05e-6) and 7.001 (+1.24e-6); the stated
+  // threshold, not the radicand sign, decides.
+  const edge = (D: number) =>
+    scintillationFadeP618({ frequencyGHz: 20, elevationDeg: 90, antennaDiameterM: D, antennaEfficiency: 1, nWet: 60, percent: 1 });
+
+  it('step 6 boundary: x = 6.99 is below the threshold and gives the equation value', () => {
+    const r = edge(16.925087337530137);
+    expect(r.x).toBeCloseTo(6.99, 12);
+    const g = 0.007360796255118136;
+    const fade = 0.0012168903541968452;
+    expect(Math.abs(r.antennaAveragingFactor - g) / g).toBeLessThan(1e-9);
+    expect(Math.abs(r.fadeDepthDb - fade) / fade).toBeLessThan(1e-9);
+  });
+
+  it('step 6 boundary: x = 7 exactly gives zero fade although the radicand is +6.05e-6', () => {
+    const r = edge(16.93718965394072);
+    expect(r.x).toBe(7);
+    expect(r.antennaAveragingFactor).toBe(0);
+    expect(r.fadeDepthDb).toBe(0);
+  });
+
+  it('step 6 boundary: x = 7.001 gives zero fade although the radicand is +1.24e-6', () => {
+    const r = edge(16.938399409997686);
+    expect(r.x).toBeCloseTo(7.001, 12);
+    expect(r.antennaAveragingFactor).toBe(0);
+    expect(r.fadeDepthDb).toBe(0);
+  });
+
+  it('step 6 boundary: x = 7.01 gives zero fade (radicand -4.2e-5)', () => {
+    const r = edge(16.949283328922501);
+    expect(r.x).toBeCloseTo(7.01, 12);
+    expect(r.antennaAveragingFactor).toBe(0);
     expect(r.fadeDepthDb).toBe(0);
   });
 });
