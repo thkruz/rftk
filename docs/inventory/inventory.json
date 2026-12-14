@@ -2958,9 +2958,7 @@
     "plane": "selected tap point with instrument input at coupler tap",
     "assumptions": "Auto RBW = span/300 in 1-3 steps; ENBW = 1.065 RBW; line noise + instrument noise power-summed (not coupling-referred).",
     "validity": "",
-    "references": [
-      "Keysight AN 150"
-    ],
+    "references": [],
     "tests": [
       "test/reference/analyzer.reference.test.ts",
       "test/equipment/real-time-spectrum-analyzer/rbw-coupling.test.ts"
@@ -2972,9 +2970,19 @@
     "dependencies": [
       "NOISE-KTB-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "Ported: ENBW factor and kT0 B + NF. Not ported: autoRbwHz (span/300 1-3 steps, UI choice), coupling-offset raise of the floor, instrument/line noise power sum (SignalRange state), MAX_SPAN_TO_RBW cap.",
+    "validationClass": "analytical + regression",
+    "referenceProvenance": "kT0 B + NF and the Gaussian ENBW integral are derived in the test (Simpson integral of exp(-4 ln2 f^2/RBW^2)); -173.975 dBm/Hz from CODATA/SI k via python. Keysight AN 150 (HQ record keysight-an150) is aiProcessing excluded and is not cited.",
+    "operatingDomain": "noiseFigureDb >= 0, noiseBandwidthHz > 0, temperatureK > 0; Gaussian RBW only (no other filter shapes)",
+    "tolerance": "1e-5 dB (python 8-digit expected); ENBW 1e-9 Hz relative to 1 kHz RBW",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "gaussianRbwNoiseBandwidthHz",
+      "analyzerNoiseFloorDbm",
+      "GAUSSIAN_RBW_ENBW_FACTOR"
+    ]
   },
   {
     "id": "SA-DET-01",
@@ -3003,9 +3011,23 @@
     ],
     "ownership": "split",
     "dependencies": [],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": "Detector statistics (-2.51 dB bias, 5.57 dB sigma) rftk; display shaping is SignalRange."
+    "notes": "Ported: detector bias/sigma, peak bias (quadrature, replaces SignalRange sampling), signal through Gaussian RBW for a flat rectangle or CW. Not ported: MAX_VIDEO_AVERAGES cap of 16, gammaMean_ normal approximation (floor 0.01), 0.999999 draw clamp, raised-cosine roll-off smoothing (sigma = 0.2 Rs/2.56), erf of A&S 7.1.26 (replaced by series/continued-fraction erfc), rendering and phase-noise skirts.",
+    "validationClass": "analytical + published (math constants) + regression",
+    "referenceProvenance": "Euler-Mascheroni constant per Abramowitz and Stegun 6.1.3; bias/sigma derived (E ln X = -gamma, Var ln X = pi^2/6 for X~Exp(1)) and integrated numerically in the test; peak-of-M checked against the exact alternating binomial sum. AN 150 excluded, not cited.",
+    "operatingDomain": "noise-like input (exponential power), independent bins; peak binsPerPoint >= 1",
+    "tolerance": "bias/sigma 1e-7 dB; peak vs exact sum 5e-7 dB",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "LOG_DETECTED_NOISE_BIAS_DB",
+      "LOG_DETECTED_NOISE_STD_DB",
+      "detectorNoiseBiasDb",
+      "displayedAverageNoiseLevelDbm",
+      "logDetectedNoiseStdDb",
+      "noiseDensityFromReadingDbmPerHz",
+      "gaussianRbwSignalReadingDbm"
+    ]
   },
   {
     "id": "SA-CHPWR-01",
@@ -3023,9 +3045,17 @@
     "deviations": [],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "missing",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "SignalRange has no integrated-power helper; function written new from the PSD definition. Occupied bandwidth and ACPR not done.",
+    "validationClass": "analytical",
+    "referenceProvenance": "Integral of the PSD (reading / ENBW) over bins; closed forms and a Simpson-computed rectangular signal swept through the filter, in the test.",
+    "operatingDomain": "binSpacingHz > 0, noiseBandwidthHz > 0, finite bin powers in dBm; caller selects bins and corrects log-detector bias",
+    "tolerance": "1e-9 dB for closed forms; 1e-4 dB for the swept-signal recovery (tail truncation)",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "channelPowerDbm"
+    ]
   },
   {
     "id": "INTF-CI-01",
