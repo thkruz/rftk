@@ -1,7 +1,7 @@
 # rftk validation closeout: rows that are not Verified
 
 Prepared 2026-12-14 against matrix `docs/validation/matrix.json` (260 rows after this branch). Every row whose status is
-Implemented (9) or Unverified (3) is listed; Policy and Missing rows are excluded. Nothing here is promoted: each row
+Implemented (9) or Unverified (3) was listed at preparation; rows 1 to 3 were verified afterwards on branch verify/imd-amp and their sections below are kept as the record; Policy and Missing rows are excluded. Nothing here is promoted: each row
 below says what is needed to promote it. Sources are the matrix fields (`gaps`, `downgrade`, `limitations`) and the audit
 result files under the audit scratch directory (`p2hw-result.md`, `refs-result.md`, `p2link-result.md`, `refs2-result.md`).
 
@@ -16,9 +16,9 @@ it is a policy choice, so rows that depend on it are marked "needs Ted: confirm"
 
 | # | Row | Module | Status | Blocker | Effort | Needs Ted |
 |---|-----|--------|--------|---------|--------|-----------|
-| 1 | `twoToneResponse` | `src/amplifier/intermodulation.ts` | Implemented | missing source, modelling question | M | yes |
-| 2 | `carrierToIm3Db` | `src/amplifier/intermodulation.ts` | Implemented | same as row 1 | S after row 1 | with row 1 |
-| 3 | `amplifierFromDatasheet` | `src/amplifier/models.ts` | Implemented | modelling question (construction, not a standard) | S | yes |
+| 1 | `twoToneResponse` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none; derivation `two-tone-envelope`, time-domain FFT reference | done | no |
+| 2 | `carrierToIm3Db` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none | done | no |
+| 3 | `amplifierFromDatasheet` | `src/amplifier/models.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none; open defect outside the domain: Saleh ignores `psatDbm` (`it.fails` test) | done | no |
 | 4 | `dishPatternGainDbi` | `src/antenna/dish.ts` | Unverified | modelling question, missing independent evidence | M | yes |
 | 5 | `dishPointingLossDb` | `src/antenna/dish.ts` | Unverified | inherits row 4 | S after row 4 | with row 4 |
 | 6 | `linearPolarizationLossWithXpdDb` | `src/antenna/polarization.ts` | Unverified | missing source, modelling question | S | yes |

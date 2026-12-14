@@ -2,9 +2,9 @@
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
  "revision": "3f3e1ed-dirty",
- "generated": "2026-12-14T21:53:31.308Z",
+ "generated": "2026-12-14T21:56:46.092Z",
  "node": "v24.22.1",
- "totalCases": 9939,
+ "totalCases": 10107,
  "problems": [],
  "models": [
   {
@@ -397,8 +397,8 @@
      "coveredBy": "analytical"
     }
    ],
-   "outputs": 13,
-   "cases": 13,
+   "outputs": 181,
+   "cases": 181,
    "failed": 0,
    "uncoveredBranches": []
   },
@@ -820,6 +820,4206 @@
     "p50": 2.6645352591003757e-15,
     "p95": 2.6645352591003757e-15,
     "max": 2.6645352591003757e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.666666887307656e-11,
+   "maxRelError": 5.114615303951604e-13,
+   "meanSignedError": 2.666666887307656e-11,
+   "worstCase": "rapp-s1--10-cim3",
+   "errorPercentiles": {
+    "p50": 2.666666887307656e-11,
+    "p95": 2.666666887307656e-11,
+    "max": 2.666666887307656e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6794566565513378e-11,
+   "maxRelError": 7.609271229266554e-13,
+   "meanSignedError": -2.6794566565513378e-11,
+   "worstCase": "rapp-s1--10-im3",
+   "errorPercentiles": {
+    "p50": 2.6794566565513378e-11,
+    "p95": 2.6794566565513378e-11,
+    "max": 2.6794566565513378e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3145040611561853e-13,
+   "maxRelError": 7.766586822233695e-15,
+   "meanSignedError": -1.3145040611561853e-13,
+   "worstCase": "rapp-s1--10-pertone",
+   "errorPercentiles": {
+    "p50": 1.3145040611561853e-13,
+    "p95": 1.3145040611561853e-13,
+    "max": 1.3145040611561853e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.667945864232024e-10,
+   "maxRelError": 3.702859363387228e-12,
+   "meanSignedError": 2.667945864232024e-10,
+   "worstCase": "rapp-s1--20-cim3",
+   "errorPercentiles": {
+    "p50": 2.667945864232024e-10,
+    "p95": 2.667945864232024e-10,
+    "max": 2.667945864232024e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6695090582506964e-10,
+   "maxRelError": 4.10265935225461e-12,
+   "meanSignedError": -2.6695090582506964e-10,
+   "worstCase": "rapp-s1--20-im3",
+   "errorPercentiles": {
+    "p50": 2.6695090582506964e-10,
+    "p95": 2.6695090582506964e-10,
+    "max": 2.6695090582506964e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5720758028692217e-13,
+   "maxRelError": 2.2512283152427966e-14,
+   "meanSignedError": -1.5720758028692217e-13,
+   "worstCase": "rapp-s1--20-pertone",
+   "errorPercentiles": {
+    "p50": 1.5720758028692217e-13,
+    "p95": 1.5720758028692217e-13,
+    "max": 1.5720758028692217e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--30-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6206095071756863e-9,
+   "maxRelError": 2.847183318692804e-11,
+   "meanSignedError": 2.6206095071756863e-9,
+   "worstCase": "rapp-s1--30-cim3",
+   "errorPercentiles": {
+    "p50": 2.6206095071756863e-9,
+    "p95": 2.6206095071756863e-9,
+    "max": 2.6206095071756863e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--30-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6207516157228383e-9,
+   "maxRelError": 2.7571439929476386e-11,
+   "meanSignedError": -2.6207516157228383e-9,
+   "worstCase": "rapp-s1--30-im3",
+   "errorPercentiles": {
+    "p50": 2.6207516157228383e-9,
+    "p95": 2.6207516157228383e-9,
+    "max": 2.6207516157228383e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--30-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.438849039914203e-13,
+   "maxRelError": 4.778719005337034e-14,
+   "meanSignedError": -1.438849039914203e-13,
+   "worstCase": "rapp-s1--30-pertone",
+   "errorPercentiles": {
+    "p50": 1.438849039914203e-13,
+    "p95": 1.438849039914203e-13,
+    "max": 1.438849039914203e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--40-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6556392640486592e-8,
+   "maxRelError": 2.3702325151037656e-10,
+   "meanSignedError": 2.6556392640486592e-8,
+   "worstCase": "rapp-s1--40-cim3",
+   "errorPercentiles": {
+    "p50": 2.6556392640486592e-8,
+    "p95": 2.6556392640486592e-8,
+    "max": 2.6556392640486592e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--40-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6556534749033744e-8,
+   "maxRelError": 2.123645075452297e-10,
+   "meanSignedError": -2.6556534749033744e-8,
+   "worstCase": "rapp-s1--40-im3",
+   "errorPercentiles": {
+    "p50": 2.6556534749033744e-8,
+    "p95": 2.6556534749033744e-8,
+    "max": 2.6556534749033744e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--40-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5276668818842154e-13,
+   "maxRelError": 1.174192169177332e-14,
+   "meanSignedError": -1.5276668818842154e-13,
+   "worstCase": "rapp-s1--40-pertone",
+   "errorPercentiles": {
+    "p50": 1.5276668818842154e-13,
+    "p95": 1.5276668818842154e-13,
+    "max": 1.5276668818842154e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--5-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.72546479513403e-12,
+   "maxRelError": 2.060666159232063e-13,
+   "meanSignedError": 8.72546479513403e-12,
+   "worstCase": "rapp-s1--5-cim3",
+   "errorPercentiles": {
+    "p50": 8.72546479513403e-12,
+    "p95": 8.72546479513403e-12,
+    "max": 8.72546479513403e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--5-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.86757334228605e-12,
+   "maxRelError": 4.3143340134824836e-13,
+   "meanSignedError": -8.86757334228605e-12,
+   "worstCase": "rapp-s1--5-im3",
+   "errorPercentiles": {
+    "p50": 8.86757334228605e-12,
+    "p95": 8.86757334228605e-12,
+    "max": 8.86757334228605e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--5-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4566126083082054e-13,
+   "maxRelError": 6.685025784926749e-15,
+   "meanSignedError": -1.4566126083082054e-13,
+   "worstCase": "rapp-s1--5-pertone",
+   "errorPercentiles": {
+    "p50": 1.4566126083082054e-13,
+    "p95": 1.4566126083082054e-13,
+    "max": 1.4566126083082054e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--50-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.664600060597877e-7,
+   "maxRelError": 2.018006404314347e-9,
+   "meanSignedError": 2.664600060597877e-7,
+   "worstCase": "rapp-s1--50-cim3",
+   "errorPercentiles": {
+    "p50": 2.664600060597877e-7,
+    "p95": 2.664600060597877e-7,
+    "max": 2.664600060597877e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--50-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6646014816833485e-7,
+   "maxRelError": 1.718526560627535e-9,
+   "meanSignedError": -2.6646014816833485e-7,
+   "worstCase": "rapp-s1--50-im3",
+   "errorPercentiles": {
+    "p50": 2.6646014816833485e-7,
+    "p95": 2.6646014816833485e-7,
+    "max": 2.6646014816833485e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1--50-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-13,
+   "maxRelError": 6.175865033818822e-15,
+   "meanSignedError": -1.4210854715202004e-13,
+   "worstCase": "rapp-s1--50-pertone",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-13,
+    "p95": 1.4210854715202004e-13,
+    "max": 1.4210854715202004e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-0-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.9842794901924208e-12,
+   "maxRelError": 9.056834896181897e-14,
+   "meanSignedError": 2.9842794901924208e-12,
+   "worstCase": "rapp-s1-0-cim3",
+   "errorPercentiles": {
+    "p50": 2.9842794901924208e-12,
+    "p95": 2.9842794901924208e-12,
+    "max": 2.9842794901924208e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-0-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.0970781494943367e-12,
+   "maxRelError": 4.720111575651808e-13,
+   "meanSignedError": -3.0970781494943367e-12,
+   "worstCase": "rapp-s1-0-im3",
+   "errorPercentiles": {
+    "p50": 3.0970781494943367e-12,
+    "p95": 3.0970781494943367e-12,
+    "max": 3.0970781494943367e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-0-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 4.308093870446652e-15,
+   "meanSignedError": -1.1368683772161603e-13,
+   "worstCase": "rapp-s1-0-pertone",
+   "errorPercentiles": {
+    "p50": 1.1368683772161603e-13,
+    "p95": 1.1368683772161603e-13,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.872457909892546e-13,
+   "maxRelError": 2.1427238555908578e-14,
+   "meanSignedError": 3.872457909892546e-13,
+   "worstCase": "rapp-s1-10-cim3",
+   "errorPercentiles": {
+    "p50": 3.872457909892546e-13,
+    "p95": 3.872457909892546e-13,
+    "max": 3.872457909892546e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.4586556668946287e-13,
+   "maxRelError": 2.951373771327356e-14,
+   "meanSignedError": -4.4586556668946287e-13,
+   "worstCase": "rapp-s1-10-im3",
+   "errorPercentiles": {
+    "p50": 4.4586556668946287e-13,
+    "p95": 4.4586556668946287e-13,
+    "max": 4.4586556668946287e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080802e-14,
+   "maxRelError": 1.7132014739221534e-15,
+   "meanSignedError": -5.684341886080802e-14,
+   "worstCase": "rapp-s1-10-pertone",
+   "errorPercentiles": {
+    "p50": 5.684341886080802e-14,
+    "p95": 5.684341886080802e-14,
+    "max": 5.684341886080802e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-14-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3855583347321954e-13,
+   "maxRelError": 9.52627639384857e-15,
+   "meanSignedError": 1.3855583347321954e-13,
+   "worstCase": "rapp-s1-14-cim3",
+   "errorPercentiles": {
+    "p50": 1.3855583347321954e-13,
+    "p95": 1.3855583347321954e-13,
+    "max": 1.3855583347321954e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-14-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8118839761882555e-13,
+   "maxRelError": 9.056148477215673e-15,
+   "meanSignedError": -1.8118839761882555e-13,
+   "worstCase": "rapp-s1-14-im3",
+   "errorPercentiles": {
+    "p50": 1.8118839761882555e-13,
+    "p95": 1.8118839761882555e-13,
+    "max": 1.8118839761882555e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-14-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.263256414560601e-14,
+   "maxRelError": 1.233873188435375e-15,
+   "meanSignedError": -4.263256414560601e-14,
+   "worstCase": "rapp-s1-14-pertone",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.263256414560601e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 6.142483935651311e-16,
+   "meanSignedError": 7.105427357601002e-15,
+   "worstCase": "rapp-s1-20-cim3",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1316282072803006e-14,
+   "maxRelError": 8.887815451781103e-16,
+   "meanSignedError": -2.1316282072803006e-14,
+   "worstCase": "rapp-s1-20-im3",
+   "errorPercentiles": {
+    "p50": 2.1316282072803006e-14,
+    "p95": 2.1316282072803006e-14,
+    "max": 2.1316282072803006e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 3.9972710585975156e-16,
+   "meanSignedError": -1.4210854715202004e-14,
+   "worstCase": "rapp-s1-20-pertone",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-3-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5845103007450234e-12,
+   "maxRelError": 5.711017737282138e-14,
+   "meanSignedError": 1.5845103007450234e-12,
+   "worstCase": "rapp-s1-3-cim3",
+   "errorPercentiles": {
+    "p50": 1.5845103007450234e-12,
+    "p95": 1.5845103007450234e-12,
+    "max": 1.5845103007450234e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-3-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.695532603207539e-12,
+   "maxRelError": 1.5024121041387948e-12,
+   "meanSignedError": -1.695532603207539e-12,
+   "worstCase": "rapp-s1-3-im3",
+   "errorPercentiles": {
+    "p50": 1.695532603207539e-12,
+    "p95": 1.695532603207539e-12,
+    "max": 1.695532603207539e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-3-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1013412404281553e-13,
+   "maxRelError": 3.8143883880760585e-15,
+   "meanSignedError": -1.1013412404281553e-13,
+   "worstCase": "rapp-s1-3-pertone",
+   "errorPercentiles": {
+    "p50": 1.1013412404281553e-13,
+    "p95": 1.1013412404281553e-13,
+    "max": 1.1013412404281553e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-6-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.739675649849232e-13,
+   "maxRelError": 3.7844586652936625e-14,
+   "meanSignedError": 8.739675649849232e-13,
+   "worstCase": "rapp-s1-6-cim3",
+   "errorPercentiles": {
+    "p50": 8.739675649849232e-13,
+    "p95": 8.739675649849232e-13,
+    "max": 8.739675649849232e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-6-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.769962616701378e-13,
+   "maxRelError": 1.2334985006312754e-13,
+   "meanSignedError": -9.769962616701378e-13,
+   "worstCase": "rapp-s1-6-im3",
+   "errorPercentiles": {
+    "p50": 9.769962616701378e-13,
+    "p95": 9.769962616701378e-13,
+    "max": 9.769962616701378e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-6-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0302869668521453e-13,
+   "maxRelError": 3.321992608444005e-15,
+   "meanSignedError": -1.0302869668521453e-13,
+   "worstCase": "rapp-s1-6-pertone",
+   "errorPercentiles": {
+    "p50": 1.0302869668521453e-13,
+    "p95": 1.0302869668521453e-13,
+    "max": 1.0302869668521453e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-8-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.897504706808832e-13,
+   "maxRelError": 2.891206699708067e-14,
+   "meanSignedError": 5.897504706808832e-13,
+   "worstCase": "rapp-s1-8-cim3",
+   "errorPercentiles": {
+    "p50": 5.897504706808832e-13,
+    "p95": 5.897504706808832e-13,
+    "max": 5.897504706808832e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-8-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.732392421326949e-13,
+   "maxRelError": 5.704002424754423e-14,
+   "meanSignedError": -6.732392421326949e-13,
+   "worstCase": "rapp-s1-8-im3",
+   "errorPercentiles": {
+    "p50": 6.732392421326949e-13,
+    "p95": 6.732392421326949e-13,
+    "max": 6.732392421326949e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s1-8-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.526512829121202e-14,
+   "maxRelError": 2.6479030680891226e-15,
+   "meanSignedError": -8.526512829121202e-14,
+   "worstCase": "rapp-s1-8-pertone",
+   "errorPercentiles": {
+    "p50": 8.526512829121202e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 8.526512829121202e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1090471591378446e-9,
+   "maxRelError": 2.340661813810763e-11,
+   "meanSignedError": 2.1090471591378446e-9,
+   "worstCase": "rapp-s2--10-cim3",
+   "errorPercentiles": {
+    "p50": 2.1090471591378446e-9,
+    "p95": 2.1090471591378446e-9,
+    "max": 2.1090471591378446e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1091892676849966e-9,
+   "maxRelError": 2.884733035610725e-11,
+   "meanSignedError": -2.1091892676849966e-9,
+   "worstCase": "rapp-s2--10-im3",
+   "errorPercentiles": {
+    "p50": 2.1091892676849966e-9,
+    "p95": 2.1091892676849966e-9,
+    "max": 2.1091892676849966e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3500311979441904e-13,
+   "maxRelError": 7.946428282900098e-15,
+   "meanSignedError": -1.3500311979441904e-13,
+   "worstCase": "rapp-s2--10-pertone",
+   "errorPercentiles": {
+    "p50": 1.3500311979441904e-13,
+    "p95": 1.3500311979441904e-13,
+    "max": 1.3500311979441904e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1606527411677234e-7,
+   "maxRelError": 1.6607245516585834e-9,
+   "meanSignedError": 2.1606527411677234e-7,
+   "worstCase": "rapp-s2--20-cim3",
+   "errorPercentiles": {
+    "p50": 2.1606527411677234e-7,
+    "p95": 2.1606527411677234e-7,
+    "max": 2.1606527411677234e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.160654162253195e-7,
+   "maxRelError": 1.755012475702588e-9,
+   "meanSignedError": -2.160654162253195e-7,
+   "worstCase": "rapp-s2--20-im3",
+   "errorPercentiles": {
+    "p50": 2.160654162253195e-7,
+    "p95": 2.160654162253195e-7,
+    "max": 2.160654162253195e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3589129821411916e-13,
+   "maxRelError": 1.944166457981644e-14,
+   "meanSignedError": -1.3589129821411916e-13,
+   "worstCase": "rapp-s2--20-pertone",
+   "errorPercentiles": {
+    "p50": 1.3589129821411916e-13,
+    "p95": 1.3589129821411916e-13,
+    "max": 1.3589129821411916e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--5-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.142570565411006e-10,
+   "maxRelError": 3.0555619354886585e-12,
+   "meanSignedError": 2.142570565411006e-10,
+   "worstCase": "rapp-s2--5-cim3",
+   "errorPercentiles": {
+    "p50": 2.142570565411006e-10,
+    "p95": 2.142570565411006e-10,
+    "max": 2.142570565411006e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--5-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1441337594296783e-10,
+   "maxRelError": 4.454318777752918e-12,
+   "meanSignedError": -2.1441337594296783e-10,
+   "worstCase": "rapp-s2--5-im3",
+   "errorPercentiles": {
+    "p50": 2.1441337594296783e-10,
+    "p95": 2.1441337594296783e-10,
+    "max": 2.1441337594296783e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2--5-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4566126083082054e-13,
+   "maxRelError": 6.62570066560774e-15,
+   "meanSignedError": -1.4566126083082054e-13,
+   "worstCase": "rapp-s2--5-pertone",
+   "errorPercentiles": {
+    "p50": 1.4566126083082054e-13,
+    "p95": 1.4566126083082054e-13,
+    "max": 1.4566126083082054e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-0-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.162892087653745e-11,
+   "maxRelError": 4.3021980110129273e-13,
+   "meanSignedError": 2.162892087653745e-11,
+   "worstCase": "rapp-s2-0-cim3",
+   "errorPercentiles": {
+    "p50": 2.162892087653745e-11,
+    "p95": 2.162892087653745e-11,
+    "max": 2.162892087653745e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-0-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.177102942368947e-11,
+   "maxRelError": 9.328645019617215e-13,
+   "meanSignedError": -2.177102942368947e-11,
+   "worstCase": "rapp-s2-0-im3",
+   "errorPercentiles": {
+    "p50": 2.177102942368947e-11,
+    "p95": 2.177102942368947e-11,
+    "max": 2.177102942368947e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-0-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4566126083082054e-13,
+   "maxRelError": 5.407621172955836e-15,
+   "meanSignedError": -1.4566126083082054e-13,
+   "worstCase": "rapp-s2-0-pertone",
+   "errorPercentiles": {
+    "p50": 1.4566126083082054e-13,
+    "p95": 1.4566126083082054e-13,
+    "max": 1.4566126083082054e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.186961971048731e-13,
+   "maxRelError": 2.8203999133167993e-14,
+   "meanSignedError": 5.186961971048731e-13,
+   "worstCase": "rapp-s2-10-cim3",
+   "errorPercentiles": {
+    "p50": 5.186961971048731e-13,
+    "p95": 5.186961971048731e-13,
+    "max": 5.186961971048731e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.968558980384842e-13,
+   "maxRelError": 3.700289466797812e-14,
+   "meanSignedError": -5.968558980384842e-13,
+   "worstCase": "rapp-s2-10-im3",
+   "errorPercentiles": {
+    "p50": 5.968558980384842e-13,
+    "p95": 5.968558980384842e-13,
+    "max": 5.968558980384842e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.815970093361102e-14,
+   "maxRelError": 2.264130080603475e-15,
+   "meanSignedError": -7.815970093361102e-14,
+   "worstCase": "rapp-s2-10-pertone",
+   "errorPercentiles": {
+    "p50": 7.815970093361102e-14,
+    "p95": 7.815970093361102e-14,
+    "max": 7.815970093361102e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-14-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.592326932761353e-14,
+   "maxRelError": 7.204467162141652e-15,
+   "meanSignedError": 9.592326932761353e-14,
+   "worstCase": "rapp-s2-14-cim3",
+   "errorPercentiles": {
+    "p50": 9.592326932761353e-14,
+    "p95": 9.592326932761353e-14,
+    "max": 9.592326932761353e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-14-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2434497875801753e-13,
+   "maxRelError": 5.606030405886461e-15,
+   "meanSignedError": -1.2434497875801753e-13,
+   "worstCase": "rapp-s2-14-im3",
+   "errorPercentiles": {
+    "p50": 1.2434497875801753e-13,
+    "p95": 1.2434497875801753e-13,
+    "max": 1.2434497875801753e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-14-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.842170943040401e-14,
+   "maxRelError": 8.007245218241196e-16,
+   "meanSignedError": -2.842170943040401e-14,
+   "worstCase": "rapp-s2-14-pertone",
+   "errorPercentiles": {
+    "p50": 2.842170943040401e-14,
+    "p95": 2.842170943040401e-14,
+    "max": 2.842170943040401e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.263256414560601e-14,
+   "maxRelError": 4.044673962627401e-15,
+   "meanSignedError": -4.263256414560601e-14,
+   "worstCase": "rapp-s2-20-cim3",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.263256414560601e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.263256414560601e-14,
+   "maxRelError": 1.6783767887507966e-15,
+   "meanSignedError": 4.263256414560601e-14,
+   "worstCase": "rapp-s2-20-im3",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.263256414560601e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "rapp-s2-20-pertone",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-3-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.0254023992456496e-12,
+   "maxRelError": 1.5547064361986835e-13,
+   "meanSignedError": 6.0254023992456496e-12,
+   "worstCase": "rapp-s2-3-cim3",
+   "errorPercentiles": {
+    "p50": 6.0254023992456496e-12,
+    "p95": 6.0254023992456496e-12,
+    "max": 6.0254023992456496e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-3-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.156852805361268e-12,
+   "maxRelError": 6.864387340025769e-13,
+   "meanSignedError": -6.156852805361268e-12,
+   "worstCase": "rapp-s2-3-im3",
+   "errorPercentiles": {
+    "p50": 6.156852805361268e-12,
+    "p95": 6.156852805361268e-12,
+    "max": 6.156852805361268e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-3-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2789769243681803e-13,
+   "maxRelError": 4.2937971441480004e-15,
+   "meanSignedError": -1.2789769243681803e-13,
+   "worstCase": "rapp-s2-3-pertone",
+   "errorPercentiles": {
+    "p50": 1.2789769243681803e-13,
+    "p95": 1.2789769243681803e-13,
+    "max": 1.2789769243681803e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-6-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.9255708139098715e-12,
+   "maxRelError": 6.790136718112352e-14,
+   "meanSignedError": 1.9255708139098715e-12,
+   "worstCase": "rapp-s2-6-cim3",
+   "errorPercentiles": {
+    "p50": 1.9255708139098715e-12,
+    "p95": 1.9255708139098715e-12,
+    "max": 1.9255708139098715e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-6-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.0312640458541864e-12,
+   "maxRelError": 5.159122016139776e-13,
+   "meanSignedError": -2.0312640458541864e-12,
+   "worstCase": "rapp-s2-6-im3",
+   "errorPercentiles": {
+    "p50": 2.0312640458541864e-12,
+    "p95": 2.0312640458541864e-12,
+    "max": 2.0312640458541864e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-6-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0658141036401503e-13,
+   "maxRelError": 3.300185742609424e-15,
+   "meanSignedError": -1.0658141036401503e-13,
+   "worstCase": "rapp-s2-6-pertone",
+   "errorPercentiles": {
+    "p50": 1.0658141036401503e-13,
+    "p95": 1.0658141036401503e-13,
+    "max": 1.0658141036401503e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-8-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.947598300641403e-13,
+   "maxRelError": 4.3820440942140157e-14,
+   "meanSignedError": 9.947598300641403e-13,
+   "worstCase": "rapp-s2-8-cim3",
+   "errorPercentiles": {
+    "p50": 9.947598300641403e-13,
+    "p95": 9.947598300641403e-13,
+    "max": 9.947598300641403e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-8-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.085354028873553e-12,
+   "maxRelError": 9.963461198558383e-14,
+   "meanSignedError": -1.085354028873553e-12,
+   "worstCase": "rapp-s2-8-im3",
+   "errorPercentiles": {
+    "p50": 1.085354028873553e-12,
+    "p95": 1.085354028873553e-12,
+    "max": 1.085354028873553e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s2-8-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.237055564881302e-14,
+   "maxRelError": 2.74960152954467e-15,
+   "meanSignedError": -9.237055564881302e-14,
+   "worstCase": "rapp-s2-8-pertone",
+   "errorPercentiles": {
+    "p50": 9.237055564881302e-14,
+    "p95": 9.237055564881302e-14,
+    "max": 9.237055564881302e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-0-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.414751396732754e-9,
+   "maxRelError": 6.431864986325619e-11,
+   "meanSignedError": 6.414751396732754e-9,
+   "worstCase": "rapp-s5-0-cim3",
+   "errorPercentiles": {
+    "p50": 6.414751396732754e-9,
+    "p95": 6.414751396732754e-9,
+    "max": 6.414751396732754e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-0-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.414907716134621e-9,
+   "maxRelError": 8.818427400142054e-11,
+   "meanSignedError": -6.414907716134621e-9,
+   "worstCase": "rapp-s5-0-im3",
+   "errorPercentiles": {
+    "p50": 6.414907716134621e-9,
+    "p95": 6.414907716134621e-9,
+    "max": 6.414907716134621e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-0-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5276668818842154e-13,
+   "maxRelError": 5.6602110308668165e-15,
+   "meanSignedError": -1.5276668818842154e-13,
+   "worstCase": "rapp-s5-0-pertone",
+   "errorPercentiles": {
+    "p50": 1.5276668818842154e-13,
+    "p95": 1.5276668818842154e-13,
+    "max": 1.5276668818842154e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.963318810448982e-13,
+   "maxRelError": 3.826571265578726e-14,
+   "meanSignedError": 6.963318810448982e-13,
+   "worstCase": "rapp-s5-10-cim3",
+   "errorPercentiles": {
+    "p50": 6.963318810448982e-13,
+    "p95": 6.963318810448982e-13,
+    "max": 6.963318810448982e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.602807272633072e-13,
+   "maxRelError": 4.49162803399189e-14,
+   "meanSignedError": -7.602807272633072e-13,
+   "worstCase": "rapp-s5-10-im3",
+   "errorPercentiles": {
+    "p50": 7.602807272633072e-13,
+    "p95": 7.602807272633072e-13,
+    "max": 7.602807272633072e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.394884621840902e-14,
+   "maxRelError": 1.820664842129612e-15,
+   "meanSignedError": -6.394884621840902e-14,
+   "worstCase": "rapp-s5-10-pertone",
+   "errorPercentiles": {
+    "p50": 6.394884621840902e-14,
+    "p95": 6.394884621840902e-14,
+    "max": 6.394884621840902e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-14-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.842170943040401e-14,
+   "maxRelError": 2.2958589520053033e-15,
+   "meanSignedError": 2.842170943040401e-14,
+   "worstCase": "rapp-s5-14-cim3",
+   "errorPercentiles": {
+    "p50": 2.842170943040401e-14,
+    "p95": 2.842170943040401e-14,
+    "max": 2.842170943040401e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-14-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.263256414560601e-14,
+   "maxRelError": 1.824902232762935e-15,
+   "meanSignedError": -4.263256414560601e-14,
+   "worstCase": "rapp-s5-14-im3",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.263256414560601e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-14-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 3.976052493287042e-16,
+   "meanSignedError": -1.4210854715202004e-14,
+   "worstCase": "rapp-s5-14-pertone",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.394884621840902e-14,
+   "maxRelError": 6.27196574917378e-15,
+   "meanSignedError": -6.394884621840902e-14,
+   "worstCase": "rapp-s5-20-cim3",
+   "errorPercentiles": {
+    "p50": 6.394884621840902e-14,
+    "p95": 6.394884621840902e-14,
+    "max": 6.394884621840902e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-14,
+   "maxRelError": 2.7539374460688825e-15,
+   "meanSignedError": 7.105427357601002e-14,
+   "worstCase": "rapp-s5-20-im3",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-14,
+    "p95": 7.105427357601002e-14,
+    "max": 7.105427357601002e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 1.9738966553377292e-16,
+   "meanSignedError": 7.105427357601002e-15,
+   "worstCase": "rapp-s5-20-pertone",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-3-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.0529000721580815e-10,
+   "maxRelError": 2.9423543805907473e-12,
+   "meanSignedError": 2.0529000721580815e-10,
+   "worstCase": "rapp-s5-3-cim3",
+   "errorPercentiles": {
+    "p50": 2.0529000721580815e-10,
+    "p95": 2.0529000721580815e-10,
+    "max": 2.0529000721580815e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-3-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.0543211576296017e-10,
+   "maxRelError": 5.163568678822393e-12,
+   "meanSignedError": -2.0543211576296017e-10,
+   "worstCase": "rapp-s5-3-im3",
+   "errorPercentiles": {
+    "p50": 2.0543211576296017e-10,
+    "p95": 2.0543211576296017e-10,
+    "max": 2.0543211576296017e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-3-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2789769243681803e-13,
+   "maxRelError": 4.265282433970225e-15,
+   "meanSignedError": -1.2789769243681803e-13,
+   "worstCase": "rapp-s5-3-pertone",
+   "errorPercentiles": {
+    "p50": 1.2789769243681803e-13,
+    "p95": 1.2789769243681803e-13,
+    "max": 1.2789769243681803e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-6-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.178346888598753e-12,
+   "maxRelError": 2.003835346371587e-13,
+   "meanSignedError": 8.178346888598753e-12,
+   "worstCase": "rapp-s5-6-cim3",
+   "errorPercentiles": {
+    "p50": 8.178346888598753e-12,
+    "p95": 8.178346888598753e-12,
+    "max": 8.178346888598753e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-6-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.308020937874971e-12,
+   "maxRelError": 1.0468823578825967e-12,
+   "meanSignedError": -8.308020937874971e-12,
+   "worstCase": "rapp-s5-6-im3",
+   "errorPercentiles": {
+    "p50": 8.308020937874971e-12,
+    "p95": 8.308020937874971e-12,
+    "max": 8.308020937874971e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-6-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3500311979441904e-13,
+   "maxRelError": 4.106246099319334e-15,
+   "meanSignedError": -1.3500311979441904e-13,
+   "worstCase": "rapp-s5-6-pertone",
+   "errorPercentiles": {
+    "p50": 1.3500311979441904e-13,
+    "p95": 1.3500311979441904e-13,
+    "max": 1.3500311979441904e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-8-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.794120407794253e-12,
+   "maxRelError": 6.8778554081516e-14,
+   "meanSignedError": 1.794120407794253e-12,
+   "worstCase": "rapp-s5-8-cim3",
+   "errorPercentiles": {
+    "p50": 1.794120407794253e-12,
+    "p95": 1.794120407794253e-12,
+    "max": 1.794120407794253e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-8-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.900701818158268e-12,
+   "maxRelError": 2.303221708889205e-13,
+   "meanSignedError": -1.900701818158268e-12,
+   "worstCase": "rapp-s5-8-im3",
+   "errorPercentiles": {
+    "p50": 1.900701818158268e-12,
+    "p95": 1.900701818158268e-12,
+    "max": 1.900701818158268e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "rapp-s5-8-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0658141036401503e-13,
+   "maxRelError": 3.1039069242087356e-15,
+   "meanSignedError": -1.0658141036401503e-13,
+   "worstCase": "rapp-s5-8-pertone",
+   "errorPercentiles": {
+    "p50": 1.0658141036401503e-13,
+    "p95": 1.0658141036401503e-13,
+    "max": 1.0658141036401503e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.5544011350575602e-11,
+   "maxRelError": 4.65431641435366e-13,
+   "meanSignedError": 2.5544011350575602e-11,
+   "worstCase": "saleh-ampm--10-cim3",
+   "errorPercentiles": {
+    "p50": 2.5544011350575602e-11,
+    "p95": 2.5544011350575602e-11,
+    "max": 2.5544011350575602e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.5693225325085223e-11,
+   "maxRelError": 6.774707437859901e-13,
+   "meanSignedError": -2.5693225325085223e-11,
+   "worstCase": "saleh-ampm--10-im3",
+   "errorPercentiles": {
+    "p50": 2.5693225325085223e-11,
+    "p95": 2.5693225325085223e-11,
+    "max": 2.5693225325085223e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4566126083082054e-13,
+   "maxRelError": 8.589938417012632e-15,
+   "meanSignedError": -1.4566126083082054e-13,
+   "worstCase": "saleh-ampm--10-pertone",
+   "errorPercentiles": {
+    "p50": 1.4566126083082054e-13,
+    "p95": 1.4566126083082054e-13,
+    "max": 1.4566126083082054e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.736868509600754e-10,
+   "maxRelError": 3.656461814626209e-12,
+   "meanSignedError": 2.736868509600754e-10,
+   "worstCase": "saleh-ampm--20-cim3",
+   "errorPercentiles": {
+    "p50": 2.736868509600754e-10,
+    "p95": 2.736868509600754e-10,
+    "max": 2.736868509600754e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.738431703619426e-10,
+   "maxRelError": 4.035191043840237e-12,
+   "meanSignedError": -2.738431703619426e-10,
+   "worstCase": "saleh-ampm--20-im3",
+   "errorPercentiles": {
+    "p50": 2.738431703619426e-10,
+    "p95": 2.738431703619426e-10,
+    "max": 2.738431703619426e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5010215292932116e-13,
+   "maxRelError": 2.1484773016066906e-14,
+   "meanSignedError": -1.5010215292932116e-13,
+   "worstCase": "saleh-ampm--20-pertone",
+   "errorPercentiles": {
+    "p50": 1.5010215292932116e-13,
+    "p95": 1.5010215292932116e-13,
+    "max": 1.5010215292932116e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--30-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6019648657893413e-9,
+   "maxRelError": 2.7433298609352366e-11,
+   "meanSignedError": 2.6019648657893413e-9,
+   "worstCase": "saleh-ampm--30-cim3",
+   "errorPercentiles": {
+    "p50": 2.6019648657893413e-9,
+    "p95": 2.6019648657893413e-9,
+    "max": 2.6019648657893413e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--30-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6021069743364933e-9,
+   "maxRelError": 2.659075495475445e-11,
+   "meanSignedError": -2.6021069743364933e-9,
+   "worstCase": "saleh-ampm--30-im3",
+   "errorPercentiles": {
+    "p50": 2.6021069743364933e-9,
+    "p95": 2.6021069743364933e-9,
+    "max": 2.6021069743364933e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--30-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4077627952246985e-13,
+   "maxRelError": 4.675980839755211e-14,
+   "meanSignedError": -1.4077627952246985e-13,
+   "worstCase": "saleh-ampm--30-pertone",
+   "errorPercentiles": {
+    "p50": 1.4077627952246985e-13,
+    "p95": 1.4077627952246985e-13,
+    "max": 1.4077627952246985e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--40-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.718024916248396e-8,
+   "maxRelError": 2.366656166393913e-10,
+   "meanSignedError": 2.718024916248396e-8,
+   "worstCase": "saleh-ampm--40-cim3",
+   "errorPercentiles": {
+    "p50": 2.718024916248396e-8,
+    "p95": 2.718024916248396e-8,
+    "max": 2.718024916248396e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--40-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7180391271031112e-8,
+   "maxRelError": 2.1258436103521203e-10,
+   "meanSignedError": -2.7180391271031112e-8,
+   "worstCase": "saleh-ampm--40-im3",
+   "errorPercentiles": {
+    "p50": 2.7180391271031112e-8,
+    "p95": 2.7180391271031112e-8,
+    "max": 2.7180391271031112e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--40-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.438849039914203e-13,
+   "maxRelError": 1.1059279512992977e-14,
+   "meanSignedError": -1.438849039914203e-13,
+   "worstCase": "saleh-ampm--40-pertone",
+   "errorPercentiles": {
+    "p50": 1.438849039914203e-13,
+    "p95": 1.438849039914203e-13,
+    "max": 1.438849039914203e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--5-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.625988812127616e-12,
+   "maxRelError": 1.918625734620908e-13,
+   "meanSignedError": 8.625988812127616e-12,
+   "worstCase": "saleh-ampm--5-cim3",
+   "errorPercentiles": {
+    "p50": 8.625988812127616e-12,
+    "p95": 8.625988812127616e-12,
+    "max": 8.625988812127616e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--5-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.768097359279636e-12,
+   "maxRelError": 3.800345951657624e-13,
+   "meanSignedError": -8.768097359279636e-12,
+   "worstCase": "saleh-ampm--5-im3",
+   "errorPercentiles": {
+    "p50": 8.768097359279636e-12,
+    "p95": 8.768097359279636e-12,
+    "max": 8.768097359279636e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--5-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3855583347321954e-13,
+   "maxRelError": 6.330402581831732e-15,
+   "meanSignedError": -1.3855583347321954e-13,
+   "worstCase": "saleh-ampm--5-pertone",
+   "errorPercentiles": {
+    "p50": 1.3855583347321954e-13,
+    "p95": 1.3855583347321954e-13,
+    "max": 1.3855583347321954e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--50-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7393647883400263e-7,
+   "maxRelError": 2.0314674483493985e-9,
+   "meanSignedError": 2.7393647883400263e-7,
+   "worstCase": "saleh-ampm--50-cim3",
+   "errorPercentiles": {
+    "p50": 2.7393647883400263e-7,
+    "p95": 2.7393647883400263e-7,
+    "max": 2.7393647883400263e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--50-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.739366209425498e-7,
+   "maxRelError": 1.7353477422415956e-9,
+   "meanSignedError": -2.739366209425498e-7,
+   "worstCase": "saleh-ampm--50-im3",
+   "errorPercentiles": {
+    "p50": 2.739366209425498e-7,
+    "p95": 2.739366209425498e-7,
+    "max": 2.739366209425498e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm--50-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4566126083082054e-13,
+   "maxRelError": 6.33026255573901e-15,
+   "meanSignedError": -1.4566126083082054e-13,
+   "worstCase": "saleh-ampm--50-pertone",
+   "errorPercentiles": {
+    "p50": 1.4566126083082054e-13,
+    "p95": 1.4566126083082054e-13,
+    "max": 1.4566126083082054e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-0-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7782220968219917e-12,
+   "maxRelError": 7.893486503490775e-14,
+   "meanSignedError": 2.7782220968219917e-12,
+   "worstCase": "saleh-ampm-0-cim3",
+   "errorPercentiles": {
+    "p50": 2.7782220968219917e-12,
+    "p95": 2.7782220968219917e-12,
+    "max": 2.7782220968219917e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-0-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.900790718740609e-12,
+   "maxRelError": 3.40235189267525e-13,
+   "meanSignedError": -2.900790718740609e-12,
+   "worstCase": "saleh-ampm-0-im3",
+   "errorPercentiles": {
+    "p50": 2.900790718740609e-12,
+    "p95": 2.900790718740609e-12,
+    "max": 2.900790718740609e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-0-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2434497875801753e-13,
+   "maxRelError": 4.662258165029767e-15,
+   "meanSignedError": -1.2434497875801753e-13,
+   "worstCase": "saleh-ampm-0-pertone",
+   "errorPercentiles": {
+    "p50": 1.2434497875801753e-13,
+    "p95": 1.2434497875801753e-13,
+    "max": 1.2434497875801753e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.197442310920451e-13,
+   "maxRelError": 1.8046559373130215e-14,
+   "meanSignedError": 3.197442310920451e-13,
+   "worstCase": "saleh-ampm-10-cim3",
+   "errorPercentiles": {
+    "p50": 3.197442310920451e-13,
+    "p95": 3.197442310920451e-13,
+    "max": 3.197442310920451e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.050093593832571e-13,
+   "maxRelError": 2.4462523764582825e-14,
+   "meanSignedError": -4.050093593832571e-13,
+   "worstCase": "saleh-ampm-10-im3",
+   "errorPercentiles": {
+    "p50": 4.050093593832571e-13,
+    "p95": 4.050093593832571e-13,
+    "max": 4.050093593832571e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.526512829121202e-14,
+   "maxRelError": 2.4877453004826357e-15,
+   "meanSignedError": -8.526512829121202e-14,
+   "worstCase": "saleh-ampm-10-pertone",
+   "errorPercentiles": {
+    "p50": 8.526512829121202e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 8.526512829121202e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-14-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-14,
+   "maxRelError": 5.6676319079486175e-15,
+   "meanSignedError": 7.105427357601002e-14,
+   "worstCase": "saleh-ampm-14-cim3",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-14,
+    "p95": 7.105427357601002e-14,
+    "max": 7.105427357601002e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-14-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0658141036401503e-13,
+   "maxRelError": 4.654037006600798e-15,
+   "meanSignedError": -1.0658141036401503e-13,
+   "worstCase": "saleh-ampm-14-im3",
+   "errorPercentiles": {
+    "p50": 1.0658141036401503e-13,
+    "p95": 1.0658141036401503e-13,
+    "max": 1.0658141036401503e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-14-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-14,
+   "maxRelError": 1.0025236204898754e-15,
+   "meanSignedError": -3.552713678800501e-14,
+   "worstCase": "saleh-ampm-14-pertone",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-14,
+    "p95": 3.552713678800501e-14,
+    "max": 3.552713678800501e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-14,
+   "maxRelError": 9.922342583044408e-15,
+   "meanSignedError": -7.105427357601002e-14,
+   "worstCase": "saleh-ampm-20-cim3",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-14,
+    "p95": 7.105427357601002e-14,
+    "max": 7.105427357601002e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2789769243681803e-13,
+   "maxRelError": 4.703211529704821e-15,
+   "meanSignedError": 1.2789769243681803e-13,
+   "worstCase": "saleh-ampm-20-im3",
+   "errorPercentiles": {
+    "p50": 1.2789769243681803e-13,
+    "p95": 1.2789769243681803e-13,
+    "max": 1.2789769243681803e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080802e-14,
+   "maxRelError": 1.6546023296692747e-15,
+   "meanSignedError": 5.684341886080802e-14,
+   "worstCase": "saleh-ampm-20-pertone",
+   "errorPercentiles": {
+    "p50": 5.684341886080802e-14,
+    "p95": 5.684341886080802e-14,
+    "max": 5.684341886080802e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-3-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4281908988778014e-12,
+   "maxRelError": 4.8368648411028096e-14,
+   "meanSignedError": 1.4281908988778014e-12,
+   "worstCase": "saleh-ampm-3-cim3",
+   "errorPercentiles": {
+    "p50": 1.4281908988778014e-12,
+    "p95": 1.4281908988778014e-12,
+    "max": 1.4281908988778014e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-3-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5544510123532973e-12,
+   "maxRelError": 9.605117142194567e-12,
+   "meanSignedError": -1.5544510123532973e-12,
+   "worstCase": "saleh-ampm-3-im3",
+   "errorPercentiles": {
+    "p50": 1.5544510123532973e-12,
+    "p95": 1.5544510123532973e-12,
+    "max": 1.5544510123532973e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-3-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2434497875801753e-13,
+   "maxRelError": 4.234409115190472e-15,
+   "meanSignedError": -1.2434497875801753e-13,
+   "worstCase": "saleh-ampm-3-pertone",
+   "errorPercentiles": {
+    "p50": 1.2434497875801753e-13,
+    "p95": 1.2434497875801753e-13,
+    "max": 1.2434497875801753e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-6-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.673861546209082e-13,
+   "maxRelError": 3.1786559360656475e-14,
+   "meanSignedError": 7.673861546209082e-13,
+   "worstCase": "saleh-ampm-6-cim3",
+   "errorPercentiles": {
+    "p50": 7.673861546209082e-13,
+    "p95": 7.673861546209082e-13,
+    "max": 7.673861546209082e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-6-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.872902412804251e-13,
+   "maxRelError": 1.160083309375807e-13,
+   "meanSignedError": -8.872902412804251e-13,
+   "worstCase": "saleh-ampm-6-im3",
+   "errorPercentiles": {
+    "p50": 8.872902412804251e-13,
+    "p95": 8.872902412804251e-13,
+    "max": 8.872902412804251e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-6-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2079226507921703e-13,
+   "maxRelError": 3.799652130489972e-15,
+   "meanSignedError": -1.2079226507921703e-13,
+   "worstCase": "saleh-ampm-6-pertone",
+   "errorPercentiles": {
+    "p50": 1.2079226507921703e-13,
+    "p95": 1.2079226507921703e-13,
+    "max": 1.2079226507921703e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-8-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.902744876744691e-13,
+   "maxRelError": 2.3574550694412973e-14,
+   "meanSignedError": 4.902744876744691e-13,
+   "worstCase": "saleh-ampm-8-cim3",
+   "errorPercentiles": {
+    "p50": 4.902744876744691e-13,
+    "p95": 4.902744876744691e-13,
+    "max": 4.902744876744691e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-8-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.968558980384842e-13,
+   "maxRelError": 4.824896700848187e-14,
+   "meanSignedError": -5.968558980384842e-13,
+   "worstCase": "saleh-ampm-8-im3",
+   "errorPercentiles": {
+    "p50": 5.968558980384842e-13,
+    "p95": 5.968558980384842e-13,
+    "max": 5.968558980384842e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-ampm-8-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0658141036401503e-13,
+   "maxRelError": 3.213467451381467e-15,
+   "meanSignedError": -1.0658141036401503e-13,
+   "worstCase": "saleh-ampm-8-pertone",
+   "errorPercentiles": {
+    "p50": 1.0658141036401503e-13,
+    "p95": 1.0658141036401503e-13,
+    "max": 1.0658141036401503e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.3802295951754786e-11,
+   "maxRelError": 9.262926676879926e-13,
+   "meanSignedError": 5.3802295951754786e-11,
+   "worstCase": "saleh-noampm--10-cim3",
+   "errorPercentiles": {
+    "p50": 5.3802295951754786e-11,
+    "p95": 5.3802295951754786e-11,
+    "max": 5.3802295951754786e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.395150992626441e-11,
+   "maxRelError": 1.3118502592867879e-12,
+   "meanSignedError": -5.395150992626441e-11,
+   "worstCase": "saleh-noampm--10-im3",
+   "errorPercentiles": {
+    "p50": 5.395150992626441e-11,
+    "p95": 5.395150992626441e-11,
+    "max": 5.395150992626441e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4921397450962104e-13,
+   "maxRelError": 8.799445291644948e-15,
+   "meanSignedError": -1.4921397450962104e-13,
+   "worstCase": "saleh-noampm--10-pertone",
+   "errorPercentiles": {
+    "p50": 1.4921397450962104e-13,
+    "p95": 1.4921397450962104e-13,
+    "max": 1.4921397450962104e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.375540013119462e-10,
+   "maxRelError": 6.886070433913553e-12,
+   "meanSignedError": 5.375540013119462e-10,
+   "worstCase": "saleh-noampm--20-cim3",
+   "errorPercentiles": {
+    "p50": 5.375540013119462e-10,
+    "p95": 5.375540013119462e-10,
+    "max": 5.375540013119462e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.377103207138134e-10,
+   "maxRelError": 7.565124192085945e-12,
+   "meanSignedError": -5.377103207138134e-10,
+   "worstCase": "saleh-noampm--20-im3",
+   "errorPercentiles": {
+    "p50": 5.377103207138134e-10,
+    "p95": 5.377103207138134e-10,
+    "max": 5.377103207138134e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5720758028692217e-13,
+   "maxRelError": 2.2501803451978095e-14,
+   "meanSignedError": -1.5720758028692217e-13,
+   "worstCase": "saleh-noampm--20-pertone",
+   "errorPercentiles": {
+    "p50": 1.5720758028692217e-13,
+    "p95": 1.5720758028692217e-13,
+    "max": 1.5720758028692217e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--30-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.434586114461126e-9,
+   "maxRelError": 5.5419889244608185e-11,
+   "meanSignedError": 5.434586114461126e-9,
+   "worstCase": "saleh-noampm--30-cim3",
+   "errorPercentiles": {
+    "p50": 5.434586114461126e-9,
+    "p95": 5.434586114461126e-9,
+    "max": 5.434586114461126e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--30-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.434728223008278e-9,
+   "maxRelError": 5.377051678890487e-11,
+   "meanSignedError": -5.434728223008278e-9,
+   "worstCase": "saleh-noampm--30-im3",
+   "errorPercentiles": {
+    "p50": 5.434728223008278e-9,
+    "p95": 5.434728223008278e-9,
+    "max": 5.434728223008278e-9
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--30-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5187850976872141e-13,
+   "maxRelError": 5.044749046030024e-14,
+   "meanSignedError": -1.5187850976872141e-13,
+   "worstCase": "saleh-noampm--30-pertone",
+   "errorPercentiles": {
+    "p50": 1.5187850976872141e-13,
+    "p95": 1.5187850976872141e-13,
+    "max": 1.5187850976872141e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--40-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.268748282105662e-8,
+   "maxRelError": 4.4627028615981116e-10,
+   "meanSignedError": 5.268748282105662e-8,
+   "worstCase": "saleh-noampm--40-cim3",
+   "errorPercentiles": {
+    "p50": 5.268748282105662e-8,
+    "p95": 5.268748282105662e-8,
+    "max": 5.268748282105662e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--40-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.268762492960377e-8,
+   "maxRelError": 4.019742054287658e-10,
+   "meanSignedError": -5.268762492960377e-8,
+   "worstCase": "saleh-noampm--40-im3",
+   "errorPercentiles": {
+    "p50": 5.268762492960377e-8,
+    "p95": 5.268762492960377e-8,
+    "max": 5.268762492960377e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--40-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3145040611561853e-13,
+   "maxRelError": 1.0103539308172202e-14,
+   "meanSignedError": -1.3145040611561853e-13,
+   "worstCase": "saleh-noampm--40-pertone",
+   "errorPercentiles": {
+    "p50": 1.3145040611561853e-13,
+    "p95": 1.3145040611561853e-13,
+    "max": 1.3145040611561853e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--5-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.6783019418653566e-11,
+   "maxRelError": 3.487013725643286e-13,
+   "meanSignedError": 1.6783019418653566e-11,
+   "worstCase": "saleh-noampm--5-cim3",
+   "errorPercentiles": {
+    "p50": 1.6783019418653566e-11,
+    "p95": 1.6783019418653566e-11,
+    "max": 1.6783019418653566e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--5-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.6932233393163187e-11,
+   "maxRelError": 6.452186883289369e-13,
+   "meanSignedError": -1.6932233393163187e-11,
+   "worstCase": "saleh-noampm--5-im3",
+   "errorPercentiles": {
+    "p50": 1.6932233393163187e-11,
+    "p95": 1.6932233393163187e-11,
+    "max": 1.6932233393163187e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--5-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-13,
+   "maxRelError": 6.492699287871504e-15,
+   "meanSignedError": -1.4210854715202004e-13,
+   "worstCase": "saleh-noampm--5-pertone",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-13,
+    "p95": 1.4210854715202004e-13,
+    "max": 1.4210854715202004e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--50-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.280499237869662e-7,
+   "maxRelError": 3.824735868536315e-9,
+   "meanSignedError": 5.280499237869662e-7,
+   "worstCase": "saleh-noampm--50-cim3",
+   "errorPercentiles": {
+    "p50": 5.280499237869662e-7,
+    "p95": 5.280499237869662e-7,
+    "max": 5.280499237869662e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--50-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.280500658955134e-7,
+   "maxRelError": 3.278345851686635e-9,
+   "meanSignedError": -5.280500658955134e-7,
+   "worstCase": "saleh-noampm--50-im3",
+   "errorPercentiles": {
+    "p50": 5.280500658955134e-7,
+    "p95": 5.280500658955134e-7,
+    "max": 5.280500658955134e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm--50-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-13,
+   "maxRelError": 6.175865908038078e-15,
+   "meanSignedError": -1.4210854715202004e-13,
+   "worstCase": "saleh-noampm--50-pertone",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-13,
+    "p95": 1.4210854715202004e-13,
+    "max": 1.4210854715202004e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-0-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.5351279115711804e-12,
+   "maxRelError": 1.446147637604383e-13,
+   "meanSignedError": 5.5351279115711804e-12,
+   "worstCase": "saleh-noampm-0-cim3",
+   "errorPercentiles": {
+    "p50": 5.5351279115711804e-12,
+    "p95": 5.5351279115711804e-12,
+    "max": 5.5351279115711804e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-0-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.6630256040079985e-12,
+   "maxRelError": 4.880332282551357e-13,
+   "meanSignedError": -5.6630256040079985e-12,
+   "worstCase": "saleh-noampm-0-im3",
+   "errorPercentiles": {
+    "p50": 5.6630256040079985e-12,
+    "p95": 5.6630256040079985e-12,
+    "max": 5.6630256040079985e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-0-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3145040611561853e-13,
+   "maxRelError": 4.928549708929232e-15,
+   "meanSignedError": -1.3145040611561853e-13,
+   "worstCase": "saleh-noampm-0-pertone",
+   "errorPercentiles": {
+    "p50": 1.3145040611561853e-13,
+    "p95": 1.3145040611561853e-13,
+    "max": 1.3145040611561853e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-10-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.861977570020827e-13,
+   "maxRelError": 2.9439704457536966e-14,
+   "meanSignedError": 5.861977570020827e-13,
+   "worstCase": "saleh-noampm-10-cim3",
+   "errorPercentiles": {
+    "p50": 5.861977570020827e-13,
+    "p95": 5.861977570020827e-13,
+    "max": 5.861977570020827e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-10-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.714628852932947e-13,
+   "maxRelError": 4.665536899218127e-14,
+   "meanSignedError": -6.714628852932947e-13,
+   "worstCase": "saleh-noampm-10-im3",
+   "errorPercentiles": {
+    "p50": 6.714628852932947e-13,
+    "p95": 6.714628852932947e-13,
+    "max": 6.714628852932947e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-10-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.526512829121202e-14,
+   "maxRelError": 2.485589653226601e-15,
+   "meanSignedError": -8.526512829121202e-14,
+   "worstCase": "saleh-noampm-10-pertone",
+   "errorPercentiles": {
+    "p50": 8.526512829121202e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 8.526512829121202e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-14-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.0250467969162855e-13,
+   "maxRelError": 1.4514433893307698e-14,
+   "meanSignedError": 2.0250467969162855e-13,
+   "worstCase": "saleh-noampm-14-cim3",
+   "errorPercentiles": {
+    "p50": 2.0250467969162855e-13,
+    "p95": 2.0250467969162855e-13,
+    "max": 2.0250467969162855e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-14-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.3803181647963356e-13,
+   "maxRelError": 1.1040748713361501e-14,
+   "meanSignedError": -2.3803181647963356e-13,
+   "worstCase": "saleh-noampm-14-im3",
+   "errorPercentiles": {
+    "p50": 2.3803181647963356e-13,
+    "p95": 2.3803181647963356e-13,
+    "max": 2.3803181647963356e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-14-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-14,
+   "maxRelError": 1.0004447686189525e-15,
+   "meanSignedError": -3.552713678800501e-14,
+   "worstCase": "saleh-noampm-14-pertone",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-14,
+    "p95": 3.552713678800501e-14,
+    "max": 3.552713678800501e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-20-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.1316282072803006e-14,
+   "maxRelError": 2.8305489998748243e-15,
+   "meanSignedError": -2.1316282072803006e-14,
+   "worstCase": "saleh-noampm-20-cim3",
+   "errorPercentiles": {
+    "p50": 2.1316282072803006e-14,
+    "p95": 2.1316282072803006e-14,
+    "max": 2.1316282072803006e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-20-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.237055564881302e-14,
+   "maxRelError": 3.4283825844886117e-15,
+   "meanSignedError": 9.237055564881302e-14,
+   "worstCase": "saleh-noampm-20-im3",
+   "errorPercentiles": {
+    "p50": 9.237055564881302e-14,
+    "p95": 9.237055564881302e-14,
+    "max": 9.237055564881302e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-20-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-14,
+   "maxRelError": 2.06111596895976e-15,
+   "meanSignedError": 7.105427357601002e-14,
+   "worstCase": "saleh-noampm-20-pertone",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-14,
+    "p95": 7.105427357601002e-14,
+    "max": 7.105427357601002e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-3-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.8208546609675977e-12,
+   "maxRelError": 8.684977587884999e-14,
+   "meanSignedError": 2.8208546609675977e-12,
+   "worstCase": "saleh-noampm-3-cim3",
+   "errorPercentiles": {
+    "p50": 2.8208546609675977e-12,
+    "p95": 2.8208546609675977e-12,
+    "max": 2.8208546609675977e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-3-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.9474200857748656e-12,
+   "maxRelError": 9.47132225653215e-13,
+   "meanSignedError": -2.9474200857748656e-12,
+   "worstCase": "saleh-noampm-3-im3",
+   "errorPercentiles": {
+    "p50": 2.9474200857748656e-12,
+    "p95": 2.9474200857748656e-12,
+    "max": 2.9474200857748656e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-3-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2789769243681803e-13,
+   "maxRelError": 4.355037607003142e-15,
+   "meanSignedError": -1.2789769243681803e-13,
+   "worstCase": "saleh-noampm-3-pertone",
+   "errorPercentiles": {
+    "p50": 1.2789769243681803e-13,
+    "p95": 1.2789769243681803e-13,
+    "max": 1.2789769243681803e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-6-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4388490399142029e-12,
+   "maxRelError": 5.3552379488701897e-14,
+   "meanSignedError": 1.4388490399142029e-12,
+   "worstCase": "saleh-noampm-6-cim3",
+   "errorPercentiles": {
+    "p50": 1.4388490399142029e-12,
+    "p95": 1.4388490399142029e-12,
+    "max": 1.4388490399142029e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-6-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.5569767697343195e-12,
+   "maxRelError": 3.1580973371099075e-13,
+   "meanSignedError": -1.5569767697343195e-12,
+   "worstCase": "saleh-noampm-6-im3",
+   "errorPercentiles": {
+    "p50": 1.5569767697343195e-12,
+    "p95": 1.5569767697343195e-12,
+    "max": 1.5569767697343195e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-6-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2079226507921703e-13,
+   "maxRelError": 3.7987163873648174e-15,
+   "meanSignedError": -1.2079226507921703e-13,
+   "worstCase": "saleh-noampm-6-pertone",
+   "errorPercentiles": {
+    "p50": 1.2079226507921703e-13,
+    "p95": 1.2079226507921703e-13,
+    "max": 1.2079226507921703e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-8-cim3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.237055564881302e-13,
+   "maxRelError": 3.965521067545757e-14,
+   "meanSignedError": 9.237055564881302e-13,
+   "worstCase": "saleh-noampm-8-cim3",
+   "errorPercentiles": {
+    "p50": 9.237055564881302e-13,
+    "p95": 9.237055564881302e-13,
+    "max": 9.237055564881302e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-8-im3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0409451078885468e-12,
+   "maxRelError": 1.052562363878707e-13,
+   "meanSignedError": -1.0409451078885468e-12,
+   "worstCase": "saleh-noampm-8-im3",
+   "errorPercentiles": {
+    "p50": 1.0409451078885468e-12,
+    "p95": 1.0409451078885468e-12,
+    "max": 1.0409451078885468e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "saleh-noampm-8-pertone",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "two-tone-timedomain.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.2079226507921703e-13,
+   "maxRelError": 3.6401796143890525e-15,
+   "meanSignedError": -1.2079226507921703e-13,
+   "worstCase": "saleh-noampm-8-pertone",
+   "errorPercentiles": {
+    "p50": 1.2079226507921703e-13,
+    "p95": 1.2079226507921703e-13,
+    "max": 1.2079226507921703e-13
    },
    "domain": {}
   },

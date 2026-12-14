@@ -24,7 +24,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3.2 (SSPA), p. 181, eq. (14): g(A) = v A / (1 + (v A/A0)^(2p))^(1/(2p))
   - eq. (15)-(16), Fig. 1: the p -> infinity limiter, output back-off OBO = 10 log10(P0/Ps), AM/PM axis 0 to 60 degrees
 - Notes: Image-only PDF, read from page images. The paper states the normalisation (small-signal gain 1, equal saturated power P0) and prints no gain/Psat conversion (derived in derivations.md#amplifier-curves). The unit of Phi is not stated in the text (radians are consistent with Fig. 1). The original Saleh (1981) paper was not read.
-- Rows: `compressionDb`, `envelopeResponse`, `inputBackoffFromLinearInterceptDb`, `inputBackoffFromLinearInterceptForOutputBackoffDb`, `inputBackoffFromSaturationDb`, `inputBackoffFromSaturationForOutputBackoffDb`, `inputForOutputBackoffFromSaturationDb`, `inputForOutputDbm`, `linearInterceptInputDbm`, `outputBackoffFromP1dbDb`, `outputBackoffFromSaturationDb`, `outputPowerDbm`, `p1dbBelowPsatDb`, `p1dbDbm`, `rappAmplitude`, `rappSmoothnessForGap`, `salehAmplitude`, `salehPhaseRad`, `salehSaturationInputDbm`
+- Rows: `carrierToIm3Db`, `twoToneResponse`, `amplifierFromDatasheet`, `compressionDb`, `envelopeResponse`, `inputBackoffFromLinearInterceptDb`, `inputBackoffFromLinearInterceptForOutputBackoffDb`, `inputBackoffFromSaturationDb`, `inputBackoffFromSaturationForOutputBackoffDb`, `inputForOutputBackoffFromSaturationDb`, `inputForOutputDbm`, `linearInterceptInputDbm`, `outputBackoffFromP1dbDb`, `outputBackoffFromSaturationDb`, `outputPowerDbm`, `p1dbBelowPsatDb`, `p1dbDbm`, `rappAmplitude`, `rappSmoothnessForGap`, `salehAmplitude`, `salehPhaseRad`, `salehSaturationInputDbm`
 
 ## nist-sp250-90
 

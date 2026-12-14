@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 3f3e1ed-dirty, 2026-12-14T21:53:31.308Z, Node v24.22.1. 9939 recorded checks.
+Version 0.0.0-development, revision 3f3e1ed-dirty, 2026-12-14T21:56:46.092Z, Node v24.22.1. 10107 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -24,7 +24,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | NOISE-SKY | validated | uniform slab radiative transfer | 1 | 1 | 0 | none | none |
 | LINK-COMBINE | validated | reciprocal sum | 1 | 1 | 0 | none | none |
 | AMP-MODEL | validated | Saleh 1981 closed forms; Rapp smooth-limiter; datasheet P1dB/Psat conversion | 43 | 43 | 0 | none | memory polynomial and Volterra models; temperature and frequency dependence |
-| AMP-IM3 | validated | two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line | 13 | 13 | 0 | none | unequal tones; modulated multi-carrier loading |
+| AMP-IM3 | validated | two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line | 181 | 181 | 0 | none | unequal tones; modulated multi-carrier loading |
 | ANT-GAIN-01 | partially-validated | G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency | 1 | 1 | 0 | Ruze and blockage | shaped reflectors; near-field gain |
 | ANT-PAT-01 | partially-validated | parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes | 1 | 1 | 0 | S.465-6 envelope | cross-polar patterns (S.1428, S.731); Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope |
 | PROP-SCINT-P618 | validated | ITU-R P.618-14 section 2.4.1 | 6 | 288 | 0 | elevation < 20 deg or other antenna sizes | P.453 Nwet map; frequencies outside 4-20 GHz |
@@ -46,6 +46,174 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | AMP-IM3 | IM3-PERTONE-3 | dB | 1 | 1 | 1 | 0 | 8.88e-16 | 1.89e-16 | 8.88e-16 | 8.88e-16 | independent-benchmark |  |
 | AMP-IM3 | IM3-PERTONE-30 | dB | 1 | 1 | 1 | 0 | 1.78e-14 | 6.58e-16 | 1.78e-14 | 1.78e-14 | independent-benchmark |  |
 | AMP-IM3 | IM3-PERTONE-6 | dB | 1 | 1 | 1 | 0 | 2.66e-15 | 4.66e-16 | -2.66e-15 | 2.66e-15 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--10-cim3 | dB | 1 | 1 | 1 | 0 | 2.67e-11 | 5.11e-13 | 2.67e-11 | 2.67e-11 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--10-im3 | dB | 1 | 1 | 1 | 0 | 2.68e-11 | 7.61e-13 | -2.68e-11 | 2.68e-11 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--10-pertone | dB | 1 | 1 | 1 | 0 | 1.31e-13 | 7.77e-15 | -1.31e-13 | 1.31e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--20-cim3 | dB | 1 | 1 | 1 | 0 | 2.67e-10 | 3.70e-12 | 2.67e-10 | 2.67e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--20-im3 | dB | 1 | 1 | 1 | 0 | 2.67e-10 | 4.10e-12 | -2.67e-10 | 2.67e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--20-pertone | dB | 1 | 1 | 1 | 0 | 1.57e-13 | 2.25e-14 | -1.57e-13 | 1.57e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--30-cim3 | dB | 1 | 1 | 1 | 0 | 2.62e-9 | 2.85e-11 | 2.62e-9 | 2.62e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--30-im3 | dB | 1 | 1 | 1 | 0 | 2.62e-9 | 2.76e-11 | -2.62e-9 | 2.62e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--30-pertone | dB | 1 | 1 | 1 | 0 | 1.44e-13 | 4.78e-14 | -1.44e-13 | 1.44e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--40-cim3 | dB | 1 | 1 | 1 | 0 | 2.66e-8 | 2.37e-10 | 2.66e-8 | 2.66e-8 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--40-im3 | dB | 1 | 1 | 1 | 0 | 2.66e-8 | 2.12e-10 | -2.66e-8 | 2.66e-8 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--40-pertone | dB | 1 | 1 | 1 | 0 | 1.53e-13 | 1.17e-14 | -1.53e-13 | 1.53e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--5-cim3 | dB | 1 | 1 | 1 | 0 | 8.73e-12 | 2.06e-13 | 8.73e-12 | 8.73e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--5-im3 | dB | 1 | 1 | 1 | 0 | 8.87e-12 | 4.31e-13 | -8.87e-12 | 8.87e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--5-pertone | dB | 1 | 1 | 1 | 0 | 1.46e-13 | 6.69e-15 | -1.46e-13 | 1.46e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--50-cim3 | dB | 1 | 1 | 1 | 0 | 2.66e-7 | 2.02e-9 | 2.66e-7 | 2.66e-7 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--50-im3 | dB | 1 | 1 | 1 | 0 | 2.66e-7 | 1.72e-9 | -2.66e-7 | 2.66e-7 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1--50-pertone | dB | 1 | 1 | 1 | 0 | 1.42e-13 | 6.18e-15 | -1.42e-13 | 1.42e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-0-cim3 | dB | 1 | 1 | 1 | 0 | 2.98e-12 | 9.06e-14 | 2.98e-12 | 2.98e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-0-im3 | dB | 1 | 1 | 1 | 0 | 3.10e-12 | 4.72e-13 | -3.10e-12 | 3.10e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-0-pertone | dB | 1 | 1 | 1 | 0 | 1.14e-13 | 4.31e-15 | -1.14e-13 | 1.14e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-10-cim3 | dB | 1 | 1 | 1 | 0 | 3.87e-13 | 2.14e-14 | 3.87e-13 | 3.87e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-10-im3 | dB | 1 | 1 | 1 | 0 | 4.46e-13 | 2.95e-14 | -4.46e-13 | 4.46e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-10-pertone | dB | 1 | 1 | 1 | 0 | 5.68e-14 | 1.71e-15 | -5.68e-14 | 5.68e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-14-cim3 | dB | 1 | 1 | 1 | 0 | 1.39e-13 | 9.53e-15 | 1.39e-13 | 1.39e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-14-im3 | dB | 1 | 1 | 1 | 0 | 1.81e-13 | 9.06e-15 | -1.81e-13 | 1.81e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-14-pertone | dB | 1 | 1 | 1 | 0 | 4.26e-14 | 1.23e-15 | -4.26e-14 | 4.26e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-20-cim3 | dB | 1 | 1 | 1 | 0 | 7.11e-15 | 6.14e-16 | 7.11e-15 | 7.11e-15 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-20-im3 | dB | 1 | 1 | 1 | 0 | 2.13e-14 | 8.89e-16 | -2.13e-14 | 2.13e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-20-pertone | dB | 1 | 1 | 1 | 0 | 1.42e-14 | 4.00e-16 | -1.42e-14 | 1.42e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-3-cim3 | dB | 1 | 1 | 1 | 0 | 1.58e-12 | 5.71e-14 | 1.58e-12 | 1.58e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-3-im3 | dB | 1 | 1 | 1 | 0 | 1.70e-12 | 1.50e-12 | -1.70e-12 | 1.70e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-3-pertone | dB | 1 | 1 | 1 | 0 | 1.10e-13 | 3.81e-15 | -1.10e-13 | 1.10e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-6-cim3 | dB | 1 | 1 | 1 | 0 | 8.74e-13 | 3.78e-14 | 8.74e-13 | 8.74e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-6-im3 | dB | 1 | 1 | 1 | 0 | 9.77e-13 | 1.23e-13 | -9.77e-13 | 9.77e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-6-pertone | dB | 1 | 1 | 1 | 0 | 1.03e-13 | 3.32e-15 | -1.03e-13 | 1.03e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-8-cim3 | dB | 1 | 1 | 1 | 0 | 5.90e-13 | 2.89e-14 | 5.90e-13 | 5.90e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-8-im3 | dB | 1 | 1 | 1 | 0 | 6.73e-13 | 5.70e-14 | -6.73e-13 | 6.73e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s1-8-pertone | dB | 1 | 1 | 1 | 0 | 8.53e-14 | 2.65e-15 | -8.53e-14 | 8.53e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--10-cim3 | dB | 1 | 1 | 1 | 0 | 2.11e-9 | 2.34e-11 | 2.11e-9 | 2.11e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--10-im3 | dB | 1 | 1 | 1 | 0 | 2.11e-9 | 2.88e-11 | -2.11e-9 | 2.11e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--10-pertone | dB | 1 | 1 | 1 | 0 | 1.35e-13 | 7.95e-15 | -1.35e-13 | 1.35e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--20-cim3 | dB | 1 | 1 | 1 | 0 | 2.16e-7 | 1.66e-9 | 2.16e-7 | 2.16e-7 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--20-im3 | dB | 1 | 1 | 1 | 0 | 2.16e-7 | 1.76e-9 | -2.16e-7 | 2.16e-7 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--20-pertone | dB | 1 | 1 | 1 | 0 | 1.36e-13 | 1.94e-14 | -1.36e-13 | 1.36e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--5-cim3 | dB | 1 | 1 | 1 | 0 | 2.14e-10 | 3.06e-12 | 2.14e-10 | 2.14e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--5-im3 | dB | 1 | 1 | 1 | 0 | 2.14e-10 | 4.45e-12 | -2.14e-10 | 2.14e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2--5-pertone | dB | 1 | 1 | 1 | 0 | 1.46e-13 | 6.63e-15 | -1.46e-13 | 1.46e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-0-cim3 | dB | 1 | 1 | 1 | 0 | 2.16e-11 | 4.30e-13 | 2.16e-11 | 2.16e-11 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-0-im3 | dB | 1 | 1 | 1 | 0 | 2.18e-11 | 9.33e-13 | -2.18e-11 | 2.18e-11 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-0-pertone | dB | 1 | 1 | 1 | 0 | 1.46e-13 | 5.41e-15 | -1.46e-13 | 1.46e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-10-cim3 | dB | 1 | 1 | 1 | 0 | 5.19e-13 | 2.82e-14 | 5.19e-13 | 5.19e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-10-im3 | dB | 1 | 1 | 1 | 0 | 5.97e-13 | 3.70e-14 | -5.97e-13 | 5.97e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-10-pertone | dB | 1 | 1 | 1 | 0 | 7.82e-14 | 2.26e-15 | -7.82e-14 | 7.82e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-14-cim3 | dB | 1 | 1 | 1 | 0 | 9.59e-14 | 7.20e-15 | 9.59e-14 | 9.59e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-14-im3 | dB | 1 | 1 | 1 | 0 | 1.24e-13 | 5.61e-15 | -1.24e-13 | 1.24e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-14-pertone | dB | 1 | 1 | 1 | 0 | 2.84e-14 | 8.01e-16 | -2.84e-14 | 2.84e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-20-cim3 | dB | 1 | 1 | 1 | 0 | 4.26e-14 | 4.04e-15 | -4.26e-14 | 4.26e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-20-im3 | dB | 1 | 1 | 1 | 0 | 4.26e-14 | 1.68e-15 | 4.26e-14 | 4.26e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-20-pertone | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-3-cim3 | dB | 1 | 1 | 1 | 0 | 6.03e-12 | 1.55e-13 | 6.03e-12 | 6.03e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-3-im3 | dB | 1 | 1 | 1 | 0 | 6.16e-12 | 6.86e-13 | -6.16e-12 | 6.16e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-3-pertone | dB | 1 | 1 | 1 | 0 | 1.28e-13 | 4.29e-15 | -1.28e-13 | 1.28e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-6-cim3 | dB | 1 | 1 | 1 | 0 | 1.93e-12 | 6.79e-14 | 1.93e-12 | 1.93e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-6-im3 | dB | 1 | 1 | 1 | 0 | 2.03e-12 | 5.16e-13 | -2.03e-12 | 2.03e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-6-pertone | dB | 1 | 1 | 1 | 0 | 1.07e-13 | 3.30e-15 | -1.07e-13 | 1.07e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-8-cim3 | dB | 1 | 1 | 1 | 0 | 9.95e-13 | 4.38e-14 | 9.95e-13 | 9.95e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-8-im3 | dB | 1 | 1 | 1 | 0 | 1.09e-12 | 9.96e-14 | -1.09e-12 | 1.09e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s2-8-pertone | dB | 1 | 1 | 1 | 0 | 9.24e-14 | 2.75e-15 | -9.24e-14 | 9.24e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-0-cim3 | dB | 1 | 1 | 1 | 0 | 6.41e-9 | 6.43e-11 | 6.41e-9 | 6.41e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-0-im3 | dB | 1 | 1 | 1 | 0 | 6.41e-9 | 8.82e-11 | -6.41e-9 | 6.41e-9 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-0-pertone | dB | 1 | 1 | 1 | 0 | 1.53e-13 | 5.66e-15 | -1.53e-13 | 1.53e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-10-cim3 | dB | 1 | 1 | 1 | 0 | 6.96e-13 | 3.83e-14 | 6.96e-13 | 6.96e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-10-im3 | dB | 1 | 1 | 1 | 0 | 7.60e-13 | 4.49e-14 | -7.60e-13 | 7.60e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-10-pertone | dB | 1 | 1 | 1 | 0 | 6.39e-14 | 1.82e-15 | -6.39e-14 | 6.39e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-14-cim3 | dB | 1 | 1 | 1 | 0 | 2.84e-14 | 2.30e-15 | 2.84e-14 | 2.84e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-14-im3 | dB | 1 | 1 | 1 | 0 | 4.26e-14 | 1.82e-15 | -4.26e-14 | 4.26e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-14-pertone | dB | 1 | 1 | 1 | 0 | 1.42e-14 | 3.98e-16 | -1.42e-14 | 1.42e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-20-cim3 | dB | 1 | 1 | 1 | 0 | 6.39e-14 | 6.27e-15 | -6.39e-14 | 6.39e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-20-im3 | dB | 1 | 1 | 1 | 0 | 7.11e-14 | 2.75e-15 | 7.11e-14 | 7.11e-14 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-20-pertone | dB | 1 | 1 | 1 | 0 | 7.11e-15 | 1.97e-16 | 7.11e-15 | 7.11e-15 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-3-cim3 | dB | 1 | 1 | 1 | 0 | 2.05e-10 | 2.94e-12 | 2.05e-10 | 2.05e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-3-im3 | dB | 1 | 1 | 1 | 0 | 2.05e-10 | 5.16e-12 | -2.05e-10 | 2.05e-10 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-3-pertone | dB | 1 | 1 | 1 | 0 | 1.28e-13 | 4.27e-15 | -1.28e-13 | 1.28e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-6-cim3 | dB | 1 | 1 | 1 | 0 | 8.18e-12 | 2.00e-13 | 8.18e-12 | 8.18e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-6-im3 | dB | 1 | 1 | 1 | 0 | 8.31e-12 | 1.05e-12 | -8.31e-12 | 8.31e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-6-pertone | dB | 1 | 1 | 1 | 0 | 1.35e-13 | 4.11e-15 | -1.35e-13 | 1.35e-13 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-8-cim3 | dB | 1 | 1 | 1 | 0 | 1.79e-12 | 6.88e-14 | 1.79e-12 | 1.79e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-8-im3 | dB | 1 | 1 | 1 | 0 | 1.90e-12 | 2.30e-13 | -1.90e-12 | 1.90e-12 | independent-benchmark |  |
+| AMP-IM3 | rapp-s5-8-pertone | dB | 1 | 1 | 1 | 0 | 1.07e-13 | 3.10e-15 | -1.07e-13 | 1.07e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--10-cim3 | dB | 1 | 1 | 1 | 0 | 2.55e-11 | 4.65e-13 | 2.55e-11 | 2.55e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--10-im3 | dB | 1 | 1 | 1 | 0 | 2.57e-11 | 6.77e-13 | -2.57e-11 | 2.57e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--10-pertone | dB | 1 | 1 | 1 | 0 | 1.46e-13 | 8.59e-15 | -1.46e-13 | 1.46e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--20-cim3 | dB | 1 | 1 | 1 | 0 | 2.74e-10 | 3.66e-12 | 2.74e-10 | 2.74e-10 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--20-im3 | dB | 1 | 1 | 1 | 0 | 2.74e-10 | 4.04e-12 | -2.74e-10 | 2.74e-10 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--20-pertone | dB | 1 | 1 | 1 | 0 | 1.50e-13 | 2.15e-14 | -1.50e-13 | 1.50e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--30-cim3 | dB | 1 | 1 | 1 | 0 | 2.60e-9 | 2.74e-11 | 2.60e-9 | 2.60e-9 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--30-im3 | dB | 1 | 1 | 1 | 0 | 2.60e-9 | 2.66e-11 | -2.60e-9 | 2.60e-9 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--30-pertone | dB | 1 | 1 | 1 | 0 | 1.41e-13 | 4.68e-14 | -1.41e-13 | 1.41e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--40-cim3 | dB | 1 | 1 | 1 | 0 | 2.72e-8 | 2.37e-10 | 2.72e-8 | 2.72e-8 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--40-im3 | dB | 1 | 1 | 1 | 0 | 2.72e-8 | 2.13e-10 | -2.72e-8 | 2.72e-8 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--40-pertone | dB | 1 | 1 | 1 | 0 | 1.44e-13 | 1.11e-14 | -1.44e-13 | 1.44e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--5-cim3 | dB | 1 | 1 | 1 | 0 | 8.63e-12 | 1.92e-13 | 8.63e-12 | 8.63e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--5-im3 | dB | 1 | 1 | 1 | 0 | 8.77e-12 | 3.80e-13 | -8.77e-12 | 8.77e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--5-pertone | dB | 1 | 1 | 1 | 0 | 1.39e-13 | 6.33e-15 | -1.39e-13 | 1.39e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--50-cim3 | dB | 1 | 1 | 1 | 0 | 2.74e-7 | 2.03e-9 | 2.74e-7 | 2.74e-7 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--50-im3 | dB | 1 | 1 | 1 | 0 | 2.74e-7 | 1.74e-9 | -2.74e-7 | 2.74e-7 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm--50-pertone | dB | 1 | 1 | 1 | 0 | 1.46e-13 | 6.33e-15 | -1.46e-13 | 1.46e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-0-cim3 | dB | 1 | 1 | 1 | 0 | 2.78e-12 | 7.89e-14 | 2.78e-12 | 2.78e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-0-im3 | dB | 1 | 1 | 1 | 0 | 2.90e-12 | 3.40e-13 | -2.90e-12 | 2.90e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-0-pertone | dB | 1 | 1 | 1 | 0 | 1.24e-13 | 4.66e-15 | -1.24e-13 | 1.24e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-10-cim3 | dB | 1 | 1 | 1 | 0 | 3.20e-13 | 1.80e-14 | 3.20e-13 | 3.20e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-10-im3 | dB | 1 | 1 | 1 | 0 | 4.05e-13 | 2.45e-14 | -4.05e-13 | 4.05e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-10-pertone | dB | 1 | 1 | 1 | 0 | 8.53e-14 | 2.49e-15 | -8.53e-14 | 8.53e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-14-cim3 | dB | 1 | 1 | 1 | 0 | 7.11e-14 | 5.67e-15 | 7.11e-14 | 7.11e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-14-im3 | dB | 1 | 1 | 1 | 0 | 1.07e-13 | 4.65e-15 | -1.07e-13 | 1.07e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-14-pertone | dB | 1 | 1 | 1 | 0 | 3.55e-14 | 1.00e-15 | -3.55e-14 | 3.55e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-20-cim3 | dB | 1 | 1 | 1 | 0 | 7.11e-14 | 9.92e-15 | -7.11e-14 | 7.11e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-20-im3 | dB | 1 | 1 | 1 | 0 | 1.28e-13 | 4.70e-15 | 1.28e-13 | 1.28e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-20-pertone | dB | 1 | 1 | 1 | 0 | 5.68e-14 | 1.65e-15 | 5.68e-14 | 5.68e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-3-cim3 | dB | 1 | 1 | 1 | 0 | 1.43e-12 | 4.84e-14 | 1.43e-12 | 1.43e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-3-im3 | dB | 1 | 1 | 1 | 0 | 1.55e-12 | 9.61e-12 | -1.55e-12 | 1.55e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-3-pertone | dB | 1 | 1 | 1 | 0 | 1.24e-13 | 4.23e-15 | -1.24e-13 | 1.24e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-6-cim3 | dB | 1 | 1 | 1 | 0 | 7.67e-13 | 3.18e-14 | 7.67e-13 | 7.67e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-6-im3 | dB | 1 | 1 | 1 | 0 | 8.87e-13 | 1.16e-13 | -8.87e-13 | 8.87e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-6-pertone | dB | 1 | 1 | 1 | 0 | 1.21e-13 | 3.80e-15 | -1.21e-13 | 1.21e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-8-cim3 | dB | 1 | 1 | 1 | 0 | 4.90e-13 | 2.36e-14 | 4.90e-13 | 4.90e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-8-im3 | dB | 1 | 1 | 1 | 0 | 5.97e-13 | 4.82e-14 | -5.97e-13 | 5.97e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-ampm-8-pertone | dB | 1 | 1 | 1 | 0 | 1.07e-13 | 3.21e-15 | -1.07e-13 | 1.07e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--10-cim3 | dB | 1 | 1 | 1 | 0 | 5.38e-11 | 9.26e-13 | 5.38e-11 | 5.38e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--10-im3 | dB | 1 | 1 | 1 | 0 | 5.40e-11 | 1.31e-12 | -5.40e-11 | 5.40e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--10-pertone | dB | 1 | 1 | 1 | 0 | 1.49e-13 | 8.80e-15 | -1.49e-13 | 1.49e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--20-cim3 | dB | 1 | 1 | 1 | 0 | 5.38e-10 | 6.89e-12 | 5.38e-10 | 5.38e-10 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--20-im3 | dB | 1 | 1 | 1 | 0 | 5.38e-10 | 7.57e-12 | -5.38e-10 | 5.38e-10 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--20-pertone | dB | 1 | 1 | 1 | 0 | 1.57e-13 | 2.25e-14 | -1.57e-13 | 1.57e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--30-cim3 | dB | 1 | 1 | 1 | 0 | 5.43e-9 | 5.54e-11 | 5.43e-9 | 5.43e-9 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--30-im3 | dB | 1 | 1 | 1 | 0 | 5.43e-9 | 5.38e-11 | -5.43e-9 | 5.43e-9 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--30-pertone | dB | 1 | 1 | 1 | 0 | 1.52e-13 | 5.04e-14 | -1.52e-13 | 1.52e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--40-cim3 | dB | 1 | 1 | 1 | 0 | 5.27e-8 | 4.46e-10 | 5.27e-8 | 5.27e-8 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--40-im3 | dB | 1 | 1 | 1 | 0 | 5.27e-8 | 4.02e-10 | -5.27e-8 | 5.27e-8 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--40-pertone | dB | 1 | 1 | 1 | 0 | 1.31e-13 | 1.01e-14 | -1.31e-13 | 1.31e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--5-cim3 | dB | 1 | 1 | 1 | 0 | 1.68e-11 | 3.49e-13 | 1.68e-11 | 1.68e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--5-im3 | dB | 1 | 1 | 1 | 0 | 1.69e-11 | 6.45e-13 | -1.69e-11 | 1.69e-11 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--5-pertone | dB | 1 | 1 | 1 | 0 | 1.42e-13 | 6.49e-15 | -1.42e-13 | 1.42e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--50-cim3 | dB | 1 | 1 | 1 | 0 | 5.28e-7 | 3.82e-9 | 5.28e-7 | 5.28e-7 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--50-im3 | dB | 1 | 1 | 1 | 0 | 5.28e-7 | 3.28e-9 | -5.28e-7 | 5.28e-7 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm--50-pertone | dB | 1 | 1 | 1 | 0 | 1.42e-13 | 6.18e-15 | -1.42e-13 | 1.42e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-0-cim3 | dB | 1 | 1 | 1 | 0 | 5.54e-12 | 1.45e-13 | 5.54e-12 | 5.54e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-0-im3 | dB | 1 | 1 | 1 | 0 | 5.66e-12 | 4.88e-13 | -5.66e-12 | 5.66e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-0-pertone | dB | 1 | 1 | 1 | 0 | 1.31e-13 | 4.93e-15 | -1.31e-13 | 1.31e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-10-cim3 | dB | 1 | 1 | 1 | 0 | 5.86e-13 | 2.94e-14 | 5.86e-13 | 5.86e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-10-im3 | dB | 1 | 1 | 1 | 0 | 6.71e-13 | 4.67e-14 | -6.71e-13 | 6.71e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-10-pertone | dB | 1 | 1 | 1 | 0 | 8.53e-14 | 2.49e-15 | -8.53e-14 | 8.53e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-14-cim3 | dB | 1 | 1 | 1 | 0 | 2.03e-13 | 1.45e-14 | 2.03e-13 | 2.03e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-14-im3 | dB | 1 | 1 | 1 | 0 | 2.38e-13 | 1.10e-14 | -2.38e-13 | 2.38e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-14-pertone | dB | 1 | 1 | 1 | 0 | 3.55e-14 | 1.00e-15 | -3.55e-14 | 3.55e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-20-cim3 | dB | 1 | 1 | 1 | 0 | 2.13e-14 | 2.83e-15 | -2.13e-14 | 2.13e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-20-im3 | dB | 1 | 1 | 1 | 0 | 9.24e-14 | 3.43e-15 | 9.24e-14 | 9.24e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-20-pertone | dB | 1 | 1 | 1 | 0 | 7.11e-14 | 2.06e-15 | 7.11e-14 | 7.11e-14 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-3-cim3 | dB | 1 | 1 | 1 | 0 | 2.82e-12 | 8.68e-14 | 2.82e-12 | 2.82e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-3-im3 | dB | 1 | 1 | 1 | 0 | 2.95e-12 | 9.47e-13 | -2.95e-12 | 2.95e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-3-pertone | dB | 1 | 1 | 1 | 0 | 1.28e-13 | 4.36e-15 | -1.28e-13 | 1.28e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-6-cim3 | dB | 1 | 1 | 1 | 0 | 1.44e-12 | 5.36e-14 | 1.44e-12 | 1.44e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-6-im3 | dB | 1 | 1 | 1 | 0 | 1.56e-12 | 3.16e-13 | -1.56e-12 | 1.56e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-6-pertone | dB | 1 | 1 | 1 | 0 | 1.21e-13 | 3.80e-15 | -1.21e-13 | 1.21e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-8-cim3 | dB | 1 | 1 | 1 | 0 | 9.24e-13 | 3.97e-14 | 9.24e-13 | 9.24e-13 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-8-im3 | dB | 1 | 1 | 1 | 0 | 1.04e-12 | 1.05e-13 | -1.04e-12 | 1.04e-12 | independent-benchmark |  |
+| AMP-IM3 | saleh-noampm-8-pertone | dB | 1 | 1 | 1 | 0 | 1.21e-13 | 3.64e-15 | -1.21e-13 | 1.21e-13 | independent-benchmark |  |
 | AMP-MODEL | HPA01-FROM-P1DB | dB | 1 | 1 | 1 | 0 | 1.78e-15 | n/a | 1.78e-15 | 1.78e-15 | analytical-limit |  |
 | AMP-MODEL | HPA01-FROM-SAT | dB | 1 | 1 | 1 | 0 | 4.44e-15 | 1.08e-15 | 4.44e-15 | 4.44e-15 | independent-benchmark |  |
 | AMP-MODEL | OBO-SAT-IBO-0 | dB | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | independent-benchmark |  |
@@ -159,6 +327,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 
 - amplifier.py rftk-amplifier@1
 - hand derivation rftk-amplifier@1
+- two-tone-timedomain.py rftk-amplifier@1
 - definition rftk-amplifier@1
 - amplifier-rapp-large-s.py rftk-amplifier@1
 - SignalRange twoToneResponse rftk-amplifier@1
