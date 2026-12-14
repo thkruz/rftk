@@ -125,7 +125,7 @@ describe('scanTestFile', () => {
   });
 
   it('reports .only and ignores titles that are not literals', () => {
-    const s = scan("it.only('focus', () => {}); const n = 3; it(`computed \${n}`, () => {}); it('plain', () => {});");
+    const s = scan("it.only('focus', () => {}); const n = 3; it(`computed ${n}`, () => {}); it('plain', () => {});");
     expect(s.only).toHaveLength(1);
     expect(s.tests.map((t) => t.title)).toEqual(['focus', 'plain']);
   });
@@ -272,6 +272,59 @@ describe('validation gate', () => {
     bad.status = 'Perfect';
     const root = fixture([bad as unknown as MatrixRow], { withMd: false });
     expect(checkMatrix({ root }).some((e) => e.startsWith('schema:') && e.includes('status'))).toBe(true);
+  });
+
+  describe('source classes', () => {
+    const exceptionSource = (extra: Partial<MatrixRow['source']>): MatrixRow['source'] => ({
+      publication: 'Some Standard',
+      revision: 'rev 1',
+      section: '2.1',
+      equation: null,
+      sourceException: 'definition, no printed equation',
+      ...extra,
+    });
+    const run = (source: MatrixRow['source'], opts: { derivationDoc?: string; pending?: string[] } = {}): string[] => {
+      const rows = [verified('A', [goodTest()], { source }), row({ id: 'fa' }), row({ id: 'fb' })];
+      const root = fixture(rows, { testFixture: 'good.test.ts.txt' });
+      if (opts.derivationDoc !== undefined) writeFileSync(join(root, 'docs', 'validation', 'derivations.md'), opts.derivationDoc);
+      if (opts.pending)
+        writeFileSync(join(root, 'docs', 'validation', 'source-class-pending.json'), JSON.stringify({ rows: opts.pending }));
+      return checkMatrix({ root });
+    };
+
+    it('fails a Verified row that uses a sourceException without a sourceClass', () => {
+      expect(has(run(exceptionSource({})), 'A:', 'no sourceClass')).toBe(true);
+    });
+
+    it('lets a pending row skip the sourceClass, and rejects a stale pending entry', () => {
+      expect(run(exceptionSource({}), { pending: ['A'] })).toEqual([]);
+      expect(has(run(exceptionSource({ sourceClass: 'published-definition' }), { pending: ['A'] }), 'no longer needs the exemption')).toBe(
+        true,
+      );
+    });
+
+    it('fails independently-derived without a derivation path', () => {
+      expect(has(run(exceptionSource({ sourceClass: 'independently-derived' })), 'needs source.derivation')).toBe(true);
+    });
+
+    it('fails independently-derived whose derivation file or section does not exist', () => {
+      expect(
+        has(run(exceptionSource({ sourceClass: 'independently-derived', derivation: 'docs/validation/nope.md' })), 'does not exist'),
+      ).toBe(true);
+      const src = exceptionSource({ sourceClass: 'independently-derived', derivation: 'docs/validation/derivations.md#absent' });
+      expect(has(run(src, { derivationDoc: '# T\n\n## present\n' }), 'has no section "absent"')).toBe(true);
+    });
+
+    it('passes independently-derived with an existing derivation section, and published-definition with an exception', () => {
+      const derived = exceptionSource({ sourceClass: 'independently-derived', derivation: 'docs/validation/derivations.md#present' });
+      expect(run(derived, { derivationDoc: '# T\n\n## present\n' })).toEqual([]);
+      expect(run(exceptionSource({ sourceClass: 'published-definition' }))).toEqual([]);
+    });
+
+    it('fails published-equation without an equation, and a derivation on a published class', () => {
+      expect(has(run(exceptionSource({ sourceClass: 'published-equation' })), 'needs source.equation')).toBe(true);
+      expect(has(run(exceptionSource({ sourceClass: 'published-definition', derivation: 'x.md' })), 'takes no derivation')).toBe(true);
+    });
   });
 
   it('passes for the real repository matrix', () => {

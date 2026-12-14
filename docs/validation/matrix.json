@@ -68,7 +68,8 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 6, pp. 89-91: third-order products fall 3 dB per 1 dB of fundamental, TOI = fundamental level - distortion/2",
         "equation": null,
-        "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on."
+        "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -1159,8 +1160,9 @@
         "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-1.1, rule 1: G = eta 4 pi A / lambda^2",
-        "equation": null,
-        "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on."
+        "equation": "p. 3-1.1 rule 1 (unnumbered): G = eta 4 pi A / lambda^2",
+        "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1536,8 +1538,9 @@
         "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-1.1, rule 7: parabolic dish beamwidth BW = 70 lambda / d",
-        "equation": null,
-        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source."
+        "equation": "p. 3-1.1 rule 7 (unnumbered): BW = 70 lambda / d (k = 70)",
+        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1821,7 +1824,8 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.2 (axial ratio expressed in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -1867,7 +1871,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -1915,7 +1921,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -2006,7 +2014,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -2077,7 +2087,8 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (linear to circular -3 dB)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2123,7 +2134,9 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-2.1, Table 1 (V-V and H-H 0 dB, V to 45 degree slant -3 dB, V-H infinite)",
         "equation": null,
-        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-jones"
       },
       "status": "Verified",
       "evidence": [
@@ -2848,9 +2861,10 @@
         "publication": "ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347",
         "revision": "P.525-4 (08/2019); 4th edition (October 2013)",
         "section": "P.525-4 section 2.2 (free-space basic transmission loss); TP 8347 Section 4-3 pp. 4-3.3 to 4-3.4 eq. [9] and [11]",
-        "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)"
+        "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -2923,31 +2937,21 @@
         "value": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB",
         "justification": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB"
       },
-      "gaps": [
-        "Decision for Ted: add a near-field guard (throw or clamp at 0 dB), or document the far-field limit as the domain. The row stays Implemented until the guard or the documented domain is decided."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM (not used; own c)"
       ],
       "auditRows": [
         "FUND-FSPL"
       ],
-      "mathematicalDomain": "d > 0, f > 0; the P.525 expression is a far-field result and goes negative for d < lambda/(4 pi), where it has no physical meaning",
+      "mathematicalDomain": "d > 0, f > 0 (every positive input is evaluated by P.525-4 eq. 3, no clamp and no guard). Far-field assumption: the equation is a far-field result (d much larger than the wavelength and than the Fraunhofer distance 2 D^2/lambda of the apertures). For d < lambda/(4 pi) the expression is negative, which is the equation's value and has no physical meaning as a loss.",
       "testedDomain": "1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f; zero, negative and NaN inputs throw",
       "limitations": [
-        "Far-field only; atmospheric and ground effects are separate."
+        "Far-field assumption, documented behaviour (Ted decision, Phase 2 batch 2): the P.525-4 equation is evaluated unchanged for all positive inputs; there is no clamp and no throw at lambda/(4 pi). Callers in the near field must check the regime themselves.",
+        "Atmospheric and ground effects are separate.",
+        "Near-field and far-field boundary calculations (Fraunhofer distance, reactive near-field limit) are a roadmap item, not part of this function."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source and published checks now in place (P.525-4 eq. 3, TP 8347 worked examples); stays below Verified only because of the unguarded near-field behaviour recorded in defects."
-      },
-      "defects": [
-        {
-          "summary": "No near-field guard: freeSpacePathLossDb returns a negative loss (gain) for d < lambda/(4 pi), e.g. 1 GHz at 0.01 m gives -7.5522 dB. P.525 eq. (3) is a far-field expression.",
-          "inDomain": false,
-          "evidence": "test/p2-core-fundamentals.test.ts: \"freeSpacePathLossDb: below lambda/(4 pi) the formula returns a negative loss with no guard (1 GHz, 0.01 m = -7.5522 dB)\"; mpmath -7.552216778116626"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "mismatchForResistiveLoad",
@@ -3630,7 +3634,9 @@
         "revision": "SciPy 1.15.1",
         "section": "scipy.signal.butter, btype bandpass, analog=True",
         "equation": null,
-        "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy."
+        "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4059,7 +4065,9 @@
         "revision": "SciPy 1.15.1",
         "section": "scipy.signal.butter, analog=True",
         "equation": null,
-        "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope."
+        "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4890,7 +4898,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 85 (\"total noise in a 4 MHz channel: add 10 log(4,000,000 / 1) = 66 dB\", channel power function)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -4947,7 +4957,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 84 (Noise as a signal: Rayleigh linear detection +1.05 dB, log mode +1.45 dB more, total 2.5 dB too low; power averaging 0 dB)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5018,7 +5030,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, pp. 76-80 (DANL = kTB(1 Hz) + 10 log NBW + NF + log correction) and p. 85 (2.5 dB log-detection term)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5137,7 +5151,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 2 p. 19 (RBW is the 3 dB bandwidth, near-Gaussian filter) and chapter 5 p. 84 (noise-power bandwidth 1.05 to 1.13 times the 3 dB bandwidth)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5185,7 +5201,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 2 p. 19 (RBW defined at the 3 dB points; near-Gaussian shape, -3.01 dB at half the RBW)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5426,7 +5444,9 @@
         "revision": "5952-0292, Feb 11, 2026",
         "section": "Chapter 5, p. 85 (noise marker: normalised to 1 Hz with a detector bias correction; NF(N) example)",
         "equation": null,
-        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -5566,32 +5586,103 @@
       "module": "src/link/interference.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Interferer power falling in a receiver passband, flat PSD, ideal brick-wall filter",
+      "quantity": "Interferer power falling in a receiver passband: flat PSD over the interferer bandwidth, ideal brick-wall receiver (SM.337-6 eq. 2 specialised)",
       "units": null,
       "source": {
-        "publication": "No citation. Modelling assumptions (flat PSD, brick-wall receiver) are stated in the docstring; no standard (e.g. ITU-R SM.337 receiver selectivity, or S.1432 aggregate interference) is cited and none was checked.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R SM.337-6, Frequency and distance separations; derivation for a flat PSD and a brick-wall receiver",
+        "revision": "SM.337-6 (1948-...-2007-2008)",
+        "section": "recommends: frequency-dependent rejection (FDR); equation (2), and equation (7) for the off-channel rejection with infinite limits",
+        "equation": "(2): FDR = 10 log10( int P(f) df / int P(f)|H(f+df)|^2 df ), specialised to a flat PSD and a unit-gain brick-wall H",
+        "sourceException": "modelling assumption stated and derived: flat power spectral density P/B over the interferer bandwidth and an ideal brick-wall receiver of unit passband gain, so the in-band power is P x overlap / B; SM.337-6 prints the general integral, not this specialisation",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#interference-power-in-band"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: partial overlap (10 MHz at 100 MHz over a 4 MHz receiver at 103 MHz) passes 0.8 of 2 W, FDR 3.9794000867 dB",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] half-overlap -3.0103 dB, full/none/containing, zero-bandwidth line inside or outside. Hand-computed expected values; a 20 log mutation test.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: partial overlap on the lower side (10 MHz at 100 MHz over 6 MHz at 96 MHz) passes 1.2 of 3 W",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: full containment passes all power (2 MHz interferer inside an 8 MHz receiver) and a wide interferer passes the width ratio (5 of 20 MHz)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-interference.test.ts",
+          "testName": "interferencePowerInBandW: no overlap (4 MHz at 100 MHz over 4 MHz at 110 MHz) passes exactly zero",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py: numerical integration (mpmath quadrature, 50 digits) of a flat PSD over the receiver passband, written from ITU-R SM.337-6 eq. (2), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 2: interference power in band against numerical integration of a flat PSD"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: half-overlap of a flat spectrum loses 10 log10(1/2) = -3.0103 dB",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: full overlap passes all power, no overlap passes none, containing receiver takes the width ratio",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: a zero-bandwidth line counts fully inside the passband (edges included), not at all outside",
+          "class": "analytical",
+          "origin": "Hand calculation from the flat-PSD model (10 log10 of a width ratio); line cases follow from the delta-function limit in the derivation.",
+          "independent": true,
+          "describe": [
+            "interference in band (analytical)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact arithmetic.",
-        "justification": "exact arithmetic."
+        "value": "numerical integration cases: abs 1e-12 W and 1e-10 dB; hand cases: 1e-9 dB",
+        "justification": "quadrature of a piecewise-constant PSD with breakpoints at the edges is exact to working precision; the rftk result is one division"
       },
       "gaps": [
-        "Cite the interference model the assumption comes from (and its validity for shaped spectra, e.g. root-raised-cosine); a published adjacent-channel example; adjacent-channel rejection is delegated to the caller.",
-        "Phase 2 batch 2: the flat-PSD overlap model is a modelling judgement and no source was found. Question for Ted: accept a flat power spectral density across the interferer bandwidth as the documented model, with the source exception stating that? Skipped."
+        "Real carriers (for example root-raised-cosine) are not flat: generalised spectral integration is on the roadmap (Phase 4). Adjacent-channel rejection is delegated to the caller."
       ],
       "deps": [
         "spectralOverlapHz"
@@ -5599,10 +5690,11 @@
       "auditRows": [
         "INTF-CI-01"
       ],
-      "mathematicalDomain": "P >= 0, bands valid; zero-bandwidth interferer is a line; zero-bandwidth receiver counts only an exactly centred line.",
-      "testedDomain": "yes: edges, line.",
+      "mathematicalDomain": "P >= 0, bands valid (finite centre, bandwidth >= 0); zero-bandwidth interferer is a line; zero-bandwidth receiver counts only an exactly centred line. Model: flat PSD, ideal brick-wall receiver of unit passband gain.",
+      "testedDomain": "partial overlap on both sides, full containment both ways, no overlap, touching edges, zero-bandwidth line inside, on the edge and outside, invalid inputs",
       "limitations": [
-        "Flat-spectrum assumption for shaped carriers can misestimate in-band power by several dB near band edges."
+        "Flat-spectrum assumption (documented model, Ted decision Phase 2 batch 2): shaped carriers can misestimate in-band power by several dB near band edges.",
+        "Receiver is an ideal brick-wall of unit gain; selectivity beyond the passband is the caller's job."
       ],
       "defects": []
     },
@@ -5620,7 +5712,9 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "geometry: the overlap of two intervals centred at f1 and f2 is max(0, min(upper) - max(lower)); no publication prints it"
+        "sourceException": "geometry: the overlap of two intervals centred at f1 and f2 is max(0, min(upper) - max(lower)); no publication prints it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectral-overlap"
       },
       "status": "Verified",
       "evidence": [
@@ -5659,7 +5753,7 @@
       "mathematicalDomain": "finite centres, bandwidth >= 0",
       "testedDomain": "8..12 and 10..16 MHz (both orders), disjoint, touching, contained, zero-width bands; negative width and NaN centre throw",
       "limitations": [
-        "Says nothing about spectral shape; interferencePowerInBandW (Unverified) adds the flat-PSD assumption."
+        "Says nothing about spectral shape; interferencePowerInBandW adds the flat-PSD assumption."
       ],
       "defects": []
     },
@@ -5744,7 +5838,8 @@
         "revision": "S.733-1 (1993)",
         "section": "Annex 2 section 2: r = (C + k Tsat B + k T B)/(k T B), noise power kTB over bandwidth B",
         "equation": null,
-        "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB"
+        "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -5799,7 +5894,8 @@
         "revision": "S.738-0 (1992); TP 8347 4th ed.",
         "section": "S.738 section 2.2.2 defines (C/N0) as a carrier-to-noise density ratio; TP 8347 p. 5-2.4 gives noise power per Hz as k T",
         "equation": null,
-        "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2"
+        "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6044,7 +6140,8 @@
         "revision": "S.733-1 (1993)",
         "section": "considering a): the primary figure of merit is the ratio of antenna power gain to system noise temperature",
         "equation": null,
-        "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form"
+        "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6606,41 +6703,123 @@
       "module": "src/link/transponder.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "C/N0 of intermodulation noise: carrier EIRP - IM EIRP + 10 log10(B)",
+      "quantity": "C/N0 of intermodulation noise under a uniform IM spectral density: carrier EIRP - IM EIRP + 10 log10(B_IM), B_IM the intermodulation bandwidth over which the total IM power is spread",
       "units": "dB",
       "source": {
-        "publication": "No citation. Treats IM products as flat noise over the transponder bandwidth (documented assumption).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU Handbook on Satellite Communications (FSS), 3rd edition; derivation for uniform IM spectral density",
+        "revision": "Edition 3 (2002), ITU-R Study Group 4 (PDF R-HDB-42-2002)",
+        "section": "2.1.5.2 (IM treated as noise, term (C/N0)IM), 2.3.4.2 (IM assimilated to white noise), 2.3.4.3 relation (35); Annex 2 Table AN2-3d (IM per 4 kHz example); no table numbered 12 holds C/IM0 in this edition",
+        "equation": "(35): (c/n0)total^-1 = (c/n0)u^-1 + (c/n0)d^-1 + (c/n0)i^-1 + (c/n0)p^-1 (combination); conversion C/N0_IM = C / (P_IM / B_IM) derived",
+        "sourceException": "modelling assumption stated and derived: the total IM power is spread uniformly over the intermodulation bandwidth B_IM (white noise, as the Handbook treats multicarrier IM); the Handbook names the term (C/N0)IM but prints no equation converting an IM power to it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#intermod-cn0"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: carrier 10 dBW, IM total -20 dBW over 36 MHz gives 105.563025008 dB-Hz",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] hand value, intermod power spread over bandwidth.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: carrier -10.6 dBW with IM -33.0 dBW per 4 kHz (Handbook Table AN2-3d input value) gives 58.4205999133 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: equal carrier and IM power over 1 Hz gives 0 dB-Hz; 25.3 dBW against -8.7 dBW over 2.5 MHz gives 97.9794000867 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: two equal 80 dB-Hz terms combine to 76.98970004 dB-Hz (3.0103 dB down)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: uplink 85 and downlink 80 dB-Hz combine to 78.80668952 dB-Hz (relation 34)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: four terms 85.5, 79.2, 91.7 and 88.4 dB-Hz combine to 77.70508859 dB-Hz (relation 35); one term is unchanged; a dominant 60 dB-Hz term stays at 59.99956573",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "transparentTransponderCn0DbHz: uplink 85, downlink 80 and IM 90 dB-Hz combine to 78.48866895 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: intermod C/N0 spreads the IM power over the bandwidth",
+          "class": "analytical",
+          "origin": "Hand calculation of carrier EIRP minus IM EIRP plus 10 log10(B).",
+          "independent": true,
+          "describe": [
+            "transparent transponder link: GEO C-band hand calculation (analytical)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB against 50-digit mpmath",
+        "justification": "both conversions are a few double-precision operations on dB values; 1e-9 dB is far above rounding and far below any modelling effect"
       },
-      "gaps": [
-        "Cite the flat-IM-noise assumption (e.g. Maral and Bousquet transponder chapter, ITU-R S.1432) and give a published multi-carrier example; IM3 products are discrete, not flat, for few carriers.",
-        "Phase 2 batch 2: modelling judgement (how IM power converts to a C/N0 term) and no readable source. Skipped."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "XPDR-LINK-02"
       ],
-      "mathematicalDomain": "finite EIRPs, B > 0.",
-      "testedDomain": "invalid only.",
+      "mathematicalDomain": "finite EIRPs, bandwidthHz > 0. Model: total IM power spread uniformly over the intermodulation bandwidth B_IM (the parameter bandwidthHz), both powers at the same reference plane.",
+      "testedDomain": "bandwidths from 1 Hz to 36 MHz, carrier above and below the IM power, invalid input (earlier test); combination checked separately for 1, 2, 3 and 4 terms",
       "limitations": [
-        "Flat spread is only valid for many carriers (Gaussian IM); for two carriers the IM3 lines can lie out of or in band, changing the density by several dB."
+        "Uniform IM spectral density (documented model, Ted decision Phase 2 batch 2): valid when many modulated carriers make the IM products noise-like (Handbook 2.1.5.2); for two or three carriers the IM3 lines are discrete and can lie in or out of band, changing the density by several dB.",
+        "Parameter name: `bandwidthHz` is the intermodulation bandwidth B_IM over which `intermodEirpDbw` is totalled, not the carrier bandwidth. API not renamed; proposal: `intermodBandwidthHz` at the next major version.",
+        "Appendix 5.2 of the Handbook gives IM as C/T per carrier (C/T = -150 - 10 log n + 2 BO for SCPC, relation 57), a different input route that is not implemented here."
       ],
       "defects": []
     },
@@ -6817,7 +6996,9 @@
         "revision": "4th edition (October 2013)",
         "section": "IF = |RF - LO| (p. 5-7.3); inversion follows from the sign of d(IF)/d(RF)",
         "equation": null,
-        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly"
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-inversion"
       },
       "status": "Verified",
       "evidence": [
@@ -6874,7 +7055,8 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "definition: nominal LO plus fractional error times LO"
+        "sourceException": "definition: nominal LO plus fractional error times LO",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6987,7 +7169,8 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation"
+        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -7109,7 +7292,9 @@
         "revision": "NEETS (1998)",
         "section": "ch. 1: side frequencies LO + IF and LO - IF; inversion follows from the sign of d(f)/d(IF)",
         "equation": null,
-        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly"
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-inversion"
       },
       "status": "Verified",
       "evidence": [

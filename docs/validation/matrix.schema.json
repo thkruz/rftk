@@ -66,6 +66,16 @@
         },
         "sourceException": {
           "type": "string"
+        },
+        "sourceClass": {
+          "enum": [
+            "published-equation",
+            "published-definition",
+            "independently-derived"
+          ]
+        },
+        "derivation": {
+          "type": "string"
         }
       },
       "additionalProperties": false

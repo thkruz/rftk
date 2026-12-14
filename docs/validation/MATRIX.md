@@ -14,15 +14,15 @@ A defect with `inDomain` true blocks Verified.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 1 | 22 | 0 | 0 | 0 | 23 |
 | antenna | 12 | 2 | 4 | 12 | 0 | 30 |
-| core | 19 | 1 | 0 | 2 | 4 | 26 |
+| core | 20 | 0 | 0 | 2 | 4 | 26 |
 | filters | 15 | 0 | 0 | 1 | 0 | 16 |
 | instruments | 11 | 0 | 0 | 6 | 0 | 17 |
-| link | 14 | 6 | 2 | 16 | 0 | 38 |
+| link | 16 | 6 | 0 | 16 | 0 | 38 |
 | mixers | 7 | 0 | 0 | 2 | 0 | 9 |
 | modem | 7 | 33 | 0 | 7 | 0 | 47 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 118 | 67 | 6 | 60 | 4 | 255 |
+| **All** | 121 | 66 | 4 | 60 | 4 | 255 |
 
 195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -30,7 +30,6 @@ A defect with `inDomain` true blocks Verified.
 
 | Row | Status | In domain | Defect |
 | --- | --- | --- | --- |
-| `freeSpacePathLossDb` | Implemented | no | No near-field guard: freeSpacePathLossDb returns a negative loss (gain) for d < lambda/(4 pi), e.g. 1 GHz at 0.01 m gives -7.5522 dB. P.525 eq. (3) is a far-fi… |
 | `vapourPressureHPa` | Verified | no | vapourPressureHPa does not validate rho or T although the matrix domain said it throws |
 
 ## amplifier
@@ -110,7 +109,7 @@ A defect with `inDomain` true blocks Verified.
 | `DEG_TO_RAD` | pi/180 |  | Verified | The International System of Units (SI Brochure), 9th edition (2019), section 4.1 / Table 8 (non-SI units accepted for use with th… | 1 named (1 / 0 / 0) | constant | n/a (constant compared with the printed definition) | 0 | exact |
 | `dopplerShiftHz` | One-way non-relativistic Doppler shift, Hz (positive range rate = negative shif… | Hz | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (o… | 5 named (2 / 3 / 0) | carrier > 0, finite range rate; non-relativistic (valid for \|v\| << c) | 1 m/s and 500 km/h at 10 GHz, 7.5 km/s at 2 GHz both signs, zero range rate; zero carrier… | 0 | published: 0.5 Hz of 67 Hz (print rounds 66.7) an… |
 | `fieldRatioToDb` | Field (voltage) ratio magnitude to dB, 20 log10\|r\| | dB | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (d… | 2 named (1 / 1 / 0) | finite ratio, sign ignored (magnitude) | ratios 1, 1.41, 2, 3.16, 10 and -10; 0 gives -Infinity; infinity and NaN throw | 0 | published values: print resolution of the source;… |
-| `freeSpacePathLossDb` | Free-space path loss between isotropic antennas, dB | dB | Implemented | ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347, P.525-4 (08/2019); 4th edition (October 2013), P.525-4 sect… | 6 named (3 / 3 / 0) | d > 0, f > 0; the P.525 expression is a far-field result and goes negative for d < lambda… | 1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f;… | 1 | published: 0.005 to 0.05 dB (print resolution); m… |
+| `freeSpacePathLossDb` | Free-space path loss between isotropic antennas, dB | dB | Verified | ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347, P.525-4 (08/2019); 4th edition (October 2013), P.525-4 sect… | 6 named (3 / 3 / 0) | d > 0, f > 0 (every positive input is evaluated by P.525-4 eq. 3, no clamp and no guard).… | 1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f;… | 0 | published: 0.005 to 0.05 dB (print resolution); m… |
 | `mismatchForResistiveLoad` | \|Gamma\| = \|ZL - Z0\|/(ZL + Z0) for a real load, with the derived mismatch set |  | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 6-2 VSWR, p. 6-2.1 (gamma); librar… | 3 named (1 / 2 / 0) | load >= 0 (Infinity = open), Z0 > 0, real impedances only | 100, 75, 50 ohm on 50 ohm; short and open circuit; negative load and zero Z0 throw | 0 | abs 1e-12 against mpmath; 0.001 against the print… |
 | `mismatchFromReflection` | VSWR, return loss, mismatch loss, reflected fraction from \|Gamma\| |  | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 6-2 VSWR, return loss and mismatch… | 4 named (2 / 2 / 0) | gamma in [0, 1] | gamma 0, 0.2, 1/3, VSWR 1.25 to 100 table values, 1; outside [0, 1] and NaN throw | 0 | abs 0.0006 to 0.06 dB against the printed mismatc… |
 | `powerRatioToDb` | Power ratio to dB | dB | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (d… | 2 named (1 / 1 / 0) | ratio >= 0 (0 gives -Infinity) | ratios 1, 2, 10, 100 against the printed table; ratio 0 gives -Infinity; negative and NaN… | 0 | published values: print resolution of the source;… |
@@ -184,8 +183,8 @@ A defect with `inDomain` true blocks Verified.
 | `ebN0Db` | Eb/N0 = C/N0 - 10 log10(Rb) | dB | Implemented | Definition. | 0 named (0 / 0 / 2) | Rb > 0. | no. | 0 | n/a. |
 | `eirpDbw` | EIRP = P_tx - losses + G, dBW | dBW | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (d… | 3 named (2 / 1 / 0) | finite power and gain, loss >= 0 dB | 20 dBW + 10 dB, 20 dBW + 45 dBi - 5 dB, negative values; negative loss, NaN and Infinity … | 0 | exact (sums of representable values) |
 | `gOverTDbPerK` | G/T, dB/K | dB | Verified | ITU-R S.733-1, Determination of the G/T ratio for earth stations operating in the fixed-satellite service, S.733-1 (1993), consid… | 2 named (0 / 2 / 0) | gain finite, temperature > 0 K | 40 dBi over 100 K and 30 dBi over 290 K; zero, negative temperature and NaN gain throw | 0 | abs 1e-12 dB/K (mpmath) |
-| `interferencePowerInBandW` | Interferer power falling in a receiver passband, flat PSD, ideal brick-wall fil… |  | Unverified | No citation. Modelling assumptions (flat PSD, brick-wall receiver) are stated in the docstring; no standard (e.g. ITU-R SM.337 re… | 0 named (0 / 1 / 0) | P >= 0, bands valid; zero-bandwidth interferer is a line; zero-bandwidth receiver counts … | yes: edges, line. | 0 | exact arithmetic. |
-| `intermodCarrierToNoiseDensityDbHz` | C/N0 of intermodulation noise: carrier EIRP - IM EIRP + 10 log10(B) | dB | Unverified | No citation. Treats IM products as flat noise over the transponder bandwidth (documented assumption). | 0 named (0 / 1 / 0) | finite EIRPs, B > 0. | invalid only. | 0 | 1e-9 dB. |
+| `interferencePowerInBandW` | Interferer power falling in a receiver passband: flat PSD over the interferer b… |  | Verified | ITU-R SM.337-6, Frequency and distance separations; derivation for a flat PSD and a brick-wall receiver, SM.337-6 (1948-...-2007-… | 7 named (0 / 7 / 0) | P >= 0, bands valid (finite centre, bandwidth >= 0); zero-bandwidth interferer is a line;… | partial overlap on both sides, full containment both ways, no overlap, touching edges, ze… | 0 | numerical integration cases: abs 1e-12 W and 1e-1… |
+| `intermodCarrierToNoiseDensityDbHz` | C/N0 of intermodulation noise under a uniform IM spectral density: carrier EIRP… | dB | Verified | ITU Handbook on Satellite Communications (FSS), 3rd edition; derivation for uniform IM spectral density, Edition 3 (2002), ITU-R … | 8 named (0 / 8 / 0) | finite EIRPs, bandwidthHz > 0. Model: total IM power spread uniformly over the intermodul… | bandwidths from 1 Hz to 36 MHz, carrier above and below the IM power, invalid input (earl… | 0 | abs 1e-9 dB against 50-digit mpmath |
 | `linkCarrierToNoiseDensityDbHz` | One-hop C/N0 = EIRP - L_path - L_other + G/T - 10 log10(k) | dB | Implemented | Standard satellite link equation (Maral and Bousquet; Pratt et al.; ITU-R S.1432 style link budgets). TP 8347 eq. [10] is the rec… | 0 named (0 / 1 / 0) | path loss >= 0, other losses >= 0, finite EIRP and G/T. | yes. | 0 | 1e-9 dB. |
 | `noiseDensityDbwPerHz` | Noise spectral density kT, dBW/Hz | Hz | Verified | ITU-R P.372-16, Radio noise; NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, P.372-16 (08/2022); 4th edition (October … | 2 named (1 / 1 / 0) | T > 0 K | 290 K, 100 K, 2.7 K; zero, negative and NaN throw | 0 | published 0.03 dB (printed -204 is rounded from -… |
 | `noiseFigureDbToTemperatureK` | Noise figure to equivalent input noise temperature, Te = T0 (F - 1) | dB | Verified | ITU-R P.372-16, Radio noise, P.372-16 (08/2022), Section 1.2.1, eqs. (3), (4) and (9): f - 1 = Te/T0 with T0 = 290 K, (3)/(4): f … | 3 named (1 / 2 / 0) | noise figure >= 0 dB | 0, 0.8, 1, 3.0103 and 10 dB; negative and NaN throw | 0 | abs 1e-10 K / rel 1e-12 (mpmath) |

@@ -50,7 +50,7 @@ Defects outside the valid input domain (documentation, citation, test, internal 
 - Done (2026-12-14): `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` now wraps the modem `erfc` (NaN throws, infinite limits), `normalIntervalProbability` enforces lo <= hi.
 - Done (2026-12-14): `dopplerShiftHz`: docstring now gives the first-order error as v/(2c), 1.7e-5 at 10 km/s.
 - Open: `vapourPressureHPa`: no input validation (negative density or non-positive temperature returns a number); add checks or restate the domain. Found in Phase 2 batch 1; row now Verified because the formula is correct on its domain.
-- Open: `freeSpacePathLossDb`: no near-field guard; returns a negative loss for d < lambda/(4 pi) (1 GHz at 0.01 m gives -7.5522 dB). P.525-4 eq. (3) is a far-field expression. Decide between throwing or clamping below lambda/(4 pi) and documenting the far-field limit. Found in Phase 2 batch 2; the row stays Implemented until decided (defect recorded with `inDomain: false`).
+- DONE: `freeSpacePathLossDb`: no near-field guard; negative loss below lambda/(4 pi). Decision (Ted, Phase 2 batch 2): keep the P.525-4 equation (3) for all positive inputs, no clamp and no throw; the far-field assumption is documented in the docstring and the matrix row, the recorded defect is removed and the row is Verified. Follow-up is the near-field boundary item in Phase 4.
 
 ## Phase 2: verify every Implemented function
 
@@ -73,10 +73,12 @@ Progress, link and core batch (`src/core/fundamentals.ts`, `src/link/*`, `src/mi
 
 Progress, hardware batch (`src/amplifier/*`, `src/antenna/*`, `src/instruments/spectrum-analyzer.ts`, `src/filters/butterworth.ts`, 2026-12-14): 22 rows promoted to Verified, 28 stay open, no new defects. Verified: `carrierToIm3FromOip3Db` (AN 150 chapter 6 TOI example, slope 2); `apertureGainDbi` and `halfPowerBeamwidthDeg` (TP 8347 p. 3-1.1 rules 1 and 7, k = 70 only); `dishMainLobeGainDbi` (ITU-R S.672-4 Annex 1 eq. (1); F.1245-3 differs by 2 percent and is not the source); six polarization rows (TP 8347 Table 1 end points plus an independent Jones-vector reference in `validation/benchmarks/p2hw.py`); eight spectrum-analyzer rows (AN 150 chapter 5 examples, mpmath quadrature for the Gaussian ENBW, the peak-detector bias, the rectangle-through-Gaussian reading, and the polygamma form of the 5.570 dB log-noise deviation, DLMF 5.15.1 and 25.6.1); four Butterworth rows (ENBW from DLMF 5.12.3 and 5.5.3 and an mpmath band-pass integral, filtered noise power, roll-off and net transmission against SciPy 1.15.1). Open: 20 Saleh and Rapp rows (the 1981 and 1991 papers and IEEE Std 1139 could not be read; Rapp stays Implemented by rule), `twoToneResponse` and `carrierToIm3Db` (envelope method, no readable source), `ruzeEfficiency` and `ruzeLossDb` (Ruze 1966 unread), `blockageEfficiency`, `dishPatternGainDbi` and `dishPointingLossDb` (composites, Phase 3), `linearPolarizationLossWithXpdDb` (incoherent approximation, no source). Tests: `test/p2hw-antenna-polarization.test.ts` and `test/p2hw-instruments-filters.test.ts`. The Stutzman, Ludwig, Pozar, Cripps, Ruze, Saleh, Rapp, Gradshteyn and Ryzhik and Butterworth 1930 citations were not readable and are marked unconfirmed in the rows.
 
+Progress, batch 2 decisions (2026-12-14, `verify/batch2-decisions`): `freeSpacePathLossDb` documented as far-field-only and Verified (no clamp, no throw); `interferencePowerInBandW` derived from ITU-R SM.337-6 eq. (2) and verified by numerical integration, Verified; `intermodCarrierToNoiseDensityDbHz` Verified under the uniform IM spectral-density assumption (ITU Handbook on Satellite Communications 3rd ed. 2.1.5.2, 2.3.4.2, relation 35; no table numbered 12 holds C/IM0), with the reciprocal combination tested separately; `source.sourceClass` added to the schema and gate for Verified rows that use a `sourceException` (backfill list `source-class-pending.json`: 27 rows). Proposal, not applied: rename the `bandwidthHz` parameter of `intermodCarrierToNoiseDensityDbHz` to `intermodBandwidthHz` at the next major version. Still open from batch 2: `combineCarrierToNoiseDb`, `transparentTransponderCn0DbHz` now have Handbook relations (34) and (35) as a source and are candidates for promotion.
+
 ## Phase 3: source or replace every Unverified function
 
-The 15 Unverified rows: the dish pattern family, blockage, beamwidth k, notch, band-pass mapping,
-interference-in-band, IM C/N0 and XPD polarization. Each gets a sourced form, or its scope is stated and the
+The 15 Unverified rows (two have since moved to Verified): the dish pattern family, blockage, beamwidth k, notch, band-pass mapping,
+XPD polarization (interference-in-band and IM C/N0 moved to Verified in the batch 2 decisions). Each gets a sourced form, or its scope is stated and the
 function is removed from the public surface.
 
 ## Phase 4: expand coverage by dependency
@@ -87,6 +89,8 @@ Build from validated inputs upward.
 - Propagation: P.840-9 clouds, P.618 section 2.5 total attenuation and section 4.1 XPD, the P.836, P.837,
   P.839 and P.453 maps, P.618 frequency scaling, site diversity, P.676 Annex 2.
 - Link and interference algebra: dBm power sum, remove-one-term C/N, SFD, J/S, PSD to delta-T/T, multi-carrier operating point.
+- Near-field and far-field boundaries (each with its own independent reference): Fraunhofer distance 2 D^2/lambda, reactive near-field limit 0.62 sqrt(D^3/lambda), and a regime classifier built on them; `freeSpacePathLossDb` stays a pure far-field equation and does not call them. Sources to locate before coding: IEEE Std 145 (definitions of the field regions) and an antenna textbook (for example Balanis, Antenna Theory, field-region section).
+- Generalised spectral integration: interference power for arbitrary PSD shapes (root-raised-cosine, measured spectra) and arbitrary receiver responses H(f), integrating SM.337-6 eq. (2) and (7) directly; `interferencePowerInBandW` stays the flat-PSD, brick-wall special case and its derivation note is the starting point.
 - Terrestrial: P.368 ground wave, radio horizon, P.530 terms, P.533 if HF sky-wave stays in scope.
 - Antenna and passive: S.465, S.580, S.1428, S.672, S.1528 patterns, dipole and Yagi, array factor and scan loss,
   general polarization efficiency, lossy lines, complex reflection, couplers and hybrids.
