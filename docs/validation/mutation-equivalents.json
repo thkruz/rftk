@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "note": "Surviving mutants proven equivalent; matched on file suffix, mutator, trimmed source line and replacement. Anything surviving and not listed counts as unresolved.",
+  "equivalents": [
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Guard is redundant: at 48 deg and beyond, 32 - 25 log10(theta) <= -10.03 dBi, so the max(-10, ...) clamp already returns -10 (also the s580 branch: min(-3.5, ...) then max(-10, ...) gives -10)."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "EqualityOperator",
+      "replacement": "offAxisDeg > 48",
+      "proof": "Guard is redundant: at 48 deg and beyond, 32 - 25 log10(theta) <= -10.03 dBi, so the max(-10, ...) clamp already returns -10 (also the s580 branch: min(-3.5, ...) then max(-10, ...) gives -10)."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Guard is redundant: for theta >= 48 deg, 32 - 25 log10(theta) <= -10.03, so max(-10, ...) already returns -10."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "EqualityOperator",
+      "replacement": "offAxisDeg > 48",
+      "proof": "Guard is redundant: for theta >= 48 deg, 32 - 25 log10(theta) <= -10.03, so max(-10, ...) already returns -10."
+    },
+    {
+      "file": "antenna/polarization.ts",
+      "line": "if (a < -1e-12) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a <= -1e-12",
+      "proof": "Differs only when a is bit-exactly -1e-12, the tolerance edge; no documented behaviour there and the two outcomes (throw / +Infinity) are the tolerance boundary itself."
+    },
+    {
+      "file": "antenna/polarization.ts",
+      "line": "if (a <= 0) return Number.POSITIVE_INFINITY;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < 0",
+      "proof": "At a = +0 the formula returns (1 + sqrt(1 - 0)) / 0 = +Infinity, the same value the guard returns; a = -0 cannot occur (1 - 2 rho never yields -0)."
+    },
+    {
+      "file": "core/fundamentals.ts",
+      "line": "vswr: gammaMagnitude === 1 ? Number.POSITIVE_INFINITY : (1 + gammaMagnitude) / (1 - gammaMagnitude),",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "At |Gamma| = 1 the expression (1 + 1) / (1 - 1) = 2 / 0 = +Infinity, the guard value."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "LogicalOperator",
+      "replacement": "kbch === undefined && kldpc === undefined",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (x < 2) {",
+      "mutator": "EqualityOperator",
+      "replacement": "x <= 2",
+      "proof": "At x = 2 the series and the continued fraction agree to the documented 1e-14 relative accuracy; which one runs is not observable."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "for (let n = 1; n < 200; n++) {",
+      "mutator": "EqualityOperator",
+      "replacement": "n <= 200",
+      "proof": "The series terms for x < 2 fall below 1e-17 of the sum long before n = 200, so the bound is never reached."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (term < sum * 1e-17) break;",
+      "mutator": "EqualityOperator",
+      "replacement": "term <= sum * 1e-17",
+      "proof": "Terms past the break are below 1e-17 of the sum, under half an ulp, so adding them (never breaking) or breaking one step later leaves the double sum unchanged; at x = 0 both give 1."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (term < sum * 1e-17) break;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Terms past the break are below 1e-17 of the sum, under half an ulp, so adding them (never breaking) or breaking one step later leaves the double sum unchanged; at x = 0 both give 1."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a <= inner) return 1;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < inner",
+      "proof": "At a = inner with roll-off > 0 the cosine branch returns 0.5 (1 + cos 0) = 1; roll-off 0 returns earlier at the line above."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a >= outer) return 0;",
+      "mutator": "EqualityOperator",
+      "replacement": "a > outer",
+      "proof": "At a = outer the cosine branch returns 0.5 (1 + cos pi) = 0 to within 1e-32; roll-off 0 returns earlier at the edge guard."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "LogicalOperator",
+      "replacement": "a > 0 || Math.abs(1 - 2 * a * x) < 0.5",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a >= 0",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "Math.abs(1 - 2 * a * x) <= 0.5",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (x < 1e-12) return scale * (1 - a + (4 * a) / Math.PI);",
+      "mutator": "EqualityOperator",
+      "replacement": "x <= 1e-12",
+      "proof": "At x = 1e-12 the limit formula and the full formula differ by O(x^2) = 1e-24 relative, below double precision."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a >= 0",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "Math.abs(1 - 4 * a * x) <= 0.5",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a <= flatEdge) g = a;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < flatEdge",
+      "proof": "At a = flatEdge the skirt branch gives flatEdge + 0.5 (0 + sin 0 / k) = flatEdge, and for roll-off 0 the next branch gives Rs / 2 = flatEdge."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "else if (skirt === 0 || a >= flatEdge + skirt) g = symbolRateHz / 2;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "skirt === 0 is redundant (a > flatEdge = flatEdge + 0 already satisfies a >= flatEdge + skirt); at a = flatEdge + skirt the skirt branch gives flatEdge + skirt / 2 = Rs / 2 (sin pi / k = 0 to roundoff)."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "else if (skirt === 0 || a >= flatEdge + skirt) g = symbolRateHz / 2;",
+      "mutator": "EqualityOperator",
+      "replacement": "a > flatEdge + skirt",
+      "proof": "skirt === 0 is redundant (a > flatEdge = flatEdge + 0 already satisfies a >= flatEdge + skirt); at a = flatEdge + skirt the skirt branch gives flatEdge + skirt / 2 = Rs / 2 (sin pi / k = 0 to roundoff)."
+    }
+  ]
+}

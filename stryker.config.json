@@ -12,7 +12,7 @@
     "src/modem/dvbs2-modcod.ts",
     "src/core/fundamentals.ts"
   ],
-  "reporters": ["json", "clear-text"],
+  "reporters": ["json", "progress-append-only"],
   "jsonReporter": { "fileName": "research/mutation/out/report.json" },
   "tempDirName": "research/mutation/out/tmp",
   "cleanTempDir": true,
