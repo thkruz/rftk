@@ -15,28 +15,16 @@ A defect with `inDomain` true blocks Verified.
 | amplifier | 0 | 23 | 0 | 0 | 0 | 23 |
 | antenna | 3 | 9 | 6 | 12 | 0 | 30 |
 | core | 3 | 17 | 0 | 2 | 4 | 26 |
-| filters | 0 | 7 | 3 | 1 | 0 | 11 |
+| filters | 11 | 4 | 0 | 1 | 0 | 16 |
 | instruments | 3 | 8 | 0 | 6 | 0 | 17 |
 | link | 2 | 18 | 2 | 16 | 0 | 38 |
 | mixers | 0 | 7 | 0 | 2 | 0 | 9 |
 | modem | 5 | 35 | 0 | 7 | 0 | 47 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 12 | 16 | 4 | 13 | 0 | 45 |
-| **All** | 28 | 143 | 15 | 60 | 4 | 250 |
+| **All** | 39 | 140 | 12 | 60 | 4 | 255 |
 
-190 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
-
-## Known defects
-
-| Row | Status | In domain | Defect |
-| --- | --- | --- | --- |
-| `bandpassTransmissionDb` | Implemented | yes | Same narrow-band mapping error when used with the Butterworth band-pass |
-| `butterworthBandpassAttenuationDb` | Implemented | yes | Same narrow-band mapping error as butterworthBandpassPowerRatio |
-| `butterworthBandpassPowerRatio` | Implemented | yes | Linear-frequency symmetric mapping is the narrow-band approximation of the low-pass to band-pass substitution; for f0 = 1.5 GHz, W = 36 MHz, n = 4 it gives 24.… |
-| `notchAttenuationDb` | Unverified | yes | No source (see notchPowerRatio) |
-| `notchPowerRatio` | Unverified | yes | No source: the notch shape is an rftk construction (edge value (1 + floor)/2, so W is a half-depth width) and equals no standard filter family |
-| `prepareButterworthBandpass` | Implemented | yes | Same narrow-band mapping error as butterworthBandpassPowerRatio |
-| `prepareNotch` | Unverified | yes | No source (see notchPowerRatio) |
+195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
 ## amplifier
 
@@ -136,17 +124,22 @@ A defect with `inDomain` true blocks Verified.
 
 | Export or id | Quantity | Units | Status | Source (publication, revision, section, equation) | Evidence: named tests / references (published, analytical, regression) | Mathematical domain | Tested domain (independent tests only) | Defects | Tolerance |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |
-| `bandpassTransmissionDb` | Net transmission = -insertion loss - Butterworth attenuation, dB | dB | Implemented | Definition; insertion loss is a caller-supplied datasheet value. | 0 named (0 / 1 / 0) | insertionLossDb >= 0 | yes | 1 | 1e-12 |
-| `butterworthBandpassAttenuationDb` | Attenuation relative to centre 10 log10(1 + x^2n), dB | dB | Implemented | Butterworth, "On the Theory of Filter Amplifiers", Wireless Engineer 7, 1930; \|H\|^2 = 1/(1 + x^2n) per e.g. Oppenheim and Schaf… | 0 named (0 / 1 / 0) | as power ratio | yes | 1 | 1e-12 |
-| `butterworthBandpassPowerRatio` | Narrow-band Butterworth band-pass power transmission \|H\|^2 = 1/(1 + x^2n), x … |  | Implemented | Butterworth, "On the Theory of Filter Amplifiers", Wireless Engineer 7, 1930; \|H\|^2 = 1/(1 + x^2n) per e.g. Oppenheim and Schaf… | 0 named (0 / 1 / 0) | frequency, centre finite; W > 0; integer order >= 1 (RftkDomainError otherwise). No limit… | yes: edges, centre, far skirt | 1 | 1e-12 relative (few ulp) |
-| `butterworthEquivalentNoiseBandwidthHz` | Equivalent noise bandwidth of n-pole Butterworth band-pass W (pi/2n)/sin(pi/2n) | Hz | Implemented | Closed form of the integral of 1/(1 + x^2n) over the real line = (pi/n)/sin(pi/2n) (standard integral, e.g. Gradshteyn and Ryzhik… | 0 named (0 / 1 / 0) | W > 0, integer order >= 1 | yes: n=1 limit 1.5708, large n -> W | 0 | 1e-12 |
+| `bandpassEdges` | Lower and upper -3.0103 dB edges f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2))/2 from the… | Hz | Verified | Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pas… | 1 named (0 / 1 / 0) | Positive finite inputs; bandpassFromEdges also needs lowerHz < upperHz (RftkDomainError o… | B/f0 from 1e-4 to 1e3 (round trip) and 1e-2 to 20 (reference values), centres 1 Hz to 1e1… | 0 | 1e-14 relative against the 30-digit values; round… |
+| `bandpassFromEdges` | Peak frequency f0 = sqrt(f1 f2) and edge separation B = f2 - f1 from the two -3… | Hz | Verified | Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pas… | 1 named (0 / 1 / 0) | Positive finite inputs; bandpassFromEdges also needs lowerHz < upperHz (RftkDomainError o… | B/f0 from 1e-4 to 1e3 (round trip) and 1e-2 to 20 (reference values), centres 1 Hz to 1e1… | 0 | 1e-14 relative against the 30-digit values; round… |
+| `bandpassTransmissionDb` | Net transmission = -insertion loss - Butterworth attenuation, dB | dB | Implemented | Definition; insertion loss is a caller-supplied datasheet value. | 0 named (0 / 1 / 0) | insertionLossDb >= 0 | yes | 0 | 1e-12 |
+| `butterworthBandpassAttenuationDb` | Attenuation relative to the peak 10 log10(1 + Omega^2n), dB (Infinity at DC) | dB | Verified | SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototy… | 7 named (0 / 7 / 0) | Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; b… | Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) pl… | 0 | 1e-11 relative against SciPy (SciPy against a 30-… |
+| `butterworthBandpassPowerRatio` | Exact analog Butterworth band-pass power transmission \|H\|^2 = 1/(1 + Omega^2n… |  | Verified | SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototy… | 6 named (0 / 6 / 0) | Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; b… | Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) pl… | 0 | 1e-11 relative against SciPy (SciPy against a 30-… |
+| `butterworthEquivalentNoiseBandwidthHz` | Equivalent noise bandwidth of the n-pole Butterworth band-pass: integral of \|H… | Hz | Implemented | Closed form of the integral of 1/(1 + x^2n) over the real line = (pi/n)/sin(pi/2n) (standard integral, e.g. Gradshteyn and Ryzhik… | 1 named (0 / 2 / 0) | W > 0, integer order >= 1 (any W, f0: no narrow-band restriction) | W/f0 = 1, 20, 100, 160 percent (SciPy integral); orders 1, 2, 4, 6 against the integral; … | 0 | 1e-12 |
 | `butterworthFilteredNoisePowerW` | White thermal noise power k T ENBW G at the output of the filter |  | Implemented | Nyquist/Johnson thermal noise N = k T B; filtered by ENBW (standard noise bandwidth definition; Pozar sec. 10.3, Friis)., sec. 10… | 0 named (0 / 1 / 0) | T >= 0, W > 0, gain >= 0 | yes | 0 | 1e-12 |
 | `butterworthRolloffDbPerDecade` | Asymptotic stop-band slope 20n dB/decade | dB | Implemented | Butterworth: \|H\|^2 ~ x^-2n, i.e. 20 n dB per decade of amplitude, 6 n dB per octave. | 0 named (0 / 1 / 0) | integer order >= 1 | yes | 0 | 1e-3 dB (remainder 1e-4 relative at n=1) |
-| `notchAttenuationDb` | Notch attenuation dB = -10 log10 notchPowerRatio | dB | Unverified | As notchPowerRatio | 0 named (0 / 1 / 0) | as notchPowerRatio | yes | 1 | 1e-10 |
-| `notchPowerRatio` | Notch power transmission 1 - (1 - 10^(-D/10)) B(f) |  | Unverified | No authoritative source: a "complement of the Butterworth shape" construction (code comment). A real band-stop filter follows the… | 0 named (0 / 1 / 0) | depth >= 0 dB (throws below), plus bandpass domain | yes: centre, far, edge | 1 | 1e-12 on the defined formula |
-| `prepareButterworthBandpass` | Closure form of butterworthBandpassPowerRatio for sweeps/integrals |  | Implemented | Same as butterworthBandpassPowerRatio | 0 named (0 / 1 / 0) | validates once, then non-finite frequency throws | yes | 1 | exact (bit-identical) |
-| `prepareNotch` | Closure form of notchPowerRatio |  | Unverified | As notchPowerRatio | 0 named (0 / 0 / 1) | as notchPowerRatio | yes | 1 | exact |
-| FILT-BUTTER-01-MISSING-6 | Exact band-pass response for wide fractional bandwidth; group delay |  | Missing | Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis, sec. 8.3 |  | n/a | none | 0 | n/a |
+| `finiteDepthNotchAttenuationDb` | Finite-depth notch attenuation dB = -10 log10 finiteDepthNotchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 5 named (0 / 5 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `finiteDepthNotchPowerRatio` | Finite-depth second-order notch power transmission \|H\|^2 = (y^2 + 1/Qz^2)/(y^… |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 6 named (0 / 6 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `notchAttenuationDb` | Ideal notch attenuation dB = -10 log10 notchPowerRatio (Infinity at the centre) | dB | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 5 named (0 / 5 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `notchPowerRatio` | Ideal second-order notch power transmission \|H\|^2 = y^2/(y^2 + 1/Q^2), y = f0… |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 5 named (0 / 5 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | 1e-11 relative against SciPy (second-order evalua… |
+| `prepareButterworthBandpass` | Closure form of butterworthBandpassPowerRatio: f -> \|H(f)\|^2 for a prepared f… |  | Verified | SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototy… | 8 named (0 / 7 / 1) | Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; b… | Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) pl… | 0 | exact against the pointwise form; 1e-11 relative … |
+| `prepareFiniteDepthNotch` | Closure form of finiteDepthNotchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… | 6 named (0 / 6 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | exact against the pointwise form; 1e-11 against S… |
+| `prepareNotch` | Closure form of notchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… | 6 named (0 / 6 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | exact against the pointwise form; 1e-11 against S… |
+| FILT-BUTTER-01-MISSING-6 | Band-pass group delay and phase; other families (Chebyshev, elliptic), band-sto… |  | Missing | Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis, sec. 8.3 |  | n/a | none | 0 | n/a |
 
 ## instruments
 
