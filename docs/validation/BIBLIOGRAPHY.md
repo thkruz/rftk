@@ -104,7 +104,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - recommends 2.1.1, 2.1.2 (D/lambda > 100) and 2.2.1, 2.2.2 (D/lambda <= 100): main lobe Gmax - 2.5e-3 (D phi/lambda)^2, G1 = 2 + 15 log10(D/lambda), phi_m = 20 (lambda/D) sqrt(Gmax - G1), phi_r = 12.02 (D/lambda)^-0.6, the 29 - 25 log10(phi) and 39 - 5 log10(D/lambda) - 25 log10(phi) regions and the constant floors
   - Notes 2, 4, 5, 7: 20 log10(D/lambda) ~ Gmax - 7.7; half-power angle about 35 lambda/D
 - Notes: The equations are unnumbered; the clause numbers locate them.
-- Rows: `f1245AveragePatternDbi`
+- Rows: `f1245AveragePatternDbi`, `f1245Applicability`
 
 ## itu-r-sm337-6
 

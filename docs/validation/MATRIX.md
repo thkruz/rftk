@@ -13,7 +13,7 @@ A defect with `inDomain` true blocks Verified.
 | Area | Verified | Implemented | Unverified | Missing | Policy | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 20 | 3 | 0 | 0 | 0 | 23 |
-| antenna | 16 | 0 | 3 | 12 | 0 | 31 |
+| antenna | 17 | 0 | 3 | 12 | 0 | 32 |
 | core | 20 | 0 | 0 | 2 | 4 | 26 |
 | filters | 15 | 0 | 0 | 1 | 0 | 16 |
 | instruments | 11 | 0 | 0 | 6 | 0 | 17 |
@@ -22,9 +22,9 @@ A defect with `inDomain` true blocks Verified.
 | modem | 43 | 0 | 0 | 7 | 0 | 50 |
 | oscillator | 3 | 0 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 183 | 9 | 3 | 60 | 4 | 259 |
+| **All** | 184 | 9 | 3 | 60 | 4 | 260 |
 
-199 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
+200 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
 ## Known defects
 
@@ -73,6 +73,7 @@ A defect with `inDomain` true blocks Verified.
 | `dishMainLobeGainDbi` | Parabolic main-lobe model peak - 12 (theta/theta3)^2, dBi | dBi | Verified | ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostat… [itu-r-s672-4] | 3 named (0 / 3 / 0) | peakGainDbi finite, offAxisDeg >= 0, beamwidthDeg > 0; S.672-4 applies the parabola from … | offset/psi_b of 0, 0.4, 1, 1.2, 2 and 2.4 (up to 2.4 psi_b) at Gm 30 to 45 dBi, beamwidth… | 0 | none stated for fidelity. |
 | `dishPatternGainDbi` | Composite dish pattern gain for off-axis loss, dBi: min(peak, max(main lobe, mi… | dBi | Unverified | Engineering composite assembled by rftk from the three pieces above (docstring: "not a standard pattern"). The default envelope r… | 1 named (1 / 1 / 1) | offAxis >= 0, theta3 > 0, D > 0, f > 0; envelope unknown value throws (the check runs aft… | yes for 0, theta3/2; transition between main lobe and floor not validated against a measu… | 0 | none (no physical validation). |
 | `dishPointingLossDb` | Pointing loss = peak gain - composite pattern gain at the pointing error, dB | dB | Unverified | Definition on top of dishPatternGainDbi (no external source). | 0 named (0 / 1 / 0) | As dishPatternGainDbi. | zero error yes. | 0 | none stated. |
+| `f1245Applicability` | Applicability of the printed F.1245-3 pattern: whether it can exceed Gmax near … |  | Verified | ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless sys… [itu-r-f1245-3] | 5 named (0 / 5 / 0) | D/lambda > 0 and finite, Gmax finite. Gmax below G1 is reported (gmaxBelowG1), not thrown. | D/lambda 10, 50, 100 (Gmax = G1, G1 + 1 dB, Note 2 default, 46.4 dBi) and 300, 1000 (Gmax… | 0 | abs 1e-10 (angles in deg, steps in dB) |
 | `f1245AveragePatternDbi` | ITU-R F.1245-3 average radiation pattern gain G(phi), dBi, in the D/lambda form… | dBi | Verified | ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless sys… [itu-r-f1245-3] | 5 named (1 / 4 / 0) | D/lambda > 0, 0 <= phi <= 180 deg, Gmax >= G1 = 2 + 15 log10(D/lambda); throws otherwise.… | D/lambda 50, 80, 100, 300, 1000, 2000; every region (main lobe, G1, log, constant) in bot… | 0 | rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern) |
 | `firstSidelobeLevelDbi` | First-sidelobe level G1 = 2 + 15 log10(D/lambda), dBi | dBi | Verified | ITU-R F.699-6 (04/2004), Reference radiation patterns for fixed wireless system antennas for use in coordination studies and inte… [itu-r-f699-6] | 2 named (0 / 2 / 0) | D > 0, f > 0. F.699-6 prints G1 for fixed-service antennas, 1 to about 70 GHz (recommends… | D/lambda = 10, 50, 100, 114, 1000 at 10.7 GHz and 10 GHz; no check of the 1 to 70 GHz fre… | 0 | 1e-10 on arithmetic. |
 | `halfPowerBeamwidthDeg` | Half-power beamwidth k lambda/D, deg (k chosen by caller) | deg | Verified | NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb… [nawcwd-tp8347] | 2 named (0 / 2 / 0) | diameterM > 0, frequencyHz > 0, kFactorDeg > 0; the relation is the rule-of-thumb for a p… | k = 70 (the printed rule) for D = 3 m at 10 GHz and 0.6 m at 12 GHz; k = 58 and 75 only a… | 0 | none stated for physical accuracy. |

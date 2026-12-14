@@ -4,6 +4,9 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- `f1245Applicability(dOverLambda, gMaxDbi)` (`src/antenna/f1245.ts`): diagnostic that reports whether the printed F.1245-3
+  pattern can exceed Gmax near boresight, step upward at phi_m or hold a G1 plateau past the half-power angle, with the
+  threshold angles and step. `f1245AveragePatternDbi` is unchanged (F.1245-3 is preserved as published).
 - `dvbS2LdpcRate`, `dvbS2FecRate` and `dvbS2TotalSpectralEfficiency` (`src/modem/dvbs2-modcod.ts`), with the `Dvbs2Frame`
   type (`'normal' | 'short'`). They cover the normal (n_ldpc 64 800) and short (16 200) FECFRAME from ETSI EN 302 307-1
   V1.4.1 Tables 5a and 5b and clause 5.5. Short-frame 9/10 and any pair not in Tables 12/13 throw a `RangeError`.

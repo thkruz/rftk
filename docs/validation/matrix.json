@@ -14244,6 +14244,102 @@
         "D/lambda <= 100 with Gmax only slightly above G1: the pattern steps up at phi_m (about 14.5 dB for Gmax - G1 = 1 dB at D/lambda = 100); segments meet at Gmax - G1 = 14.39 dB (Note 2 default 15.7 dB). Gmax below G1 throws (no rule in the Recommendation). Detail: derivations.md#antenna-f1245-degenerate."
       ],
       "defects": []
+    },
+    {
+      "id": "f1245Applicability",
+      "kind": "export",
+      "export": "f1245Applicability",
+      "module": "src/antenna/f1245.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Applicability of the printed F.1245-3 pattern: whether it can exceed Gmax near boresight or step upward at phi_m, with the threshold angles and step",
+      "units": null,
+      "source": {
+        "publication": "ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless system antennas for use in interference assessment in the frequency range from 1 GHz to 86 GHz; thresholds derived from the printed formulas",
+        "revision": "F.1245-3 (01/2019)",
+        "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100), clauses 2.1.1, 2.2.1; Notes 2 and 7",
+        "equation": null,
+        "sourceException": "the Recommendation prints no applicability rule; the diagnostic evaluates the printed segments at phi_m and solves for where the logarithmic segment equals Gmax. It does not change the pattern (F.1245-3 is kept as published)",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#antenna-f1245-degenerate",
+        "refId": "itu-r-f1245-3"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax = G1 at D/lambda = 100 (32 dBi): exceeds Gmax below 0.7585775750291838 deg, phi_m = 0, infinite log segment",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; Gmax = G1 = 32 dBi",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax - G1 = 1 dB at D/lambda = 100: phi_m = 0.2 deg, log segment 46.47425010840047, step 14.47425010840047 dB",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; step 14.474 dB at Gmax - G1 = 1 dB",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "the Note 2 default Gmax is applicable: step -0.4744955467149516 dB at D/lambda = 100, -1.432534973259956 dB at 50",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; Note 2 default Gmax",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda <= 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax = G1: plateau to 0.392312110519298 deg at D/lambda = 300 against half-power 0.1154700538379252 deg",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; D/lambda > 100 plateau",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda > 100"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f1245-applicability.test.ts",
+          "testName": "Gmax - G1 = 3 dB at D/lambda = 300 is applicable (phi_m = 0.1154700538379252 deg = the exact half-power angle)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/f1245-applicability.py (mpmath 40 digits), written from the printed F.1245-3 formulas, not from rftk; threshold Gmax - G1 = 3 dB",
+          "independent": true,
+          "describe": [
+            "F.1245-3 applicability diagnostic, D/lambda > 100"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 (angles in deg, steps in dB)",
+        "justification": "a few double-precision logs and square roots against 40-digit mpmath: error below 1e-13"
+      },
+      "gaps": [],
+      "deps": [
+        "f1245AveragePatternDbi"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "D/lambda > 0 and finite, Gmax finite. Gmax below G1 is reported (gmaxBelowG1), not thrown.",
+      "testedDomain": "D/lambda 10, 50, 100 (Gmax = G1, G1 + 1 dB, Note 2 default, 46.4 dBi) and 300, 1000 (Gmax = G1, G1 + 2 dB, G1 + 3 dB, Note 2 default).",
+      "limitations": [
+        "Diagnostic only: f1245AveragePatternDbi still applies the printed formulas unchanged (no clamp, no throw above G1). Decision 2026-12-14: F.1245-3 preserved as published.",
+        "Thresholds hold for the 1 to 70 GHz and 70 to 86 GHz ranges alike; the band moves only the 48 and 120 degree edges, which the diagnostic does not use.",
+        "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
+        "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [
