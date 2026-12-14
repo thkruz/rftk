@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "target": 90,
+  "longTerm": 95,
+  "modes": {
+    "full": {
+      "src/antenna/dish.ts": {
+        "raw": 74.1,
+        "adjusted": 94.3,
+        "unresolved": 1
+      },
+      "src/antenna/f1245.ts": {
+        "raw": 85.5,
+        "adjusted": 91.1,
+        "unresolved": 12
+      },
+      "src/antenna/polarization.ts": {
+        "raw": 86,
+        "adjusted": 97.3,
+        "unresolved": 0
+      },
+      "src/core/fundamentals.ts": {
+        "raw": 78.4,
+        "adjusted": 98.7,
+        "unresolved": 0
+      },
+      "src/modem/dvbs2-modcod.ts": {
+        "raw": 81.3,
+        "adjusted": 96.1,
+        "unresolved": 0
+      },
+      "src/modem/error-rate.ts": {
+        "raw": 85.4,
+        "adjusted": 95.3,
+        "unresolved": 0
+      },
+      "src/modem/pulse-shaping.ts": {
+        "raw": 72.3,
+        "adjusted": 93.4,
+        "unresolved": 0
+      }
+    }
+  }
+}
