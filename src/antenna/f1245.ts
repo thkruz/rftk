@@ -32,6 +32,13 @@ export interface F1245PatternParams {
  *
  * One polarization only (Note 4). The polarization advantage of Note 7 is not applied. The Recommendation gives no
  * rule for Gmax - G1 < 0, where phi_m would be undefined; that case throws.
+ *
+ * Boresight (phi = 0) returns Gmax, the main-lobe term at phi = 0, after the inputs are validated. This also covers
+ * Gmax = G1 (phi_m = 0), where the printed main-lobe interval 0 <= phi < phi_m is empty. For Gmax = G1 and phi > 0 the
+ * formulas are applied as printed and are physically inconsistent: with D / lambda <= 100 the logarithmic segment
+ * exceeds Gmax for 0 < phi < 30.2 (D / lambda)^-0.8 degrees (0.759 deg at D / lambda = 100) and diverges as phi
+ * approaches 0; with D / lambda > 100 the gain is a flat G1 out to phi_r, wider than the 35 lambda / D half-power
+ * angle. Nothing is clamped; see docs/validation/derivations.md#antenna-f1245-degenerate.
  */
 export function f1245AveragePatternDbi(params: F1245PatternParams): number {
   const dOverLambda = params.diameterOverWavelength;
@@ -48,6 +55,7 @@ export function f1245AveragePatternDbi(params: F1245PatternParams): number {
   if (gmax < g1) {
     throw new RftkDomainError(`gmaxDbi = ${gmax} is below the first side-lobe gain G1 = ${g1}; phi_m is undefined`);
   }
+  if (phi === 0) return gmax;
   const phiM = (20 / dOverLambda) * Math.sqrt(gmax - g1);
   if (phi < phiM) return mainLobe;
 
