@@ -60,11 +60,16 @@ export function raisedCosineImpulse(params: { timeS: number; symbolRateHz: numbe
   requireFinite('timeS', timeS);
   requirePositive('symbolRateHz', symbolRateHz, 'Hz');
   requireRollOff(rollOff);
-  const x = timeS * symbolRateHz;
-  if (rollOff > 0 && Math.abs(Math.abs(2 * rollOff * x) - 1) < 1e-9) {
-    return (Math.PI / 4) * sinc(1 / (2 * rollOff));
+  const x = Math.abs(timeS * symbolRateHz);
+  const a = rollOff;
+  // Near x0 = 1/(2a) the closed form cancels (cos -> 0 over 1 - (2 a x)^2 -> 0). With x = x0 + dx the identity
+  // cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx) gives the exact, cancellation-free form below
+  // (docs/validation/modem-notes.md section 6). Used where |1 - 2 a x| < 1/2.
+  if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {
+    const dx = x - 1 / (2 * a);
+    return ((Math.PI / 4) * sinc(x) * sinc(a * dx)) / (1 + a * dx);
   }
-  return (sinc(x) * Math.cos(Math.PI * rollOff * x)) / (1 - (2 * rollOff * x) ** 2);
+  return (sinc(x) * Math.cos(Math.PI * a * x)) / (1 - (2 * a * x) ** 2);
 }
 
 /**
@@ -77,13 +82,18 @@ export function rootRaisedCosineImpulse(params: { timeS: number; symbolRateHz: n
   requireFinite('timeS', timeS);
   requirePositive('symbolRateHz', symbolRateHz, 'Hz');
   requireRollOff(rollOff);
-  const x = timeS * symbolRateHz;
+  const x = Math.abs(timeS * symbolRateHz);
   const scale = Math.sqrt(symbolRateHz);
   const a = rollOff;
-  if (Math.abs(x) < 1e-12) return scale * (1 - a + (4 * a) / Math.PI);
-  if (a > 0 && Math.abs(Math.abs(4 * a * x) - 1) < 1e-9) {
-    const arg = Math.PI / (4 * a);
-    return scale * (a / Math.SQRT2) * ((1 + 2 / Math.PI) * Math.sin(arg) + (1 - 2 / Math.PI) * Math.cos(arg));
+  if (x < 1e-12) return scale * (1 - a + (4 * a) / Math.PI);
+  // Near x0 = 1/(4a) the numerator and 1 - (4 a x)^2 both vanish. With x = x0 + dx,
+  //   sin(pi x (1 - a)) + cos(pi x (1 + a)) = -2 sin(pi a dx) cos(pi x - pi/4),  1 - (4 a x)^2 = -4 a dx (2 + 4 a dx),
+  // so h / sqrt(Rs) = [(pi/2) sinc(a dx) cos(pi x - pi/4) - cos(pi x (1 + a))] / [pi x (2 + 4 a dx)], exact and
+  // cancellation-free (docs/validation/modem-notes.md section 6). Used where |1 - 4 a x| < 1/2.
+  if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {
+    const dx = x - 1 / (4 * a);
+    const num = (Math.PI / 2) * sinc(a * dx) * Math.cos(Math.PI * x - Math.PI / 4) - Math.cos(Math.PI * x * (1 + a));
+    return (scale * num) / (Math.PI * x * (2 + 4 * a * dx));
   }
   const num = Math.sin(Math.PI * x * (1 - a)) + 4 * a * x * Math.cos(Math.PI * x * (1 + a));
   return (scale * num) / (Math.PI * x * (1 - (4 * a * x) ** 2));

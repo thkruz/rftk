@@ -148,3 +148,41 @@ The frequency-domain model of rftk (sampling once per symbol folds G and the noi
 is a different route to the same numbers. Observed agreement: signal, noise, ISI and both SNRs within 2e-9 relative at the 2048-point default zone for 54 cases.
 The six filters include two that are not even in frequency (a Gaussian centred at +0.1 Rs and a one-sided notch), which need the complex pulse.
 Proakis and Salehi sec. 9.4-2 (cited by the code) was not readable: unconfirmed, not relied on.
+
+## 6. Numerical precision fixes (Phase 1)
+
+Script: `validation/reference/modem-precision-p3.py`. Test: `test/p3modem-precision.test.ts`. Both fixes are exact algebraic rewrites; the mathematics is unchanged.
+
+**Square QAM.** SER = 1 - (1 - Pc)^2 = 2 Pc - Pc^2 = Pc (2 - Pc). The first form subtracts two numbers near 1, so for small Pc the result keeps only about
+16 + log10(SER) digits (relative error 8.9e-5 at SER 1e-12). Pc (2 - Pc) has one subtraction of 2 - Pc with Pc <= 1, no cancellation, relative error a few eps
+on top of the error of Q. The bit error rate SER / log2(M) inherits the fix. The reference keeps the original expression and evaluates it at 120 mpmath digits.
+
+**Raised cosine** p(x) = sinc(x) cos(pi a x) / (1 - (2 a x)^2), x = t Rs, even in x. The cosine and the denominator both vanish at x0 = 1/(2a); in double precision
+cos(pi a x) loses its relative accuracy there (an absolute error about 1e-16 divided by a denominator of size d). Put x = x0 + dx, dx = x - 1/(2a). Then
+cos(pi a x) = cos(pi/2 + pi a dx) = -sin(pi a dx) and 1 - (2 a x)^2 = 1 - (1 + 2 a dx)^2 = -4 a dx (1 + a dx), so exactly
+
+  p = (pi/4) sinc(x) sinc(a dx) / (1 + a dx),   sinc(y) = sin(pi y) / (pi y).
+
+No division by a small number remains; the value at dx = 0 is the limit (pi/4) sinc(1/(2a)), as before.
+
+**Root raised cosine** h(x) / sqrt(Rs) = [sin(pi x (1 - a)) + 4 a x cos(pi x (1 + a))] / [pi x (1 - (4 a x)^2)], singular at x0 = 1/(4a). With dx = x - x0 and
+the product formula sin A + sin B = 2 sin((A + B)/2) cos((A - B)/2) applied to sin(pi x (1 - a)) + cos(pi x (1 + a)) = sin(pi x (1 - a)) + sin(pi/2 - pi x (1 + a)):
+
+  sin(pi x (1 - a)) + cos(pi x (1 + a)) = -2 sin(pi a dx) cos(pi x - pi/4),   4 a x = 1 + 4 a dx,
+  numerator = -2 sin(pi a dx) cos(pi x - pi/4) + 4 a dx cos(pi x (1 + a)),   1 - (4 a x)^2 = -4 a dx (2 + 4 a dx).
+
+Dividing numerator and denominator by -4 a dx:
+
+  h / sqrt(Rs) = [(pi/2) sinc(a dx) cos(pi x - pi/4) - cos(pi x (1 + a))] / [pi x (2 + 4 a dx)].
+
+**Why this form and where it applies.** Both identities are exact for every x > 0, so no truncation error exists and no Taylor series is needed. The switch point only has to be
+where the original form is already stable. In the original form the quantity that cancels is the numerator (RC: cos; RRC: the sum of two terms of size about 1) against a
+denominator of size |1 - u| (u = 2 a x for RC, 4 a x for RRC, and 1 - u^2 = (1 - u)(1 + u) with 1 + u >= 1). The amplification of the rounding error eps of the numerator is therefore
+at most about 1 / (|1 - u| (1 + u)): 2 at |1 - u| = 1/2 and below 1 beyond, which is a few ulp, not a loss of digits. The new form is used where |1 - u| < 1/2 and the original elsewhere. The choice is
+the point where the original's amplification is 2, not tuned against the tests; the reference grid straddles it (d = 0.25/a and 0.125/a symbol periods, plus and minus 1e-9 relative) and the error is the same on both sides.
+
+**Error bound.** In the new forms each factor (sinc, cos, the denominator 1 + a dx or 2 + 4 a dx, bounded away from 0 by 1/2 in the region) has relative error of a few eps. The only
+other source is dx itself: 1/(2a) or 1/(4a) is rounded (relative eps), so dx has an absolute error up to eps x0, which moves the result by at most max|p'| eps x0
+(the function is smooth there, p' of order 1 at roll-off 1 and smaller at small a, where x0 is large). Together this is a few eps of the peak value 1 (RC) or sqrt(Rs) (RRC), independent of the
+distance d from the singularity, in contrast to 1e-16 / d before. Measured against mpmath (50 digits, exact double inputs, 7 roll-offs 0.01 to 1, d = 1e-14 to 1e-1 both
+sides, both families, and the switch point): maximum absolute error 3.3e-16 (about 1.5 ulp of 1). The tests assert 1e-15.

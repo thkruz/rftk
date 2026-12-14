@@ -8727,9 +8727,12 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Gray mapping on square QAM, SER / log2 M; exact Gray BER from PAM-region enumeration); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "BER ~ SER / log2 M (derived)"
+        "equation": "BER ~ SER / log2 M (derived)",
+        "sourceException": "Derived (Gray mapping: SER / log2 M, modem-notes.md section 1); Proakis and Salehi ch. 4 and Sklar were not readable.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -8740,6 +8743,17 @@
           "independent": true,
           "describe": [
             "p2 modem error rates against mpmath closed forms"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3modem-precision.test.ts",
+          "testName": "bit error rate approximation equals mpmath SER / log2(M) within 1e-12 relative at the same points",
+          "class": "analytical",
+          "origin": "Exact SER 1 - (1 - Pc)^2 with Pc = 2 (1 - 1/sqrt M) Q(sqrt(3 Es/N0 / (M - 1))) evaluated in mpmath at 120 digits from the exact double Es/N0 (so the cancellation of the literal form is absent), M = 4 to 256, Es/N0 6 to 42 dB (SER 0.95 down to 1e-42). validation/reference/modem-precision-p3.py -> modem-precision-p3-reference.json. Not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p3 modem precision: square M-QAM error rate at low error rates"
           ]
         }
       ],
@@ -8755,21 +8769,11 @@
         "RFTK-MODEM-BER-01"
       ],
       "mathematicalDomain": "As squareQamSymbolErrorRate; the approximation holds at small SER.",
-      "testedDomain": "M = 4, 16, 64, 256 at SER 1e-6 only.",
+      "testedDomain": "M = 4, 16, 64, 256 at SER 1e-6 against the exact Gray BER (1e-3 relative); Es/N0 6 to 42 dB against SER / log2 M (1e-12 relative).",
       "limitations": [
         "Approximation is optimistic by roughly a few tenths of a dB at moderate SER (suspected; not measured)."
       ],
-      "defects": [
-        {
-          "summary": "Inherits F7 from squareQamSymbolErrorRate (SER / log2 M with an SER that cancels): relative error 8.9e-5 at BER about 1e-13 to 5e-13.",
-          "inDomain": true,
-          "evidence": "Same reference values as the squareQamSymbolErrorRate defect; test/p2modem-error-rate.test.ts it.fails \"known defect F7\"."
-        }
-      ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Inherits the in-domain precision defect F7 of squareQamSymbolErrorRate below SER 1e-6."
-      }
+      "defects": []
     },
     {
       "id": "squareQamSymbolErrorRate",
@@ -8784,9 +8788,12 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (square M-QAM as two independent sqrt(M)-PAM axes); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "SER = 1 - (1 - Pc)^2, Pc = 2 (1 - 1/sqrt M) Q(sqrt(3 Es / ((M - 1) N0))) (derived)"
+        "equation": "SER = 1 - (1 - Pc)^2, Pc = 2 (1 - 1/sqrt M) Q(sqrt(3 Es / ((M - 1) N0))) (derived)",
+        "sourceException": "Derived from the PAM-axis decomposition (modem-notes.md section 1); Proakis and Salehi ch. 4 prints the same relation but was not readable.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -8820,11 +8827,33 @@
           "describe": [
             "uncoded error rates against independent exact forms"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3modem-precision.test.ts",
+          "testName": "symbol error rate is within 1e-12 relative of mpmath from SER 1e-1 down to 1e-45, M = 4 to 256",
+          "class": "analytical",
+          "origin": "Exact SER 1 - (1 - Pc)^2 with Pc = 2 (1 - 1/sqrt M) Q(sqrt(3 Es/N0 / (M - 1))) evaluated in mpmath at 120 digits from the exact double Es/N0 (so the cancellation of the literal form is absent), M = 4 to 256, Es/N0 6 to 42 dB (SER 0.95 down to 1e-42). validation/reference/modem-precision-p3.py -> modem-precision-p3-reference.json. Not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p3 modem precision: square M-QAM error rate at low error rates"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "square M-QAM symbol error rate within 1e-12 relative at SER 1e-9, 1e-10 and 1e-12 (was defect F7)",
+          "class": "analytical",
+          "origin": "Exact SER from the PAM-region enumeration, validation/reference/modem-error-rate-p2.py (mpmath 60 digits). Not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 relative at SER 1e-3; 1e-8 at 1e-6; 1e-5 at 1e-9",
-        "justification": "The tolerance follows the defect, it is not a design value; the strict 1e-12 test at SER 1e-9 to 1e-12 is an it.fails test."
+        "value": "1e-12 relative to mpmath, SER 1e-1 to 1e-42",
+        "justification": "Measured maximum 4.3e-14 (limited by erfc, about 1e-14); tests assert 1e-12. Pc (2 - Pc) has no cancellation."
       },
       "gaps": [],
       "deps": [
@@ -8834,21 +8863,11 @@
         "RFTK-MODEM-BER-01"
       ],
       "mathematicalDomain": "M = 4^k from 4 to 2^20 (perfect square, power of two; throws otherwise), any finite Es/N0.",
-      "testedDomain": "M = 4, 16, 64, 256 at SER 1e-3, 1e-6, 1e-9 (within the allowance) and 1e-12 (fails). Correct only down to about 1e-6.",
+      "testedDomain": "M = 4, 16, 64, 256; Es/N0 6 to 42 dB (SER 0.95 down to 1e-42) in 4 dB steps, and the 1e-3 to 1e-12 grid of the p2 tests. Not tested: M above 256, Es/N0 above 42 dB.",
       "limitations": [
         "Es is the average symbol energy; ideal coherent detection."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "In-domain precision defect F7 below SER 1e-6 (relative error 9e-5 at SER 1e-12); the form itself is derived and tested."
-      },
-      "defects": [
-        {
-          "summary": "Precision loss at low error rates: 1 - (1 - Pc)^2 cancels, so the relative error is about 1e-16 / SER. Observed against 60-digit values for M = 4, 16, 64, 256: 4e-14 at SER 1e-3, 1e-10 at 1e-6, 1.5e-8 to 2.5e-8 at 1e-9, 8.9e-5 at 1e-12 (rftk returns 1.000088900582341e-12 for all four M where the exact values are 1.0000001570092677e-12 (M = 4, Es/N0 = 17.062408 dB), 1.000000163849959e-12 (M = 16, 24.119569 dB), 9.99998479004515e-13 (M = 64, 30.377442 dB) and 1.000001344765092e-12 (M = 256, 36.46075 dB)).",
-          "inDomain": true,
-          "evidence": "test/p2modem-error-rate.test.ts it.fails \"known defect F7: ...\" (strict 1e-12 expectation, fails today); observed values in docs/validation/ROADMAP.md Phase 1. Suspected fix, not tried: Pc (2 - Pc) or a log1p form."
-        }
-      ]
+      "defects": []
     },
     {
       "id": "cnDbFromEsN0Db",
@@ -9249,9 +9268,11 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform, not a closed form."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform, not a closed form. Near the singularity the implementation uses an exact algebraic rewrite (modem-notes.md section 6).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -9262,6 +9283,17 @@
           "independent": true,
           "describe": [
             "p2 modem pulse shaping against the ETSI printed H(f)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3modem-precision.test.ts",
+          "testName": "raised-cosine impulse is within 1e-15 absolute of mpmath from 1e-14 to 1e-1 symbol periods and across the switch point of t = +-1/(2 a Rs), roll-off 0.01 to 1",
+          "class": "analytical",
+          "origin": "Closed forms of docs/validation/modem-notes.md section 6 (equal to the inverse Fourier transform of the ETSI H(f), asserted to 1e-30 in the script at four points) evaluated in mpmath at 50 digits at doubles within 1e-14 to 1e-1 symbol periods of the removable singularity (both sides), at the singular point and across the switch point, roll-off 0.01 to 1. validation/reference/modem-precision-p3.py -> modem-precision-p3-reference.json. Not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p3 modem precision: pulse-shaping impulses near the removable singularities"
           ]
         }
       ],
@@ -9277,21 +9309,9 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "any finite t, Rs > 0, roll-off 0 to 1",
-      "testedDomain": "Roll-off 0, 0.2, 0.25, 0.35, 0.5, 1; t/Ts = 0, 1e-7, 0.1 to 12.5, 3.3 and the singular points 1/(2a). Near-singular points fail the stricter check (see defects).",
-      "limitations": [
-        "Singularity guard band 1e-9 in |2 a x| - 1 uses the limit value; fine."
-      ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Precision loss near the removable singularity, recorded as an in-domain defect (ROADMAP Phase 1)."
-      },
-      "defects": [
-        {
-          "summary": "Absolute error grows as about 1e-16 / d within d symbol periods of the removable singularities t = 1/(2 a Rs) (RC) and t = 1/(4 a Rs) (RRC): observed up to 1.4e-8 (RRC, a = 0.2, d = 1e-8) and 3.6e-9 (RC, a = 0.2, d = 1e-8); exact singular points and points beyond 1e-6 periods are within 1e-10.",
-          "inDomain": true,
-          "evidence": "test/p2modem-pulse-shaping.test.ts: it.fails case \"stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities\". Reference values from validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk."
-        }
-      ]
+      "testedDomain": "Roll-off 0, 0.2, 0.25, 0.35, 0.5, 1 (ETSI inverse transform; t/Ts = 0, 1e-7, 0.1 to 12.5, 3.3 and the singular points) and roll-off 0.01 to 1 within 1e-14 to 1e-1 symbol periods of t = +-1/(2 a Rs) (closed form at 50 digits, absolute error 1e-15).",
+      "limitations": [],
+      "defects": []
     },
     {
       "id": "raisedCosinePowerIntegralHz",
@@ -9400,9 +9420,11 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform of H."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform of H. Near the singularity the implementation uses an exact algebraic rewrite (modem-notes.md section 6).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -9413,6 +9435,17 @@
           "independent": true,
           "describe": [
             "p2 modem pulse shaping against the ETSI printed H(f)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3modem-precision.test.ts",
+          "testName": "root-raised-cosine impulse is within 1e-15 absolute of mpmath from 1e-14 to 1e-1 symbol periods and across the switch point of t = +-1/(4 a Rs), roll-off 0.01 to 1",
+          "class": "analytical",
+          "origin": "Closed forms of docs/validation/modem-notes.md section 6 (equal to the inverse Fourier transform of the ETSI H(f), asserted to 1e-30 in the script at four points) evaluated in mpmath at 50 digits at doubles within 1e-14 to 1e-1 symbol periods of the removable singularity (both sides), at the singular point and across the switch point, roll-off 0.01 to 1. validation/reference/modem-precision-p3.py -> modem-precision-p3-reference.json. Not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p3 modem precision: pulse-shaping impulses near the removable singularities"
           ]
         }
       ],
@@ -9426,19 +9459,9 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "any finite t, Rs > 0, roll-off 0 to 1",
-      "testedDomain": "Same grid as raisedCosineImpulse including t = 1/(4 a Rs). Near-singular points fail the stricter check (see defects).",
+      "testedDomain": "Same grid as raisedCosineImpulse including t = +-1/(4 a Rs) (absolute error 1e-15 per sqrt(Rs) near the singularity).",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Precision loss near the removable singularity, recorded as an in-domain defect (ROADMAP Phase 1)."
-      },
-      "defects": [
-        {
-          "summary": "Absolute error grows as about 1e-16 / d within d symbol periods of the removable singularities t = 1/(2 a Rs) (RC) and t = 1/(4 a Rs) (RRC): observed up to 1.4e-8 (RRC, a = 0.2, d = 1e-8) and 3.6e-9 (RC, a = 0.2, d = 1e-8); exact singular points and points beyond 1e-6 periods are within 1e-10.",
-          "inDomain": true,
-          "evidence": "test/p2modem-pulse-shaping.test.ts: it.fails case \"stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities\". Reference values from validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk."
-        }
-      ]
+      "defects": []
     },
     {
       "id": "rootRaisedCosineSpectrum",
