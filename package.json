@@ -31,7 +31,9 @@
     "test": "vitest run",
     "report": "tsx scripts/accuracy-report.ts",
     "verify:pack": "node scripts/verify-pack.mjs",
-    "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm verify:pack"
+    "ci": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm verify:pack && pnpm validate:matrix",
+    "validate:matrix": "tsx scripts/validation-gate.ts",
+    "matrix:md": "tsx scripts/matrix-md.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
