@@ -217,3 +217,58 @@ valid for small phase excursions (NIST SP 250-90 section 2.1, eq. (13): integrat
 Independent check: `validation/benchmarks/phase-noise-refs.py` integrates `L(f)` numerically in mpmath (40 digits),
 converts the variance to timing jitter at several carrier frequencies, and evaluates the TI form; it also computes the
 power sums in 40 digits. Named tests: `test/refs-phase-noise.test.ts`.
+
+## antenna-ruze-blockage
+
+### Ruze efficiency and loss
+
+Source: GBT Memo 302 eq. (8), `eta_a = eta_0 exp[-(4 pi sigma/lambda)^2]`, `eta_0` the long-wavelength aperture
+efficiency (0.71 for the GBT), `sigma` the rms surface error, `lambda` the wavelength. `ruzeEfficiency` is the
+exponential factor alone: the caller multiplies by the baseline aperture efficiency (illumination, spillover, blockage)
+and passes the product to `apertureGainDbi`. `ruzeLossDb = -10 log10(exp(-x)) = (10/ln 10) x = 4.3429 (4 pi sigma/lambda)^2`
+is the same factor in dB (a unit conversion, no new physics).
+
+Published check (GBT Memo 302 section 4.2.2, Table 2): at 86 GHz, `lambda = c/f = 3.4860 mm`; with `sigma = 235 um`,
+`4 pi sigma/lambda = 0.84714`, its square is `0.71763`, the factor is `exp(-0.71763) = 0.48790`, and
+`eta_a = 0.71 x 0.48790 = 0.3464`. The memo prints `0.347 +/- 0.032`: the agreement is 0.2 percent, well inside the
+printed uncertainty. With the 230 um surface the memo calls optimal, `eta_a = 0.3570`. The memo's 235 um is an effective
+value for all losses (pointing, focus, tracking and surface), so the check supports the form of eq. (8) and not a
+claim that 235 um is the physical surface error.
+
+Limits: Ruze's form is for small, uncorrelated (random) surface errors; correlated errors over a correlation radius
+`c` need the longer expressions of the memo (its eqs. 32 to 36, not implemented) and the form fails for `sigma` near
+`lambda/(4 pi)` and beyond. It is not clamped: a large `sigma` returns a small positive value. The original 1966
+paper was not read; the equation is taken from its use in the memo.
+
+### Blockage efficiency
+
+Model: circular aperture of area `A` with a uniform (constant amplitude and phase) aperture field `E = 1`. A region of
+area `A_b` is opaque (field zero). The on-axis far field is proportional to the integral of the aperture field,
+`F = integral E dA = A - A_b`. The power fed to the aperture is fixed by the feed and is taken as `P = integral |E_unblocked|^2 dA = A`;
+the power that hits the blockage is lost, not redirected. The on-axis directivity is `D = (4 pi/lambda^2) |F|^2 / P`,
+so relative to the unblocked uniform aperture `D_0 = 4 pi A/lambda^2`,
+
+`eta_block = D/D_0 = (A - A_b)^2 / A^2 = (1 - a)^2`, `a = A_b/A`.
+
+Assumptions: uniform illumination; centred or off-centre blockage (the on-axis field depends on the blocked area only,
+not its shape or position); blocked power lost; scalar aperture-field model. Excluded effects: scattering by the
+struts and subreflector (the blockage's own scattered field adds to the pattern and raises sidelobes), spillover,
+diffraction at the edges, a tapered illumination (the loss is smaller than `(1 - a)^2` for an edge-tapered feed because the
+blocked centre carries more of the power, so the formula is conservative for tapers; with a taper `E(r)` the factor is
+`(1 - integral_blocked E dA / integral E dA)^2` and has to be integrated for the taper in use). If instead the blocked
+power were redirected into the unblocked area the efficiency would be `(1 - a)`; the model chooses the loss case.
+
+Independent check: `validation/benchmarks/antenna-refs.py` integrates the aperture field numerically in mpmath (a
+centred annulus in polar coordinates, and an off-centre disc by ray intersection) and divides by the full-aperture
+power; the values equal `(1 - a)^2` for `a = 0, 0.01, 0.04, 0.1, 0.25` (annulus, `b/a = 0, 0.1, 0.2, 0.316, 0.5`) and
+`0.04`, `0.09` (off-centre). Named tests: `test/refs-antenna.test.ts`.
+
+### ITU-R F.1245-3 pattern
+
+The model is printed piecewise in Recommendation ITU-R F.1245-3 recommends 2.1 and 2.2 (formulas in
+`src/antenna/f1245.ts`). Its internal checks are used as evidence: Note 7 gives the main-lobe half-power angle as
+`35 lambda/D`; solving `G(phi) = Gmax - 3` in the main-lobe term `Gmax - 2.5e-3 (D phi/lambda)^2` gives
+`sqrt(3/2.5e-3) lambda/D = 34.64 lambda/D`, within 1 percent of the printed 35. The values for the other regions are
+the printed formulas evaluated in 40-digit arithmetic (`validation/benchmarks/antenna-refs.py`); they check the
+implementation and the region selection, not the Recommendation itself. The Recommendation states the model is an
+average, statistical pattern for interference assessment, for one co-polarization of a rotationally symmetric antenna.

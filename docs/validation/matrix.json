@@ -1326,38 +1326,54 @@
       "quantity": "Aperture blockage efficiency (1 - a)^2",
       "units": null,
       "source": {
-        "publication": "No citation in code. First-order uniform-illumination argument (Stutzman and Thiele, Antenna Theory and Design, blockage section); not checked against a library source. The docstring itself calls it a first-order model.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "No published source read. Derived from the uniform aperture field integral under fixed feed power; see derivations.md.",
+        "revision": "derivation of 2026-12-14 (derivations.md antenna-ruze-blockage)",
+        "section": "derivation, antenna-ruze-blockage",
+        "equation": null,
+        "sourceException": "no source in the library prints the (1 - a)^2 relation; it follows from the uniform aperture field integral (on-axis field proportional to A - A_b, power fixed at A) and is checked by numerically integrating that field",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#antenna-ruze-blockage"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "a central circular blockage of radius ratio b/a gives (1 - (b/a)^2)^2 as the integrated field (annulus) says",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] a = 0.1 -> 0.81, 0 -> 1, 1 -> 0 (arithmetic only).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; centred annulus integrated in polar coordinates, five blockage ratios",
+          "independent": true,
+          "describe": [
+            "blockage efficiency (1 - a)^2 against numerical integration of a uniform aperture field"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "an off-centre circular blockage of the same area gives the same efficiency (the on-axis field depends on area only)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; off-centre disc by ray intersection, two cases",
+          "independent": true,
+          "describe": [
+            "blockage efficiency (1 - a)^2 against numerical integration of a uniform aperture field"
+          ]
         }
       ],
       "tolerance": {
-        "value": "none stated.",
-        "justification": "none stated."
+        "value": "rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern)",
+        "justification": "a few double-precision operations against 40-digit mpmath: error below 1e-14 relative"
       },
-      "gaps": [
-        "Cite a source and its validity (uniform illumination; real taper changes the exponent), add a published case (e.g. Cassegrain blockage and gain-loss figures from a datasheet or textbook worked example).",
-        "Phase 2 batch 3 (2026-12-14): stays Unverified. No readable source prints the (1 - a)^2 aperture blockage relation."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-GAIN-01"
       ],
       "mathematicalDomain": "a in [0, 1], throws outside.",
-      "testedDomain": "yes: 0 and 1.",
+      "testedDomain": "a = 0, 0.01, 0.04, 0.09, 0.1, 0.25.",
       "limitations": [
-        "For tapered illumination the loss is smaller than (1-a)^2; no scattered-field term, so the value is a bound-type estimate."
+        "Uniform aperture illumination, scalar field model, blocked power lost (not redirected); a tapered illumination loses less than (1 - a)^2, so the value is conservative for tapered feeds.",
+        "Excluded: scattering by struts and the subreflector (raises sidelobes), spillover, edge diffraction.",
+        "Assumes the blocked region is inside the aperture."
       ],
       "defects": []
     },
@@ -1625,7 +1641,7 @@
         "revision": "4th edition (Oct 2013)",
         "section": "p. 3-1.1, rule 7: parabolic dish beamwidth BW = 70 lambda / d",
         "equation": "p. 3-1.1 rule 7 (unnumbered): BW = 70 lambda / d (k = 70)",
-        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source.",
+        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; any other k is the caller's own multiplier and is not backed by a source here.",
         "sourceClass": "published-equation"
       },
       "status": "Verified",
@@ -1657,9 +1673,7 @@
         "value": "none stated for physical accuracy.",
         "justification": "none stated for physical accuracy."
       },
-      "gaps": [
-        "The 58 to 75 range of k in the docstring has no readable source (question recorded for the owner)."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM"
       ],
@@ -1683,40 +1697,66 @@
       "quantity": "Ruze surface-error efficiency exp(-(4 pi sigma/lambda)^2)",
       "units": null,
       "source": {
-        "publication": "J. Ruze, \"Antenna tolerance theory - a review\", Proc. IEEE 54(4), 1966 (paper not in HQ library; the form exp(-(4 pi sigma/lambda)^2) is the standard statement).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "D. T. Frayer, R. J. Maddalena, S. White, G. Watts, A. Kepley, J. Li, A. I. Harris, \"Calibration of Argus and the 4mm Receiver on the GBT\", GBT Memo 302, Green Bank Observatory, 2019-06-05",
+        "revision": "2019-06-05",
+        "section": "section 2, eq. (8); section 4.2.2 and Table 2 (86 GHz measurements)",
+        "equation": "(8): eta_a = eta_0 exp[-(4 pi sigma/lambda)^2]; rftk returns the exponential factor (eta_0 is the caller baseline efficiency)",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "ruzeEfficiency equals the exponential factor of eq. (8) for the listed surface errors and frequencies",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] sigma = lambda/(4 pi) gives e^-1 = 4.3429448 dB; small-error loss 685.8 (sigma/lambda)^2 dB. Expected values are closed forms written in the test (same author as implementation; independent of the code path only).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; six sigma/frequency cases, 0 to 115 GHz",
+          "independent": true,
+          "describe": [
+            "Ruze surface-error efficiency against GBT Memo 302 eq. (8), eta_a = 0.71 exp[-(4 pi sigma / lambda)^2]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "GBT at 86 GHz: eta_0 times the Ruze factor for 235 um is 0.3464, inside the printed Table 2 value 0.347 +/- 0.032",
+          "class": "published",
+          "origin": "GBT Memo 302 Table 2: 0.347 +/- 0.032 at 86 GHz, sigma 235 um; eta_0 0.71 times the factor = 0.3464",
+          "independent": true,
+          "describe": [
+            "Ruze surface-error efficiency against GBT Memo 302 eq. (8), eta_a = 0.71 exp[-(4 pi sigma / lambda)^2]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "GBT at 230 um (the optimal-surface value printed in the memo) gives 0.3570 at 86 GHz",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; eq. (8) at the 230 um optimal surface, 0.3570",
+          "independent": true,
+          "describe": [
+            "Ruze surface-error efficiency against GBT Memo 302 eq. (8), eta_a = 0.71 exp[-(4 pi sigma / lambda)^2]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "closed form, 1e-10.",
-        "justification": "closed form, 1e-10."
+        "value": "rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern)",
+        "justification": "a few double-precision operations against 40-digit mpmath: error below 1e-14 relative"
       },
-      "gaps": [
-        "No published numeric example (e.g. Ruze 1966 table or a manufacturer surface-RMS vs gain-loss datasheet); correlated-error / large-sigma regime unsupported.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Ruze (1966) could not be read and no readable source prints the formula or a value."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM"
       ],
       "auditRows": [
         "ANT-GAIN-01"
       ],
-      "mathematicalDomain": "sigma >= 0, f > 0; valid only for small uncorrelated errors; not clamped (large sigma returns tiny positive efficiency).",
-      "testedDomain": "yes: zero error, sigma = lambda/(4 pi); invalid input throws.",
+      "mathematicalDomain": "sigma >= 0, f > 0; valid only for small uncorrelated errors; not clamped (large sigma returns a tiny positive efficiency).",
+      "testedDomain": "sigma 0, 230 um, 235 um; f 10 to 115 GHz (4 pi sigma/lambda from 0 to about 1.1).",
       "limitations": [
-        "Valid range sigma < lambda/16 conventionally; no guard."
+        "The exponential factor only: the caller supplies the baseline aperture efficiency (the GBT eta_0 = 0.71) separately; apertureGainDbi takes the product.",
+        "Small uncorrelated surface errors only; correlated errors (memo eqs. 32 to 36) are not implemented.",
+        "The memo effective sigma of 235 um includes pointing, focus and tracking losses, so the comparison supports the form of eq. (8), not 235 um as a surface rms.",
+        "Ruze (1966) was not read; the equation is taken from its statement in the GBT memo."
       ],
       "defects": []
     },
@@ -1730,30 +1770,33 @@
       "quantity": "Ruze loss in dB (positive)",
       "units": "dB",
       "source": {
-        "publication": "As ruzeEfficiency.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "D. T. Frayer, R. J. Maddalena, S. White, G. Watts, A. Kepley, J. Li, A. I. Harris, \"Calibration of Argus and the 4mm Receiver on the GBT\", GBT Memo 302, Green Bank Observatory, 2019-06-05",
+        "revision": "2019-06-05",
+        "section": "eq. (8) converted to dB",
+        "equation": null,
+        "sourceException": "the dB loss is -10 log10 of the eq. (8) factor, a unit conversion of the published equation; the memo prints no dB form",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#antenna-ruze-blockage"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "ruzeLossDb equals -10 log10 of the eq. (8) exponential for the listed cases",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: 4.3429448 dB at sigma = lambda/(4 pi) and the 685.8 (sigma/lambda)^2 small-error slope (analytical).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; five sigma/frequency cases plus zero error",
+          "independent": true,
+          "describe": [
+            "Ruze surface-error efficiency against GBT Memo 302 eq. (8), eta_a = 0.71 exp[-(4 pi sigma / lambda)^2]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-10.",
-        "justification": "1e-10."
+        "value": "rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern)",
+        "justification": "a few double-precision operations against 40-digit mpmath: error below 1e-14 relative"
       },
-      "gaps": [
-        "As ruzeEfficiency.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Ruze (1966) could not be read and no readable source prints the formula or a value."
-      ],
+      "gaps": [],
       "deps": [
         "ruzeEfficiency"
       ],
@@ -1761,8 +1804,10 @@
         "ANT-GAIN-01"
       ],
       "mathematicalDomain": "As ruzeEfficiency.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "testedDomain": "sigma 0, 230 um, 235 um; f 10 to 115 GHz.",
+      "limitations": [
+        "As ruzeEfficiency; small uncorrelated surface errors only."
+      ],
       "defects": []
     },
     {
@@ -13552,6 +13597,89 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "f1245AveragePatternDbi",
+      "kind": "export",
+      "export": "f1245AveragePatternDbi",
+      "module": "src/antenna/f1245.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "ITU-R F.1245-3 average radiation pattern gain G(phi), dBi, in the D/lambda formulation",
+      "units": "dBi",
+      "source": {
+        "publication": "ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless system antennas for use in interference assessment in the frequency range from 1 GHz to 86 GHz",
+        "revision": "F.1245-3 (01/2019)",
+        "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100), clauses 2.1.1, 2.1.2, 2.2.1, 2.2.2; Notes 2 and 7",
+        "equation": null,
+        "sourceException": "the formulas are unnumbered in recommends 2; the clause numbers are the locator",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "matches the printed piecewise formulas in every region for D/lambda 50 to 2000, both frequency ranges",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; 39 cases over D/lambda 50 to 2000, both ranges, all regions",
+          "independent": true,
+          "describe": [
+            "ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "Note 2: Gmax defaults to 20 log10(D/lambda) + 7.7",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; 20 log10(D/lambda) + 7.7",
+          "independent": true,
+          "describe": [
+            "ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "Note 7: the main-lobe -3 dB angle is about 35 lambda / D (printed approximation, exact value 34.64 lambda / D)",
+          "class": "published",
+          "origin": "printed 35 lambda/D against the exact 34.64 lambda/D of the main-lobe term",
+          "independent": true,
+          "describe": [
+            "ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "takes the region boundaries as the printed inequalities (phi_m, 48 degrees)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-refs.py (mpmath 40 digits), written from the printed relations and not from rftk; phi_m, 48 degrees inequalities as printed",
+          "independent": true,
+          "describe": [
+            "ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern)",
+        "justification": "a few double-precision operations against 40-digit mpmath: error below 1e-14 relative"
+      },
+      "gaps": [
+        "Annex 1 generalized patterns (statistical interference analysis) and Annex 2 polarization advantage are not implemented."
+      ],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "D/lambda > 0, 0 <= phi <= 180 deg, Gmax >= G1 = 2 + 15 log10(D/lambda); throws otherwise. The Recommendation covers 1 to 86 GHz; the frequency enters only through the band choice and D/lambda.",
+      "testedDomain": "D/lambda 50, 80, 100, 300, 1000, 2000; every region (main lobe, G1, log, constant) in both frequency ranges.",
+      "limitations": [
+        "Average statistical pattern for interference assessment, not an actual antenna; one co-polarization (Note 4); rotationally symmetric antennas (Note 5).",
+        "Gmax is the caller input; the default 20 log10(D/lambda) + 7.7 is the Note 2 approximation.",
+        "The polarization advantage of Note 7 (+1.7 dB) is not applied.",
+        "Inequalities at region edges read from the PDF text layer (phi_m <= phi < max(phi_m, phi_r), 48 <= phi <= 180)."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [

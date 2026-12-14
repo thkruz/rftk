@@ -46,8 +46,9 @@ export function blockageEfficiency(params: { blockedAreaFraction: number }): num
 }
 
 /**
- * Half-power (-3 dB) beamwidth of a dish, degrees: k lambda / D. The constant `kFactorDeg` is the illumination-
- * dependent factor in degrees (about 58 to 75 for typical tapers; 70 is a common rule of thumb, not a derived value).
+ * Half-power (-3 dB) beamwidth of a dish, degrees: k lambda / D. The constant `kFactorDeg` is the caller's
+ * illumination-dependent factor in degrees. The sourced value is k = 70 (NAWCWD TP 8347 p. 3-1.1 rule 7,
+ * BW = 70 lambda / d); any other k is the caller's own model and is not backed by a source here.
  */
 export function halfPowerBeamwidthDeg(params: { diameterM: number; frequencyHz: number; kFactorDeg: number }): number {
   requirePositive('diameterM', params.diameterM, 'm');

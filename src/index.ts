@@ -1,6 +1,7 @@
 export * from './amplifier/intermodulation';
 export * from './amplifier/models';
 export * from './antenna/dish';
+export * from './antenna/f1245';
 export * from './antenna/polarization';
 export * from './core/constants';
 export * from './core/fundamentals';
