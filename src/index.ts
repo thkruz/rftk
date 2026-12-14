@@ -1,3 +1,5 @@
+export * from './antenna/dish';
+export * from './antenna/polarization';
 export * from './core/constants';
 export * from './core/fundamentals';
 export * from './core/validate';
