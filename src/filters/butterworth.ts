@@ -80,6 +80,33 @@ export function notchPowerRatio(p: NotchParams): number {
   return 1 - (1 - floor) * butterworthBandpassPowerRatio(p);
 }
 
+/**
+ * Prepared Butterworth band-pass power transmission for many frequencies through one filter: validates centre,
+ * bandwidth and order once and returns f -> |H(f)|^2, the same arithmetic as {@link butterworthBandpassPowerRatio}
+ * (bit-identical). Use it inside integrals and sweeps, where per-call validation dominates the cost.
+ */
+export function prepareButterworthBandpass(p: Omit<BandpassParams, 'frequencyHz'>): (frequencyHz: number) => number {
+  requireFinite('centreHz', p.centreHz);
+  requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
+  requireOrder(p.order);
+  const { centreHz, order } = p;
+  const halfWidthHz = p.bandwidthHz / 2;
+  const twoN = 2 * order;
+  return (frequencyHz: number): number => {
+    if (!Number.isFinite(frequencyHz)) requireFinite('frequencyHz', frequencyHz);
+    const x = (frequencyHz - centreHz) / halfWidthHz;
+    return 1 / (1 + Math.abs(x) ** twoN);
+  };
+}
+
+/** Prepared notch power transmission (see {@link prepareButterworthBandpass}); bit-identical to {@link notchPowerRatio}. */
+export function prepareNotch(p: Omit<NotchParams, 'frequencyHz'>): (frequencyHz: number) => number {
+  requireNonNegative('depthDb', p.depthDb, 'dB');
+  const shape = prepareButterworthBandpass(p);
+  const notchFraction = 1 - 10 ** (-p.depthDb / 10);
+  return (frequencyHz: number): number => 1 - notchFraction * shape(frequencyHz);
+}
+
 /** Notch attenuation, dB (>= 0): -10 log10 of {@link notchPowerRatio}. */
 export function notchAttenuationDb(p: NotchParams): number {
   return -10 * Math.log10(notchPowerRatio(p));
