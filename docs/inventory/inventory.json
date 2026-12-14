@@ -3590,7 +3590,7 @@
     "ownership": "rftk",
     "dependencies": [],
     "duplicates": [],
-    "notes": "",
+    "notes": "prepareButterworthBandpass and prepareNotch validate the filter once for sweeps and integrals (about 5x cheaper per sample); tested bit-identical to the pointwise forms.",
     "id": "FILT-BUTTER-02",
     "supersedes": "FILT-BUTTER-01",
     "quantity": "Butterworth band-pass |H|^2, attenuation dB, 20n dB/decade roll-off, insertion-loss-added transmission, notch response",

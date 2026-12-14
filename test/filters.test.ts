@@ -9,6 +9,8 @@ import {
   butterworthRolloffDbPerDecade,
   notchAttenuationDb,
   notchPowerRatio,
+  prepareButterworthBandpass,
+  prepareNotch,
   RftkDomainError,
 } from '../src';
 
@@ -184,5 +186,43 @@ describe('equivalent noise bandwidth [analytical]', () => {
     expect(() => butterworthFilteredNoisePowerW({ temperatureK: 1, bandwidthHz: 1, order: 2, passbandGainLinear: -1 })).toThrow(
       RftkDomainError,
     );
+  });
+});
+
+describe('prepared responses [analytical: bit-identical to the validated pointwise forms]', () => {
+  // The prepared forms are an evaluation strategy, not new math: every sample must equal the pointwise function
+  // exactly (Object.is), so the pointwise analytical tests above cover them.
+  const filters = [
+    { centreHz: 1.2e9, bandwidthHz: 36e6, order: 1 },
+    { centreHz: 3.7e9, bandwidthHz: 72e6, order: 4 },
+    { centreHz: 11.7e9, bandwidthHz: 2e6, order: 7 },
+  ];
+  it('Butterworth band-pass matches butterworthBandpassPowerRatio at every swept frequency', () => {
+    for (const f of filters) {
+      const h = prepareButterworthBandpass(f);
+      for (let k = -400; k <= 400; k++) {
+        const frequencyHz = f.centreHz + (k / 100) * f.bandwidthHz;
+        expect(Object.is(h(frequencyHz), butterworthBandpassPowerRatio({ ...f, frequencyHz }))).toBe(true);
+      }
+    }
+  });
+  it('notch matches notchPowerRatio at every swept frequency and depth', () => {
+    for (const f of filters) {
+      for (const depthDb of [0, 3, 20, 60]) {
+        const h = prepareNotch({ ...f, depthDb });
+        for (let k = -400; k <= 400; k++) {
+          const frequencyHz = f.centreHz + (k / 100) * f.bandwidthHz;
+          expect(Object.is(h(frequencyHz), notchPowerRatio({ ...f, depthDb, frequencyHz }))).toBe(true);
+        }
+      }
+    }
+  });
+  it('validates the filter once at preparation and the frequency on every call', () => {
+    expect(() => prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 0, order: 2 })).toThrow(RangeError);
+    expect(() => prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 1e6, order: 1.5 })).toThrow(RangeError);
+    expect(() => prepareNotch({ centreHz: 1e9, bandwidthHz: 1e6, order: 2, depthDb: -1 })).toThrow(RangeError);
+    const h = prepareButterworthBandpass({ centreHz: 1e9, bandwidthHz: 1e6, order: 2 });
+    expect(() => h(Number.NaN)).toThrow(RangeError);
+    expect(() => h(Number.POSITIVE_INFINITY)).toThrow(RangeError);
   });
 });
