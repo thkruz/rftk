@@ -3700,5 +3700,221 @@
       "test/phase-noise.test.ts"
     ],
     "status": "ported"
+  },
+  {
+    "id": "RFTK-MODEM-PULSE-01",
+    "srRegistryId": null,
+    "quantity": "Raised-cosine / root-raised-cosine spectra and impulse responses (unit-peak RC, unit-energy RRC), RC power integral",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:raisedCosineIntegralHz",
+      "src/equipment/receiver/demod-filter-distortion.ts:raisedCosine"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "roll-off 0..1, any positive symbol rate",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., sec. 9.2"
+    ],
+    "tests": [
+      "test/modem-pulse-shaping.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Roll-off 0 edge returns 0.5 so the Nyquist sum holds at the brick-wall edge.",
+    "rftkImplementation": [
+      "src/modem/pulse-shaping.ts"
+    ],
+    "validationClass": "analytical",
+    "referenceProvenance": "Nyquist sum = 1, unit energy, zero autocorrelation at symbol lags, removable-singularity continuity, closed-form integral vs quadrature (tests derive them independently)",
+    "operatingDomain": "roll-off 0..1, any positive symbol rate",
+    "tolerance": "1e-14 (Nyquist sum), 1e-8 (energy), 2e-6 (time-domain orthogonality, truncation of +-250 symbols)",
+    "testFile": "test/modem-pulse-shaping.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-ESN0-01",
+    "srRegistryId": null,
+    "quantity": "Es/N0 from C/N via matched-filter noise bandwidth (= Rs for any roll-off), Es/N0 from C and N0, Eb/N0 <-> Es/N0, occupied bandwidth Rs(1+a)",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:symbolRateHz",
+      "src/equipment/receiver/modcod.ts:esN0FromCnDb",
+      "src/equipment/receiver/modcod.ts:requiredCnDb",
+      "src/equipment/receiver/receiver.ts:782"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "positive bandwidths and symbol rates, finite dB",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., ch. 9-10 (matched filter)"
+    ],
+    "tests": [
+      "test/modem-pulse-shaping.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "No universal 1.2 factor: roll-off is a required argument.",
+    "rftkImplementation": [
+      "src/modem/pulse-shaping.ts"
+    ],
+    "validationClass": "analytical",
+    "referenceProvenance": "Hand derivations: B/Rs ratio in dB, C/(N0 Rs), Eb = Es/(m R); noise bandwidth integral of RC = Rs verified by quadrature",
+    "operatingDomain": "positive bandwidths and symbol rates, finite dB",
+    "tolerance": "1e-5 dB (hand-rounded constants), 1e-12 dB elsewhere",
+    "testFile": "test/modem-pulse-shaping.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-BER-01",
+    "srRegistryId": null,
+    "quantity": "erfc, Q(x), uncoded BER/SER of BPSK, QPSK, M-PSK (nearest-neighbour), square QAM (exact per-dimension form)",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:erfc",
+      "src/equipment/receiver/modcod.ts:qFunction",
+      "src/equipment/receiver/modcod.ts:uncodedBer"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "erfc/Q: all finite x; M-PSK approximation accurate for SER < 0.1; no clamp (result may exceed 1 for M-PSK at very low Es/N0)",
+    "references": [
+      "Abramowitz and Stegun table 7.1 (erfc values)",
+      "standard normal quantiles",
+      "Proakis and Salehi, Digital Communications, 5th ed., ch. 4"
+    ],
+    "tests": [
+      "test/modem-error-rate.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Replaces the Numerical Recipes erfc (1.2e-7 fractional error) and the [1e-15, 0.5] clamp in uncodedBer.",
+    "rftkImplementation": [
+      "src/modem/error-rate.ts"
+    ],
+    "validationClass": "published + analytical",
+    "referenceProvenance": "erfc to 16 digits at 0.5, 1, 2, 3, 5, 10; Q at quantiles for p = 0.1 .. 1e-6; BPSK Pb = 1e-5 at 9.5879 dB",
+    "operatingDomain": "erfc/Q: all finite x; M-PSK approximation accurate for SER < 0.1; no clamp (result may exceed 1 for M-PSK at very low Es/N0)",
+    "tolerance": "1e-12 relative (erfc), 1e-9 (Q at 11-digit quantiles)",
+    "testFile": "test/modem-error-rate.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-MODCOD-01",
+    "srRegistryId": null,
+    "quantity": "DVB-S2 QEF Es/N0 thresholds (28 MODCODs), required C/N from Es/N0",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:DVB_S2_TABLE_13",
+      "src/equipment/receiver/modcod.ts:requiredCnDb"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "normal FECFRAME 64 800, AWGN, ideal (no implementation loss); no interpolation for unlisted MODCODs",
+    "references": [
+      "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13, p. 36 (V1.2.1 values identical)"
+    ],
+    "tests": [
+      "test/modem-dvbs2-modcod.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "The 1.0 dB implementation loss, label mapping, interpolation and the coded PER waterfall stay in SignalRange (simulation choices).",
+    "rftkImplementation": [
+      "src/modem/dvbs2-modcod.ts"
+    ],
+    "validationClass": "published",
+    "referenceProvenance": "Every printed entry, exact two-decimal values; table size fixed at 28",
+    "operatingDomain": "normal FECFRAME 64 800, AWGN, ideal (no implementation loss); no interpolation for unlisted MODCODs",
+    "tolerance": "0 (exact decimals)",
+    "testFile": "test/modem-dvbs2-modcod.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-DEMODFILT-01",
+    "srRegistryId": null,
+    "quantity": "Decision-point SNR through filters on an RRC carrier: matched-filter-only and infinite MMSE linear equaliser",
+    "implementation": [
+      "src/equipment/receiver/demod-filter-distortion.ts:60"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "roll-off 0..1, amplitude response only (no group delay), 2048-point Nyquist zone default",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., sec. 9.4-2"
+    ],
+    "tests": [
+      "test/modem-demod-filter.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Numerical zone integration; zonePoints exposed.",
+    "rftkImplementation": [
+      "src/modem/demod-filter.ts"
+    ],
+    "validationClass": "analytical + regression",
+    "referenceProvenance": "Closed forms for no filter, flat attenuation, half-zone brick wall (matched and MMSE); regression to SignalRange at 1e-12",
+    "operatingDomain": "roll-off 0..1, amplitude response only (no group delay), 2048-point Nyquist zone default",
+    "tolerance": "1e-9 (closed forms), 1e-12 (regression)",
+    "testFile": "test/modem-demod-filter.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-ADC-01",
+    "srRegistryId": null,
+    "quantity": "ADC ideal SQNR (6.0206 N + 1.7609 dB), in-band quantisation SNR, Bussgang clipping SDR, combination of 1/SNR terms and Es/N0 penalty",
+    "implementation": [
+      "src/equipment/receiver/adc-degradation.ts:50",
+      "src/equipment/receiver/adc-degradation.ts:66",
+      "src/equipment/receiver/adc-degradation.ts:85"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "Rs <= fs/2; Gaussian composite; SDR above ~1e30 returns very large or Infinity",
+    "references": [
+      "IEEE Std 1241-2010 (ideal ADC reference)",
+      "Bussgang theorem"
+    ],
+    "tests": [
+      "test/modem-adc.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Status thresholds, ADC class values (ENOB, fs, full scale) and dBm<->dBFS stay in SignalRange (DEV-MODEM-07).",
+    "rftkImplementation": [
+      "src/modem/adc.ts"
+    ],
+    "validationClass": "analytical + published (6.02N+1.76 rule) + regression",
+    "referenceProvenance": "SQNR = 10 log10(1.5 4^N); clipping SDR vs direct quadrature of the clipped Gaussian; regression to SignalRange",
+    "operatingDomain": "Rs <= fs/2; Gaussian composite; SDR above ~1e30 returns very large or Infinity",
+    "tolerance": "1e-10 (SQNR), 1e-6 (clipping vs quadrature), 1e-4 vs SignalRange (its erfc error), 0.0058 dB vs 6.02N+1.76 rule",
+    "testFile": "test/modem-adc.test.ts"
   }
 ]
