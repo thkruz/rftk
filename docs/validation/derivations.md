@@ -188,3 +188,32 @@ by root-finding on the curve, not by the closed forms above. Named tests: `test/
 Limits: memoryless (frequency-independent) model; one carrier; power in the complex-envelope convention (the same
 convention for input, output and Psat, so gain is convention-free); Rapp has no AM/PM; the inverse covers the rising
 branch only.
+
+## phase-noise
+
+Definitions (NIST SP 250-90 eqs. (3), (4); NIST 1840 eqs. (9), (12), (13)): the phase spectral density `S_phi(f)` is in
+rad^2/Hz, double-sideband; the single-sideband level is `L(f) = S_phi(f)/2`. By Parseval the phase variance in a band
+is `sigma_phi^2 = integral S_phi df = 2 integral L(f) df` (NIST 1840 eq. (12) with the analysis filter `H(f) = 1`),
+valid for small phase excursions (NIST SP 250-90 section 2.1, eq. (13): integrated PM noise well below 0.01 rad^2).
+
+- Profile (the caller's model, not a standard): `L(f) = L0` for `f < fc`, `L0 (fc/f)^2` for `f >= fc`. The integral
+  over `[f1, f2]` is `L0 (min(fc, f2) - f1)` for the flat part plus `L0 fc^2 (1/max(fc, f1) - 1/f2)` for the 1/f^2
+  part; `phaseNoiseResidualJitterRad2` returns twice that sum.
+- SNR ceiling. Write the carrier as `cos(w t + phi)`; for small `phi` it is `cos(w t) - phi sin(w t)`. The error term
+  has mean power `sigma_phi^2/2` against a carrier power `1/2`, so `SNR = 1/sigma_phi^2` and
+  `SNR(dB) = -10 log10(sigma_phi^2) = -20 log10(sigma_phi)`. With `sigma_phi = 2 pi f_in t_jitter` (NIST 1840 eq. (9):
+  `x/T = dphi/(2 pi nu0 T)`, i.e. `sigma_t = sigma_phi/(2 pi nu0)`) this is the ADC relation
+  `SNR = -20 log10(2 pi f_in t_jitter)` of TI SLYT379 eq. (2). The two forms are the same relation, so the test
+  evaluates the TI form from the timing jitter `sigma_phi/(2 pi f0)`.
+- Limits of the relation (stated here; the TI note gives the formula without them): a sinusoidal signal of frequency
+  `f_in`; jitter only (no quantisation or thermal noise: those add as powers); jitter treated as a stationary
+  zero-mean random timing error, taken as white across the band that is integrated (the integral of `L` over the band
+  is what is used, so shaped noise is fine, but the result is the in-band-only noise); small phase error
+  (`sigma_phi^2` well below 0.01 rad^2; at 0.4 rad^2 the linearised result is no longer reliable); the noise lies in the
+  signal band (the Nyquist-zone and aliasing behaviour of an ADC is not modelled here).
+- `combinePhaseNoiseDbcHz`: independent noise sources have uncorrelated phases, so their spectral densities add in
+  linear units, `L = sum 10^(Li/10)`, and the total is `10 log10 L`.
+
+Independent check: `validation/benchmarks/phase-noise-refs.py` integrates `L(f)` numerically in mpmath (40 digits),
+converts the variance to timing jitter at several carrier frequencies, and evaluates the TI form; it also computes the
+power sums in 40 digits. Named tests: `test/refs-phase-noise.test.ts`.

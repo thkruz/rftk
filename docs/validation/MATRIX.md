@@ -20,9 +20,9 @@ A defect with `inDomain` true blocks Verified.
 | link | 16 | 6 | 0 | 16 | 0 | 38 |
 | mixers | 7 | 0 | 0 | 2 | 0 | 9 |
 | modem | 36 | 4 | 0 | 7 | 0 | 47 |
-| oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
+| oscillator | 3 | 0 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 169 | 18 | 4 | 60 | 4 | 255 |
+| **All** | 172 | 15 | 4 | 60 | 4 | 255 |
 
 195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -286,9 +286,9 @@ A defect with `inDomain` true blocks Verified.
 
 | Export or id | Quantity | Units | Status | Source (publication, revision, section, equation) | Evidence: named tests / references (published, analytical, regression) | Mathematical domain | Tested domain (independent tests only) | Defects | Tolerance |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |
-| `combinePhaseNoiseDbcHz` | Power sum of independent phase-noise levels, dBc/Hz | Hz | Implemented | Independent noise powers add (standard). | 0 named (0 / 0 / 1) | at least one finite level. | yes: empty and non-finite throw. | 0 | 1e-12. |
-| `phaseNoiseResidualJitterRad2` | Integrated residual phase variance 2 int L(f) df over [f1, f2], rad^2, plateau … |  | Implemented | SSB phase-noise profile L(f) integrated as double-sideband phase variance sigma^2 = 2 integral L(f) df: IEEE Std 1139-2008 (S_phi… | 0 named (0 / 1 / 0) | plateau finite, corner, f1, f2 > 0, f2 >= f1; throws otherwise. | yes: below, above and across the corner; zero width. | 0 | 1e-12 relative (float allowance for a few multipl… |
-| `phaseNoiseSnrLimitDb` | SNR ceiling from residual phase jitter, -10 log10(sigma^2) | dB | Implemented | SSB phase-noise profile L(f) integrated as double-sideband phase variance sigma^2 = 2 integral L(f) df: IEEE Std 1139-2008 (S_phi… | 0 named (0 / 1 / 0) | as above. | yes. | 0 | 1e-12. |
+| `combinePhaseNoiseDbcHz` | Power sum of independent phase-noise levels, dBc/Hz | Hz | Verified | NIST SP 250-90, Hati et al., "Calibration Uncertainty for the NIST PM/AM Noise Standards", eqs. (3), (4); D. A. Howe, "Measuring … | 1 named (0 / 1 / 0) | at least one finite level. | one to four levels, -130 to -80 dBc/Hz; two equal levels give +3.01 dB. | 0 | rel 1e-12 (variance); abs 1e-10 dB (SNR, power su… |
+| `phaseNoiseResidualJitterRad2` | Integrated residual phase variance 2 int L(f) df over [f1, f2], rad^2, plateau … |  | Verified | NIST SP 250-90, Hati et al., "Calibration Uncertainty for the NIST PM/AM Noise Standards", eqs. (3), (4); D. A. Howe, "Measuring … | 2 named (0 / 2 / 0) | plateau finite, corner, f1, f2 > 0, f2 >= f1; throws otherwise. | plateau -110 to -75 dBc/Hz, corner 3 kHz to 100 kHz, f1 10 Hz to 20 kHz, f2 5 kHz to 18 M… | 0 | rel 1e-12 (variance); abs 1e-10 dB (SNR, power su… |
+| `phaseNoiseSnrLimitDb` | SNR ceiling from residual phase jitter, -10 log10(sigma^2) | dB | Verified | Texas Instruments, T. Neu, "Clock jitter analyzed in the time domain, Part 1", Analog Applications Journal 3Q 2010, SLYT379, eq. … | 3 named (0 / 3 / 0) | as phaseNoiseResidualJitterRad2; +Infinity when the variance is zero. | the variance cases above (SNR ceilings about 29 to 70 dB); jitter-equivalent cases at car… | 0 | rel 1e-12 (variance); abs 1e-10 dB (SNR, power su… |
 | LO-PN-03 | Multi-segment/measured phase-noise profile integration; phase noise to EVM/SNR … |  | Missing | Only the plateau + 1/f^2 profile exists. |  | n/a | none | 0 | n/a |
 
 ## propagation

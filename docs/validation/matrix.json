@@ -9545,36 +9545,42 @@
       "quantity": "Power sum of independent phase-noise levels, dBc/Hz",
       "units": "Hz",
       "source": {
-        "publication": "Independent noise powers add (standard).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13); independent noise spectral densities add (power sum)",
+        "revision": "NIST SP 250-90 (2007)",
+        "section": "eq. (4) definition of L(f) as a density",
+        "equation": null,
+        "sourceException": "sum of independent spectral densities in linear units, converted back to dB; no source prints the dBc/Hz form",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/phase-noise.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/phase-noise.test.ts: two equal levels add 3.0103 dB; -95 dBc/Hz and -75 dBc/Hz give 10 log10(10^-9.5 + 10^-7.5); non-power-sum mutation.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "matches the 40-digit power sum of the dBc/Hz levels",
+          "class": "analytical",
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); five level sets, including mixed and unequal levels",
+          "independent": true,
+          "describe": [
+            "combinePhaseNoiseDbcHz: densities of independent sources add (power sum)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "rel 1e-12 (variance); abs 1e-10 dB (SNR, power sum)",
+        "justification": "a handful of double-precision operations against a 40-digit numerical integral: error below 1e-14 relative"
       },
-      "gaps": [
-        "Phase 2 batch 2: no readable source for the power sum of dBc/Hz profiles. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "LO-PN-01"
       ],
       "mathematicalDomain": "at least one finite level.",
-      "testedDomain": "yes: empty and non-finite throw.",
-      "limitations": [],
+      "testedDomain": "one to four levels, -130 to -80 dBc/Hz; two equal levels give +3.01 dB.",
+      "limitations": [
+        "Assumes the sources are uncorrelated."
+      ],
       "defects": []
     },
     {
@@ -9587,38 +9593,56 @@
       "quantity": "Integrated residual phase variance 2 int L(f) df over [f1, f2], rad^2, plateau plus 1/f^2 profile",
       "units": null,
       "source": {
-        "publication": "SSB phase-noise profile L(f) integrated as double-sideband phase variance sigma^2 = 2 integral L(f) df: IEEE Std 1139-2008 (S_phi(f) = 2 L(f)) and standard synchronisation texts; not in the HQ library. Profile shape (flat to a corner, then 1/f^2) is the caller's model, not a standard.",
-        "revision": "IEEE Std 1139-2008",
-        "section": "",
-        "equation": ""
+        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "SP 250-90 section 2.1; NIST 1840 sections 5-6",
+        "equation": null,
+        "sourceException": "NIST gives the definitions L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST 1840 eq. 12, H = 1); the flat-then-1/f^2 profile and its closed-form integral are the caller model and a derivation",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/phase-noise.test.ts",
-          "testName": "",
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "residual phase variance matches the numerical integral of L(f) for flat, 1/f^2 and corner-spanning ranges",
           "class": "analytical",
-          "origin": "test/phase-noise.test.ts: closed-form integrals for flat, 1/f^2 and corner-spanning bands, continuity across the corner (analytical, written in the test). My independent check: numeric log-spaced integration (200 000 steps) of L0 = -80 dBc/Hz, fc = 1 kHz, f1 = 100 Hz, f2 = 100 kHz -> 3.7800000003e-5 rad^2; rftk gives 3.78e-5 (agree to 1e-8 relative).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); six band/profile combinations integrated numerically",
+          "independent": true,
+          "describe": [
+            "NIST phase-noise definitions: L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST SP 250-90 eq. 4, NIST 1840 eq. 12)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "a larger plateau of 10 dB scales the variance by exactly 10 (variance is linear in L)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); linearity in L",
+          "independent": true,
+          "describe": [
+            "NIST phase-noise definitions: L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST SP 250-90 eq. 4, NIST 1840 eq. 12)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 relative (float allowance for a few multiplications and one power of ten).",
-        "justification": "1e-12 relative (float allowance for a few multiplications and one power of ten)."
+        "value": "rel 1e-12 (variance); abs 1e-10 dB (SNR, power sum)",
+        "justification": "a handful of double-precision operations against a 40-digit numerical integral: error below 1e-14 relative"
       },
       "gaps": [
-        "Pin IEEE 1139 section; a published example (a vendor OCXO phase-noise sheet integrated by an independent tool, or a Keysight/Rohde-Schwarz application-note example); multi-corner profiles Missing.",
-        "Phase 2 batch 2: no readable source for sigma^2 = 2 int L(f) df with a flat-then-1/f^2 profile in the library (no oscillator or PLL text). Left Implemented."
+        "Multi-corner profiles and measured (tabulated) L(f) are not modelled."
       ],
       "deps": [],
       "auditRows": [
         "LO-PN-02"
       ],
       "mathematicalDomain": "plateau finite, corner, f1, f2 > 0, f2 >= f1; throws otherwise.",
-      "testedDomain": "yes: below, above and across the corner; zero width.",
+      "testedDomain": "plateau -110 to -75 dBc/Hz, corner 3 kHz to 100 kHz, f1 10 Hz to 20 kHz, f2 5 kHz to 18 MHz; variance 1e-7 to 1.3e-3 rad^2.",
       "limitations": [
-        "Small-angle assumption (sigma^2 << 1 rad^2): the SNR-limit conversion degrades for sigma^2 above about 0.1."
+        "Small-angle (linearised) phase model: valid while the integrated variance is well below 0.01 rad^2 (NIST SP 250-90 eq. 13); the function does not refuse larger values.",
+        "The flat-then-1/f^2 profile is the caller model, not a standard; no 1/f or 1/f^3 terms.",
+        "Double-sideband variance of one oscillator; no filtering of the profile by a loop (H = 1)."
       ],
       "defects": []
     },
@@ -9632,40 +9656,67 @@
       "quantity": "SNR ceiling from residual phase jitter, -10 log10(sigma^2)",
       "units": "dB",
       "source": {
-        "publication": "SSB phase-noise profile L(f) integrated as double-sideband phase variance sigma^2 = 2 integral L(f) df: IEEE Std 1139-2008 (S_phi(f) = 2 L(f)) and standard synchronisation texts; not in the HQ library. Profile shape (flat to a corner, then 1/f^2) is the caller's model, not a standard. The SNR = 1/sigma^2 relation for small phase error is standard (e.g. Proakis; Gardner).",
-        "revision": "IEEE Std 1139-2008",
-        "section": "",
-        "equation": ""
+        "publication": "Texas Instruments, T. Neu, \"Clock jitter analyzed in the time domain, Part 1\", Analog Applications Journal 3Q 2010, SLYT379, eq. (2); with NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13)",
+        "revision": "TI AAJ 3Q 2010 (SLYT379)",
+        "section": "TI \"SNR degradation caused by clock jitter\", eq. (2); NIST 1840 eq. (9)",
+        "equation": null,
+        "sourceException": "TI prints SNR = -20 log10(2 pi f_in t_jitter) for a sinusoid; rftk states it as -10 log10(sigma_phi^2) with sigma_phi = 2 pi f_in t_jitter (NIST 1840 eq. 9), a one-line identity derived in derivations.md together with the small-angle derivation of SNR = 1/sigma_phi^2",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/phase-noise.test.ts",
-          "testName": "",
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "SNR limit equals -10 log10 of the numerically integrated variance",
           "class": "analytical",
-          "origin": "test/phase-noise.test.ts: -10 log10 sigma^2; 10 dB lower plateau raises it by exactly 10 dB (analytical); 20 log10 mutation test; zero width gives +Infinity.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); six band/profile combinations",
+          "independent": true,
+          "describe": [
+            "phase-noise SNR limit: SNR = -20 log10(2 pi f t_jitter) (TI SLYT379 eq. 2) with sigma_phi = 2 pi f t_jitter"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "timing jitter sigma_phi/(2 pi f0) fed to the TI relation returns the same SNR limit",
+          "class": "analytical",
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); TI eq. (2) evaluated from the timing jitter, six cases",
+          "independent": true,
+          "describe": [
+            "phase-noise SNR limit: SNR = -20 log10(2 pi f t_jitter) (TI SLYT379 eq. 2) with sigma_phi = 2 pi f t_jitter"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-phase-noise.test.ts",
+          "testName": "a zero-width band gives an infinite ceiling",
+          "class": "analytical",
+          "origin": "validation/benchmarks/phase-noise-refs.py (mpmath 40 digits, numerical integral of L(f)); sigma^2 = 0 gives +Infinity",
+          "independent": true,
+          "describe": [
+            "phase-noise SNR limit: SNR = -20 log10(2 pi f t_jitter) (TI SLYT379 eq. 2) with sigma_phi = 2 pi f t_jitter"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "rel 1e-12 (variance); abs 1e-10 dB (SNR, power sum)",
+        "justification": "a handful of double-precision operations against a 40-digit numerical integral: error below 1e-14 relative"
       },
-      "gaps": [
-        "Published example with phase noise to EVM/SNR (ITU-R or vendor).",
-        "Phase 2 batch 2: no readable source for the phase-noise SNR limit -10 log sigma^2. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [
         "phaseNoiseResidualJitterRad2"
       ],
       "auditRows": [
         "LO-PN-02"
       ],
-      "mathematicalDomain": "as above.",
-      "testedDomain": "yes.",
+      "mathematicalDomain": "as phaseNoiseResidualJitterRad2; +Infinity when the variance is zero.",
+      "testedDomain": "the variance cases above (SNR ceilings about 29 to 70 dB); jitter-equivalent cases at carrier 10 MHz to 2 GHz.",
       "limitations": [
-        "Valid only for small phase error."
+        "Small phase error only (sigma_phi^2 well below 0.01 rad^2); beyond that the linearised SNR = 1/sigma_phi^2 is not reliable.",
+        "Jitter-only ceiling: combine with quantisation and thermal noise as powers; a sinusoidal signal; in-band noise only (no aliasing or Nyquist-zone behaviour).",
+        "The TI note states the relation without its limits; they are derived in derivations.md."
       ],
       "defects": []
     },
