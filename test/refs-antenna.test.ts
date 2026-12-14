@@ -193,3 +193,35 @@ describe('ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2', () => {
     expect(() => f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 20, offAxisDeg: 1 })).toThrow(RftkDomainError);
   });
 });
+
+describe('ITU-R F.1245-3 boresight: phi = 0 is the main-lobe formula, G(0) = Gmax, also when Gmax = G1 (phi_m = 0)', () => {
+  // Expected values from the Recommendation's definition: the main-lobe term Gmax - 2.5e-3 (D phi / lambda)^2 at phi = 0,
+  // Gmax = 2 + 15 log10(D/lambda) for the Gmax = G1 cases. Not computed with rftk.
+  const g1 = (dl: number) => 2 + 15 * Math.log10(dl);
+  it('D/lambda = 100, Gmax = 32 dBi (= G1), phi = 0 gives 32 dBi, both frequency ranges', () => {
+    expect(f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 32, offAxisDeg: 0 })).toBe(32);
+    expect(f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 32, offAxisDeg: 0, band: 'from70To86GHz' })).toBe(32);
+  });
+  it('D/lambda <= 100 with Gmax = G1 returns Gmax at phi = 0 (D/lambda = 50, 10, 1)', () => {
+    for (const dl of [50, 10, 1]) {
+      expect(f1245AveragePatternDbi({ diameterOverWavelength: dl, gmaxDbi: g1(dl), offAxisDeg: 0 })).toBeCloseTo(g1(dl), 12);
+    }
+  });
+  it('D/lambda > 100 with Gmax = G1 returns Gmax at phi = 0 (D/lambda = 300, 1000)', () => {
+    for (const dl of [300, 1000]) {
+      expect(f1245AveragePatternDbi({ diameterOverWavelength: dl, gmaxDbi: g1(dl), offAxisDeg: 0 })).toBeCloseTo(g1(dl), 12);
+    }
+  });
+  it('phi = 0 returns Gmax for Gmax above G1 in both D/lambda classes and the default Gmax', () => {
+    expect(f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 47.7, offAxisDeg: 0 })).toBe(47.7);
+    expect(f1245AveragePatternDbi({ diameterOverWavelength: 300, gmaxDbi: 57.2, offAxisDeg: 0 })).toBe(57.2);
+    expect(f1245AveragePatternDbi({ diameterOverWavelength: 100, offAxisDeg: 0 })).toBeCloseTo(47.7, 12);
+  });
+  it('still validates inputs at phi = 0 (non-finite or non-positive D/lambda, non-finite Gmax, Gmax below G1, NaN angle)', () => {
+    expect(() => f1245AveragePatternDbi({ diameterOverWavelength: 0, gmaxDbi: 32, offAxisDeg: 0 })).toThrow(RftkDomainError);
+    expect(() => f1245AveragePatternDbi({ diameterOverWavelength: Infinity, gmaxDbi: 32, offAxisDeg: 0 })).toThrow(RftkDomainError);
+    expect(() => f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: NaN, offAxisDeg: 0 })).toThrow(RftkDomainError);
+    expect(() => f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 31.9, offAxisDeg: 0 })).toThrow(RftkDomainError);
+    expect(() => f1245AveragePatternDbi({ diameterOverWavelength: 100, gmaxDbi: 32, offAxisDeg: NaN })).toThrow(RftkDomainError);
+  });
+});
