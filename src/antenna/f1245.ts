@@ -141,9 +141,7 @@ export function f1245Applicability(dOverLambda: number, gMaxDbi: number): F1245A
       exceedsGmax = logSegmentAtPhiMDbi > gMaxDbi;
       if (exceedsGmax) {
         exceedsGmaxBelowDeg = 10 ** ((logTerm - gMaxDbi) / 25);
-        reasons.push(
-          `the logarithmic segment exceeds Gmax ${gMaxDbi} dBi from phi_m = ${phiMDeg} deg up to ${exceedsGmaxBelowDeg} deg`,
-        );
+        reasons.push(`the logarithmic segment exceeds Gmax ${gMaxDbi} dBi from phi_m = ${phiMDeg} deg up to ${exceedsGmaxBelowDeg} deg`);
       }
       if (stepsUpAtPhiM) {
         reasons.push(`the pattern steps up by ${stepAtPhiMDb} dB at phi_m = ${phiMDeg} deg`);

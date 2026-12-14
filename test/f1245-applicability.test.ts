@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { f1245AveragePatternDbi, f1245Applicability, RftkDomainError } from '../src';
+import { f1245Applicability, f1245AveragePatternDbi, RftkDomainError } from '../src';
 
 // Expected values: validation/benchmarks/f1245-applicability.py (mpmath, 40 digits, printed F.1245-3 formulas, not
 // computed with rftk). Tolerance 1e-10 absolute (a few double-precision operations, error below 1e-13).
