@@ -37,7 +37,13 @@ const fx = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'validation',
 
 const rec = recorder('amplifier-twotone-timedomain');
 afterAll(() => rec.flush());
+// The recorded actual is rounded to 12 significant digits. The Rapp s = 5 rows differ between Windows Node 24.22 and Linux
+// Node 24.24 in the last 4 to 5 bits (3.6e-14 against 2.8e-14 dB), which made the committed accuracy report fail the CI
+// freshness check. 12 digits is 1e-12 relative, far inside every tolerance here (1e-9 dB or more), and the pass/fail
+// verdict is unchanged; only platform-dependent trailing digits leave the report.
+const stable = (x: number): number => Number(x.toPrecision(12));
 function check(id: string, expected: number, actual: number, tol: Tolerance) {
+  actual = stable(actual);
   rec.check({
     caseId: id,
     model: 'AMP-IM3',
