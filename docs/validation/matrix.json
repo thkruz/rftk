@@ -7334,37 +7334,42 @@
       "quantity": "Signal-to-distortion ratio (linear) of a zero-mean Gaussian composite hard-clipped at full scale (Bussgang)",
       "units": null,
       "source": {
-        "publication": "Bussgang theorem (Bussgang 1952; Price 1958 for Gaussian inputs); clipped-Gaussian moments are textbook integrals. Code comment cites Bussgang only, no edition/equation.",
-        "revision": "",
-        "section": "",
-        "equation": "equation."
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (Bussgang decomposition of a hard-clipped Gaussian, proved for this case). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: y = a x + d, a = E[x y], SDR = a^2 / (E[y^2] - a^2), g = sqrt(2 x 10^(-L/10))."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC clipping SDR equals the mpmath quadrature of the hard-clipped Gaussian within 1e-9 relative, composite level +3 to -25 dBFS (8 levels)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical direct Simpson quadrature of the clipped Gaussian at -2, -5, -8, -12 dBFS, rel 1e-6; plus regression to a consuming simulator values (4 points, rel 1e-4, those expected numbers come from a consuming simulator so are not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad quadrature of E[x clip(x)] and E[clip^2] at 3, 0, -3, -8 dBFS agrees to 4.7e-13 (SDR 22.159415326258 at 0 dBFS",
-          "derivedBy": "named-in-audit"
+          "origin": "Direct quadrature of E[x y] and E[y^2] at 120 digits (400-digit closed form at -25 dBFS). validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-adc.test.ts: analytical direct Simpson quadrature of the clipped Gaussian at -2, -5, -8, -12 dBFS, rel 1e-6; plus regression to a consuming simulator values (4 points, rel 1e-4, those expected numbers come from a consuming simulator so are not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad quadrature of E[x clip(x)] and E[clip^2] at 3, 0, -3, -8 dBFS agrees to 4.7e-13 (SDR 22.159415326258 at 0 dBFS",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC clipping SDR is Infinity at -30 dBFS where the true SDR is 10^439 and the distortion underflows double precision",
+          "class": "analytical",
+          "origin": "Closed form in mpmath at 1500 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-6 relative to quadrature (Simpson error < 1e-9, extra margin)",
-        "justification": "1e-6 relative to quadrature (Simpson error < 1e-9, extra margin)"
+        "value": "1e-9 relative",
+        "justification": "Observed 4e-15 at +3 dBFS rising to 3e-10 at -20 dBFS where the distortion is 1e-47 of the signal."
       },
-      "gaps": [
-        "Add a published table value for clipped-Gaussian SDR (e.g. from a clipping-noise reference) for a source-independent anchor."
-      ],
+      "gaps": [],
       "deps": [
         "erfc"
       ],
@@ -7372,14 +7377,10 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "Any finite level; very low drive returns Infinity once distortion < 1e-300.",
-      "testedDomain": "yes: -60 dBFS, 0 dBFS",
+      "testedDomain": "Composite level +3, 0, -3, -6, -10, -15, -20, -25 dBFS (SDR 9 to 1e141) and -30 dBFS (Infinity). Not tested: levels between those, non-Gaussian composites.",
       "limitations": [
         "Total distortion power is returned; the in-band share of clipping distortion (it spreads over the full sampled band, not just Rs) is not computed here, so applying this SDR directly in a symbol-rate band overstates the penalty by up to (fs/2)/Rs (suspected, not quantified for a consuming simulator use). The model assumes a Gaussian composite; a single carrier with constant envelope clips differently."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7392,50 +7393,51 @@
       "quantity": "Ideal SQNR of an N-bit converter for a full-scale sine: 6.0206 N + 1.7609 dB",
       "units": "dB",
       "source": {
-        "publication": "Widrow quantisation theory; IEEE Std 1241-2010 ideal-ADC reference; Kester, ADI MT-001 \"Taking the Mystery out of the Infamous Formula SNR = 6.02N + 1.76 dB\". Derivation: signal A^2/2, noise Delta^2/12, Delta = 2A/2^N. (None of these are in the HQ library; section numbers not checked.)",
-        "revision": "IEEE Std 1241-2010",
-        "section": "section numbers",
-        "equation": ""
+        "publication": "Lundberg, K. H., \"Analog-to-Digital Converter Testing\", MIT (c) 2002, section 1.2 Resolution and Quantization Noise and Figure 5 (read 2026-12-14): E{e^2} = VQ^2/12, full-scale sine rms = 2^N VQ / (2 sqrt 2), SNR = 20 log10(2^N sqrt 1.5) = 6.02 N + 1.76 dB. Derived in docs/validation/modem-notes.md section 4.",
+        "revision": "MIT 2002",
+        "section": "1.2, Figure 5",
+        "equation": null,
+        "sourceException": "Formula unnumbered in the note; Figure 5 prints the values for 6 to 16 bits."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC full-scale sine SQNR equals the Lundberg Figure 5 printed values for 6, 8, 10, 12, 14 and 16 bits within 0.05 dB",
           "class": "published",
-          "origin": "test/modem-adc.test.ts: analytical 10 log10(1.5 x 4^N); published 6.02N+1.76 rule at N=8 = 49.92 dB with tolerance equal to the rule rounding (0.0057 dB). Independent: I derived Delta^2/12 form, 8 bit = 49.92571 dB both ways.",
-          "derivedBy": "named-in-audit"
+          "origin": "Printed values 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB, one decimal. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC full-scale sine SQNR equals 20 log10(2^N sqrt(3/2)) from the uniform-noise derivation within 1e-12 dB for N = 1 to 32 (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical 10 log10(1.5 x 4^N); published 6.02N+1.76 rule at N=8 = 49.92 dB with tolerance equal to the rule rounding (0.0057 dB). Independent: I derived Delta^2/12 form, 8 bit = 49.92571 dB both ways.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath log10 at 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "0.0057 dB vs the rounded rule",
-        "justification": "1e-12 vs the analytic form"
+        "value": "1e-12 dB against the derivation; 0.05 dB against the printed table",
+        "justification": "Observed 1.4e-14 dB; printed values have one decimal."
       },
-      "gaps": [
-        "Source citation lacks section/equation numbers."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "1 to 32 bits (requireRange, throws outside).",
-      "testedDomain": "yes: zero bits throws",
+      "testedDomain": "N = 1 to 32 (derivation) and 6 to 16 (printed). Zero and 33 bits throw.",
       "limitations": [
         "Ideal converter: no DNL/INL, no thermal or aperture noise, no dither. Real ENOB is lower."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7448,29 +7450,31 @@
       "quantity": "Carrier-to-quantisation-noise ratio inside the symbol-rate bandwidth: level + SQNR + 10 log10((fs/2)/Rs)",
       "units": "dB",
       "source": {
-        "publication": "Widrow white-noise quantisation model; noise PSD uniform over fs/2 (Nyquist band); same references as adcFullScaleSineSqnrDb.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (white quantisation noise over fs/2, share Rs/(fs/2)). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: SNR_inband = L + 6.0206 N + 1.7609 + 10 log10((fs/2)/Rs); the fs/2 spread is the Lundberg FFT-bin statement (section 1.2)."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC in-band quantisation SNR is carrier dBFS + SQNR + 10 log10(fs/2 / Rs) within 1e-12 dB, six converter and carrier cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical Rs = fs/2 adds 0 dB, Rs = fs/20 adds 10 dB; mutation 10 log vs 20 log; invalid inputs.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 (float)",
-        "justification": "1e-12 (float)"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
-      "gaps": [
-        "Needs an independent published/measured check (e.g. an FFT of a simulated quantised noise-like carrier) that the in-band share is Rs/(fs/2) for a modulated carrier rather than a sine; and the dBFS convention (RMS vs full-scale sine) vs a real converter datasheet."
-      ],
+      "gaps": [],
       "deps": [
         "adcFullScaleSineSqnrDb"
       ],
@@ -7478,9 +7482,10 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "Rs <= fs/2 else throws; carrier level any finite dBFS (no check that it is <= 0 dBFS; clipping not considered here).",
-      "testedDomain": "yes: Rs > fs/2 throws",
+      "testedDomain": "Six cases: 6 to 16 bits, Rs 1 kHz to 50 MHz, fs 1 MHz to 1 GHz, carrier -20.5 to 0 dBFS, plus Rs = fs/2 and Rs just above fs/2 (throws).",
       "limitations": [
-        "White quantisation noise fails for low-level or periodic signals; level convention is RMS relative to a full-scale sine (documented). Quantisation noise bandwidth is taken as Rs even though the matched filter noise bandwidth is Rs only for the ideal RRC (true here)."
+        "White quantisation noise fails for low-level or periodic signals; level convention is RMS relative to a full-scale sine (documented). Quantisation noise bandwidth is taken as Rs even though the matched filter noise bandwidth is Rs only for the ideal RRC (true here).",
+        "Rests on the white-noise assumption (Lundberg: noise spread over fs/2); no simulation of a modulated carrier through a quantiser was run."
       ],
       "defects": []
     },
@@ -7494,25 +7499,29 @@
       "quantity": "Combined SNR of independent noise/distortion terms: 1/SNR = sum 1/SNR_i (dB in/out)",
       "units": "dB",
       "source": {
-        "publication": "Definition (powers of independent uncorrelated impairments add).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (independent noise powers add). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: 1/SNR_eff = sum 1/SNR_i"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "combined SNR of independent terms equals -10 log10(sum 10^(-t/10)) within 1e-12 dB, seven cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: two equal 10 dB terms give 6.9897 dB; Infinity terms drop; mutation (adding dB gives 20).",
-          "derivedBy": "curated-from-audit-text"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
       "gaps": [],
       "deps": [],
@@ -7520,12 +7529,8 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "At least one term else throws; +Infinity allowed; NaN/-Inf throw",
-      "testedDomain": "yes: empty array throws, Infinity",
+      "testedDomain": "One to four terms from -3 to 100 dB; an infinite term; all-infinite; empty throws.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7538,37 +7543,31 @@
       "quantity": "Es/N0 degradation (dB) from independent ADC distortion terms",
       "units": "dB",
       "source": {
-        "publication": "Definition: Es/N0 - combine(Es/N0, terms).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (penalty = Es/N0 minus the combined SNR including Es/N0 itself). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: penalty = Es/N0 + 10 log10(sum 10^(-t/10))"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "Es/N0 penalty equals Es/N0 minus the combined SNR within 1e-12 dB, seven cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: Es/N0 20 dB with a 20 dB term loses 3.0103 dB; no terms 0 (analytical). Regression row to a consuming simulator calculateADCDegradation (expected from SR; not evidence).",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-adc.test.ts: Es/N0 20 dB with a 20 dB term loses 3.0103 dB; no terms 0 (analytical). Regression row to a consuming simulator calculateADCDegradation (expected from SR; not evidence).",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
-      "gaps": [
-        "None for the arithmetic. Which terms the caller includes (quantisation + clipping) is simulation policy."
-      ],
+      "gaps": [],
       "deps": [
         "combineSnrDb"
       ],
@@ -7576,12 +7575,8 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "finite Es/N0; terms as combineSnrDb",
-      "testedDomain": "yes",
+      "testedDomain": "Es/N0 -2 to 20 dB, 0 to 3 distortion terms from 5 to 60 dB, the equal-term 3.0103 dB case.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {

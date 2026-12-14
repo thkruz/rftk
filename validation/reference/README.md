@@ -12,3 +12,4 @@ The older closed-form benchmarks in `validation/benchmarks/` print values that a
 - `modem-error-rate-p2.py` -> `modem-error-rate-p2-reference.json` (Phase 2 modem batch): mpmath 60-digit Q, BPSK/QPSK/M-PSK/square-QAM error rates at 1e-1 to 1e-12, exact M-PSK SER (Craig) and Gray BER (phase density wedges), exact square-QAM SER and Gray BER (PAM-region enumeration). Derivations: `docs/validation/modem-notes.md`. Read by `test/p2modem-error-rate.test.ts`.
 - modem-pulse-shaping-p2.py: ETSI 5.6 printed H(f) spectra, mpmath inverse-FT impulses, quadratures, dB relations.
 - modem-dvbs2-p2.py: code-rate ratios and required C/N (mpmath); Table 13 literals are typed in the test.
+- modem-adc-p2.py: ADC SQNR, in-band share, clipped-Gaussian SDR by quadrature, SNR combination (mpmath).

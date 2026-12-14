@@ -105,3 +105,28 @@ that the bare product lacks, so it is a little smaller (observed 0.9888 for QPSK
 The label is nominal: the LDPC code actually used has k_ldpc / n_ldpc of 16200/64800 for rate 1/4 and so on, a different question that this row does not claim.
 
 **Required C/N.** From section 2, Es/N0 = C/N + 10 log10(B/Rs), so C/N = Es/N0 - 10 log10(B/Rs); the reference evaluates it with mpmath log10 at six cases.
+
+## 4. ADC quantisation, clipping and SNR combination
+
+Script: `validation/reference/modem-adc-p2.py`. Test: `test/p2modem-adc.test.ts`.
+
+**Full-scale sine SQNR.** Lundberg, "Analog-to-Digital Converter Testing" (MIT, 2002), section 1.2 "Resolution and Quantization Noise"
+derives a uniform quantisation error with E{e^2} = VQ^2 / 12 and a full-scale sine of rms VFS / (2 sqrt 2) = 2^N VQ / (2 sqrt 2), giving
+SNR = 20 log10(2^N sqrt(3/2)) = 6.02 N + 1.76 dB. Its Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0 and 98.1 dB for 6, 8, 10, 12, 14 and 16 bits;
+the test compares with those to 0.05 dB and with the mpmath form at every N from 1 to 32. The formula is unnumbered in the note.
+Widrow, IEEE Std 1241 and the ADI tutorial MT-001 (cited by the code) could not be read: unconfirmed, not relied on.
+
+**In-band share.** The same note says the FFT noise floor per bin lies 10 log2(M/2) dB below the rms quantisation noise, which is
+the statement that the noise is spread evenly over fs/2. With white noise of total power Pq over fs/2, the part inside a bandwidth Rs is Pq Rs / (fs/2),
+so the carrier-to-quantisation-noise ratio in Rs is the full-band SNR (carrier level relative to a full-scale sine, finding F5) plus 10 log10((fs/2)/Rs).
+This assumes white noise: not checked for periodic or very low-level signals, and no simulation of a modulated carrier was run.
+
+**Clipping.** x is zero-mean Gaussian with unit variance and y = clip(x, -g, g), g = clip level / rms = sqrt(2 x 10^(-L/10)) for a composite at L dBFS (the
+composite rms is L relative to a full-scale sine, so rms^2 = 10^(L/10) / 2 of the squared full scale). Write y = a x + d with a = E[x y] / E[x^2] = E[x y]; then
+E[d x] = 0 and the distortion power is E[d^2] = E[y^2] - a^2 (this decomposition is Bussgang's theorem for Gaussian input; the reference book was not readable, the
+two lines above prove it for this case). SDR = a^2 / E[d^2]. The script evaluates E[x y] and E[y^2] by mpmath quadrature at 120 digits (levels +3 to -20 dBFS),
+and at -25 dBFS with the closed form in mpmath at 400 digits (asserted equal to the quadrature at -10 dBFS to 1e-100). At -30 dBFS the true SDR is 10^439, beyond double
+precision, and rftk returns Infinity as documented.
+
+**Combination.** Independent distortion powers add: 1/SNR_eff = sum 1/SNR_i in linear power, so SNR_eff(dB) = -10 log10 sum 10^(-t_i/10). The Es/N0 penalty is the Es/N0
+minus the combined value (the Es/N0 itself is one of the terms).
