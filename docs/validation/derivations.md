@@ -353,3 +353,26 @@ is physically consistent (monotone decreasing, near-continuous) only for `Gmax` 
 
 Decision recorded for Ted: rftk applies the formulas as printed and does not clamp or throw for Gmax at or just above
 G1 with `phi > 0` (the result can exceed Gmax or step upward). See the result file for the question.
+
+## gaussian-rbw-enbw-factor
+
+Row: `GAUSSIAN_RBW_ENBW_FACTOR`. Assumption: the resolution filter has the Gaussian power response
+`|H(f)|^2 = exp(-4 ln2 f^2/RBW^2)`, which is 3.0103 dB down at `f = RBW/2`, so `RBW` is the 3 dB width. The noise
+bandwidth of a filter with unit peak gain is `ENBW = integral |H(f)|^2 df` over the real line. The Gaussian integral
+`integral exp(-a f^2) df = sqrt(pi/a)` with `a = 4 ln2/RBW^2` gives `ENBW = RBW sqrt(pi/(4 ln2)) = 1.0644670194 RBW`.
+Keysight AN 150 prints only the range 1.05 to 1.13 for near-Gaussian filters; 1.0645 lies inside it.
+
+Independent check: `validation/benchmarks/gaussian-enbw.py` (mpmath 1.3.0, 25 digits) integrates the response numerically
+and prints 1.064467019431226179315268, equal to the closed form to all printed digits, and -3.0103 dB at `RBW/2`.
+Limits: Gaussian response only; real analyzer filters are near-Gaussian.
+
+## ppm-frequency-offset
+
+Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`. The matrix previously cited an "SI prefix convention" for these two
+rows; no publication was read that prints ppm as a unit, so the rows are now independently derived. Assumption: a
+fractional frequency offset `y = delta f / f0` (NIST 1840 eq. (9) relates `delta nu / nu0` to the timing deviation, so the
+fractional form is the published quantity) is quoted in parts per million, meaning `y = e x 10^-6` for a stated number
+`e`. Then `delta f = e x 10^-6 x f0` and the effective frequency is `f0 + delta f = f0 (1 + e x 10^-6)`. Both follow by
+substitution; there is no model choice. Independent check: the named tests take their expected values from `validation/benchmarks/link-core-p2.py`
+(mpmath), for example 1 ppm of 10.6 GHz is 10.6 kHz and -2.5 ppm of 12.8 GHz is -32 kHz; by hand,
+`10.6e9 x 1e-6 = 10 600 Hz`. Limit: a constant offset; drift and phase noise are separate rows.

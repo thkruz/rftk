@@ -3,10 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
+  type Bibliography,
   checkMatrix,
   type EvidenceEntry,
   enumerateExports,
+  type Matrix,
   type MatrixRow,
+  renderBibliographyMd,
   renderMatrixMd,
   scanTestFile,
   type TestEvidence,
@@ -14,6 +17,7 @@ import {
 
 const repoRoot = join(import.meta.dirname, '..');
 const realSchema = join(repoRoot, 'docs', 'validation', 'matrix.schema.json');
+const realBibSchema = join(repoRoot, 'docs', 'validation', 'bibliography.schema.json');
 const fixtureDir = join(import.meta.dirname, 'fixtures', 'validation-gate');
 const dirs: string[] = [];
 
@@ -45,13 +49,31 @@ function verified(id: string, evidence: EvidenceEntry[], over: Partial<MatrixRow
   return row({
     id,
     status: 'Verified',
-    source: { publication: 'Some Standard', revision: 'rev 1', section: '2.1', equation: '(3)' },
+    source: { publication: 'Some Standard', revision: 'rev 1', section: '2.1', equation: '(3)', refId: 'ref-a' },
     mathematicalDomain: 'x > 0',
     testedDomain: 'x = 1',
     evidence,
     ...over,
   });
 }
+
+const entry = (id: string, over: Partial<Bibliography['entries'][number]> = {}): Bibliography['entries'][number] => ({
+  id,
+  type: 'standard',
+  title: 'Some Standard',
+  organisation: 'Some Body',
+  edition: 'rev 1',
+  year: 2020,
+  url: 'https://example.invalid/standard',
+  retrievedDate: '2026-12-14',
+  access: 'downloaded',
+  locations: [{ where: '2.1, eq. (3)', used: 'the relation' }],
+  ...over,
+});
+const goodBib = (): Bibliography => ({
+  schemaVersion: 1,
+  entries: [entry('ref-a'), entry('ref-unread', { access: 'not-read', url: null, retrievedDate: null })],
+});
 
 const goodTest = (over: Partial<TestEvidence> = {}): TestEvidence => ({
   kind: 'test',
@@ -68,7 +90,10 @@ const goodTest = (over: Partial<TestEvidence> = {}): TestEvidence => ({
  * Builds a throwaway package: src/index.ts with a constant, two functions, a type and a class, and
  * (when given) one fixture copied to test/case.test.ts.
  */
-function fixture(rows: MatrixRow[], opts: { testFixture?: string; withMd?: boolean } = {}): string {
+function fixture(
+  rows: MatrixRow[],
+  opts: { testFixture?: string; withMd?: boolean; bib?: Bibliography; staleBibMd?: boolean } = {},
+): string {
   const root = mkdtempSync(join(tmpdir(), 'rftk-gate-'));
   dirs.push(root);
   mkdirSync(join(root, 'src'));
@@ -83,6 +108,14 @@ function fixture(rows: MatrixRow[], opts: { testFixture?: string; withMd?: boole
   const matrix = { schemaVersion: 2, rows };
   writeFileSync(join(root, 'docs', 'validation', 'matrix.json'), JSON.stringify(matrix));
   if (opts.withMd !== false) writeFileSync(join(root, 'docs', 'validation', 'MATRIX.md'), renderMatrixMd(matrix));
+  const bib = opts.bib ?? goodBib();
+  copyFileSync(realBibSchema, join(root, 'docs', 'validation', 'bibliography.schema.json'));
+  writeFileSync(join(root, 'docs', 'validation', 'bibliography.json'), JSON.stringify(bib));
+  if (opts.withMd !== false)
+    writeFileSync(
+      join(root, 'docs', 'validation', 'BIBLIOGRAPHY.md'),
+      opts.staleBibMd || !Array.isArray(bib.entries[0]?.locations) ? 'stale\n' : renderBibliographyMd(bib, matrix as unknown as Matrix),
+    );
   return root;
 }
 
@@ -146,21 +179,40 @@ describe('validation gate', () => {
     expect(gate('good.test.ts.txt', [goodTest()])).toEqual([]);
   });
 
-  it('passes a Verified row backed by reference evidence with no test', () => {
-    const ref: EvidenceEntry = {
-      kind: 'reference',
-      class: 'published',
-      publication: 'SI Brochure',
-      revision: '9th edition',
-      section: 'Table 1',
-      value: 'k = 1.380649e-23 J/K',
-      origin: 'printed value',
-      independent: true,
-    };
-    expect(gate(undefined, [ref])).toEqual([]);
+  const refEvidence = (over: Partial<Extract<EvidenceEntry, { kind: 'reference' }>> = {}): EvidenceEntry => ({
+    kind: 'reference',
+    class: 'published',
+    publication: 'SI Brochure',
+    revision: '9th edition',
+    section: 'Table 1',
+    value: 'k = 1.380649e-23 J/K',
+    origin: 'printed value',
+    independent: true,
+    ...over,
+  });
+
+  it('passes a Verified row backed by reference evidence plus an independent named test', () => {
+    expect(gate('good.test.ts.txt', [refEvidence(), goodTest()])).toEqual([]);
   });
 
   // Negative fixtures: each of these must make the gate fail.
+  it('fails a Verified row whose only evidence is a printed reference value (no test exercises rftk)', () => {
+    expect(has(gate(undefined, [refEvidence()]), 'A:', 'no named non-regression test attested independent')).toBe(true);
+  });
+
+  it('fails a Verified row whose only test is a regression test next to a reference', () => {
+    const errors = gate('good.test.ts.txt', [refEvidence(), goodTest({ class: 'regression', independent: false })]);
+    expect(has(errors, 'A:', 'no named non-regression test attested independent')).toBe(true);
+  });
+
+  it('fails reference evidence marked independent: false', () => {
+    expect(has(gate('good.test.ts.txt', [refEvidence({ independent: false }), goodTest()]), 'marked independent: false')).toBe(true);
+  });
+
+  it('fails a published test that is not attested independent', () => {
+    expect(has(gate('good.test.ts.txt', [goodTest({ independent: false })]), 'not attested independent')).toBe(true);
+  });
+
   it('fails when the named test is commented out', () => {
     const errors = gate('commented-out.test.ts.txt', [goodTest()]);
     expect(has(errors, '"real test"', 'not as a runnable test')).toBe(true);
@@ -281,6 +333,7 @@ describe('validation gate', () => {
       section: '2.1',
       equation: null,
       sourceException: 'definition, no printed equation',
+      refId: 'ref-a',
       ...extra,
     });
     const run = (source: MatrixRow['source'], opts: { derivationDoc?: string; pending?: string[] } = {}): string[] => {
@@ -296,11 +349,11 @@ describe('validation gate', () => {
       expect(has(run(exceptionSource({})), 'A:', 'no sourceClass')).toBe(true);
     });
 
-    it('lets a pending row skip the sourceClass, and rejects a stale pending entry', () => {
-      expect(run(exceptionSource({}), { pending: ['A'] })).toEqual([]);
-      expect(has(run(exceptionSource({ sourceClass: 'published-definition' }), { pending: ['A'] }), 'no longer needs the exemption')).toBe(
-        true,
-      );
+    it('refuses the retired pending-exemption file, even when it is empty or names the row', () => {
+      expect(has(run(exceptionSource({ sourceClass: 'published-definition' }), { pending: [] }), 'exemptions are closed')).toBe(true);
+      const withRow = run(exceptionSource({}), { pending: ['A'] });
+      expect(has(withRow, 'exemptions are closed')).toBe(true);
+      expect(has(withRow, 'A:', 'no sourceClass')).toBe(true);
     });
 
     it('fails independently-derived without a derivation path', () => {
@@ -324,6 +377,82 @@ describe('validation gate', () => {
     it('fails published-equation without an equation, and a derivation on a published class', () => {
       expect(has(run(exceptionSource({ sourceClass: 'published-equation' })), 'needs source.equation')).toBe(true);
       expect(has(run(exceptionSource({ sourceClass: 'published-definition', derivation: 'x.md' })), 'takes no derivation')).toBe(true);
+    });
+  });
+
+  describe('bibliography and refId', () => {
+    const runRows = (rows: MatrixRow[], opts: { bib?: Bibliography; staleBibMd?: boolean } = {}): string[] =>
+      checkMatrix({ root: fixture([...rows, row({ id: 'fa' }), row({ id: 'fb' })], { testFixture: 'good.test.ts.txt', ...opts }) });
+    const src = (over: Partial<MatrixRow['source']>): MatrixRow['source'] => ({
+      publication: 'Some Standard',
+      revision: 'rev 1',
+      section: '2.1',
+      equation: '(3)',
+      refId: 'ref-a',
+      ...over,
+    });
+    const withSource = (source: MatrixRow['source']): MatrixRow => verified('A', [goodTest()], { source });
+
+    it('passes a Verified published row with a known refId', () => {
+      expect(runRows([withSource(src({}))])).toEqual([]);
+    });
+
+    it('fails a Verified row with an equation source and no refId', () => {
+      const { refId: _drop, ...noRef } = src({});
+      expect(has(runRows([withSource(noRef)]), 'A:', 'needs source.refId')).toBe(true);
+    });
+
+    it('fails a Verified published-definition row with no refId', () => {
+      const s = src({ equation: null, sourceException: 'defined in a table', sourceClass: 'published-definition' });
+      const { refId: _drop, ...noRef } = s;
+      expect(has(runRows([withSource(noRef)]), 'A:', 'needs source.refId')).toBe(true);
+    });
+
+    it('lets an independently-derived row go without a refId', () => {
+      const derived: MatrixRow['source'] = {
+        publication: 'Derivation',
+        revision: 'n/a',
+        section: 'n/a',
+        equation: null,
+        sourceException: 'assumption',
+        sourceClass: 'independently-derived',
+        derivation: 'docs/validation/derivations.md#present',
+      };
+      const rows = [withSource(derived), row({ id: 'fa' }), row({ id: 'fb' })];
+      const root = fixture(rows, { testFixture: 'good.test.ts.txt' });
+      writeFileSync(join(root, 'docs', 'validation', 'derivations.md'), '# T\n\n## present\n');
+      expect(checkMatrix({ root })).toEqual([]);
+    });
+
+    it('fails a refId that is not in the bibliography', () => {
+      expect(has(runRows([withSource(src({ refId: 'nope' }))]), 'A:', '"nope" is not in bibliography.json')).toBe(true);
+    });
+
+    it('fails a Verified row that cites an entry that was never read', () => {
+      expect(has(runRows([withSource(src({ refId: 'ref-unread' }))]), 'A:', 'never read')).toBe(true);
+    });
+
+    it('fails a stale BIBLIOGRAPHY.md', () => {
+      expect(has(runRows([withSource(src({}))], { staleBibMd: true }), 'BIBLIOGRAPHY.md is out of date')).toBe(true);
+    });
+
+    it('fails duplicate ids, a read entry without url or date, and an entry with no author or organisation', () => {
+      const noWho = entry('ref-c');
+      delete noWho.organisation;
+      const bib: Bibliography = {
+        schemaVersion: 1,
+        entries: [entry('ref-a'), entry('ref-a'), entry('ref-b', { url: null, retrievedDate: null }), noWho],
+      };
+      const errors = runRows([withSource(src({}))], { bib });
+      expect(has(errors, 'duplicate id ref-a')).toBe(true);
+      expect(has(errors, 'ref-b needs a url')).toBe(true);
+      expect(has(errors, 'ref-b needs a retrievedDate')).toBe(true);
+      expect(has(errors, 'ref-c needs authors or an organisation')).toBe(true);
+    });
+
+    it('fails a bibliography entry that breaks the schema', () => {
+      const bad = { schemaVersion: 1, entries: [{ id: 'x' }] } as unknown as Bibliography;
+      expect(runRows([withSource(src({}))], { bib: bad }).some((e) => e.startsWith('bibliography schema:'))).toBe(true);
     });
   });
 
