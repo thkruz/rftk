@@ -5,6 +5,7 @@ import {
   rainAttenuationP618,
   rainCoefficientsP838,
   rainPolarizationCoefficientsP838,
+  rainSlantPathLengthKmP618,
   specificRainAttenuationP838,
 } from '../src';
 import { conflictingExpectations, distinctInputs, loadFixture, type Tolerance } from '../validation/lib/fixtures';
@@ -201,5 +202,49 @@ describe('rain: analytical limits, properties and invalid input', () => {
     expect(() => specificRainAttenuationP838({ frequencyGHz: 12, rainRateMmPerH: -1, elevationDeg: 30, tiltDeg: 0 })).toThrow(
       RftkDomainError,
     );
+  });
+});
+
+describe('rainSlantPathLengthKmP618 [analytical] P.618-14 2.2.1.1 step 2', () => {
+  // Expected values from an independent python evaluation of the P.618-14 step 2 equations, h = 2.5 km,
+  // Re = 8500 km. Tolerance 1e-12 relative: both sides are double evaluations of the same closed form.
+  const cases: readonly (readonly [number, number])[] = [
+    [0.1, 191.85308752379356],
+    [1, 105.63559562969917],
+    [3, 45.4468600187375],
+    [4.99, 28.203680717765565],
+    [5, 28.68428311417464],
+    [5.01, 28.627174614029276],
+    [30, 5.000000000000001],
+    [90, 2.5],
+  ];
+  it.each(cases)('elevation %f deg', (el, expected) => {
+    const got = rainSlantPathLengthKmP618({ rainHeightAboveStationKm: 2.5, elevationDeg: el });
+    expect(Math.abs(got - expected)).toBeLessThanOrEqual(1e-12 * expected);
+  });
+
+  it('step at 5 deg between curved form just below and flat form at 5 is 0.5% to 2% of the path', () => {
+    // python: curved form at exactly 5 deg = 28.149477750639484 km, flat form = 28.68428311417464 km, step 0.5348 km.
+    const flat = rainSlantPathLengthKmP618({ rainHeightAboveStationKm: 2.5, elevationDeg: 5 });
+    const curvedAt5 = 28.149477750639484;
+    expect(flat - curvedAt5).toBeCloseTo(0.534805363535156, 9);
+    const just = rainSlantPathLengthKmP618({ rainHeightAboveStationKm: 2.5, elevationDeg: 4.999999 });
+    expect(Math.abs(just - curvedAt5)).toBeLessThan(1e-4);
+  });
+
+  it('throws outside the domain and never clamps', () => {
+    for (const elevationDeg of [0, -1, 90.001, Number.NaN]) {
+      expect(() => rainSlantPathLengthKmP618({ rainHeightAboveStationKm: 2.5, elevationDeg })).toThrow(RftkDomainError);
+    }
+    for (const rainHeightAboveStationKm of [0, -0.1, Number.NaN]) {
+      expect(() => rainSlantPathLengthKmP618({ rainHeightAboveStationKm, elevationDeg: 30 })).toThrow(RftkDomainError);
+    }
+  });
+
+  it('mutation guards: a 4 deg threshold, deg-as-rad or a different Re would fail the table above', () => {
+    // 3 deg is on the curved branch: the flat form would give 47.768 km, not 45.447 km.
+    const l = rainSlantPathLengthKmP618({ rainHeightAboveStationKm: 2.5, elevationDeg: 3 });
+    expect(l).toBeLessThan(46);
+    expect(l).toBeGreaterThan(45);
   });
 });
