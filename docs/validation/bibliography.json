@@ -120,7 +120,7 @@
       "locations": [
         {
           "where": "section 3, Eq. (1)",
-          "used": "f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (the prose after Eq. (1) states the form; the symbols in the PDF text layer are lost)"
+          "used": "f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (Eq. (1) visually confirmed on rendered page 5 by Ted on 2026-12-14)"
         },
         {
           "where": "section 3, worked example after Eq. (1) (p. 6)",
@@ -131,7 +131,7 @@
           "used": "the same offset written as delta f / f, delta f the measured minus the nominal frequency"
         }
       ],
-      "notes": "Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer; Eq. (1) and Eq. (2) are taken from the surrounding prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used."
+      "notes": "Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer. Eq. (1) was visually confirmed by Ted on 2026-12-14 on rendered page 5, replacing the earlier inference from the surrounding prose. Eq. (2) is still taken from the prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used."
     },
     {
       "id": "ti-slyt379",
@@ -1051,6 +1051,53 @@
         }
       ],
       "notes": "PDF read with pypdf; url verified to resolve 2026-12-14. Confirmed 2026-12-14 by the maintainer as the correct document for the Lundberg citation."
+    },
+    {
+      "id": "itu-handbook-mss-2002",
+      "type": "handbook",
+      "title": "Handbook on Mobile-Satellite Service (MSS)",
+      "organisation": "ITU Radiocommunication Bureau",
+      "edition": "2002 edition (R-HDB-41-2002)",
+      "year": 2002,
+      "url": "https://www.itu.int/dms_pub/itu-r/opb/hdb/R-HDB-41-2002-OAS-PDF-E.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 4.5.3.4 Return link design example, printed p. 83 (PDF p. 97), equations before Table 12",
+          "used": "C/N0th = e.i.r.p. - L + G/T - 10 log k - M for uplink and downlink; overall C/N0 including intermodulation as the reciprocal sum of the uplink, C/IM0 and downlink terms (the printed equation repeats the subscript th on all terms)"
+        },
+        {
+          "where": "Table 12, printed p. 83 (PDF p. 97)",
+          "used": "uplink e.i.r.p. 30.0 dBW, L 190.3 dB, G/T -14.0 dB/K, M 5.0 dB, C/N0 49.3 dB-Hz; C/IM0 67.0 dB-Hz; downlink e.i.r.p. -4.5 dBW, L 197.6 dB, G/T 29.0 dB/K, M 1.0 dB, C/N0 54.5 dB-Hz; overall C/N0 48.1 dB-Hz"
+        }
+      ],
+      "notes": "Read from the PDF with pdftotext (raw order) 2026-12-14. The title the brief gave was \"Communication Satellite Systems\"; the file at this URL is the Mobile-satellite service handbook. The table values are printed to 0.1 dB. The printed C/N0 rows are after subtracting the margin M."
+    },
+    {
+      "id": "jhuapl-thompson-1999",
+      "type": "journal-article",
+      "title": "Buoyant Cable Antenna Technology for Enhancing Submarine Communications at Speed and Depth",
+      "authors": [
+        "G. Richard Thompson",
+        "Hans P. Widmer",
+        "Kurt A. Rice",
+        "Robert E. Ball",
+        "John H. Sweeney"
+      ],
+      "organisation": "Johns Hopkins University Applied Physics Laboratory",
+      "edition": "Johns Hopkins APL Technical Digest, volume 20, number 3",
+      "year": 1999,
+      "url": "https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V20-N03/20-03-Thompson.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "printed p. 291 (PDF p. 7), text before Fig. 9",
+          "used": "C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate"
+        }
+      ],
+      "notes": "Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term."
     }
   ]
 }

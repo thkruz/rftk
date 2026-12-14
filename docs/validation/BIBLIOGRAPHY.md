@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-48 entries.
+50 entries.
 
 ## rapp-1991
 
@@ -71,10 +71,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - URL: https://tf.nist.gov/general/pdf/2683.pdf
 - Retrieved: 2026-12-14 (downloaded)
 - Locations used:
-  - section 3, Eq. (1): f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (the prose after Eq. (1) states the form; the symbols in the PDF text layer are lost)
+  - section 3, Eq. (1): f_off = (f_meas - f_nom) / f_nom: the dimensionless frequency offset, f_nom without uncertainty, the unit of hertz cancels (Eq. (1) visually confirmed on rendered page 5 by Ted on 2026-12-14)
   - section 3, worked example after Eq. (1) (p. 6): f_off = 1e-6 is a 1 Hz offset at a nominal 1 MHz and a 10 Hz offset at a nominal 10 MHz
   - section 3, Eq. (2): the same offset written as delta f / f, delta f the measured minus the nominal frequency
-- Notes: Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer; Eq. (1) and Eq. (2) are taken from the surrounding prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used.
+- Notes: Read with pdftotext 2026-12-14 (13 pages of text). The equation glyphs are not in the text layer. Eq. (1) was visually confirmed by Ted on 2026-12-14 on rendered page 5, replacing the earlier inference from the surrounding prose. Eq. (2) is still taken from the prose, which states the numerator, the denominator and the cancellation of hertz. Table 1 offsets (parts in 1e17) are not used.
 - Rows: `effectiveLoFrequencyHz`, `loFrequencyErrorHz`
 
 ## ti-slyt379
@@ -357,7 +357,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
 
 ## keysight-an150
 
@@ -555,7 +555,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - link equation and transponder chapter: as cited by Implemented rows
 - Notes: Cited by matrix rows; not read for this validation.
-- Rows: `linkCarrierToNoiseDensityDbHz`, `transparentTransponderCn0DbHz`
+- Rows: none cite this entry by refId
 
 ## hansen-phased-array-antennas-2e
 
@@ -698,4 +698,33 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 1.2 Resolution and Quantization Noise, Figure 5: E{e^2} = VQ^2/12, full-scale sine SNR = 6.02 N + 1.76 dB; Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB for 6 to 16 bits; FFT-bin spread of the noise over fs/2
 - Notes: PDF read with pypdf; url verified to resolve 2026-12-14. Confirmed 2026-12-14 by the maintainer as the correct document for the Lundberg citation.
 - Rows: none cite this entry by refId
+
+## itu-handbook-mss-2002
+
+- Title: Handbook on Mobile-Satellite Service (MSS)
+- Type: handbook
+- Organisation: ITU Radiocommunication Bureau
+- Edition or revision: 2002 edition (R-HDB-41-2002)
+- Year: 2002
+- URL: https://www.itu.int/dms_pub/itu-r/opb/hdb/R-HDB-41-2002-OAS-PDF-E.pdf
+- Retrieved: 2026-12-14 (downloaded)
+- Locations used:
+  - section 4.5.3.4 Return link design example, printed p. 83 (PDF p. 97), equations before Table 12: C/N0th = e.i.r.p. - L + G/T - 10 log k - M for uplink and downlink; overall C/N0 including intermodulation as the reciprocal sum of the uplink, C/IM0 and downlink terms (the printed equation repeats the subscript th on all terms)
+  - Table 12, printed p. 83 (PDF p. 97): uplink e.i.r.p. 30.0 dBW, L 190.3 dB, G/T -14.0 dB/K, M 5.0 dB, C/N0 49.3 dB-Hz; C/IM0 67.0 dB-Hz; downlink e.i.r.p. -4.5 dBW, L 197.6 dB, G/T 29.0 dB/K, M 1.0 dB, C/N0 54.5 dB-Hz; overall C/N0 48.1 dB-Hz
+- Notes: Read from the PDF with pdftotext (raw order) 2026-12-14. The title the brief gave was "Communication Satellite Systems"; the file at this URL is the Mobile-satellite service handbook. The table values are printed to 0.1 dB. The printed C/N0 rows are after subtracting the margin M.
+- Rows: `carrierToNoisePlusInterference`, `carrierToNoisePlusInterferenceDb`, `combineCarrierToNoiseDb`, `linkCarrierToNoiseDensityDbHz`, `transparentTransponderCn0DbHz`
+
+## jhuapl-thompson-1999
+
+- Title: Buoyant Cable Antenna Technology for Enhancing Submarine Communications at Speed and Depth
+- Type: journal-article
+- Authors: G. Richard Thompson, Hans P. Widmer, Kurt A. Rice, Robert E. Ball, John H. Sweeney
+- Edition or revision: Johns Hopkins APL Technical Digest, volume 20, number 3
+- Year: 1999
+- URL: https://secwww.jhuapl.edu/techdigest/Content/techdigest/pdf/V20-N03/20-03-Thompson.pdf
+- Retrieved: 2026-12-14 (downloaded)
+- Locations used:
+  - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
+- Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
+- Rows: `ebN0Db`
 

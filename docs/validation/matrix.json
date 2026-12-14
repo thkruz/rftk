@@ -2355,41 +2355,67 @@
       "module": "src/antenna/polarization.ts",
       "area": "antenna",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Linear mismatch loss with finite cross-polar isolation (incoherent power sum)",
+      "quantity": "Linear mismatch loss with finite cross-polar isolation, phase-averaged over the relative phase of the co- and cross-polar coupling",
       "units": "dB",
       "source": {
-        "publication": "No source. The docstring states the two coupling paths add in power with no phase relation, \"an incoherent approximation\".",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Derived: mean over a uniform relative phase of the coherent field coupling |cos psi + sqrt(L) sin psi e^(j phi)|^2 (Jones-vector inner product, see polarization-jones); context NAWCWD TP 8347 section 3-2",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1 Table 1 for the end points (0 dB, -3 dB, infinite); the XPD-limited form is derived",
+        "equation": null,
+        "sourceException": "No readable publication prints the phase-averaged form. The cross term 2 sqrt(L) sin psi cos psi cos phi averages to zero over a uniform phase, so E|c|^2 = cos^2 psi + L sin^2 psi exactly. Assumes a uniform relative phase independent of the skew, one lumped XPD, and reports the loss of the mean power (not the mean of the dB).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-xpd-phase-average",
+        "refId": "nawcwd-tp8347"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linearPolarizationLossWithXpdDb: equals the phase-averaged coherent loss from mpmath quadrature at ten (skew, XPD) pairs",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] 90 deg gives -10 log(L) = XPD; 45 deg gives (1 + L)/2. Probe: skew 90 deg, XPD 25 dB -> 25 dB.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py: mpmath quad of |cos psi + sqrt(L) sin psi e^(j phi)|^2 over phi in [0, 2 pi] at 50 digits; Monte Carlo over uniform phase (20 seeds x 1e6) agrees to 0.0005 dB; written from the derivation, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: polarization loss with finite XPD, phase average"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linearPolarizationLossWithXpdDb: equals a phase-grid average of the complex field coupling computed in the test",
+          "class": "analytical",
+          "origin": "720-point uniform phase-grid average of the complex coupling computed inside the test (exact for a degree-1 trigonometric polynomial); no rftk code",
+          "independent": true,
+          "describe": [
+            "Link closeout: polarization loss with finite XPD, phase average"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linearPolarizationLossWithXpdDb: lies between the coherent best and worst case (mpmath) for every pair",
+          "class": "analytical",
+          "origin": "coherent extremes (cos psi +/- sqrt(L) sin psi)^2 from validation/benchmarks/link-closeout.py (mpmath)",
+          "independent": true,
+          "describe": [
+            "Link closeout: polarization loss with finite XPD, phase average"
+          ]
         }
       ],
       "tolerance": {
-        "value": "none stated.",
-        "justification": "none stated."
+        "value": "abs 1e-10 dB against 50-digit mpmath quadrature; 1e-9 dB against the in-test phase grid",
+        "justification": "the quadrature is exact to far better than 1e-12; double-precision cos, sin and log10 err below 1e-12"
       },
-      "gaps": [
-        "Replace with the coherent form (field-level cross coupling with a phase angle giving best and worst case) from Stutzman ch. 4 and bound it; report the incoherent form as the mean.",
-        "Phase 2 batch 3 (2026-12-14): stays Unverified. Incoherent-sum approximation of the cross-polar term with no readable source; no independent reference."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-POL-01"
       ],
       "mathematicalDomain": "skew finite, XPD >= 0 dB.",
-      "testedDomain": "yes: 90 and 45 deg.",
+      "testedDomain": "Skew 0, 10, 20, 30, 45, 60, 80, 89 and 90 degrees at XPD 10 to 40 dB.",
       "limitations": [
-        "The coherent worst case differs from this value by up to several dB near the null (cross-polar and co-polar fields can cancel or add)."
+        "The value is the loss of the phase-averaged power. A single link with a fixed relative phase sees anything between the coherent best and worst case, which near the null can differ from this value by several dB (about 10 dB wide at skew 89, XPD 30 dB). Uniform phase independent of skew is assumed."
       ],
       "defects": []
     },
@@ -5762,37 +5788,43 @@
       "quantity": "C/(N + sum I), linear",
       "units": null,
       "source": {
-        "publication": "Independent noise and interference powers add (standard).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example)",
+        "revision": "2002 edition (R-HDB-41-2002)",
+        "section": "printed p. 83 (PDF p. 97): the equations before Table 12 and Table 12",
+        "equation": null,
+        "refId": "itu-handbook-mss-2002",
+        "sourceException": "C/(N + sum I) = 1/((C/N)^-1 + sum (C/I)^-1) follows from uncorrelated noise and interference powers adding; the handbook prints the same reciprocal sum for C/N0 terms (including intermodulation) but not the C/(N+I) form. Assumes uncorrelated disturbances, one carrier, one reference plane and one noise bandwidth.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "carrierToNoisePlusInterference: linear powers from the reciprocal-sum derivation, one, two and three interferers",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] C = 1e-12, N = 2e-14, I = 3e-14 + 5e-14 -> 10; no interference reduces to C/N; equal N and I costs 3.01 dB.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: C/(N + sum I)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "Published worked example.",
-        "Phase 2 batch 2: no readable source printing C/(N+I) = 1/(1/(C/N) + 1/(C/I)) was found. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "INTF-CI-01"
       ],
       "mathematicalDomain": "powers >= 0; N + I = 0 throws.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "testedDomain": "Linear powers: no interferer, one, two and three interferers; carrier 1e-12 to 1e-9 W, noise 1e-14 to 1e-12 W.",
+      "limitations": [
+        "Assumes uncorrelated noise and interference at one reference plane and in one noise bandwidth; selectivity is applied by the caller."
+      ],
       "defects": []
     },
     {
@@ -5805,30 +5837,34 @@
       "quantity": "C/(N+I) in dB",
       "units": "dB",
       "source": {
-        "publication": "As above.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example)",
+        "revision": "2002 edition (R-HDB-41-2002)",
+        "section": "printed p. 83 (PDF p. 97): the equations before Table 12 and Table 12",
+        "equation": null,
+        "refId": "itu-handbook-mss-2002",
+        "sourceException": "dB form of carrierToNoisePlusInterference (10 log10 of the reciprocal-sum ratio); same assumptions",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "carrierToNoisePlusInterferenceDb: dB of the reciprocal sum, one, two and three interferers",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: dBm/dBW slip mutation (30 dB), hand value.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: C/(N + sum I)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "As above.",
-        "Phase 2 batch 2: no readable source printing the C/(N+I) combination was found. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [
         "carrierToNoisePlusInterference"
       ],
@@ -5836,8 +5872,10 @@
         "INTF-CI-01"
       ],
       "mathematicalDomain": "carrier > 0.",
-      "testedDomain": "yes: zero carrier throws.",
-      "limitations": [],
+      "testedDomain": "Same four cases as carrierToNoisePlusInterference, in dB.",
+      "limitations": [
+        "Same assumptions as carrierToNoisePlusInterference."
+      ],
       "defects": []
     },
     {
@@ -6306,40 +6344,54 @@
       "quantity": "Combine C/N, C/I, C/N0 in series: -10 log10(sum 10^(-x/10))",
       "units": "dB",
       "source": {
-        "publication": "Standard reciprocal-sum (powers of independent noise add). Textbook link budgets.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example)",
+        "revision": "2002 edition (R-HDB-41-2002)",
+        "section": "printed p. 83 (PDF p. 97): the equations before Table 12 and Table 12",
+        "equation": null,
+        "refId": "itu-handbook-mss-2002",
+        "sourceException": "The handbook prints the reciprocal sum for the C/N0 terms of uplink, intermodulation and downlink; the dB form -10 log10(sum 10^(-x/10)) and its use for C/N and C/I are derived. All terms must refer to the same carrier and noise bandwidth (or all be C/N0).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "combineCarrierToNoiseDb: reciprocal sum against mpmath for two to four terms and the single-term identity",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: 15 dB and 20 dB -> 13.806689519339054 from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src); analytical equal-term 3.0103 dB.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: series combination of C/N values"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "combineCarrierToNoiseDb: printed 49.3, 67.0 and 54.5 dB-Hz combine to the printed 48.1 dB-Hz within 0.1 dB",
+          "class": "published",
+          "origin": "ITU Handbook MSS 2002 Table 12 printed values; bound 0.10 dB derived in derivations.md#link-noise-sum (0.05 propagated input rounding, exact by the shift property, plus 0.05 output rounding)",
+          "independent": true,
+          "describe": [
+            "Link closeout: ITU Handbook MSS Table 12 return link"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 / rel 1e-12.",
-        "justification": "abs 1e-10 / rel 1e-12."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "Phase 2 batch 2: no readable source printing the reciprocal-sum combination of C/N ratios was found (S.738 eq. (3) gives a ratio of C/N0 values, not the sum). Left Implemented."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-03"
       ],
       "mathematicalDomain": "at least one value; NaN throws; +Infinity entries are no impairment.",
-      "testedDomain": "yes: empty throws, Infinity.",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Textbook relation (Friis, IRE noise-figure definition, Pozar) with no section or equation located."
-      },
+      "testedDomain": "Two, three and four terms from -3 to 67 dB; single term; Table 12 inputs. Infinity entries and empty or NaN input are contract cases in test/link-interference.test.ts and test/link-closeout.test.ts.",
+      "limitations": [
+        "All terms must refer to the same carrier and the same noise bandwidth (or all be C/N0); correlated impairments do not add this way."
+      ],
       "defects": []
     },
     {
@@ -6352,45 +6404,43 @@
       "quantity": "Eb/N0 = C/N0 - 10 log10(Rb)",
       "units": "dB",
       "source": {
-        "publication": "Definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "G. R. Thompson et al., Buoyant Cable Antenna Technology for Enhancing Submarine Communications at Speed and Depth, Johns Hopkins APL Technical Digest",
+        "revision": "volume 20, number 3 (1999)",
+        "section": "printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R",
+        "equation": null,
+        "sourceException": "The paper prints C/N0 = (Eb/N0) R in prose, not as a numbered equation; the dB form Eb/N0 = C/N0 - 10 log10 R is that relation divided by R and converted to dB.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum",
+        "refId": "jhuapl-thompson-1999"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "Exercised in test/modem-error-rate.test.ts and test/modem-pulse-shaping.test.ts (BER vs Eb/N0 use); expected values there come from modem theory, not from an Eb/N0 conversion benchmark.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "Exercised in test/modem-error-rate.test.ts and test/modem-pulse-shaping.test.ts (BER vs Eb/N0 use); expected values there come from modem theory, not from an Eb/N0 conversion benchmark.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "ebN0Db: C/N0 = (Eb/N0) R (JHU APL Technical Digest p. 291) against mpmath at six rates",
+          "class": "published",
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk; the rate 1 Mbit/s at 80 dB-Hz = 20 dB is also checkable by hand",
+          "independent": true,
+          "describe": [
+            "Link closeout: Eb/N0 from C/N0"
+          ]
         }
       ],
       "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "Direct test.",
-        "Phase 2 batch 2: no readable source for Eb/N0 = C/N0 - 10 log Rb was found in the reference library or among public ITU texts fetched (S.733, S.738, P.372, P.525). Left Implemented."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "LINK-CN0-01"
       ],
       "mathematicalDomain": "Rb > 0.",
-      "testedDomain": "no.",
-      "limitations": [],
+      "testedDomain": "Rates 1 to 5e7 bit/s; C/N0 45 to 100 dB-Hz.",
+      "limitations": [
+        "Eb is the energy per information bit as the caller defines R; coding rate and framing overhead are the caller's choice of R."
+      ],
       "defects": []
     },
     {
@@ -7110,39 +7160,75 @@
       "quantity": "One-hop C/N0 = EIRP - L_path - L_other + G/T - 10 log10(k)",
       "units": "dB",
       "source": {
-        "publication": "Standard satellite link equation (Maral and Bousquet; Pratt et al.; ITU-R S.1432 style link budgets). TP 8347 eq. [10] is the received-power form (same structure, no G/T). No textbook in HQ library for the C/N0 form.",
-        "revision": "",
-        "section": "",
-        "equation": "equation (Maral and Bousquet",
-        "refId": "maral-bousquet-satellite-communications"
+        "publication": "ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example)",
+        "revision": "2002 edition (R-HDB-41-2002)",
+        "section": "printed p. 83 (PDF p. 97): C/N0th = e.i.r.p. - L + G/T - 10 log k - M, and Table 12",
+        "equation": null,
+        "refId": "itu-handbook-mss-2002",
+        "sourceException": "The handbook prints this one-hop equation with a margin M; here M is the otherLossesDb term. The equation is printed without a number; the derivation also gives the equivalence to the linear form EIRP (G/T) / (k L). The exact SI k (-228.5992 dBW/K/Hz) is used where the handbook arithmetic uses -228.6.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linkCarrierToNoiseDensityDbHz: Table 12 hops against mpmath with the exact Boltzmann constant",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: hand calculation for GEO C-band equals EIRP G/T / (L k) in linear units (analytical, 1e-9 dB); k term mutation test (+228.599).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: one-hop C/N0"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linkCarrierToNoiseDensityDbHz: GEO budget from the linear form EIRP (G/T) / (k L), 12 GHz at 38000 km",
+          "class": "analytical",
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk; the linear form uses L = (4 pi d f / c)^2",
+          "independent": true,
+          "describe": [
+            "Link closeout: one-hop C/N0"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linkCarrierToNoiseDensityDbHz: uplink hop C/N0 = e.i.r.p. - L + G/T - 10 log k - M is 49.3 dB-Hz (printed)",
+          "class": "published",
+          "origin": "ITU Handbook MSS 2002 Table 12 uplink inputs and printed result 49.3 dB-Hz; bound 0.051 dB (output rounding 0.05 plus 228.6 versus 228.5992)",
+          "independent": true,
+          "describe": [
+            "Link closeout: ITU Handbook MSS Table 12 return link"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "linkCarrierToNoiseDensityDbHz: downlink hop is 54.5 dB-Hz (printed)",
+          "class": "published",
+          "origin": "ITU Handbook MSS 2002 Table 12 downlink inputs and printed result 54.5 dB-Hz; bound 0.051 dB",
+          "independent": true,
+          "describe": [
+            "Link closeout: ITU Handbook MSS Table 12 return link"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "Published link-budget example with pinned inputs (e.g. a published GEO C-band budget or ITU-R P.618-14 Annex worked example, with the rain term outside rftk).",
-        "Phase 2 batch 2: the C/N0 = EIRP - FSL + G/T - k link equation was not found in a fetched text (ITU WRS-16/18 working documents and the DSN 810-005 handbook were located but not opened). TP 8347 eq. [10] prints the received-power chain only. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "XPDR-LINK-01"
       ],
       "mathematicalDomain": "path loss >= 0, other losses >= 0, finite EIRP and G/T.",
-      "testedDomain": "yes.",
+      "testedDomain": "Table 12 uplink and downlink; a 12 GHz GEO budget with and without other losses.",
       "limitations": [
-        "Plane agreement between EIRP, G/T and losses is caller-defined."
+        "Plane agreement between EIRP, G/T and losses is the caller's: the loss terms must be those between the same two planes that EIRP and G/T refer to."
       ],
       "defects": []
     },
@@ -7156,31 +7242,45 @@
       "quantity": "End-to-end C/N0 of a bent-pipe link: reciprocal sum of uplink, IM and downlink",
       "units": "dB",
       "source": {
-        "publication": "Standard series combination of noise densities (Maral and Bousquet; Pratt). Same operation as combineCarrierToNoiseDb.",
-        "revision": "",
-        "section": "",
-        "equation": "",
-        "refId": "maral-bousquet-satellite-communications"
+        "publication": "ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example)",
+        "revision": "2002 edition (R-HDB-41-2002)",
+        "section": "printed p. 83 (PDF p. 97): the overall C/N0 including intermodulation as the reciprocal sum of uplink, C/IM0 and downlink, and Table 12",
+        "equation": null,
+        "refId": "itu-handbook-mss-2002",
+        "sourceException": "The handbook prints the three-term reciprocal sum (the printed equation repeats the subscript th on all terms; the Table 12 numbers fix the intended reading). Uplink noise referred through the transponder gain is outside the row; the downlink C/N0 is taken to include output back-off.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#link-noise-sum"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "transparentTransponderCn0DbHz: uplink, IM and downlink reciprocal sum against mpmath; absent IM and Infinity terms",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] harmonic combination; equal up and down with no IM lose 3.0103 dB; Infinity means no impairment. The combination function itself is Verified against mpmath.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/link-closeout.py (mpmath, 50 digits), written from docs/validation/derivations.md#link-noise-sum, not from rftk",
+          "independent": true,
+          "describe": [
+            "Link closeout: transparent transponder"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-closeout.test.ts",
+          "testName": "transparentTransponderCn0DbHz: hops computed from the printed e.i.r.p., L, G/T and M give the printed 48.1 dB-Hz within 0.1 dB",
+          "class": "published",
+          "origin": "ITU Handbook MSS 2002 Table 12: hops from printed e.i.r.p., L, G/T, M, with printed C/IM0 67.0, give printed 48.1 dB-Hz; bound 0.10 dB",
+          "independent": true,
+          "describe": [
+            "Link closeout: ITU Handbook MSS Table 12 return link"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-10 dB (rel 1e-12 for linear ratios) against 50-digit mpmath; Table 12: 0.10 dB (combination) and 0.051 dB (hop)",
+        "justification": "double-precision logs and powers against a 50-digit reference err below 1e-12; the Table 12 bounds are the published 0.1 dB rounding, derived in derivations.md#link-noise-sum"
       },
-      "gaps": [
-        "Published end-to-end example; the uplink noise referred through the transponder gain (uplink N0 = k/(G/T)) is Missing (inventory XPDR-NOISE-01).",
-        "Phase 2 batch 2: no readable source for the total transponder C/N0 combination found; S.738 eq. (2) and (3) print ratios of uplink, downlink and total (C/N0) without the reciprocal sum. Left Implemented."
-      ],
+      "gaps": [],
       "deps": [
         "combineCarrierToNoiseDb"
       ],
@@ -7188,9 +7288,9 @@
         "XPDR-LINK-02"
       ],
       "mathematicalDomain": "values finite or +Infinity; NaN throws (via combine).",
-      "testedDomain": "yes.",
+      "testedDomain": "Table 12 (49.3, 67.0, 54.5 dB-Hz); two-term and Infinity cases.",
       "limitations": [
-        "Assumes the downlink C/N0 already includes the transponder output back-off (documented)."
+        "Assumes the downlink C/N0 already includes the transponder output back-off; uplink noise through the transponder gain (k/(G/T)) is a separate Missing row."
       ],
       "defects": []
     },
