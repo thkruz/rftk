@@ -130,3 +130,21 @@ precision, and rftk returns Infinity as documented.
 
 **Combination.** Independent distortion powers add: 1/SNR_eff = sum 1/SNR_i in linear power, so SNR_eff(dB) = -10 log10 sum 10^(-t_i/10). The Es/N0 penalty is the Es/N0
 minus the combined value (the Es/N0 itself is one of the terms).
+
+## 5. Demodulator filter distortion
+
+Script: `validation/reference/modem-demod-filter-p2.py`. Test: `test/p2modem-demod-filter.test.ts`.
+
+rftk folds the pulse and noise spectra into the Nyquist zone and integrates there. The script checks the same quantities in the time domain,
+which is how a receiver sees them. With symbols of unit power, a pulse p(t) with transform G(f) = RC(f) sqrt(F(f)) (the transmit and receive RRC
+filters and a filter of power response F between them) and Rs = 1:
+- the decision sample is s_0 p_0 plus ISI sum_{k != 0} s_{-k} p_k, so the signal power is |p_0|^2 and the ISI power is sum_{k != 0} |p_k|^2, with p_k the pulse
+  sampled at the symbol instants, p_k = integral G(f) exp(j 2 pi f k) df. The noise at the decision sample has autocorrelation n_k = N0 integral RC(f) F(f) exp(j 2 pi f k) df,
+  and n_0 relative to the unfiltered integral of RC (which is 1) is the noise power, so the matched-filter-and-sampler SNR is |p_0|^2 / (n_0 / (Es/N0) + sum |p_k|^2).
+- A linear equaliser with 2L + 1 taps c_j minimises E|s_0 - sum c_j^* y_j|^2 for the received samples y; the normal equations are R c = p with
+  R_ij = sum_m p_{i-m} conj(p_{j-m}) + n_{i-j} / (Es/N0) and the minimum error is J = 1 - p^H R^-1 p. The unbiased output SNR is (1 - J) / J. The script solves it for
+  L = 100 and L = 200 and asserts they agree within 2e-3 (observed below 1e-3, all at roll-off 1 where the pulse is longest), then stores the L = 200 value as the stand-in for the infinite equaliser.
+The frequency-domain model of rftk (sampling once per symbol folds G and the noise spectrum into the Nyquist zone; ISI = mean(Gf^2) - mean(Gf)^2 by Parseval)
+is a different route to the same numbers. Observed agreement: signal, noise, ISI and both SNRs within 2e-9 relative at the 2048-point default zone for 54 cases.
+The six filters include two that are not even in frequency (a Gaussian centred at +0.1 Rs and a one-sided notch), which need the complex pulse.
+Proakis and Salehi sec. 9.4-2 (cited by the code) was not readable: unconfirmed, not relied on.

@@ -7589,36 +7589,65 @@
       "quantity": "Decision-point SNR, signal, noise and ISI of an RRC carrier through arbitrary filter(s), matched-filter-and-sampler or infinite MMSE linear equaliser",
       "units": "s",
       "source": {
-        "publication": "Nyquist-zone folding model; MMSE linear equaliser per Proakis and Salehi 5th ed. sec. 9.4-2 (infinite-length linear equaliser; SNR = 1/Jmin - 1). Section cited by the code; not checkable in the HQ library.",
-        "revision": "",
-        "section": "sec. 9.4-2",
-        "equation": "equaliser per Proakis and Salehi"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 5: decision-point SNR of an RRC carrier through a filter, derived in the time domain (sampled pulse, ISI as a sum of squared samples, Wiener-Hopf linear MMSE equaliser). Proakis and Salehi 5th ed. sec. 9.4-2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 5",
+        "equation": null,
+        "sourceException": "Model-level derivation with no single numbered equation: SNR_matched = |p_0|^2 / (n_0/EsN0 + sum_{k!=0} |p_k|^2); SNR_MMSE = (1 - J)/J with J = 1 - p^H R^-1 p."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-demod-filter.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion signal, noise and ISI components equal the sampled-pulse values within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1",
           "class": "analytical",
-          "origin": "test/modem-demod-filter.test.ts: analytical no-filter and flat-attenuation identities (SNR = Es/N0, ISI 0); hand-derived brick-wall half-zone cases (matched filter and MMSE); MMSE never worse than matched filter; SR regression rows (not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I wrote the same model independently (adaptive mp.quad of the folded integrals) and swept Butterworth n=2 (W=0.8 Rs)",
-          "derivedBy": "named-in-audit"
+          "origin": "Components from the sampled pulse and noise autocorrelation. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-demod-filter.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-demod-filter.test.ts: analytical no-filter and flat-attenuation identities (SNR = Es/N0, ISI 0); hand-derived brick-wall half-zone cases (matched filter and MMSE); MMSE never worse than matched filter; SR regression rows (not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I wrote the same model independently (adaptive mp.quad of the folded integrals) and swept Butterworth n=2 (W=0.8 Rs)",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion matched-filter-and-sampler SNR equals the time-domain SNR within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1, Es/N0 5, 15, 25 dB",
+          "class": "analytical",
+          "origin": "SNR from the sampled pulse. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion MMSE equaliser SNR equals the 201-tap Wiener-Hopf solution within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1, Es/N0 5, 15, 25 dB",
+          "class": "analytical",
+          "origin": "Finite equaliser of 201 taps (agrees with 101 taps within 1e-3). validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion with no filter gives SNR = Es/N0 and zero ISI for both equalisers at roll-off 0.2, 0.35, 0.5, 1 (Nyquist pulse)",
+          "class": "analytical",
+          "origin": "The Nyquist criterion: RC satisfies it, so the unfiltered link has no ISI. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 to 1e-12 on analytical rows (test files)",
-        "justification": "SR regression rows are SR-derived and not evidence; I observed <= 7e-10 against an adaptive quadrature at the default 2048 points; code comment claims the zone resolves the skirt to 1e-6"
+        "value": "1e-7 relative",
+        "justification": "Observed worst 1.4e-9 (ISI component, Butterworth 2 pole, roll-off 0.2) and 6e-10 on SNR at the 2048-point default; the reference is truncated at 800 symbols. Two orders of margin."
       },
       "gaps": [
-        "No time-domain check: simulate TX RRC + filter + sampler + (optionally) a long LMS/MMSE equaliser with random symbols and compare measured SNR with the formula. No published worked example (e.g. a textbook ISI-penalty table for a Butterworth filter on an RRC carrier). Cross-check the 1 - Jmin form against Proakis eq. in the actual book."
+        "Bit or symbol error rate through the filter is not computed (SNR only)."
       ],
       "deps": [
         "(internal raisedCosineUnit duplicates raisedCosineSpectrum)"
@@ -7627,7 +7656,7 @@
         "RFTK-MODEM-DEMODFILT-01"
       ],
       "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be finite >= 0 or throws RangeError. Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
-      "testedDomain": "yes: no filter, flat attenuation, brick-wall; roll-offs 0 and 1",
+      "testedDomain": "Roll-off 0.2, 0.35, 1 (0.5 and 1 for the unfiltered case); Es/N0 5, 15, 25 dB; six filters (Butterworth 2 and 4 pole, Gaussian, an even notch, a Gaussian offset by 0.1 Rs, a one-sided notch); both equalisers; default 2048 zone points. Not tested: roll-off 0 (brick wall, covered by the existing hand-derived tests), other zonePoints, Es/N0 outside 5 to 25 dB, powerResponse with zeros inside the band.",
       "limitations": [
         "Amplitude response only (no group delay, so group-delay distortion is absent, which is a stated limit and is optimistic for real filters). Infinite-length equaliser is an upper bound for a real finite-tap equaliser. Matched-filter model uses a fixed sample phase (zero timing offset); no timing/phase error. RC edge value at roll-off 0 and |f| = Rs/2 is 1 here (raisedCosineUnit) vs 0.5 in raisedCosineSpectrum (measure-zero, no effect on the integral)."
       ],

@@ -13,3 +13,4 @@ The older closed-form benchmarks in `validation/benchmarks/` print values that a
 - modem-pulse-shaping-p2.py: ETSI 5.6 printed H(f) spectra, mpmath inverse-FT impulses, quadratures, dB relations.
 - modem-dvbs2-p2.py: code-rate ratios and required C/N (mpmath); Table 13 literals are typed in the test.
 - modem-adc-p2.py: ADC SQNR, in-band share, clipped-Gaussian SDR by quadrature, SNR combination (mpmath).
+- modem-demod-filter-p2.py: time-domain pulse, ISI and Wiener-Hopf equaliser reference for demodFilterDistortion.

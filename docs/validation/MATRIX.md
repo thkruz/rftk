@@ -19,10 +19,10 @@ A defect with `inDomain` true blocks Verified.
 | instruments | 11 | 0 | 0 | 6 | 0 | 17 |
 | link | 16 | 6 | 0 | 16 | 0 | 38 |
 | mixers | 7 | 0 | 0 | 2 | 0 | 9 |
-| modem | 35 | 5 | 0 | 7 | 0 | 47 |
+| modem | 36 | 4 | 0 | 7 | 0 | 47 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 149 | 38 | 4 | 60 | 4 | 255 |
+| **All** | 150 | 37 | 4 | 60 | 4 | 255 |
 
 195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -241,7 +241,7 @@ A defect with `inDomain` true blocks Verified.
 | `cnDbFromEsN0Db` | C/N (dB) from Es/N0 (inverse) | dB | Verified | Independently derived, docs/validation/modem-notes.md section 2 (C/N = Es/N0 - 10 log10(B/Rs)). Definitions C/N = C/(N0 B), Es/N0… | 1 named (0 / 1 / 0) | finite, B > 0, Rs > 0 | Five cases, B/Rs 0.25 to 200. | 0 | 1e-12 dB (rate: 1e-14 relative) |
 | `codeRateValue` | Numeric code rate from "k/n" label |  | Verified | Definition: the numeric value of a DVB-S2 nominal code-rate label k/n is k divided by n; docs/validation/modem-notes.md section 3… | 1 named (0 / 1 / 0) | The 11 label types; a malformed string returns NaN (compile-time guard only). | All 11 labels. | 0 | exact (0) |
 | `combineSnrDb` | Combined SNR of independent noise/distortion terms: 1/SNR = sum 1/SNR_i (dB in/… | dB | Verified | Independently derived, docs/validation/modem-notes.md section 4 (independent noise powers add). Widrow quantisation theory, IEEE … | 1 named (0 / 1 / 0) | At least one term else throws; +Infinity allowed; NaN/-Inf throw | One to four terms from -3 to 100 dB; an infinite term; all-infinite; empty throws. | 0 | 1e-12 dB |
-| `demodFilterDistortion` | Decision-point SNR, signal, noise and ISI of an RRC carrier through arbitrary f… | s | Implemented | Nyquist-zone folding model; MMSE linear equaliser per Proakis and Salehi 5th ed. sec. 9.4-2 (infinite-length linear equaliser; SN… | 0 named (0 / 1 / 1) | esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be fi… | yes: no filter, flat attenuation, brick-wall; roll-offs 0 and 1 | 0 | 1e-9 to 1e-12 on analytical rows (test files) |
+| `demodFilterDistortion` | Decision-point SNR, signal, noise and ISI of an RRC carrier through arbitrary f… | s | Verified | Independently derived, docs/validation/modem-notes.md section 5: decision-point SNR of an RRC carrier through a filter, derived i… | 4 named (0 / 4 / 0) | esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be fi… | Roll-off 0.2, 0.35, 1 (0.5 and 1 for the unfiltered case); Es/N0 5, 15, 25 dB; six filter… | 0 | 1e-7 relative |
 | `DVB_S2_BITS_PER_SYMBOL` | Bits per symbol of QPSK/8PSK/16APSK/32APSK (2,3,4,5) |  | Verified | ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.4 Bit mapping into constellation: serial-to-parallel conversion with parallelism lev… | 2 named (1 / 1 / 0) | Keyed by the four families. | All four families, and the 28 Table 13 MODCODs through the consistency check. | 0 | exact integers |
 | `DVB_S2_KBCH_NORMAL` | BCH uncoded block Kbch per code rate, normal FECFRAME | bit | Verified | ETSI EN 302 307-1 V1.4.1 (2014-11), Table 5a: Coding parameters (normal FECFRAME nldpc = 64 800), EN 302 307-1 V1.4.1, Table 5a, … | 1 named (1 / 0 / 0) | Eleven code rates of the normal FECFRAME. | Eleven values, all used by the eta_tot tests. | 0 | 1e-12 (analytical), printed six decimals (publish… |
 | `DVB_S2_QEF_ES_N0_DB` | DVB-S2 ideal QEF Es/N0 (dB), PER 1e-7, AWGN, normal FECFRAME, 28 MODCODs | dB | Verified | ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and mod… | 4 named (4 / 0 / 0) | Only the 28 printed MODCODs; normal FECFRAME; no interpolation. | All 28 entries, each compared individually, plus entry counts per family (no extra entrie… | 0 | exact (0) |
