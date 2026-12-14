@@ -767,6 +767,17 @@
           "class": "analytical",
           "origin": "test/amplifier.test.ts: Saleh 4.115144895103403 dB and Rapp s = 1, 2, 3, 5 from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier), root-found on the curve definitions without the closed form. My independent python bisection: Saleh 4.115144895103403, Rapp s = 1: 6.868253243801156, s = 2: 2.1646171666812415, s = 3: 1.0068747997610008; rftk agrees to 1e-15.",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier.test.ts",
+          "testName": "P1dB gap at large s [benchmark]: finite and positive to s = 3000, 0 in the limit (no overflow at s = 5000)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-rapp-large-s.py: 4000-digit mpmath evaluation of the Rapp 1 dB compression condition (and root-finding on the curve at s = 50 and 200) at s = 50, 200, 1000, 3000, 5000. Independent of src/amplifier.",
+          "independent": true,
+          "describe": [
+            "Rapp closed forms [analytical]"
+          ]
         }
       ],
       "tolerance": {
@@ -774,28 +785,22 @@
         "justification": "1e-9 dB (root-finder agreement)."
       },
       "gaps": [
-        "Rewrite for large s with log1p/exp form (10^(0.1 s) - 1 under log) or throw above a stated s; add a test at s = 50, 200, 5000."
+        "Source section and equation number of the Rapp 1991 paper unconfirmed (paper not in HQ library)."
       ],
       "deps": [],
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "Saleh any; Rapp s > 0. BUG-LIKE LIMIT: for Rapp s above about 3000, 10^(0.1 s) overflows and the function returns -Infinity (s = 5000) or about -2e-16 (s = 500..3000); p1dbDbm then returns +Infinity. Probe run with tsx.",
-      "testedDomain": "yes for s = 1..5; large-s limit documented as 0 but numerically breaks.",
+      "mathematicalDomain": "Saleh: fixed. Rapp: smoothness s > 0; for any finite s the gap is -(10/ln10) ln(1 - 10^(-0.1 s))/s, which underflows to exactly 0 dB above s of about 3100 (the hard-limiter limit). Stable closed form, no overflow.",
+      "testedDomain": "Saleh; Rapp s = 1, 2, 3, 5, 50, 200, 1000, 3000, 5000 and 1e6 (limit 0). s < 1 is untested.",
       "limitations": [
-        "Finding: p1dbBelowPsatDb('rapp', 5000) = -Infinity, expected a value near 0."
+        "Behaviour change 2026-12-14: Rapp s above about 500 previously returned about -2e-16 or -Infinity; it now returns the correct tiny positive value or 0."
       ],
       "downgrade": {
         "from": "Verified",
-        "reason": "Unresolved in-domain defect: p1dbBelowPsatDb('rapp', 5000) returns -Infinity (10^(0.1 s) overflows); the large-s limit is 0 dB"
+        "reason": "Defect fixed 2026-12-14 (log1p/expm1 form, no overflow). Not re-promoted: the Rapp 1991 paper is not in the HQ library, so section and equation number are unconfirmed."
       },
-      "defects": [
-        {
-          "summary": "p1dbBelowPsatDb('rapp', 5000) returns -Infinity (10^(0.1 s) overflows); the large-s limit is 0 dB",
-          "inDomain": true,
-          "evidence": "Probe run in the 2026-12-14 audit (row AMP-MODEL-01)"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "p1dbDbm",
@@ -821,6 +826,17 @@
           "class": "analytical",
           "origin": "test/amplifier.test.ts: output compression exactly 1 dB at the returned input-to-output point; \"P1dB input is 9.1357448 dB below the saturating input\" from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier.test.ts",
+          "testName": "P1dB gap at large s [benchmark]: finite and positive to s = 3000, 0 in the limit (no overflow at s = 5000)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-rapp-large-s.py: 4000-digit mpmath evaluation of the Rapp 1 dB compression condition (and root-finding on the curve at s = 50 and 200) at s = 50, 200, 1000, 3000, 5000. Independent of src/amplifier.",
+          "independent": true,
+          "describe": [
+            "Rapp closed forms [analytical]"
+          ]
         }
       ],
       "tolerance": {
@@ -828,7 +844,7 @@
         "justification": "1e-9."
       },
       "gaps": [
-        "As p1dbBelowPsatDb."
+        "As p1dbBelowPsatDb (source equation number unconfirmed)."
       ],
       "deps": [
         "p1dbBelowPsatDb"
@@ -836,22 +852,14 @@
       "auditRows": [
         "AMP-MODEL-01"
       ],
-      "mathematicalDomain": "finite gain and Psat; see large-s limit above.",
-      "testedDomain": "yes (except large s).",
-      "limitations": [
-        "Returns +Infinity for Rapp s = 5000 (probe)."
-      ],
+      "mathematicalDomain": "finite gain and Psat; Rapp s > 0 (any size, finite result: Psat in the large-s limit).",
+      "testedDomain": "As p1dbBelowPsatDb, plus p1dbDbm = Psat at Rapp s = 5000.",
+      "limitations": [],
       "downgrade": {
         "from": "Verified",
-        "reason": "Unresolved in-domain defect: Returns +Infinity for Rapp s = 5000, following p1dbBelowPsatDb"
+        "reason": "Defect fixed 2026-12-14 (log1p/expm1 form, no overflow). Not re-promoted: the Rapp 1991 paper is not in the HQ library, so section and equation number are unconfirmed."
       },
-      "defects": [
-        {
-          "summary": "Returns +Infinity for Rapp s = 5000, following p1dbBelowPsatDb",
-          "inDomain": true,
-          "evidence": "Probe run in the 2026-12-14 audit (row AMP-MODEL-01)"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "rappAmplitude",

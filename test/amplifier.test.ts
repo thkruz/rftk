@@ -144,6 +144,55 @@ describe('Rapp closed forms [analytical]', () => {
     expect(rf.p1dbBelowPsatDb('rapp', 100)).toBeLessThan(0.02);
     expect(rf.p1dbBelowPsatDb('rapp', 100)).toBeGreaterThan(0);
   });
+  it('P1dB gap at large s [benchmark]: finite and positive to s = 3000, 0 in the limit (no overflow at s = 5000)', () => {
+    const REL: Tolerance = {
+      abs: 0,
+      rel: 1e-12,
+      why: 'log1p/expm1 closed form against a 4000-digit evaluation of the curve definition: a few ulp',
+    };
+    check(
+      'P1DB-GAP-RAPP-50',
+      'independent-benchmark',
+      'amplifier-rapp-large-s.py',
+      8.68593306780276e-7,
+      rf.p1dbBelowPsatDb('rapp', 50),
+      REL,
+    );
+    check(
+      'P1DB-GAP-RAPP-200',
+      'independent-benchmark',
+      'amplifier-rapp-large-s.py',
+      2.171472409516259e-22,
+      rf.p1dbBelowPsatDb('rapp', 200),
+      REL,
+    );
+    check(
+      'P1DB-GAP-RAPP-1000',
+      'independent-benchmark',
+      'amplifier-rapp-large-s.py',
+      4.342944819032518e-103,
+      rf.p1dbBelowPsatDb('rapp', 1000),
+      REL,
+    );
+    check(
+      'P1DB-GAP-RAPP-3000',
+      'independent-benchmark',
+      'amplifier-rapp-large-s.py',
+      1.447648273010839e-303,
+      rf.p1dbBelowPsatDb('rapp', 3000),
+      REL,
+    );
+    // true value 8.7e-504 underflows a double: the hard-limiter limit is 0
+    const g5000 = rf.p1dbBelowPsatDb('rapp', 5000);
+    expect(Number.isFinite(g5000)).toBe(true);
+    check('P1DB-GAP-RAPP-5000', 'independent-benchmark', 'amplifier-rapp-large-s.py', 0, g5000, {
+      abs: 1e-300,
+      why: 'true value 8.7e-504 underflows a double',
+    });
+    expect(rf.p1dbBelowPsatDb('rapp', 1e6)).toBe(0);
+    const m = { kind: 'rapp' as const, gainDb: 30, psatDbm: 39, smoothness: 5000 };
+    expect(rf.p1dbDbm(m)).toBeCloseTo(39, 12);
+  });
   it('rappSmoothnessForGap inverts the gap [benchmark s=2 and s=3]', () => {
     check(
       'RAPP-S-FOR-GAP-2',
