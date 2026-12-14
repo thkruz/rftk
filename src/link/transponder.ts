@@ -34,9 +34,14 @@ export function linkCarrierToNoiseDensityDbHz(params: {
 }
 
 /**
- * Carrier to intermodulation-noise density (dB-Hz) when the intermodulation products are spread as flat noise
- * over the transponder bandwidth: C/N0_IM = carrier EIRP - (total IM power - 10 log10 B).
- * Both powers are at the same plane (satellite output); the IM power is the total across `bandwidthHz`.
+ * Carrier to intermodulation-noise density (dB-Hz), under the uniform intermodulation spectral-density assumption:
+ * the total intermodulation power is spread evenly over the intermodulation bandwidth B_IM, so N0_IM = P_IM / B_IM
+ * and C/N0_IM = carrier EIRP - IM EIRP + 10 log10(B_IM). Derivation: docs/validation/derivations.md. The
+ * Handbook on Satellite Communications (ITU, 3rd ed. 2002, 2.1.5.2 and 2.3.4.2) treats multicarrier IM as white
+ * noise accounted for by the term (C/N0)IM.
+ * `bandwidthHz` is B_IM: the bandwidth over which `intermodEirpDbw` (the total IM power) is spread and measured.
+ * It is neither the carrier bandwidth nor automatically the transponder bandwidth. Both powers are at the same
+ * plane (satellite output).
  */
 export function intermodCarrierToNoiseDensityDbHz(params: {
   carrierEirpDbw: number;

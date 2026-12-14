@@ -55,7 +55,7 @@ for name, (pt, ci, bi, cr, br) in cases.items():
 # --- Part 2: C/IM0 from carrier power and IM power -----------------------------------------------------
 im_cases = {
     "C 10 dBW, IM -20 dBW, B 36 MHz": (mpf(10), mpf(-20), mpf(36) * M),
-    "C -10.6 dBW, IM -33.0 dBW over 4 kHz (Handbook Table AN2-2d value)": (mpf("-10.6"), mpf(-33), mpf(4000)),
+    "C -10.6 dBW, IM -33.0 dBW over 4 kHz (Handbook Table AN2-3d input value)": (mpf("-10.6"), mpf(-33), mpf(4000)),
     "C 0 dBW, IM 0 dBW, B 1 Hz": (mpf(0), mpf(0), mpf(1)),
     "C 25.3 dBW, IM -8.7 dBW, B 2.5 MHz": (mpf("25.3"), mpf("-8.7"), mpf("2.5") * M),
 }

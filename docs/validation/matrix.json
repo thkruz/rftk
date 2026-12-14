@@ -6674,41 +6674,123 @@
       "module": "src/link/transponder.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "C/N0 of intermodulation noise: carrier EIRP - IM EIRP + 10 log10(B)",
+      "quantity": "C/N0 of intermodulation noise under a uniform IM spectral density: carrier EIRP - IM EIRP + 10 log10(B_IM), B_IM the intermodulation bandwidth over which the total IM power is spread",
       "units": "dB",
       "source": {
-        "publication": "No citation. Treats IM products as flat noise over the transponder bandwidth (documented assumption).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU Handbook on Satellite Communications (FSS), 3rd edition; derivation for uniform IM spectral density",
+        "revision": "Edition 3 (2002), ITU-R Study Group 4 (PDF R-HDB-42-2002)",
+        "section": "2.1.5.2 (IM treated as noise, term (C/N0)IM), 2.3.4.2 (IM assimilated to white noise), 2.3.4.3 relation (35); Annex 2 Table AN2-3d (IM per 4 kHz example); no table numbered 12 holds C/IM0 in this edition",
+        "equation": "(35): (c/n0)total^-1 = (c/n0)u^-1 + (c/n0)d^-1 + (c/n0)i^-1 + (c/n0)p^-1 (combination); conversion C/N0_IM = C / (P_IM / B_IM) derived",
+        "sourceException": "modelling assumption stated and derived: the total IM power is spread uniformly over the intermodulation bandwidth B_IM (white noise, as the Handbook treats multicarrier IM); the Handbook names the term (C/N0)IM but prints no equation converting an IM power to it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#intermod-cn0"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: carrier 10 dBW, IM total -20 dBW over 36 MHz gives 105.563025008 dB-Hz",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] hand value, intermod power spread over bandwidth.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: carrier -10.6 dBW with IM -33.0 dBW per 4 kHz (Handbook Table AN2-3d input value) gives 58.4205999133 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "intermodCarrierToNoiseDensityDbHz: equal carrier and IM power over 1 Hz gives 0 dB-Hz; 25.3 dBW against -8.7 dBW over 2.5 MHz gives 97.9794000867 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 2: C / (P_IM / B_IM) in linear units at 50 digits (mpmath), written from the definition of a noise spectral density, not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3a: IM power to C/IM0 conversion (uniform intermodulation spectral density)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: two equal 80 dB-Hz terms combine to 76.98970004 dB-Hz (3.0103 dB down)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: uplink 85 and downlink 80 dB-Hz combine to 78.80668952 dB-Hz (relation 34)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "combineCarrierToNoiseDb: four terms 85.5, 79.2, 91.7 and 88.4 dB-Hz combine to 77.70508859 dB-Hz (relation 35); one term is unchanged; a dominant 60 dB-Hz term stays at 59.99956573",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/b2dec-intermod.test.ts",
+          "testName": "transparentTransponderCn0DbHz: uplink 85, downlink 80 and IM 90 dB-Hz combine to 78.48866895 dB-Hz",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-b2dec.py part 3: reciprocal sum of linear C/N0 values at 50 digits (mpmath), from ITU Handbook on Satellite Communications 3rd ed. relations (34) and (35), not from rftk.",
+          "independent": true,
+          "describe": [
+            "B2 decision 3b: reciprocal combination 1/(C/N0)total = sum of 1/(C/X0) (Handbook relations 34 and 35)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/link-interference.test.ts",
+          "testName": "analytical: intermod C/N0 spreads the IM power over the bandwidth",
+          "class": "analytical",
+          "origin": "Hand calculation of carrier EIRP minus IM EIRP plus 10 log10(B).",
+          "independent": true,
+          "describe": [
+            "transparent transponder link: GEO C-band hand calculation (analytical)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "abs 1e-9 dB against 50-digit mpmath",
+        "justification": "both conversions are a few double-precision operations on dB values; 1e-9 dB is far above rounding and far below any modelling effect"
       },
-      "gaps": [
-        "Cite the flat-IM-noise assumption (e.g. Maral and Bousquet transponder chapter, ITU-R S.1432) and give a published multi-carrier example; IM3 products are discrete, not flat, for few carriers.",
-        "Phase 2 batch 2: modelling judgement (how IM power converts to a C/N0 term) and no readable source. Skipped."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "XPDR-LINK-02"
       ],
-      "mathematicalDomain": "finite EIRPs, B > 0.",
-      "testedDomain": "invalid only.",
+      "mathematicalDomain": "finite EIRPs, bandwidthHz > 0. Model: total IM power spread uniformly over the intermodulation bandwidth B_IM (the parameter bandwidthHz), both powers at the same reference plane.",
+      "testedDomain": "bandwidths from 1 Hz to 36 MHz, carrier above and below the IM power, invalid input (earlier test); combination checked separately for 1, 2, 3 and 4 terms",
       "limitations": [
-        "Flat spread is only valid for many carriers (Gaussian IM); for two carriers the IM3 lines can lie out of or in band, changing the density by several dB."
+        "Uniform IM spectral density (documented model, Ted decision Phase 2 batch 2): valid when many modulated carriers make the IM products noise-like (Handbook 2.1.5.2); for two or three carriers the IM3 lines are discrete and can lie in or out of band, changing the density by several dB.",
+        "Parameter name: `bandwidthHz` is the intermodulation bandwidth B_IM over which `intermodEirpDbw` is totalled, not the carrier bandwidth. API not renamed; proposal: `intermodBandwidthHz` at the next major version.",
+        "Appendix 5.2 of the Handbook gives IM as C/T per carrier (C/T = -150 - 10 log n + 2 BO for SCPC, relation 57), a different input route that is not implemented here."
       ],
       "defects": []
     },

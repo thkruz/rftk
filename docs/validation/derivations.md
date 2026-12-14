@@ -63,3 +63,31 @@ equation (2). It does not use the interval-intersection formula. Named tests: `t
 
 Limit: real carriers (for example root-raised-cosine) are not flat over their occupied bandwidth; generalised
 spectral integration is on the roadmap.
+
+## intermod-cn0
+
+Row: `intermodCarrierToNoiseDensityDbHz`. Published starting point: ITU Handbook on Satellite Communications (FSS),
+3rd edition (2002), sections 2.1.5.2 and 2.3.4.2, where the modulated intermodulation products of multicarrier
+operation are treated as white noise accounted for by the term (C/N0)IM, and section 2.3.4.3 relation (35) which
+adds that term reciprocally to the other contributions. The Handbook does not print the conversion from an IM power
+to (C/N0)IM; it follows from the definition of a noise spectral density. The edition has no table numbered 12 on
+C/IM0; the tabulated IM inputs are in the Annex 2 link-budget examples (Table AN2-3d prints the satellite transponder
+intermodulation as -33.0 dBW per 4 kHz, referred to the satellite output), and Appendix 5.2 gives IM as C/T per carrier.
+
+Assumption (uniform intermodulation spectral density): the total IM power `P_IM` (W) falls uniformly over the
+intermodulation bandwidth `B_IM` (Hz), so `N0_IM = P_IM / B_IM` (W/Hz). With carrier power `C` (W) at the same
+reference plane:
+
+    (c/n0)_IM = C / N0_IM = C * B_IM / P_IM
+
+In decibels, with C and P_IM in dBW and B_IM in Hz:
+
+    (C/N0)_IM [dB-Hz] = C [dBW] - P_IM [dBW] + 10 log10(B_IM)
+
+The code parameter `bandwidthHz` is this `B_IM`: the bandwidth over which the total `intermodEirpDbw` is spread. It
+is not the carrier bandwidth and not a transponder bandwidth unless the IM power was totalled over that bandwidth.
+Proposal (API not changed): rename to `intermodBandwidthHz` in the next major version.
+
+Independent check: `validation/benchmarks/link-b2dec.py` computes `C / (P_IM / B_IM)` in linear units at 50 digits.
+The reciprocal combination of (C/N0)IM with the other terms (Handbook relation (35)) is validated separately
+against `combineCarrierToNoiseDb`.
