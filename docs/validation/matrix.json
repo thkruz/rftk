@@ -15,29 +15,46 @@
       "quantity": "C/IM3 of the curve for two equal tones",
       "units": "dB",
       "source": {
-        "publication": "As twoToneResponse.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11), (12) and (14)",
+        "equation": null,
+        "sourceException": "C/IM3 is the ratio of the carrier to third-order product levels of twoToneResponse; same method and assumptions, derived in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#two-tone-envelope",
+        "refId": "rapp-1991"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier-intermodulation.test.ts",
-          "testName": "",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "carrierToIm3Db equals the FFT reference C/IM3 near and beyond compression (Saleh with AM/PM, Rapp s = 2)",
           "class": "analytical",
-          "origin": "test/amplifier-intermodulation.test.ts: same benchmark rows; identity with twoToneResponse().carrierToIm3Db.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Saleh without AM/PM: per-tone, IM3 and C/IM3 at every converged drive level",
+          "class": "analytical",
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used (C/IM3 compared in the same loop)",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9.",
-        "justification": "1e-9."
+        "value": "1e-9 dB + (20/ln10) 1e-14 10^(C/IM3/20) dB",
+        "justification": "as twoToneResponse: reference roundoff floor 1e-14 of the carrier amplitude relative to the IM3 line plus 1e-9 dB."
       },
       "gaps": [
-        "As twoToneResponse.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Envelope-only two-tone method (512-point Fourier of a memoryless curve); no readable printed source or published values, and it depends on the Saleh/Rapp curve."
+        "As twoToneResponse: no measured-device comparison."
       ],
       "deps": [
         "twoToneResponse"
@@ -46,12 +63,10 @@
         "AMP-IM3-01"
       ],
       "mathematicalDomain": "As twoToneResponse.",
-      "testedDomain": "as above.",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No published source: envelope two-tone method with no section or equation (Cripps cited without section)."
-      },
+      "testedDomain": "As twoToneResponse; C/IM3 from 7 dB (past saturation) to 140 dB.",
+      "limitations": [
+        "Envelope-only two-tone model; see twoToneResponse."
+      ],
       "defects": []
     },
     {
@@ -137,29 +152,101 @@
       "quantity": "Two-equal-tone per-tone output, IM3 level and C/IM3 through a memoryless curve (512-point Fourier)",
       "units": null,
       "source": {
-        "publication": "Memoryless envelope nonlinearity two-tone analysis (Fourier coefficients at 1/2 and 3/2 beat units); Saleh/Rapp curves as above. Standard method, e.g. Cripps, RF Power Amplifiers for Wireless Communications; not in library.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11), (12) and (14)",
+        "equation": null,
+        "sourceException": "the two-tone product levels of a memoryless envelope curve are Fourier coefficients of the curve applied to the beat envelope; the paper prints the curves but no two-tone formula, so the method and its assumptions (memoryless envelope, narrowband carrier, harmonics filtered, power = amplitude squared) are stated in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#two-tone-envelope",
+        "refId": "rapp-1991"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier-intermodulation.test.ts",
-          "testName": "",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Saleh without AM/PM: per-tone, IM3 and C/IM3 at every converged drive level",
           "class": "analytical",
-          "origin": "test/amplifier-intermodulation.test.ts: Saleh with AM/PM at IBO 3, 6, 10, 20, 30 dB: per-tone and C/IM3 from validation/benchmarks/amplifier.py (mpmath 40 digits, root-found curve definitions, independent of src/amplifier) (mpmath quad Fourier of the curve). Tolerance 1e-9 dB, stated as geometric convergence of a 512-point midpoint rule. Analytical: Saleh no-AM/PM small-signal limit 6.0206 + 2 IBO; AM/PM lowers C/IM3 by 3.2204 dB; 2 dB/dB slope. My independent python (20 000-point midpoint rule)",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Saleh with AM/PM: per-tone, IM3 and C/IM3 at every converged drive level",
+          "class": "analytical",
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Rapp s = 1: per-tone, IM3 and C/IM3 at every converged drive level",
+          "class": "analytical",
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Rapp s = 2: per-tone, IM3 and C/IM3 at every converged drive level",
+          "class": "analytical",
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "twoToneResponse matches the FFT reference for Rapp s = 5: per-tone, IM3 and C/IM3 at every converged drive level",
+          "class": "analytical",
+          "origin": "validation/benchmarks/two-tone-timedomain.py: real two-tone record on a coherent grid (2^16 and 2^18 samples, no window), instantaneous envelope by the analytic signal, the printed Saleh/Rapp curves applied sample by sample, FFT; no rftk code or closed form used",
+          "independent": true,
+          "describe": [
+            "two-tone time-domain FFT reference, coherent grid"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-twotone-timedomain.test.ts",
+          "testName": "a real passband cubic y = g x - c x^3 gives carrier (g a - 9/4 c a^3) and IM3 3/4 c a^3: the envelope model with A = g r - 3/4 c r^3 is exact",
+          "class": "analytical",
+          "origin": "closed form from expanding the real two-tone cubic, compared with an FFT of the real record in two-tone-timedomain.py",
+          "independent": true,
+          "describe": [
+            "two-tone envelope-only assumption, where it holds and where it does not"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-intermodulation.test.ts",
+          "testName": "Saleh, no AM/PM: 6.0206 + 2 IBO (IBO 40 and 50 dB)",
+          "class": "analytical",
+          "origin": "hand derivation of the cubic limit, written in the test from the curve definition",
+          "independent": true,
+          "describe": [
+            "two-tone small-signal limit [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB.",
-        "justification": "1e-9 dB."
+        "value": "1e-9 dB + (20/ln10) 1e-14 10^(C/IM3/20) dB; 1e-9 dB where C/IM3 < 60 dB, 7e-7 dB at 138 dB",
+        "justification": "the reference is a double-precision FFT record whose lines carry about 1e-14 of the carrier amplitude of roundoff; the 512-point sum and per-tone level agree to 1e-9 dB. Rows above 140 dB C/IM3 are excluded because the reference cannot resolve them. Nothing is widened to fit rftk."
       },
       "gaps": [
-        "Rapp benchmark; a published measured two-tone curve (vendor TWTA/SSPA IM3 vs back-off) to validate the model assumptions; convergence study at heavy overdrive.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Envelope-only two-tone method; no readable printed source or published values, and it depends on the Saleh/Rapp curve."
+        "A published measured two-tone curve (vendor TWTA/SSPA IM3 vs back-off) to validate the model assumptions against a real device."
       ],
       "deps": [
         "envelopeResponse"
@@ -167,15 +254,14 @@
       "auditRows": [
         "AMP-IM3-01"
       ],
-      "mathematicalDomain": "finite total input; the benchmark shares the same envelope model assumption (sign of x carried through, envelope power = amplitude^2, total = 2 a^2), so it validates the numerics, not that assumption. Rapp two-tone only regression (a consuming simulator). 512 samples accuracy at heavy overdrive (hard limiter) not shown.",
-      "testedDomain": "partial: IBO 3 to 50 dB for Saleh; hard-limiter (s = 200) finiteness.",
+      "mathematicalDomain": "finite total input power; equal tones; carrier well above the beat spacing and the curve's envelope bandwidth; memoryless, frequency-independent Saleh or Rapp curve; harmonics filtered; power = squared complex-envelope amplitude (total = 2 a^2).",
+      "testedDomain": "Saleh with and without AM/PM and Rapp s = 1, 2, 5 (gain 30 dB, Psat 40 dBm), -50 to +20 dBm total input (to 14 dB past 1 dB compression and into saturation) wherever the reference resolves the IM3 line (C/IM3 <= 140 dB); carrier at 8000 bins and beat spacing 16 bins, unchanged down to 4 spacings.",
       "limitations": [
-        "A real amplifier with memory or bandpass-filtered harmonics has different IM3; the model is envelope-only."
+        "Envelope-only: a real amplifier with memory, frequency-dependent AM/PM or in-band harmonic products has different IM3. At a carrier of 2 beat spacings the sampled envelope already moves C/IM3 by 0.2 dB (26.87 to 27.06 dB).",
+        "Beyond third order the model differs from a real passband polynomial of the same small-signal coefficients (0.006 dB at -20 dBm total for the matched Saleh cubic).",
+        "Rapp curves with large smoothness at low drive give IM3 lines below the reference's resolution (C/IM3 above 140 dB); those levels are not verified.",
+        "Not compared with a measured device; the row verifies the computation, not that any amplifier follows the curve."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No published source: envelope two-tone method with no section or equation (Cripps cited without section)."
-      },
       "defects": []
     },
     {
@@ -188,38 +274,79 @@
       "quantity": "Amplifier model from gain, P1dB and (Rapp) Psat",
       "units": null,
       "source": {
-        "publication": "rftk construction on top of the Saleh/Rapp P1dB gaps (not from a standard).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "C. Rapp, \"Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system\", Proc. 2nd European Conf. on Satellite Communications, Liege, 22-24 Oct 1991, ESA SP-332 (pp. 179-184); definitions derived from the printed curves",
+        "revision": "ESA SP-332, October 1991",
+        "section": "3.1-3.2 curves, eqs. (11), (12) and (14)",
+        "equation": null,
+        "sourceException": "rftk construction, not a standard: the Saleh or Rapp curve whose small-signal gain, output-referred 1 dB compression point and (Rapp) saturated output equal the stated values; existence, uniqueness and feasibility are argued in derivations.md and checked against root-found curves",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#amplifier-from-datasheet",
+        "refId": "rapp-1991"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
+          "testFile": "test/amplifier-datasheet.test.ts",
+          "testName": "built model reproduces gain, P1dB (1 dB compression, output-referred) and saturated output for all 11 datasheets",
           "class": "analytical",
-          "origin": "test/amplifier.test.ts: datasheet Saleh Psat uses the exact gap (0.005 dB from a consuming simulator rounded 4.12, regression); a datasheet Rapp model reproduces its P1dB and Psat (self-consistency).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/amplifier-datasheet.py (mpmath 40 digits): free curve parameters root-found on the printed curves (eqs. 11, 14) to meet the datasheet points, the 1 dB point itself root-found; the model is evaluated in the test by transcribed eqs. 11 and 14, not by rftk helpers",
+          "independent": true,
+          "describe": [
+            "amplifierFromDatasheet reconstruction"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/amplifier.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/amplifier.test.ts: datasheet Saleh Psat uses the exact gap (0.005 dB from a consuming simulator rounded 4.12, regression); a datasheet Rapp model reproduces its P1dB and Psat (self-consistency).",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/amplifier-datasheet.test.ts",
+          "testName": "Saleh: Psat equals the root-found saturated output for gain and P1dB (5 datasheets from 0 to 45 dB gain)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-datasheet.py (mpmath 40 digits): free curve parameters root-found on the printed curves (eqs. 11, 14) to meet the datasheet points, the 1 dB point itself root-found; the model is evaluated in the test by transcribed eqs. 11 and 14, not by rftk helpers",
+          "independent": true,
+          "describe": [
+            "amplifierFromDatasheet reconstruction"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-datasheet.test.ts",
+          "testName": "Rapp: smoothness equals the root-found smoothness for gain, P1dB and Psat (6 datasheets, gaps 0.1 to 2.5 dB)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/amplifier-datasheet.py (mpmath 40 digits): free curve parameters root-found on the printed curves (eqs. 11, 14) to meet the datasheet points, the 1 dB point itself root-found; the model is evaluated in the test by transcribed eqs. 11 and 14, not by rftk helpers",
+          "independent": true,
+          "describe": [
+            "amplifierFromDatasheet reconstruction"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-datasheet.test.ts",
+          "testName": "Rapp: smoothness is strictly decreasing in the P1dB-to-Psat gap, and distinct (gain, P1dB, Psat) give distinct models",
+          "class": "analytical",
+          "origin": "monotonic gap(s) argued in derivations.md#amplifier-from-datasheet; checked on a grid",
+          "independent": true,
+          "describe": [
+            "amplifierFromDatasheet uniqueness"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/amplifier-datasheet.test.ts",
+          "testName": "Rapp: P1dB above Psat, equal to Psat, or further below it than s = 0.2 allows is rejected with RftkDomainError",
+          "class": "analytical",
+          "origin": "feasible gap range from the root-found curves (fixture rappGapDb)",
+          "independent": true,
+          "describe": [
+            "amplifierFromDatasheet feasibility"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9.",
-        "justification": "1e-9."
+        "value": "1e-9 dB on levels; 1e-9 relative on Rapp smoothness",
+        "justification": "a few double-precision powers and logs on curves known to 1e-12 relative; the Rapp smoothness is a 100-step bisection to 1e-30 on a smooth gap function."
       },
       "gaps": [
-        "Compare against a real SSPA/TWTA datasheet curve beyond the stated points.",
-        "Keep out of rftk or label as a choice.",
-        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
+        "Compare against a real SSPA/TWTA datasheet curve beyond the stated points (the construction is mathematical; no real-amplifier claim)."
       ],
       "deps": [
         "p1dbBelowPsatDb",
@@ -230,11 +357,12 @@
         "POLICY"
       ],
       "policyNotes": "amplifierFromDatasheet Saleh psat = P1dB + 4.115 dB src/amplifier/models.ts:162: Equipment behaviour assumption (real TWTA datasheets state Psat separately).",
-      "mathematicalDomain": "finite inputs; Rapp requires psatDbm; gap must be in the reachable range.",
-      "testedDomain": "yes.",
+      "mathematicalDomain": "finite gain and P1dB; Saleh: psatDbm is optional and must equal P1dB + 4.115 dB within 32 eps x max(1, |P1dB|, |Psat|), otherwise RftkDomainError; Rapp: psatDbm required and the P1dB-to-Psat gap in (1.448e-4, 67.336) dB (smoothness 0.2 to 30).",
+      "testedDomain": "Saleh gains 0 to 45 dB and P1dB -5 to 47.5 dBm; Rapp gains 20 to 35 dB with gaps 0.1 to 2.5 dB (smoothness 1.8 to 7.8) and a gap scan 0.01 to 60 dB; rejection of gaps <= 0, >= 68 dB and < 1.4e-4 dB.",
       "limitations": [
-        "A Saleh model derived from P1dB alone fixes Psat 4.115 dB above P1dB, which is not what real TWTAs print; stated as a model choice.",
-        "Equipment behaviour assumption (real TWTA datasheets state Psat separately)."
+        "Verifies that the model reproduces its inputs, not that it matches any real amplifier.",
+        "A Saleh model from P1dB alone fixes Psat 4.115 dB above P1dB, which real TWTA datasheets do not print.",
+        "OIP3 is not an input; the implied OIP3 is whatever the curve gives."
       ],
       "defects": []
     },

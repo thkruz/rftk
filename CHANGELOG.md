@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed (breaking for inconsistent input)
+
+- `amplifierFromDatasheet` with `kind: 'saleh'` now throws `RftkDomainError` when `psatDbm` is given and differs from the
+  only value a Saleh curve can realise, `p1dbDbm + p1dbBelowPsatDb('saleh')` (about P1dB + 4.115 dB), by more than
+  `32 eps max(1, |P1dB|, |Psat|)` (float64 evaluation error of the constant and the sum). Previously `psatDbm` was silently
+  ignored. Callers who passed an inconsistent `psatDbm` must remove it or use `kind: 'rapp'`; omitting `psatDbm` and
+  passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
+
 ### Added (additive; no existing behaviour changes)
 
 - `f1245Applicability(dOverLambda, gMaxDbi)` (`src/antenna/f1245.ts`): diagnostic that reports whether the printed F.1245-3

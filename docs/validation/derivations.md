@@ -458,3 +458,82 @@ Independent evidence: mpmath `quad` of `|c(phi)|^2` over `[0, 2 pi]` (50 digits)
 uniform phase (numpy, seeds 1 to 20, 1e6 draws each) whose pooled loss agrees with the analytic value to 0.0005 dB, with
 per-seed z scores of mean 0.18 and rms 0.68; and in the test a uniform phase-grid average of the complex coupling. All in
 `validation/benchmarks/link-closeout.py` and `test/link-closeout.test.ts`.
+
+## two-tone-envelope
+
+Rows: `twoToneResponse`, `carrierToIm3Db`. Method: apply a memoryless AM/AM and AM/PM curve (Rapp 1991 eqs. 11, 12, 14,
+see `amplifier-curves`) to the instantaneous envelope of two equal tones, and read the carrier and third-order lines from the
+output spectrum. Power is the squared complex-envelope amplitude in mW.
+
+Assumptions (the `sourceException`): (1) the device is memoryless in the envelope, so the output envelope and phase are
+`A(e(t))` and `Phi(e(t))` of the instantaneous input envelope `e(t)`; (2) the carrier is far above the beat spacing and the
+envelope bandwidth, so only the first zone is kept (harmonics at multiples of the carrier are filtered and play no part);
+(3) no frequency dependence of the curves; (4) equal tones, total power `P = 2 a^2` so each tone has power `a^2`.
+
+Derivation. Input `x(t) = a (cos w1 t + cos w2 t) = 2a cos(dw t / 2) cos(wc t)`, with `wc = (w1 + w2)/2`, `dw = w2 - w1`.
+The signed envelope is `x_e(t) = 2a cos(phi)`, `phi = dw t / 2`, period `2 pi` in `phi`. A memoryless odd curve gives
+`y_e(phi) = sgn(cos phi) A(2a |cos phi|) e^{j Phi(2a |cos phi|)}`, odd under `phi -> phi + pi`, so it holds only odd
+harmonics of `phi`: `y_e = sum_k c_k e^{j k phi}`, k odd. The terms `k = +-1` sit at `wc +- dw/2`, which are the two carriers
+`w1`, `w2`; the terms `k = +-3` sit at `wc +- 3 dw/2`, which are `2 w2 - w1` and `2 w1 - w2`, the third-order products.
+With AM/PM the coefficients `c_1` and `c_3` are complex and the lower and upper product powers are equal because `y_e` is
+a function of `|cos phi|`, even in `phi`. Per-tone power is `|c_1|^2` and IM3 power is `|c_3|^2`; rftk evaluates the
+coefficient integral with a 512-point midpoint rule.
+
+Small-signal check, hand derivation. For `A(r) = g r - k r^3`, `(2a cos phi)^3 = 2 a^3 (3 cos phi + cos 3 phi)`, so
+the IM3 amplitude is `k a^3` and each tone has `g a - 3 k a^3`, so C/IM3 rises 2 dB per dB (AN 150's TOI slope); and a real passband
+cubic `y = g x - c x^3` gives the carrier `g a - (9/4) c a^3` and IM3 `(3/4) c a^3`, which is the envelope result for
+`k = (3/4) c` (the identity `cos^3 = (3 cos + cos 3)/4` at the carrier). The test `a real passband cubic ...` evaluates the
+real record by FFT and compares it with those closed forms.
+
+Independent numerical check (`validation/benchmarks/two-tone-timedomain.py`, fixture
+`validation/fixtures/two-tone-timedomain.json`): a real two-tone record on a coherent grid (carrier bins 8000 and 8016 of 2^16
+and 2^18 samples; every spectral line is an integer bin, no window, no leakage), instantaneous envelope by the analytic signal
+(Hilbert transform), the curve applied sample by sample, then an FFT. It is a different computation from rftk's Fourier
+integral over the beat period: it works on a sampled real waveform. Reference noise: double precision over 2^16 to 2^18
+samples puts about 1e-14 of the carrier amplitude into any line, so the comparison tolerance for C/IM3 is
+`1e-9 + (20/ln 10) 1e-14 10^(C/IM3 / 20)` dB, 1e-9 dB where the reference is clean and about 7e-7 dB at 138 dB C/IM3. Rows
+above 140 dB C/IM3 are not used. Measured: rftk agrees with the record at every used row (Saleh with and without AM/PM, Rapp
+s = 1, 2, 5; -50 to +20 dBm total input, up to 14 dB past 1 dB compression and into saturation); the difference tracks the
+reference noise floor and is 1e-13 dB per tone.
+
+Where the assumption holds: any carrier well above the beat spacing and the curve's envelope bandwidth, a memoryless
+device with harmonics filtered. In the record the C/IM3 is unchanged to 1e-9 dB for carriers from 8008 bins down to 68 bins
+(4 beat spacings); at 2 beat spacings the sampled envelope picks up the negative-frequency image and C/IM3 moves by 0.2 dB
+(26.868 to 27.065 dB). Where it fails: devices with memory (bias or thermal), AM/PM or gain that depends on frequency
+across the tone spacing, in-band harmonic products when the carrier is below about 3 times the bandwidth, and any
+real-device effect the AM/AM curve does not contain. The model also differs from a real passband cubic beyond third order:
+with the matched cubic `c = (4/3) aA bA` the Saleh C/IM3 agrees to 8.7e-4 dB at -30 dBm total and is 0.006 dB off by -20 dBm.
+
+## amplifier-from-datasheet
+
+Row: `amplifierFromDatasheet`. A mathematical construction, not a standard: it builds the Saleh or Rapp curve whose
+small-signal gain `G`, output-referred 1 dB compression point `P1dB` and (Rapp) saturated output `Psat` equal the stated
+values. It makes no claim about any real amplifier.
+
+Existence and uniqueness. Write `x = bA r^2` (Saleh) or `u = v r / A0` (Rapp). Gain compression in dB depends on `x` (or on
+`u` and `s`) only: Saleh `C = 20 log10(1 + x)`, Rapp `C = (10/s) log10(1 + u^(2s))`. Both increase strictly with their argument, so
+1 dB compression fixes `x*` (or `u*`) uniquely. The output power there is `Pout = G + Pin - 1` with
+`Pin = 10 log10(x* / bA)` etc.; carrying it through, Saleh `P1dB = Psat - gap_S` with `gap_S = -10 log10(4 x* / (1 + x*)^2)`,
+`x* = 10^(1/20) - 1`, a constant (4.115 dB) that does not depend on `G` or `Psat`. So `G` fixes `aA`, `P1dB` fixes `Psat`
+(`bA` follows), and nothing is free: the map `(G, P1dB) -> (aA, bA)` is injective, with `Psat = P1dB + 4.115 dB`. Rapp:
+`G` fixes `v`, `Psat` fixes `A0`, and `P1dB` fixes `s` through `gap(s) = -(10 / ln 10) ln(1 - e^(-kappa s)) / s`,
+`kappa = ln 10 / 10`. With `w = kappa s`, `-ln(1 - e^(-w))` is positive and strictly decreasing in `w` and `1/s` is positive and
+strictly decreasing in `s`, so their product `gap(s)` is strictly decreasing: each gap has at most one `s`, and exactly one
+inside the range `gap(s)` takes.
+
+Feasibility. Saleh: every finite `(G, P1dB)` is realisable and `Psat` is not an input (a datasheet `Psat` other than
+`P1dB + 4.115 dB` cannot be realised, so `amplifierFromDatasheet` throws `RftkDomainError` for it). A stated Saleh `Psat` is
+accepted when `|Psat - (P1dB + gap_S)| <= 32 eps max(1, |P1dB|, |Psat|)`, `eps = 2^-52`. Basis: the gap is evaluated from
+`x = 10^0.05 - 1` with absolute error about 1.2e-16, and `d gap / dx = (10/ln 10)(2/(1+x) - 1/x)` is about 28 dB per unit, so the
+gap carries up to about 4.5e-15 dB (20 eps); the sum and difference add a few ulps of the largest operand. The bound is no wider
+than that, so a `Psat` rounded to a printed figure (for example 37.115 for P1dB 33) is rejected. Omitting `Psat` is unchanged. Rapp: the gap `Psat - P1dB` must lie in `(gap(30), gap(0.2))` =
+(1.448e-4 dB, 67.336 dB), the search range of `s`; a gap outside it (including `P1dB >= Psat`) is rejected with
+`RftkDomainError`. OIP3 is not an input; a built curve has an implied OIP3 that follows from `G`, `P1dB` and the shape.
+
+Independent numerical check (`validation/benchmarks/amplifier-datasheet.py`, fixture
+`validation/fixtures/amplifier-datasheet.json`): mpmath at 40 digits root-finds the free curve parameters so that the printed
+curves (eqs. 11 and 14) meet the datasheet requirements, with the 1 dB point itself root-found on each trial curve (nested
+bisection, no closed form). The test also evaluates the model rftk returns with a transcription of eqs. 11 and 14 and checks the
+small-signal gain, the 1 dB point (output = P1dB at input `P1dB - G + 1`) and the saturated output, to 1e-9 dB.
+
+Resolved (PR #26): for `kind: 'saleh'` a `psatDbm` that differs from `P1dB + gap_S` beyond the tolerance above now throws `RftkDomainError`; the former `it.fails` test is a normal test and regression tests cover exact, within-tolerance, just-outside and omitted `psatDbm`.

@@ -12,7 +12,7 @@ A defect with `inDomain` true blocks Verified.
 
 | Area | Verified | Implemented | Unverified | Missing | Policy | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| amplifier | 20 | 3 | 0 | 0 | 0 | 23 |
+| amplifier | 23 | 0 | 0 | 0 | 0 | 23 |
 | antenna | 18 | 0 | 2 | 12 | 0 | 32 |
 | core | 20 | 0 | 0 | 2 | 4 | 26 |
 | filters | 15 | 0 | 0 | 1 | 0 | 16 |
@@ -22,7 +22,7 @@ A defect with `inDomain` true blocks Verified.
 | modem | 43 | 0 | 0 | 7 | 0 | 50 |
 | oscillator | 3 | 0 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 191 | 3 | 2 | 60 | 4 | 260 |
+| **All** | 194 | 0 | 2 | 60 | 4 | 260 |
 
 200 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -36,8 +36,8 @@ A defect with `inDomain` true blocks Verified.
 
 | Export or id | Quantity | Units | Status | Source (publication, revision, section, equation) | Evidence: named tests / references (published, analytical, regression) | Mathematical domain | Tested domain (independent tests only) | Defects | Tolerance |
 | --- | --- | --- | --- | --- | --- | --- | --- | ---: | --- |
-| `amplifierFromDatasheet` | Amplifier model from gain, P1dB and (Rapp) Psat |  | Implemented | rftk construction on top of the Saleh/Rapp P1dB gaps (not from a standard). | 0 named (0 / 1 / 1) | finite inputs; Rapp requires psatDbm; gap must be in the reachable range. | yes. | 0 | 1e-9. |
-| `carrierToIm3Db` | C/IM3 of the curve for two equal tones | dB | Implemented | As twoToneResponse. | 0 named (0 / 1 / 0) | As twoToneResponse. | as above. | 0 | 1e-9. |
+| `amplifierFromDatasheet` | Amplifier model from gain, P1dB and (Rapp) Psat |  | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 5 named (0 / 5 / 0) | finite gain and P1dB; Saleh: psatDbm is optional and must equal P1dB + 4.115 dB within 32… | Saleh gains 0 to 45 dB and P1dB -5 to 47.5 dBm; Rapp gains 20 to 35 dB with gaps 0.1 to 2… | 0 | 1e-9 dB on levels; 1e-9 relative on Rapp smoothne… |
+| `carrierToIm3Db` | C/IM3 of the curve for two equal tones | dB | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 2 named (0 / 2 / 0) | As twoToneResponse. | As twoToneResponse; C/IM3 from 7 dB (past saturation) to 140 dB. | 0 | 1e-9 dB + (20/ln10) 1e-14 10^(C/IM3/20) dB |
 | `carrierToIm3FromOip3Db` | C/IM3 on the intercept line: 2 (OIP3 - Pout per tone), dB | dB | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), chapter 6 Dynamic range (third-order dis… [keysight-an150] | 3 named (3 / 0 / 0) | Finite dBm values for per-tone output and OIP3; valid only well below compression (the li… | OIP3 +12.5 dBm with per-tone output -30 and -40 dBm (the printed example), OIP3 +15 and +… | 0 | 1e-12 dB (printed values are exact in this arithm… |
 | `compressionDb` | Gain compression (small-signal gain minus actual gain), dB | dB | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 1 named (0 / 1 / 0) | finite inputDbm. | -40 to 0 dBm drive, Saleh and Rapp s = 2. | 0 | abs 1e-9 dB or rel 1e-12 against 40-digit mpmath |
 | `envelopeResponse` | Envelope amplitude and phase for a model with gain and Psat parameterisation |  | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 2 named (0 / 2 / 0) | finite gainDb and psatDbm, Rapp smoothness > 0, input amplitude r >= 0. | (G, Psat) = (0, 0), (20, 30), (-3, 10) dBm; drive -40 to +10 dBm; Rapp s = 2, 3. | 0 | abs 1e-9 dB or rel 1e-12 against 40-digit mpmath |
@@ -58,7 +58,7 @@ A defect with `inDomain` true blocks Verified.
 | `salehAmplitude` | Saleh AM/AM A(r) = aA r/(1 + bA r^2) |  | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 2 named (0 / 2 / 0) | A >= 0, aA > 0, bA > 0 (enforced); amplitude in the units of the input. | A = 0.1 to 4 with aA = 1, bA = 0.25; the same curve through gain/Psat pairs in the conver… | 0 | abs 1e-9 dB or rel 1e-12 against 40-digit mpmath |
 | `salehPhaseRad` | Saleh AM/PM Phi(r) = aP r^2/(1 + bP r^2), rad |  | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 2 named (0 / 2 / 0) | A >= 0, bPhi >= 0, aPhi finite (enforced); output in radians. | A = 0.1 to 4 with the paper aPhi, bPhi; the Fig. 1 reading (42.56 deg at +10 dB, 59.59 de… | 0 | abs 1e-9 dB or rel 1e-12 against 40-digit mpmath |
 | `salehSaturationInputDbm` | Saleh saturating input, dBm: Psat - G + 10 log10 4 | dBm | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 1 named (0 / 1 / 0) | Saleh model only (Rapp throws). | 30 dB / 40 dBm Saleh. | 0 | abs 1e-9 dB or rel 1e-12 against 40-digit mpmath |
-| `twoToneResponse` | Two-equal-tone per-tone output, IM3 level and C/IM3 through a memoryless curve … |  | Implemented | Memoryless envelope nonlinearity two-tone analysis (Fourier coefficients at 1/2 and 3/2 beat units); Saleh/Rapp curves as above. … | 0 named (0 / 1 / 0) | finite total input; the benchmark shares the same envelope model assumption (sign of x ca… | partial: IBO 3 to 50 dB for Saleh; hard-limiter (s = 200) finiteness. | 0 | 1e-9 dB. |
+| `twoToneResponse` | Two-equal-tone per-tone output, IM3 level and C/IM3 through a memoryless curve … |  | Verified | C. Rapp, "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system", Proc. 2nd European Conf. … [rapp-1991] | 7 named (0 / 7 / 0) | finite total input power; equal tones; carrier well above the beat spacing and the curve'… | Saleh with and without AM/PM and Rapp s = 1, 2, 5 (gain 30 dB, Psat 40 dBm), -50 to +20 d… | 0 | 1e-9 dB + (20/ln10) 1e-14 10^(C/IM3/20) dB; 1e-9 … |
 
 ## antenna
 

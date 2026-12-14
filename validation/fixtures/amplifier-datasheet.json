@@ -1,0 +1,84 @@
+{
+ "schema": "rftk-amplifier-datasheet/1",
+ "generator": "validation/benchmarks/amplifier-datasheet.py",
+ "cases": [
+  {
+   "kind": "saleh",
+   "gainDb": 30,
+   "p1dbDbm": 33,
+   "psatDbm": 37.115144895103406
+  },
+  {
+   "kind": "saleh",
+   "gainDb": 20,
+   "p1dbDbm": 10,
+   "psatDbm": 14.115144895103404
+  },
+  {
+   "kind": "saleh",
+   "gainDb": 10,
+   "p1dbDbm": -5,
+   "psatDbm": -0.8848551048965971
+  },
+  {
+   "kind": "saleh",
+   "gainDb": 45,
+   "p1dbDbm": 47.5,
+   "psatDbm": 51.615144895103406
+  },
+  {
+   "kind": "saleh",
+   "gainDb": 0,
+   "p1dbDbm": 20,
+   "psatDbm": 24.115144895103402
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 30,
+   "p1dbDbm": 38,
+   "psatDbm": 40,
+   "smoothness": 2.089876402499787
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 30,
+   "p1dbDbm": 37.5,
+   "psatDbm": 40,
+   "smoothness": 1.8439224777674892
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 20,
+   "p1dbDbm": 39.9,
+   "psatDbm": 40,
+   "smoothness": 7.827241530201455
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 25,
+   "p1dbDbm": 30,
+   "psatDbm": 31,
+   "smoothness": 3.010299956639812
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 35,
+   "p1dbDbm": 36,
+   "psatDbm": 36.3,
+   "smoothness": 5.201932698428323
+  },
+  {
+   "kind": "rapp",
+   "gainDb": 30,
+   "p1dbDbm": 38.5,
+   "psatDbm": 40.0,
+   "smoothness": 2.4424684688401133
+  }
+ ],
+ "rappGapDb": {
+  "gapAtS0p2": 67.33579699482712,
+  "gapAtS30": 0.0001448372580058971,
+  "gapAtS1": 6.868253243801155,
+  "gapAtS2": 2.1646171666812415
+ }
+}

@@ -167,10 +167,25 @@ export function amplifierFromDatasheet(params: {
   requireFinite('gainDb', params.gainDb);
   requireFinite('p1dbDbm', params.p1dbDbm);
   if (params.kind === 'saleh') {
+    const psatDbm = params.p1dbDbm + p1dbBelowPsatDb('saleh');
+    if (params.psatDbm !== undefined) {
+      requireFinite('psatDbm', params.psatDbm);
+      // The Saleh family has one P1dB-to-Psat gap, so a stated Psat is either that value or unrealisable. Tolerance:
+      // the gap is evaluated as 10^0.05 - 1 (about 1e-16 absolute, 1e-15 relative after the subtraction), amplified by
+      // d(gap)/dx ~ 28 dB per unit x, so the gap carries up to about 4.5e-15 dB (20 eps); the sum and the difference
+      // add a few ulps of the largest operand. 32 eps x max(1, |P1dB|, |Psat|) covers both and nothing more (1.3e-13 dB
+      // at 37 dBm), so a Psat that is merely rounded to a printed figure is rejected.
+      const tol = 32 * Number.EPSILON * Math.max(1, Math.abs(params.p1dbDbm), Math.abs(params.psatDbm));
+      if (Math.abs(params.psatDbm - psatDbm) > tol) {
+        throw new RftkDomainError(
+          `psatDbm ${params.psatDbm} is not realisable by a Saleh curve: P1dB ${params.p1dbDbm} dBm fixes Psat at ${psatDbm} dBm (P1dB + ${p1dbBelowPsatDb('saleh')} dB); omit psatDbm or use kind 'rapp'`,
+        );
+      }
+    }
     return {
       kind: 'saleh',
       gainDb: params.gainDb,
-      psatDbm: params.p1dbDbm + p1dbBelowPsatDb('saleh'),
+      psatDbm,
       smoothness: 1,
       ...(params.amPm ? { amPm: params.amPm } : {}),
     };
