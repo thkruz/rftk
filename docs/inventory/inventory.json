@@ -3339,5 +3339,124 @@
     "status": "not-started",
     "duplicates": [],
     "notes": "test/helpers contains only css-escape and sim-time (no RF helpers)."
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "FILT-BUTTER-02",
+    "supersedes": "FILT-BUTTER-01",
+    "quantity": "Butterworth band-pass |H|^2, attenuation dB, 20n dB/decade roll-off, insertion-loss-added transmission, notch response",
+    "implementation": [
+      "src/filters/butterworth.ts"
+    ],
+    "inputUnits": "Hz, order, dB",
+    "outputUnits": "power ratio, dB",
+    "assumptions": "Narrow-band low-pass-prototype mapping (W << f0), amplitude only. Insertion loss is a caller input; no SignalRange bandwidth table.",
+    "validity": "order integer >= 1, bandwidthHz > 0, notch depthDb >= 0",
+    "references": [
+      "Butterworth low-pass prototype |H|^2 = 1/(1+x^2n) (standard textbook form)"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "W much smaller than f0; any order >= 1",
+    "tolerance": "1e-12 relative (float allowance)",
+    "tests": [
+      "test/filters.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "FILT-ENBW-01",
+    "quantity": "Equivalent noise bandwidth of an n-pole Butterworth band-pass and filtered thermal noise power k T ENBW G",
+    "implementation": [
+      "src/filters/butterworth.ts"
+    ],
+    "inputUnits": "Hz, order, K",
+    "outputUnits": "Hz, W",
+    "assumptions": "White input noise; ENBW = W (pi/2n)/sin(pi/2n) for the narrow-band mapping.",
+    "validity": "order integer >= 1, bandwidthHz > 0",
+    "references": [
+      "closed-form integral of 1/(1+x^2n)"
+    ],
+    "validation": "analytical (closed form plus independent numerical integration)",
+    "operatingDomain": "W much smaller than f0",
+    "tolerance": "1e-14 relative closed form; 1e-4 absolute vs trapezoid",
+    "tests": [
+      "test/filters.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "MIX-PLAN-01",
+    "supersedes": "MIX-IMAGE-01 (frequency math only; image rejection and spurs not ported)",
+    "quantity": "Mixer frequency plan: IF = |RF - LO|, spectral inversion, image 2 LO - RF, up-conversion LO +/- IF, LO fractional frequency error",
+    "implementation": [
+      "src/mixers/frequency-plan.ts"
+    ],
+    "inputUnits": "Hz, ppm as fraction",
+    "outputUnits": "Hz, boolean",
+    "assumptions": "Ideal multiplier; sideband chosen by the caller; no spurs or conversion loss.",
+    "validity": "all frequencies > 0; image needs RF < 2 LO; lower sideband needs LO > IF",
+    "references": [
+      "mixer frequency relations (textbook)"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "ideal mixer",
+    "tolerance": "exact to float (1e-3 Hz property tolerance at GHz)",
+    "tests": [
+      "test/mixers.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "LO-PN-02",
+    "supersedes": "LO-PN-01 (math only; class values and loop fraction stay in SignalRange)",
+    "quantity": "Phase-noise residual jitter 2 int L(f) df over [f1, f2] for plateau-plus-1/f^2 profile, SNR ceiling, power combination",
+    "implementation": [
+      "src/oscillator/phase-noise.ts"
+    ],
+    "inputUnits": "dBc/Hz, Hz",
+    "outputUnits": "rad^2, dB, dBc/Hz",
+    "assumptions": "Caller supplies corner, loop bandwidth and band edges.",
+    "validity": "f1 > 0, f2 >= f1, corner > 0",
+    "references": [
+      "closed-form integral of a piecewise-flat / 1/f^2 SSB profile"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "small-angle (sigma^2 << 1)",
+    "tolerance": "1e-12 relative",
+    "tests": [
+      "test/phase-noise.test.ts"
+    ],
+    "status": "ported"
   }
 ]
