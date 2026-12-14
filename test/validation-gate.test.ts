@@ -283,13 +283,13 @@ describe('validation gate', () => {
       sourceException: 'definition, no printed equation',
       ...extra,
     });
-    const run = (source: MatrixRow['source'], opts: { derivationDoc?: string; pending?: string[] } = {}): string[] => {
+    const run = (source: MatrixRow['source'], opts: { derivationDoc?: string; pending?: string[]; baseline?: string[] } = {}): string[] => {
       const rows = [verified('A', [goodTest()], { source }), row({ id: 'fa' }), row({ id: 'fb' })];
       const root = fixture(rows, { testFixture: 'good.test.ts.txt' });
       if (opts.derivationDoc !== undefined) writeFileSync(join(root, 'docs', 'validation', 'derivations.md'), opts.derivationDoc);
       if (opts.pending)
         writeFileSync(join(root, 'docs', 'validation', 'source-class-pending.json'), JSON.stringify({ rows: opts.pending }));
-      return checkMatrix({ root });
+      return checkMatrix({ root, ...(opts.baseline ? { pendingBaseline: opts.baseline } : {}) });
     };
 
     it('fails a Verified row that uses a sourceException without a sourceClass', () => {
@@ -297,10 +297,20 @@ describe('validation gate', () => {
     });
 
     it('lets a pending row skip the sourceClass, and rejects a stale pending entry', () => {
-      expect(run(exceptionSource({}), { pending: ['A'] })).toEqual([]);
-      expect(has(run(exceptionSource({ sourceClass: 'published-definition' }), { pending: ['A'] }), 'no longer needs the exemption')).toBe(
-        true,
-      );
+      expect(run(exceptionSource({}), { pending: ['A'], baseline: ['A'] })).toEqual([]);
+      expect(
+        has(
+          run(exceptionSource({ sourceClass: 'published-definition' }), { pending: ['A'], baseline: ['A'] }),
+          'no longer needs the exemption',
+        ),
+      ).toBe(true);
+    });
+
+    it('refuses a pending id that is not in the frozen baseline, and accepts a removal', () => {
+      const added = run(exceptionSource({}), { pending: ['A', 'B'], baseline: ['A'] });
+      expect(has(added, 'B is not in the frozen baseline')).toBe(true);
+      expect(run(exceptionSource({}), { pending: ['A'], baseline: ['A', 'Z'] })).toEqual([]);
+      expect(has(run(exceptionSource({}), { pending: ['A'], baseline: [] }), 'A is not in the frozen baseline')).toBe(true);
     });
 
     it('fails independently-derived without a derivation path', () => {

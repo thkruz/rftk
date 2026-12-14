@@ -285,6 +285,8 @@ export interface GateOptions {
   mdPath?: string;
   /** Skip the MATRIX.md freshness check (fixtures). */
   checkMd?: boolean;
+  /** Fixtures only: replaces the frozen pending baseline. */
+  pendingBaseline?: readonly string[];
 }
 
 /** Markers that name a class of test, not a test. */
@@ -353,18 +355,51 @@ function listTestFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+/** Frozen 2026-12-14: the only rows that may ever be listed in the pending file. It cannot grow. */
+export const PENDING_SOURCE_CLASS_BASELINE: readonly string[] = [
+  'firstSidelobeLevelDbi',
+  's465EnvelopeDbi',
+  's580EnvelopeDbi',
+  'BOLTZMANN_J_PER_K',
+  'DEG_TO_RAD',
+  'REFERENCE_TEMPERATURE_K',
+  'SPEED_OF_LIGHT_M_PER_S',
+  'dbmToDbw',
+  'dbmToWatts',
+  'dbwToDbm',
+  'dbwToWatts',
+  'wattsToDbm',
+  'wattsToDbw',
+  'analyzerNoiseFloorDbm',
+  'GAUSSIAN_RBW_ENBW_FACTOR',
+  'BOLTZMANN_DBW_PER_K_HZ',
+  'informationRateBpsAtEfficiency',
+  'DVB_S2_KBCH_NORMAL',
+  'rootRaisedCosineSpectrum',
+  'P676_ANNEX2_ELEVATION_RANGE_DEG',
+  'P676_ANNEX2_FREQUENCY_RANGE_GHZ',
+  'P676_FREQUENCY_RANGE_GHZ',
+  'P618_RAIN_FREQUENCY_RANGE_GHZ',
+  'P618_RAIN_PERCENT_RANGE',
+  'P838_FREQUENCY_RANGE_GHZ',
+  'SMOOTH_EARTH_DEFAULT_RADIUS_KM',
+  'SMOOTH_EARTH_GEOMETRIC_RADIUS_KM',
+];
+
 const PENDING_SOURCE_CLASS_FILE = 'docs/validation/source-class-pending.json';
 
 /**
  * Rows allowed to use a sourceException without a sourceClass until the backfill. The list may only shrink: an id
  * that no longer needs the exemption (it has a sourceClass, is not Verified, or has no sourceException) is an error.
  */
-function readPendingSourceClass(root: string, rows: MatrixRow[], errors: string[]): Set<string> {
+function readPendingSourceClass(root: string, rows: MatrixRow[], errors: string[], baseline: readonly string[]): Set<string> {
   const path = join(root, PENDING_SOURCE_CLASS_FILE);
   if (!existsSync(path)) return new Set();
   const ids = (JSON.parse(readFileSync(path, 'utf8')) as { rows: string[] }).rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const frozen = new Set(baseline);
   for (const id of ids) {
+    if (!frozen.has(id)) errors.push(`${PENDING_SOURCE_CLASS_FILE}: ${id} is not in the frozen baseline (no new source-class exemptions)`);
     const r = byId.get(id);
     if (!r) errors.push(`${PENDING_SOURCE_CLASS_FILE}: names unknown row ${id}`);
     else if (r.source.sourceClass || r.status !== 'Verified' || !(r.source.sourceException ?? '').trim())
@@ -445,7 +480,7 @@ export function checkMatrix(opts: GateOptions): string[] {
   const scans = new Map<string, TestFileScan | null>();
   const texts = new Map<string, string>();
 
-  const pendingSourceClass = readPendingSourceClass(root, matrix.rows, errors);
+  const pendingSourceClass = readPendingSourceClass(root, matrix.rows, errors, opts.pendingBaseline ?? PENDING_SOURCE_CLASS_BASELINE);
 
   for (const row of matrix.rows) {
     if (ids.has(row.id)) errors.push(`${row.id}: duplicate row id`);
