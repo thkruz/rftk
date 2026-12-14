@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-45 entries.
+47 entries.
 
 ## rapp-1991
 
@@ -375,7 +375,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 5.6: root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
-- Rows: `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `rootRaisedCosineSpectrum`
+- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`
 
 ## neets-module-12
 
@@ -415,7 +415,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - chapter 7, 7.2.2, 7.6.2: erfc definition and series branch
   - 5.4.12, polygamma and zeta chapters (25), Beta and Gamma functions (5): Euler gamma, log-detected noise bias and standard deviation, Butterworth noise bandwidth
-- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`
+- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`, `qFunction`
 
 ## abramowitz-stegun-1964
 
@@ -511,7 +511,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - chapter 4 and as cited: Q function, error-rate formulas (as cited by Implemented rows)
 - Notes: Cited by matrix rows; not read for this validation.
-- Rows: `bpskBitErrorRate`, `mpskBitErrorRateApprox`, `mpskSymbolErrorRateApprox`, `qpskBitErrorRate`, `qpskSymbolErrorRate`, `squareQamBitErrorRateApprox`, `squareQamSymbolErrorRate`, `raisedCosineImpulse`, `raisedCosineSpectrum`, `rootRaisedCosineImpulse`
+- Rows: `squareQamBitErrorRateApprox`, `squareQamSymbolErrorRate`, `raisedCosineImpulse`, `rootRaisedCosineImpulse`
 
 ## balanis-antenna-theory-4e
 
@@ -651,5 +651,35 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - as cited: polarization efficiency; not read
 - Notes: Cited by the matrix; not read.
+- Rows: none cite this entry by refId
+
+## nrao-25m-memo-134
+
+- Title: The Performance and Economics of Radome-Enclosed Antenna Subsystems
+- Type: report
+- Authors: Electronic Space Systems Corporation, ESSCO Collins Ltd
+- Edition or revision: 25 m millimeter-wave telescope memo no. 134, January 1980
+- Year: 1980
+- URL: https://library.nrao.edu/public/memos/25/25M/25M_134.pdf
+- Retrieved: 2026-12-14 (downloaded)
+- Locations used:
+  - Figure 1 (PDF page 7, printed page 5): aperture blockage efficiency K = G/G0 = (1/A0^2)[A0 - A1 - ICR (A2 + A3)]^2 with illumination-weighted areas and ICR the average induced current ratio; K = 0.83 (about -0.8 dB, exposed) and K = 0.94 (about -0.3 dB, radome-enclosed) for a 13.7 m reflector
+  - section I.A (PDF page 6): efficiency factors
+  - section I.B (PDF pages 10 to 11): support blockage, sidelobes and noise temperature
+- Notes: Scanned PDF with a text layer; the Figure 1 formula was read from the page image. Context for blockageEfficiency, not an independent check of (1 - a)^2: the printed K values rest on areas and ICR values the memo does not give. Cites Ruze (CAMROC TM 19, MIT Lincoln Laboratory, 1967) and Lantz (NASA Goddard, 1969), not read.
+- Rows: none cite this entry by refId
+
+## lundberg-adc-testing-2002
+
+- Title: Analog-to-Digital Converter Testing
+- Type: report
+- Authors: K. H. Lundberg
+- Edition or revision: MIT 2002
+- Year: 2002
+- URL: https://web.mit.edu/klund/www/papers/UNP_A2Dtest.pdf
+- Retrieved: 2026-12-14 (downloaded)
+- Locations used:
+  - section 1.2 Resolution and Quantization Noise, Figure 5: E{e^2} = VQ^2/12, full-scale sine SNR = 6.02 N + 1.76 dB; Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB for 6 to 16 bits; FFT-bin spread of the noise over fs/2
+- Notes: PDF read with pypdf; url verified to resolve 2026-12-14.
 - Rows: none cite this entry by refId
 

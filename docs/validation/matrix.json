@@ -7977,7 +7977,8 @@
         "section": "docs/validation/modem-notes.md section 3",
         "equation": null,
         "sourceException": "Numeric ratio of the printed label; no equation in a publication.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8536,7 +8537,9 @@
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
         "equation": "Pb = Q(sqrt(2 Eb/N0)) (derived)",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets",
+        "sourceException": "Derivation, no numbered publication equation: ideal coherent detection, matched filter, perfect carrier and timing, AWGN of one-sided density N0, equiprobable symbols, Gray mapping where a bit rate is stated (docs/validation/modem-notes.md section 1)."
       },
       "status": "Verified",
       "evidence": [
@@ -8643,7 +8646,9 @@
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
         "equation": "BER ~ SER / log2 M (derived); exact Gray BER from wedge probabilities of the envelope-phase density",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets",
+        "sourceException": "Derivation, no numbered publication equation: ideal coherent detection, matched filter, perfect carrier and timing, AWGN of one-sided density N0, equiprobable symbols, Gray mapping where a bit rate is stated (docs/validation/modem-notes.md section 1)."
       },
       "status": "Verified",
       "evidence": [
@@ -8691,7 +8696,9 @@
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
         "equation": "SER ~ 2 Q(sqrt(2 Es/N0) sin(pi/M)) (derived); exact reference by Craig integral and the phase density",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets",
+        "sourceException": "Derivation, no numbered publication equation: ideal coherent detection, matched filter, perfect carrier and timing, AWGN of one-sided density N0, equiprobable symbols, Gray mapping where a bit rate is stated (docs/validation/modem-notes.md section 1)."
       },
       "status": "Verified",
       "evidence": [
@@ -8749,7 +8756,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Q(x) = erfc(x / sqrt 2) / 2 by substitution t = sqrt 2 s in the Gaussian tail integral); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "Q(x) = erfc(x/sqrt(2))/2, from DLMF 7.2.2 (derived)"
+        "equation": "Q(x) = erfc(x/sqrt(2))/2, from DLMF 7.2.2 (derived)",
+        "refId": "nist-dlmf"
       },
       "status": "Verified",
       "evidence": [
@@ -8806,7 +8814,9 @@
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
         "equation": "Pb = Q(sqrt(Es/N0)) (derived)",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets",
+        "sourceException": "Derivation, no numbered publication equation: ideal coherent detection, matched filter, perfect carrier and timing, AWGN of one-sided density N0, equiprobable symbols, Gray mapping where a bit rate is stated (docs/validation/modem-notes.md section 1)."
       },
       "status": "Verified",
       "evidence": [
@@ -8854,7 +8864,9 @@
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
         "equation": "SER = 1 - (1 - Q(sqrt(Es/N0)))^2 = 2p - p^2 (derived)",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#1-error-rates-over-awgn-srcmodemerror-ratets",
+        "sourceException": "Derivation, no numbered publication equation: ideal coherent detection, matched filter, perfect carrier and timing, AWGN of one-sided density N0, equiprobable symbols, Gray mapping where a bit rate is stated (docs/validation/modem-notes.md section 1)."
       },
       "status": "Verified",
       "evidence": [
@@ -9558,7 +9570,7 @@
         "equation": null,
         "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. The raised cosine is the square of H.",
         "sourceClass": "published-definition",
-        "refId": "proakis-salehi-digital-communications-5e"
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -9710,7 +9722,8 @@
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
         "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Unit energy by Parseval: the integral of H^2 over f is Rs, checked by quadrature.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [

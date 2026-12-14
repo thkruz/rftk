@@ -971,6 +971,57 @@
         }
       ],
       "notes": "Cited by the matrix; not read."
+    },
+    {
+      "id": "nrao-25m-memo-134",
+      "type": "report",
+      "title": "The Performance and Economics of Radome-Enclosed Antenna Subsystems",
+      "authors": [
+        "Electronic Space Systems Corporation",
+        "ESSCO Collins Ltd"
+      ],
+      "organisation": "National Radio Astronomy Observatory",
+      "edition": "25 m millimeter-wave telescope memo no. 134, January 1980",
+      "year": 1980,
+      "url": "https://library.nrao.edu/public/memos/25/25M/25M_134.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "Figure 1 (PDF page 7, printed page 5)",
+          "used": "aperture blockage efficiency K = G/G0 = (1/A0^2)[A0 - A1 - ICR (A2 + A3)]^2 with illumination-weighted areas and ICR the average induced current ratio; K = 0.83 (about -0.8 dB, exposed) and K = 0.94 (about -0.3 dB, radome-enclosed) for a 13.7 m reflector"
+        },
+        {
+          "where": "section I.A (PDF page 6)",
+          "used": "efficiency factors"
+        },
+        {
+          "where": "section I.B (PDF pages 10 to 11)",
+          "used": "support blockage, sidelobes and noise temperature"
+        }
+      ],
+      "notes": "Scanned PDF with a text layer; the Figure 1 formula was read from the page image. Context for blockageEfficiency, not an independent check of (1 - a)^2: the printed K values rest on areas and ICR values the memo does not give. Cites Ruze (CAMROC TM 19, MIT Lincoln Laboratory, 1967) and Lantz (NASA Goddard, 1969), not read."
+    },
+    {
+      "id": "lundberg-adc-testing-2002",
+      "type": "report",
+      "title": "Analog-to-Digital Converter Testing",
+      "authors": [
+        "K. H. Lundberg"
+      ],
+      "organisation": "Massachusetts Institute of Technology",
+      "edition": "MIT 2002",
+      "year": 2002,
+      "url": "https://web.mit.edu/klund/www/papers/UNP_A2Dtest.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 1.2 Resolution and Quantization Noise, Figure 5",
+          "used": "E{e^2} = VQ^2/12, full-scale sine SNR = 6.02 N + 1.76 dB; Figure 5 prints 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB for 6 to 16 bits; FFT-bin spread of the noise over fs/2"
+        }
+      ],
+      "notes": "PDF read with pypdf; url verified to resolve 2026-12-14."
     }
   ]
 }
