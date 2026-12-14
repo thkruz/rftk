@@ -1789,6 +1789,17 @@
           "class": "analytical",
           "origin": "test/antenna.test.ts: [analytical] AR = 1 ideal, AR = infinity gives 0.5, the two sum to 1; r = 1.4125 test compares against the same formula typed in the test (tautology). My independent check by Poincare-sphere (Stokes) geometry, written from scratch: efficiency = (1 + s3)/2 with s3 = 2r/(1+r^2) gives AR 3 dB matched loss 0.12517 dB, opposite hand 15.4654 dB; rftk returns 0.12516696725293822 and 15.465378993322398 (agree to 1e-12).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: Jones-vector inner product |<e_antenna, e_wave>|^2 in Python (ellipse r : 1 against an ideal circular wave); AR 3 dB gives 0.971590597445697 matched (0.125166967252938 dB), 0.028409402554303 opposite. No retyped rftk formula.",
+          "independent": true,
+          "describe": [
+            "polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
@@ -1796,24 +1807,18 @@
         "justification": "1e-12 (closed form)."
       },
       "gaps": [
-        "Add my Stokes derivation as an independent benchmark in validation/benchmarks; add a published AR vs polarization-loss table (Stutzman or a datasheet); fix the test title (see uncertainties)."
+        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
       ],
       "deps": [],
       "auditRows": [
         "ANT-POL-02"
       ],
       "mathematicalDomain": "AR >= 1 (NaN or < 1 throws), +Infinity accepted.",
-      "testedDomain": "yes: 1, Infinity.",
+      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
       "limitations": [
-        "DISCREPANCY in the test, not the code: test/antenna.test.ts line 256 is titled \"AR 3 dB (r = 1.4125): matched ... = 0.9859 (0.0617 dB)\" but the formula (and the assertion that runs) gives efficiency 0.97163 (0.1252 dB). The title numbers are wrong by 2x. Because the assertion compares with the same formula typed in the test, it cannot catch this. Also only an ideal circular wave is handled (no wave axial ratio, no tilt, general case is Missing, inventory ANT-POL-02)."
+        "Test title corrected 2026-12-14 (0.9859 and 0.0617 dB were wrong; 0.9716 and 0.1252 dB are right). The code was never at fault. Only an ideal circular wave is handled; the general ellipse case is Missing (inventory ANT-POL-02)."
       ],
-      "defects": [
-        {
-          "summary": "The test titled \"AR 3 dB (r = 1.4125): matched ... = 0.9859 (0.0617 dB)\" asserts the formula value 0.97163 (0.1252 dB); the title numbers are wrong and the assertion retypes the formula, so it cannot catch this. The code is not at fault.",
-          "inDomain": false,
-          "evidence": "Audit row ANT-POL-01; test/antenna.test.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "circularPolarizationLossDb",
@@ -1839,6 +1844,17 @@
           "class": "analytical",
           "origin": "test/antenna.test.ts: as circularPolarizationEfficiency; 18 dB opposite-hand rejection gives 0.07 dB matched (hand-derived). My Stokes check agrees (see above).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: Jones-vector inner product |<e_antenna, e_wave>|^2 in Python (ellipse r : 1 against an ideal circular wave); AR 3 dB gives 0.971590597445697 matched (0.125166967252938 dB), 0.028409402554303 opposite. No retyped rftk formula.",
+          "independent": true,
+          "describe": [
+            "polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
@@ -1846,7 +1862,7 @@
         "justification": "1e-10."
       },
       "gaps": [
-        "As efficiency."
+        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
       ],
       "deps": [
         "circularPolarizationEfficiency"
@@ -1855,17 +1871,11 @@
         "ANT-POL-02"
       ],
       "mathematicalDomain": "As efficiency; +Infinity for opposite hand at r = 1.",
-      "testedDomain": "yes.",
+      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
       "limitations": [
-        "See the 0.0617 vs 0.1252 dB title discrepancy."
+        "Title of the 3 dB test corrected 2026-12-14; code unchanged."
       ],
-      "defects": [
-        {
-          "summary": "Shares the mis-titled 3 dB axial-ratio test (0.0617 dB in the title, 0.1252 dB asserted); code not at fault",
-          "inDomain": false,
-          "evidence": "Audit row ANT-POL-01; test/antenna.test.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "linearOnCircularLossDb",

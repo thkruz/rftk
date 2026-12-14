@@ -265,12 +265,13 @@ describe('polarization mismatch', () => {
       expect(m + o).toBeCloseTo(1, 12);
     }
   });
-  it('[analytical] AR 3 dB (r = 1.4125): matched (1+r)^2 / (2(1+r^2)) written out = 0.9859 (0.0617 dB)', () => {
+  it('[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python', () => {
+    // validation/benchmarks/antenna-misc.py: |<e_antenna, e_wave>|^2 for a unit Jones ellipse (r : 1) and an ideal circular wave
     const r = 10 ** (3 / 20);
-    const m = (1 + r) ** 2 / (2 * (1 + r * r));
-    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'matched' })).toBeCloseTo(m, 12);
-    expect(rf.circularPolarizationLossDb({ axialRatio: r, hand: 'matched' })).toBeCloseTo(-10 * Math.log10(m), 12);
     expect(rf.axialRatioDbToLinear(3)).toBeCloseTo(r, 12);
+    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'matched' })).toBeCloseTo(0.971590597445697, 12);
+    expect(rf.circularPolarizationLossDb({ axialRatio: r, hand: 'matched' })).toBeCloseTo(0.125166967252938, 12);
+    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'opposite' })).toBeCloseTo(0.028409402554303, 12);
   });
   it('[analytical] axialRatioFromOppositeHandLossDb inverts the opposite-hand loss (round trip at 10 to 40 dB)', () => {
     for (const xdb of [3.5, 10, 18, 25, 30, 40]) {

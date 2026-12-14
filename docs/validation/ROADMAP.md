@@ -34,7 +34,7 @@ In-domain defects:
 
 Defects outside the valid input domain (documentation, citation, test, internal helper):
 
-- `circularPolarizationEfficiency`, `circularPolarizationLossDb`: the 3 dB axial-ratio test title says 0.9859 (0.0617 dB); the asserted and correct value is 0.97163 (0.1252 dB). Fix the title and replace the retyped formula with an independent value.
+- Done (2026-12-14): `circularPolarizationEfficiency`, `circularPolarizationLossDb`: 3 dB axial-ratio test retitled 0.9716 (0.1252 dB) and now asserts Jones-vector values computed in Python.
 - Done (2026-12-14): `firstSidelobeLevelDbi`: cited as ITU-R F.699-6 recommends 2.1/2.2 (math matches; later revisions not read).
 - `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` has no NaN guard and `normalIntervalProbability` does not check lo <= hi; merge the duplicate `erfc` with the modem one.
 - `dopplerShiftHz`: the docstring overstates the first-order error by 2x.
