@@ -1247,7 +1247,7 @@
       "quantity": "Composite dish pattern gain for off-axis loss, dBi: min(peak, max(main lobe, min(G1, envelope)))",
       "units": "dBi",
       "source": {
-        "publication": "Engineering composite assembled by rftk from the three pieces above (docstring: \"not a standard pattern\"). The default envelope rule (S.580 when D/lambda > 50, S.465 below) is stated in the code to be a a consuming simulator selection rule; S.580-6 Note 3 restricts S.580 to D/lambda >= 50, which supports it except at exactly 50.",
+        "publication": "Engineering composite assembled by rftk from the three pieces above (docstring: \"not a standard pattern\"). The default envelope rule (S.580 when D/lambda >= 50, S.465 below) is stated in the code to be a a consuming simulator selection rule; S.580-6 Note 3 restricts S.580 to D/lambda >= 50, which the rule now matches including exactly 50.",
         "revision": "S.580-6",
         "section": "",
         "equation": ""
@@ -1269,6 +1269,17 @@
           "class": "regression",
           "origin": "test/antenna.test.ts: [analytical] -3 dB at theta3/2, 0 dB on axis, never above peak, floor -10 dBi, S.465 vs S.580 3 dB apart at 10 deg; [regression] a consuming simulator 9 m C-band at 10 deg = 4 dBi (a regression value, equivalence not validation). Probe: 4.000 dBi (G1 = 33.19, envelope = 4.0, so the floor is exactly the S.580 envelope).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[published] default envelope at exactly D / lambda = 50 is S.580 (S.580-6 Note 3: D / lambda greater than or equal to 50), 3 dB below S.465 at 10 deg",
+          "class": "published",
+          "origin": "S.580-6 Note 3 (read from the ITU PDF): 'applies to antennas with D/lambda greater than or equal to 50'; envelope values 29 - 25 log10(10) = 4 dBi and 32 - 25 log10(10) = 7 dBi by hand.",
+          "independent": true,
+          "describe": [
+            "main lobe and composite pattern"
+          ]
         }
       ],
       "tolerance": {
@@ -1290,20 +1301,15 @@
         "ANT-PAT-01",
         "POLICY"
       ],
-      "policyNotes": "dishPatternGainDbi default envelope rule (D/lambda > 50 -> S.580 else S.465) src/antenna/dish.ts:119: Stated in the code as a a consuming simulator rule; S.580-6 Note 3 supports >= 50 (not > 50). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
+      "policyNotes": "dishPatternGainDbi default envelope rule (D/lambda > 50 -> S.580 else S.465) src/antenna/dish.ts:119: Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
       "mathematicalDomain": "offAxis >= 0, theta3 > 0, D > 0, f > 0; envelope unknown value throws (the check runs after the call to the envelope function, so the thrown path is dead code for s580/s465 only).",
       "testedDomain": "yes for 0, theta3/2; transition between main lobe and floor not validated against a measured pattern.",
       "limitations": [
         "The floor is the regulatory maximum envelope, so pointing/adjacent-satellite loss is a worst-case bound, not an expected value; it can be 10 dB or more higher than a typical measured sidelobe.",
-        "Stated in the code as a a consuming simulator rule; S.580-6 Note 3 supports >= 50 (not > 50). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice."
+        "Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
+        "Behaviour change 2026-12-14: at exactly D/lambda = 50 the default envelope is now S.580 (was S.465), up to 3 dB lower floor at that single ratio. The S.580 and S.465 phi_min limits are not enforced (the function takes no minimum angle)."
       ],
-      "defects": [
-        {
-          "summary": "The S.580 default rule switches on D/lambda > 50 whereas S.580-6 supports D/lambda >= 50, so D/lambda = 50 exactly takes the wrong branch",
-          "inDomain": true,
-          "evidence": "Audit row ANT-PAT-01; S.580-6 Note 3"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "dishPointingLossDb",
@@ -1662,7 +1668,7 @@
         "justification": "0.05 dB: printed-value rounding (0.1 dB) plus breakpoint rounding (0.02 dB), justified in the test."
       },
       "gaps": [
-        "Enforce or document D/lambda >= 50 and the angular lower limit; the S.580 default rule in dishPatternGainDbi uses D/lambda > 50 (source says >= 50, Note 3)."
+        "Enforce or document D/lambda >= 50 and the angular lower limit; the S.580 default rule in dishPatternGainDbi now uses D/lambda >= 50 (Note 3, fixed 2026-12-14)."
       ],
       "deps": [],
       "auditRows": [

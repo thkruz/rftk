@@ -209,6 +209,14 @@ describe('main lobe and composite pattern', () => {
     // D / lambda = 24 (< 50): default is s465
     expect(rf.dishPatternGainDbi(p)).toBeCloseTo(rf.dishPatternGainDbi({ ...p, envelope: 's465' }), 12);
   });
+  it('[published] default envelope at exactly D / lambda = 50 is S.580 (S.580-6 Note 3: D / lambda greater than or equal to 50), 3 dB below S.465 at 10 deg', () => {
+    // S.580-6 Note 3 "applies to antennas with D/lambda greater than or equal to 50"; 29 - 25 log10(10) = 4 dBi, S.465 gives 32 - 25 = 7 dBi
+    const f = 12e9;
+    const p = { peakGainDbi: 40, beamwidthDeg: 1, diameterM: 50 * lambda(f), frequencyHz: f, offAxisDeg: 10 };
+    expect(rf.dishPatternGainDbi(p)).toBeCloseTo(4, 10);
+    expect(rf.dishPatternGainDbi({ ...p, diameterM: 49.9 * lambda(f) })).toBeCloseTo(7, 10);
+    expect(rf.dishPatternGainDbi({ ...p, diameterM: 50.1 * lambda(f) })).toBeCloseTo(4, 10);
+  });
   it('[analytical] symmetric in sign convention: callers pass magnitude, negative angle throws', () => {
     expect(() => rf.dishMainLobeGainDbi({ peakGainDbi: 50, offAxisDeg: -1, beamwidthDeg: 0.5 })).toThrow(RangeError);
     expect(() => rf.dishMainLobeGainDbi({ peakGainDbi: 50, offAxisDeg: 1, beamwidthDeg: 0 })).toThrow(RangeError);

@@ -108,7 +108,8 @@ export function dishMainLobeGainDbi(params: { peakGainDbi: number; offAxisDeg: n
  * composite, not a standard pattern: the larger of the parabolic main lobe and the sidelobe floor, where the floor is
  * the lower of G1 and the chosen ITU envelope, all capped at the peak. The ITU envelopes are maxima, so the floor
  * is a worst-case estimate of sidelobe level, not a measured sidelobe. When `envelope` is omitted, S.580 is chosen for
- * D / lambda > 50 and S.465 below (a SignalRange selection rule, not stated in either recommendation).
+ * D / lambda >= 50 (S.580-6 Note 3: it applies to D / lambda greater than or equal to 50; S.465-6 recommends 2 uses the same
+ * 50 as the limit between its two phi_min rules) and S.465 below.
  * Copolar only.
  */
 export function dishPatternGainDbi(params: {
@@ -122,7 +123,7 @@ export function dishPatternGainDbi(params: {
   const mainLobe = dishMainLobeGainDbi(params);
   if (params.offAxisDeg === 0) return params.peakGainDbi;
   const dOverLambda = params.diameterM / wavelengthM(params.frequencyHz);
-  const envelope = params.envelope ?? (dOverLambda > 50 ? 's580' : 's465');
+  const envelope = params.envelope ?? (dOverLambda >= 50 ? 's580' : 's465');
   const env = envelope === 's580' ? s580EnvelopeDbi(params.offAxisDeg) : s465EnvelopeDbi(params.offAxisDeg);
   if (envelope !== 's580' && envelope !== 's465') throw new RftkDomainError(`unknown envelope ${String(envelope)}`);
   const floor = Math.min(firstSidelobeLevelDbi(params), env);
