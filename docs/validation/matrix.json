@@ -69,7 +69,8 @@
         "section": "Chapter 6, pp. 89-91: third-order products fall 3 dB per 1 dB of fundamental, TOI = fundamental level - distortion/2",
         "equation": null,
         "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -253,7 +254,8 @@
         "equation": null,
         "sourceException": "gain compression is the small-signal gain minus the large-signal gain (Pout - Pin); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -303,7 +305,8 @@
         "equation": "(11), (12), (14) with the parameter conversion derived (aA = 10^(G/20), bA = (aA/(2 A0))^2, A0 = sqrt(10^(Psat/10)), aPhi = alphaPhi bA, bPhi = betaPhi bA)",
         "sourceException": "rftk takes gain and saturated power in dB/dBm; the paper takes aA, bA and A0. The paper states the normalisation (small-signal gain 1, same saturated power P0) but prints no conversion, so it is derived and tested.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -366,7 +369,8 @@
         "equation": null,
         "sourceException": "linear-intercept input minus the drive; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -416,7 +420,8 @@
         "equation": null,
         "sourceException": "input back-off from the linear intercept for an output back-off; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -467,7 +472,8 @@
         "equation": null,
         "sourceException": "Saleh saturating input minus the drive; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -517,7 +523,8 @@
         "equation": null,
         "sourceException": "input back-off from Saleh saturation for an output back-off; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -568,7 +575,8 @@
         "equation": null,
         "sourceException": "input power for a given output back-off from saturation; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -618,7 +626,8 @@
         "equation": null,
         "sourceException": "input power for a target output on the rising branch, the inverse of the printed curves; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -666,7 +675,8 @@
         "equation": null,
         "sourceException": "input power where the small-signal line reaches Psat, Psat - G; input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -714,7 +724,8 @@
         "equation": null,
         "sourceException": "output back-off from P1dB (HPA rating convention) = P1dB - Pout; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -764,7 +775,8 @@
         "section": "4, eq. (16): OBO = 10 log(P0/Ps), P0 the maximum (saturating) output power",
         "equation": null,
         "sourceException": "eq. (16) is printed as a definition of OBO for a mean output power Ps; here Ps is the single-carrier output power",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -815,7 +827,8 @@
         "equation": null,
         "sourceException": "power is the squared envelope amplitude in the complex-envelope convention, used for input, output and Psat alike; the paper defines OBO by power ratios (eq. 16) but prints no dBm form",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -865,7 +878,8 @@
         "equation": null,
         "sourceException": "P1dB is the output power where compression is 1 dB; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -917,7 +931,8 @@
         "equation": null,
         "sourceException": "P1dB output power of the model; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -969,7 +984,8 @@
         "revision": "ESA SP-332, October 1991",
         "section": "3.2 SSPA, p. 181",
         "equation": "(14): g(A) = v A / (1 + (v A / A0)^(2p))^(1/(2p)); (15) limit p -> infinity",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -1029,7 +1045,8 @@
         "equation": null,
         "sourceException": "smoothness p whose P1dB gap equals the request, the root of the gap function; the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -1081,7 +1098,8 @@
         "revision": "ESA SP-332, October 1991",
         "section": "3.1 TWTA, p. 180",
         "equation": "(11): g(A) = aA A / (1 + bA A^2); parameters (13): aA = 1.00, bA = 0.25",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -1139,7 +1157,8 @@
         "revision": "ESA SP-332, October 1991",
         "section": "3.1 TWTA, p. 180; Fig. 1 p. 181 (phase axis)",
         "equation": "(12): Phi(A) = aPhi A^2 / (1 + bPhi A^2); parameters (13): aPhi = 0.26, bPhi = 0.25",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -1199,7 +1218,8 @@
         "equation": null,
         "sourceException": "input power at the peak of the Saleh curve, A = 1/sqrt(bA); input reference and back-off are defined in derivations.md (Saleh peak, linear intercept); the quantity is a difference or inversion of the printed curves with the definition stated in derivations.md; the paper prints no formula for it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#amplifier-curves"
+        "derivation": "docs/validation/derivations.md#amplifier-curves",
+        "refId": "rapp-1991"
       },
       "status": "Verified",
       "evidence": [
@@ -1248,7 +1268,8 @@
         "section": "p. 3-1.1, rule 1: G = eta 4 pi A / lambda^2",
         "equation": "p. 3-1.1 rule 1 (unnumbered): G = eta 4 pi A / lambda^2",
         "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on.",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -1391,7 +1412,8 @@
         "publication": "ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
         "revision": "S.672-4 (09/1997)",
         "section": "Annex 1, recommends 1, eq. (1): main lobe G(psi) = Gm - 3 (psi / psi_b)^2 dBi, psi_b one-half the 3 dB beamwidth",
-        "equation": "(1): G(psi) = Gm - 3 (psi / psi_b)^2"
+        "equation": "(1): G(psi) = Gm - 3 (psi / psi_b)^2",
+        "refId": "itu-r-s672-4"
       },
       "status": "Verified",
       "evidence": [
@@ -1584,7 +1606,8 @@
         "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
         "equation": "unnumbered: G1 = 2 + 15 log10(D/lambda)",
         "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read.",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "itu-r-f699-6"
       },
       "status": "Verified",
       "evidence": [
@@ -1644,7 +1667,8 @@
         "section": "p. 3-1.1, rule 7: parabolic dish beamwidth BW = 70 lambda / d",
         "equation": "p. 3-1.1 rule 7 (unnumbered): BW = 70 lambda / d (k = 70)",
         "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; any other k is the caller's own multiplier and is not backed by a source here.",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -1703,7 +1727,8 @@
         "revision": "2019-06-05",
         "section": "section 2, eq. (8); section 4.2.2 and Table 2 (86 GHz measurements)",
         "equation": "(8): eta_a = eta_0 exp[-(4 pi sigma/lambda)^2]; rftk returns the exponential factor (eta_0 is the caller baseline efficiency)",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "gbt-memo-302"
       },
       "status": "Verified",
       "evidence": [
@@ -1778,7 +1803,8 @@
         "equation": null,
         "sourceException": "the dB loss is -10 log10 of the eq. (8) factor, a unit conversion of the published equation; the memo prints no dB form",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#antenna-ruze-blockage"
+        "derivation": "docs/validation/derivations.md#antenna-ruze-blockage",
+        "refId": "gbt-memo-302"
       },
       "status": "Verified",
       "evidence": [
@@ -1827,7 +1853,8 @@
         "section": "recommends 2",
         "equation": "unnumbered: G = 32 - 25 log10(phi), -10 dBi floor",
         "sourceException": "recommends 2 prints G = 32 - 25 log10(phi) and -10 dBi as unnumbered formulas",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s465-6"
       },
       "status": "Verified",
       "evidence": [
@@ -1887,7 +1914,8 @@
         "section": "recommends 1 and Note 5",
         "equation": "unnumbered: G = 29 - 25 log10(phi), -3.5 dBi (Note 5)",
         "sourceException": "recommends 1 prints G = 29 - 25 log10(phi) and Note 5 prints -3.5 dBi as unnumbered formulas",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s580-6"
       },
       "status": "Verified",
       "evidence": [
@@ -1960,7 +1988,8 @@
         "section": "p. 3-2.2 (axial ratio expressed in dB)",
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2008,7 +2037,8 @@
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#polarization-jones"
+        "derivation": "docs/validation/derivations.md#polarization-jones",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2058,7 +2088,8 @@
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#polarization-jones"
+        "derivation": "docs/validation/derivations.md#polarization-jones",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2151,7 +2182,8 @@
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#polarization-jones"
+        "derivation": "docs/validation/derivations.md#polarization-jones",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2223,7 +2255,8 @@
         "section": "p. 3-2.1, Table 1 (linear to circular -3 dB)",
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2271,7 +2304,8 @@
         "equation": null,
         "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#polarization-jones"
+        "derivation": "docs/validation/derivations.md#polarization-jones",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2374,7 +2408,8 @@
         "section": "Table 1, section 2.1 (defining constants)",
         "equation": null,
         "sourceException": "a defining constant printed in a table; no equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "si-brochure-9"
       },
       "status": "Verified",
       "evidence": [
@@ -2422,7 +2457,8 @@
         "section": "section 4.1 / Table 8 (non-SI units accepted for use with the SI)",
         "equation": null,
         "sourceException": "the degree is defined as pi/180 rad in a table; no equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "si-brochure-9"
       },
       "status": "Verified",
       "evidence": [
@@ -2466,7 +2502,8 @@
         "section": "P.372-16 section 1.2.1 under eq. (2) (\"T0: reference temperature (K) taken as 290 K\"); TP 8347 Section 5-2 p. 5-2.4 (\"The convention for the temperature of To is set by IEEE standard to be 290K\")",
         "equation": null,
         "sourceException": "a conventional constant printed as text beside the definition of the external noise factor; no equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -2533,7 +2570,8 @@
         "section": "Table 1, section 2.1 (defining constants)",
         "equation": null,
         "sourceException": "a defining constant printed in a table; no equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "si-brochure-9"
       },
       "status": "Verified",
       "evidence": [
@@ -2577,7 +2615,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2622,7 +2661,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2667,7 +2707,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
-        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2), inverted"
+        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2), inverted",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2712,7 +2753,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
-        "equation": "[2] dB = 10 log (P2/P1), inverted"
+        "equation": "[2] dB = 10 log (P2/P1), inverted",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2768,7 +2810,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2813,7 +2856,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2858,7 +2902,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (one-way case fD = V f/c, closing positive)",
-        "equation": "fRec = fXmt + V fXmt/c (unnumbered)"
+        "equation": "fRec = fXmt + V fXmt/c (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -2948,7 +2993,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
-        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2); Kuphaldt, Lessons in Electric Circuits Vol. V, 4th ed., section 1.9 prints A_V(dB) = 20 log A_V"
+        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2); Kuphaldt, Lessons in Electric Circuits Vol. V, 4th ed., section 1.9 prints A_V(dB) = 20 log A_V",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3005,7 +3051,8 @@
         "revision": "P.525-4 (08/2019); 4th edition (October 2013)",
         "section": "P.525-4 section 2.2 (free-space basic transmission loss); TP 8347 Section 4-3 pp. 4-3.3 to 4-3.4 eq. [9] and [11]",
         "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "itu-r-p525-4"
       },
       "status": "Verified",
       "evidence": [
@@ -3109,7 +3156,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 6-2 VSWR, p. 6-2.1 (gamma); library extract of TP 8347 prints 50 ohm with a 100 ohm resistive load as gamma 1/3 and about 11 percent reflected power; Kuphaldt Vol. II AC ch. 14 prints SWR = larger of ZL/Z0 or Z0/ZL",
-        "equation": "gamma = (ZL - Z0)/(ZL + Z0) (unnumbered)"
+        "equation": "gamma = (ZL - Z0)/(ZL + Z0) (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3178,7 +3226,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 6-2 VSWR, return loss and mismatch loss, p. 6-2.1",
-        "equation": "Mismatch Loss = -10 log (1 - gamma^2); Return Loss = -20 log gamma (unnumbered)"
+        "equation": "Mismatch Loss = -10 log (1 - gamma^2); Return Loss = -20 log gamma (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3257,7 +3306,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
-        "equation": "[2] dB = 10 log (P2/P1)"
+        "equation": "[2] dB = 10 log (P2/P1)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3311,7 +3361,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 6-2 VSWR table, p. 6-2.1: reflection coefficient = (VSWR - 1)/(VSWR + 1)",
-        "equation": "gamma = (VSWR - 1)/(VSWR + 1) (unnumbered)"
+        "equation": "gamma = (VSWR - 1)/(VSWR + 1) (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3380,7 +3431,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3427,7 +3479,8 @@
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
         "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3472,7 +3525,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 2-3 (p. 2-3.1): f = c/lambda, lambda = c/f",
-        "equation": "lambda = c/f (unnumbered)"
+        "equation": "lambda = c/f (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -3684,7 +3738,8 @@
         "publication": "Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pass transform Omega = (f^2 - f0^2)/(B f) = +/-1 (SciPy 1.13.1 scipy.signal.lp2bp_zpk, Notes). Derivation in docs/validation/filters-notes.md.",
         "revision": "SciPy 1.13.1",
         "section": "lp2bp_zpk, Notes",
-        "equation": "f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2 (f1 evaluated as 2 f0^2 / (B + sqrt(B^2 + 4 f0^2)))"
+        "equation": "f1,2 = (-/+ B + sqrt(B^2 + 4 f0^2)) / 2 (f1 evaluated as 2 f0^2 / (B + sqrt(B^2 + 4 f0^2)))",
+        "refId": "scipy-signal-1.13.1"
       },
       "status": "Verified",
       "evidence": [
@@ -3731,7 +3786,8 @@
         "publication": "Definition of the geometric centre and bandwidth of a band-pass response; the edge relation follows from the Butterworth band-pass transform Omega = (f^2 - f0^2)/(B f) = +/-1 (SciPy 1.13.1 scipy.signal.lp2bp_zpk, Notes). Derivation in docs/validation/filters-notes.md.",
         "revision": "SciPy 1.13.1",
         "section": "lp2bp_zpk, Notes",
-        "equation": "f0 = sqrt(f1 f2), B = f2 - f1"
+        "equation": "f0 = sqrt(f1 f2), B = f2 - f1",
+        "refId": "scipy-signal-1.13.1"
       },
       "status": "Verified",
       "evidence": [
@@ -3781,7 +3837,8 @@
         "equation": null,
         "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "scipy-signal-1.15.1"
       },
       "status": "Verified",
       "evidence": [
@@ -3851,7 +3908,8 @@
         "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
         "revision": "SciPy 1.13.1",
         "section": "lp2bp_zpk, Notes",
-        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)",
+        "refId": "scipy-signal-1.13.1"
       },
       "status": "Verified",
       "evidence": [
@@ -3967,7 +4025,8 @@
         "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
         "revision": "SciPy 1.13.1",
         "section": "lp2bp_zpk, Notes",
-        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)",
+        "refId": "scipy-signal-1.13.1"
       },
       "status": "Verified",
       "evidence": [
@@ -4072,7 +4131,8 @@
         "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF), Beta and Gamma functions; noise-power bandwidth defined in Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
         "revision": "DLMF online edition, read 2026-12-14; 5952-0292, Feb 11, 2026",
         "section": "DLMF 5.12.3 and 5.5.3; AN 150 chapter 5 p. 84 (noise-power bandwidth)",
-        "equation": "5.12.3: integral_0^inf t^(a-1)/(1+t)^(a+b) dt = B(a, b); 5.5.3: Gamma(z) Gamma(1-z) = pi / sin(pi z); with t = x^(2n), integral_0^inf dx/(1 + x^(2n)) = (pi/2n) / sin(pi/2n)"
+        "equation": "5.12.3: integral_0^inf t^(a-1)/(1+t)^(a+b) dt = B(a, b); 5.5.3: Gamma(z) Gamma(1-z) = pi / sin(pi z); with t = x^(2n), integral_0^inf dx/(1 + x^(2n)) = (pi/2n) / sin(pi/2n)",
+        "refId": "nist-dlmf"
       },
       "status": "Verified",
       "evidence": [
@@ -4151,7 +4211,8 @@
         "publication": "ITU-R P.372-16, Radio noise (available noise power kTb); noise-power bandwidth defined in Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
         "revision": "P.372-16 (08/2022); 5952-0292, Feb 11, 2026",
         "section": "P.372-16 section 1.2.1, eq. (2) (pn = fa k T0 b, so the thermal power is k T b); AN 150 chapter 5 p. 84",
-        "equation": "(2): fa = pn / (k T0 b)"
+        "equation": "(2): fa = pn / (k T0 b)",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -4212,7 +4273,8 @@
         "equation": null,
         "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "scipy-signal-1.15.1"
       },
       "status": "Verified",
       "evidence": [
@@ -4268,7 +4330,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, notch",
-        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4361,7 +4424,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, notch",
-        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4452,7 +4516,8 @@
         "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
         "revision": "SciPy 1.13.1",
         "section": "lp2bp_zpk, Notes",
-        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)",
+        "refId": "scipy-signal-1.13.1"
       },
       "status": "Verified",
       "evidence": [
@@ -4578,7 +4643,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.freqs as the independent implementation",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, notch",
-        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)"
+        "equation": "H(s) = (s^2 + 1) / (s^2 + s/Q + 1), Q = f0/BW (analog prototype, unnumbered on the page)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4682,7 +4748,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, peakingEQ",
-        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4785,7 +4852,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, peakingEQ",
-        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4879,7 +4947,8 @@
         "publication": "R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prototype; the -3 dB bandwidth parametrisation is derived in docs/validation/filters-notes.md and checked against SciPy scipy.signal.freqs",
         "revision": "W3C Audio EQ Cookbook note (read 2026-12-14); SciPy 1.13.1",
         "section": "section 2, peakingEQ",
-        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)"
+        "equation": "H(s) = (s^2 + s A/Q + 1) / (s^2 + s/(A Q) + 1), A < 1; Qz = Q/A, Qp = A Q; here Qp = (f0/BW) sqrt(1 - 2 10^(-D/10)), Qz = Qp 10^(D/20)",
+        "refId": "bristow-johnson-eq-cookbook"
       },
       "status": "Verified",
       "evidence": [
@@ -4986,7 +5055,8 @@
         "section": "Chapter 5 Sensitivity and Noise, p. 77",
         "equation": "unnumbered: NF = measured noise - 10 log(RBW/1) - kTB(1 Hz)",
         "sourceException": "AN 150 gives NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) as an unnumbered relation",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5046,7 +5116,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5105,7 +5176,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5178,7 +5250,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5251,7 +5324,8 @@
         "equation": null,
         "sourceException": "AN 150 prints only the range 1.05 to 1.13; sqrt(pi/(4 ln 2)) is derived from the Gaussian power response",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#gaussian-rbw-enbw-factor"
+        "derivation": "docs/validation/derivations.md#gaussian-rbw-enbw-factor",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5301,7 +5375,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5351,7 +5426,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5442,7 +5518,8 @@
         "publication": "Abramowitz and Stegun, Handbook of Mathematical Functions (1964); Keysight Application Note 150",
         "revision": "A&S 1964; AN 150 Feb 2026 print",
         "section": "A&S 6.1.3 (Euler-Mascheroni constant); AN 150 Chapter 5 p. 84 (2.5 dB log correction)",
-        "equation": "6.1.3"
+        "equation": "6.1.3",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5487,7 +5564,8 @@
         "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF), polygamma and zeta functions",
         "revision": "DLMF online edition, read 2026-12-14",
         "section": "5.15.1 (psi1(z) = sum 1/(k + z)^2) and 25.6.1 (zeta(2) = pi^2/6)",
-        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, so psi1(1) = zeta(2) = pi^2/6 = Var(ln X) for X ~ Exp(1)"
+        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, so psi1(1) = zeta(2) = pi^2/6 = Var(ln X) for X ~ Exp(1)",
+        "refId": "nist-dlmf"
       },
       "status": "Verified",
       "evidence": [
@@ -5532,7 +5610,8 @@
         "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF) (polygamma and zeta); averaging of independent samples reduces the standard deviation by sqrt(N) (standard statistics, not read in a source)",
         "revision": "DLMF online edition, read 2026-12-14",
         "section": "5.15.1 and 25.6.1 for the single-sample value",
-        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, psi1(1) = pi^2/6"
+        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, psi1(1) = pi^2/6",
+        "refId": "nist-dlmf"
       },
       "status": "Verified",
       "evidence": [
@@ -5594,7 +5673,8 @@
         "equation": null,
         "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers.",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations"
+        "derivation": "docs/validation/derivations.md#spectrum-analyzer-relations",
+        "refId": "keysight-an150"
       },
       "status": "Verified",
       "evidence": [
@@ -5743,7 +5823,8 @@
         "equation": "(2): FDR = 10 log10( int P(f) df / int P(f)|H(f+df)|^2 df ), specialised to a flat PSD and a unit-gain brick-wall H",
         "sourceException": "modelling assumption stated and derived: flat power spectral density P/B over the interferer bandwidth and an ideal brick-wall receiver of unit passband gain, so the in-band power is P x overlap / B; SM.337-6 prints the general integral, not this specialisation",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#interference-power-in-band"
+        "derivation": "docs/validation/derivations.md#interference-power-in-band",
+        "refId": "itu-r-sm337-6"
       },
       "status": "Verified",
       "evidence": [
@@ -5920,7 +6001,8 @@
         "section": "Table 1, section 2.1 (value of k)",
         "equation": null,
         "sourceException": "10 log10 of the exact SI value of k; the dB form is a unit conversion with no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "si-brochure-9"
       },
       "status": "Verified",
       "evidence": [
@@ -5988,7 +6070,8 @@
         "section": "Annex 2 section 2: r = (C + k Tsat B + k T B)/(k T B), noise power kTB over bandwidth B",
         "equation": null,
         "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-s733-1"
       },
       "status": "Verified",
       "evidence": [
@@ -6044,7 +6127,8 @@
         "section": "S.738 section 2.2.2 defines (C/N0) as a carrier-to-noise density ratio; TP 8347 p. 5-2.4 gives noise power per Hz as k T",
         "equation": null,
         "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-s738"
       },
       "status": "Verified",
       "evidence": [
@@ -6102,7 +6186,8 @@
         "publication": "ITU-R P.372-16, Radio noise",
         "revision": "P.372-16 (08/2022)",
         "section": "Section 1.2.1, eqs. (1) and (5)",
-        "equation": "(1): f = fa + (fc - 1) + lc (ft - 1) + lc lt (fr - 1); (5): f = fa - 1 + fc ft fr"
+        "equation": "(1): f = fa + (fc - 1) + lc (ft - 1) + lc lt (fr - 1); (5): f = fa - 1 + fc ft fr",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6290,7 +6375,8 @@
         "section": "considering a): the primary figure of merit is the ratio of antenna power gain to system noise temperature",
         "equation": null,
         "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-s733-1"
       },
       "status": "Verified",
       "evidence": [
@@ -6344,7 +6430,8 @@
         "publication": "ITU-R P.372-16, Radio noise; NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "P.372-16 (08/2022); 4th edition (October 2013)",
         "section": "P.372-16 section 1.2.1 eq. (6): Pn = Fa + B - 204 dBW; TP 8347 p. 5-2.4",
-        "equation": "(6) with N0 = k T (eq. (2) and (9))"
+        "equation": "(6) with N0 = k T (eq. (2) and (9))",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6400,7 +6487,8 @@
         "publication": "ITU-R P.372-16, Radio noise",
         "revision": "P.372-16 (08/2022)",
         "section": "Section 1.2.1, eqs. (3), (4) and (9): f - 1 = Te/T0 with T0 = 290 K",
-        "equation": "(3)/(4): f = 1 + (l - 1) T/T0, i.e. Te = T0 (f - 1)"
+        "equation": "(3)/(4): f = 1 + (l - 1) T/T0, i.e. Te = T0 (f - 1)",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6467,7 +6555,8 @@
         "publication": "ITU-R P.372-16, Radio noise",
         "revision": "P.372-16 (08/2022)",
         "section": "Section 1.2.1, eqs. (3), (4) and (9): f = 1 + Te/T0 with T0 = 290 K",
-        "equation": "(3)/(4) inverted: f = 1 + Te/T0"
+        "equation": "(3)/(4) inverted: f = 1 + Te/T0",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6521,7 +6610,8 @@
         "publication": "ITU-R P.372-16, Radio noise",
         "revision": "P.372-16 (08/2022)",
         "section": "Section 1.2.1, eq. (3) (feeder) and (4) (transmission line)",
-        "equation": "(3): fc = 1 + (lc - 1) Tc/T0"
+        "equation": "(3): fc = 1 + (lc - 1) Tc/T0",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6575,7 +6665,8 @@
         "publication": "ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
         "revision": "P.618-14",
         "section": "3 Noise temperature",
-        "equation": "(69)"
+        "equation": "(69)",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -6655,7 +6746,8 @@
         "publication": "ITU-R P.372-16, Radio noise",
         "revision": "P.372-16 (08/2022)",
         "section": "Section 1.2.1, eq. (1) with eq. (9): T0 f = Ta + T0 (rest of the chain)",
-        "equation": "(1) and (9)"
+        "equation": "(1) and (9)",
+        "refId": "itu-r-p372-16"
       },
       "status": "Verified",
       "evidence": [
@@ -6711,7 +6803,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook; ITU-R P.372-16, Radio noise",
         "revision": "4th edition (October 2013); P.372-16 (08/2022)",
         "section": "TP 8347 Section 5-2 Noise Power kToB, p. 5-2.4 (Table 2); P.372-16 section 1.2.1",
-        "equation": "PN = k To B (TP 8347 unnumbered); P.372-16 eq. (2) fa = pn/(k T0 b) and eq. (9) fa = Ta/T0, so pn = k Ta b"
+        "equation": "PN = k To B (TP 8347 unnumbered); P.372-16 eq. (2) fa = pn/(k T0 b) and eq. (9) fa = Ta/T0, so pn = k Ta b",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -6791,7 +6884,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "4th edition (October 2013)",
         "section": "Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (dBm) + Gt (dB); p. 4-3.9: combine line loss with antenna gain",
-        "equation": "EIRP (dBm) = Pt (dBm) + Gt (dB) (unnumbered)"
+        "equation": "EIRP (dBm) = Pt (dBm) + Gt (dB) (unnumbered)",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -6861,7 +6955,8 @@
         "equation": "(35): (c/n0)total^-1 = (c/n0)u^-1 + (c/n0)d^-1 + (c/n0)i^-1 + (c/n0)p^-1 (combination); conversion C/N0_IM = C / (P_IM / B_IM) derived",
         "sourceException": "modelling assumption stated and derived: the total IM power is spread uniformly over the intermodulation bandwidth B_IM (white noise, as the Handbook treats multicarrier IM); the Handbook names the term (C/N0)IM but prints no equation converting an IM power to it",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#intermod-cn0"
+        "derivation": "docs/validation/derivations.md#intermod-cn0",
+        "refId": "itu-handbook-fss-2002"
       },
       "status": "Verified",
       "evidence": [
@@ -6985,7 +7080,8 @@
         "publication": "Standard satellite link equation (Maral and Bousquet; Pratt et al.; ITU-R S.1432 style link budgets). TP 8347 eq. [10] is the received-power form (same structure, no G/T). No textbook in HQ library for the C/N0 form.",
         "revision": "",
         "section": "",
-        "equation": "equation (Maral and Bousquet"
+        "equation": "equation (Maral and Bousquet",
+        "refId": "maral-bousquet-satellite-communications"
       },
       "status": "Implemented",
       "evidence": [
@@ -7030,7 +7126,8 @@
         "publication": "Standard series combination of noise densities (Maral and Bousquet; Pratt). Same operation as combineCarrierToNoiseDb.",
         "revision": "",
         "section": "",
-        "equation": ""
+        "equation": "",
+        "refId": "maral-bousquet-satellite-communications"
       },
       "status": "Implemented",
       "evidence": [
@@ -7077,7 +7174,8 @@
         "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook; NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18)",
         "revision": "4th edition (October 2013); NEETS (1998)",
         "section": "TP 8347 Section 5-7 p. 5-7.3 low-side mixing example (RF - LO = IF); NEETS 12 Fig. 1-18 (difference frequency)",
-        "equation": "IF = |RF - LO| (unnumbered text: \"RF - LO = IF = 8.5 - 6 = 2.5 GHz\")"
+        "equation": "IF = |RF - LO| (unnumbered text: \"RF - LO = IF = 8.5 - 6 = 2.5 GHz\")",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -7147,7 +7245,8 @@
         "equation": null,
         "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#mixer-inversion"
+        "derivation": "docs/validation/derivations.md#mixer-inversion",
+        "refId": "nawcwd-tp8347"
       },
       "status": "Verified",
       "evidence": [
@@ -7200,12 +7299,14 @@
       "quantity": "Effective LO = LO (1 + y)",
       "units": "Hz",
       "source": {
-        "publication": "SI prefix convention (parts per million = 1e-6)",
-        "revision": "n/a",
-        "section": "n/a",
+        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
+        "revision": "NIST 1840 (2002)",
+        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
         "equation": null,
         "sourceException": "definition: nominal LO plus fractional error times LO",
-        "sourceClass": "published-definition"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
+        "refId": "nist-1840-howe-2002"
       },
       "status": "Verified",
       "evidence": [
@@ -7250,7 +7351,8 @@
         "publication": "NEETS Module 17 Radio-Frequency Communications Principles ch. 2 (frequency conversion, image signals)",
         "revision": "NEETS (1998)",
         "section": "Chapter 2: image signals differ from the tuned frequency by twice the intermediate frequency; TP 8347 p. 5-7.3 example gives IF 2.5 GHz at RF 8.5 GHz, LO 6 GHz",
-        "equation": "f_image = f_RF - 2 IF = 2 LO - RF (stated in words)"
+        "equation": "f_image = f_RF - 2 IF = 2 LO - RF (stated in words)",
+        "refId": "neets-module-17"
       },
       "status": "Verified",
       "evidence": [
@@ -7314,12 +7416,14 @@
       "quantity": "Absolute LO error = fractional error x LO",
       "units": "Hz",
       "source": {
-        "publication": "SI prefix convention (parts per million = 1e-6)",
-        "revision": "n/a",
-        "section": "n/a",
+        "publication": "Fractional frequency offset in parts per million: y = delta f / f0 (definition used by NIST 1840 eq. (9)); ppm = 1e-6",
+        "revision": "NIST 1840 (2002)",
+        "section": "eq. (9) and derivations.md#ppm-frequency-offset",
         "equation": null,
         "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#ppm-frequency-offset",
+        "refId": "nist-1840-howe-2002"
       },
       "status": "Verified",
       "evidence": [
@@ -7375,7 +7479,8 @@
         "publication": "NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18); NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
         "revision": "NEETS (1998); 4th edition (October 2013)",
         "section": "NEETS 12 ch. 1: a 100 kHz carrier with 5 kHz gives 95 kHz and 105 kHz side frequencies; Fig. 1-18: 10 Hz and 11 Hz give 21 Hz and 1 Hz; TP 8347 Section 6-8: sidebands LO +/- RF",
-        "equation": "f = LO + IF (upper), f = LO - IF (lower) (stated in words)"
+        "equation": "f = LO + IF (upper), f = LO - IF (lower) (stated in words)",
+        "refId": "neets-module-12"
       },
       "status": "Verified",
       "evidence": [
@@ -7443,7 +7548,8 @@
         "equation": null,
         "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#mixer-inversion"
+        "derivation": "docs/validation/derivations.md#mixer-inversion",
+        "refId": "neets-module-12"
       },
       "status": "Verified",
       "evidence": [
@@ -7885,7 +7991,8 @@
         "section": "5.4",
         "equation": null,
         "sourceException": "Printed constants (the parallelism level), no equation.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -7941,7 +8048,8 @@
         "section": "Table 13",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8023,7 +8131,8 @@
         "section": "Table 13",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8103,7 +8212,8 @@
         "section": "Table 13 note",
         "equation": null,
         "sourceException": "definition of spectral efficiency per unit symbol rate; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8143,7 +8253,8 @@
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 13 note",
-        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot), inverted"
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot), inverted",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8185,7 +8296,8 @@
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 13 note",
-        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot)"
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot)",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8227,7 +8339,8 @@
         "section": "Table 5a",
         "equation": null,
         "sourceException": "printed table of constants",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8269,7 +8382,8 @@
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.5 PLFRAMING, Table 5a (Kbch), Table 11 (S), Table 13 (printed eta_tot)",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "5.5, Tables 5a, 11, 13",
-        "equation": "PLFRAMING efficiency 90S/[90(S+1)+P int{(S-1)/16}], P = 36 (below Table 11); eta_tot = (Kbch - 80)/PLFRAME symbols"
+        "equation": "PLFRAMING efficiency 90S/[90(S+1)+P int{(S-1)/16}], P = 36 (below Table 11); eta_tot = (Kbch - 80)/PLFRAME symbols",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -8377,7 +8491,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (BPSK matched-filter detection of antipodal signals); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "Pb = Q(sqrt(2 Eb/N0)) (derived)"
+        "equation": "Pb = Q(sqrt(2 Eb/N0)) (derived)",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -8424,7 +8539,8 @@
         "publication": "NIST Digital Library of Mathematical Functions (DLMF), ch. 7 Error Functions and Fresnel Integrals. Definition: 7.2.2 (erfc z = (2/sqrt(pi)) integral from z to infinity of e^(-t^2) dt = 1 - erf z). Series branch (|x| < 2): 7.6.2 (erf z = (2/sqrt(pi)) e^(-z^2) sum 2^n z^(2n+1) / (1.3...(2n+1))) with 7.2.2. Continued-fraction branch (x >= 2): DLMF 7.9.3 gives the Faddeeva function w(z) = (i/sqrt(pi)) / (z - (1/2)/(z - 1/(z - (3/2)/(z - 2/(z - ...))))) for Im z > 0; with 7.2.3 (w(z) = e^(-z^2) erfc(-iz)) and z = ix, w(ix) = e^(x^2) erfc(x), which gives the implemented erfc(x) = e^(-x^2) / (sqrt(pi) (x + (1/2)/(x + 1/(x + (3/2)/(x + ...))))). Reflection for x < 0: 7.4.2 (erfc(-z) = 2 - erfc z). All equation text above was read at dlmf.nist.gov (sections 7.2, 7.4, 7.6, 7.9) on 2026-12-14. DLMF 7.9.1 is a different continued-fraction arrangement (in z^2, sqrt(pi) e^(z^2) erfc z for Re z > 0) and is not the form implemented.",
         "revision": "DLMF online edition, read 2026-12-14",
         "section": "7.2, 7.4, 7.6, 7.9",
-        "equation": "7.2.2; 7.4.2; 7.6.2; 7.9.3 with 7.2.3 at z = ix"
+        "equation": "7.2.2; 7.4.2; 7.6.2; 7.9.3 with 7.2.3 at z = ix",
+        "refId": "nist-dlmf"
       },
       "status": "Verified",
       "evidence": [
@@ -8482,7 +8598,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Gray mapping, one bit error per adjacent-symbol error); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "BER ~ SER / log2 M (derived); exact Gray BER from wedge probabilities of the envelope-phase density"
+        "equation": "BER ~ SER / log2 M (derived); exact Gray BER from wedge probabilities of the envelope-phase density",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -8529,7 +8646,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (M-PSK nearest-neighbour approximation, two adjacent symbols); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "SER ~ 2 Q(sqrt(2 Es/N0) sin(pi/M)) (derived); exact reference by Craig integral and the phase density"
+        "equation": "SER ~ 2 Q(sqrt(2 Es/N0) sin(pi/M)) (derived); exact reference by Craig integral and the phase density",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -8643,7 +8761,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (QPSK as two orthogonal BPSK, Eb = Es/2); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "Pb = Q(sqrt(Es/N0)) (derived)"
+        "equation": "Pb = Q(sqrt(Es/N0)) (derived)",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -8690,7 +8809,8 @@
         "publication": "Independently derived, docs/validation/modem-notes.md section 1 (QPSK as two independent BPSK axes); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
         "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
         "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
-        "equation": "SER = 1 - (1 - Q(sqrt(Es/N0)))^2 = 2p - p^2 (derived)"
+        "equation": "SER = 1 - (1 - Q(sqrt(Es/N0)))^2 = 2p - p^2 (derived)",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -9393,7 +9513,8 @@
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
         "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. The raised cosine is the square of H.",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "proakis-salehi-digital-communications-5e"
       },
       "status": "Verified",
       "evidence": [
@@ -9497,7 +9618,8 @@
         "section": "5.6",
         "equation": "unnumbered: H(f), section 5.6",
         "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a). Re-read 2026-12-14 from the PDF text layer of page 35 (the pi and alpha glyphs do not survive extraction, so the argument was read from the layout and checked by its end points: the sine argument is +pi/2 at f = fN (1 - a), giving H = 1, and -pi/2 at f = fN (1 + a), giving H = 0, which fixes the form). Section number 5.6, roll-offs 0,35 / 0,25 / 0,20 and the three-region definition confirmed in the same text.",
-        "sourceClass": "published-equation"
+        "sourceClass": "published-equation",
+        "refId": "etsi-en302307-1"
       },
       "status": "Verified",
       "evidence": [
@@ -9640,7 +9762,8 @@
         "equation": null,
         "sourceException": "sum of independent spectral densities in linear units, converted back to dB; no source prints the dBc/Hz form",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise"
+        "derivation": "docs/validation/derivations.md#phase-noise",
+        "refId": "nist-sp250-90"
       },
       "status": "Verified",
       "evidence": [
@@ -9688,7 +9811,8 @@
         "equation": null,
         "sourceException": "NIST gives the definitions L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST 1840 eq. 12, H = 1); the flat-then-1/f^2 profile and its closed-form integral are the caller model and a derivation",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise"
+        "derivation": "docs/validation/derivations.md#phase-noise",
+        "refId": "nist-sp250-90"
       },
       "status": "Verified",
       "evidence": [
@@ -9751,7 +9875,8 @@
         "equation": null,
         "sourceException": "TI prints SNR = -20 log10(2 pi f_in t_jitter) for a sinusoid; rftk states it as -10 log10(sigma_phi^2) with sigma_phi = 2 pi f_in t_jitter (NIST 1840 eq. 9), a one-line identity derived in derivations.md together with the small-angle derivation of SNR = 1/sigma_phi^2",
         "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise"
+        "derivation": "docs/validation/derivations.md#phase-noise",
+        "refId": "ti-slyt379"
       },
       "status": "Verified",
       "evidence": [
@@ -9824,7 +9949,8 @@
         "section": "Annex 2 (elevation 5 degrees and above)",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -9884,7 +10010,8 @@
         "section": "Annex 2 (1 to 350 GHz, elevation 5 degrees and above)",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -9944,7 +10071,8 @@
         "section": "Annex 1 section 1 (frequencies up to 1 000 GHz)",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -9995,7 +10123,8 @@
         "publication": "ITU-R P.835-6 section 1",
         "revision": "P.835-6",
         "section": "section 1, eq 1b (84.852 km geopotential, printed as 86 km geometric)",
-        "equation": "eq 1b"
+        "equation": "eq 1b",
+        "refId": "itu-r-p835-6"
       },
       "status": "Verified",
       "evidence": [
@@ -10052,7 +10181,8 @@
         "publication": "P.676-13 Annex 1 section 2.2.1 eq 13-19, 16a-d, 17, 18b, 19a",
         "revision": "P.676-13",
         "section": "Annex 1",
-        "equation": "eq 13-19, 16a-d, 17, 18b, 19a"
+        "equation": "eq 13-19, 16a-d, 17, 18b, 19a",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -10116,7 +10246,8 @@
         "publication": "ITU-R P.453-14, The radio refractive index: its formula and refractivity data",
         "revision": "P.453-14",
         "section": "1 The formula for the radio refractive index",
-        "equation": "(2), with (3) and (4)"
+        "equation": "(2), with (3) and (4)",
+        "refId": "itu-r-p453-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10161,7 +10292,8 @@
         "publication": "ITU-R P.835-6, Reference standard atmospheres",
         "revision": "P.835-6",
         "section": "section 1",
-        "equation": "Eqs. (1)-(8)"
+        "equation": "Eqs. (1)-(8)",
+        "refId": "itu-r-p835-6"
       },
       "status": "Verified",
       "evidence": [
@@ -10212,7 +10344,8 @@
         "publication": "ITU-R P.676-13",
         "revision": "P.676-13",
         "section": "Annex 1 section 2.2.1",
-        "equation": "Eqs. (13)-(19), (16a)-(16d)"
+        "equation": "Eqs. (13)-(19), (16a)-(16d)",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -10276,7 +10409,8 @@
         "publication": "P.676-13 Annex 2 section 1 eq 28-38, Table 4",
         "revision": "P.676-13",
         "section": "Annex 2",
-        "equation": "eq 28-38, Table 4"
+        "equation": "eq 28-38, Table 4",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -10328,7 +10462,8 @@
         "publication": "ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
         "revision": "P.676-13",
         "section": "Annex 1 section 1 (line-by-line calculation), Tables 1 and 2",
-        "equation": "Eqs. (1)-(9)"
+        "equation": "Eqs. (1)-(9)",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -10387,7 +10522,8 @@
         "publication": "ITU-R P.676-13 Annex 1 section 1",
         "revision": "P.676-13",
         "section": "Annex 1, eq 4 (same form P.453-14 and P.835-6 eq 8)",
-        "equation": "eq 4"
+        "equation": "eq 4",
+        "refId": "itu-r-p676-13"
       },
       "status": "Verified",
       "evidence": [
@@ -10438,7 +10574,8 @@
         "publication": "ITU-R P.618-14 section 2.2.1.1 step 2",
         "revision": "P.618-14",
         "section": "section 2.2.1.1 step 2 (Re: effective radius of the Earth, 8 500 km)",
-        "equation": "eq 2 symbol list"
+        "equation": "eq 2 symbol list",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10493,7 +10630,8 @@
         "section": "section 2.2.1.1 (frequencies up to 55 GHz); lower bound 1 GHz from P.838-3",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10546,7 +10684,8 @@
         "section": "section 2.2.1.1 step 10 (0.001% to 5%)",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10599,7 +10738,8 @@
         "section": "Annex 1 (1 to 1000 GHz) and Table 5",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p838-3"
       },
       "status": "Verified",
       "evidence": [
@@ -10657,7 +10797,8 @@
         "publication": "ITU-R P.618-14",
         "revision": "P.618-14",
         "section": "2.2.1.1 Rain attenuation (steps 1 to 10)",
-        "equation": "step formulas"
+        "equation": "step formulas",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10717,7 +10858,8 @@
         "publication": "ITU-R P.838-3, Specific attenuation model for rain for use in prediction methods",
         "revision": "P.838-3",
         "section": "section 2 (frequency dependence), Tables 1 to 4",
-        "equation": "Eqs. (2), (3)"
+        "equation": "Eqs. (2), (3)",
+        "refId": "itu-r-p838-3"
       },
       "status": "Verified",
       "evidence": [
@@ -10766,7 +10908,8 @@
         "publication": "P.838-3 eq 4-5",
         "revision": "P.838-3",
         "section": "section 2, eq 4 and 5",
-        "equation": "eq 4-5"
+        "equation": "eq 4-5",
+        "refId": "itu-r-p838-3"
       },
       "status": "Verified",
       "evidence": [
@@ -10822,7 +10965,8 @@
         "publication": "P.618-14 section 2.2.1.1 step 2 (flat for >=5 deg, curved eq 2 below)",
         "revision": "P.618-14",
         "section": "section 2.2.1.1 step 2",
-        "equation": "eq 1 and 2"
+        "equation": "eq 1 and 2",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10880,7 +11024,8 @@
         "publication": "ITU-R P.838-3",
         "revision": "P.838-3",
         "section": "section 1",
-        "equation": "(1)"
+        "equation": "(1)",
+        "refId": "itu-r-p838-3"
       },
       "status": "Verified",
       "evidence": [
@@ -10925,7 +11070,8 @@
         "publication": "ITU-R P.618-14 section 2.4.1 step 4",
         "revision": "P.618-14",
         "section": "section 2.4.1 step 4 (hL = 1 000 m)",
-        "equation": "eq 43 symbol list"
+        "equation": "eq 43 symbol list",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -10982,7 +11128,8 @@
         "publication": "P.618-14 section 2.4.1 eq 43-49",
         "revision": "P.618-14",
         "section": "section 2.4.1",
-        "equation": "eq 43-49"
+        "equation": "eq 43-49",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -11145,7 +11292,8 @@
         "publication": "ITU-R P.618-14",
         "revision": "P.618-14",
         "section": "2.4.1 Calculation of monthly and long-term statistics of amplitude scintillations",
-        "equation": "(48)"
+        "equation": "(48)",
+        "refId": "itu-r-p618-14"
       },
       "status": "Verified",
       "evidence": [
@@ -11203,7 +11351,8 @@
         "section": "section 1 (equivalent Earth radius 8 500 km if no other information)",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11266,7 +11415,8 @@
         "section": "section 4, ae = k x 6 371 km",
         "equation": null,
         "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11327,7 +11477,8 @@
         "publication": "P.526-16 eq 16",
         "revision": "P.526-16",
         "section": "section 3.1.1.1, eq 16",
-        "equation": "eq 16"
+        "equation": "eq 16",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11372,7 +11523,8 @@
         "publication": "ITU-R P.526-16, Propagation by diffraction (as applied by P.452-18 Ldsph)",
         "revision": "P.526-16",
         "section": "3.2 Diffraction loss for any distance at 10 MHz and above",
-        "equation": "(21)-(22)"
+        "equation": "(21)-(22)",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11419,7 +11571,8 @@
         "publication": "ITU-R P.526-16",
         "revision": "P.526-16",
         "section": "3.1.1.2 Diffraction field strength formulae",
-        "equation": "(17a), (17b)"
+        "equation": "(17a), (17b)",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11473,7 +11626,8 @@
         "publication": "P.526-16 eq 13",
         "revision": "P.526-16",
         "section": "section 3.1.1.2, eq 13 to 18b",
-        "equation": "eq 13, 14a, 15a, 16, 17a, 17b, 18, 18a, 18b"
+        "equation": "eq 13, 14a, 15a, 16, 17a, 17b, 18, 18a, 18b",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11516,7 +11670,8 @@
         "publication": "P.526-16 eq 19a-e",
         "revision": "P.526-16",
         "section": "section 3.1.1.2, eq 19a to 19e",
-        "equation": "eq 19a to 19e"
+        "equation": "eq 19a to 19e",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11559,7 +11714,8 @@
         "publication": "ITU-R P.526-16",
         "revision": "P.526-16",
         "section": "3.1.1.2 Diffraction field strength formulae",
-        "equation": "(18)"
+        "equation": "(18)",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -11613,7 +11769,8 @@
         "publication": "P.526-16 eq 11a/12a",
         "revision": "P.526-16",
         "section": "section 3.1.1.1, eq 11a and 12a",
-        "equation": "eq 11a, 12a"
+        "equation": "eq 11a, 12a",
+        "refId": "itu-r-p526-16"
       },
       "status": "Verified",
       "evidence": [
@@ -13665,7 +13822,8 @@
         "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100), clauses 2.1.1, 2.1.2, 2.2.1, 2.2.2; Notes 2 and 7",
         "equation": null,
         "sourceException": "the formulas are unnumbered in recommends 2; the clause numbers are the locator",
-        "sourceClass": "published-definition"
+        "sourceClass": "published-definition",
+        "refId": "itu-r-f1245-3"
       },
       "status": "Verified",
       "evidence": [

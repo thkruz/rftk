@@ -1,0 +1,976 @@
+{
+  "schemaVersion": 1,
+  "retrievedDefault": "2026-12-14",
+  "entries": [
+    {
+      "id": "rapp-1991",
+      "type": "conference-paper",
+      "title": "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system",
+      "authors": [
+        "C. Rapp"
+      ],
+      "edition": "Proc. 2nd European Conference on Satellite Communications, Liege, 22-24 October 1991, ESA SP-332, pp. 179-184",
+      "year": 1991,
+      "url": "https://mediapool.hm.edu/media/fk04/fk04_lokal/professoren_4/rapp/ecsc91.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 3.1 (TWTA), p. 180, eq. (11)-(12)",
+          "used": "Saleh AM/AM g(A) = aA A / (1 + bA A^2) and AM/PM Phi(A) = aPhi A^2 / (1 + bPhi A^2)"
+        },
+        {
+          "where": "p. 180, eq. (13)",
+          "used": "parameters aA = 1.00, bA = 0.25, aPhi = 0.26, bPhi = 0.25"
+        },
+        {
+          "where": "section 3.2 (SSPA), p. 181, eq. (14)",
+          "used": "g(A) = v A / (1 + (v A/A0)^(2p))^(1/(2p))"
+        },
+        {
+          "where": "eq. (15)-(16), Fig. 1",
+          "used": "the p -> infinity limiter, output back-off OBO = 10 log10(P0/Ps), AM/PM axis 0 to 60 degrees"
+        }
+      ],
+      "notes": "Image-only PDF, read from page images. The paper states the normalisation (small-signal gain 1, equal saturated power P0) and prints no gain/Psat conversion (derived in derivations.md#amplifier-curves). The unit of Phi is not stated in the text (radians are consistent with Fig. 1). The original Saleh (1981) paper was not read."
+    },
+    {
+      "id": "nist-sp250-90",
+      "type": "report",
+      "title": "Calibration Uncertainty for the NIST PM/AM Noise Standards",
+      "authors": [
+        "A. Hati",
+        "C. W. Nelson",
+        "D. A. Howe"
+      ],
+      "edition": "NIST Special Publication 250-90",
+      "year": 2007,
+      "url": "https://tf.nist.gov/general/pdf/2582.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 2.1, eq. (3)",
+          "used": "S_phi(f) = <phi_rms^2(f)>/BW, rad^2/Hz (double-sideband)"
+        },
+        {
+          "where": "section 2.1, eq. (4)",
+          "used": "L(f) = S_phi(f)/2, single-sideband, dBc/Hz"
+        },
+        {
+          "where": "section 2.1, eq. (11)-(12)",
+          "used": "L(f) = S_phi/2 = phi_peak^2/(4 BW) = P_SSB/Pc"
+        },
+        {
+          "where": "section 2.1, eq. (13)",
+          "used": "the small-angle condition (integrated PM noise well below 0.01 rad^2)"
+        }
+      ],
+      "notes": "Text extractable. Year 2007 as recorded in the matrix revision field."
+    },
+    {
+      "id": "nist-1840-howe-2002",
+      "type": "conference-paper",
+      "title": "Measuring Clock Jitter at 100 GHz from PM Noise Measurements",
+      "authors": [
+        "D. A. Howe"
+      ],
+      "edition": "NIST publication 1840, IEEE conference paper",
+      "year": 2002,
+      "url": "https://tf.nist.gov/general/pdf/1840.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "eq. (5)",
+          "used": "jitter as the rms of timing error"
+        },
+        {
+          "where": "eq. (9)",
+          "used": "x/T = -delta nu/nu0 = delta phi/(2 pi nu0 T): period, frequency and phase deviation"
+        },
+        {
+          "where": "eq. (11)",
+          "used": "sigma^2 = integral S df (Parseval)"
+        },
+        {
+          "where": "eq. (12)",
+          "used": "sigma_phi^2 = 2 integral L(f) |H(f)|^2 df with S_phi = 2 L(f) for delta phi << 1; rftk uses H = 1"
+        },
+        {
+          "where": "eq. (13)",
+          "used": "timing variance sigma_x^2 = (1/(2 (pi nu0)^2)) integral L |H|^2 df"
+        }
+      ],
+      "notes": "Image-only PDF, read from page images. Printed pages 14 to 17 of the proceedings."
+    },
+    {
+      "id": "ti-slyt379",
+      "type": "application-note",
+      "title": "Clock jitter analyzed in the time domain, Part 1",
+      "authors": [
+        "T. Neu"
+      ],
+      "edition": "Texas Instruments Analog Applications Journal, 3Q 2010, SLYT379",
+      "year": 2010,
+      "url": "https://www.ti.com/lit/an/slyt379/slyt379.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section \"SNR degradation caused by clock jitter\", eq. (2)",
+          "used": "SNR_jitter(dBc) = -20 log10(2 pi f_in t_jitter)"
+        }
+      ],
+      "notes": "The note prints the relation without its limits (sinusoid, jitter only, small error); the limits are in derivations.md#phase-noise. The relation is not implemented in src/modem/adc.ts; it is the independent reference for phaseNoiseSnrLimitDb with sigma_phi = 2 pi f_in t_jitter."
+    },
+    {
+      "id": "gbt-memo-302",
+      "type": "report",
+      "title": "Calibration of Argus and the 4mm Receiver on the GBT",
+      "authors": [
+        "D. T. Frayer",
+        "R. J. Maddalena",
+        "S. White",
+        "G. Watts",
+        "A. Kepley",
+        "J. Li",
+        "A. I. Harris"
+      ],
+      "edition": "GBT Memo 302, Green Bank Observatory, 2019-06-05",
+      "year": 2019,
+      "url": "https://www.gb.nrao.edu/scienceDocs/GBT_302.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 2, eq. (8)",
+          "used": "eta_a = eta_0 exp[-(4 pi sigma/lambda)^2] with eta_0 = 0.71; the 230 um optimal-surface value"
+        },
+        {
+          "where": "section 4.2.2",
+          "used": "aperture efficiencies consistent with eq. (8) for an effective 235 um"
+        },
+        {
+          "where": "Table 2",
+          "used": "86 GHz: sigma = 235 +/- 15 um, eta_a = 0.347 +/- 0.032"
+        }
+      ],
+      "notes": "Text extractable."
+    },
+    {
+      "id": "itu-r-f1245-3",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless system antennas for use in interference assessment in the frequency range from 1 GHz to 86 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "F.1245-3 (01/2019)",
+      "year": 2019,
+      "url": "https://www.itu.int/dms_pubrec/itu-r/rec/f/R-REC-F.1245-3-201901-I!!PDF-E.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "recommends 2.1.1, 2.1.2 (D/lambda > 100) and 2.2.1, 2.2.2 (D/lambda <= 100)",
+          "used": "main lobe Gmax - 2.5e-3 (D phi/lambda)^2, G1 = 2 + 15 log10(D/lambda), phi_m = 20 (lambda/D) sqrt(Gmax - G1), phi_r = 12.02 (D/lambda)^-0.6, the 29 - 25 log10(phi) and 39 - 5 log10(D/lambda) - 25 log10(phi) regions and the constant floors"
+        },
+        {
+          "where": "Notes 2, 4, 5, 7",
+          "used": "20 log10(D/lambda) ~ Gmax - 7.7; half-power angle about 35 lambda/D"
+        }
+      ],
+      "notes": "The equations are unnumbered; the clause numbers locate them."
+    },
+    {
+      "id": "itu-r-sm337-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R SM.337-6, Frequency and distance separations",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "SM.337-6 (2008)",
+      "year": 2008,
+      "url": "https://www.itu.int/rec/R-REC-SM.337/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "equation (2)",
+          "used": "FDR = 10 log10( integral P(f) df / integral P(f)|H(f+df)|^2 df )"
+        },
+        {
+          "where": "equation (7)",
+          "used": "off-channel form with infinite limits; rftk specialises to a flat PSD and a unit-gain brick-wall receiver (derivations.md#interference-power-in-band)"
+        }
+      ]
+    },
+    {
+      "id": "itu-handbook-fss-2002",
+      "type": "handbook",
+      "title": "Handbook on Satellite Communications (Fixed-Satellite Service)",
+      "organisation": "ITU Radiocommunication Sector, Study Group 4",
+      "edition": "3rd edition, R-HDB-42-2002",
+      "year": 2002,
+      "url": "https://www.itu.int/pub/R-HDB-42-2002",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "sections 2.1.5.2, 2.3.4.2",
+          "used": "intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM"
+        },
+        {
+          "where": "section 2.3.4.3, relation (35)",
+          "used": "(c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1"
+        },
+        {
+          "where": "Annex 2, Table AN2-3d",
+          "used": "transponder noise-density example"
+        }
+      ],
+      "notes": "The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0)."
+    },
+    {
+      "id": "itu-r-p525-4",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.525-4, Calculation of free-space attenuation",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.525-4 (08/2019)",
+      "year": 2019,
+      "url": "https://www.itu.int/rec/R-REC-P.525/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 2.2, eq. (3)",
+          "used": "Lbf = 20 log10(4 pi d/lambda)"
+        },
+        {
+          "where": "section 2.2, eq. (4)",
+          "used": "Lbf = 32.4 + 20 log10 f(MHz) + 20 log10 d(km)"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-s672-4",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.672-4 (09/1997)",
+      "year": 1997,
+      "url": "https://www.itu.int/rec/R-REC-S.672/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "Annex 1, recommends 1, eq. (1)",
+          "used": "G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-s580-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.580-6, Radiation diagrams for use as design objectives for antennas of earth stations operating with geostationary satellites",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.580-6 (01/2004)",
+      "year": 2004,
+      "url": "https://www.itu.int/rec/R-REC-S.580/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "recommends 1, Note 5",
+          "used": "G = 29 - 25 log10(phi) and the -3.5 dBi level"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-s465-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.465-6, Reference radiation pattern for earth station antennas in the fixed-satellite service for use in coordination and interference assessment in the frequency range from 2 to 31 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.465-6 (01/2010)",
+      "year": 2010,
+      "url": "https://www.itu.int/rec/R-REC-S.465/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "recommends 2",
+          "used": "G = 32 - 25 log10(phi) and the -10 dBi level"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-f699-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R F.699-6, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to about 70 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "F.699-6 (04/2004)",
+      "year": 2004,
+      "url": "https://www.itu.int/rec/R-REC-F.699/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
+          "used": "G1 = 2 + 15 log10(D/lambda), an unnumbered \"where\" definition"
+        }
+      ],
+      "notes": "Later revisions (-7, -8) were not read."
+    },
+    {
+      "id": "itu-r-s733-1",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.733-1, Determination of the G/T ratio for earth stations operating in the fixed-satellite service",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.733-1 (1993)",
+      "year": 1993,
+      "url": "https://www.itu.int/rec/R-REC-S.733/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "G/T definition and C/N relation",
+          "used": "gOverTDbPerK and carrierToNoiseDb"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-s738",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.738, Procedures for determining the performance of satellite links",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.738-0 (1992)",
+      "year": 1992,
+      "url": "https://www.itu.int/rec/R-REC-S.738/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "link equation for C/N0",
+          "used": "carrierToNoiseDensityDbHz"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p372-16",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.372-16, Radio noise",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.372-16 (08/2022)",
+      "year": 2022,
+      "url": "https://www.itu.int/rec/R-REC-P.372/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 1.2.1, eq. (2) and text beneath",
+          "used": "external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p453-14",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.453-14, The radio refractive index: its formula and refractivity data",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.453-14 (08/2019)",
+      "year": 2019,
+      "url": "https://www.itu.int/rec/R-REC-P.453/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "refractive index formulas",
+          "used": "radioRefractiveIndexP453"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p526-16",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.526-16 (11/2025)",
+      "year": 2025,
+      "url": "https://www.itu.int/rec/R-REC-P.526/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 1",
+          "used": "equivalent Earth radius 8 500 km when no other information is available"
+        },
+        {
+          "where": "section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text",
+          "used": "smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p618-14",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.618-14 (08/2023)",
+      "year": 2023,
+      "url": "https://www.itu.int/rec/R-REC-P.618/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 2.2.1.1, steps 2 and 10",
+          "used": "rain slant path length, 1 to 55 GHz, 0.001 % to 5 %"
+        },
+        {
+          "where": "section 2.4.1, eq. (43)-(49)",
+          "used": "tropospheric scintillation fade"
+        },
+        {
+          "where": "section 3",
+          "used": "sky noise temperature"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p676-13",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.676-13 (08/2022)",
+      "year": 2022,
+      "url": "https://www.itu.int/rec/R-REC-P.676/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "Annex 1",
+          "used": "line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)"
+        },
+        {
+          "where": "Annex 2",
+          "used": "approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p835-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.835-6, Reference standard atmospheres",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.835-6 (12/2017)",
+      "year": 2017,
+      "url": "https://www.itu.int/rec/R-REC-P.835/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 1",
+          "used": "standard atmosphere profiles; geopotential height top"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p838-3",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.838-3, Specific attenuation model for rain for use in prediction methods",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.838-3 (03/2005)",
+      "year": 2005,
+      "url": "https://www.itu.int/rec/R-REC-P.838/en",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "section 1, Annex 1, eq. (2)-(5), Table 5",
+          "used": "k and alpha coefficients, 1 to 1000 GHz"
+        }
+      ]
+    },
+    {
+      "id": "nawcwd-tp8347",
+      "type": "handbook",
+      "title": "Electronic Warfare and Radar Systems Engineering Handbook",
+      "organisation": "Naval Air Warfare Center Weapons Division",
+      "edition": "4th edition, NAWCWD TP 8347, October 2013",
+      "year": 2013,
+      "url": "https://ed-thelen.org/pics/Radar-NAWCWD-TP-8347.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2-4 Decibel, p. 2-4.2",
+          "used": "dBm referenced to 1 mW, dBW to 1 W; 1 W = 0 dBW = 30 dBm"
+        },
+        {
+          "where": "section 3-1 rules of thumb, p. 3-1.1",
+          "used": "rule 1 aperture gain; rule 7 beamwidth 70 lambda/d"
+        },
+        {
+          "where": "section 3-2 Polarization, Table 1, p. 3-2.2",
+          "used": "polarization loss between antennas, axial ratio"
+        },
+        {
+          "where": "section 4-3, pp. 4-3.3 to 4-3.4, eq. [9], [11]",
+          "used": "free-space loss"
+        },
+        {
+          "where": "p. 5-2.4, p. 5-7.3",
+          "used": "-204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|"
+        },
+        {
+          "where": "section 2-6",
+          "used": "Doppler forms"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "keysight-an150",
+      "type": "application-note",
+      "title": "Spectrum Analysis Basics, Application Note 150",
+      "organisation": "Keysight Technologies",
+      "edition": "5952-0292, February 11, 2026 print",
+      "year": 2026,
+      "url": "https://www.keysight.com/content/dam/keysight/en/doc/gate/application-notes/5952-0292.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "chapter 2",
+          "used": "RBW defined at the 3 dB points, near-Gaussian filter"
+        },
+        {
+          "where": "chapter 5, p. 77",
+          "used": "NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) (unnumbered); displayed average noise level"
+        },
+        {
+          "where": "chapter 5, p. 84",
+          "used": "noise power bandwidth of near-Gaussian filters 1.05 to 1.13 times the 3 dB width; log-detected noise reads 2.5 dB low"
+        },
+        {
+          "where": "chapter 6",
+          "used": "dynamic range, third-order distortion and TOI"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "etsi-en302307-1",
+      "type": "standard",
+      "title": "Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 1: DVB-S2",
+      "organisation": "ETSI",
+      "edition": "EN 302 307-1 V1.4.1 (2014-11)",
+      "year": 2014,
+      "url": "https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 5.4",
+          "used": "constellations"
+        },
+        {
+          "where": "section 5.5 PLFRAMING, Table 5a, Table 11",
+          "used": "Kbch per code rate for normal FECFRAME; S"
+        },
+        {
+          "where": "section 5.6",
+          "used": "root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)"
+        },
+        {
+          "where": "section 6, Table 13 and its note",
+          "used": "printed eta_tot; spectral efficiencies are per unit symbol rate"
+        }
+      ],
+      "notes": "The roll-off 0 case is not covered by the printed formula (division by a)."
+    },
+    {
+      "id": "neets-module-12",
+      "type": "handbook",
+      "title": "Navy Electricity and Electronics Training Series, Module 12: Modulation Principles",
+      "organisation": "U.S. Navy",
+      "edition": "NEETS, 1998",
+      "year": 1998,
+      "url": "https://maritime.org/doc/neets/mod12.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "chapter 1, Fig. 1-18",
+          "used": "heterodyning: sum and difference outputs LO + IF and LO - IF"
+        }
+      ]
+    },
+    {
+      "id": "neets-module-17",
+      "type": "handbook",
+      "title": "Navy Electricity and Electronics Training Series, Module 17: Radio-Frequency Communications Principles",
+      "organisation": "U.S. Navy",
+      "edition": "NEETS, 1998",
+      "year": 1998,
+      "url": "https://maritime.org/doc/neets/mod17.pdf",
+      "retrievedDate": "2026-12-14",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "chapter 2",
+          "used": "frequency conversion, image signals"
+        }
+      ]
+    },
+    {
+      "id": "nist-dlmf",
+      "type": "online-reference",
+      "title": "NIST Digital Library of Mathematical Functions",
+      "organisation": "National Institute of Standards and Technology",
+      "edition": "online edition, read 2026-12-14",
+      "year": 2026,
+      "url": "https://dlmf.nist.gov/",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "chapter 7, 7.2.2, 7.6.2",
+          "used": "erfc definition and series branch"
+        },
+        {
+          "where": "5.4.12, polygamma and zeta chapters (25), Beta and Gamma functions (5)",
+          "used": "Euler gamma, log-detected noise bias and standard deviation, Butterworth noise bandwidth"
+        }
+      ]
+    },
+    {
+      "id": "abramowitz-stegun-1964",
+      "type": "book",
+      "title": "Handbook of Mathematical Functions",
+      "authors": [
+        "M. Abramowitz",
+        "I. A. Stegun"
+      ],
+      "edition": "National Bureau of Standards Applied Mathematics Series 55",
+      "year": 1964,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited by LOG_DETECTED_NOISE_BIAS_DB",
+          "used": "log-detected noise bias with Keysight AN 150"
+        }
+      ],
+      "notes": "Cited by the matrix row; DLMF was the text read. No URL recorded."
+    },
+    {
+      "id": "bristow-johnson-eq-cookbook",
+      "type": "online-reference",
+      "title": "Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note)",
+      "authors": [
+        "R. Bristow-Johnson"
+      ],
+      "edition": "W3C Audio EQ Cookbook note, read 2026-12",
+      "year": 2026,
+      "url": "https://www.w3.org/TR/audio-eq-cookbook/",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "peakingEQ and notch analog prototypes",
+          "used": "finite-depth notch and notch transfer functions; the -3 dB bandwidth parametrisation is derived in filters-notes.md"
+        }
+      ]
+    },
+    {
+      "id": "scipy-signal-1.13.1",
+      "type": "software-documentation",
+      "title": "SciPy documentation, scipy.signal.lp2bp_zpk",
+      "organisation": "SciPy developers",
+      "edition": "SciPy 1.13.1",
+      "year": 2024,
+      "url": "https://docs.scipy.org/doc/scipy-1.13.1/reference/generated/scipy.signal.lp2bp_zpk.html",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "Notes",
+          "used": "exact low-pass to band-pass substitution Omega = (f^2 - f0^2)/(B f), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n)"
+        }
+      ]
+    },
+    {
+      "id": "scipy-signal-1.15.1",
+      "type": "software-documentation",
+      "title": "SciPy documentation, scipy.signal.butter",
+      "organisation": "SciPy developers",
+      "edition": "SciPy 1.15.1",
+      "year": 2025,
+      "url": "https://docs.scipy.org/doc/scipy-1.15.1/reference/generated/scipy.signal.butter.html",
+      "retrievedDate": "2026-12-14",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "analog Butterworth and analog band-pass",
+          "used": "maximally flat magnitude; used as the independent implementation in the benchmarks"
+        }
+      ],
+      "notes": "Butterworth, Wireless Engineer 7, 1930, is cited by the matrix but was not read."
+    },
+    {
+      "id": "si-brochure-9",
+      "type": "standard",
+      "title": "The International System of Units (SI Brochure)",
+      "organisation": "Bureau International des Poids et Mesures",
+      "edition": "9th edition (2019)",
+      "year": 2019,
+      "url": "https://www.bipm.org/en/publications/si-brochure",
+      "retrievedDate": "2026-12-14",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "Table 1, section 2.1",
+          "used": "defining constants: k = 1.380649e-23 J/K, c = 299 792 458 m/s"
+        },
+        {
+          "where": "section 4.1, Table 8",
+          "used": "the degree is defined as pi/180 rad (non-SI units accepted for use with the SI)"
+        }
+      ]
+    },
+    {
+      "id": "pozar-microwave-engineering-4e",
+      "type": "book",
+      "title": "Microwave Engineering",
+      "authors": [
+        "D. M. Pozar"
+      ],
+      "edition": "4th edition",
+      "year": 2011,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "sec. 2.3, 2.5, 2.7, ch. 7, sec. 8.3-8.4",
+          "used": "reflection coefficient, VSWR, lossy line, couplers, filters (as cited by Implemented rows)"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "proakis-salehi-digital-communications-5e",
+      "type": "book",
+      "title": "Digital Communications",
+      "authors": [
+        "J. G. Proakis",
+        "M. Salehi"
+      ],
+      "edition": "5th edition",
+      "year": 2008,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "chapter 4 and as cited",
+          "used": "Q function, error-rate formulas (as cited by Implemented rows)"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "balanis-antenna-theory-4e",
+      "type": "book",
+      "title": "Antenna Theory: Analysis and Design",
+      "authors": [
+        "C. A. Balanis"
+      ],
+      "edition": "4th edition",
+      "year": 2016,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "ch. 2, 4, 6, 10",
+          "used": "as cited by Implemented rows"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "maral-bousquet-satellite-communications",
+      "type": "book",
+      "title": "Satellite Communications Systems",
+      "authors": [
+        "G. Maral",
+        "M. Bousquet"
+      ],
+      "edition": "edition not recorded in the matrix",
+      "year": null,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "link equation and transponder chapter",
+          "used": "as cited by Implemented rows"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "hansen-phased-array-antennas-2e",
+      "type": "book",
+      "title": "Phased Array Antennas",
+      "authors": [
+        "R. C. Hansen"
+      ],
+      "edition": "2nd edition",
+      "year": 2009,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "array patterns (Implemented or Missing rows)"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "lin-costello-error-control-coding",
+      "type": "book",
+      "title": "Error Control Coding",
+      "authors": [
+        "S. Lin",
+        "D. J. Costello"
+      ],
+      "edition": "edition not recorded in the matrix",
+      "year": null,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "chapter 7",
+          "used": "as cited"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "stutzman-polarization-in-electromagnetic-systems",
+      "type": "book",
+      "title": "Polarization in Electromagnetic Systems",
+      "authors": [
+        "W. L. Stutzman"
+      ],
+      "edition": "edition not recorded in the matrix",
+      "year": null,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "chapter 4",
+          "used": "as cited"
+        }
+      ],
+      "notes": "Cited by matrix rows; not read for this validation."
+    },
+    {
+      "id": "saleh-1981",
+      "type": "journal-article",
+      "title": "Frequency-independent and frequency-dependent nonlinear models of TWT amplifiers",
+      "authors": [
+        "A. A. M. Saleh"
+      ],
+      "edition": "IEEE Transactions on Communications, vol. COM-29, no. 11",
+      "year": 1981,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "original Saleh model; not read, Rapp (1991) eq. (11)-(13) was used"
+        }
+      ],
+      "notes": "Cited by the matrix; not read."
+    },
+    {
+      "id": "bussgang-1952",
+      "type": "report",
+      "title": "Crosscorrelation functions of amplitude-distorted Gaussian signals",
+      "authors": [
+        "J. J. Bussgang"
+      ],
+      "edition": "MIT Research Laboratory of Electronics Technical Report 216",
+      "year": 1952,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "Bussgang theorem for adcClippingSdrLinear; not read"
+        }
+      ],
+      "notes": "Cited by the matrix; not read."
+    },
+    {
+      "id": "ieee-1139-2008",
+      "type": "standard",
+      "title": "IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities",
+      "organisation": "IEEE",
+      "edition": "IEEE Std 1139-2008",
+      "year": 2008,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "phase noise definitions; not read"
+        }
+      ],
+      "notes": "Cited by the matrix; not read."
+    },
+    {
+      "id": "ieee-1241-2010",
+      "type": "standard",
+      "title": "IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters",
+      "organisation": "IEEE",
+      "edition": "IEEE Std 1241-2010",
+      "year": 2010,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "ideal ADC reference; not read"
+        }
+      ],
+      "notes": "Cited by the matrix; not read."
+    },
+    {
+      "id": "ieee-145-2013",
+      "type": "standard",
+      "title": "IEEE Standard for Definitions of Terms for Antennas",
+      "organisation": "IEEE",
+      "edition": "IEEE Std 145-2013",
+      "year": 2013,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "as cited",
+          "used": "polarization efficiency; not read"
+        }
+      ],
+      "notes": "Cited by the matrix; not read."
+    }
+  ]
+}

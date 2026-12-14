@@ -245,6 +245,8 @@ export interface Source {
   sourceClass?: SourceClass;
   /** Repo-relative path (optionally with #section) of the derivation document; required for independently-derived. */
   derivation?: string;
+  /** Id of an entry in docs/validation/bibliography.json. Required on Verified rows with a published class or a structured equation source. */
+  refId?: string;
 }
 export const SOURCE_CLASSES = ['published-equation', 'published-definition', 'independently-derived'] as const;
 export type SourceClass = (typeof SOURCE_CLASSES)[number];
@@ -285,6 +287,9 @@ export interface GateOptions {
   mdPath?: string;
   /** Skip the MATRIX.md freshness check (fixtures). */
   checkMd?: boolean;
+  bibliographyPath?: string;
+  bibliographySchemaPath?: string;
+  bibliographyMdPath?: string;
 }
 
 /** Markers that name a class of test, not a test. */
@@ -490,11 +495,134 @@ export function checkMatrix(opts: GateOptions): string[] {
 
   for (const e of exports) if (!rowsByExport.has(e.name)) errors.push(`export ${e.name} (${e.module}) has no matrix row`);
 
+  const bibPath = opts.bibliographyPath ?? join(root, 'docs/validation/bibliography.json');
+  const bibSchemaPath = opts.bibliographySchemaPath ?? join(root, 'docs/validation/bibliography.schema.json');
+  const bibMdPath = opts.bibliographyMdPath ?? join(root, 'docs/validation/BIBLIOGRAPHY.md');
+  if (!existsSync(bibPath)) errors.push('bibliography.json is missing');
+  else {
+    const bib = JSON.parse(readFileSync(bibPath, 'utf8')) as Bibliography;
+    const bibSchema = JSON.parse(readFileSync(bibSchemaPath, 'utf8')) as Record<string, unknown>;
+    const bibSchemaErrors = validateSchema(bibSchema, bib);
+    for (const e of bibSchemaErrors) errors.push(`bibliography schema: ${e}`);
+    if (bibSchemaErrors.length === 0) {
+      errors.push(...checkBibliography(bib, matrix.rows));
+      if (opts.checkMd !== false) {
+        if (!existsSync(bibMdPath)) errors.push('BIBLIOGRAPHY.md is missing (run pnpm bib:md)');
+        else if (readFileSync(bibMdPath, 'utf8') !== renderBibliographyMd(bib, matrix))
+          errors.push('BIBLIOGRAPHY.md is out of date (run pnpm bib:md)');
+      }
+    }
+  }
+
   if (opts.checkMd !== false) {
     if (!existsSync(mdPath)) errors.push('MATRIX.md is missing (run pnpm matrix:md)');
     else if (readFileSync(mdPath, 'utf8') !== renderMatrixMd(matrix)) errors.push('MATRIX.md is out of date (run pnpm matrix:md)');
   }
   return errors;
+}
+
+export interface BibLocation {
+  where: string;
+  used: string;
+}
+export interface BibEntry {
+  id: string;
+  type: string;
+  title: string;
+  authors?: string[];
+  organisation?: string;
+  edition: string;
+  year: number | null;
+  url: string | null;
+  retrievedDate: string | null;
+  access: 'downloaded' | 'hq-library' | 'catalogue-entry' | 'not-read';
+  locations: BibLocation[];
+  notes?: string;
+}
+export interface Bibliography {
+  schemaVersion: number;
+  entries: BibEntry[];
+}
+
+const BIB_ID = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/u;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
+
+/** True for a Verified row that must name a bibliography entry. */
+export function requiresRefId(row: MatrixRow): boolean {
+  if (row.status !== 'Verified') return false;
+  const c = row.source.sourceClass;
+  if (c === 'published-equation' || c === 'published-definition') return true;
+  if (c === 'independently-derived') return false;
+  return row.source.equation !== null && row.source.equation.trim() !== '';
+}
+
+/** Checks the bibliography file itself and every refId in the matrix. */
+function checkBibliography(bib: Bibliography, rows: MatrixRow[]): string[] {
+  const errors: string[] = [];
+  const byId = new Map<string, BibEntry>();
+  for (const e of bib.entries) {
+    if (byId.has(e.id)) errors.push(`bibliography: duplicate id ${e.id}`);
+    byId.set(e.id, e);
+    if (!BIB_ID.test(e.id)) errors.push(`bibliography: id "${e.id}" must be lower-case words joined by hyphens`);
+    if (!e.authors?.length && !(e.organisation ?? '').trim()) errors.push(`bibliography: ${e.id} needs authors or an organisation`);
+    if (!e.title.trim()) errors.push(`bibliography: ${e.id} has an empty title`);
+    if (e.locations.length === 0) errors.push(`bibliography: ${e.id} lists no locations used`);
+    if (e.access === 'not-read') {
+      if (e.retrievedDate !== null) errors.push(`bibliography: ${e.id} is not-read but has a retrievedDate`);
+    } else {
+      if (!(e.url ?? '').trim()) errors.push(`bibliography: ${e.id} needs a url`);
+      if (!ISO_DATE.test(e.retrievedDate ?? '')) errors.push(`bibliography: ${e.id} needs a retrievedDate (YYYY-MM-DD)`);
+      if (!e.edition.trim()) errors.push(`bibliography: ${e.id} needs an edition or revision`);
+      if (e.year === null) errors.push(`bibliography: ${e.id} needs a year`);
+    }
+  }
+  for (const row of rows) {
+    const ref = row.source.refId;
+    if (ref === undefined) {
+      if (requiresRefId(row)) errors.push(`${row.id}: Verified row with a published source needs source.refId`);
+      continue;
+    }
+    const entry = byId.get(ref);
+    if (!entry) errors.push(`${row.id}: source.refId "${ref}" is not in bibliography.json`);
+    else if (entry.access === 'not-read' && row.status === 'Verified')
+      errors.push(`${row.id}: Verified row cites ${ref}, which was never read (access not-read)`);
+  }
+  return errors;
+}
+
+/** Renders BIBLIOGRAPHY.md from bibliography.json and the matrix (deterministic; compared byte for byte). */
+export function renderBibliographyMd(bib: Bibliography, matrix: Matrix): string {
+  const out: string[] = [
+    '# Validation bibliography',
+    '',
+    '<!-- Generated by `pnpm bib:md` from docs/validation/bibliography.json. Do not edit by hand. -->',
+    '',
+    'Every reference the validation matrix relies on, with the locations used. Source text is not reproduced.',
+    'Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from the url), `hq-library` (read from the',
+    'local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`',
+    '(cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.',
+    '',
+    `${bib.entries.length} entries.`,
+    '',
+  ];
+  for (const e of bib.entries) {
+    const who = e.authors?.length ? e.authors.join(', ') : (e.organisation ?? '');
+    const rows = matrix.rows.filter((r) => r.source.refId === e.id).map((r) => `\`${r.export ?? r.id}\``);
+    out.push(`## ${e.id}`, '');
+    out.push(`- Title: ${e.title}`);
+    out.push(`- Type: ${e.type}`);
+    out.push(`- ${e.authors?.length ? 'Authors' : 'Organisation'}: ${who}`);
+    out.push(`- Edition or revision: ${e.edition || 'not recorded'}`);
+    out.push(`- Year: ${e.year ?? 'not recorded'}`);
+    out.push(`- URL: ${e.url ?? 'none recorded'}`);
+    out.push(`- Retrieved: ${e.retrievedDate ?? 'never read'} (${e.access})`);
+    out.push('- Locations used:');
+    for (const l of e.locations) out.push(`  - ${l.where}: ${l.used}`);
+    if (e.notes) out.push(`- Notes: ${e.notes}`);
+    out.push(`- Rows: ${rows.length ? rows.join(', ') : 'none cite this entry by refId'}`);
+    out.push('');
+  }
+  return `${out.join('\n')}\n`;
 }
 
 const STATUSES = ['Verified', 'Implemented', 'Unverified', 'Missing', 'Policy'] as const;
@@ -506,7 +634,8 @@ const cell = (s: string, max = 140): string => {
 
 function sourceCell(s: Source): string {
   const parts = [s.publication, s.revision, s.section, s.equation ?? '(no equation number)'].filter((p) => p.trim());
-  return cell(parts.join(', '), 130);
+  const text = cell(parts.join(', '), 130);
+  return s.refId ? `${text} [${s.refId}]` : text;
 }
 
 /** Renders MATRIX.md from the matrix (deterministic; the gate compares the file byte for byte). */

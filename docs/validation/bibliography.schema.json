@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "rftk validation bibliography",
+  "type": "object",
+  "required": ["schemaVersion", "entries"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "type": "integer", "enum": [1] },
+    "retrievedDefault": { "type": "string" },
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "location": {
+      "type": "object",
+      "required": ["where", "used"],
+      "properties": {
+        "where": { "type": "string", "minLength": 1 },
+        "used": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "entry": {
+      "type": "object",
+      "required": ["id", "type", "title", "edition", "year", "url", "retrievedDate", "access", "locations"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "itu-r-recommendation",
+            "standard",
+            "handbook",
+            "report",
+            "book",
+            "journal-article",
+            "conference-paper",
+            "application-note",
+            "online-reference",
+            "software-documentation"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "authors": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "organisation": { "type": "string", "minLength": 1 },
+        "edition": { "type": "string" },
+        "year": { "type": ["integer", "null"] },
+        "url": { "type": ["string", "null"] },
+        "retrievedDate": { "type": ["string", "null"] },
+        "access": {
+          "description": "downloaded: read from the url; hq-library: read from the local RF library copy, url is its origin; catalogue-entry: url is the publisher's catalogue page; not-read: cited by a matrix row, never read here.",
+          "type": "string",
+          "enum": ["downloaded", "hq-library", "catalogue-entry", "not-read"]
+        },
+        "locations": { "type": "array", "items": { "$ref": "#/$defs/location" } },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
