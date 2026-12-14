@@ -22,12 +22,14 @@ independent computation, then the fix. Matrix ids are export names.
 
 In-domain defects:
 
-- `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` is -Infinity; the large-s limit is 0 dB.
+- DONE: `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` was -Infinity.
+  Fixed: log1p/expm1 closed form checked against mpmath; large-s limit 0 dB. Rows stay Implemented until the Rapp 1991 equation is located.
 - DONE: `scintillationFadeP618` (and the range constant `SCINTILLATION_TURBULENCE_HEIGHT_M` documentation): frequency
   limited to 4-20 GHz where P.618-14 section 2.4.1 gives 4-55 GHz; x >= 7 must return zero fade, not throw.
   Fixed: 4-55 GHz accepted, x >= 7 returns zero; row now Verified.
-- `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
-- `dishPatternGainDbi`: the S.580 rule uses D/lambda > 50; the source gives >= 50.
+- DONE: `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
+  Fixed: these stay coding-only by documented contract; new `dvbS2SpectralEfficiency` and `*AtEfficiency` functions reproduce all 28 EN 302 307-1 Table 13 eta_tot values (normal FECFRAME; short FECFRAME open).
+- DONE: `dishPatternGainDbi`: the S.580 rule used D/lambda > 50; S.580-6 Note 3 gives >= 50. Open: enforcing the S.465/S.580 minimum off-axis angle needs an API decision.
 - `butterworthBandpassPowerRatio`, `butterworthBandpassAttenuationDb`, `prepareButterworthBandpass`,
   `bandpassTransmissionDb`: linear narrow-band mapping against the exact low-pass to band-pass substitution (24.10 dB against about 23 dB at n = 4, 1.5 GHz, 36 MHz).
 - `notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop.
