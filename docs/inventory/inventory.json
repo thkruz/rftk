@@ -501,15 +501,25 @@
     "references": [
       "ITU-R P.618-14 sec 2.4"
     ],
-    "tests": [],
+    "tests": [
+      "test/scintillation.test.ts"
+    ],
     "deviations": [
       "DEV-PROP-02"
     ],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "missing",
+    "status": "implemented-in-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "SignalRange does not use it yet (DEV-PROP-02). Nwet is an input (P.453 map is not in rftk). Stationary-statistics method only; no time series.",
+    "functions": [
+      "scintillationFadeP618",
+      "scintillationPercentFactor"
+    ],
+    "validationClass": "published (SG3 ValEx rev 8.3.0 sheet \"P.618-14 A_Scint\", 48 rows, same edition) + analytical",
+    "provenance": "validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation.json, extracted by validation/scripts/extract_valex.py",
+    "operatingDomain": "4-20 GHz, elevation 5-90 deg, 0.01-50 %; throws outside; workbook rows cover 14.25 and 20 GHz, el 20-53 deg, p 0.01-1 %, D 1 m, eta 0.65",
+    "tolerance": "abs 1e-12, rel 1e-10 (double reproduction of workbook closed form)"
   },
   {
     "id": "PROP-TOTAL-01",
@@ -3049,8 +3059,7 @@
       "ITU-R S.738"
     ],
     "tests": [
-      "test/equipment/receiver/receiver.test.ts",
-      "test/interference"
+      "test/link-interference.test.ts"
     ],
     "deviations": [
       "DEV-ANT-09"
@@ -3059,9 +3068,19 @@
     "dependencies": [
       "FUND-DB-02"
     ],
-    "status": "not-started",
+    "status": "implemented-in-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "",
+    "functions": [
+      "spectralOverlapHz",
+      "interferencePowerInBandW",
+      "carrierToNoisePlusInterference",
+      "carrierToNoisePlusInterferenceDb"
+    ],
+    "validationClass": "analytical (closed form in test, linear units) + regression-by-construction with receiver.ts:930-943 and 1150-1171; not published",
+    "provenance": "Flat-PSD overlap model, textbook re-derivation; no standard prints a numeric case",
+    "operatingDomain": "any finite bands; brick-wall receiver passband; zero-bandwidth line counted fully when inside the closed passband",
+    "tolerance": "1e-9 dB (double rounding of a division and a log10); exact for linear cases"
   },
   {
     "id": "INTF-EA-01",
@@ -3339,5 +3358,76 @@
     "status": "not-started",
     "duplicates": [],
     "notes": "test/helpers contains only css-escape and sim-time (no RF helpers)."
+  },
+  {
+    "id": "XPDR-LINK-01",
+    "srRegistryId": null,
+    "quantity": "EIRP (power + gain - losses) and one-hop C/N0 = EIRP - path loss - other losses + G/T - 10 log10 k",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dBW, dBi, dB, dB/K",
+    "outputUnits": "dBW, dB-Hz",
+    "plane": "caller states; EIRP at antenna output, G/T at the receive reference plane",
+    "assumptions": "Losses are positive dB; no clamps.",
+    "validity": "finite values, losses >= 0",
+    "references": [
+      "Maral and Bousquet, Satellite Communications Systems (link budget equations, ch. 5)"
+    ],
+    "tests": [
+      "test/link-interference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-SYS-01"
+    ],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "",
+    "functions": [
+      "eirpDbw",
+      "linkCarrierToNoiseDensityDbHz"
+    ],
+    "validationClass": "analytical (independent linear-unit GEO C-band hand calc)",
+    "provenance": "textbook equations re-derived; case computed in the test from c, k and 4 pi d / lambda",
+    "operatingDomain": "any finite link",
+    "tolerance": "1e-9 dB (dB chain vs linear chain, double rounding ~1e-13 dB)"
+  },
+  {
+    "id": "XPDR-LINK-02",
+    "srRegistryId": null,
+    "quantity": "Transparent transponder end-to-end C/N0: 1/total = 1/up + 1/IM + 1/down; IM C/N0 from carrier EIRP and total IM power over the bandwidth",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:196",
+      "src/equipment/satellite/transponder-model.ts:260"
+    ],
+    "callers": [],
+    "inputUnits": "dB-Hz, dBW, Hz",
+    "outputUnits": "dB-Hz",
+    "plane": "uplink at satellite receive, downlink at earth-station receive",
+    "assumptions": "Independent noise sources; IM flat across the bandwidth; the downlink C/N0 already includes output back-off.",
+    "validity": "finite or +Infinity (absent) terms; NaN throws",
+    "references": [
+      "Maral and Bousquet, Satellite Communications Systems (transparent repeater C/N, ch. 5)"
+    ],
+    "tests": [
+      "test/link-interference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "XPDR-LINK-01"
+    ],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "The IM level itself (Saleh/Rapp curve) stays in SignalRange / amplifier-models.",
+    "functions": [
+      "transparentTransponderCn0DbHz",
+      "intermodCarrierToNoiseDensityDbHz"
+    ],
+    "validationClass": "analytical (harmonic combination solved in linear units in the test)",
+    "provenance": "textbook equations re-derived",
+    "operatingDomain": "any finite dB-Hz values",
+    "tolerance": "1e-9 dB"
   }
 ]
