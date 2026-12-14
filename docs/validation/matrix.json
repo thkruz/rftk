@@ -7338,7 +7338,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 4",
         "equation": null,
-        "sourceException": "Derivation, no numbered equation: y = a x + d, a = E[x y], SDR = a^2 / (E[y^2] - a^2), g = sqrt(2 x 10^(-L/10))."
+        "sourceException": "Derivation, no numbered equation: y = a x + d, a = E[x y], SDR = a^2 / (E[y^2] - a^2), g = sqrt(2 x 10^(-L/10)).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
       "status": "Verified",
       "evidence": [
@@ -7397,7 +7399,9 @@
         "revision": "MIT 2002",
         "section": "1.2, Figure 5",
         "equation": null,
-        "sourceException": "Formula unnumbered in the note; Figure 5 prints the values for 6 to 16 bits."
+        "sourceException": "Formula unnumbered in the note; Figure 5 prints the values for 6 to 16 bits.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
       "status": "Verified",
       "evidence": [
@@ -7454,7 +7458,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 4",
         "equation": null,
-        "sourceException": "Derivation, no numbered equation: SNR_inband = L + 6.0206 N + 1.7609 + 10 log10((fs/2)/Rs); the fs/2 spread is the Lundberg FFT-bin statement (section 1.2)."
+        "sourceException": "Derivation, no numbered equation: SNR_inband = L + 6.0206 N + 1.7609 + 10 log10((fs/2)/Rs); the fs/2 spread is the Lundberg FFT-bin statement (section 1.2).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
       "status": "Verified",
       "evidence": [
@@ -7503,7 +7509,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 4",
         "equation": null,
-        "sourceException": "Derivation, no numbered equation: 1/SNR_eff = sum 1/SNR_i"
+        "sourceException": "Derivation, no numbered equation: 1/SNR_eff = sum 1/SNR_i",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
       "status": "Verified",
       "evidence": [
@@ -7547,7 +7555,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 4",
         "equation": null,
-        "sourceException": "Derivation, no numbered equation: penalty = Es/N0 + 10 log10(sum 10^(-t/10))"
+        "sourceException": "Derivation, no numbered equation: penalty = Es/N0 + 10 log10(sum 10^(-t/10))",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
       "status": "Verified",
       "evidence": [
@@ -7593,7 +7603,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 5",
         "equation": null,
-        "sourceException": "Model-level derivation with no single numbered equation: SNR_matched = |p_0|^2 / (n_0/EsN0 + sum_{k!=0} |p_k|^2); SNR_MMSE = (1 - J)/J with J = 1 - p^H R^-1 p."
+        "sourceException": "Model-level derivation with no single numbered equation: SNR_matched = |p_0|^2 / (n_0/EsN0 + sum_{k!=0} |p_k|^2); SNR_MMSE = (1 - J)/J with J = 1 - p^H R^-1 p.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#5-demodulator-filter-distortion"
       },
       "status": "Verified",
       "evidence": [
@@ -7676,7 +7688,8 @@
         "revision": "Definition, dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 3",
         "equation": null,
-        "sourceException": "Numeric ratio of the printed label; no equation in a publication."
+        "sourceException": "Numeric ratio of the printed label; no equation in a publication.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -7722,7 +7735,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "5.4",
         "equation": null,
-        "sourceException": "Printed constants (the parallelism level), no equation."
+        "sourceException": "Printed constants (the parallelism level), no equation.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -7777,7 +7791,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "Table 13",
         "equation": null,
-        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals."
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -7858,7 +7873,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "Table 13",
         "equation": null,
-        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals."
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -8163,7 +8179,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md sections 2-3",
         "equation": null,
-        "sourceException": "Definition of C/N and Es/N0, no numbered equation."
+        "sourceException": "Definition of C/N and Es/N0, no numbered equation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#3-dvb-s2-modcod-rows"
       },
       "status": "Verified",
       "evidence": [
@@ -8714,7 +8732,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: C/N = Es/N0 - 10 log10(B/Rs)."
+        "sourceException": "Definition rather than a numbered equation: C/N = Es/N0 - 10 log10(B/Rs).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8760,7 +8780,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: Eb = Es/(m r); same as the ETSI Table 13 note with eta_tot = m r."
+        "sourceException": "Definition rather than a numbered equation: Eb = Es/(m r); same as the ETSI Table 13 note with eta_tot = m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8806,7 +8828,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/(N0 Rs) in dB."
+        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/(N0 Rs) in dB.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8852,7 +8876,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/N + 10 log10(B/Rs)."
+        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/N + 10 log10(B/Rs).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8896,7 +8922,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: Inverse of the ETSI Table 13 note with eta_tot = m r."
+        "sourceException": "Definition rather than a numbered equation: Inverse of the ETSI Table 13 note with eta_tot = m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8943,7 +8971,9 @@
         "revision": "Derivation dated 2026-12-14",
         "section": "docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Definition rather than a numbered equation: Rb = Rs m r."
+        "sourceException": "Definition rather than a numbered equation: Rb = Rs m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -8989,7 +9019,9 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Integral of H^2 over all f is Rs (Nyquist)."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Integral of H^2 over all f is Rs (Nyquist).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -9035,7 +9067,9 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. H is zero above fN (1 + a). Printed example roll-offs 0.35, 0.25, 0.20."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. H is zero above fN (1 + a). Printed example roll-offs 0.35, 0.25, 0.20.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -9141,7 +9175,9 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Quadrature of H^2 over an interval."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Quadrature of H^2 over an interval.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
@@ -9185,7 +9221,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. The raised cosine is the square of H."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. The raised cosine is the square of H.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -9331,7 +9368,8 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Unit energy by Parseval: the integral of H^2 over f is Rs, checked by quadrature."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Unit energy by Parseval: the integral of H^2 over f is Rs, checked by quadrature.",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -9379,7 +9417,9 @@
         "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
         "section": "5.6; docs/validation/modem-notes.md section 2",
         "equation": null,
-        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Rs = B / (1 + a)."
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Rs = B / (1 + a).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
       "status": "Verified",
       "evidence": [
