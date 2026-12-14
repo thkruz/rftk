@@ -1,0 +1,8 @@
+# Dev-only Python environment for the reference scripts in validation/. Not part of the TypeScript package.
+# scipy 1.15.1 matches https://docs.scipy.org/doc/scipy-1.15.1/reference/signal.html; numpy 2.2.x is inside its supported range.
+# Install the hashed lock instead when you want byte-exact dependencies: requirements.lock (see README.md).
+scipy==1.15.1
+numpy==2.2.6
+mpmath==1.3.0
+# only validation/scripts/extract_valex.py reads the ITU workbook
+openpyxl==3.1.5

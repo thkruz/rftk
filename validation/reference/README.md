@@ -1,10 +1,11 @@
 # Reference data from independent implementations
 
 Scripts here produce expected values from SciPy (not from rftk) and write them to a JSON file that the tests read.
-Run with `python -I validation/reference/<script>.py` (SciPy 1.13.1, NumPy 1.26, mpmath; SciPy 1.12 with NumPy 2
+Run with `python -I validation/reference/<script>.py` in the pinned environment of `validation/README.md` (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; before 2026-12-14: SciPy 1.13.1, NumPy 1.26, same numbers; SciPy 1.12 with NumPy 2
 does not import). Regenerate and commit the JSON only when the script changes. The tests cite the script by name.
 
 - `filters.py` -> `filters-reference.json`: Butterworth band-pass |H|^2 (scipy.signal.butter analog zpk) and its
   numerically integrated equivalent noise bandwidth; ideal and finite-depth second-order notch (scipy.signal.freqs). Derivations: `docs/validation/filters-notes.md`.
 
 The older closed-form benchmarks in `validation/benchmarks/` print values that are pasted into the tests.
+- `modem.py` -> `modem-reference.json`: mpmath 40-digit erfc, Q, exact M-PSK (Craig) and square-QAM (PAM enumeration) symbol error rates, the ETSI EN 302 307-1 sec. 5.6 root-raised-cosine transfer function, inverse-Fourier-transform RC and RRC impulses (mpmath quad), RRC taps by `scipy.fft.irfft` with `scipy.signal.correlate` autocorrelation, and partial RC integrals. Read by `test/modem-scipy-crosscheck.test.ts`.

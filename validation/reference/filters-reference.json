@@ -1,6 +1,6 @@
 {
- "scipy": "1.13.1",
- "numpy": "1.26.4",
+ "scipy": "1.15.1",
+ "numpy": "2.2.6",
  "bandpass": [
   {
    "order": 1,
