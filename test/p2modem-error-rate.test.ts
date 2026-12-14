@@ -80,8 +80,8 @@ describe('p2 modem error rates against mpmath closed forms', () => {
       ).toBeLessThan(1e-5);
     }
   });
-  // Defect F7: 1 - (1 - Pc)^2 cancels. it.fails: the strict 1e-12 expectation below is the correct one and currently fails.
-  it.fails('known defect F7: square M-QAM symbol error rate within 1e-12 relative at SER 1e-9, 1e-10 and 1e-12 (fails today)', () => {
+  // Defect F7 (1 - (1 - Pc)^2 cancelled), fixed as Pc (2 - Pc) in fix/modem-precision.
+  it('square M-QAM symbol error rate within 1e-12 relative at SER 1e-9, 1e-10 and 1e-12 (was defect F7)', () => {
     for (const { m, rows } of ref.qam) {
       for (const r of rows.slice(2))
         expect(relErr(rf.squareQamSymbolErrorRate({ esN0Db: r.esN0Db, m }), r.ser), `M = ${m}, Es/N0 = ${r.esN0Db}`).toBeLessThan(1e-12);

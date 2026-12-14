@@ -63,10 +63,8 @@ describe('p2 modem pulse shaping against the ETSI printed H(f)', () => {
       });
     }
   });
-  // Known defect, recorded in the matrix (not fixed here): near the removable singularities t = 1/(2 a Rs) and
-  // t = 1/(4 a Rs) the closed form cancels, so the absolute error grows as about 1e-16 / d for d symbol periods away
-  // (observed 1.4e-8 RRC at d = 1e-8, 3.6e-9 RC at d = 1e-8, roll-off 0.2). it.fails is ignored by the gate.
-  it.fails('raised-cosine and root-raised-cosine impulses stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities (known defect, roll-off 0.2 to 1)', () => {
+  // Was a known defect (cancellation near the removable singularities), fixed in fix/modem-precision.
+  it('raised-cosine and root-raised-cosine impulses stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities (roll-off 0.2 to 1)', () => {
     for (const row of ref.impulse) {
       row.nearT.forEach((t, i) => {
         const rc = rf.raisedCosineImpulse({ timeS: t / RS, symbolRateHz: RS, rollOff: row.rollOff });

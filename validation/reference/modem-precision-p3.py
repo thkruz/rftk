@@ -3,7 +3,7 @@
 Run (pinned environment: validation/requirements.txt):
     python -I validation/reference/modem-precision-p3.py
 
-Nothing here imports or calls rftk. Everything is evaluated in mpmath at 50 digits from the exact double inputs:
+Nothing here imports or calls rftk. Everything is evaluated in mpmath at 50 digits (120 for the QAM rows, whose literal 1 - (1 - Pc)^2 cancels) from the exact double inputs:
 - square M-QAM symbol error rate: Pc = 2 (1 - 1/sqrt(M)) Q(sqrt(3 Es/N0 / (M - 1))), SER = 1 - (1 - Pc)^2 (evaluated in 50 digits, so no cancellation).
 - raised-cosine and root-raised-cosine impulse (Rs = 1) from the closed forms of docs/validation/modem-notes.md section 6,
   p = sinc(x) cos(pi a x) / (1 - (2 a x)^2), h = [sin(pi x (1 - a)) + 4 a x cos(pi x (1 + a))] / [pi x (1 - (4 a x)^2)],
@@ -15,7 +15,7 @@ import os
 
 from mpmath import mp, mpf, erfc, sqrt as msqrt, sin as msin, cos as mcos, pi as mpi, quad
 
-mp.dps = 50
+mp.dps = 120  # the QAM rows keep 1 - (1 - Pc)^2 literally, so they need digits beyond the smallest SER (1e-60)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modem-precision-p3-reference.json")
 
 
@@ -38,6 +38,9 @@ for m in (4, 16, 64, 256):
         if v > mpf("1e-60"):
             rows.append({"esN0Db": d, "ser": float(v)})
     qam.append({"m": m, "rows": rows})
+
+
+mp.dps = 50
 
 
 def sinc(x):
@@ -71,7 +74,8 @@ impulse = []
 for a in (0.01, 0.05, 0.2, 0.25, 0.35, 0.5, 1.0):
     pts = []
     for fam, x0 in (("rc", 1 / (2 * mpf(a))), ("rrc", 1 / (4 * mpf(a)))):
-        for d in DS:
+        bd = (mpf(1) / 4 if fam == "rc" else mpf(1) / 8) / mpf(a)  # |1 - 2 a x| = 1/2 (RC) or |1 - 4 a x| = 1/2 (RRC): the switch point
+        for d in DS + [1e-2, 1e-1, float(bd * (1 - mpf("1e-9"))), float(bd * (1 + mpf("1e-9")))]:
             for s in (1, -1):
                 x = float(x0 + s * mpf(d))  # nearest double: the input rftk receives
                 pts.append({"family": fam, "d": d, "sign": s, "x": x, "value": float(rc(x, a) if fam == "rc" else rrc(x, a))})

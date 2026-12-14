@@ -84,7 +84,8 @@ export function squareQamSymbolErrorRate(params: { esN0Db: number; m: number }):
   const root = Math.sqrt(params.m);
   if (!Number.isInteger(root)) throw new RangeError(`m = ${params.m} is not a perfect square`);
   const pc = 2 * (1 - 1 / root) * qFunction(Math.sqrt((3 * lin(params.esN0Db)) / (params.m - 1)));
-  return 1 - (1 - pc) ** 2;
+  // 1 - (1 - pc)^2 = pc (2 - pc), identical algebra without the cancellation at small pc.
+  return pc * (2 - pc);
 }
 
 /** Square M-QAM bit error rate with Gray mapping, SER / log2(M) (accurate when SER is small). */
