@@ -50,10 +50,10 @@ independent numerical evidence (rule 2 above); a class never replaces the eviden
   derivation document, optionally with a section anchor (`docs/validation/derivations.md#spectral-overlap`). The
   derivation names its published starting point and the independent check.
 
-The gate requires `sourceClass` on every Verified row that uses a `sourceException`. The full backfill is a later
-package, so `docs/validation/source-class-pending.json` lists the Verified rows still exempt; the list may only
-shrink (the gate rejects an entry for a row that has a class, is not Verified or has no exception). New and changed
-rows get a class straight away. A row with a `sourceClass` is checked at once, listed or not: `independently-derived`
+The gate requires `sourceClass` on every Verified row that uses a `sourceException`. There are no exemptions: the
+former pending list (`source-class-pending.json`, 27 rows) was classified and deleted on 2026-12-14, and the gate
+fails if that file reappears. A row that cannot honestly be classified is not Verified; downgrade it to Implemented
+with a `downgrade` reason. A row with a `sourceClass` is checked at once: `independently-derived`
 fails without a derivation path, with a path to a missing file, or with an anchor the file has no heading for;
 `published-equation` fails without an equation; the published classes take no derivation.
 
@@ -98,7 +98,7 @@ with literal titles together with their describe chain. It does not search for s
 - a test entry names a file that does not exist, or a title that is not a runnable test in that file: absent
   (deleted or renamed), only in a comment, `.skip`, `.todo`, `xit`, or inside a skipped describe, or under a
   different describe path;
-- a Verified row uses a `sourceException` without a `sourceClass` (rows in `source-class-pending.json` excepted), or a
+- a Verified row uses a `sourceException` without a `sourceClass`, the file `source-class-pending.json` exists, or a
   `sourceClass` breaks its rules above;
 - a Verified row has an empty test name, or a generic marker such as `[published]` as the name;
 - a Verified row has no `published` or `analytical` evidence, a non-regression entry without `independent: true`

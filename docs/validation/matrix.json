@@ -1582,8 +1582,9 @@
         "publication": "ITU-R F.699-6 (04/2004), Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to about 70 GHz",
         "revision": "F.699-6 (04/2004)",
         "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
-        "equation": null,
-        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read."
+        "equation": "unnumbered: G1 = 2 + 15 log10(D/lambda)",
+        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1824,8 +1825,9 @@
         "publication": "ITU-R S.465-6, Reference radiation pattern for earth station antennas in the fixed-satellite service for use in coordination and interference assessment in the frequency range from 2 to 31 GHz",
         "revision": "S.465-6 (01/2010)",
         "section": "recommends 2",
-        "equation": null,
-        "sourceException": "recommends 2 prints G = 32 - 25 log10(phi) and -10 dBi as unnumbered formulas"
+        "equation": "unnumbered: G = 32 - 25 log10(phi), -10 dBi floor",
+        "sourceException": "recommends 2 prints G = 32 - 25 log10(phi) and -10 dBi as unnumbered formulas",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -1883,8 +1885,9 @@
         "publication": "ITU-R S.580-6, Radiation diagrams for use as design objectives for antennas of earth stations operating with geostationary satellites",
         "revision": "S.580-6",
         "section": "recommends 1 and Note 5",
-        "equation": null,
-        "sourceException": "recommends 1 prints G = 29 - 25 log10(phi) and Note 5 prints -3.5 dBi as unnumbered formulas"
+        "equation": "unnumbered: G = 29 - 25 log10(phi), -3.5 dBi (Note 5)",
+        "sourceException": "recommends 1 prints G = 29 - 25 log10(phi) and Note 5 prints -3.5 dBi as unnumbered formulas",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -2370,7 +2373,8 @@
         "revision": "9th edition (2019)",
         "section": "Table 1, section 2.1 (defining constants)",
         "equation": null,
-        "sourceException": "a defining constant printed in a table; no equation"
+        "sourceException": "a defining constant printed in a table; no equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2417,7 +2421,8 @@
         "revision": "9th edition (2019)",
         "section": "section 4.1 / Table 8 (non-SI units accepted for use with the SI)",
         "equation": null,
-        "sourceException": "the degree is defined as pi/180 rad in a table; no equation"
+        "sourceException": "the degree is defined as pi/180 rad in a table; no equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2460,7 +2465,8 @@
         "revision": "P.372-16 (08/2022); 4th edition (October 2013)",
         "section": "P.372-16 section 1.2.1 under eq. (2) (\"T0: reference temperature (K) taken as 290 K\"); TP 8347 Section 5-2 p. 5-2.4 (\"The convention for the temperature of To is set by IEEE standard to be 290K\")",
         "equation": null,
-        "sourceException": "a conventional constant printed as text beside the definition of the external noise factor; no equation"
+        "sourceException": "a conventional constant printed as text beside the definition of the external noise factor; no equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2526,7 +2532,8 @@
         "revision": "9th edition (2019)",
         "section": "Table 1, section 2.1 (defining constants)",
         "equation": null,
-        "sourceException": "a defining constant printed in a table; no equation"
+        "sourceException": "a defining constant printed in a table; no equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2569,7 +2576,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2613,7 +2621,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2758,7 +2767,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -2802,7 +2812,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -3368,7 +3379,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -3414,7 +3426,8 @@
         "revision": "4th edition (October 2013)",
         "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
         "equation": null,
-        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -4971,8 +4984,9 @@
         "publication": "Keysight Application Note 150, Spectrum Analysis Basics (5952-0292)",
         "revision": "Feb 2026 print",
         "section": "Chapter 5 Sensitivity and Noise, p. 77",
-        "equation": null,
-        "sourceException": "AN 150 gives NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) as an unnumbered relation"
+        "equation": "unnumbered: NF = measured noise - 10 log(RBW/1) - kTB(1 Hz)",
+        "sourceException": "AN 150 gives NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) as an unnumbered relation",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -5235,7 +5249,9 @@
         "revision": "Feb 2026 print",
         "section": "Chapter 5 Sensitivity and Noise, p. 84 (noise power bandwidth of near-Gaussian RBW filters)",
         "equation": null,
-        "sourceException": "AN 150 prints only the range 1.05 to 1.13; sqrt(pi/(4 ln 2)) is derived from the Gaussian power response"
+        "sourceException": "AN 150 prints only the range 1.05 to 1.13; sqrt(pi/(4 ln 2)) is derived from the Gaussian power response",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#gaussian-rbw-enbw-factor"
       },
       "status": "Verified",
       "evidence": [
@@ -5903,7 +5919,8 @@
         "revision": "9th edition (2019)",
         "section": "Table 1, section 2.1 (value of k)",
         "equation": null,
-        "sourceException": "10 log10 of the exact SI value of k; the dB form is a unit conversion with no numbered equation"
+        "sourceException": "10 log10 of the exact SI value of k; the dB form is a unit conversion with no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -8085,7 +8102,8 @@
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 13 note",
         "equation": null,
-        "sourceException": "definition of spectral efficiency per unit symbol rate; no numbered equation"
+        "sourceException": "definition of spectral efficiency per unit symbol rate; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -8208,7 +8226,8 @@
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 5a",
         "equation": null,
-        "sourceException": "printed table of constants"
+        "sourceException": "printed table of constants",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -9476,8 +9495,9 @@
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 1: DVB-S2. Section 5.6 Baseband shaping and quadrature modulation, printed on page 35 of the PDF read 2026-12-14. Earlier matrix text cited this as sec. 5.7; the V1.4.1 section number is 5.6.",
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "5.6",
-        "equation": null,
-        "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a). Re-read 2026-12-14 from the PDF text layer of page 35 (the pi and alpha glyphs do not survive extraction, so the argument was read from the layout and checked by its end points: the sine argument is +pi/2 at f = fN (1 - a), giving H = 1, and -pi/2 at f = fN (1 + a), giving H = 0, which fixes the form). Section number 5.6, roll-offs 0,35 / 0,25 / 0,20 and the three-region definition confirmed in the same text."
+        "equation": "unnumbered: H(f), section 5.6",
+        "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a). Re-read 2026-12-14 from the PDF text layer of page 35 (the pi and alpha glyphs do not survive extraction, so the argument was read from the layout and checked by its end points: the sine argument is +pi/2 at f = fN (1 - a), giving H = 1, and -pi/2 at f = fN (1 + a), giving H = 0, which fixes the form). Section number 5.6, roll-offs 0,35 / 0,25 / 0,20 and the three-region definition confirmed in the same text.",
+        "sourceClass": "published-equation"
       },
       "status": "Verified",
       "evidence": [
@@ -9803,7 +9823,8 @@
         "revision": "P.676-13",
         "section": "Annex 2 (elevation 5 degrees and above)",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -9862,7 +9883,8 @@
         "revision": "P.676-13",
         "section": "Annex 2 (1 to 350 GHz, elevation 5 degrees and above)",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -9921,7 +9943,8 @@
         "revision": "P.676-13",
         "section": "Annex 1 section 1 (frequencies up to 1 000 GHz)",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -10469,7 +10492,8 @@
         "revision": "P.618-14",
         "section": "section 2.2.1.1 (frequencies up to 55 GHz); lower bound 1 GHz from P.838-3",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -10521,7 +10545,8 @@
         "revision": "P.618-14",
         "section": "section 2.2.1.1 step 10 (0.001% to 5%)",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -10573,7 +10598,8 @@
         "revision": "P.838-3",
         "section": "Annex 1 (1 to 1000 GHz) and Table 5",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -11176,7 +11202,8 @@
         "revision": "P.526-16",
         "section": "section 1 (equivalent Earth radius 8 500 km if no other information)",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -11238,7 +11265,8 @@
         "revision": "P.526-16",
         "section": "section 4, ae = k x 6 371 km",
         "equation": null,
-        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation"
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [

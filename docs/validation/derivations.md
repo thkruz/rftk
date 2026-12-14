@@ -353,3 +353,15 @@ is physically consistent (monotone decreasing, near-continuous) only for `Gmax` 
 
 Decision recorded for Ted: rftk applies the formulas as printed and does not clamp or throw for Gmax at or just above
 G1 with `phi > 0` (the result can exceed Gmax or step upward). See the result file for the question.
+
+## gaussian-rbw-enbw-factor
+
+Row: `GAUSSIAN_RBW_ENBW_FACTOR`. Assumption: the resolution filter has the Gaussian power response
+`|H(f)|^2 = exp(-4 ln2 f^2/RBW^2)`, which is 3.0103 dB down at `f = RBW/2`, so `RBW` is the 3 dB width. The noise
+bandwidth of a filter with unit peak gain is `ENBW = integral |H(f)|^2 df` over the real line. The Gaussian integral
+`integral exp(-a f^2) df = sqrt(pi/a)` with `a = 4 ln2/RBW^2` gives `ENBW = RBW sqrt(pi/(4 ln2)) = 1.0644670194 RBW`.
+Keysight AN 150 prints only the range 1.05 to 1.13 for near-Gaussian filters; 1.0645 lies inside it.
+
+Independent check: `validation/benchmarks/gaussian-enbw.py` (mpmath 1.3.0, 25 digits) integrates the response numerically
+and prints 1.064467019431226179315268, equal to the closed form to all printed digits, and -3.0103 dB at `RBW/2`.
+Limits: Gaussian response only; real analyzer filters are near-Gaussian.
