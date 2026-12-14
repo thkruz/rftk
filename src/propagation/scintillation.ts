@@ -1,17 +1,18 @@
 /**
  * Tropospheric amplitude scintillation, ITU-R P.618 section 2.4.1: long-term statistics of scintillation fade
  * depth on Earth-space paths at elevation angles of 5 degrees and above.
- * Domain stated by the method: 4 GHz <= f <= 20 GHz, elevation 5..90 deg, time percentage 0.01..50 %.
+ * Domain stated by the method: 4 GHz <= f <= 55 GHz, elevation 5..90 deg, time percentage 0.01..50 %.
  * Outside it the functions throw; they never clamp.
+ * Step 6: for x >= 7.0 the fade depth is zero for any time percentage (the stated threshold, applied explicitly).
  */
 import { DEG_TO_RAD } from '../core/constants';
-import { RftkDomainError, requireNonNegative, requirePositive, requireRange } from '../core/validate';
+import { requireNonNegative, requirePositive, requireRange } from '../core/validate';
 
 /** Height of the turbulent layer used by the method, m. */
 export const SCINTILLATION_TURBULENCE_HEIGHT_M = 1000;
 
 export interface ScintillationParams {
-  /** Carrier frequency, GHz (4..20). */
+  /** Carrier frequency, GHz (4..55). */
   frequencyGHz: number;
   /** Elevation angle of the path, deg (5..90). */
   elevationDeg: number;
@@ -51,7 +52,7 @@ export function scintillationPercentFactor(percent: number): number {
 
 /** Scintillation fade depth (dB) and its intermediates, ITU-R P.618 section 2.4.1 steps 1 to 7. */
 export function scintillationFadeP618(params: ScintillationParams): ScintillationResult {
-  requireRange('frequencyGHz', params.frequencyGHz, 4, 20, 'GHz');
+  requireRange('frequencyGHz', params.frequencyGHz, 4, 55, 'GHz');
   requireRange('elevationDeg', params.elevationDeg, 5, 90, 'deg');
   requirePositive('antennaDiameterM', params.antennaDiameterM, 'm');
   requireRange('antennaEfficiency', params.antennaEfficiency, Number.MIN_VALUE, 1, '');
@@ -64,9 +65,17 @@ export function scintillationFadeP618(params: ScintillationParams): Scintillatio
   const effectivePathLengthM = (2 * h) / (Math.sqrt(sinTheta ** 2 + 2.35e-4) + sinTheta);
   const dEff = Math.sqrt(params.antennaEfficiency) * params.antennaDiameterM;
   const x = (1.22 * dEff ** 2 * params.frequencyGHz) / effectivePathLengthM;
-  const radicand = 3.86 * (x ** 2 + 1) ** (11 / 12) * Math.sin((11 / 6) * Math.atan(1 / x)) - 7.08 * x ** (5 / 6);
-  if (!(radicand >= 0)) throw new RftkDomainError(`g(x) radicand ${radicand} is negative at x = ${x}`);
-  const g = Math.sqrt(radicand);
+  // Step 6: x >= 7.0 gives zero fade depth for any time percentage. The Recommendation states this as "negative
+  // square-root argument (x >= 7.0)", but with the published rounded coefficients the radicand is still positive at
+  // x = 7.000 (+6.05e-6) and x = 7.001 (+1.24e-6) and turns negative only near x = 7.0013 (-4.2e-5 at x = 7.010).
+  // The explicit threshold governs; g(x) is evaluated only below 7.
+  let g = 0;
+  if (x < 7) {
+    const radicand = 3.86 * (x ** 2 + 1) ** (11 / 12) * Math.sin((11 / 6) * Math.atan(1 / x)) - 7.08 * x ** (5 / 6);
+    // Cannot happen below 7 (the radicand is positive there); a negative value would mean the coefficients are wrong.
+    if (radicand < 0) throw new RangeError(`scintillation g(x) radicand ${radicand} is negative at x = ${x} < 7`);
+    g = Math.sqrt(radicand);
+  }
   const sigmaDb = (sigmaRefDb * params.frequencyGHz ** (7 / 12) * g) / sinTheta ** 1.2;
   return {
     sigmaRefDb,
