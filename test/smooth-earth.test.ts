@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   RftkDomainError,
+  SMOOTH_EARTH_DEFAULT_RADIUS_KM,
+  SMOOTH_EARTH_GEOMETRIC_RADIUS_KM,
   smoothEarthBeta,
   smoothEarthDiffractionLossDb,
   smoothEarthDistanceTermDb,
@@ -288,5 +290,88 @@ describe('analytical: domain and invalid input', () => {
   });
   it('accepts one antenna at ground level (height-gain floor applies)', () => {
     expect(Number.isFinite(smoothEarthDiffractionLossDb({ ...ok, antenna1HeightM: 0, distanceKm: 100 }))).toBe(true);
+  });
+});
+
+// Expected values: validation/benchmarks/smooth-earth-p526.py (independent transcription of P.526-16 eq 11a to 19e,
+// standard library only). Rows: ground, polarization, f MHz, d km, h1 m, h2 m, K, beta, first-term loss dB, dmin km.
+// Printed to 10 significant digits, so the relative tolerance is 5e-9.
+const GROUNDS_PHASE2 = {
+  land: LAND,
+  sea: SEA,
+  dry: { relativePermittivity: 3, conductivitySPerM: 1e-4 },
+} as const;
+const SMOOTH_EARTH_REFERENCE: readonly (readonly [
+  keyof typeof GROUNDS_PHASE2,
+  'H' | 'V',
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+  number,
+])[] = [
+  ['land', 'H', 100, 120, 30, 50, 0.0008291786484, 1, 51.82871634, 47.51511057],
+  ['land', 'V', 100, 120, 30, 50, 0.01824742463, 0.999035741, 51.81790414, 47.5507352],
+  ['sea', 'H', 100, 120, 30, 50, 0.0001264372159, 1, 51.82871634, 47.51511057],
+  ['sea', 'V', 100, 120, 30, 50, 0.1142421643, 0.9641213517, 51.449398, 48.75917711],
+  ['sea', 'V', 10, 200, 20, 20, 0.7767708243, 0.5171392294, 8.826632423, 81.76520627],
+  ['sea', 'V', 30, 300, 10, 100, 0.311001272, 0.8009476588, 68.38554788, 72.12544502],
+  ['land', 'V', 10, 150, 40, 5, 0.03983160786, 0.9954294689, 63.73151569, 96.92157068],
+  ['dry', 'H', 3000, 200, 200, 300, 0.0008648499534, 1, 104.5090266, 137.3372833],
+  ['dry', 'V', 3000, 200, 200, 300, 0.002594549912, 0.9999804787, 104.5071847, 137.3371061],
+  ['land', 'H', 1000, 60, 10, 10, 0.0003849336049, 1, 52.25776409, 22.36408377],
+  ['sea', 'H', 14250, 80, 25, 25, 8.173083849e-5, 1, 97.14397158, 39.50078658],
+];
+const rel = (got: number, want: number) => Math.abs(got - want) / Math.abs(want);
+const inputsOf = (r: (typeof SMOOTH_EARTH_REFERENCE)[number]) => ({
+  frequencyHz: r[2] * 1e6,
+  distanceKm: r[3],
+  antenna1HeightM: r[4],
+  antenna2HeightM: r[5],
+  polarization: r[1] === 'H' ? ('horizontal' as const) : ('vertical' as const),
+  ground: GROUNDS_PHASE2[r[0]],
+  effectiveEarthRadiusKm: 8500,
+});
+
+describe('analytical: P.526-16 section 3.1.1 transcription (smooth-earth-p526.py)', () => {
+  it('smoothEarthSurfaceAdmittance: eq 11a and 12a over land, sea and dry ground, 10 MHz to 14.25 GHz', () => {
+    for (const r of SMOOTH_EARTH_REFERENCE) {
+      const p = inputsOf(r);
+      expect(rel(smoothEarthSurfaceAdmittance(p.frequencyHz, 8500, p.polarization, p.ground), r[6])).toBeLessThan(5e-9);
+    }
+  });
+
+  it('smoothEarthBeta: eq 16 for vertical polarization (sea at 10 MHz gives beta 0.517), 1 for horizontal', () => {
+    for (const r of SMOOTH_EARTH_REFERENCE) {
+      const p = inputsOf(r);
+      const k = smoothEarthSurfaceAdmittance(p.frequencyHz, 8500, p.polarization, p.ground);
+      expect(rel(smoothEarthBeta(p.polarization, k), r[7])).toBeLessThan(5e-9);
+    }
+  });
+
+  it('smoothEarthFirstTermLossDb: eq 13 with eq 14a to 18b, both polarizations, land, sea and dry ground', () => {
+    for (const r of SMOOTH_EARTH_REFERENCE) {
+      expect(rel(smoothEarthFirstTermLossDb(inputsOf(r)), r[8])).toBeLessThan(5e-9);
+    }
+  });
+
+  it('smoothEarthFirstTermMinDistanceKm: eq 19a to 19e with beta below 1 (vertical over sea)', () => {
+    for (const r of SMOOTH_EARTH_REFERENCE) {
+      const { distanceKm: _d, ...p } = inputsOf(r);
+      expect(rel(smoothEarthFirstTermMinDistanceKm(p), r[9])).toBeLessThan(5e-9);
+    }
+  });
+});
+
+describe('published: P.526-16 earth radii', () => {
+  it('SMOOTH_EARTH_DEFAULT_RADIUS_KM is 8500 km, the equivalent Earth radius P.526-16 section 1 gives when no other information is available', () => {
+    expect(SMOOTH_EARTH_DEFAULT_RADIUS_KM).toBe(8500);
+  });
+
+  it('SMOOTH_EARTH_GEOMETRIC_RADIUS_KM is 6371 km, the Earth radius in ae = k x 6371 km (P.526-16 eq 44 text)', () => {
+    expect(SMOOTH_EARTH_GEOMETRIC_RADIUS_KM).toBe(6371);
   });
 });
