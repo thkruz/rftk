@@ -163,9 +163,11 @@ With powers as squared envelope amplitudes in mW (the paper's complex-envelope c
   saturated output amplitude is that peak, so `aA/(2 sqrt(bA)) = A0` gives `bA = (v/(2 A0))^2`. The paper's TWT
   values `aA = 1`, `bA = 0.25` satisfy this with `v = 1`, `A0 = 1`.
 - Saleh phase: with `u^2 = bA A^2`, eq. (12) is `Phi = (aPhi/bA) u^2 / (1 + (bPhi/bA) u^2)`; rftk's `amPm` holds
-  the ratios `alphaPhi = aPhi/bA` and `betaPhi = bPhi/bA` (paper: 1.04 and 1.0). The text does not state the unit
-  of `Phi`; radians is what Fig. 1 shows (asymptote `0.26/0.25` rad = 59.6 degrees against a 60 degree axis, 42.6
-  degrees at +10 dB input).
+  the ratios `alphaPhi = aPhi/bA` and `betaPhi = bPhi/bA` (paper: 1.04 and 1.0). `Phi` is in radians. That unit is
+  inferred from Rapp 1991 Fig. 1 and is not stated in the text: the asymptote `0.26/0.25` rad = 59.6 degrees against
+  the 0 to 60 degree axis and 42.6 degrees at +10 dB input match the plotted curve, which the independent Fig. 1
+  check in `test/refs-amplifier.test.ts` reproduces. Read as degrees the asymptote would be 1.04 degrees, far off the
+  plotted curve, so the reading is firm, but it is a reading.
 
 Dependent functions, from the definitions:
 
@@ -250,13 +252,58 @@ so relative to the unblocked uniform aperture `D_0 = 4 pi A/lambda^2`,
 
 `eta_block = D/D_0 = (A - A_b)^2 / A^2 = (1 - a)^2`, `a = A_b/A`.
 
+Gain efficiency and radiated-power directivity are different normalisations. With the input power `P_in` fixed by the
+feed and the blocked power lost, the gain efficiency is `G/G_0 = (A - A_b)^2/A^2 = (1 - a)^2` (above). If instead the
+directivity is normalised to the power actually radiated, `P_rad = P_in (1 - a)` for a uniform field (the blocked
+fraction `a` of the power is gone), then `D/D_0 = (1 - a)^2/(1 - a) = 1 - a`. The two differ by the factor `1 - a` (the lost power);
+the second is what one gets if the blocked power is renormalised into the unblocked area. rftk returns the gain
+efficiency `(1 - a)^2`; apply it with `apertureGainDbi`, whose `efficiency` argument is a gain efficiency.
+
 Assumptions: uniform illumination; centred or off-centre blockage (the on-axis field depends on the blocked area only,
 not its shape or position); blocked power lost; scalar aperture-field model. Excluded effects: scattering by the
 struts and subreflector (the blockage's own scattered field adds to the pattern and raises sidelobes), spillover,
-diffraction at the edges, a tapered illumination (the loss is smaller than `(1 - a)^2` for an edge-tapered feed because the
-blocked centre carries more of the power, so the formula is conservative for tapers; with a taper `E(r)` the factor is
-`(1 - integral_blocked E dA / integral E dA)^2` and has to be integrated for the taper in use). If instead the blocked
-power were redirected into the unblocked area the efficiency would be `(1 - a)`; the model chooses the loss case.
+diffraction at the edges, and a tapered illumination.
+
+Tapered illumination: central blockage costs more than `(1 - a)^2`, so the uniform formula is optimistic, not conservative
+(an earlier version of this section said conservative; that was wrong). A taper concentrates the field at the centre,
+so a blocked centre removes more than the area fraction `a` of the field integral. With aperture field `E(r)` the
+gain efficiency is `(1 - integral_blocked E dA / integral E dA)^2` and the radiated-power directivity is that divided by
+`1 - P_blocked/P_total` with `P = integral E^2 dA`. `validation/benchmarks/blockage-taper.py` integrates
+`E = c + (1 - c)(1 - r^2)^n` (parabolic on a pedestal `c`, `n = 1`) with a central disc blocked, in mpmath (40 digits):
+
+| edge taper | a | uniform (1-a)^2 | tapered gain efficiency | tapered / uniform | tapered directivity | uniform 1-a |
+|---|---|---|---|---|---|---|
+| parabolic on 0.5 (-6.0 dB) | 0.04 | 0.9216 | 0.8972 | 0.974 | 0.9618 | 0.96 |
+| parabolic on 0.5 (-6.0 dB) | 0.10 | 0.8100 | 0.7569 | 0.934 | 0.9043 | 0.90 |
+| parabolic on 0.316 (-10 dB) | 0.04 | 0.9216 | 0.8837 | 0.959 | 0.9631 | 0.96 |
+| parabolic on 0.316 (-10 dB) | 0.10 | 0.8100 | 0.7280 | 0.899 | 0.9074 | 0.90 |
+| parabolic on 0.316 (-10 dB) | 0.25 | 0.5625 | 0.4259 | 0.757 | 0.7663 | 0.75 |
+| parabolic on 0.1 (-20 dB) | 0.10 | 0.8100 | 0.6829 | 0.843 | 0.9065 | 0.90 |
+| quadratic-parabolic on 0.1 (-20 dB, `n = 2`) | 0.10 | 0.8100 | 0.5956 | 0.735 | 0.9311 | 0.90 |
+
+Direction: for every taper and `a` tried, the tapered gain efficiency is below `(1 - a)^2` (for a = 0.1 and a -10 dB
+edge taper, 0.728 against 0.810, 0.46 dB more loss); the loss grows with taper depth and blocked area. The
+field-weighted blocked fraction is above `a` (0.147 against 0.10 at a = 0.1, -10 dB). The radiated-power directivity of a
+tapered aperture is slightly above the uniform `1 - a` (0.9074 against 0.90) because the lost power fraction is larger
+than `a` and the renormalisation gives it back. A pattern or gain budget for a tapered feed therefore has to integrate
+`E(r)`; the uniform value understates central-blockage loss.
+
+NRAO 25M memo 134 (ESSCO/Collins Ltd, January 1980, "The Performance and Economics of Radome-Enclosed Antenna
+Subsystems", https://library.nrao.edu/public/memos/25/25M/25M_134.pdf) gives the general form in Figure 1 (PDF page 7,
+printed page 5): `K = G/G_0 = (1/A_0^2) [A_0 - A_1 - ICR_avg (A_2 + A_3)]^2`, where `A_0` is the unobstructed aperture,
+`A_1`, `A_2`, `A_3` are the optical shadow areas of the hub and of two kinds of strut region, all "illumination
+weighted", and `ICR_avg` is the average induced current ratio (relative scattering efficiency) of the struts. Applying it
+to this derivation: (a) the squared form on the blocked field, which is the form derived above, with the blocked area
+weighted by the illumination, which is the field-weighted fraction computed in the taper table; (b) `blockageEfficiency`
+is the special case of one blocked area, uniform weighting and `ICR_avg = 1` (fully lost field, no partial
+transmission or re-radiation); (c) for strut structures the memo's `ICR_avg` below 1 reduces the loss, which
+`blockageEfficiency` does not model; and the memo notes (section I.B, PDF pages 10 to 11) that supports also raise
+sidelobes and noise temperature. The memo's numbers (13.7 m reflector: exposed supports K = 0.83, about -0.8 dB; ogival
+radome-enclosed supports K = 0.94, about -0.3 dB, Figure 1; text of section I.A, PDF page 6) are vendor design values from
+areas and ICR values the memo does not print, so they do not test `(1 - a)^2`; they are context. The memo cites Ruze,
+"Antenna Gain Loss due to Feed Support Blockage", CAMROC Technical Memorandum 19, MIT Lincoln Laboratory (1967), and
+Lantz, "The Blockage Gain Loss of a STADAN Reflector Antenna", NASA Goddard (1969), for the detailed blockage theory;
+neither was read here.
 
 Independent check: `validation/benchmarks/antenna-refs.py` integrates the aperture field numerically in mpmath (a
 centred annulus in polar coordinates, and an off-centre disc by ray intersection) and divides by the full-aperture
@@ -272,3 +319,37 @@ The model is printed piecewise in Recommendation ITU-R F.1245-3 recommends 2.1 a
 the printed formulas evaluated in 40-digit arithmetic (`validation/benchmarks/antenna-refs.py`); they check the
 implementation and the region selection, not the Recommendation itself. The Recommendation states the model is an
 average, statistical pattern for interference assessment, for one co-polarization of a rotationally symmetric antenna.
+
+## antenna-f1245-degenerate
+
+Behaviour of `f1245AveragePatternDbi` at the edge of its inputs, from the printed formulas (mpmath, 40 digits,
+`validation/benchmarks/f1245-degenerate.py`; not from rftk).
+
+Boresight. The main-lobe term `Gmax - 2.5e-3 (D phi/lambda)^2` is `Gmax` at `phi = 0`. The printed interval is
+`0 <= phi < phi_m`, `phi_m = 20 (lambda/D) sqrt(Gmax - G1)`, which is empty when `Gmax = G1` (`phi_m = 0`). Reading the
+formula as the continuous main-lobe term, `G(0) = Gmax` for every `Gmax >= G1`; rftk returns `Gmax` at `phi = 0` after
+validating the inputs (D/lambda > 0 and finite, Gmax finite and at least G1, phi in 0 to 180 and finite). Before the fix,
+`D/lambda = 100`, `Gmax = 32` (= G1), `phi = 0` fell to the `D/lambda <= 100` logarithmic segment and returned Infinity.
+This is a boundary reading, not an extra clamp: it is the value of the Recommendation's own main-lobe formula.
+
+Gmax = G1 at `phi > 0`: `phi_m = 0`, so the main lobe has zero width and the printed formulas apply from the first
+segment after it. They are applied as printed and are physically inconsistent:
+
+- `D/lambda <= 100`: the segment `39 - 5 log10(D/lambda) - 25 log10(phi)` exceeds `Gmax = G1` for
+  `0 < phi < 30.2 (D/lambda)^-0.8` degrees and diverges as `phi -> 0`: `D/lambda` = 10, 50, 100 give 4.79, 1.32, 0.759
+  degrees; at `D/lambda = 100` (`Gmax = G1 = 32 dBi`) the pattern reads 54.0, 79.0 and 104.0 dBi at 0.1, 0.01 and
+  0.001 degrees, against `Gmax = 32` dBi, and is infinite at exactly 0 (now handled as boresight).
+- `D/lambda > 100`: the pattern is the constant `G1 = Gmax` from 0 to `phi_r = 12.02 (D/lambda)^-0.6` degrees (0.392 deg at
+  `D/lambda = 300`, 0.191 deg at 1000), then `29 - 25 log10(phi)`. It is continuous and defined, but a flat top wider than
+  the Note 7 half-power angle `35 lambda/D` (0.117 deg at 300, 0.035 deg at 1000) has no main-lobe roll-off.
+
+Gmax slightly above G1, `D/lambda <= 100`: the main lobe reaches `G1` at `phi_m` and the logarithmic segment starts at
+`39 - 5 log10(D/lambda) - 25 log10(phi_m)`. The two agree only when `Gmax - G1` is about 14.39 dB at `D/lambda = 100`
+(the Note 2 default gives 15.7 dB). Below that the pattern steps up at `phi_m`: step = 51.97, 26.97, 14.47, 5.74 dB for
+`Gmax - G1` = 0.001, 0.1, 1, 5 dB at `D/lambda = 100` (50.47, 25.47, 12.97, 4.23 dB at `D/lambda = 50`); at the default
+Gmax the step is -0.47 dB (D/lambda = 100) and -1.43 dB (D/lambda = 50). So for `D/lambda <= 100` the printed model
+is physically consistent (monotone decreasing, near-continuous) only for `Gmax` within about 1.3 dB of the default.
+`D/lambda > 100` has no step: the G1 segment joins the main lobe at `phi_m` and the `29 - 25 log10` segment at `phi_r`.
+
+Decision recorded for Ted: rftk applies the formulas as printed and does not clamp or throw for Gmax at or just above
+G1 with `phi > 0` (the result can exceed Gmax or step upward). See the result file for the question.

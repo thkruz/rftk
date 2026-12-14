@@ -1179,7 +1179,7 @@
       "testedDomain": "A = 0.1 to 4 with the paper aPhi, bPhi; the Fig. 1 reading (42.56 deg at +10 dB, 59.59 deg asymptote).",
       "limitations": [
         "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW.",
-        "The paper does not state the unit of Phi in the text; radians is what Fig. 1 (60 degree axis, asymptote 0.26/0.25 rad = 59.6 deg) shows. Question for Ted recorded in the refs result."
+        "Unit inferred, not stated: Rapp 1991 does not state the unit of Phi in the text. Radians is inferred from Fig. 1 (0 to 60 degree axis, asymptote 0.26/0.25 rad = 59.6 deg, 42.6 deg at +10 dB input); the Fig. 1 consistency is checked independently. Radians confirmed by Ted, 2026-12-14, on that reading."
       ],
       "defects": []
     },
@@ -1371,7 +1371,8 @@
       "mathematicalDomain": "a in [0, 1], throws outside.",
       "testedDomain": "a = 0, 0.01, 0.04, 0.09, 0.1, 0.25.",
       "limitations": [
-        "Uniform aperture illumination, scalar field model, blocked power lost (not redirected); a tapered illumination loses less than (1 - a)^2, so the value is conservative for tapered feeds.",
+        "Gain efficiency (input power fixed, blocked power lost) under uniform illumination, scalar field model. Not the radiated-power-normalised directivity, which is 1 - a for a uniform field. Tapered illumination: central blockage costs more than (1 - a)^2 (parabolic taper to -10 dB, a = 0.1: 0.728 against 0.810), so the value is optimistic for tapered feeds; not modelled.",
+        "Special case of NRAO 25M memo 134 Figure 1, K = [A0 - A1 - ICR (A2 + A3)]^2 / A0^2, with uniform weighting and ICR = 1; strut scattering (ICR < 1) is not modelled.",
         "Excluded: scattering by struts and the subreflector (raises sidelobes), spillover, edge diffraction.",
         "Assumes the blocked region is inside the aperture."
       ],
@@ -13660,6 +13661,17 @@
           "describe": [
             "ITU-R F.1245-3 average pattern, recommends 2.1 and 2.2"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/refs-antenna.test.ts",
+          "testName": "D/lambda = 100, Gmax = 32 dBi (= G1), phi = 0 gives 32 dBi, both frequency ranges",
+          "class": "analytical",
+          "origin": "main-lobe term Gmax - 2.5e-3 (D phi / lambda)^2 of recommends 2.1 and 2.2 evaluated at phi = 0 by hand; Gmax = G1 = 2 + 15 log10(D/lambda); not computed with rftk",
+          "independent": true,
+          "describe": [
+            "ITU-R F.1245-3 boresight: phi = 0 is the main-lobe formula, G(0) = Gmax, also when Gmax = G1 (phi_m = 0)"
+          ]
         }
       ],
       "tolerance": {
@@ -13677,7 +13689,10 @@
         "Average statistical pattern for interference assessment, not an actual antenna; one co-polarization (Note 4); rotationally symmetric antennas (Note 5).",
         "Gmax is the caller input; the default 20 log10(D/lambda) + 7.7 is the Note 2 approximation.",
         "The polarization advantage of Note 7 (+1.7 dB) is not applied.",
-        "Inequalities at region edges read from the PDF text layer (phi_m <= phi < max(phi_m, phi_r), 48 <= phi <= 180)."
+        "Inequalities at region edges read from the PDF text layer (phi_m <= phi < max(phi_m, phi_r), 48 <= phi <= 180).",
+        "Boresight phi = 0 returns Gmax (the main-lobe term at phi = 0), including Gmax = G1 where phi_m = 0 and the printed main-lobe interval is empty.",
+        "Gmax = G1 at phi > 0 is physically inconsistent as printed and is not clamped. D/lambda <= 100: the logarithmic segment exceeds Gmax for 0 < phi < 30.2 (D/lambda)^-0.8 deg (0.759 deg at D/lambda = 100; 104 dBi at 0.001 deg against Gmax = 32 dBi). D/lambda > 100: flat G1 to phi_r, wider than the 35 lambda/D half-power angle.",
+        "D/lambda <= 100 with Gmax only slightly above G1: the pattern steps up at phi_m (about 14.5 dB for Gmax - G1 = 1 dB at D/lambda = 100); segments meet at Gmax - G1 = 14.39 dB (Note 2 default 15.7 dB). Gmax below G1 throws (no rule in the Recommendation). Detail: derivations.md#antenna-f1245-degenerate."
       ],
       "defects": []
     }

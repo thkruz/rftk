@@ -65,6 +65,20 @@ library copy (`hq/references/rf`), entries marked "downloaded" from the URL give
   `eta_a = 0.347 +/- 0.032`); the 230 um optimal-surface value in section 2.
 - Rows: `ruzeEfficiency`, `ruzeLossDb`.
 
+### NRAO 25M Memo 134 (ESSCO)
+
+- Citation: Electronic Space Systems Corporation and ESSCO Collins Ltd, "The Performance and Economics of Radome-Enclosed
+  Antenna Subsystems", 25 m millimeter-wave telescope memo no. 134, National Radio Astronomy Observatory, January 1980.
+- URL: https://library.nrao.edu/public/memos/25/25M/25M_134.pdf (retrieved 2026-12-14; scanned PDF with a text layer, the
+  Figure 1 formula was read from the page image).
+- Locations used: Figure 1 (PDF page 7, printed page 5), aperture blockage efficiency `K = G/G_0 = (1/A_0^2)
+  [A_0 - A_1 - ICR (A_2 + A_3)]^2` with illumination-weighted areas and `ICR` the average induced current ratio; K = 0.83
+  (about -0.8 dB, exposed design) and K = 0.94 (about -0.3 dB, radome-enclosed design) for a 13.7 m reflector; section I.A
+  (PDF page 6) efficiency factors; section I.B (PDF pages 10 to 11) support blockage, sidelobes and noise temperature.
+  Cites Ruze, CAMROC Technical Memorandum 19 (MIT Lincoln Laboratory, 1967) and Lantz (NASA Goddard, 1969), not read.
+- Row: `blockageEfficiency` (context for the derivation, not an independent check of `(1 - a)^2`; the printed K values
+  rest on areas and ICR values the memo does not give).
+
 ### ITU-R F.1245-3
 
 - Citation: Recommendation ITU-R F.1245-3 (01/2019), "Mathematical model of average and related radiation patterns for

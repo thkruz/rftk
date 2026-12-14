@@ -36,9 +36,18 @@ export function ruzeLossDb(params: { surfaceRmsM: number; frequencyHz: number })
 }
 
 /**
- * Aperture blockage efficiency (1 - a)^2 for a central obstruction (subreflector, struts) covering the fraction `a`
- * of the aperture area: the blocked area contributes no field, so the on-axis field falls by (1 - a) and power by
- * its square. A first-order model that ignores the blockage's scattered field.
+ * Aperture blockage gain efficiency (1 - a)^2 for an obstruction (subreflector, struts) covering the fraction `a`
+ * of the aperture area, under uniform illumination and fixed input power: the blocked area contributes no field, so
+ * the on-axis field falls by (1 - a) and the gain by its square, and the power that hits the blockage is lost.
+ *
+ * This is the gain efficiency G / G0 (normalised to the input power). It is not the directivity normalised to the
+ * power actually radiated, which is (1 - a)^2 / (1 - a) = 1 - a for a uniform field. rftk returns the gain
+ * efficiency. A tapered illumination concentrates the field at the centre, so a central blockage costs more than
+ * this value (for example a parabolic taper to -10 dB at the edge with a = 0.1 gives 0.728, not 0.81); this
+ * function does not model a taper. Struts and subreflector scattering are ignored (NRAO 25M memo 134 Figure 1
+ * K = [A0 - A1 - ICR (A2 + A3)]^2 / A0^2 with illumination-weighted areas is the general form;
+ * this is its ICR = 1, uniform-illumination, single-blockage special case).
+ * See docs/validation/derivations.md#antenna-ruze-blockage.
  */
 export function blockageEfficiency(params: { blockedAreaFraction: number }): number {
   requireRange('blockedAreaFraction', params.blockedAreaFraction, 0, 1, '');
