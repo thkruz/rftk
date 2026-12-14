@@ -400,6 +400,41 @@
     "notes": "P.837 R0.01 map and P.839 rain height are not implemented (missing: PROP-RAIN-03, PROP-RAIN-04)."
   },
   {
+    "id": "PROP-RAIN-05",
+    "srRegistryId": null,
+    "quantity": "Rain slant-path length below rain height L_s (P.618-14 2.2.1.1 step 2)",
+    "implementation": [
+      "src/propagation/rain.ts"
+    ],
+    "callers": [
+      "rainAttenuationP618"
+    ],
+    "inputUnits": "km, deg",
+    "outputUnits": "km",
+    "plane": "slant path to satellite",
+    "assumptions": "Piecewise per P.618: flat-earth h/sin(theta) at >= 5 deg, curved-earth with Re = 8500 km below 5 deg; the two forms are discontinuous at 5 deg (0.53 km at h = 2.5 km).",
+    "validity": "h > 0 km, 0 < elevation <= 90 deg",
+    "references": [
+      "ITU-R P.618-14 section 2.2.1.1 step 2"
+    ],
+    "tests": [
+      "test/rain.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "Extracted from rainAttenuationP618 with bit-identical arithmetic.",
+    "functions": [
+      "rainSlantPathLengthKmP618"
+    ],
+    "validationClass": "analytical (independent python closed form) + regression (SG3 ValEx rows through rainAttenuationP618)",
+    "provenance": "P.618-14 step 2 equations; expected values from independent python",
+    "operatingDomain": "h > 0, elevation (0, 90] deg; throws RftkDomainError outside",
+    "tolerance": "rel 1e-12 (double evaluation of the same closed form)"
+  },
+  {
     "id": "PROP-RAIN-03",
     "srRegistryId": "Live rain fade (DEV-PROP-01)",
     "quantity": "Instantaneous (scenario) rain fade with finite cell",
