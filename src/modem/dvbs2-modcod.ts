@@ -58,7 +58,12 @@ export const DVB_S2_KBCH_NORMAL: Readonly<Record<Dvbs2CodeRate, number>> = {
   '9/10': 58192,
 };
 
-/** Numeric code rate of a "k/n" label. */
+/**
+ * Numeric value of the nominal "k/n" code-rate label (for example '1/2' is 0.5). This is the number printed in the
+ * label, NOT the actual LDPC rate k_ldpc/n_ldpc and NOT the combined FEC rate Kbch/n_ldpc. For the normal FECFRAME
+ * (EN 302 307-1 V1.4.1 Table 5a) the label equals k_ldpc/64 800; for the short FECFRAME (Table 5b) it differs for
+ * 1/4, 1/2, 3/4, 4/5 and 5/6. Use {@link dvbS2LdpcRate} or {@link dvbS2FecRate} for the actual rates.
+ */
 export function codeRateValue(rate: Dvbs2CodeRate): number {
   const [num = Number.NaN, den = Number.NaN] = rate.split('/').map(Number);
   return num / den;
@@ -97,4 +102,111 @@ export function dvbS2SpectralEfficiency(params: { family: Dvbs2Family; codeRate:
   const slots = 64800 / (DVB_S2_BITS_PER_SYMBOL[params.family] * 90);
   const plframe = 90 * (slots + 1) + (params.pilots ? 36 * Math.floor((slots - 1) / 16) : 0);
   return (DVB_S2_KBCH_NORMAL[params.codeRate] - 80) / plframe;
+}
+
+/** FECFRAME length: normal (n_ldpc = 64 800 bits) or short (n_ldpc = 16 200 bits). */
+export type Dvbs2Frame = 'normal' | 'short';
+
+const DVB_S2_NLDPC: Readonly<Record<Dvbs2Frame, number>> = { normal: 64800, short: 16200 };
+
+/** ETSI EN 302 307-1 V1.4.1 Table 5a (page 22): LDPC uncoded block k_ldpc, normal FECFRAME. */
+const KLDPC_NORMAL: Readonly<Record<Dvbs2CodeRate, number>> = {
+  '1/4': 16200,
+  '1/3': 21600,
+  '2/5': 25920,
+  '1/2': 32400,
+  '3/5': 38880,
+  '2/3': 43200,
+  '3/4': 48600,
+  '4/5': 51840,
+  '5/6': 54000,
+  '8/9': 57600,
+  '9/10': 58320,
+};
+
+/** ETSI EN 302 307-1 V1.4.1 Table 5b (page 23): BCH uncoded block Kbch, short FECFRAME. 9/10 is "NA". */
+const KBCH_SHORT: Readonly<Partial<Record<Dvbs2CodeRate, number>>> = {
+  '1/4': 3072,
+  '1/3': 5232,
+  '2/5': 6312,
+  '1/2': 7032,
+  '3/5': 9552,
+  '2/3': 10632,
+  '3/4': 11712,
+  '4/5': 12432,
+  '5/6': 13152,
+  '8/9': 14232,
+};
+
+/** ETSI EN 302 307-1 V1.4.1 Table 5b (page 23): LDPC uncoded block k_ldpc, short FECFRAME. 9/10 is "NA". */
+const KLDPC_SHORT: Readonly<Partial<Record<Dvbs2CodeRate, number>>> = {
+  '1/4': 3240,
+  '1/3': 5400,
+  '2/5': 6480,
+  '1/2': 7200,
+  '3/5': 9720,
+  '2/3': 10800,
+  '3/4': 11880,
+  '4/5': 12600,
+  '5/6': 13320,
+  '8/9': 14400,
+};
+
+function frameParams(frame: Dvbs2Frame, codeRate: Dvbs2CodeRate): { kbch: number; kldpc: number; nldpc: number } {
+  const nldpc = DVB_S2_NLDPC[frame];
+  if (nldpc === undefined) {
+    throw new RangeError(`unknown DVB-S2 FECFRAME "${String(frame)}" (expected 'normal' or 'short')`);
+  }
+  const kbch = frame === 'normal' ? DVB_S2_KBCH_NORMAL[codeRate] : KBCH_SHORT[codeRate];
+  const kldpc = frame === 'normal' ? KLDPC_NORMAL[codeRate] : KLDPC_SHORT[codeRate];
+  if (kbch === undefined || kldpc === undefined) {
+    throw new RangeError(
+      `ETSI EN 302 307-1 Table 5${frame === 'normal' ? 'a' : 'b'} has no ${frame} FECFRAME entry for code rate ${String(codeRate)}`,
+    );
+  }
+  return { kbch, kldpc, nldpc };
+}
+
+/**
+ * Actual LDPC code rate k_ldpc / n_ldpc of a FECFRAME, from the integers of ETSI EN 302 307-1 V1.4.1 Table 5a (normal,
+ * n_ldpc = 64 800) or Table 5b (short, n_ldpc = 16 200; the printed "Effective LDPC Rate" column). Differs from the
+ * nominal label {@link codeRateValue} for short 1/4 (1/5), 1/2 (4/9), 3/4 (11/15), 4/5 (7/9) and 5/6 (37/45).
+ * Throws a RangeError for a code rate the table does not list (short-frame 9/10 is "NA").
+ */
+export function dvbS2LdpcRate(params: { frame: Dvbs2Frame; codeRate: Dvbs2CodeRate }): number {
+  const { kldpc, nldpc } = frameParams(params.frame, params.codeRate);
+  return kldpc / nldpc;
+}
+
+/**
+ * Combined FEC rate K_bch / n_ldpc: user-plus-BBHEADER bits in the BBFRAME over transmitted FECFRAME bits, so it
+ * includes the BCH parity as well as the LDPC redundancy. Table 5a / 5b integers. Throws a RangeError for an unlisted
+ * code rate (short-frame 9/10).
+ */
+export function dvbS2FecRate(params: { frame: Dvbs2Frame; codeRate: Dvbs2CodeRate }): number {
+  const { kbch, nldpc } = frameParams(params.frame, params.codeRate);
+  return kbch / nldpc;
+}
+
+/**
+ * Total spectral efficiency (information bits per transmitted symbol) for a normal or short FECFRAME, including the
+ * BBHEADER (80 bits), BCH and LDPC redundancy, the PLHEADER (90 symbols, one slot) and, when pilots are on, the pilot
+ * blocks. Derivation (EN 302 307-1 V1.4.1 clauses 5.5, 5.5.2, 5.5.3, Table 11): the XFECFRAME of n_ldpc / bits-per-
+ * symbol symbols is cut into S = n_ldpc / (bps x 90) slots of 90 symbols; the PLHEADER adds one slot; with pilots a
+ * 36-symbol block follows every 16 slots, and none is sent where it would meet the next SOF, hence int((S - 1) / 16)
+ * blocks. PLFRAME = 90 (S + 1) + 36 int((S - 1) / 16) [pilots only]; user bits per frame = Kbch - 80;
+ * eta_tot = (Kbch - 80) / PLFRAME. For the normal frame this is the same quantity as {@link dvbS2SpectralEfficiency}.
+ * Throws a RangeError for a family/code-rate pair that Table 12 does not list and for short-frame 9/10.
+ */
+export function dvbS2TotalSpectralEfficiency(params: {
+  frame: Dvbs2Frame;
+  family: Dvbs2Family;
+  codeRate: Dvbs2CodeRate;
+  pilots?: boolean;
+}): number {
+  dvbS2QefEsN0Db(params); // the MODCOD must exist in Tables 12/13
+  const { kbch, nldpc } = frameParams(params.frame, params.codeRate);
+  const slots = nldpc / (DVB_S2_BITS_PER_SYMBOL[params.family] * 90);
+  const plframe = 90 * (slots + 1) + (params.pilots ? 36 * Math.floor((slots - 1) / 16) : 0);
+  return (kbch - 80) / plframe;
 }
