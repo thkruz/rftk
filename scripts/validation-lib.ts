@@ -476,7 +476,13 @@ export function checkMatrix(opts: GateOptions): string[] {
         v('but no evidence of class published or analytical');
       if (!row.evidence.some((e) => e.kind === 'reference' || (e.kind === 'test' && e.testName.trim())))
         v('but no identifiable evidence (a named test or a reference)');
+      // A printed value in a reference entry is not a check of rftk: at least one runnable, independent test must compare
+      // rftk against values that do not come from rftk (see "Independent evidence" in docs/validation/README.md).
+      if (!row.evidence.some((e) => e.kind === 'test' && e.class !== 'regression' && e.independent === true && e.testName.trim()))
+        v('but no named non-regression test attested independent (reference entries alone do not exercise rftk)');
       for (const ev of row.evidence) {
+        if (ev.kind === 'reference' && ev.independent === false)
+          v(`but reference evidence from ${ev.publication} is marked independent: false`);
         if (ev.kind === 'test') {
           if (ev.class !== 'regression' && ev.independent !== true) v(`but test "${ev.testName}" is not attested independent`);
           if (!ev.origin.trim()) v(`but test "${ev.testName}" has no origin for its expected values`);

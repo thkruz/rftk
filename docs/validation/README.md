@@ -23,8 +23,12 @@ export has no row. Add the row in the same change as the code, then run `pnpm ma
   2. At least one evidence entry of class `published` or `analytical` is identifiable (see below), and every
      non-regression entry is attested `independent: true` with an `origin` saying where the expected values came
      from. Expected values never come from rftk or from a consuming application.
-  3. `mathematicalDomain` and `testedDomain` are both filled in and kept apart (see below).
-  4. No entry in `defects` has `inDomain: true`.
+  3. At least one named test of class `published` or `analytical`, attested `independent: true`, exercises rftk
+     against expected values from outside rftk. A printed value in a `reference` entry alone never suffices.
+  4. `mathematicalDomain` and `testedDomain` are both filled in and kept apart (see below).
+  5. No entry in `defects` has `inDomain: true`.
+  6. `source.refId` names an entry of `bibliography.json` when the row has a published class or a structured
+     equation source (see "Bibliography").
 - **Implemented**: a source and an implementation exist; independent validation is missing, partial or not
   nameable. A row downgraded from Verified carries `downgrade: {from, reason}`.
 - **Unverified**: no sufficient authoritative source (none, wrong, vague, or a simplified form with no reference).
@@ -72,6 +76,36 @@ Classes: `published` (official dataset or printed table or worked example), `ana
 independent derivation written apart from the implementation), `regression` (self-consistency only; never counts
 toward Verified).
 
+## Independent evidence
+
+`independent: true` is an attestation that the expected values do not come from rftk, from a consuming
+application, or from a function that calls rftk. Acceptable origins:
+
+- a number or table printed in a publication, typed into the test;
+- a value computed outside the repository's TypeScript with a different implementation (mpmath at 40 or more
+  digits, SciPy, NumPy, a hand calculation), recorded in `origin` with the script under `validation/benchmarks/` or
+  `validation/reference/` that produced it;
+- a closed form derived in `derivations.md`, where the test restates the formula without calling rftk.
+
+Not independent: a snapshot of rftk output, a test that compares one rftk function with another (including the
+same formula coded twice), a value copied from a consuming application, or an expected value fitted to pass. Such
+tests are `class: "regression"` and never count. The gate enforces what it can read: a Verified row needs at least
+one named test that is not `regression`, is attested `independent: true`, and has an `origin`; `reference` entries
+supplement a test but cannot replace it; a `reference` entry marked `independent: false` fails. Whether the origin is
+true is a review question. The negative fixtures in `test/validation-gate.test.ts` cover each machine-checkable case.
+
+## Bibliography
+
+`bibliography.json` (schema `bibliography.schema.json`) lists every publication the matrix cites, with a stable id
+(`itu-r-p525-4`, `rapp-1991`), type, title, authors or organisation, edition or revision, year, url, retrieval date,
+access (`downloaded`, `hq-library`, `catalogue-entry`, `not-read`) and the locations used (section, equation, table,
+page). `BIBLIOGRAPHY.md` is generated from it with `pnpm bib:md`; the gate fails when it is stale. A matrix row names
+its entry in `source.refId`. The gate requires `refId` on every Verified row with a `published-equation` or
+`published-definition` class or a structured equation source, requires that it exists in the bibliography, and
+refuses a Verified row that cites an entry whose access is `not-read`. `independently-derived` rows may carry a
+`refId` for their published starting point. Entries with access `not-read` record textbooks and standards that
+Implemented rows cite but nobody read for this validation; they can never back a Verified row.
+
 ## Domains
 
 - `mathematicalDomain`: where the published mathematics is valid, and where the implementation accepts input.
@@ -101,7 +135,9 @@ with literal titles together with their describe chain. It does not search for s
 - a Verified row uses a `sourceException` without a `sourceClass`, the file `source-class-pending.json` exists, or a
   `sourceClass` breaks its rules above;
 - a Verified row has an empty test name, or a generic marker such as `[published]` as the name;
-- a Verified row has no `published` or `analytical` evidence, a non-regression entry without `independent: true`
+- `bibliography.json` breaks its schema, repeats an id, lacks a url or retrieval date for a read entry, or
+  `BIBLIOGRAPHY.md` is stale; a `source.refId` is unknown, missing where required, or points at a `not-read` entry;
+- a Verified row has no `published` or `analytical` evidence, no independent named test, a non-regression entry without `independent: true`
   or an `origin`, incomplete reference evidence, an incomplete source, an empty domain, or an open in-domain defect;
 - any `test/**/*.test.ts` file contains `.only`.
 

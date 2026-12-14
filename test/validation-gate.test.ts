@@ -179,21 +179,40 @@ describe('validation gate', () => {
     expect(gate('good.test.ts.txt', [goodTest()])).toEqual([]);
   });
 
-  it('passes a Verified row backed by reference evidence with no test', () => {
-    const ref: EvidenceEntry = {
-      kind: 'reference',
-      class: 'published',
-      publication: 'SI Brochure',
-      revision: '9th edition',
-      section: 'Table 1',
-      value: 'k = 1.380649e-23 J/K',
-      origin: 'printed value',
-      independent: true,
-    };
-    expect(gate(undefined, [ref])).toEqual([]);
+  const refEvidence = (over: Partial<Extract<EvidenceEntry, { kind: 'reference' }>> = {}): EvidenceEntry => ({
+    kind: 'reference',
+    class: 'published',
+    publication: 'SI Brochure',
+    revision: '9th edition',
+    section: 'Table 1',
+    value: 'k = 1.380649e-23 J/K',
+    origin: 'printed value',
+    independent: true,
+    ...over,
+  });
+
+  it('passes a Verified row backed by reference evidence plus an independent named test', () => {
+    expect(gate('good.test.ts.txt', [refEvidence(), goodTest()])).toEqual([]);
   });
 
   // Negative fixtures: each of these must make the gate fail.
+  it('fails a Verified row whose only evidence is a printed reference value (no test exercises rftk)', () => {
+    expect(has(gate(undefined, [refEvidence()]), 'A:', 'no named non-regression test attested independent')).toBe(true);
+  });
+
+  it('fails a Verified row whose only test is a regression test next to a reference', () => {
+    const errors = gate('good.test.ts.txt', [refEvidence(), goodTest({ class: 'regression', independent: false })]);
+    expect(has(errors, 'A:', 'no named non-regression test attested independent')).toBe(true);
+  });
+
+  it('fails reference evidence marked independent: false', () => {
+    expect(has(gate('good.test.ts.txt', [refEvidence({ independent: false }), goodTest()]), 'marked independent: false')).toBe(true);
+  });
+
+  it('fails a published test that is not attested independent', () => {
+    expect(has(gate('good.test.ts.txt', [goodTest({ independent: false })]), 'not attested independent')).toBe(true);
+  });
+
   it('fails when the named test is commented out', () => {
     const errors = gate('commented-out.test.ts.txt', [goodTest()]);
     expect(has(errors, '"real test"', 'not as a runnable test')).toBe(true);
@@ -418,14 +437,11 @@ describe('validation gate', () => {
     });
 
     it('fails duplicate ids, a read entry without url or date, and an entry with no author or organisation', () => {
+      const noWho = entry('ref-c');
+      delete noWho.organisation;
       const bib: Bibliography = {
         schemaVersion: 1,
-        entries: [
-          entry('ref-a'),
-          entry('ref-a'),
-          entry('ref-b', { url: null, retrievedDate: null }),
-          entry('ref-c', { organisation: undefined }),
-        ],
+        entries: [entry('ref-a'), entry('ref-a'), entry('ref-b', { url: null, retrievedDate: null }), noWho],
       };
       const errors = runRows([withSource(src({}))], { bib });
       expect(has(errors, 'duplicate id ref-a')).toBe(true);
