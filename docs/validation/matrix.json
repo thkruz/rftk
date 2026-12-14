@@ -1361,47 +1361,54 @@
       "quantity": "First-sidelobe level G1 = 2 + 15 log10(D/lambda), dBi",
       "units": "dBi",
       "source": {
-        "publication": "ITU-R F.699-6 (04/2004) recommends 2.1: G1 = 2 + 15 log(D/lambda), \"gain of the first side-lobe\"; the same G1 appears in F.1245. I read F.699-6. The code docstring attributes it to \"Radio Regulations Appendix 8\"; I could not confirm that attribution (Appendix 8 text was not available in the library or found online). ITU-R S.1428-1 uses G1 = -1 + 15 log(D/lambda) for D/lambda > 100 (a different value for non-GSO earth stations).",
-        "revision": "F.699-6",
-        "section": "Appendix 8",
-        "equation": ""
+        "publication": "ITU-R F.699-6 (04/2004), Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to about 70 GHz",
+        "revision": "F.699-6 (04/2004)",
+        "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
+        "equation": null,
+        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testName": "[analytical] G1 = 2 + 15 log10(D / lambda): D / lambda = 100 gives 32 dBi",
           "class": "analytical",
-          "origin": "test/antenna.test.ts [analytical] D/lambda = 100 -> 32 dBi (hand arithmetic). Probe: 9 m at 4 GHz -> 33.19 dBi.",
-          "derivedBy": "named-in-audit"
+          "origin": "Hand arithmetic: 2 + 15 log10(100) = 32.",
+          "independent": true,
+          "describe": [
+            "ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] G1 = 2 + 15 log10(D / lambda) at D / lambda = 10, 50, 114 (F.699 worked antenna), 1000, from validation/benchmarks/antenna-misc.py",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: 2 + 15 log10(D/lambda) in Python at D/lambda = 10, 50, 114 (the F.699-6 Annex worked antenna, 3 m 10.7 GHz, D/lambda printed as 114), 1000. The F.699-6 text was read to confirm the equation.",
+          "independent": true,
+          "describe": [
+            "ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-10 on arithmetic.",
         "justification": "1e-10 on arithmetic."
       },
-      "gaps": [
-        "Correct the source attribution (F.699-6 and F.1245 section, not Appendix 8) and state the D/lambda range; add the F.699 worked antennas (3 m, 10.7 GHz, D/lambda 114, gain 49.8 dBi) as published checks of G1."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM"
       ],
       "auditRows": [
         "ANT-PAT-01"
       ],
-      "mathematicalDomain": "D > 0, f > 0. F.699 states the relation for fixed-service radio-relay antennas, 1 to 70 GHz, D/lambda from about 35 to 100+; no range check here.",
-      "testedDomain": "one point (D/lambda = 100).",
+      "mathematicalDomain": "D > 0, f > 0. F.699-6 prints G1 for fixed-service antennas, 1 to about 70 GHz (recommends 2.1/2.2); no range check here.",
+      "testedDomain": "D/lambda = 10, 50, 100, 114, 1000 at 10.7 GHz and 10 GHz; no check of the 1 to 70 GHz frequency range.",
       "limitations": [
-        "Source mismatch in the docstring (suspected mis-citation, not a numerical error: 2 + 15 log(D/lambda) matches F.699-6). The 3 dB difference to S.1428-1 form means the choice matters for non-GSO use."
+        "Citation corrected 2026-12-14 (docstring said Radio Regulations Appendix 8; the equation is F.699-6 recommends 2.1/2.2). The math matches F.699-6 exactly: no numerical defect. The 3 dB difference to S.1428-1 (-1 + 15 log) matters for non-GSO use. Later F.699 revisions were not read."
       ],
-      "defects": [
-        {
-          "summary": "Docstring cites the wrong source (RR Appendix 8); 2 + 15 log10(D/lambda) is ITU-R F.699-6, so the value is right and the citation is wrong",
-          "inDomain": false,
-          "evidence": "Audit row ANT-PAT-01"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "halfPowerBeamwidthDeg",

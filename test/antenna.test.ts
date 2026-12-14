@@ -145,6 +145,18 @@ describe('ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)', 
   it('[analytical] G1 = 2 + 15 log10(D / lambda): D / lambda = 100 gives 32 dBi', () => {
     expect(rf.firstSidelobeLevelDbi({ diameterM: 100 * lambda(10e9), frequencyHz: 10e9 })).toBeCloseTo(32, 10);
   });
+  it('[analytical] G1 = 2 + 15 log10(D / lambda) at D / lambda = 10, 50, 114 (F.699 worked antenna), 1000, from validation/benchmarks/antenna-misc.py', () => {
+    // ITU-R F.699-6 recommends 2.1 / 2.2; expected values computed in Python, not by rftk
+    const expected: Array<[number, number]> = [
+      [10, 17],
+      [50, 27.484550065040281],
+      [114, 32.853572770047094],
+      [1000, 47],
+    ];
+    for (const [ratio, g1] of expected) {
+      expect(rf.firstSidelobeLevelDbi({ diameterM: ratio * lambda(10.7e9), frequencyHz: 10.7e9 })).toBeCloseTo(g1, 10);
+    }
+  });
 });
 
 describe('main lobe and composite pattern', () => {
