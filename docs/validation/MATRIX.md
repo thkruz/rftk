@@ -21,8 +21,8 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 0 | 7 | 0 | 2 | 0 | 9 |
 | modem | 0 | 35 | 0 | 7 | 0 | 42 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
-| propagation | 11 | 17 | 4 | 13 | 0 | 45 |
-| **All** | 21 | 145 | 15 | 60 | 4 | 245 |
+| propagation | 12 | 16 | 4 | 13 | 0 | 45 |
+| **All** | 22 | 144 | 15 | 60 | 4 | 245 |
 
 185 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -48,8 +48,6 @@ A defect with `inDomain` true blocks Verified.
 | `p1dbDbm` | Implemented | yes | Returns +Infinity for Rapp s = 5000, following p1dbBelowPsatDb |
 | `prepareButterworthBandpass` | Implemented | yes | Same narrow-band mapping error as butterworthBandpassPowerRatio |
 | `prepareNotch` | Unverified | yes | No source (see notchPowerRatio) |
-| `scintillationFadeP618` | Implemented | yes | Frequency limited to 4-20 GHz; P.618-14 section 2.4.1 states 4 GHz <= f <= 55 GHz, so valid inputs from 20 to 55 GHz throw |
-| `scintillationFadeP618` | Implemented | yes | When the square-root argument is negative (x >= 7.0) step 6 gives a zero fade depth for any percentage; the code throws RftkDomainError |
 
 ## amplifier
 
@@ -316,7 +314,7 @@ A defect with `inDomain` true blocks Verified.
 | `rainSlantPathLengthKmP618` | Slant path length Ls below rain height |  | Implemented | P.618-14 section 2.2.1.1 step 2 (flat for >=5 deg, curved eq 2 below), P.618-14, section 2.2.1.1, eq 2 below) | 0 named (1 / 1 / 0) | elevation (0,90], hR>hs | Step at 5 deg yes; el<5 deg analytical only (no published row) | 0 | rel 1e-10 published |
 | `referenceAtmosphereP835` | T, P, water-vapour density, vapour pressure, 0-100 km geometric height |  | Verified | ITU-R P.835-6, Reference standard atmospheres, P.835-6, section 1, Eqs. (1)-(8) | 1 named (1 / 0 / 0) | 0 to 100 km geometric height, takes the surface water-vapour density | 922 layers spanning 0 to 100 km for one surface water-vapour density (7.5 g/m3) | 0 | abs 1e-14, rel 1e-10 |
 | `SCINTILLATION_TURBULENCE_HEIGHT_M` | Tropospheric scintillation fade depth A(p), dB | m | Implemented | P.618-14 section 2.4.1 eq 43-49, P.618-14, section 2.4.1, eq 43-49 | 0 named (0 / 0 / 0) | As coded: f 4-20 GHz, el 5-90, eta in (0,1], throws when sqrt radicand <0. | Domain edges throw-tested; 20 GHz edge is in fixture; 4 and 55 GHz not. | 0 | rel 1e-10 on the 48 rows |
-| `scintillationFadeP618` | Tropospheric scintillation fade depth A(p), dB |  | Implemented | P.618-14 section 2.4.1 eq 43-49, P.618-14, section 2.4.1, eq 43-49 | 0 named (1 / 1 / 0) | As coded: f 4-20 GHz, el 5-90, eta in (0,1], throws when sqrt radicand <0. | Domain edges throw-tested; 20 GHz edge is in fixture; 4 and 55 GHz not. | 2 | rel 1e-10 on the 48 rows |
+| `scintillationFadeP618` | Tropospheric scintillation fade depth A(p), dB |  | Verified | P.618-14 section 2.4.1 eq 43-49, P.618-14, section 2.4.1, eq 43-49 | 7 named (1 / 6 / 0) | f 4-55 GHz, elevation 5-90 deg, p 0.01-50 %, eta in (0,1], D > 0; x >= 7 returns zero fad… | f 4, 14.25, 20, 30, 50, 55 GHz (4 GHz only as a no-throw edge); elevation 5-90 deg; p 0.0… | 0 | rel 1e-10 on the 48 workbook rows; rel 1e-9 on th… |
 | `scintillationPercentFactor` | a(p) time-percentage factor |  | Verified | ITU-R P.618-14, P.618-14, 2.4.1 Calculation of monthly and long-term statistics of amplitude scintillations, (48) | 2 named (1 / 1 / 0) | 0.01 <= p <= 50 % | the percentages in the workbook rows plus p = 1 and 0.01 by hand | 0 | rel 1e-10 |
 | `slantPathGasAttenuationP676Annex1` | Slant-path gas attenuation A_gas through 922-layer ('fixed') or scaled (eq 16a-… |  | Verified | ITU-R P.676-13, P.676-13, Annex 1 section 2.2.1, Eqs. (13)-(19), (16a)-(16d) | 2 named (2 / 0 / 0) | elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km | workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only … | 0 | abs/rel 1e-9 slant |
 | `slantPathGasAttenuationP676Annex2` | Approximate slant-path gas attenuation from surface conditions via equivalent h… |  | Implemented | P.676-13 Annex 2 section 1 eq 28-38, Table 4, P.676-13, Annex 2, eq 28-38, Table 4 | 0 named (1 / 1 / 0) | 1-350 GHz, 5-90 deg | Domain edges 1/350 GHz and 5 deg tested for throwing only; no published values at those e… | 0 | abs/rel 1e-9 |

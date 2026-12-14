@@ -78,10 +78,10 @@ describe('scintillation: analytical checks, domain and mutations', () => {
     expect(scintillationFadeP618({ ...base, elevationDeg: 6 }).fadeDepthDb).toBeGreaterThan(r.fadeDepthDb);
   });
 
-  it('enforces the P.618 domain: 4-20 GHz, 5-90 deg, 0.01-50 %', () => {
+  it('enforces the P.618 domain: 4-55 GHz, 5-90 deg, 0.01-50 %', () => {
     for (const bad of [
       { frequencyGHz: 3.99 },
-      { frequencyGHz: 20.01 },
+      { frequencyGHz: 55.01 },
       { elevationDeg: 4.99 },
       { elevationDeg: 90.01 },
       { percent: 0.009 },
@@ -95,7 +95,7 @@ describe('scintillation: analytical checks, domain and mutations', () => {
       expect(() => scintillationFadeP618({ ...base, ...bad })).toThrow(RftkDomainError);
     }
     expect(() => scintillationFadeP618({ ...base, frequencyGHz: 4, elevationDeg: 5, percent: 0.01 })).not.toThrow();
-    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 20, elevationDeg: 90, percent: 50 })).not.toThrow();
+    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 55, elevationDeg: 90, percent: 50 })).not.toThrow();
   });
 
   it('mutation: degrees treated as radians would change the fixture result by orders of magnitude', () => {
@@ -107,5 +107,75 @@ describe('scintillation: analytical checks, domain and mutations', () => {
     const r = scintillationFadeP618({ ...base, elevationDeg: 5 });
     const noDivisor = r.sigmaRefDb * 12 ** (7 / 12) * r.antennaAveragingFactor;
     expect(r.sigmaDb / noDivisor).toBeCloseTo(1 / Math.sin((5 * Math.PI) / 180) ** 1.2, 9);
+  });
+});
+
+describe('scintillation: P.618-14 section 2.4.1 domain 4-55 GHz and zero fade for x >= 7', () => {
+  // The SG3 ValEx workbook (8.3.0 and 8.3.1) has A_Scint rows at 14.25 and 20 GHz only, so no workbook row exists
+  // above 20 GHz. Expected values below come from an independent Python transcription of eq 42-49 (not rftk), run
+  // by hand: D:/code/tmp/rftk-audit/scint-scratch/ref.py. Chain of ~25 operations in doubles: rel 1e-9 is ample.
+  const cases = [
+    {
+      name: '30 GHz',
+      args: { frequencyGHz: 30, elevationDeg: 35, antennaDiameterM: 1.2, antennaEfficiency: 0.5, nWet: 60, percent: 1 },
+      x: 0.015117584938345582,
+      g: 0.9417846571501249,
+      a: 0.38431612104501445,
+    },
+    {
+      name: '50 GHz',
+      args: { frequencyGHz: 50, elevationDeg: 20, antennaDiameterM: 0.6, antennaEfficiency: 0.65, nWet: 45, percent: 0.1 },
+      x: 0.004884446190705923,
+      g: 0.9738871761218857,
+      a: 1.3561631811332147,
+    },
+    {
+      name: '55 GHz upper edge',
+      args: { frequencyGHz: 55, elevationDeg: 5, antennaDiameterM: 1, antennaEfficiency: 0.5, nWet: 60, percent: 0.01 },
+      x: 0.0029465183172505305,
+      g: 0.9818754484814712,
+      a: 13.130315068876973,
+    },
+  ];
+  const check = (c: (typeof cases)[number]) => {
+    const r = scintillationFadeP618(c.args);
+    expect(Math.abs(r.x - c.x) / c.x).toBeLessThan(1e-9);
+    expect(Math.abs(r.antennaAveragingFactor - c.g) / c.g).toBeLessThan(1e-9);
+    expect(Math.abs(r.fadeDepthDb - c.a) / c.a).toBeLessThan(1e-9);
+  };
+  it('P.618-14 eq 42-49 analytical, 30 GHz', () => check(cases[0]!));
+  it('P.618-14 eq 42-49 analytical, 50 GHz', () => check(cases[1]!));
+  it('P.618-14 eq 42-49 analytical, 55 GHz upper edge', () => check(cases[2]!));
+
+  it('accepts 55 GHz and rejects above 55 GHz (P.618-14 section 2.4.1: 4 GHz <= f <= 55 GHz)', () => {
+    const base = { frequencyGHz: 12, elevationDeg: 30, antennaDiameterM: 1.2, antennaEfficiency: 0.5, nWet: 60, percent: 1 };
+    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 55 })).not.toThrow();
+    expect(() => scintillationFadeP618({ ...base, frequencyGHz: 55.01 })).toThrow(RftkDomainError);
+  });
+
+  it('step 6: x >= 7 gives zero fade depth for any time percentage instead of throwing', () => {
+    // 50 GHz, 90 deg, D = 11 m, eta 1: x = 7.38143360827701 and the sqrt argument is -0.0017655 (independent script).
+    const args = { frequencyGHz: 50, elevationDeg: 90, antennaDiameterM: 11, antennaEfficiency: 1, nWet: 60 };
+    for (const percent of [0.01, 1, 50]) {
+      const r = scintillationFadeP618({ ...args, percent });
+      expect(r.x).toBeGreaterThanOrEqual(7);
+      expect(r.fadeDepthDb).toBe(0);
+      expect(r.sigmaDb).toBe(0);
+      expect(r.antennaAveragingFactor).toBe(0);
+    }
+  });
+
+  it('step 6: x >= 7 inside the old 4-20 GHz range also gives zero fade depth', () => {
+    // 20 GHz, 90 deg, D = 20 m, eta 1: L = 2000/(sqrt(1 + 2.35e-4) + 1) = 999.94 m, x = 1.22 * 400 * 20 / L = 9.76.
+    const r = scintillationFadeP618({
+      frequencyGHz: 20,
+      elevationDeg: 90,
+      antennaDiameterM: 20,
+      antennaEfficiency: 1,
+      nWet: 60,
+      percent: 1,
+    });
+    expect(r.x).toBeGreaterThan(9.7);
+    expect(r.fadeDepthDb).toBe(0);
   });
 });

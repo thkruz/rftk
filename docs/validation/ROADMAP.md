@@ -23,8 +23,9 @@ independent computation, then the fix. Matrix ids are export names.
 In-domain defects:
 
 - `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` is -Infinity; the large-s limit is 0 dB.
-- `scintillationFadeP618` (and the range constant `SCINTILLATION_TURBULENCE_HEIGHT_M` documentation): frequency
+- DONE: `scintillationFadeP618` (and the range constant `SCINTILLATION_TURBULENCE_HEIGHT_M` documentation): frequency
   limited to 4-20 GHz where P.618-14 section 2.4.1 gives 4-55 GHz; x >= 7 must return zero fade, not throw.
+  Fixed: 4-55 GHz accepted, x >= 7 returns zero; row now Verified.
 - `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
 - `dishPatternGainDbi`: the S.580 rule uses D/lambda > 50; the source gives >= 50.
 - `butterworthBandpassPowerRatio`, `butterworthBandpassAttenuationDb`, `prepareButterworthBandpass`,
