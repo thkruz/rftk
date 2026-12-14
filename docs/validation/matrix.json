@@ -7648,42 +7648,40 @@
       "quantity": "Numeric code rate from \"k/n\" label",
       "units": null,
       "source": {
-        "publication": "Definition (k/n).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Definition: the numeric value of a DVB-S2 nominal code-rate label k/n is k divided by n; docs/validation/modem-notes.md section 3. Labels per ETSI EN 302 307-1 V1.4.1 Table 13.",
+        "revision": "Definition, dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 3",
+        "equation": null,
+        "sourceException": "Numeric ratio of the printed label; no equation in a publication."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "codeRateValue returns the correctly rounded ratio for all 11 DVB-S2 labels (1/4 is 0.25, 1/3 is 0.3333333333333333, 9/10 is 0.9)",
           "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 9/10 = 0.9, 1/4 = 0.25 (analytical).",
-          "derivedBy": "named-in-audit"
+          "origin": "Python Fraction(label) converted to the nearest double. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "exact (0)",
+        "justification": "Single IEEE division of two small integers is correctly rounded, equal to the nearest double of the fraction."
       },
-      "gaps": [
-        "No runtime guard for a label not in the union; trivial."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Accepts the 11 label types; a malformed string returns NaN (types prevent it at compile time only).",
-      "testedDomain": "two cases",
+      "mathematicalDomain": "The 11 label types; a malformed string returns NaN (compile-time guard only).",
+      "testedDomain": "All 11 labels.",
       "limitations": [
         "Note: DVB-S2 code rates are nominal; actual LDPC rates differ slightly (EN 302 307-1 Table 5a/5b; e.g. nominal 1/2 is k/n = 32400/64800 normal frame, 1/4 is 16200/64800, 3/5 is 38880/64800 exact; 2/5 is 25920/64800 exact). I did not tabulate the full set, so whether any nominal rate differs from kldpc/nldpc is not checked."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Definition only; no publication to cite."
-      },
       "defects": []
     },
     {
@@ -7696,29 +7694,49 @@
       "quantity": "Bits per symbol of QPSK/8PSK/16APSK/32APSK (2,3,4,5)",
       "units": null,
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 5.4 (constellation mapping): QPSK, 8PSK, 16APSK, 32APSK carry 2, 3, 4, 5 bit/symbol. Values are log2 of constellation size.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 5.4",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.4 Bit mapping into constellation: serial-to-parallel conversion with parallelism level eta_MOD = 2 for QPSK, 3 for 8PSK, 4 for 16APSK, 5 for 32APSK; read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.4",
+        "equation": null,
+        "sourceException": "Printed constants (the parallelism level), no equation."
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_BITS_PER_SYMBOL is 2, 3, 4, 5 for QPSK, 8PSK, 16APSK, 32APSK (ETSI clause 5.4 parallelism level)",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_BITS_PER_SYMBOL agrees with the 28 printed Table 13 spectral efficiencies: eta_tot is 0.96 to 1.0 of bits x code rate (framing overhead only)",
+          "class": "analytical",
+          "origin": "Printed eta_tot over bits x nominal rate must lie in (0.96, 1) at every MODCOD; a wrong bits value moves it by 25 percent or more. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact integers",
-        "justification": "exact integers"
+        "justification": "Integers."
       },
-      "gaps": [
-        "Add a test deriving log2(M) from the constellation size and checking against Table 13 spectral efficiencies (eta_tot / code rate between 1.0 and 1.0x of bits/symbol)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Typed record keyed by family.",
-      "testedDomain": "no",
-      "limitations": [
-        "None found. 5.4 section number is from memory of the EN structure and was not re-read."
-      ],
+      "mathematicalDomain": "Keyed by the four families.",
+      "testedDomain": "All four families, and the 28 Table 13 MODCODs through the consistency check.",
+      "limitations": [],
       "defects": []
     },
     {
@@ -7731,50 +7749,75 @@
       "quantity": "DVB-S2 ideal QEF Es/N0 (dB), PER 1e-7, AWGN, normal FECFRAME, 28 MODCODs",
       "units": "dB",
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 6, Table 13, column \"Ideal Es/No (dB) for FECFRAME length = 64 800\". I downloaded the PDF from etsi.org (the HQ library does not hold it) and compared all 28 entries by script.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 6",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "Table 13",
+        "equation": null,
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB QPSK holds the 11 printed Table 13 Es/N0 values, 1/4 to 9/10, and no others",
           "class": "published",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 28 exact comparisons, class published (transcribed from Table 13 by the same author as the table, so alone it is a transcription check). Independent check: I parsed Table 13 out of the V1.4.1 PDF text and compared to the TS constant by script: 28 of 28 equal, 0 differences (cmp_table.py). Also a count test (no invented entries) and a monotonic-with-rate analytical test.",
-          "derivedBy": "named-in-audit"
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 28 exact comparisons, class published (transcribed from Table 13 by the same author as the table, so alone it is a transcription check). Independent check: I parsed Table 13 out of the V1.4.1 PDF text and compared to the TS constant by script: 28 of 28 equal, 0 differences (cmp_table.py). Also a count test (no invented entries) and a monotonic-with-rate analytical test.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 8PSK holds the 6 printed Table 13 Es/N0 values, 3/5 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 16APSK holds the 6 printed Table 13 Es/N0 values, 2/3 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 32APSK holds the 5 printed Table 13 Es/N0 values, 3/4 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact (0): Table 13 prints two decimals, values are exact decimals",
-        "justification": "exact (0): Table 13 prints two decimals, values are exact decimals"
+        "value": "exact (0)",
+        "justification": "Table 13 prints two decimals; the constants are the same decimals."
       },
       "gaps": [
-        "Comment says values are unchanged from V1.2.1 (2009-08); not checked (suspected true, only V1.4.1 was read)."
+        "Values unchanged from V1.2.1 (2009-08) is a code comment not checked here; only V1.4.1 was read."
       ],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Only the 28 printed MODCODs; no interpolation; throws RangeError on an unlisted pair (dvbS2QefEsN0Db). Normal FECFRAME only.",
-      "testedDomain": "yes: unlisted MODCODs throw (8PSK 1/2, 32APSK 2/3); count == 28",
+      "mathematicalDomain": "Only the 28 printed MODCODs; normal FECFRAME; no interpolation.",
+      "testedDomain": "All 28 entries, each compared individually, plus entry counts per family (no extra entries).",
       "limitations": [
         "Ideal figures (no implementation loss, perfect sync, 50 LDPC iterations). EN says short FECFRAMEs need a further 0.2 to 0.3 dB; not modelled (see Missing row). Table is the AWGN requirement, not a link-budget margin."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "The per-MODCOD value tests have computed (template) titles that cannot be named."
-      },
       "defects": []
     },
     {
@@ -7787,25 +7830,62 @@
       "quantity": "Table 13 Es/N0 lookup for a MODCOD",
       "units": "dB",
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13",
-        "revision": "EN 302 307-1 V1.4.1",
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "Table 13",
-        "equation": ""
+        "equation": null,
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 11 QPSK MODCODs",
           "class": "published",
-          "origin": "Same 28 published comparisons; mutation test: unlisted MODCOD throws.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 6 8PSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 6 16APSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 5 32APSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "exact (0)",
+        "justification": "Table lookup."
       },
       "gaps": [],
       "deps": [
@@ -7815,12 +7895,8 @@
         "RFTK-MODEM-MODCOD-01"
       ],
       "mathematicalDomain": "Family x code rate pairs in Table 13; others throw RangeError",
-      "testedDomain": "yes",
+      "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "The per-MODCOD value tests have computed (template) titles that cannot be named."
-      },
       "defects": []
     },
     {
@@ -8059,25 +8135,29 @@
       "quantity": "Required C/N (dB) in a stated noise bandwidth from required Es/N0: C/N = Es/N0 - 10 log10(B/Rs)",
       "units": "dB",
       "source": {
-        "publication": "Definition: Es/N0 = (C/Rs)/(N/B) = C/N x B/Rs. Cross-check: EN 302 307-1 Table 13 note defines Eb/N0 = Es/N0 - 10 log10(eta_tot) in the same units.",
-        "revision": "",
-        "section": "Table 13",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md sections 2 and 3: Es/N0 = C/N + 10 log10(B/Rs). Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md sections 2-3",
+        "equation": null,
+        "sourceException": "Definition of C/N and Es/N0, no numbered equation."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "requiredCnDb is Es/N0 - 10 log10(B/Rs): QPSK 3/4 (4.03 dB) in 36 MHz at 30 Msym/s is 3.2382 dB (mpmath, 6 cases)",
           "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: QPSK 3/4 4.03 dB in 36 MHz at Rs 30 MHz = 4.03 - 0.791812 dB (analytical, hand log10(1.2)); mirror function cnDbFromEsN0Db in pulse-shaping.ts is identical arithmetic.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath log10 at 60 digits. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-5 dB (toBeCloseTo 5 digits): float + rounding of the quoted 0.791812",
-        "justification": "1e-5 dB (toBeCloseTo 5 digits): float + rounding of the quoted 0.791812"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
       "gaps": [
         "Duplicate of cnDbFromEsN0Db (pulse-shaping.ts:163); two implementations of one equation."
@@ -8087,12 +8167,8 @@
         "RFTK-MODEM-MODCOD-01"
       ],
       "mathematicalDomain": "finite Es/N0, B > 0, Rs > 0 else throws.",
-      "testedDomain": "invalid-input throws tested elsewhere; one numeric point",
+      "testedDomain": "Six cases: Es/N0 -2.35 to 16.05 dB, B/Rs 1 to 5.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Definition only; no publication to cite."
-      },
       "defects": []
     },
     {

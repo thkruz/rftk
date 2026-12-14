@@ -89,3 +89,19 @@ so C/N = (Es Rs) / (N0 B), Es/N0 = C/N + 10 log10 (B / Rs). Directly from the de
 With m bits per symbol and code rate r the information bit energy is Eb = Es / (m r), so Eb/N0 = Es/N0 - 10 log10 (m r); this is the
 relation printed under ETSI EN 302 307-1 Table 13 ("Eb/N0 = Es/N0 - 10 log10 (eta_tot)") with eta_tot = m r when there is no
 framing overhead. The information rate is Rs m r. The script evaluates each with mpmath log10 at literal inputs.
+
+## 3. DVB-S2 MODCOD rows
+
+Script: `validation/reference/modem-dvbs2-p2.py`. Test: `test/p2modem-dvbs2-modcod.test.ts`.
+
+**Table 13 and mapping.** The Es/N0 thresholds are the 28 printed values of ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13 (QPSK 11,
+8PSK 6, 16APSK 6, 32APSK 5), typed into the test and compared with the printed text layer of the PDF by a throw-away script on
+2026-12-14 (28 of 28 rows equal in family, code rate, spectral efficiency and Es/N0). The bits per symbol are printed in clause 5.4
+("parallelism level = eta_MOD 2 for QPSK, 3 for 8PSK, 4 for 16APSK, 5 for 32APSK"). As a second, separate check the printed spectral
+efficiency eta_tot divided by (bits x nominal code rate) must lie between 0.96 and 1: eta_tot carries the framing overhead (PL header, 80 BCH bits)
+that the bare product lacks, so it is a little smaller (observed 0.9888 for QPSK 1/2 up to 0.9967 at the high rates).
+
+**Code-rate labels.** `codeRateValue` is the ratio k/n of the label; the expected value is the exact fraction converted to the nearest double.
+The label is nominal: the LDPC code actually used has k_ldpc / n_ldpc of 16200/64800 for rate 1/4 and so on, a different question that this row does not claim.
+
+**Required C/N.** From section 2, Es/N0 = C/N + 10 log10(B/Rs), so C/N = Es/N0 - 10 log10(B/Rs); the reference evaluates it with mpmath log10 at six cases.
