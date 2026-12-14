@@ -28,3 +28,9 @@
 
 rftk is AGPL-3.0-or-later. Contributions are accepted only under the contributor terms the project
 publishes (to be added before the first outside pull request is merged).
+
+## Local CI parity
+
+`pnpm run ci` runs the same steps as `.github/workflows/ci.yml` except the dependency audit, which needs the
+network: run `pnpm run audit:prod` separately (`--ignore-workspace` keeps a parent pnpm workspace's dependencies
+out of the result). The accuracy report reads the results `pnpm test` writes, so run the tests first.
