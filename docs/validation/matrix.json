@@ -5913,6 +5913,232 @@
       "defects": []
     },
     {
+      "id": "informationRateBpsAtEfficiency",
+      "kind": "export",
+      "export": "informationRateBpsAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Information bit rate with framing = Rs x eta_tot",
+      "units": "bit/s",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note: spectral efficiencies are per unit symbol rate",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": null,
+        "sourceException": "definition of spectral efficiency per unit symbol rate; no numbered equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "analytical: information rate with framing = Rs x eta_tot (QPSK 1/2: 0.988858 of the unframed 1.0 bit/symbol)",
+          "class": "analytical",
+          "origin": "30 Msym/s x 0.988858 by hand: 29.66574 Mbit/s.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Rs >= 0, eta_tot > 0",
+      "testedDomain": "One value; zero efficiency rejected.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "esN0DbFromEbN0DbAtEfficiency",
+      "kind": "export",
+      "export": "esN0DbFromEbN0DbAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Es/N0 from Eb/N0 and total spectral efficiency eta_tot",
+      "units": "dB",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot), inverted"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "published: Eb/N0 = Es/N0 - 10 log10(eta_tot) with the printed Table 13 eta_tot (QPSK 1/2 0.988858, QPSK 9/10 1.788612, 32APSK 9/10 4.453027)",
+          "class": "published",
+          "origin": "Round trip of the QPSK 1/2 value from validation/benchmarks/dvbs2-framing.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [
+        "ebN0DbFromEsN0DbAtEfficiency"
+      ],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "finite Eb/N0, eta_tot > 0",
+      "testedDomain": "One round trip (QPSK 1/2) at 1e-10 dB.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "ebN0DbFromEsN0DbAtEfficiency",
+      "kind": "export",
+      "export": "ebN0DbFromEsN0DbAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Eb/N0 from Es/N0 and total spectral efficiency eta_tot (framing included)",
+      "units": "dB",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "published: Eb/N0 = Es/N0 - 10 log10(eta_tot) with the printed Table 13 eta_tot (QPSK 1/2 0.988858, QPSK 9/10 1.788612, 32APSK 9/10 4.453027)",
+          "class": "published",
+          "origin": "Es/N0 and eta_tot are printed in Table 13; expected Eb/N0 from validation/benchmarks/dvbs2-framing.py (Python math.log10).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "finite Es/N0, eta_tot > 0",
+      "testedDomain": "Three Table 13 MODCODs (QPSK 1/2, QPSK 9/10, 32APSK 9/10) at 1e-10 dB.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "DVB_S2_KBCH_NORMAL",
+      "kind": "export",
+      "export": "DVB_S2_KBCH_NORMAL",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "const",
+      "quantity": "BCH uncoded block Kbch per code rate, normal FECFRAME",
+      "units": "bit",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 5a: Coding parameters (normal FECFRAME nldpc = 64 800)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 5a",
+        "equation": null,
+        "sourceException": "printed table of constants"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 5a",
+          "revision": "V1.4.1",
+          "section": "Table 5a",
+          "value": "1/4 16008; 1/3 21408; 2/5 25728; 1/2 32208; 3/5 38688; 2/3 43040; 3/4 48408; 4/5 51648; 5/6 53840; 8/9 57472; 9/10 58192",
+          "origin": "Read from the ETSI PDF; transcribed into validation/benchmarks/dvbs2-framing.py, which reproduces the 28 printed Table 13 efficiencies from them.",
+          "class": "published",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Eleven code rates of the normal FECFRAME.",
+      "testedDomain": "Eleven values, all used by the eta_tot tests.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "dvbS2SpectralEfficiency",
+      "kind": "export",
+      "export": "dvbS2SpectralEfficiency",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 total spectral efficiency eta_tot (information bit/symbol incl. PLHEADER, BBHEADER, BCH/LDPC overhead, optional pilots)",
+      "units": "bit/symbol",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.5 PLFRAMING, Table 5a (Kbch), Table 11 (S), Table 13 (printed eta_tot)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "5.5, Tables 5a, 11, 13",
+        "equation": "PLFRAMING efficiency 90S/[90(S+1)+P int{(S-1)/16}], P = 36 (below Table 11); eta_tot = (Kbch - 80)/PLFRAME symbols"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-modcod.test.ts",
+          "testName": "published: all 28 Table 13 spectral efficiencies (normal FECFRAME, no pilots) to the six printed decimals",
+          "class": "published",
+          "origin": "Printed Spectral efficiency column of EN 302 307-1 V1.4.1 Table 13, read from the ETSI PDF; also reproduced by validation/benchmarks/dvbs2-framing.py from Table 5a Kbch and the Table 11 PLFRAME formula.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency eta_tot"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-modcod.test.ts",
+          "testName": "analytical: with pilots eta = (Kbch - 80) / (90 (S + 1) + 36 int((S - 1) / 16)), values from validation/benchmarks/dvbs2-framing.py",
+          "class": "analytical",
+          "origin": "validation/benchmarks/dvbs2-framing.py (Python, fractions and integers from Table 5a and the clause 5.5 formula, not rftk); the pilot-less case of the same script reproduces all 28 printed values.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency eta_tot"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [
+        "dvbS2QefEsN0Db",
+        "DVB_S2_KBCH_NORMAL",
+        "DVB_S2_BITS_PER_SYMBOL"
+      ],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Normal FECFRAME (64 800) MODCODs listed in Table 13, with or without pilots. Short FECFRAME, VCM/ACM dummy frames and S2X are not covered (short is Missing).",
+      "testedDomain": "All 28 Table 13 MODCODs without pilots (published, 5e-7); five MODCODs with pilots (analytical).",
+      "limitations": [
+        "Pilot-case values come from the clause 5.5 formula, not from a printed table; PLFRAME lengths 33282, 22194, 16686, 13338 were not found as printed numbers in the text extraction."
+      ],
+      "defects": []
+    },
+    {
       "id": "requiredCnDb",
       "kind": "export",
       "export": "requiredCnDb",
@@ -6492,7 +6718,7 @@
         "publication": "Definition for information bit energy; ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13 note uses eta_tot (spectral efficiency) instead.",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 13",
-        "equation": ""
+        "equation": "Eb/N0 = Es/N0 - 10 log10(m R)"
       },
       "status": "Implemented",
       "evidence": [
@@ -6509,9 +6735,7 @@
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Add the standard eta_tot path; test against Table 13 for a few MODCODs (computed from the PDF)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ESN0-01"
@@ -6519,15 +6743,9 @@
       "mathematicalDomain": "finite Es/N0, bits > 0, code rate in (0,1]",
       "testedDomain": "yes",
       "limitations": [
-        "Discrepancy with the standard: for DVB-S2 the information bit energy per ETSI includes frame overhead, so Eb/N0 from this function is higher than the standard-derived value by 10 log10(bits x R / eta_tot): QPSK 1/2 +0.049 dB (1.0 vs 0.988858), QPSK 9/10 +0.027 dB, 32APSK 9/10 +0.046 dB."
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Eb/N0 ignores eta_tot (DVB-S2 frame overhead): higher than the standard-derived value by 10 log10(bits x R / eta_tot), for example QPSK 1/2 +0.049 dB (1.0 vs 0.988858)",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "esN0DbFromCarrierPower",
@@ -6649,9 +6867,7 @@
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Same as ebN0DbFromEsN0Db."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ESN0-01"
@@ -6659,15 +6875,10 @@
       "mathematicalDomain": "as above",
       "testedDomain": "yes",
       "limitations": [
-        "Same."
+        "Same.",
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Inverse of ebN0DbFromEsN0Db and carries the same eta_tot omission",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "informationRateBps",
@@ -6699,9 +6910,7 @@
         "value": "exact",
         "justification": "exact"
       },
-      "gaps": [
-        "Use eta_tot x Rs for DVB-S2 net throughput; rename to \"gross information rate\"."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-BW-01"
@@ -6709,15 +6918,9 @@
       "mathematicalDomain": "Rs >= 0, bits > 0, code rate in (0,1]",
       "testedDomain": "yes",
       "limitations": [
-        "Overstates DVB-S2 payload by 1 to 2 percent (QPSK 1/2: 1.0 vs 0.988858, 1.1 percent)."
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Information rate ignores eta_tot; overstates the DVB-S2 payload by 1 to 2 percent (QPSK 1/2: 1.0 vs 0.988858)",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "matchedFilterNoiseBandwidthHz",

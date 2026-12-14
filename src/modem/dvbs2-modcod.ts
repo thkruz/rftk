@@ -40,6 +40,24 @@ export const DVB_S2_QEF_ES_N0_DB: Readonly<Record<Dvbs2Family, Readonly<Partial<
   '32APSK': { '3/4': 12.73, '4/5': 13.64, '5/6': 14.28, '8/9': 15.69, '9/10': 16.05 },
 };
 
+/**
+ * ETSI EN 302 307-1 V1.4.1 Table 5a: BCH uncoded block Kbch (bits) per code rate, normal FECFRAME (nldpc = 64 800).
+ * A BBFRAME carries Kbch - 80 user bits (80 bits of BBHEADER).
+ */
+export const DVB_S2_KBCH_NORMAL: Readonly<Record<Dvbs2CodeRate, number>> = {
+  '1/4': 16008,
+  '1/3': 21408,
+  '2/5': 25728,
+  '1/2': 32208,
+  '3/5': 38688,
+  '2/3': 43040,
+  '3/4': 48408,
+  '4/5': 51648,
+  '5/6': 53840,
+  '8/9': 57472,
+  '9/10': 58192,
+};
+
 /** Numeric code rate of a "k/n" label. */
 export function codeRateValue(rate: Dvbs2CodeRate): number {
   const [num = Number.NaN, den = Number.NaN] = rate.split('/').map(Number);
@@ -65,4 +83,18 @@ export function requiredCnDb(params: { requiredEsN0Db: number; noiseBandwidthHz:
   requirePositive('noiseBandwidthHz', params.noiseBandwidthHz, 'Hz');
   requirePositive('symbolRateHz', params.symbolRateHz, 'Hz');
   return params.requiredEsN0Db - 10 * Math.log10(params.noiseBandwidthHz / params.symbolRateHz);
+}
+
+/**
+ * DVB-S2 total (system) spectral efficiency eta_tot, information bits per transmitted symbol, normal FECFRAME.
+ * ETSI EN 302 307-1 V1.4.1 clause 5.5, Table 11 and Table 13 note: eta_tot = (Kbch - 80) / PLFRAME symbols, where
+ * PLFRAME = 90 (S + 1) symbols without pilots (90-symbol PLHEADER) and 90 (S + 1) + P int((S - 1) / 16) with pilots
+ * (P = 36), S = 64 800 / (bits per symbol x 90) slots. Without pilots this reproduces the 28 printed Table 13 values.
+ * Table 13 is the Es/N0 reference: Eb/N0 = Es/N0 - 10 log10(eta_tot). Short FECFRAMEs are not covered.
+ */
+export function dvbS2SpectralEfficiency(params: { family: Dvbs2Family; codeRate: Dvbs2CodeRate; pilots?: boolean }): number {
+  dvbS2QefEsN0Db(params); // throws for a MODCOD the standard does not list
+  const slots = 64800 / (DVB_S2_BITS_PER_SYMBOL[params.family] * 90);
+  const plframe = 90 * (slots + 1) + (params.pilots ? 36 * Math.floor((slots - 1) / 16) : 0);
+  return (DVB_S2_KBCH_NORMAL[params.codeRate] - 80) / plframe;
 }

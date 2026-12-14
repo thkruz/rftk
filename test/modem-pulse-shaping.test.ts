@@ -160,6 +160,19 @@ describe('noise bandwidth and Es/N0', () => {
     expect(rf.esN0DbFromEbN0Db({ ebN0Db: 3.6097, bitsPerSymbol: 3, codeRate: 2 / 3 })).toBeCloseTo(6.62, 3);
     expect(rf.informationRateBps({ symbolRateHz: 30e6, bitsPerSymbol: 3, codeRate: 0.75 })).toBeCloseTo(67.5e6, 3);
   });
+  it('published: Eb/N0 = Es/N0 - 10 log10(eta_tot) with the printed Table 13 eta_tot (QPSK 1/2 0.988858, QPSK 9/10 1.788612, 32APSK 9/10 4.453027)', () => {
+    // expected from validation/benchmarks/dvbs2-framing.py: EsN0 - 10 log10(printed eta_tot)
+    const tol = 1e-10;
+    const eb = (esN0Db: number, spectralEfficiency: number) => rf.ebN0DbFromEsN0DbAtEfficiency({ esN0Db, spectralEfficiency });
+    expect(Math.abs(eb(1.0, 0.988858) - 1.048660686092)).toBeLessThan(tol);
+    expect(Math.abs(eb(6.42, 1.788612) - 3.894838598432)).toBeLessThan(tol);
+    expect(Math.abs(eb(16.05, 4.453027) - 9.563446716068)).toBeLessThan(tol);
+    expect(Math.abs(rf.esN0DbFromEbN0DbAtEfficiency({ ebN0Db: 1.048660686092, spectralEfficiency: 0.988858 }) - 1.0)).toBeLessThan(tol);
+  });
+  it('analytical: information rate with framing = Rs x eta_tot (QPSK 1/2: 0.988858 of the unframed 1.0 bit/symbol)', () => {
+    expect(rf.informationRateBpsAtEfficiency({ symbolRateHz: 30e6, spectralEfficiency: 0.988858 })).toBeCloseTo(29.66574e6, 3);
+    expect(() => rf.informationRateBpsAtEfficiency({ symbolRateHz: 30e6, spectralEfficiency: 0 })).toThrow(RangeError);
+  });
   it('invalid inputs throw', () => {
     expect(() => rf.raisedCosineSpectrum({ offsetHz: 0, symbolRateHz: 0, rollOff: 0.2 })).toThrow(RangeError);
     expect(() => rf.raisedCosineSpectrum({ offsetHz: 0, symbolRateHz: RS, rollOff: 1.5 })).toThrow(RangeError);
