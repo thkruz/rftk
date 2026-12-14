@@ -7334,37 +7334,44 @@
       "quantity": "Signal-to-distortion ratio (linear) of a zero-mean Gaussian composite hard-clipped at full scale (Bussgang)",
       "units": null,
       "source": {
-        "publication": "Bussgang theorem (Bussgang 1952; Price 1958 for Gaussian inputs); clipped-Gaussian moments are textbook integrals. Code comment cites Bussgang only, no edition/equation.",
-        "revision": "",
-        "section": "",
-        "equation": "equation."
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (Bussgang decomposition of a hard-clipped Gaussian, proved for this case). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: y = a x + d, a = E[x y], SDR = a^2 / (E[y^2] - a^2), g = sqrt(2 x 10^(-L/10)).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC clipping SDR equals the mpmath quadrature of the hard-clipped Gaussian within 1e-9 relative, composite level +3 to -25 dBFS (8 levels)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical direct Simpson quadrature of the clipped Gaussian at -2, -5, -8, -12 dBFS, rel 1e-6; plus regression to a consuming simulator values (4 points, rel 1e-4, those expected numbers come from a consuming simulator so are not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad quadrature of E[x clip(x)] and E[clip^2] at 3, 0, -3, -8 dBFS agrees to 4.7e-13 (SDR 22.159415326258 at 0 dBFS",
-          "derivedBy": "named-in-audit"
+          "origin": "Direct quadrature of E[x y] and E[y^2] at 120 digits (400-digit closed form at -25 dBFS). validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-adc.test.ts: analytical direct Simpson quadrature of the clipped Gaussian at -2, -5, -8, -12 dBFS, rel 1e-6; plus regression to a consuming simulator values (4 points, rel 1e-4, those expected numbers come from a consuming simulator so are not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad quadrature of E[x clip(x)] and E[clip^2] at 3, 0, -3, -8 dBFS agrees to 4.7e-13 (SDR 22.159415326258 at 0 dBFS",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC clipping SDR is Infinity at -30 dBFS where the true SDR is 10^439 and the distortion underflows double precision",
+          "class": "analytical",
+          "origin": "Closed form in mpmath at 1500 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-6 relative to quadrature (Simpson error < 1e-9, extra margin)",
-        "justification": "1e-6 relative to quadrature (Simpson error < 1e-9, extra margin)"
+        "value": "1e-9 relative",
+        "justification": "Observed 4e-15 at +3 dBFS rising to 3e-10 at -20 dBFS where the distortion is 1e-47 of the signal."
       },
-      "gaps": [
-        "Add a published table value for clipped-Gaussian SDR (e.g. from a clipping-noise reference) for a source-independent anchor."
-      ],
+      "gaps": [],
       "deps": [
         "erfc"
       ],
@@ -7372,14 +7379,10 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "Any finite level; very low drive returns Infinity once distortion < 1e-300.",
-      "testedDomain": "yes: -60 dBFS, 0 dBFS",
+      "testedDomain": "Composite level +3, 0, -3, -6, -10, -15, -20, -25 dBFS (SDR 9 to 1e141) and -30 dBFS (Infinity). Not tested: levels between those, non-Gaussian composites.",
       "limitations": [
         "Total distortion power is returned; the in-band share of clipping distortion (it spreads over the full sampled band, not just Rs) is not computed here, so applying this SDR directly in a symbol-rate band overstates the penalty by up to (fs/2)/Rs (suspected, not quantified for a consuming simulator use). The model assumes a Gaussian composite; a single carrier with constant envelope clips differently."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7392,50 +7395,53 @@
       "quantity": "Ideal SQNR of an N-bit converter for a full-scale sine: 6.0206 N + 1.7609 dB",
       "units": "dB",
       "source": {
-        "publication": "Widrow quantisation theory; IEEE Std 1241-2010 ideal-ADC reference; Kester, ADI MT-001 \"Taking the Mystery out of the Infamous Formula SNR = 6.02N + 1.76 dB\". Derivation: signal A^2/2, noise Delta^2/12, Delta = 2A/2^N. (None of these are in the HQ library; section numbers not checked.)",
-        "revision": "IEEE Std 1241-2010",
-        "section": "section numbers",
-        "equation": ""
+        "publication": "Lundberg, K. H., \"Analog-to-Digital Converter Testing\", MIT (c) 2002, section 1.2 Resolution and Quantization Noise and Figure 5 (read 2026-12-14): E{e^2} = VQ^2/12, full-scale sine rms = 2^N VQ / (2 sqrt 2), SNR = 20 log10(2^N sqrt 1.5) = 6.02 N + 1.76 dB. Derived in docs/validation/modem-notes.md section 4.",
+        "revision": "MIT 2002",
+        "section": "1.2, Figure 5",
+        "equation": null,
+        "sourceException": "Formula unnumbered in the note; Figure 5 prints the values for 6 to 16 bits.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC full-scale sine SQNR equals the Lundberg Figure 5 printed values for 6, 8, 10, 12, 14 and 16 bits within 0.05 dB",
           "class": "published",
-          "origin": "test/modem-adc.test.ts: analytical 10 log10(1.5 x 4^N); published 6.02N+1.76 rule at N=8 = 49.92 dB with tolerance equal to the rule rounding (0.0057 dB). Independent: I derived Delta^2/12 form, 8 bit = 49.92571 dB both ways.",
-          "derivedBy": "named-in-audit"
+          "origin": "Printed values 37.9, 49.9, 62.0, 74.0, 86.0, 98.1 dB, one decimal. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC full-scale sine SQNR equals 20 log10(2^N sqrt(3/2)) from the uniform-noise derivation within 1e-12 dB for N = 1 to 32 (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical 10 log10(1.5 x 4^N); published 6.02N+1.76 rule at N=8 = 49.92 dB with tolerance equal to the rule rounding (0.0057 dB). Independent: I derived Delta^2/12 form, 8 bit = 49.92571 dB both ways.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath log10 at 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "0.0057 dB vs the rounded rule",
-        "justification": "1e-12 vs the analytic form"
+        "value": "1e-12 dB against the derivation; 0.05 dB against the printed table",
+        "justification": "Observed 1.4e-14 dB; printed values have one decimal."
       },
-      "gaps": [
-        "Source citation lacks section/equation numbers."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "1 to 32 bits (requireRange, throws outside).",
-      "testedDomain": "yes: zero bits throws",
+      "testedDomain": "N = 1 to 32 (derivation) and 6 to 16 (printed). Zero and 33 bits throw.",
       "limitations": [
         "Ideal converter: no DNL/INL, no thermal or aperture noise, no dither. Real ENOB is lower."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7448,29 +7454,33 @@
       "quantity": "Carrier-to-quantisation-noise ratio inside the symbol-rate bandwidth: level + SQNR + 10 log10((fs/2)/Rs)",
       "units": "dB",
       "source": {
-        "publication": "Widrow white-noise quantisation model; noise PSD uniform over fs/2 (Nyquist band); same references as adcFullScaleSineSqnrDb.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (white quantisation noise over fs/2, share Rs/(fs/2)). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: SNR_inband = L + 6.0206 N + 1.7609 + 10 log10((fs/2)/Rs); the fs/2 spread is the Lundberg FFT-bin statement (section 1.2).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "ADC in-band quantisation SNR is carrier dBFS + SQNR + 10 log10(fs/2 / Rs) within 1e-12 dB, six converter and carrier cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: analytical Rs = fs/2 adds 0 dB, Rs = fs/20 adds 10 dB; mutation 10 log vs 20 log; invalid inputs.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC quantisation against Lundberg and mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 (float)",
-        "justification": "1e-12 (float)"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
-      "gaps": [
-        "Needs an independent published/measured check (e.g. an FFT of a simulated quantised noise-like carrier) that the in-band share is Rs/(fs/2) for a modulated carrier rather than a sine; and the dBFS convention (RMS vs full-scale sine) vs a real converter datasheet."
-      ],
+      "gaps": [],
       "deps": [
         "adcFullScaleSineSqnrDb"
       ],
@@ -7478,9 +7488,10 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "Rs <= fs/2 else throws; carrier level any finite dBFS (no check that it is <= 0 dBFS; clipping not considered here).",
-      "testedDomain": "yes: Rs > fs/2 throws",
+      "testedDomain": "Six cases: 6 to 16 bits, Rs 1 kHz to 50 MHz, fs 1 MHz to 1 GHz, carrier -20.5 to 0 dBFS, plus Rs = fs/2 and Rs just above fs/2 (throws).",
       "limitations": [
-        "White quantisation noise fails for low-level or periodic signals; level convention is RMS relative to a full-scale sine (documented). Quantisation noise bandwidth is taken as Rs even though the matched filter noise bandwidth is Rs only for the ideal RRC (true here)."
+        "White quantisation noise fails for low-level or periodic signals; level convention is RMS relative to a full-scale sine (documented). Quantisation noise bandwidth is taken as Rs even though the matched filter noise bandwidth is Rs only for the ideal RRC (true here).",
+        "Rests on the white-noise assumption (Lundberg: noise spread over fs/2); no simulation of a modulated carrier through a quantiser was run."
       ],
       "defects": []
     },
@@ -7494,25 +7505,31 @@
       "quantity": "Combined SNR of independent noise/distortion terms: 1/SNR = sum 1/SNR_i (dB in/out)",
       "units": "dB",
       "source": {
-        "publication": "Definition (powers of independent uncorrelated impairments add).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (independent noise powers add). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: 1/SNR_eff = sum 1/SNR_i",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "combined SNR of independent terms equals -10 log10(sum 10^(-t/10)) within 1e-12 dB, seven cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: two equal 10 dB terms give 6.9897 dB; Infinity terms drop; mutation (adding dB gives 20).",
-          "derivedBy": "curated-from-audit-text"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
       "gaps": [],
       "deps": [],
@@ -7520,12 +7537,8 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "At least one term else throws; +Infinity allowed; NaN/-Inf throw",
-      "testedDomain": "yes: empty array throws, Infinity",
+      "testedDomain": "One to four terms from -3 to 100 dB; an infinite term; all-infinite; empty throws.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7538,37 +7551,33 @@
       "quantity": "Es/N0 degradation (dB) from independent ADC distortion terms",
       "units": "dB",
       "source": {
-        "publication": "Definition: Es/N0 - combine(Es/N0, terms).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 4 (penalty = Es/N0 minus the combined SNR including Es/N0 itself). Widrow quantisation theory, IEEE Std 1241-2010, ADI MT-001 and Bussgang (cited by the code) were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 4",
+        "equation": null,
+        "sourceException": "Derivation, no numbered equation: penalty = Es/N0 + 10 log10(sum 10^(-t/10))",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#4-adc-quantisation-clipping-and-snr-combination"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-adc.test.ts",
+          "testName": "Es/N0 penalty equals Es/N0 minus the combined SNR within 1e-12 dB, seven cases (mpmath)",
           "class": "analytical",
-          "origin": "test/modem-adc.test.ts: Es/N0 20 dB with a 20 dB term loses 3.0103 dB; no terms 0 (analytical). Regression row to a consuming simulator calculateADCDegradation (expected from SR; not evidence).",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-adc.test.ts: Es/N0 20 dB with a 20 dB term loses 3.0103 dB; no terms 0 (analytical). Regression row to a consuming simulator calculateADCDegradation (expected from SR; not evidence).",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath 60 digits. validation/reference/modem-adc-p2.py -> modem-adc-p2-reference.json (mpmath 1.3.0). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem ADC clipping and SNR combination against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
-      "gaps": [
-        "None for the arithmetic. Which terms the caller includes (quantisation + clipping) is simulation policy."
-      ],
+      "gaps": [],
       "deps": [
         "combineSnrDb"
       ],
@@ -7576,12 +7585,8 @@
         "RFTK-MODEM-ADC-01"
       ],
       "mathematicalDomain": "finite Es/N0; terms as combineSnrDb",
-      "testedDomain": "yes",
+      "testedDomain": "Es/N0 -2 to 20 dB, 0 to 3 distortion terms from 5 to 60 dB, the equal-term 3.0103 dB case.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source (IEEE 1241, Widrow, ADI MT-001) not in hand; the clipping tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7594,36 +7599,67 @@
       "quantity": "Decision-point SNR, signal, noise and ISI of an RRC carrier through arbitrary filter(s), matched-filter-and-sampler or infinite MMSE linear equaliser",
       "units": "s",
       "source": {
-        "publication": "Nyquist-zone folding model; MMSE linear equaliser per Proakis and Salehi 5th ed. sec. 9.4-2 (infinite-length linear equaliser; SNR = 1/Jmin - 1). Section cited by the code; not checkable in the HQ library.",
-        "revision": "",
-        "section": "sec. 9.4-2",
-        "equation": "equaliser per Proakis and Salehi"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 5: decision-point SNR of an RRC carrier through a filter, derived in the time domain (sampled pulse, ISI as a sum of squared samples, Wiener-Hopf linear MMSE equaliser). Proakis and Salehi 5th ed. sec. 9.4-2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 5",
+        "equation": null,
+        "sourceException": "Model-level derivation with no single numbered equation: SNR_matched = |p_0|^2 / (n_0/EsN0 + sum_{k!=0} |p_k|^2); SNR_MMSE = (1 - J)/J with J = 1 - p^H R^-1 p.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#5-demodulator-filter-distortion"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-demod-filter.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion signal, noise and ISI components equal the sampled-pulse values within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1",
           "class": "analytical",
-          "origin": "test/modem-demod-filter.test.ts: analytical no-filter and flat-attenuation identities (SNR = Es/N0, ISI 0); hand-derived brick-wall half-zone cases (matched filter and MMSE); MMSE never worse than matched filter; SR regression rows (not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I wrote the same model independently (adaptive mp.quad of the folded integrals) and swept Butterworth n=2 (W=0.8 Rs)",
-          "derivedBy": "named-in-audit"
+          "origin": "Components from the sampled pulse and noise autocorrelation. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-demod-filter.test.ts",
-          "testName": "",
-          "class": "regression",
-          "origin": "test/modem-demod-filter.test.ts: analytical no-filter and flat-attenuation identities (SNR = Es/N0, ISI 0); hand-derived brick-wall half-zone cases (matched filter and MMSE); MMSE never worse than matched filter; SR regression rows (not evidence). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I wrote the same model independently (adaptive mp.quad of the folded integrals) and swept Butterworth n=2 (W=0.8 Rs)",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion matched-filter-and-sampler SNR equals the time-domain SNR within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1, Es/N0 5, 15, 25 dB",
+          "class": "analytical",
+          "origin": "SNR from the sampled pulse. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion MMSE equaliser SNR equals the 201-tap Wiener-Hopf solution within 1e-7 relative, six filters, roll-off 0.2, 0.35, 1, Es/N0 5, 15, 25 dB",
+          "class": "analytical",
+          "origin": "Finite equaliser of 201 taps (agrees with 101 taps within 1e-3). validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-demod-filter.test.ts",
+          "testName": "demodFilterDistortion with no filter gives SNR = Es/N0 and zero ISI for both equalisers at roll-off 0.2, 0.35, 0.5, 1 (Nyquist pulse)",
+          "class": "analytical",
+          "origin": "The Nyquist criterion: RC satisfies it, so the unfiltered link has no ISI. validation/reference/modem-demod-filter-p2.py -> modem-demod-filter-p2-reference.json (NumPy 2.2.6, time-domain brute force: sampled pulse, summed ISI, 201-tap Wiener-Hopf solve). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem demodulator filter distortion against a time-domain computation"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 to 1e-12 on analytical rows (test files)",
-        "justification": "SR regression rows are SR-derived and not evidence; I observed <= 7e-10 against an adaptive quadrature at the default 2048 points; code comment claims the zone resolves the skirt to 1e-6"
+        "value": "1e-7 relative",
+        "justification": "Observed worst 1.4e-9 (ISI component, Butterworth 2 pole, roll-off 0.2) and 6e-10 on SNR at the 2048-point default; the reference is truncated at 800 symbols. Two orders of margin."
       },
       "gaps": [
-        "No time-domain check: simulate TX RRC + filter + sampler + (optionally) a long LMS/MMSE equaliser with random symbols and compare measured SNR with the formula. No published worked example (e.g. a textbook ISI-penalty table for a Butterworth filter on an RRC carrier). Cross-check the 1 - Jmin form against Proakis eq. in the actual book."
+        "Bit or symbol error rate through the filter is not computed (SNR only)."
       ],
       "deps": [
         "(internal raisedCosineUnit duplicates raisedCosineSpectrum)"
@@ -7632,7 +7668,7 @@
         "RFTK-MODEM-DEMODFILT-01"
       ],
       "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be finite >= 0 or throws RangeError. Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
-      "testedDomain": "yes: no filter, flat attenuation, brick-wall; roll-offs 0 and 1",
+      "testedDomain": "Roll-off 0.2, 0.35, 1 (0.5 and 1 for the unfiltered case); Es/N0 5, 15, 25 dB; six filters (Butterworth 2 and 4 pole, Gaussian, an even notch, a Gaussian offset by 0.1 Rs, a one-sided notch); both equalisers; default 2048 zone points. Not tested: roll-off 0 (brick wall, covered by the existing hand-derived tests), other zonePoints, Es/N0 outside 5 to 25 dB, powerResponse with zeros inside the band.",
       "limitations": [
         "Amplitude response only (no group delay, so group-delay distortion is absent, which is a stated limit and is optimistic for real filters). Infinite-length equaliser is an upper bound for a real finite-tap equaliser. Matched-filter model uses a fixed sample phase (zero timing offset); no timing/phase error. RC edge value at roll-off 0 and |f| = Rs/2 is 1 here (raisedCosineUnit) vs 0.5 in raisedCosineSpectrum (measure-zero, no effect on the integral)."
       ],
@@ -7648,42 +7684,41 @@
       "quantity": "Numeric code rate from \"k/n\" label",
       "units": null,
       "source": {
-        "publication": "Definition (k/n).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Definition: the numeric value of a DVB-S2 nominal code-rate label k/n is k divided by n; docs/validation/modem-notes.md section 3. Labels per ETSI EN 302 307-1 V1.4.1 Table 13.",
+        "revision": "Definition, dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 3",
+        "equation": null,
+        "sourceException": "Numeric ratio of the printed label; no equation in a publication.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "codeRateValue returns the correctly rounded ratio for all 11 DVB-S2 labels (1/4 is 0.25, 1/3 is 0.3333333333333333, 9/10 is 0.9)",
           "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 9/10 = 0.9, 1/4 = 0.25 (analytical).",
-          "derivedBy": "named-in-audit"
+          "origin": "Python Fraction(label) converted to the nearest double. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "exact (0)",
+        "justification": "Single IEEE division of two small integers is correctly rounded, equal to the nearest double of the fraction."
       },
-      "gaps": [
-        "No runtime guard for a label not in the union; trivial."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Accepts the 11 label types; a malformed string returns NaN (types prevent it at compile time only).",
-      "testedDomain": "two cases",
+      "mathematicalDomain": "The 11 label types; a malformed string returns NaN (compile-time guard only).",
+      "testedDomain": "All 11 labels.",
       "limitations": [
         "Note: DVB-S2 code rates are nominal; actual LDPC rates differ slightly (EN 302 307-1 Table 5a/5b; e.g. nominal 1/2 is k/n = 32400/64800 normal frame, 1/4 is 16200/64800, 3/5 is 38880/64800 exact; 2/5 is 25920/64800 exact). I did not tabulate the full set, so whether any nominal rate differs from kldpc/nldpc is not checked."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Definition only; no publication to cite."
-      },
       "defects": []
     },
     {
@@ -7696,29 +7731,50 @@
       "quantity": "Bits per symbol of QPSK/8PSK/16APSK/32APSK (2,3,4,5)",
       "units": null,
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 5.4 (constellation mapping): QPSK, 8PSK, 16APSK, 32APSK carry 2, 3, 4, 5 bit/symbol. Values are log2 of constellation size.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 5.4",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.4 Bit mapping into constellation: serial-to-parallel conversion with parallelism level eta_MOD = 2 for QPSK, 3 for 8PSK, 4 for 16APSK, 5 for 32APSK; read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.4",
+        "equation": null,
+        "sourceException": "Printed constants (the parallelism level), no equation.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_BITS_PER_SYMBOL is 2, 3, 4, 5 for QPSK, 8PSK, 16APSK, 32APSK (ETSI clause 5.4 parallelism level)",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_BITS_PER_SYMBOL agrees with the 28 printed Table 13 spectral efficiencies: eta_tot is 0.96 to 1.0 of bits x code rate (framing overhead only)",
+          "class": "analytical",
+          "origin": "Printed eta_tot over bits x nominal rate must lie in (0.96, 1) at every MODCOD; a wrong bits value moves it by 25 percent or more. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact integers",
-        "justification": "exact integers"
+        "justification": "Integers."
       },
-      "gaps": [
-        "Add a test deriving log2(M) from the constellation size and checking against Table 13 spectral efficiencies (eta_tot / code rate between 1.0 and 1.0x of bits/symbol)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Typed record keyed by family.",
-      "testedDomain": "no",
-      "limitations": [
-        "None found. 5.4 section number is from memory of the EN structure and was not re-read."
-      ],
+      "mathematicalDomain": "Keyed by the four families.",
+      "testedDomain": "All four families, and the 28 Table 13 MODCODs through the consistency check.",
+      "limitations": [],
       "defects": []
     },
     {
@@ -7731,50 +7787,76 @@
       "quantity": "DVB-S2 ideal QEF Es/N0 (dB), PER 1e-7, AWGN, normal FECFRAME, 28 MODCODs",
       "units": "dB",
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 6, Table 13, column \"Ideal Es/No (dB) for FECFRAME length = 64 800\". I downloaded the PDF from etsi.org (the HQ library does not hold it) and compared all 28 entries by script.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 6",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "Table 13",
+        "equation": null,
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB QPSK holds the 11 printed Table 13 Es/N0 values, 1/4 to 9/10, and no others",
           "class": "published",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 28 exact comparisons, class published (transcribed from Table 13 by the same author as the table, so alone it is a transcription check). Independent check: I parsed Table 13 out of the V1.4.1 PDF text and compared to the TS constant by script: 28 of 28 equal, 0 differences (cmp_table.py). Also a count test (no invented entries) and a monotonic-with-rate analytical test.",
-          "derivedBy": "named-in-audit"
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: 28 exact comparisons, class published (transcribed from Table 13 by the same author as the table, so alone it is a transcription check). Independent check: I parsed Table 13 out of the V1.4.1 PDF text and compared to the TS constant by script: 28 of 28 equal, 0 differences (cmp_table.py). Also a count test (no invented entries) and a monotonic-with-rate analytical test.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 8PSK holds the 6 printed Table 13 Es/N0 values, 3/5 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 16APSK holds the 6 printed Table 13 Es/N0 values, 2/3 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "DVB_S2_QEF_ES_N0_DB 32APSK holds the 5 printed Table 13 Es/N0 values, 3/4 to 9/10, and no others",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact (0): Table 13 prints two decimals, values are exact decimals",
-        "justification": "exact (0): Table 13 prints two decimals, values are exact decimals"
+        "value": "exact (0)",
+        "justification": "Table 13 prints two decimals; the constants are the same decimals."
       },
       "gaps": [
-        "Comment says values are unchanged from V1.2.1 (2009-08); not checked (suspected true, only V1.4.1 was read)."
+        "Values unchanged from V1.2.1 (2009-08) is a code comment not checked here; only V1.4.1 was read."
       ],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "mathematicalDomain": "Only the 28 printed MODCODs; no interpolation; throws RangeError on an unlisted pair (dvbS2QefEsN0Db). Normal FECFRAME only.",
-      "testedDomain": "yes: unlisted MODCODs throw (8PSK 1/2, 32APSK 2/3); count == 28",
+      "mathematicalDomain": "Only the 28 printed MODCODs; normal FECFRAME; no interpolation.",
+      "testedDomain": "All 28 entries, each compared individually, plus entry counts per family (no extra entries).",
       "limitations": [
         "Ideal figures (no implementation loss, perfect sync, 50 LDPC iterations). EN says short FECFRAMEs need a further 0.2 to 0.3 dB; not modelled (see Missing row). Table is the AWGN requirement, not a link-budget margin."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "The per-MODCOD value tests have computed (template) titles that cannot be named."
-      },
       "defects": []
     },
     {
@@ -7787,25 +7869,63 @@
       "quantity": "Table 13 Es/N0 lookup for a MODCOD",
       "units": "dB",
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13",
-        "revision": "EN 302 307-1 V1.4.1",
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
         "section": "Table 13",
-        "equation": ""
+        "equation": null,
+        "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 11 QPSK MODCODs",
           "class": "published",
-          "origin": "Same 28 published comparisons; mutation test: unlisted MODCOD throws.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 6 8PSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 6 16APSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "dvbS2QefEsN0Db returns the printed Table 13 Es/N0 for the 5 32APSK MODCODs",
+          "class": "published",
+          "origin": "Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "exact (0)",
+        "justification": "Table lookup."
       },
       "gaps": [],
       "deps": [
@@ -7815,12 +7935,8 @@
         "RFTK-MODEM-MODCOD-01"
       ],
       "mathematicalDomain": "Family x code rate pairs in Table 13; others throw RangeError",
-      "testedDomain": "yes",
+      "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "The per-MODCOD value tests have computed (template) titles that cannot be named."
-      },
       "defects": []
     },
     {
@@ -8059,25 +8175,31 @@
       "quantity": "Required C/N (dB) in a stated noise bandwidth from required Es/N0: C/N = Es/N0 - 10 log10(B/Rs)",
       "units": "dB",
       "source": {
-        "publication": "Definition: Es/N0 = (C/Rs)/(N/B) = C/N x B/Rs. Cross-check: EN 302 307-1 Table 13 note defines Eb/N0 = Es/N0 - 10 log10(eta_tot) in the same units.",
-        "revision": "",
-        "section": "Table 13",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md sections 2 and 3: Es/N0 = C/N + 10 log10(B/Rs). Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md sections 2-3",
+        "equation": null,
+        "sourceException": "Definition of C/N and Es/N0, no numbered equation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#3-dvb-s2-modcod-rows"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-dvbs2-modcod.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-dvbs2-modcod.test.ts",
+          "testName": "requiredCnDb is Es/N0 - 10 log10(B/Rs): QPSK 3/4 (4.03 dB) in 36 MHz at 30 Msym/s is 3.2382 dB (mpmath, 6 cases)",
           "class": "analytical",
-          "origin": "test/modem-dvbs2-modcod.test.ts: QPSK 3/4 4.03 dB in 36 MHz at Rs 30 MHz = 4.03 - 0.791812 dB (analytical, hand log10(1.2)); mirror function cnDbFromEsN0Db in pulse-shaping.ts is identical arithmetic.",
-          "derivedBy": "named-in-audit"
+          "origin": "mpmath log10 at 60 digits. Printed values typed in the test and checked 28 of 28 against the PDF text layer (modem-notes section 3); computed numbers from validation/reference/modem-dvbs2-p2.py (mpmath 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem DVB-S2 Table 13 and mapping"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-5 dB (toBeCloseTo 5 digits): float + rounding of the quoted 0.791812",
-        "justification": "1e-5 dB (toBeCloseTo 5 digits): float + rounding of the quoted 0.791812"
+        "value": "1e-12 dB",
+        "justification": "Observed below 1e-13."
       },
       "gaps": [
         "Duplicate of cnDbFromEsN0Db (pulse-shaping.ts:163); two implementations of one equation."
@@ -8087,12 +8209,8 @@
         "RFTK-MODEM-MODCOD-01"
       ],
       "mathematicalDomain": "finite Es/N0, B > 0, Rs > 0 else throws.",
-      "testedDomain": "invalid-input throws tested elsewhere; one numeric point",
+      "testedDomain": "Six cases: Es/N0 -2.35 to 16.05 dB, B/Rs 1 to 5.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Definition only; no publication to cite."
-      },
       "defects": []
     },
     {
@@ -8105,55 +8223,41 @@
       "quantity": "Uncoded coherent BPSK BER Pb = Q(sqrt(2 Eb/N0))",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked); equally Sklar, Digital Communications 2nd ed., sec. 4.7.",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (BPSK matched-filter detection of antipodal signals); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "Pb = Q(sqrt(2 Eb/N0)) (derived)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "BPSK bit error rate equals Q(sqrt(2 Eb/N0)) within 1e-12 relative from 1e-1 down to 1e-12",
           "class": "analytical",
-          "origin": "test: Pb = 1e-5 at Eb/N0 = 9.5879 dB (z = 4.2648907939), 0 dB = erfc(1)/2, 10 dB = 3.87e-6, mutation 10log vs 20log (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath Q(sqrt(2 Eb/N0)) at 0, 4, 9.5879, 10 dB: max rel diff 1.9e-14.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "BPSK and QPSK bit error rates match the mpmath Gaussian tail within 1e-12 relative",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): Q(sqrt(2 Eb/N0)) from the mpmath tail at Eb/N0 = 0 to 12 dB including 9.5879 dB. Same formula as the source, evaluated independently at 40 digits: it checks implementation, not the formula.",
+          "origin": "Eb/N0 chosen by bisection so the BER is near 1e-1, 1e-3, 1e-6, 1e-9, 1e-10, 1e-12, rounded to 1e-6 dB, reference evaluated at the rounded value. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
           "independent": true,
           "describe": [
-            "uncoded error rates against independent exact forms"
+            "p2 modem error rates against mpmath closed forms"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 / 1e-12",
-        "justification": "1e-9 / 1e-12"
+        "value": "1e-12 relative",
+        "justification": "Observed relative error below 1e-13 at every point, including 1e-12 error rates; tolerance 1e-12 leaves one order for platform exp differences."
       },
-      "gaps": [
-        "Cite Proakis equation number once the book is available."
-      ],
+      "gaps": [],
       "deps": [
         "qFunction"
       ],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "any finite Eb/N0 dB",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Any finite Eb/N0 in dB (throws on NaN and Infinity); ideal coherent BPSK over AWGN; underflows to 0 below about 1e-308.",
+      "testedDomain": "Eb/N0 = -0.856 to 13.934 dB, BER 1e-1 to 1e-12 (six points). Not tested: BER below 1e-12, Eb/N0 above 14 dB.",
       "limitations": [
         "Ideal coherent detection, perfect sync, Gray irrelevant; no phase-error or implementation loss."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -8224,48 +8328,38 @@
       "quantity": "M-PSK Gray bit error rate ~ SER / log2 M",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked) (Gray-mapped M-PSK, high-SNR)",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Gray mapping, one bit error per adjacent-symbol error); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "BER ~ SER / log2 M (derived); exact Gray BER from wedge probabilities of the envelope-phase density"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "M-PSK Gray bit error rate approximation SER/log2(M) is within 1e-3 relative of the exact Gray bit error rate below 1e-6, M = 8 and 16",
           "class": "analytical",
-          "origin": "No dedicated numeric test beyond error-rate suite; derived from mpskSymbolErrorRateApprox.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "M-PSK approximation is an upper bound of the exact Craig integral and within 2 percent of it once the exact SER is below 1e-2",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): SER/log2(M) inherits the bound on SER; Gray-mapped BER itself has no exact form in the fixture.",
+          "origin": "Exact Gray bit error rate: sum over transmitted symbol i and wedge offset d of the wedge probability times the Hamming distance of the binary-reflected Gray labels of i and i + d, divided by M log2 M. Wedge probabilities by mpmath quadrature of the phase density; they sum to 1 within 1e-30. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
           "independent": true,
           "describe": [
-            "uncoded error rates against independent exact forms"
+            "p2 modem error rates against mpmath closed forms"
           ]
         }
       ],
       "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
+        "value": "1e-3 relative to the exact Gray BER below SER 1e-6",
+        "justification": "The test passes at 1e-3; a Gray-labelled constellation has one bit error per adjacent symbol error asymptotically."
       },
-      "gaps": [
-        "Compare to exact Gray-coded M-PSK BER (e.g. Lee 1986 / Pawula series, or Monte Carlo at 8PSK Eb/N0 where Pb = 1e-3, 1e-5). Add a test."
-      ],
+      "gaps": [],
       "deps": [
         "mpskSymbolErrorRateApprox"
       ],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "inherits M; no own validation of m",
-      "testedDomain": "no",
+      "mathematicalDomain": "M a power of two from 4 to 2^20, Gray mapping; the approximation holds at high Es/N0 (small SER).",
+      "testedDomain": "M = 8 and 16 at SER 1e-6, 1e-9, 1e-12. Not tested: M = 4, 32, 64 against an exact Gray BER, SER above 1e-6.",
       "limitations": [
         "Approximation (one bit error per symbol error) is poorest at low SNR; not checked."
       ],
@@ -8281,61 +8375,51 @@
       "quantity": "M-PSK symbol error rate, nearest-neighbour approximation 2 Q(sqrt(2 Es/N0) sin(pi/M))",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked) (M-PSK, eq. for large SNR); exact form is the Craig integral (Pawula/Simon-Alouini).",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (M-PSK nearest-neighbour approximation, two adjacent symbols); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "SER ~ 2 Q(sqrt(2 Es/N0) sin(pi/M)) (derived); exact reference by Craig integral and the phase density"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "M-PSK nearest-neighbour symbol error rate equals 2 Q(sqrt(2 Es/N0) sin(pi/M)) within 1e-12 relative, M = 4 to 64, 1e-3 down to 1e-12",
           "class": "analytical",
-          "origin": "test: 8PSK SER = 2e-3 when the argument z = 3.0902323062 (analytical, inverse of the approximation itself, so it checks arithmetic only). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): vs exact Craig integral Ps = (1/pi) int_0^{pi - pi/M} exp(-g sin^2(pi/M) / sin^2 theta) dtheta for 8PSK: 5 dB approx 0.33585 vs exact 0.33523 (0.19 percent high), 10 dB 0.0870050 vs 0.0870048 (3e-6), 14 dB agree to 5e-12. M = ",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "M-PSK nearest-neighbour approximation equals its own formula evaluated in mpmath within 1e-12 relative",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): the printed approximation evaluated in mpmath for M = 4, 8, 16, 32, Es/N0 = 0 to 18 dB.",
+          "origin": "Own formula evaluated in mpmath at Es/N0 chosen for approximate SER 1e-3, 1e-6, 1e-9, 1e-12. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
           "independent": true,
           "describe": [
-            "uncoded error rates against independent exact forms"
+            "p2 modem error rates against mpmath closed forms"
           ]
         },
         {
           "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "M-PSK approximation is an upper bound of the exact Craig integral and within 2 percent of it once the exact SER is below 1e-2",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "M-PSK nearest-neighbour symbol error rate is an upper bound of the exact Craig integral and within 1e-5 relative of it below 1e-6, M = 4 to 64",
           "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): exact M-PSK SER by Craig's integral (mpmath quad). Measures the approximation error of the source's own simplification: an upper bound, within 2 percent once SER < 1e-2.",
+          "origin": "Exact SER by Craig integral in mpmath (asserted equal to 2p - p^2 at M = 4 and to Q(sqrt(2 Es/N0)) at M = 2). validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
           "independent": true,
           "describe": [
-            "uncoded error rates against independent exact forms"
+            "p2 modem error rates against mpmath closed forms"
           ]
         }
       ],
       "tolerance": {
-        "value": "tests pin the formula, not its accuracy to the exact SER. Observed approximation error 3e-6 relative at SER 0.087, 8.6 percent at SER 0.29.",
-        "justification": "tests pin the formula, not its accuracy to the exact SER. Observed approximation error 3e-6 relative at SER 0.087, 8.6 percent at SER 0.29."
+        "value": "1e-12 relative to the formula; 1e-5 relative to the exact SER below 1e-6",
+        "justification": "The approximation overestimates the exact SER by a factor tending to 1; at SER 1e-6 the measured excess is below 1e-5 for M up to 64."
       },
-      "gaps": [
-        "Add a test against the exact M-PSK SER (Craig/numerical integration) with a stated validity SER < 0.1 and tolerance; or ship the exact integral. Add an independent anchor (Proakis Fig. 4.3-? or Sklar tabulated 8PSK Eb/N0 for Pb = 1e-5)."
-      ],
+      "gaps": [],
       "deps": [
         "qFunction"
       ],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "M power of two, 4 to 2^20 (M = 2 throws: use bpsk); any Es/N0; can exceed 1 at very low Es/N0 (documented, not clamped).",
-      "testedDomain": "partly: M=4 consistency not tested at low Es/N0",
+      "mathematicalDomain": "M a power of two from 4 to 2^20, any finite Es/N0. The approximation is meaningful only when the result is below about 0.1 and can exceed 1 at very low Es/N0.",
+      "testedDomain": "M = 4, 8, 16, 32, 64 at Es/N0 for SER 1e-3, 1e-6, 1e-9, 1e-12 (4 points per M). Bound and accuracy against the exact SER: same grid. Not tested: SER above 1e-3 against the exact value, M above 64.",
       "limitations": [
-        "Documented as accurate below SER 0.1; confirmed by my exact comparison (error < 3e-6 relative at SER 0.087)."
+        "The approximation error against the exact SER is stated, not removed: about 2.5e-4 relative at SER 1e-3 for M = 4 (the Q^2 term)."
       ],
       "defects": []
     },
@@ -8349,28 +8433,23 @@
       "quantity": "Gaussian tail Q(x)",
       "units": null,
       "source": {
-        "publication": "Q(x) = erfc(x/sqrt 2)/2 (definition; Proakis ch. 4 / Sklar App. B).",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Q(x) = erfc(x / sqrt 2) / 2 by substitution t = sqrt 2 s in the Gaussian tail integral); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "Q(x) = erfc(x/sqrt(2))/2, from DLMF 7.2.2 (derived)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test: published Q at standard quantiles 0.1 to 1e-6 (11-digit quantiles), tolerance 1e-9 relative with justification dQ/Q <= x dx. Independent: mpmath, BPSK composite test below.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "Q(x) equals the mpmath quadrature of the normal density within 1e-12 relative, x 0 to 8",
           "class": "analytical",
-          "origin": "test: published Q at standard quantiles 0.1 to 1e-6 (11-digit quantiles), tolerance 1e-9 relative with justification dQ/Q <= x dx. Independent: mpmath, BPSK composite test below.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Expected values: direct mpmath quadrature of exp(-t^2/2)/sqrt(2 pi) from x to infinity (60 digits), asserted equal to erfc/2 below 1e-40 inside the script. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
         },
         {
           "kind": "test",
@@ -8385,8 +8464,8 @@
         }
       ],
       "tolerance": {
-        "value": "1e-9 relative (quantile precision)",
-        "justification": "1e-9 relative (quantile precision)"
+        "value": "1e-12 relative",
+        "justification": "Observed below 1e-14 relative; two orders of margin for exp differences."
       },
       "gaps": [],
       "deps": [
@@ -8395,13 +8474,9 @@
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "any finite x",
-      "testedDomain": "yes (via erfc)",
+      "mathematicalDomain": "Any finite x (throws on NaN and Infinity). Returns 0 below about 1e-308 (x above about 37.5) because exp underflows; Q is positive there.",
+      "testedDomain": "x in {0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8} (this batch) and 14 points from 0 to 10 (existing mpmath test): Q from 0.5 down to 6e-24. Not tested: negative x (follows from erfc reflection, tested on erfc), x above 10.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -8414,36 +8489,28 @@
       "quantity": "Uncoded Gray QPSK BER = Q(sqrt(Es/N0))",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked) (QPSK = two orthogonal BPSK)",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (QPSK as two orthogonal BPSK, Eb = Es/2); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "Pb = Q(sqrt(Es/N0)) (derived)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "QPSK Gray bit error rate equals Q(sqrt(Es/N0)) within 1e-12 relative from 1e-1 down to 1e-12",
           "class": "analytical",
-          "origin": "test: QPSK BER at Es/N0 equals BPSK at Es/N0 - 3.0103 dB (analytical); QPSK SER = 2Q - Q^2 with Q=0.1 gives 0.19.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "BPSK and QPSK bit error rates match the mpmath Gaussian tail within 1e-12 relative",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): Q(sqrt(Es/N0)) from the mpmath tail, Es/N0 = 0 to 18 dB.",
+          "origin": "Es/N0 chosen by bisection for BER near 1e-1 to 1e-12, rounded to 1e-6 dB. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
           "independent": true,
           "describe": [
-            "uncoded error rates against independent exact forms"
+            "p2 modem error rates against mpmath closed forms"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 relative",
+        "justification": "Observed relative error below 1e-13 at every point, including 1e-12 error rates; tolerance 1e-12 leaves one order for platform exp differences."
       },
       "gaps": [],
       "deps": [
@@ -8452,15 +8519,11 @@
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "any finite Es/N0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Any finite Es/N0 in dB; ideal coherent QPSK, Gray mapping, AWGN.",
+      "testedDomain": "Es/N0 = 2.2 to 16.9 dB, BER 1e-1 to 1e-12 (six points). Not tested: below 1e-12.",
       "limitations": [
-        "Exact for Gray mapping; BER == per-quadrature error."
+        "Same curve as bpskBitErrorRate under Es/N0 = Eb/N0 + 3.0103 dB (finding F3)."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -8473,20 +8536,23 @@
       "quantity": "Uncoded QPSK SER = 1 - (1 - Q(sqrt(Es/N0)))^2",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked)",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (QPSK as two independent BPSK axes); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "SER = 1 - (1 - Q(sqrt(Es/N0)))^2 = 2p - p^2 (derived)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "QPSK symbol error rate equals 1 - (1 - Q(sqrt(Es/N0)))^2 within 1e-12 relative from 1e-1 down to 1e-12",
           "class": "analytical",
-          "origin": "test: Q=0.1 gives 0.19 (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): QPSK SER at 0 dB 0.2921390182628 and 5 dB 0.0739382701471 equal the code value to 1e-15.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Reference computed in 60 digits as 1 - (1 - q)^2 (no cancellation at 60 digits). validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
         },
         {
           "kind": "test",
@@ -8501,8 +8567,8 @@
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 relative",
+        "justification": "rftk evaluates 2q - q^2, which does not cancel; observed below 1e-14."
       },
       "gaps": [],
       "deps": [
@@ -8511,13 +8577,9 @@
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "any finite Es/N0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Any finite Es/N0 in dB.",
+      "testedDomain": "Es/N0 = 2.2 to 16.9 dB, SER 1e-1 to 1e-12 (six points) plus the existing Craig-integral grid.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -8530,41 +8592,52 @@
       "quantity": "Square QAM Gray BER ~ SER / log2 M",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked)",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (Gray mapping on square QAM, SER / log2 M; exact Gray BER from PAM-region enumeration); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "BER ~ SER / log2 M (derived)"
       },
       "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "square M-QAM Gray bit error rate approximation SER/log2(M) is within 1e-3 relative of the exact Gray bit error rate at SER 1e-6",
           "class": "analytical",
-          "origin": "Derived from SER; no independent BER anchor.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Exact Gray BER: per-axis sum over transmitted level and receiving region of the transition probability times the Hamming distance of the Gray labels, divided by the bits per axis (identical for both axes). validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
         }
       ],
       "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
+        "value": "1e-3 relative at SER 1e-6",
+        "justification": "Test passes at 1e-3; the approximation tends to the exact value as SER falls."
       },
-      "gaps": [
-        "Compare with the exact Gray QAM bit-error series (Cho and Yoon 2002) at 16QAM Pb = 1e-3 and 1e-5."
-      ],
+      "gaps": [],
       "deps": [
         "squareQamSymbolErrorRate"
       ],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "inherits M",
-      "testedDomain": "no",
+      "mathematicalDomain": "As squareQamSymbolErrorRate; the approximation holds at small SER.",
+      "testedDomain": "M = 4, 16, 64, 256 at SER 1e-6 only.",
       "limitations": [
         "Approximation is optimistic by roughly a few tenths of a dB at moderate SER (suspected; not measured)."
       ],
-      "defects": []
+      "defects": [
+        {
+          "summary": "Inherits F7 from squareQamSymbolErrorRate (SER / log2 M with an SER that cancels): relative error 8.9e-5 at BER about 1e-13 to 5e-13.",
+          "inDomain": true,
+          "evidence": "Same reference values as the squareQamSymbolErrorRate defect; test/p2modem-error-rate.test.ts it.fails \"known defect F7\"."
+        }
+      ],
+      "downgrade": {
+        "from": "Verified",
+        "reason": "Inherits the in-domain precision defect F7 of squareQamSymbolErrorRate below SER 1e-6."
+      }
     },
     {
       "id": "squareQamSymbolErrorRate",
@@ -8576,20 +8649,34 @@
       "quantity": "Square M-QAM SER: 1 - (1 - Pc)^2, Pc = 2(1 - 1/sqrt M) Q(sqrt(3 Es / ((M-1) N0)))",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked) (square QAM, per-dimension PAM); exact for ideal square-constellation detection.",
-        "revision": "",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 1 (square M-QAM as two independent sqrt(M)-PAM axes); Q and erfc tie to NIST DLMF 7.2.2 (read online 2026-12-14). Proakis and Salehi, Digital Communications 5th ed. ch. 4 and Sklar are cited by the code but were not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14; DLMF online edition read 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 1; DLMF 7.2",
+        "equation": "SER = 1 - (1 - Pc)^2, Pc = 2 (1 - 1/sqrt M) Q(sqrt(3 Es / ((M - 1) N0))) (derived)"
       },
       "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "square M-QAM symbol error rate equals the PAM-region enumeration within 1e-12 relative at SER 1e-3, M = 4, 16, 64, 256",
           "class": "analytical",
-          "origin": "test: 16QAM Pc = 1.5 Q(...) at z = 3.0902; M=4 reduces to QPSK (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I computed the 16QAM and 64QAM SER by direct decision-region probabilities (per-axis, levels +-1,+-3,..., average over the L levels) at 5, 10, 16 dB and 10, 20 dB: max relative difference 3.1e-14 (16QAM) and 1.3e-14 (64QAM).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Exact SER from the enumeration of every transition probability between PAM decision regions (asserted equal to the closed Pc below 1e-40). validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2modem-error-rate.test.ts",
+          "testName": "square M-QAM symbol error rate stays within 1e-8 relative at SER 1e-6 and 1e-5 relative at 1e-9 (cancellation allowance, see defect)",
+          "class": "analytical",
+          "origin": "Same enumeration; the allowance is the observed cancellation error, not a target. validation/reference/modem-error-rate-p2.py -> modem-error-rate-p2-reference.json (mpmath 1.3.0 at 60 digits; SciPy 1.15.1 scipy.stats.norm.sf cross-check, worst relative gap 1e-13 asserted in the script). Forms derived in docs/validation/modem-notes.md section 1, not taken from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem error rates against mpmath closed forms"
+          ]
         },
         {
           "kind": "test",
@@ -8604,8 +8691,8 @@
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 relative at SER 1e-3; 1e-8 at 1e-6; 1e-5 at 1e-9",
+        "justification": "The tolerance follows the defect, it is not a design value; the strict 1e-12 test at SER 1e-9 to 1e-12 is an it.fails test."
       },
       "gaps": [],
       "deps": [
@@ -8614,17 +8701,22 @@
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "mathematicalDomain": "M = 4^k, power of two and perfect square (throws otherwise); any Es/N0",
-      "testedDomain": "yes: M=4 collapses to QPSK; non-square throws",
+      "mathematicalDomain": "M = 4^k from 4 to 2^20 (perfect square, power of two; throws otherwise), any finite Es/N0.",
+      "testedDomain": "M = 4, 16, 64, 256 at SER 1e-3, 1e-6, 1e-9 (within the allowance) and 1e-12 (fails). Correct only down to about 1e-6.",
       "limitations": [
-        "Es is the average symbol energy; ideal coherent detection.",
-        "Finding (SciPy cross-check 2026-12-14): 1 - (1 - pc)^2 loses precision when the SER is small, relative error about 2e-16/SER (1.2e-10 at M = 4, Es/N0 = 14 dB, SER near 1.5e-6, growing as 1/SER). 2pc - pc^2 would not cancel. Not changed here."
+        "Es is the average symbol energy; ideal coherent detection."
       ],
       "downgrade": {
         "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
+        "reason": "In-domain precision defect F7 below SER 1e-6 (relative error 9e-5 at SER 1e-12); the form itself is derived and tested."
       },
-      "defects": []
+      "defects": [
+        {
+          "summary": "Precision loss at low error rates: 1 - (1 - Pc)^2 cancels, so the relative error is about 1e-16 / SER. Observed against 60-digit values for M = 4, 16, 64, 256: 4e-14 at SER 1e-3, 1e-10 at 1e-6, 1.5e-8 to 2.5e-8 at 1e-9, 8.9e-5 at 1e-12 (rftk returns 1.000088900582341e-12 for all four M where the exact values are 1.0000001570092677e-12 (M = 4, Es/N0 = 17.062408 dB), 1.000000163849959e-12 (M = 16, 24.119569 dB), 9.99998479004515e-13 (M = 64, 30.377442 dB) and 1.000001344765092e-12 (M = 256, 36.46075 dB)).",
+          "inDomain": true,
+          "evidence": "test/p2modem-error-rate.test.ts it.fails \"known defect F7: ...\" (strict 1e-12 expectation, fails today); observed values in docs/validation/ROADMAP.md Phase 1. Suspected fix, not tried: Pc (2 - Pc) or a log1p form."
+        }
+      ]
     },
     {
       "id": "cnDbFromEsN0Db",
@@ -8636,25 +8728,31 @@
       "quantity": "C/N (dB) from Es/N0 (inverse)",
       "units": "dB",
       "source": {
-        "publication": "Definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (C/N = Es/N0 - 10 log10(B/Rs)). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: C/N = Es/N0 - 10 log10(B/Rs).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "C/N from Es/N0 is Es/N0 - 10 log10(B/Rs): 10.7918 dB Es/N0 in 36 MHz at 30 Msym/s is 10 dB (mpmath, 5 cases)",
           "class": "analytical",
-          "origin": "test: round-trip with esN0DbFromCnDb (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [
         "Duplicate of requiredCnDb in dvbs2-modcod.ts."
@@ -8664,12 +8762,8 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "finite, B > 0, Rs > 0",
-      "testedDomain": "yes",
+      "testedDomain": "Five cases, B/Rs 0.25 to 200.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -8682,25 +8776,31 @@
       "quantity": "Eb/N0 = Es/N0 - 10 log10(bits/symbol x code rate)",
       "units": "dB",
       "source": {
-        "publication": "Definition for information bit energy; ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13 note uses eta_tot (spectral efficiency) instead.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "Table 13",
-        "equation": "Eb/N0 = Es/N0 - 10 log10(m R)"
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (Eb/N0 = Es/N0 - 10 log10(m r)). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: Eb = Es/(m r); same as the ETSI Table 13 note with eta_tot = m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: QPSK 1/2 loses 0 dB; 8PSK 2/3 loses 3.0103 dB (analytical). No check against an ETSI value.",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "Eb/N0 from Es/N0 is Es/N0 - 10 log10(bits x code rate) (ETSI Table 13 note with eta = bits x rate), 6 cases from QPSK 1/4 to 32APSK 9/10",
+          "class": "published",
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [],
       "deps": [],
@@ -8708,7 +8808,7 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "finite Es/N0, bits > 0, code rate in (0,1]",
-      "testedDomain": "yes",
+      "testedDomain": "Six cases: 2 to 5 bits, rate 0.25 to 0.9.",
       "limitations": [
         "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
@@ -8724,25 +8824,31 @@
       "quantity": "Es/N0 = C/(N0 Rs) from carrier power and noise density in dBW and dBW/Hz",
       "units": "dB",
       "source": {
-        "publication": "Definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (Es/N0 = C - N0 - 10 log10 Rs). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/(N0 Rs) in dB.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "Es/N0 from carrier power is C - N0 - 10 log10(Rs): -100 dBW and -200 dBW/Hz at 1 Msym/s is 40 dB (mpmath, 4 cases)",
           "class": "analytical",
-          "origin": "test: C = -100 dBW, N0 = -200 dBW/Hz, Rs = 1 Msym/s gives 40 dB (analytical, hand).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [],
       "deps": [],
@@ -8750,14 +8856,10 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "finite inputs, Rs > 0",
-      "testedDomain": "yes",
+      "testedDomain": "Four cases, C -150 to -90 dBW, Rs 0.1 to 27.5 Msym/s.",
       "limitations": [
         "The caller must reference C and N0 to the same plane (stated)."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -8770,25 +8872,31 @@
       "quantity": "Es/N0 (dB) = C/N + 10 log10(B_noise/Rs)",
       "units": "dB",
       "source": {
-        "publication": "Definition (C/N = C/(N0 B), Es/N0 = C/(N0 Rs)).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (Es/N0 = C/N + 10 log10(B/Rs)). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: Es/N0 = C/N + 10 log10(B/Rs).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "Es/N0 from C/N is C/N + 10 log10(B/Rs): 10 dB in 36 MHz at 30 Msym/s is 10.7918 dB (mpmath, 5 cases)",
           "class": "analytical",
-          "origin": "test: 10 dB in 36 MHz at Rs 30 MHz gives 10.7918 dB (analytical); mutation 10 vs 20 log.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-4 dB (rounded literal)",
-        "justification": "1e-4 dB (rounded literal)"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [],
       "deps": [],
@@ -8796,12 +8904,8 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "finite C/N, B > 0, Rs > 0",
-      "testedDomain": "yes",
+      "testedDomain": "Five cases: B/Rs 0.25 to 200, C/N -3.5 to 25 dB.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -8814,25 +8918,31 @@
       "quantity": "Es/N0 from Eb/N0 (inverse)",
       "units": "dB",
       "source": {
-        "publication": "As ebN0DbFromEsN0Db",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (Es/N0 = Eb/N0 + 10 log10(m r)). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: Inverse of the ETSI Table 13 note with eta_tot = m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: round-trip / hand value (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "Es/N0 from Eb/N0 is Eb/N0 + 10 log10(bits x code rate) (ETSI Table 13 note inverted, eta = bits x rate), 6 cases from QPSK 1/4 to 32APSK 9/10",
+          "class": "published",
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [],
       "deps": [],
@@ -8840,7 +8950,7 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "as above",
-      "testedDomain": "yes",
+      "testedDomain": "Six cases: 2 to 5 bits, rate 0.25 to 0.9.",
       "limitations": [
         "Same.",
         "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
@@ -8857,25 +8967,31 @@
       "quantity": "Information bit rate = Rs x bits/symbol x code rate",
       "units": null,
       "source": {
-        "publication": "Definition; ETSI EN 302 307-1 V1.4.1 (2014-11) spectral efficiency eta_tot includes frame overhead and gives a lower net rate.",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "",
-        "equation": ""
+        "publication": "Independently derived, docs/validation/modem-notes.md section 2 (Rb = Rs m r). Definitions C/N = C/(N0 B), Es/N0 = C/(N0 Rs), Eb = Es/(m r); the Eb/N0 form matches the note under ETSI EN 302 307-1 V1.4.1 Table 13. Textbooks not readable: unconfirmed, not relied on.",
+        "revision": "Derivation dated 2026-12-14",
+        "section": "docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Definition rather than a numbered equation: Rb = Rs m r.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "information rate is Rs x bits x code rate: 27.5 Msym/s QPSK 1/2 is 27.5 Mbit/s, zero symbol rate gives 0 (5 cases)",
           "class": "analytical",
-          "origin": "test: 30 Msym/s x 3 x 2/3 (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Literals evaluated with mpmath log10 at 60 digits. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem Es/N0, C/N and rate relations against mpmath"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact",
-        "justification": "exact"
+        "value": "1e-12 dB (rate: 1e-14 relative)",
+        "justification": "Observed below 1e-13; log10 differences only."
       },
       "gaps": [],
       "deps": [],
@@ -8883,7 +8999,7 @@
         "RFTK-MODEM-BW-01"
       ],
       "mathematicalDomain": "Rs >= 0, bits > 0, code rate in (0,1]",
-      "testedDomain": "yes",
+      "testedDomain": "Five cases, Rs 0 to 30 Msym/s, 2 to 5 bits.",
       "limitations": [
         "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
@@ -8899,36 +9015,31 @@
       "quantity": "Equivalent noise bandwidth of the matched RRC filter = Rs for every roll-off",
       "units": "Hz",
       "source": {
-        "publication": "Parseval: integral of RC(f) df = Rs; Nyquist criterion (Proakis sec. 9.2).",
-        "revision": "",
-        "section": "sec. 9.2",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; noise bandwidth = integral of RC = Rs derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Integral of H^2 over all f is Rs (Nyquist).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "matched-filter noise bandwidth is Rs: the mpmath integral of the ETSI H(f)^2 over all f is 1 Rs for roll-off 0.20 to 1",
           "class": "analytical",
-          "origin": "test: integral of RC df = Rs for every roll-off by numerical quadrature (analytical); Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad integral of RC for a = 0.35 over [-0.675, 0.675] Rs returns 1.0 to 1e-15 (consistent with the partial-integral check below).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "matched-filter noise bandwidth is Rs: the quadrature of RC over all f is 1 Rs for every roll-off",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath quad of RC(f) from -2 Rs to 2 Rs equals Rs to 1e-12 for every roll-off.",
+          "origin": "Quadrature of the printed form split at the corner frequencies. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-9",
-        "justification": "1e-9"
+        "value": "1e-12 relative to Rs",
+        "justification": "Quadrature value equals 1 to 1e-50; rftk returns Rs exactly."
       },
       "gaps": [],
       "deps": [],
@@ -8936,14 +9047,10 @@
         "RFTK-MODEM-ESN0-01"
       ],
       "mathematicalDomain": "Rs > 0, roll-off 0 to 1",
-      "testedDomain": "yes",
+      "testedDomain": "Roll-off 0.2, 0.25, 0.35, 0.5, 1 at Rs 2.5 MHz.",
       "limitations": [
         "Assumes ideal matched RRC and white noise; an implemented receiver filter differs (covered by demodFilterDistortion)."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -8956,33 +9063,31 @@
       "quantity": "Occupied (null-to-null) bandwidth Rs(1 + a)",
       "units": "Hz",
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (RRC with roll-off 0.35, 0.25, 0.20). DVB-S2 uses the same relation (ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7, Table with roll-off).",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; null-to-null bandwidth 2 fN (1 + a) = Rs (1 + a) derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. H is zero above fN (1 + a). Printed example roll-offs 0.35, 0.25, 0.20.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: 36 MHz for 30 Msym/s at a = 0.2 style cases, \"no universal 1.2 factor\" (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: 36 MHz for 30 Msym/s at a = 0.2 style cases, \"no universal 1.2 factor\" (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "occupied bandwidth is Rs (1 + a), null to null: ETSI H(f) is zero above fN (1 + a) with fN = Rs / 2 (27.5 Msym/s at 0.35, 0.25, 0.20 gives 37.125, 34.375, 33 MHz)",
+          "class": "published",
+          "origin": "Hand literals from the printed H(f) support edge; the same edge is checked as zero in the spectrum test. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem pulse shaping against the ETSI printed H(f)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-14",
-        "justification": "1e-14"
+        "value": "1e-3 Hz absolute on 3e7 Hz",
+        "justification": "Exact up to double rounding."
       },
       "gaps": [
         "Roll-off accepted in [0,1]; DVB-S2 allows only 0.35, 0.25, 0.20 (policy, not math)."
@@ -8992,12 +9097,10 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "Rs > 0, roll-off 0 to 1",
-      "testedDomain": "yes",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
+      "testedDomain": "Rs 27.5, 1 and 3 MHz; roll-off 0.35, 0.25, 0.2, 0, 1.",
+      "limitations": [
+        "Name says occupied bandwidth; it is the null-to-null width (finding F1)."
+      ],
       "defects": []
     },
     {
@@ -9010,36 +9113,29 @@
       "quantity": "RC impulse response p(t) = sinc(x) cos(pi a x) / (1 - (2 a x)^2), x = t Rs",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; RC impulse = inverse Fourier transform of H^2 derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform, not a closed form."
       },
       "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: 1 at t=0, 0 at all non-zero symbol instants; removable singularity at t = 1/(2 a Rs) continuous (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): numerical inverse Fourier transform (mp.quad) of the RC spectrum at t = 0.1, 0.5, 0.7, 1.3, 2.5 Ts, roll-offs 0.22, 0.35, 1: max absolute difference 2.8e-16.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "raised-cosine impulse equals the numerical inverse Fourier transform of RC(f) (mpmath quadrature) within 1e-10, roll-off 0 to 1, t up to 17.5 symbols",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): p(t) = 2 int_0^((1+a)/2) RC(f) cos(2 pi f t) df by mpmath quad at 13 times from 0 to 17.5 symbols, six roll-offs plus the brick wall. Independent of the closed form in src.",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "raised-cosine impulse equals the mpmath inverse Fourier transform of the ETSI H(f)^2 within 1e-10, roll-off 0 to 1, including the removable singularity t = 1/(2 a Rs)",
+          "class": "published",
+          "origin": "Inverse transform by mpmath quadrature of the printed ETSI form. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 around the singularity guard",
-        "justification": "observed 3e-16"
+        "value": "1e-10 absolute",
+        "justification": "Closed form with a guard band at the singularity; passes at every grid point and at the exact singular points."
       },
       "gaps": [],
       "deps": [
@@ -9049,15 +9145,21 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "any finite t, Rs > 0, roll-off 0 to 1",
-      "testedDomain": "yes: singularity (1e-9 guard), t=0, symbol instants",
+      "testedDomain": "Roll-off 0, 0.2, 0.25, 0.35, 0.5, 1; t/Ts = 0, 1e-7, 0.1 to 12.5, 3.3 and the singular points 1/(2a). Near-singular points fail the stricter check (see defects).",
       "limitations": [
         "Singularity guard band 1e-9 in |2 a x| - 1 uses the limit value; fine."
       ],
       "downgrade": {
         "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
+        "reason": "Precision loss near the removable singularity, recorded as an in-domain defect (ROADMAP Phase 1)."
       },
-      "defects": []
+      "defects": [
+        {
+          "summary": "Absolute error grows as about 1e-16 / d within d symbol periods of the removable singularities t = 1/(2 a Rs) (RC) and t = 1/(4 a Rs) (RRC): observed up to 1.4e-8 (RRC, a = 0.2, d = 1e-8) and 3.6e-9 (RC, a = 0.2, d = 1e-8); exact singular points and points beyond 1e-6 periods are within 1e-10.",
+          "inDomain": true,
+          "evidence": "test/p2modem-pulse-shaping.test.ts: it.fails case \"stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities\". Reference values from validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk."
+        }
+      ]
     },
     {
       "id": "raisedCosinePowerIntegralHz",
@@ -9069,36 +9171,31 @@
       "quantity": "Integral of RC(f) between two offsets (closed form by skirt segment)",
       "units": "Hz",
       "source": {
-        "publication": "Analytical integral of the RC definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; partial integral of RC derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Quadrature of H^2 over an interval.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "raised-cosine power integral equals the mpmath integral of the ETSI H(f)^2 within 1e-12 of Rs, partial and signed spans, roll-off 0.20 to 1",
           "class": "analytical",
-          "origin": "test: matches quadrature of the spectrum. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad of RC over [0.1,0.6], [0.3,0.45], [-0.7,0.2] Rs for a = 0.35: max abs diff 1.1e-16.",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "partial raised-cosine power integral equals mpmath quadrature of RC(f) within 1e-12 relative of Rs, roll-off 0 to 1",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath quad of RC(f) between 7 offset pairs (negative, one-sided and full ranges) for seven roll-offs, split at the skirt edges.",
+          "origin": "Quadrature split at the corner frequencies. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-12 of Rs",
+        "justification": "Observed below 1e-15 of Rs."
       },
       "gaps": [],
       "deps": [],
@@ -9106,12 +9203,8 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "Rs > 0, roll-off 0 to 1, high >= low else throws",
-      "testedDomain": "yes: sign handling (negative offsets), segments, roll-off 0",
+      "testedDomain": "Roll-off 0.2, 0.25, 0.35, 0.5, 1; nine spans from -2 Rs to 3 Rs including empty, one-sided, straddling and zero width. Not tested: reversed spans.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -9124,53 +9217,41 @@
       "quantity": "Raised-cosine spectrum RC(f), unit peak",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; RC = H^2 derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. The raised cosine is the square of H.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/modem-pulse-shaping.test.ts: analytical unit/0.5/0 at the three regions; Nyquist sum_m RC(f + m Rs) = 1 for every roll-off; RRC^2 = RC. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): inverse transform of RC compared with raisedCosineImpulse (below) gives the same function to 2.8e-16, so spectrum and impulse formulas are mutually consistent.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "root-raised-cosine amplitude equals the ETSI EN 302 307-1 sec. 5.6 printed sine form within 1e-12 and its square is the raised cosine",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): square of the ETSI printed RRC transfer function. RC = H^2 is the definition of the end-to-end response of two matched RRC filters; rftk's own convention.",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "raised cosine spectrum equals the square of the ETSI EN 302 307-1 clause 5.6 printed H(f) within 1e-12, roll-off 0.20 to 1, offsets 0 to Rs, both signs",
+          "class": "published",
+          "origin": "Expected values: the printed ETSI sine form evaluated in mpmath, squared. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-14",
-        "justification": "1e-14"
+        "value": "1e-12 absolute",
+        "justification": "Observed below 1e-15; sin and cos forms differ by argument rounding."
       },
-      "gaps": [
-        "Cite equation numbers once the textbook is available."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "any finite offset (sign ignored), Rs > 0, roll-off 0 to 1 (throws outside)",
-      "testedDomain": "yes: roll-off 0 edge = 0.5, 1; flat, skirt, zero regions",
+      "testedDomain": "Roll-off 0.2, 0.25, 0.35, 0.5, 1 at 16 offsets from 0 to Rs (in the flat, transition and null regions and at both corners), both signs, Rs 2.5 MHz. Not tested: roll-off 0 here (covered by the existing test), Rs other than 2.5 MHz.",
       "limitations": [
         "None. Roll-off 0 returns the brick wall with edge 0.5."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -9183,47 +9264,29 @@
       "quantity": "Unit-energy RRC impulse response h(t) in 1/sqrt(s)",
       "units": "s",
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; RRC impulse = sqrt(Rs) x inverse Fourier transform of H derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Impulse is the mpmath inverse transform of H."
       },
       "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: h(0) = sqrt(Rs)(1 - a + 4a/pi); continuity at t = 1/(4 a Rs); unit energy; zero autocorrelation at non-zero symbol lags; roll-off 0 equals sqrt(Rs) sinc. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): inverse Fourier transform of sqrt(RC) at the same 15 points as above: max absolute difference 2.2e-16 in units of sqrt(Rs=1).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "root-raised-cosine impulse equals sqrt(Rs) times the inverse Fourier transform of sqrt(RC) (mpmath quadrature) within 1e-9, roll-off 0 to 1",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): h(t) = 2 int sqrt(RC(f)) cos(2 pi f t) df by mpmath quad, Rs = 1; rftk's sqrt(Rs) scaling divided out in the test.",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "root-raised-cosine impulse equals sqrt(Rs) times the mpmath inverse Fourier transform of the ETSI H(f) within 1e-10, roll-off 0 to 1, including t = 1/(4 a Rs)",
+          "class": "published",
+          "origin": "Inverse transform by mpmath quadrature of the printed ETSI form. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
-          ]
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "root-raised-cosine samples equal the scipy.fft.irfft frequency-sampled taps within 1e-7, and their autocorrelation matches scipy.signal.correlate at symbol lags",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): taps from scipy.fft.irfft of the ETSI spectrum on 2**18 points (8 samples per symbol, +-64 symbols, a = 0.2, 0.35, 0.5, 1); autocorrelation of the truncated taps by scipy.signal.correlate at symbol lags (residual ISI about 3e-7).",
-          "independent": true,
-          "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-10 absolute",
+        "justification": "Passes at every grid point and at the exact singular points."
       },
       "gaps": [],
       "deps": [],
@@ -9231,13 +9294,19 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "any finite t, Rs > 0, roll-off 0 to 1",
-      "testedDomain": "yes: x = 0, singularity, roll-off 0 and 1",
+      "testedDomain": "Same grid as raisedCosineImpulse including t = 1/(4 a Rs). Near-singular points fail the stricter check (see defects).",
       "limitations": [],
       "downgrade": {
         "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
+        "reason": "Precision loss near the removable singularity, recorded as an in-domain defect (ROADMAP Phase 1)."
       },
-      "defects": []
+      "defects": [
+        {
+          "summary": "Absolute error grows as about 1e-16 / d within d symbol periods of the removable singularities t = 1/(2 a Rs) (RC) and t = 1/(4 a Rs) (RRC): observed up to 1.4e-8 (RRC, a = 0.2, d = 1e-8) and 3.6e-9 (RC, a = 0.2, d = 1e-8); exact singular points and points beyond 1e-6 periods are within 1e-10.",
+          "inDomain": true,
+          "evidence": "test/p2modem-pulse-shaping.test.ts: it.fails case \"stay within 1e-10 of mpmath within 1e-8 symbol periods of the removable singularities\". Reference values from validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk."
+        }
+      ]
     },
     {
       "id": "rootRaisedCosineSpectrum",
@@ -9295,36 +9364,30 @@
       "quantity": "Unit-energy RRC amplitude spectrum sqrt(RC/Rs), 1/sqrt(Hz)",
       "units": "Hz",
       "source": {
-        "publication": "Parseval: integral of RC = Rs (see matchedFilterNoiseBandwidthHz).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; unit-energy RRC = H / sqrt(Rs) derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Unit energy by Parseval: the integral of H^2 over f is Rs, checked by quadrature.",
+        "sourceClass": "published-definition"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: integral of |H|^2 = 1 for roll-off > 0 (analytical, numerical integration).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-scipy-crosscheck.test.ts",
-          "testName": "matched-filter noise bandwidth is Rs: the quadrature of RC over all f is 1 Rs for every roll-off",
-          "class": "analytical",
-          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath integral of RC(f) over all f is 1 Rs for every roll-off, so sqrt(RC/Rs) has unit energy.",
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "unit-energy RRC spectrum equals the ETSI printed H(f) divided by sqrt(Rs) and its energy integral is 1 (mpmath quadrature)",
+          "class": "published",
+          "origin": "Expected values: printed ETSI H(f) in mpmath; energy by quadrature. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
           "independent": true,
           "describe": [
-            "raised-cosine pulse shaping against independent transforms"
+            "p2 modem pulse shaping against the ETSI printed H(f)"
           ]
         }
       ],
       "tolerance": {
-        "value": "1e-6 (numerical integral)",
-        "justification": "1e-6 (numerical integral)"
+        "value": "1e-12 absolute",
+        "justification": "Observed below 1e-15."
       },
       "gaps": [
         "Add explicit requirePositive on symbolRateHz before the division (the callee validates, so the effect is only the error text)."
@@ -9336,12 +9399,8 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "as raisedCosineSpectrum (no validation of Rs inside this function: Rs <= 0 gives NaN or Infinity because validation happens in the callee only for the value used)",
-      "testedDomain": "partly",
+      "testedDomain": "Roll-off 0.2 to 1 (five values), 16 offsets 0 to Rs, Rs 2.5 MHz; energy integral at 0.35, 0.25, 0.2, 0.5, 1. Not tested: invalid Rs.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -9354,25 +9413,31 @@
       "quantity": "Rs = B/(1 + a)",
       "units": "Hz",
       "source": {
-        "publication": "Inverse of occupiedBandwidthHz",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; inverse of Rs (1 + a) derived in docs/validation/modem-notes.md section 2. Proakis and Salehi 5th ed. sec. 9.2 (cited by the code) was not readable: unconfirmed, not relied on.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11); derivation dated 2026-12-14",
+        "section": "5.6; docs/validation/modem-notes.md section 2",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), fN = Rs/2. Rs = B / (1 + a).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/modem-notes.md#2-pulse-shaping-bandwidth-and-esn0-relations"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: 40.5 MHz and 36 MHz inversions (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2modem-pulse-shaping.test.ts",
+          "testName": "symbol rate from occupied bandwidth is B / (1 + a): 37.125 MHz at 0.35 gives 27.5 Msym/s, 36 MHz at 0.35 gives 26.6667 Msym/s",
+          "class": "published",
+          "origin": "Literals from the printed support edge. validation/reference/modem-pulse-shaping-p2.py -> modem-pulse-shaping-p2-reference.json (mpmath 1.3.0, 60 digits). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "p2 modem pulse shaping against the ETSI printed H(f)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-14",
-        "justification": "1e-14"
+        "value": "1e-3 Hz absolute",
+        "justification": "Exact up to double rounding."
       },
       "gaps": [],
       "deps": [],
@@ -9380,12 +9445,8 @@
         "RFTK-MODEM-PULSE-01"
       ],
       "mathematicalDomain": "B > 0, roll-off 0 to 1",
-      "testedDomain": "yes",
+      "testedDomain": "Roll-off 0, 0.35, 1; B 5 to 37.125 MHz.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {

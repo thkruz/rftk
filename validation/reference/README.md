@@ -9,3 +9,8 @@ does not import). Regenerate and commit the JSON only when the script changes. T
 
 The older closed-form benchmarks in `validation/benchmarks/` print values that are pasted into the tests.
 - `modem.py` -> `modem-reference.json`: mpmath 40-digit erfc, Q, exact M-PSK (Craig) and square-QAM (PAM enumeration) symbol error rates, the ETSI EN 302 307-1 sec. 5.6 root-raised-cosine transfer function, inverse-Fourier-transform RC and RRC impulses (mpmath quad), RRC taps by `scipy.fft.irfft` with `scipy.signal.correlate` autocorrelation, and partial RC integrals. Read by `test/modem-scipy-crosscheck.test.ts`.
+- `modem-error-rate-p2.py` -> `modem-error-rate-p2-reference.json` (Phase 2 modem batch): mpmath 60-digit Q, BPSK/QPSK/M-PSK/square-QAM error rates at 1e-1 to 1e-12, exact M-PSK SER (Craig) and Gray BER (phase density wedges), exact square-QAM SER and Gray BER (PAM-region enumeration). Derivations: `docs/validation/modem-notes.md`. Read by `test/p2modem-error-rate.test.ts`.
+- modem-pulse-shaping-p2.py: ETSI 5.6 printed H(f) spectra, mpmath inverse-FT impulses, quadratures, dB relations.
+- modem-dvbs2-p2.py: code-rate ratios and required C/N (mpmath); Table 13 literals are typed in the test.
+- modem-adc-p2.py: ADC SQNR, in-band share, clipped-Gaussian SDR by quadrature, SNR combination (mpmath).
+- modem-demod-filter-p2.py: time-domain pulse, ISI and Wiener-Hopf equaliser reference for demodFilterDistortion.
