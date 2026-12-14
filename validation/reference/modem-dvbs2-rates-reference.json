@@ -1,0 +1,1075 @@
+{
+ "eta": [
+  {
+   "codeRate": "1/4",
+   "eta": 0.49024315173899663,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "1/4",
+   "eta": 0.4785770085932336,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "1/3",
+   "eta": 0.6564481378885811,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "1/3",
+   "eta": 0.6408268733850129,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "2/5",
+   "eta": 0.7894121268082487,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "2/5",
+   "eta": 0.7706267652184364,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "1/2",
+   "eta": 0.98885811018775,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "1/2",
+   "eta": 0.9653266029685716,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.1883040935672515,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.1600264407187069,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.322253000923361,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.2907878132323778,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 1.4874730686365036,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 1.4520761973439096,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 1.5871960603262543,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 1.5494261162189773,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 1.65466297322253,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 1.6152875428159366,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 1.766451215758695,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 1.724415600024037,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 1.7886118805786395,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 32490,
+   "slots": 360
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 1.7460489153296075,
+   "family": "QPSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 33282,
+   "slots": 360
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.7799907791609035,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.739569252951248,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.9806362378976488,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.9356582860232496,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.2281235592438913,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.1775254573308103,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 2.4785615491009683,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 2.4222762908894295,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 2.646011987090825,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 2.585924123637019,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 2.679207007837713,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 21690,
+   "slots": 240
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 2.618365323961431,
+   "family": "8PSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 22194,
+   "slots": 240
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 2.6372007366482504,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 2.574613448399856,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.9667280540208716,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.8963202684885534,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.165623081645181,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.0904950257701067,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.300184162062615,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.2218626393383674,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 3.5231430325352977,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 3.439530145031763,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 3.567341927562922,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 16290,
+   "slots": 180
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 3.4826800910943305,
+   "family": "16APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 16686,
+   "slots": 180
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 3.703295019157088,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 13050,
+   "slots": 144
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 3.6233318338581495,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 13338,
+   "slots": 144
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.9515708812260537,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 13050,
+   "slots": 144
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.8662468136152346,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 13338,
+   "slots": 144
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 4.119540229885057,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 13050,
+   "slots": 144
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 4.030589293747188,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 13338,
+   "slots": 144
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 4.397854406130268,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 13050,
+   "slots": 144
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 4.302893987104514,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 13338,
+   "slots": 144
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 4.453026819923371,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": false,
+   "plframe": 13050,
+   "slots": 144
+  },
+  {
+   "codeRate": "9/10",
+   "eta": 4.356875093717199,
+   "family": "32APSK",
+   "frame": "normal",
+   "pilots": true,
+   "plframe": 13338,
+   "slots": 144
+  },
+  {
+   "codeRate": "1/4",
+   "eta": 0.3653235653235653,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "1/4",
+   "eta": 0.35746714456391876,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "1/3",
+   "eta": 0.629059829059829,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "1/3",
+   "eta": 0.6155316606929511,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "2/5",
+   "eta": 0.7609279609279609,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "2/5",
+   "eta": 0.7445639187574672,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "1/2",
+   "eta": 0.8488400488400488,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "1/2",
+   "eta": 0.8305854241338112,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.1565323565323566,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.1316606929510156,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.2884004884004885,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.2606929510155316,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 1.4202686202686203,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 1.3897252090800478,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 1.5081807081807082,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 1.4757467144563918,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 1.5960927960927962,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 1.561768219832736,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 1.727960927960928,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 8190,
+   "slots": 90
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 1.690800477897252,
+   "family": "QPSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 8370,
+   "slots": 90
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.7253187613843353,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 5490,
+   "slots": 60
+  },
+  {
+   "codeRate": "3/5",
+   "eta": 1.6920328688817434,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 5598,
+   "slots": 60
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.922040072859745,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 5490,
+   "slots": 60
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 1.8849589138978207,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 5598,
+   "slots": 60
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.118761384335155,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 5490,
+   "slots": 60
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.0778849589138977,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 5598,
+   "slots": 60
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 2.381056466302368,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 5490,
+   "slots": 60
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 2.3351196856020007,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 5598,
+   "slots": 60
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 2.577777777777778,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 5490,
+   "slots": 60
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 2.5280457306180777,
+   "family": "8PSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 5598,
+   "slots": 60
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 2.548792270531401,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 4140,
+   "slots": 45
+  },
+  {
+   "codeRate": "2/3",
+   "eta": 2.5052231718898383,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 4212,
+   "slots": 45
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.809661835748792,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 4140,
+   "slots": 45
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 2.761633428300095,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 4212,
+   "slots": 45
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 2.9835748792270533,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 4140,
+   "slots": 45
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 2.932573599240266,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 4212,
+   "slots": 45
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.157487922705314,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 4140,
+   "slots": 45
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.1035137701804367,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 4212,
+   "slots": 45
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 3.418357487922705,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 4140,
+   "slots": 45
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 3.359924026590693,
+   "family": "16APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 4212,
+   "slots": 45
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 3.4930930930930932,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 3330,
+   "slots": 36
+  },
+  {
+   "codeRate": "3/4",
+   "eta": 3.419165196942975,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 3402,
+   "slots": 36
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.7093093093093095,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 3330,
+   "slots": 36
+  },
+  {
+   "codeRate": "4/5",
+   "eta": 3.6308054085831865,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 3402,
+   "slots": 36
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.9255255255255257,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 3330,
+   "slots": 36
+  },
+  {
+   "codeRate": "5/6",
+   "eta": 3.842445620223398,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 3402,
+   "slots": 36
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 4.24984984984985,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": false,
+   "plframe": 3330,
+   "slots": 36
+  },
+  {
+   "codeRate": "8/9",
+   "eta": 4.159905937683716,
+   "family": "32APSK",
+   "frame": "short",
+   "pilots": true,
+   "plframe": 3402,
+   "slots": 36
+  }
+ ],
+ "nominalDiffers": [
+  "short 1/4",
+  "short 1/2",
+  "short 3/4",
+  "short 4/5",
+  "short 5/6"
+ ],
+ "rates": {
+  "normal 1/2": {
+   "fec": 0.49703703703703705,
+   "ldpc": 0.5,
+   "ldpcFraction": "1/2",
+   "nominal": 0.5
+  },
+  "normal 1/3": {
+   "fec": 0.33037037037037037,
+   "ldpc": 0.3333333333333333,
+   "ldpcFraction": "1/3",
+   "nominal": 0.3333333333333333
+  },
+  "normal 1/4": {
+   "fec": 0.24703703703703703,
+   "ldpc": 0.25,
+   "ldpcFraction": "1/4",
+   "nominal": 0.25
+  },
+  "normal 2/3": {
+   "fec": 0.6641975308641975,
+   "ldpc": 0.6666666666666666,
+   "ldpcFraction": "2/3",
+   "nominal": 0.6666666666666666
+  },
+  "normal 2/5": {
+   "fec": 0.397037037037037,
+   "ldpc": 0.4,
+   "ldpcFraction": "2/5",
+   "nominal": 0.4
+  },
+  "normal 3/4": {
+   "fec": 0.747037037037037,
+   "ldpc": 0.75,
+   "ldpcFraction": "3/4",
+   "nominal": 0.75
+  },
+  "normal 3/5": {
+   "fec": 0.597037037037037,
+   "ldpc": 0.6,
+   "ldpcFraction": "3/5",
+   "nominal": 0.6
+  },
+  "normal 4/5": {
+   "fec": 0.797037037037037,
+   "ldpc": 0.8,
+   "ldpcFraction": "4/5",
+   "nominal": 0.8
+  },
+  "normal 5/6": {
+   "fec": 0.8308641975308642,
+   "ldpc": 0.8333333333333334,
+   "ldpcFraction": "5/6",
+   "nominal": 0.8333333333333334
+  },
+  "normal 8/9": {
+   "fec": 0.8869135802469136,
+   "ldpc": 0.8888888888888888,
+   "ldpcFraction": "8/9",
+   "nominal": 0.8888888888888888
+  },
+  "normal 9/10": {
+   "fec": 0.8980246913580247,
+   "ldpc": 0.9,
+   "ldpcFraction": "9/10",
+   "nominal": 0.9
+  },
+  "short 1/2": {
+   "fec": 0.43407407407407406,
+   "ldpc": 0.4444444444444444,
+   "ldpcFraction": "4/9",
+   "nominal": 0.5
+  },
+  "short 1/3": {
+   "fec": 0.32296296296296295,
+   "ldpc": 0.3333333333333333,
+   "ldpcFraction": "1/3",
+   "nominal": 0.3333333333333333
+  },
+  "short 1/4": {
+   "fec": 0.18962962962962962,
+   "ldpc": 0.2,
+   "ldpcFraction": "1/5",
+   "nominal": 0.25
+  },
+  "short 2/3": {
+   "fec": 0.6562962962962963,
+   "ldpc": 0.6666666666666666,
+   "ldpcFraction": "2/3",
+   "nominal": 0.6666666666666666
+  },
+  "short 2/5": {
+   "fec": 0.3896296296296296,
+   "ldpc": 0.4,
+   "ldpcFraction": "2/5",
+   "nominal": 0.4
+  },
+  "short 3/4": {
+   "fec": 0.7229629629629629,
+   "ldpc": 0.7333333333333333,
+   "ldpcFraction": "11/15",
+   "nominal": 0.75
+  },
+  "short 3/5": {
+   "fec": 0.5896296296296296,
+   "ldpc": 0.6,
+   "ldpcFraction": "3/5",
+   "nominal": 0.6
+  },
+  "short 4/5": {
+   "fec": 0.7674074074074074,
+   "ldpc": 0.7777777777777778,
+   "ldpcFraction": "7/9",
+   "nominal": 0.8
+  },
+  "short 5/6": {
+   "fec": 0.8118518518518518,
+   "ldpc": 0.8222222222222222,
+   "ldpcFraction": "37/45",
+   "nominal": 0.8333333333333334
+  },
+  "short 8/9": {
+   "fec": 0.8785185185185185,
+   "ldpc": 0.8888888888888888,
+   "ldpcFraction": "8/9",
+   "nominal": 0.8888888888888888
+  }
+ }
+}

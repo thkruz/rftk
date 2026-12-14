@@ -7969,7 +7969,7 @@
       "module": "src/modem/dvbs2-modcod.ts",
       "area": "modem",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Numeric code rate from \"k/n\" label",
+      "quantity": "Numerical value of the nominal code-rate label k/n (not the actual LDPC or FEC rate)",
       "units": null,
       "source": {
         "publication": "Definition: the numeric value of a DVB-S2 nominal code-rate label k/n is k divided by n; docs/validation/modem-notes.md section 3. Labels per ETSI EN 302 307-1 V1.4.1 Table 13.",
@@ -8006,7 +8006,7 @@
       "mathematicalDomain": "The 11 label types; a malformed string returns NaN (compile-time guard only).",
       "testedDomain": "All 11 labels.",
       "limitations": [
-        "Note: DVB-S2 code rates are nominal; actual LDPC rates differ slightly (EN 302 307-1 Table 5a/5b; e.g. nominal 1/2 is k/n = 32400/64800 normal frame, 1/4 is 16200/64800, 3/5 is 38880/64800 exact; 2/5 is 25920/64800 exact). I did not tabulate the full set, so whether any nominal rate differs from kldpc/nldpc is not checked."
+        "Semantics: this is the value of the nominal label, not the actual LDPC rate k_ldpc/n_ldpc and not the combined FEC rate Kbch/n_ldpc. They are equal for the normal FECFRAME LDPC rate (Table 5a) and differ for short FECFRAME 1/4 (0.2), 1/2 (4/9), 3/4 (11/15), 4/5 (7/9) and 5/6 (37/45) (Table 5b). Use dvbS2LdpcRate, dvbS2FecRate and dvbS2TotalSpectralEfficiency for actual rates. Behaviour unchanged."
       ],
       "defects": []
     },
@@ -8472,6 +8472,286 @@
       "testedDomain": "All 28 Table 13 MODCODs without pilots (published, 5e-7); five MODCODs with pilots (analytical).",
       "limitations": [
         "Pilot-case values come from the clause 5.5 formula, not from a printed table; PLFRAME lengths 33282, 22194, 16686, 13338 were not found as printed numbers in the text extraction."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dvbS2LdpcRate",
+      "kind": "export",
+      "export": "dvbS2LdpcRate",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Actual LDPC code rate k_ldpc / n_ldpc of a normal or short FECFRAME",
+      "units": "dimensionless",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 5a (page 22) and Table 5b (page 23, printed Effective LDPC Rate column)",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.3, Tables 5a, 5b",
+        "equation": null,
+        "sourceException": "Definition of the rate as k_ldpc/n_ldpc with the integers printed in Tables 5a and 5b; Table 5b also prints the resulting ratio.",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "published: all 21 Table 5a and 5b frame and rate combinations give kldpc/nldpc and Kbch/nldpc, with the printed short effective rates",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "nominal differs from actual: exactly short 1/4, 1/2, 3/4, 4/5, 5/6 (typed list and Python reference)",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "nominal differs from actual: short 1/4 is 3240/16200 = 0.2, not 0.25",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "mutation: short-frame 9/10 (NA in Table 5b) throws",
+          "class": "analytical",
+          "origin": "Table 5b prints NA for 9/10; the function must throw.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "One IEEE division of two integers is correctly rounded and equals the nearest double of the exact fraction; the Python reference converts exact Fractions."
+      },
+      "gaps": [],
+      "deps": [
+        "codeRateValue"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "Normal 11 and short 10 code rates; frame normal or short.",
+      "testedDomain": "All 21 published frame and rate combinations; short 9/10 and unknown labels throw.",
+      "limitations": [
+        "Short-frame 9/10 is \"NA\" in Table 5b and throws a RangeError.",
+        "S2X and VCM/ACM tables are not covered.",
+        "Not the nominal label: use codeRateValue for the label value."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dvbS2FecRate",
+      "kind": "export",
+      "export": "dvbS2FecRate",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Combined FEC rate Kbch / n_ldpc (BCH and LDPC redundancy) of a normal or short FECFRAME",
+      "units": "dimensionless",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 5a (page 22) and Table 5b (page 23)",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.3, Tables 5a, 5b",
+        "equation": null,
+        "sourceException": "Definition of the combined rate as Kbch/n_ldpc with the integers printed in Tables 5a and 5b (Kbch includes the 80-bit BBHEADER).",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "published: all 21 Table 5a and 5b frame and rate combinations give kldpc/nldpc and Kbch/nldpc, with the printed short effective rates",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "nominal differs from actual: exactly short 1/4, 1/2, 3/4, 4/5, 5/6 (typed list and Python reference)",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "nominal differs from actual: short 1/4 is 3240/16200 = 0.2, not 0.25",
+          "class": "published",
+          "origin": "Integers typed from ETSI EN 302 307-1 V1.4.1 Table 5a (page 22) and Table 5b (page 23) read from the ETSI PDF; the ratio is computed in the test and in validation/reference/modem-dvbs2-rates.py (Python Fractions). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "mutation: short-frame 9/10 (NA in Table 5b) throws",
+          "class": "analytical",
+          "origin": "Table 5b prints NA for 9/10; the function must throw.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 actual LDPC and FEC rates (Tables 5a, 5b)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "One IEEE division of two integers is correctly rounded and equals the nearest double of the exact fraction; the Python reference converts exact Fractions."
+      },
+      "gaps": [],
+      "deps": [
+        "DVB_S2_KBCH_NORMAL"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "Normal 11 and short 10 code rates.",
+      "testedDomain": "All 21 published frame and rate combinations.",
+      "limitations": [
+        "Short-frame 9/10 is \"NA\" in Table 5b and throws a RangeError.",
+        "S2X and VCM/ACM tables are not covered.",
+        "Kbch counts BBHEADER bits; the rate is the BBFRAME-to-FECFRAME ratio, not the user-data ratio."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dvbS2TotalSpectralEfficiency",
+      "kind": "export",
+      "export": "dvbS2TotalSpectralEfficiency",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 total spectral efficiency eta_tot, information bit/symbol, normal or short FECFRAME, including BBHEADER, BCH/LDPC, PLHEADER and optional pilots",
+      "units": "bit/symbol",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.5 and Figure 13 (page 31), Table 11 (page 31), clause 5.5.2 (PLHEADER one slot), clause 5.5.3 (page 33, pilots), Tables 5a, 5b (Kbch)",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.5, 5.5.2, 5.5.3, Tables 5a, 5b, 11",
+        "equation": "PLFRAME = 90(S+1) + P int{(S-1)/16}, P = 36 (Figure 13); S = n_ldpc/(bits per symbol x 90) (Table 11); eta_tot = (Kbch - 80)/PLFRAME (Table 13 convention); derivation in docs/validation/modem-notes.md section 3",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "analytical: every frame, modulation, rate and pilot setting matches the Python layout reference",
+          "class": "analytical",
+          "origin": "validation/reference/modem-dvbs2-rates.py (Python, integers typed from Tables 5a and 5b; PLFRAME laid out slot by slot with a pilot block after every 16th slot that is not the last, not the library closed form). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "published: slots per XFECFRAME match Table 11 (360, 240, 180, 144 normal; 90, 60, 45, 36 short)",
+          "class": "published",
+          "origin": "Table 11 (page 31) S values typed in the test.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "published: PLFRAMING efficiency 90S/PLFRAME without pilots matches Table 11 (99.72, 99.59, 99.45, 99.31; 98.90, 98.36, 97.83, 97.30 %)",
+          "class": "published",
+          "origin": "Table 11 printed percentages typed in the test; PLFRAME from the Python layout.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "agrees with dvbS2SpectralEfficiency (Table 13 eta_tot) for all 28 normal MODCODs, with and without pilots (no discrepancy)",
+          "class": "published",
+          "origin": "dvbS2SpectralEfficiency reproduces the 28 printed Table 13 values (its own row); the new function equals it exactly.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "hand value: short QPSK 1/4 without pilots = (3072 - 80) / (90 x 91) = 2992 / 8190",
+          "class": "analytical",
+          "origin": "Hand arithmetic from Table 5b Kbch 3072 and Table 11 S = 90.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "hand value: pilots, short 32APSK 3/4: S = 36, int(35/16) = 2 blocks, PLFRAME = 90 x 37 + 72 = 3402",
+          "class": "analytical",
+          "origin": "Hand arithmetic from Table 5b Kbch 11712, Table 11 S = 36 and clause 5.5.3.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-rates.test.ts",
+          "testName": "mutation: a family and rate pair not in Tables 12/13 throws",
+          "class": "analytical",
+          "origin": "Throws RangeError for unlisted MODCODs; short 9/10 covered by the mutation test in the rates describe block.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency, normal and short FECFRAME"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 against the Python layout; exact equality with dvbS2SpectralEfficiency on the normal frame",
+        "justification": "Double-precision division of integers against the same ratio computed from exact integers."
+      },
+      "gaps": [],
+      "deps": [
+        "dvbS2QefEsN0Db",
+        "DVB_S2_KBCH_NORMAL",
+        "DVB_S2_BITS_PER_SYMBOL"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "Normal and short FECFRAME, 28 Table 12/13 MODCODs (24 short; 9/10 NA), pilots on or off.",
+      "testedDomain": "All 104 combinations (52 MODCODs x pilots on/off) against the Python layout.",
+      "limitations": [
+        "The short-frame values are not printed in an efficiency table (Table 13 is normal frame, no pilots); they rest on the clause 5.5 layout and Table 5b Kbch.",
+        "Short-frame QEF Es/N0 is not tabulated: dvbS2QefEsN0Db is the normal-frame Table 13 and is used here only to check that the MODCOD exists.",
+        "Dummy PLFRAMEs, VCM/ACM and S2X are not covered."
       ],
       "defects": []
     },

@@ -102,7 +102,24 @@ efficiency eta_tot divided by (bits x nominal code rate) must lie between 0.96 a
 that the bare product lacks, so it is a little smaller (observed 0.9888 for QPSK 1/2 up to 0.9967 at the high rates).
 
 **Code-rate labels.** `codeRateValue` is the ratio k/n of the label; the expected value is the exact fraction converted to the nearest double.
-The label is nominal: the LDPC code actually used has k_ldpc / n_ldpc of 16200/64800 for rate 1/4 and so on, a different question that this row does not claim.
+The label is nominal: the LDPC code actually used has k_ldpc / n_ldpc of 16200/64800 for rate 1/4 and so on, a different question that this row does not claim (see the next paragraph for the actual-rate functions).
+
+**Actual LDPC rate, FEC rate and total spectral efficiency (normal and short FECFRAME).** Script: `validation/reference/modem-dvbs2-rates.py`.
+Test: `test/modem-dvbs2-rates.test.ts`. Sources: EN 302 307-1 V1.4.1 Table 5a (page 22, normal, n_ldpc 64 800), Table 5b (page 23, short,
+n_ldpc 16 200, with the printed "Effective LDPC Rate" column), clause 5.5 and Figure 13 (page 31), Table 11 (S per XFECFRAME, page 31),
+clause 5.5.2 (PLHEADER is one 90-symbol slot, page 31), clause 5.5.3 (pilot block of 36 symbols, first one 16 slots after the PLHEADER,
+none where it would meet the next SOF, page 33). The label of `codeRateValue` is nominal. The actual LDPC rate is k_ldpc / n_ldpc and the
+combined FEC rate is Kbch / n_ldpc (BCH parity included). They equal the label on the normal frame (LDPC) and differ from it on the short
+frame for 1/4 (3240/16200 = 1/5), 1/2 (7200/16200 = 4/9), 3/4 (11880/16200 = 11/15), 4/5 (12600/16200 = 7/9) and 5/6 (13320/16200 = 37/45).
+Derivation of the total efficiency: the XFECFRAME has n_ldpc / b symbols (b bits per symbol), i.e. S = n_ldpc / (90 b) slots of 90 symbols
+(Table 11 prints S = 360, 240, 180, 144 normal and 90, 60, 45, 36 short). The PLHEADER adds one slot. With pilots a 36-symbol block follows
+each complete group of 16 slots, except after the last slot (it would meet the next SOF), so the number of blocks is int((S - 1) / 16)
+and PLFRAME = 90 (S + 1) + 36 int((S - 1) / 16). A BBFRAME carries Kbch - 80 user bits (80-bit BBHEADER), so
+eta_tot = (Kbch - 80) / PLFRAME bit/symbol, the same quantity Table 13 prints for the normal frame without pilots (28 of 28 reproduced by
+`dvbS2SpectralEfficiency`). The Python reference does not use the closed form: it lays the frame out slot by slot and adds a pilot block
+after every 16th slot that is not the last. Result: the new function and `dvbS2SpectralEfficiency` agree exactly for all 28 normal MODCODs
+with and without pilots (no discrepancy). Short frames are not printed in any efficiency table; Table 11 percentages (98.90, 98.36, 97.83,
+97.30) are reproduced from the layout.
 
 **Required C/N.** From section 2, Es/N0 = C/N + 10 log10(B/Rs), so C/N = Es/N0 - 10 log10(B/Rs); the reference evaluates it with mpmath log10 at six cases.
 
