@@ -50,7 +50,13 @@ export function salehAmplitude(r: number, alphaA: number, betaA: number): number
   return (alphaA * r) / (1 + betaA * r * r);
 }
 
-/** Saleh AM/PM, eq. (2): phase shift (rad) for input amplitude r >= 0 and coefficients aP, bP. */
+/**
+ * Saleh AM/PM, eq. (2): phase shift (rad) for input amplitude r >= 0 and coefficients aP, bP.
+ *
+ * The unit is radians. Rapp 1991 does not state the unit of Phi in the text: it is inferred from Fig. 1 (asymptote
+ * aPhi/bPhi = 0.26/0.25 = 1.04 rad = 59.6 degrees against the 0 to 60 degree axis, 42.6 degrees at +10 dB input),
+ * which is checked independently in test/refs-amplifier.test.ts.
+ */
 export function salehPhaseRad(r: number, alphaP: number, betaP: number): number {
   requireNonNegative('r', r, 'sqrt(mW)');
   requireFinite('alphaP', alphaP);
