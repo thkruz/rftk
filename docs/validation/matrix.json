@@ -2115,30 +2115,60 @@
       "quantity": "T0 = 290 K",
       "units": "K",
       "source": {
-        "publication": "Comment cites 'IEEE Std 1983 definition of T0'; inventory cites P.372",
-        "revision": "IEEE Std 1983",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise; NAWCWD TP 8347 EW and Radar Systems Engineering Handbook",
+        "revision": "P.372-16 (08/2022); 4th edition (October 2013)",
+        "section": "P.372-16 section 1.2.1 under eq. (2) (\"T0: reference temperature (K) taken as 290 K\"); TP 8347 Section 5-2 p. 5-2.4 (\"The convention for the temperature of To is set by IEEE standard to be 290K\")",
+        "equation": null,
+        "sourceException": "a conventional constant printed as text beside the definition of the external noise factor; no equation"
       },
-      "status": "Implemented",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "ITU-R P.372-16, Radio noise",
+          "revision": "P.372-16 (08/2022)",
+          "section": "1.2.1, symbol list under eq. (2)",
+          "value": "T0: reference temperature (K) taken as 290 K",
+          "origin": "Read from the Recommendation downloaded from the ITU (PDF page 6, Rec. page 4); the exported value is 290",
+          "independent": true
+        },
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+          "revision": "4th edition (October 2013)",
+          "section": "5-2, p. 5-2.4 Noise Power, kToB",
+          "value": "The convention for the temperature of To is set by IEEE standard to be 290K",
+          "origin": "Read from the handbook in the reference library; secondary source citing the IEEE convention",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "REFERENCE_TEMPERATURE_K: P.372-16 section 1.2.1 prints T0 as 290 K and TP 8347 p. 5-2.4 prints the IEEE convention of 290 K",
+          "class": "published",
+          "origin": "P.372-16 section 1.2.1 prints T0 = 290 K",
+          "independent": true,
+          "describe": [
+            "P2 link noise: reference temperature and Boltzmann constant"
+          ]
+        }
+      ],
       "tolerance": {
         "value": "exact by convention",
         "justification": "exact by convention"
       },
       "gaps": [
-        "Citation is vague (no standard number or clause). Replace with the P.372 / IEEE noise-figure convention with a section reference. The 290 K convention itself is standard.",
-        "Phase 2 batch 1: no source text for T0 = 290 K is present in the reference library (hq/references/rf); P.372 and IEEE 1983 are not available to read. Left Implemented."
+        "The IEEE standard itself (the 1983 definition cited in the source comment) was not read; P.372-16 and TP 8347 print the same 290 K."
       ],
       "deps": [],
       "auditRows": [
         "FUND-CONST-01c"
       ],
       "mathematicalDomain": "constant",
-      "testedDomain": "",
-      "limitations": [
-        "Source text not given precisely"
-      ],
+      "testedDomain": "n/a (constant compared with the printed value; used through the noise-figure and noise-temperature rows)",
+      "limitations": [],
       "defects": []
     },
     {
@@ -2194,35 +2224,37 @@
       "quantity": "dBm to dBW (-30)",
       "units": "dBW",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbmToDbw: 30 dBm = 0 dBW and 0 dBm = -30 dBW (TP 8347: 1 W = 0 dBW = 30 dBm); exact offset of 30 dB",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "exact (a 30 dB offset)",
+        "justification": "exact (a 30 dB offset)"
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "any real dBm",
+      "testedDomain": "0, 30 and -174 dBm; -Infinity passes through",
       "limitations": [],
       "defects": []
     },
@@ -2236,37 +2268,39 @@
       "quantity": "dBm to W",
       "units": null,
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbmToWatts: 30 dBm = 1 W, 0 dBm = 1 mW, 50 dBm = 100 W (TP 8347 p. 4-2.1 prints 100 W = 50 dBm)",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [
         "dbToPowerRatio"
       ],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "any real dBm",
+      "testedDomain": "0, 30, 50 dBm; NaN throws",
       "limitations": [],
       "defects": []
     },
@@ -2280,36 +2314,39 @@
       "quantity": "dB to field ratio",
       "units": null,
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
+        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2), inverted"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbToFieldRatio: 10 dB = 3.16227766016838, 20 dB = 10, -10 dB = 0.316227766016838 (mpmath); table prints 3.16 and 10",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
-      "limitations": [],
+      "mathematicalDomain": "any real dB",
+      "testedDomain": "-10, 0, 3, 10, 20 dB against the printed table and mpmath; NaN throws",
+      "limitations": [
+        "Returns a positive magnitude only."
+      ],
       "defects": []
     },
     {
@@ -2322,35 +2359,47 @@
       "quantity": "dB to power ratio",
       "units": null,
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
+        "equation": "[2] dB = 10 log (P2/P1), inverted"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbToPowerRatio: 3 dB = 1.99526231496888, 10 dB = 10, 20 dB = 100, -10 dB = 0.1 (mpmath); table prints 2.00 for 3 dB",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbToPowerRatio: -Infinity gives 0, +Infinity gives Infinity, NaN throws",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "any real dB (overflows to Infinity above about 3080 dB)",
+      "testedDomain": "-10, 0, 3, 10, 20 dB against the printed table and mpmath; +/-Infinity; NaN throws",
       "limitations": [],
       "defects": []
     },
@@ -2364,35 +2413,37 @@
       "quantity": "dBW to dBm (+30)",
       "units": "dBm",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbwToDbm: 0 dBW = 30 dBm and -204 dBW = -174 dBm (TP 8347 p. 5-2.4); exact offset of 30 dB",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "exact (a 30 dB offset)",
+        "justification": "exact (a 30 dB offset)"
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "any real dBW",
+      "testedDomain": "0, -30 and -204 dBW; +Infinity passes through",
       "limitations": [],
       "defects": []
     },
@@ -2406,37 +2457,39 @@
       "quantity": "dBW to W",
       "units": null,
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dbwToWatts: 20 dBW = 100 W, 0 dBW = 1 W, -10 dBW = 100 mW, -30 dBW = 1 mW (TP 8347 absolute power table)",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [
         "dbToPowerRatio"
       ],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "any real dBW",
+      "testedDomain": "-30, -10, 0, 20 dBW; NaN throws",
       "limitations": [],
       "defects": []
     },
@@ -2450,45 +2503,83 @@
       "quantity": "One-way non-relativistic Doppler shift, Hz (positive range rate = negative shift)",
       "units": "Hz",
       "source": {
-        "publication": "NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf, Section 2-6 (Doppler), one-way case fD = V (f/c) (ES/ESM/RWR case, line ~2310). Relativistic form: standard textbook (Einstein 1905), not in library.",
-        "revision": "",
-        "section": "Section 2-6",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (one-way case fD = V f/c, closing positive)",
+        "equation": "fRec = fXmt + V fXmt/c (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dopplerShiftHz: closing at 1 m/s on 10 GHz is +33.3564 Hz one way; TP 8347 section 2-6 prints 67 Hz per m/s two-way",
           "class": "published",
-          "origin": "test/fundamentals.test.ts 'Doppler sign': sign and zero only (analytical). No numeric value is tested. My checks: TP 8347 example (2) 10 GHz radar, aircraft closing at 500 km/h, two-way: printed \"about 9.2 kHz\" (read off a graph); rftk one-way for the same speed = 4632.83 Hz, times 2 = 9265.7 Hz (agrees within the graph reading). 8 GHz at 10 km/s: rftk -266851.28 Hz; relativistic recession from first principles (python) -266846.83 Hz; difference 4.45 Hz = 1.7e-5 relative.",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (one-way case fD = V f/c, closing positive) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: Doppler"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dopplerShiftHz: 500 km/h closing at 10 GHz is 4632.83 Hz one way (TP 8347 sample prints about 9.2 kHz two-way)",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (one-way case fD = V f/c, closing positive) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: Doppler"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dopplerShiftHz: receding gives the negative of closing, zero range rate gives exactly zero",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'Doppler sign': sign and zero only (analytical). No numeric value is tested. My checks: TP 8347 example (2) 10 GHz radar, aircraft closing at 500 km/h, two-way: printed \"about 9.2 kHz\" (read off a graph); rftk one-way for the same speed = 4632.83 Hz, times 2 = 9265.7 Hz (agrees within the graph reading). 8 GHz at 10 km/s: rftk -266851.28 Hz; relativistic recession from first principles (python) -266846.83 Hz; difference 4.45 Hz = 1.7e-5 relative.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: Doppler"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dopplerShiftHz: non-relativistic form differs from the exact relativistic shift by 0.63 Hz of 50 kHz at 7.5 km/s and 2 GHz (mpmath)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: Doppler"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "dopplerShiftHz: zero or negative carrier and non-finite range rate throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: Doppler"
+          ]
         }
       ],
       "tolerance": {
-        "value": "none stated for a numeric value.",
-        "justification": "none stated for a numeric value."
+        "value": "published: 0.5 Hz of 67 Hz (print rounds 66.7) and 100 Hz of 9.2 kHz; mpmath: abs 1e-6 Hz. The relativistic gap is bounded at 0.5 to 0.7 Hz of 50 kHz at 7.5 km/s.",
+        "justification": "published: 0.5 Hz of 67 Hz (print rounds 66.7) and 100 Hz of 9.2 kHz; mpmath: abs 1e-6 Hz. The relativistic gap is bounded at 0.5 to 0.7 Hz of 50 kHz at 7.5 km/s."
       },
-      "gaps": [
-        "Add a numeric test (10 GHz, 138.889 m/s -> 4632.83 Hz one-way) and one against the relativistic form with a stated tolerance; decide whether to throw for |v| >= c."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "PROP-DOPPLER-01"
       ],
-      "mathematicalDomain": "carrier > 0, range rate finite; |v| << c assumed, no check for |v| >= c.",
-      "testedDomain": "sign and zero only; |v| near c not tested.",
+      "mathematicalDomain": "carrier > 0, finite range rate; non-relativistic (valid for |v| << c)",
+      "testedDomain": "1 m/s and 500 km/h at 10 GHz, 7.5 km/s at 2 GHz both signs, zero range rate; zero carrier and non-finite range rate throw",
       "limitations": [
-        "Docstring corrected 2026-12-14: first-order error against the exact relativistic shift is about v/(2c), 1.7e-5 at 10 km/s (it said 3e-5). No numerical change."
+        "Non-relativistic: relative error about v/(2c) against the exact relativistic shift (0.63 Hz of 50 kHz at 7.5 km/s).",
+        "Sign convention differs from the source: rftk takes positive range rate as receding (negative shift); TP 8347 takes closing as positive."
       ],
       "defects": []
     },
@@ -2502,36 +2593,50 @@
       "quantity": "Field (voltage) ratio magnitude to dB, 20 log10|r|",
       "units": "dB",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
+        "equation": "20 log voltage or current ratio (unnumbered, derived pp. 2-4.1 to 2-4.2); Kuphaldt, Lessons in Electric Circuits Vol. V, 4th ed., section 1.9 prints A_V(dB) = 20 log A_V"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "fieldRatioToDb: 20 log scaling, table prints 3.16 = 10 dB, 10 = 20 dB, 1.41 = 3 dB; 2 = 6.0206 dB (mpmath)",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "fieldRatioToDb: sign is ignored (magnitude), zero is -Infinity, non-finite input throws",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
-      "limitations": [],
+      "mathematicalDomain": "finite ratio, sign ignored (magnitude)",
+      "testedDomain": "ratios 1, 1.41, 2, 3.16, 10 and -10; 0 gives -Infinity; infinity and NaN throw",
+      "limitations": [
+        "The sign of the ratio is dropped (magnitude), so a phase inversion is not visible."
+      ],
       "defects": []
     },
     {
@@ -2544,28 +2649,86 @@
       "quantity": "Free-space path loss between isotropic antennas, dB",
       "units": "dB",
       "source": {
-        "publication": "ITU-R P.525-4 (2019) free-space basic transmission loss, 20 log10(4 pi d / lambda); equation number not rechecked because P.525 is not in the HQ library. Corroborated by NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf, one-way free space loss eq. [9], 20 log10(4 pi f R / c).",
-        "revision": "P.525-4",
-        "section": "",
-        "equation": "equation number not rechecked be"
+        "publication": "ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347",
+        "revision": "P.525-4 (08/2019); 4th edition (October 2013)",
+        "section": "P.525-4 section 2.2 (free-space basic transmission loss); TP 8347 Section 4-3 pp. 4-3.3 to 4-3.4 eq. [9] and [11]",
+        "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)"
       },
       "status": "Implemented",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: TP 8347 prints 155.3 dB at 7.5 GHz and 100 NM (185 200 m); mpmath P.525-4 eq. 3 gives 155.30182814",
+          "class": "published",
+          "origin": "TP 8347 p. 4-3.4 (155.3 dB at 7.5 GHz and 100 NM) and p. 4-3.9 (136.25 and 139.17 dB at 31 km); P.525-4 eq. (4) within its rounded constant; mpmath eq. (3)",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: TP 8347 p. 4-3.9 prints 136.25 dB at 5 GHz and 139.17 dB at 7 GHz for 31 km",
+          "class": "published",
+          "origin": "TP 8347 p. 4-3.4 (155.3 dB at 7.5 GHz and 100 NM) and p. 4-3.9 (136.25 and 139.17 dB at 31 km); P.525-4 eq. (4) within its rounded constant; mpmath eq. (3)",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: P.525-4 eq. 4 (32.4 + 20 log f MHz + 20 log d km) agrees within its rounded constant at 1 GHz, 1 km",
+          "class": "published",
+          "origin": "TP 8347 p. 4-3.4 (155.3 dB at 7.5 GHz and 100 NM) and p. 4-3.9 (136.25 and 139.17 dB at 31 km); P.525-4 eq. (4) within its rounded constant; mpmath eq. (3)",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: adds 6.0206 dB per doubling of distance and of frequency (20 log 2, mpmath)",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'FSPL: 4 GHz at 35,786 km = 195.5632462 dB' expected 195.5632462003662 from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src) (independent). Analytical: doubling distance or frequency adds 6.0206 dB. My own check (python -I, from the equation, exact c): 1 GHz at 1 km = 92.44778322 dB; rftk gives 92.44778322188337 (agrees to 1e-12); the textbook 32.45 + 20 log d_km + 20 log f_MHz gives 92.45 (0.002 dB lower precision constant, expected).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: zero, negative and NaN distance or frequency throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "freeSpacePathLossDb: below lambda/(4 pi) the formula returns a negative loss with no guard (1 GHz, 0.01 m = -7.5522 dB)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 dB, rel 1e-12: closed form against 40-digit reference.",
-        "justification": "abs 1e-10 dB, rel 1e-12: closed form against 40-digit reference."
+        "value": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB",
+        "justification": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB"
       },
       "gaps": [
-        "Pin P.525 equation number; add a near-field guard or documented minimum d/lambda test (value is negative for d < lambda/(4 pi))."
+        "Decision for Ted: add a near-field guard (throw or clamp at 0 dB), or document the far-field limit as the domain. The row stays Implemented until the guard or the documented domain is decided."
       ],
       "deps": [
         "wavelengthM (not used; own c)"
@@ -2573,16 +2736,22 @@
       "auditRows": [
         "FUND-FSPL"
       ],
-      "mathematicalDomain": "Far field, free space, d > 0 and f > 0 (throws otherwise). Not checked: d >> lambda is documented but not enforced; below roughly 2 lambda the value goes negative.",
-      "testedDomain": "doubling tests yes; near-field limit no; invalid input throws yes.",
+      "mathematicalDomain": "d > 0, f > 0; the P.525 expression is a far-field result and goes negative for d < lambda/(4 pi), where it has no physical meaning",
+      "testedDomain": "1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f; zero, negative and NaN inputs throw",
       "limitations": [
-        "Exact SI c used; inventory FUND-FSPL / PROP-FSPL-01 cites 32.45 form that differs by 0.0022 dB at 1 GHz 1 km (constant 32.4478 vs 32.45)."
+        "Far-field only; atmospheric and ground effects are separate."
       ],
       "downgrade": {
         "from": "Verified",
-        "reason": "P.525 equation number never checked (P.525 not in hand); the value is negative for d < lambda/(4 pi) with no guard."
+        "reason": "Source and published checks now in place (P.525-4 eq. 3, TP 8347 worked examples); stays below Verified only because of the unguarded near-field behaviour recorded in defects."
       },
-      "defects": []
+      "defects": [
+        {
+          "summary": "No near-field guard: freeSpacePathLossDb returns a negative loss (gain) for d < lambda/(4 pi), e.g. 1 GHz at 0.01 m gives -7.5522 dB. P.525 eq. (3) is a far-field expression.",
+          "inDomain": false,
+          "evidence": "test/p2-core-fundamentals.test.ts: \"freeSpacePathLossDb: below lambda/(4 pi) the formula returns a negative loss with no guard (1 GHz, 0.01 m = -7.5522 dB)\"; mpmath -7.552216778116626"
+        }
+      ]
     },
     {
       "id": "mismatchForResistiveLoad",
@@ -2594,42 +2763,63 @@
       "quantity": "|Gamma| = |ZL - Z0|/(ZL + Z0) for a real load, with the derived mismatch set",
       "units": null,
       "source": {
-        "publication": "Reflection/VSWR/return/mismatch relations: VSWR = (1+|G|)/(1-|G|), RL = -20 log|G|, ML = -10 log(1-|G|^2). HQ concepts/standing-wave-ratio.md; NEETS 10 ch. 3; TP 8347 VSWR / reflection coefficient / return loss / mismatch loss table (Section 6-2 per its table of contents, line 208). Resistive-load reflection coefficient: transmission-line theory, NEETS 10 ch. 3.",
-        "revision": "",
-        "section": "ch. 3",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 6-2 VSWR, p. 6-2.1 (gamma); library extract of TP 8347 prints 50 ohm with a 100 ohm resistive load as gamma 1/3 and about 11 percent reflected power; Kuphaldt Vol. II AC ch. 14 prints SWR = larger of ZL/Z0 or Z0/ZL",
+        "equation": "gamma = (ZL - Z0)/(ZL + Z0) (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchForResistiveLoad: 100 ohm on 50 ohm gives gamma 1/3 and 11.1 percent reflected power (library extract of TP 8347)",
           "class": "published",
-          "origin": "test/fundamentals.test.ts 75 ohm on 50 ohm: gamma 0.2, fraction 0.04, VSWR 1.5 (published worked example in the HQ SWR concept note citing NEETS 10 ch. 3); open circuit and short tested.",
-          "derivedBy": "named-in-audit"
+          "origin": "Gamma 1/3 for 100 ohm on 50 ohm is printed in the TP 8347 library extract; the mismatch loss follows from the printed equation.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchForResistiveLoad: 75 ohm on 50 ohm gives gamma 0.2 and 0.17728767 dB; 50 ohm load is a perfect match",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchForResistiveLoad: short circuit and open circuit both reflect everything, invalid resistances throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 / rel 1e-12 (exact rational values).",
-        "justification": "abs 1e-10 / rel 1e-12 (exact rational values)."
+        "value": "abs 1e-12 against mpmath; 0.001 against the printed percentages",
+        "justification": "abs 1e-12 against mpmath; 0.001 against the printed percentages"
       },
-      "gaps": [
-        "Complex load impedance (reactive) is Missing (see inventory ANT-MISMATCH-01)."
-      ],
+      "gaps": [],
       "deps": [
         "mismatchFromReflection"
       ],
       "auditRows": [
         "ANT-MISMATCH-01"
       ],
-      "mathematicalDomain": "Z0 > 0; load >= 0 or +Infinity (open); real impedances only.",
-      "testedDomain": "yes: open, short, matched.",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source is an HQ teaching note plus NEETS 10 chapter 3 with no section or equation located."
-      },
+      "mathematicalDomain": "load >= 0 (Infinity = open), Z0 > 0, real impedances only",
+      "testedDomain": "100, 75, 50 ohm on 50 ohm; short and open circuit; negative load and zero Z0 throw",
+      "limitations": [
+        "Real load on a lossless real line only."
+      ],
       "defects": []
     },
     {
@@ -2642,45 +2832,72 @@
       "quantity": "VSWR, return loss, mismatch loss, reflected fraction from |Gamma|",
       "units": null,
       "source": {
-        "publication": "Reflection/VSWR/return/mismatch relations: VSWR = (1+|G|)/(1-|G|), RL = -20 log|G|, ML = -10 log(1-|G|^2). HQ concepts/standing-wave-ratio.md; NEETS 10 ch. 3; TP 8347 VSWR / reflection coefficient / return loss / mismatch loss table (Section 6-2 per its table of contents, line 208).",
-        "revision": "",
-        "section": "ch. 3",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 6-2 VSWR, return loss and mismatch loss, p. 6-2.1",
+        "equation": "Mismatch Loss = -10 log (1 - gamma^2); Return Loss = -20 log gamma (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchFromReflection: TP 8347 prints VSWR 2 as gamma 0.333, mismatch loss 0.51 dB, return loss 9.54 dB (exact 0.5115252, 9.5424251)",
           "class": "published",
-          "origin": "test/fundamentals.test.ts: |Gamma| 0.2 -> VSWR 1.5, reflected fraction 0.04 (published example, HQ concept note and NEETS 10); matched, open limits. Return loss and mismatch loss for a nonzero |Gamma| have no test value. My check (python formulas): G = 1/3 -> RL 9.5424 dB (TP 8347 prints \"2:1 VSWR = 9.5 dB return loss\", agrees), G = 0.2 -> RL 13.9794 dB, ML 0.17729 dB; rftk returns 13.979400086720375 and 0.17728766960431602 (agree).",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 6-2 VSWR, return loss and mismatch loss, p. 6-2.1 and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchFromReflection: TP 8347 mismatch-loss column at VSWR 1.25, 1.5, 3, 4, 5, 10, 20, 100 within print resolution",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 6-2 VSWR, return loss and mismatch loss, p. 6-2.1 and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchFromReflection: perfect match gives 0 dB loss and infinite return loss, total reflection gives infinite mismatch loss and infinite VSWR",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: |Gamma| 0.2 -> VSWR 1.5, reflected fraction 0.04 (published example, HQ concept note and NEETS 10); matched, open limits. Return loss and mismatch loss for a nonzero |Gamma| have no test value. My check (python formulas): G = 1/3 -> RL 9.5424 dB (TP 8347 prints \"2:1 VSWR = 9.5 dB return loss\", agrees), G = 0.2 -> RL 13.9794 dB, ML 0.17729 dB; rftk returns 13.979400086720375 and 0.17728766960431602 (agree).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "mismatchFromReflection: gamma outside [0, 1] and NaN throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-10 on gamma/fraction/vswr",
-        "justification": "closed forms."
+        "value": "abs 0.0006 to 0.06 dB against the printed mismatch-loss column (print resolution); abs 1e-12 against mpmath",
+        "justification": "abs 0.0006 to 0.06 dB against the printed mismatch-loss column (print resolution); abs 1e-12 against mpmath"
       },
-      "gaps": [
-        "Add return-loss and mismatch-loss expected values for a nonzero |Gamma| (the 9.5 dB at 2:1 from TP 8347 is a published anchor, and G=0.2 gives 13.9794 / 0.1773 dB)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-MISMATCH-01"
       ],
-      "mathematicalDomain": "|Gamma| in [0, 1], else RftkDomainError; magnitude only (no phase, no complex impedance).",
-      "testedDomain": "yes: 0, 1 (open/short), out-of-range throws.",
+      "mathematicalDomain": "gamma in [0, 1]",
+      "testedDomain": "gamma 0, 0.2, 1/3, VSWR 1.25 to 100 table values, 1; outside [0, 1] and NaN throw",
       "limitations": [
-        "Mismatch loss here is the single-port available-power value 1-|G|^2; it ignores interaction between two mismatched ports (see ANT-MISMATCH-01 gap in inventory: complex-impedance version missing)."
+        "returnLossDb is -0 at gamma 1 (signed zero, same value).",
+        "Magnitude only, no phase or complex impedance."
       ],
       "defects": []
     },
@@ -2694,35 +2911,47 @@
       "quantity": "Power ratio to dB",
       "units": "dB",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4)",
+        "equation": "[2] dB = 10 log (P2/P1)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "powerRatioToDb: TP 8347 decibel table prints 3 dB = 2.00, 10 dB = 10.0, 20 dB = 100 as power ratios",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (decibel table p. 2-4.3, absolute power table p. 2-4.4) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "powerRatioToDb: zero ratio is -Infinity, negative and NaN ratios throw",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "ratio >= 0 (0 gives -Infinity)",
+      "testedDomain": "ratios 1, 2, 10, 100 against the printed table; ratio 0 gives -Infinity; negative and NaN throw",
       "limitations": [],
       "defects": []
     },
@@ -2736,48 +2965,61 @@
       "quantity": "|Gamma| from VSWR",
       "units": null,
       "source": {
-        "publication": "Reflection/VSWR/return/mismatch relations: VSWR = (1+|G|)/(1-|G|), RL = -20 log|G|, ML = -10 log(1-|G|^2). HQ concepts/standing-wave-ratio.md; NEETS 10 ch. 3; TP 8347 VSWR / reflection coefficient / return loss / mismatch loss table (Section 6-2 per its table of contents, line 208).",
-        "revision": "",
-        "section": "ch. 3",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 6-2 VSWR table, p. 6-2.1: reflection coefficient = (VSWR - 1)/(VSWR + 1)",
+        "equation": "gamma = (VSWR - 1)/(VSWR + 1) (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "reflectionFromVswr: TP 8347 p. 6-2.1 table prints gamma 0.333 at VSWR 2, 0.500 at 3, 0.600 at 4, 0.818 at 10, 0.905 at 20",
           "class": "published",
-          "origin": "test/fundamentals.test.ts: VSWR 1.5 -> 0.2 (published example, exact rational); VSWR 1 and Infinity limits.",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 6-2 VSWR table, p. 6-2.1: reflection coefficient = (VSWR - 1)/(VSWR + 1) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "reflectionFromVswr: exact values 1/3 at 2, 0.2 at 1.5, 0.6666666667 at 5 (mpmath); VSWR 1 is 0, Infinity is 1",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: VSWR 1.5 -> 0.2 (published example, exact rational); VSWR 1 and Infinity limits.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "reflectionFromVswr: VSWR below 1 and NaN throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: mismatch, reflection and VSWR"
+          ]
         }
       ],
       "tolerance": {
-        "value": "15 digits",
-        "justification": "exact rational."
+        "value": "abs 0.0005 (three printed digits) for table values; abs 1e-15 for exact fractions",
+        "justification": "abs 0.0005 (three printed digits) for table values; abs 1e-15 for exact fractions"
       },
-      "gaps": [
-        "none beyond a second published point (TP 8347: VSWR 2:1 -> 9.5 dB RL implies |Gamma| = 1/3)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-MISMATCH-01"
       ],
-      "mathematicalDomain": "VSWR >= 1 (NaN and < 1 throw); +Infinity gives 1.",
-      "testedDomain": "yes.",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source is an HQ teaching note plus NEETS 10 chapter 3 with no section or equation located."
-      },
+      "mathematicalDomain": "VSWR >= 1 (Infinity gives 1)",
+      "testedDomain": "VSWR 1, 1.25, 1.5, 2, 3, 4, 5, 10, 20, 100 and Infinity; below 1 and NaN throw",
+      "limitations": [
+        "The printed VSWR 1.9 row (gamma 0.316, mismatch loss 0.458 dB) does not match (VSWR - 1)/(VSWR + 1) = 0.3103 and 0.4398 dB; it appears to be a misprint in the table and is not used."
+      ],
       "defects": []
     },
     {
@@ -2790,37 +3032,39 @@
       "quantity": "W to dBm (+30 dB offset)",
       "units": "dBm",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "wattsToDbm: TP 8347 prints 1 W = 30 dBm and 10 W = 40 dBm; 1 mW = 0 dBm, 100 W = 50 dBm",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [
         "powerRatioToDb"
       ],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "watts >= 0",
+      "testedDomain": "1 mW, 1 W, 10 W, 100 W; 0 gives -Infinity; negative throws",
       "limitations": [],
       "defects": []
     },
@@ -2834,37 +3078,39 @@
       "quantity": "W to dBW",
       "units": "dBW",
       "source": {
-        "publication": "Definition: 10 log10 (power), 20 log10 (field). ITU-R V.574 is cited in docs/inventory (FUND-DB-01) but not pinned to revision or section and is not in the HQ library; revision not checked.",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table)",
+        "equation": null,
+        "sourceException": "unit definitions (dBW referenced to 1 W, dBm to 1 mW; 1 W = 0 dBW = 30 dBm) printed as text and in a table, no numbered equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/fundamentals.test.ts 'analytical limits and properties': 3 dB <-> 1.99526 power ratio, 6 dB field ratio, 1 W = 0 dBW = 30 dBm; expected values are hand-written closed-form constants (analytical), not from rftk. Property tests (fast-check, seeded) check round trips.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "wattsToDbw: TP 8347 absolute power table prints 100 W = 20 dBW, 1 W = 0 dBW, 100 mW = -10 dBW, 1 mW = -30 dBW",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 2-4 Decibel, p. 2-4.2 (dBm referenced to 1 mW, dBW to 1 W) and p. 2-4.4 (absolute power table) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: decibel conversions"
+          ]
         }
       ],
       "tolerance": {
-        "value": "toBeCloseTo 15 digits on 1.99526...",
-        "justification": "exact closed form so a double-precision tolerance is justified."
+        "value": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12.",
+        "justification": "published values: print resolution of the source; mpmath values: abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Pin the definition to a retrievable source (ISO 80000-3 or ITU-R V.574-5 section) and add a mpmath-generated vector table (values spanning -300 to +300 dB) to validation/benchmarks/fundamentals.py; today the expected values are hand constants (1.9952623149688795 = 10^0.3, which I re-derived in python, matches)."
-      ],
+      "gaps": [],
       "deps": [
         "powerRatioToDb"
       ],
       "auditRows": [
         "FUND-DB-01"
       ],
-      "mathematicalDomain": "Power ratio >= 0 (0 gives -Infinity, negative throws RftkDomainError); dB inputs any finite or +-Infinity, NaN throws.",
-      "testedDomain": "yes: 0 W (-Infinity), NaN and negative throw (invalid-input test).",
+      "mathematicalDomain": "watts >= 0",
+      "testedDomain": "1 mW, 100 mW, 1 W, 100 W; 0 gives -Infinity; negative and NaN throw",
       "limitations": [],
       "defects": []
     },
@@ -2878,37 +3124,49 @@
       "quantity": "Free-space wavelength c/f, m",
       "units": "m",
       "source": {
-        "publication": "lambda = c/f with c = 299 792 458 m/s exact (SI definition, 2019 SI brochure). Same relation in TP 8347 free-space-loss derivation (eq. [7]-[9]).",
-        "revision": "",
-        "section": "",
-        "equation": "eq."
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 2-3 (p. 2-3.1): f = c/lambda, lambda = c/f",
+        "equation": "lambda = c/f (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "wavelengthM: c/f with the defined c, 10 GHz = 0.0299792458 m and 1 Hz = 299792458 m; TP 8347 p. 2-3.1 prints 3 cm at 10 GHz",
+          "class": "published",
+          "origin": "TP 8347 p. 2-3.1 prints 30/f(GHz) cm, 3 cm at 10 GHz; the defined c = 299792458 m/s gives the exact value.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-core-fundamentals.test.ts",
+          "testName": "wavelengthM: zero, negative and NaN frequency throw",
           "class": "analytical",
-          "origin": "Indirect: test/antenna.test.ts beamwidth (0.0749481145 m at 4 GHz hand-calculated) and FSPL benchmark use it. No dedicated test with an independent value.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 core fundamentals: wavelength and free-space loss"
+          ]
         }
       ],
       "tolerance": {
-        "value": "closed form",
-        "justification": "double precision."
+        "value": "abs 1e-14 m for the c/f value; 1e-4 m against the 3 cm printed for 10 GHz (printed with c = 3e8)",
+        "justification": "abs 1e-14 m for the c/f value; 1e-4 m against the 3 cm printed for 10 GHz (printed with c = 3e8)"
       },
-      "gaps": [
-        "Add a direct test with an independent value (c/f at 1 GHz = 0.299792458 m, exact decimal)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FUND-FREQ-01"
       ],
-      "mathematicalDomain": "frequency > 0 Hz, finite (requirePositive throws otherwise); vacuum (no refractive index).",
-      "testedDomain": "no direct test.",
+      "mathematicalDomain": "frequency > 0 Hz",
+      "testedDomain": "1 Hz, 1 GHz and 10 GHz; zero, negative and NaN throw",
       "limitations": [
-        "Vacuum value; troposphere refractive index (about 1.0003) changes wavelength by 0.03 percent and is not modelled here (outside intent)."
+        "Vacuum wavelength only; no refractive index."
       ],
       "defects": []
     },
@@ -4856,7 +5114,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "Published worked example."
+        "Published worked example.",
+        "Phase 2 batch 2: no readable source printing C/(N+I) = 1/(1/(C/N) + 1/(C/I)) was found. Left Implemented."
       ],
       "deps": [],
       "auditRows": [
@@ -4898,7 +5157,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "As above."
+        "As above.",
+        "Phase 2 batch 2: no readable source printing the C/(N+I) combination was found. Left Implemented."
       ],
       "deps": [
         "carrierToNoisePlusInterference"
@@ -4942,7 +5202,8 @@
         "justification": "exact arithmetic."
       },
       "gaps": [
-        "Cite the interference model the assumption comes from (and its validity for shaped spectra, e.g. root-raised-cosine); a published adjacent-channel example; adjacent-channel rejection is delegated to the caller."
+        "Cite the interference model the assumption comes from (and its validity for shaped spectra, e.g. root-raised-cosine); a published adjacent-channel example; adjacent-channel rejection is delegated to the caller.",
+        "Phase 2 batch 2: the flat-PSD overlap model is a modelling judgement and no source was found. Question for Ted: accept a flat power spectral density across the interferer bandwidth as the documented model, with the source exception stating that? Skipped."
       ],
       "deps": [
         "spectralOverlapHz"
@@ -4967,34 +5228,51 @@
       "quantity": "Overlap width of two bands, Hz",
       "units": "Hz",
       "source": {
-        "publication": "Interval intersection (geometry). No RF standard required.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Interval intersection (no publication)",
+        "revision": "n/a",
+        "section": "n/a",
+        "equation": null,
+        "sourceException": "geometry: the overlap of two intervals centred at f1 and f2 is max(0, min(upper) - max(lower)); no publication prints it"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "spectralOverlapHz: the intersection of 8..12 MHz and 10..16 MHz is 2 MHz, symmetric; disjoint and touching bands give 0",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts: [analytical] symmetric and equals the interval intersection; full, none, partial overlaps.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link: EIRP and spectral overlap"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "spectralOverlapHz: a contained band overlaps by its own width, a zero-width band overlaps by 0, invalid bands throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link: EIRP and spectral overlap"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact arithmetic.",
-        "justification": "exact arithmetic."
+        "value": "exact",
+        "justification": "exact"
       },
       "gaps": [],
       "deps": [],
       "auditRows": [
         "INTF-CI-01"
       ],
-      "mathematicalDomain": "centre finite; bandwidth >= 0.",
-      "testedDomain": "yes.",
-      "limitations": [],
+      "mathematicalDomain": "finite centres, bandwidth >= 0",
+      "testedDomain": "8..12 and 10..16 MHz (both orders), disjoint, touching, contained, zero-width bands; negative width and NaN centre throw",
+      "limitations": [
+        "Says nothing about spectral shape; interferencePowerInBandW (Unverified) adds the flat-PSD assumption."
+      ],
       "defects": []
     },
     {
@@ -5035,6 +5313,17 @@
           "value": "k = 1.380 649 x 10^-23 J K^-1 (exact); 10 log10(k) = -228.5992 dBW/(K Hz)",
           "origin": "The input constant",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "BOLTZMANN_DBW_PER_K_HZ: 10 log10(1.380649e-23) = -228.599167173218 dBW/K/Hz (mpmath); P.372 prints -204 dBW at 290 K",
+          "class": "published",
+          "origin": "P.372-16 eq. (6) prints -204 dBW = 10 log k T0",
+          "independent": true,
+          "describe": [
+            "P2 link noise: reference temperature and Boltzmann constant"
+          ]
         }
       ],
       "tolerance": {
@@ -5063,36 +5352,49 @@
       "quantity": "C/N = C/N0 - 10 log10(B)",
       "units": "dB",
       "source": {
-        "publication": "Definition.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R S.733-1, Determination of the G/T ratio",
+        "revision": "S.733-1 (1993)",
+        "section": "Annex 2 section 2: r = (C + k Tsat B + k T B)/(k T B), noise power kTB over bandwidth B",
+        "equation": null,
+        "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "carrierToNoiseDb: 70 dB-Hz in 36 MHz is -5.563025008 dB (C / kTB, mpmath); a 1 Hz bandwidth leaves C/N0 unchanged",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: doubling B lowers C/N by 3.0103 dB; 1 dB more loss removes 1 dB (analytical).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: carrier to noise ratios"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "carrierToNoiseDb: zero or negative bandwidth and non-finite C/N0 throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: carrier to noise ratios"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "abs 1e-10 dB (mpmath)",
+        "justification": "abs 1e-10 dB (mpmath)"
       },
       "gaps": [],
       "deps": [],
       "auditRows": [
         "LINK-CN0-01"
       ],
-      "mathematicalDomain": "B > 0.",
-      "testedDomain": "invalid only.",
-      "limitations": [
-        "B must be the equivalent noise bandwidth (caller)."
-      ],
+      "mathematicalDomain": "C/N0 finite, bandwidth > 0 Hz",
+      "testedDomain": "70 dB-Hz in 36 MHz and in 1 Hz; zero and negative bandwidth and NaN C/N0 throw",
+      "limitations": [],
       "defects": []
     },
     {
@@ -5105,38 +5407,53 @@
       "quantity": "C/N0 = C - 10 log10(k Tsys), dB-Hz",
       "units": "dB",
       "source": {
-        "publication": "Standard link-budget definition; k exact.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R S.738, Procedures for determining the performance of satellite links; NAWCWD TP 8347",
+        "revision": "S.738-0 (1992); TP 8347 4th ed.",
+        "section": "S.738 section 2.2.2 defines (C/N0) as a carrier-to-noise density ratio; TP 8347 p. 5-2.4 gives noise power per Hz as k T",
+        "equation": null,
+        "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "carrierToNoiseDensityDbHz: -150 dBW over 100 K is 58.59916717 dB-Hz and -120 dBW over 290 K is 83.97518719 dB-Hz (C / kT, mpmath)",
           "class": "analytical",
-          "origin": "Called in test/fundamentals.test.ts (kTB/C-N0 chain with mpmath values); kTB constant verified.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: carrier to noise ratios"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "carrierToNoiseDensityDbHz: raising the temperature tenfold lowers C/N0 by exactly 10 dB, zero temperature and NaN carrier throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: carrier to noise ratios"
+          ]
         }
       ],
       "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
+        "value": "abs 1e-10 dB-Hz (mpmath)",
+        "justification": "abs 1e-10 dB-Hz (mpmath)"
       },
-      "gaps": [
-        "Direct test from an independent hand calculation."
-      ],
+      "gaps": [],
       "deps": [
         "noiseDensityDbwPerHz"
       ],
       "auditRows": [
         "LINK-CN0-01"
       ],
-      "mathematicalDomain": "T > 0.",
-      "testedDomain": "no.",
-      "limitations": [],
+      "mathematicalDomain": "carrier finite, temperature > 0 K",
+      "testedDomain": "-150 dBW over 100 K, -120 dBW over 290 K, a tenfold temperature step; zero temperature and NaN carrier throw",
+      "limitations": [
+        "Only thermal noise; interference and intermodulation are separate rows."
+      ],
       "defects": []
     },
     {
@@ -5149,42 +5466,83 @@
       "quantity": "Friis noise-temperature cascade, total gain and Te",
       "units": null,
       "source": {
-        "publication": "H. T. Friis, \"Noise figures of radio receivers\", Proc. IRE 32(7), 1944, Te = T1 + T2/G1 + T3/(G1 G2); same relation in TP 8347 receiver sensitivity discussion. Not in library as a primary source.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eqs. (1) and (5)",
+        "equation": "(1): f = fa + (fc - 1) + lc (ft - 1) + lc lt (fr - 1); (5): f = fa - 1 + fc ft fr"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "cascadeNoise: P.372 eq. 5 for a 1 dB feeder at T0 then a 50 K LNA gives Te = T0 (lc fr - 1) = 138.03464001 K",
+          "class": "published",
+          "origin": "Eq. (1) and (5) of P.372-16 evaluated in noise-factor form in validation/benchmarks/link-core-p2.py with feeder gain 1/lc; the stage temperatures are rftk-side inputs written as (l - 1) T0.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "cascadeNoise: P.372 eq. 5 for 1 dB and 0.5 dB feeders at T0 then a 50 K receiver gives Te = T0 (lc lt fr - 1) = 190.26276517 K",
+          "class": "published",
+          "origin": "Eq. (1) and (5) of P.372-16 evaluated in noise-factor form in validation/benchmarks/link-core-p2.py with feeder gain 1/lc; the stage temperatures are rftk-side inputs written as (l - 1) T0.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "cascadeNoise: P.372 eq. 1 (noise-factor form) for feeder, 50 K / 20 dB LNA, 400 K receiver gives 143.0703416572 K and 19 dB",
+          "class": "published",
+          "origin": "Eq. (1) and (5) of P.372-16 evaluated in noise-factor form in validation/benchmarks/link-core-p2.py with feeder gain 1/lc; the stage temperatures are rftk-side inputs written as (l - 1) T0.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "cascadeNoise: Friis for a 30 K / 15 dB stage then a 120 K stage gives 33.7947331922 K",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: two cascades (feed + LNA 138.03464001001686 K; three-stage 50.01102374467254 K) from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src), written from the Friis equation. Ordering test (LNA first beats lossy first).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "cascadeNoise: a single stage returns itself, an empty list and negative stage temperatures throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 / rel 1e-12.",
-        "justification": "abs 1e-10 / rel 1e-12."
+        "value": "abs 1e-9 K",
+        "justification": "abs 1e-9 K"
       },
-      "gaps": [
-        "Published worked example (e.g. a textbook five-stage receiver) and a stage with gain < 1 passive plus mismatch."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "NOISE-CASCADE-02"
       ],
-      "mathematicalDomain": "at least one stage; finite gains; Te >= 0; no mismatch and no bandwidth effects.",
-      "testedDomain": "yes: empty throws; ordering; large gain.",
+      "mathematicalDomain": "at least one stage, finite gains, noise temperature >= 0",
+      "testedDomain": "lossy feeders at T0 followed by an LNA (eq. 5), feeder + LNA + receiver (eq. 1), two active stages, a single stage; empty list, negative temperature and NaN gain throw",
       "limitations": [
-        "Friis cascade assumes matched stages; unmatched interfaces change the result."
+        "Matched stages, no mismatch or interstage reflections."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Textbook relation (Friis, IRE noise-figure definition, Pozar) with no section or equation located."
-      },
       "defects": []
     },
     {
@@ -5217,7 +5575,9 @@
         "value": "abs 1e-10 / rel 1e-12.",
         "justification": "abs 1e-10 / rel 1e-12."
       },
-      "gaps": [],
+      "gaps": [
+        "Phase 2 batch 2: no readable source printing the reciprocal-sum combination of C/N ratios was found (S.738 eq. (3) gives a ratio of C/N0 values, not the sum). Left Implemented."
+      ],
       "deps": [],
       "auditRows": [
         "FUND-DB-03"
@@ -5270,7 +5630,8 @@
         "justification": "n/a."
       },
       "gaps": [
-        "Direct test."
+        "Direct test.",
+        "Phase 2 batch 2: no readable source for Eb/N0 = C/N0 - 10 log Rb was found in the reference library or among public ITU texts fetched (S.733, S.738, P.372, P.525). Left Implemented."
       ],
       "deps": [],
       "auditRows": [
@@ -5291,35 +5652,48 @@
       "quantity": "G/T, dB/K",
       "units": "dB",
       "source": {
-        "publication": "Definition G - 10 log10(Tsys), standard link-budget practice (Maral and Bousquet; Pratt).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R S.733-1, Determination of the G/T ratio for earth stations operating in the fixed-satellite service",
+        "revision": "S.733-1 (1993)",
+        "section": "considering a): the primary figure of merit is the ratio of antenna power gain to system noise temperature",
+        "equation": null,
+        "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "gOverTDbPerK: 40 dBi over 100 K is 20 dB/K and 30 dBi over 290 K is 5.37602002 dB/K; S.733-1 defines G/T as antenna gain over system temperature",
           "class": "analytical",
-          "origin": "No dedicated test found (used in the transponder hand calculation test as an input only).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "gOverTDbPerK: zero or negative temperature and non-finite gain throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
         }
       ],
       "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
+        "value": "abs 1e-12 dB/K (mpmath)",
+        "justification": "abs 1e-12 dB/K (mpmath)"
       },
-      "gaps": [
-        "Add a test with an independent value (e.g. 45 dBi, 100 K = 25 dB/K)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-GT-01"
       ],
-      "mathematicalDomain": "T > 0.",
-      "testedDomain": "no.",
+      "mathematicalDomain": "gain finite, temperature > 0 K",
+      "testedDomain": "40 dBi over 100 K and 30 dBi over 290 K; zero, negative temperature and NaN gain throw",
       "limitations": [],
       "defects": []
     },
@@ -5333,37 +5707,49 @@
       "quantity": "Noise spectral density kT, dBW/Hz",
       "units": "Hz",
       "source": {
-        "publication": "k = 1.380649e-23 J/K exact (2019 SI); T0 = 290 K (IEEE standard noise-figure reference; also ITU-R P.372). TP 8347 line ~8420 gives Smin = (S/N)min k T0 B NF with k = 1.38e-23 and T0 = 290 K.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise; NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "P.372-16 (08/2022); 4th edition (October 2013)",
+        "section": "P.372-16 section 1.2.1 eq. (6): Pn = Fa + B - 204 dBW; TP 8347 p. 5-2.4",
+        "equation": "(6) with N0 = k T (eq. (2) and (9))"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseDensityDbwPerHz: 290 K is -203.97518719 dBW/Hz (P.372 eq. 6 prints -204), 100 K is -208.59916717, 2.7 K is -224.28552953",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. P.372-16 section 1.2.1 eq. (6): Pn = Fa + B - 204 dBW; TP 8347 p. 5-2.4 and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseDensityDbwPerHz: zero, negative and NaN temperature throw",
           "class": "analytical",
-          "origin": "No direct test; follows from the verified constant plus 10 log T. My python: 290 K -> -203.9760 dBW/Hz; rftk consistent with kTB benchmark.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
         }
       ],
       "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
+        "value": "published 0.03 dB (printed -204 is rounded from -203.975); mpmath abs 1e-10 dB",
+        "justification": "published 0.03 dB (printed -204 is rounded from -203.975); mpmath abs 1e-10 dB"
       },
-      "gaps": [
-        "Add a direct test (290 K = -203.976 dBW/Hz = -173.976 dBm/Hz)."
-      ],
+      "gaps": [],
       "deps": [
         "BOLTZMANN_DBW_PER_K_HZ"
       ],
       "auditRows": [
         "NOISE-KTB-01"
       ],
-      "mathematicalDomain": "T > 0 K (zero throws).",
-      "testedDomain": "no.",
+      "mathematicalDomain": "T > 0 K",
+      "testedDomain": "290 K, 100 K, 2.7 K; zero, negative and NaN throw",
       "limitations": [],
       "defects": []
     },
@@ -5377,40 +5763,61 @@
       "quantity": "Noise figure to equivalent input noise temperature, Te = T0 (F - 1)",
       "units": "dB",
       "source": {
-        "publication": "IRE/IEEE noise figure definition with T0 = 290 K (standard; Friis, Proc. IRE 32(7), 1944); TP 8347 line 8420 ff. uses T0 = 290 K.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eqs. (3), (4) and (9): f - 1 = Te/T0 with T0 = 290 K",
+        "equation": "(3)/(4): f = 1 + (l - 1) T/T0, i.e. Te = T0 (f - 1)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseFigureDbToTemperatureK: 0.8 dB = 58.6566860390497 K, 1 dB = 75.08836942 K, 10 dB = 2610 K, 0 dB = 0 K (T0 (F - 1), mpmath)",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: 0.8 dB -> 58.65668603904974 K from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseFigureDbToTemperatureK: 3.0103 dB (factor 2) equals T0 = 290 K, the P.372 eq. 9 relation f = Ta/T0 read at f = 2",
+          "class": "published",
+          "origin": "f = 1 + Te/T0 follows from P.372-16 eq. (3) and (4); T0 = 290 K printed in section 1.2.1.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseFigureDbToTemperatureK: negative or NaN noise figure throws",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 / rel 1e-12.",
-        "justification": "abs 1e-10 / rel 1e-12."
+        "value": "abs 1e-10 K / rel 1e-12 (mpmath)",
+        "justification": "abs 1e-10 K / rel 1e-12 (mpmath)"
       },
-      "gaps": [
-        "Zero NF and large NF points."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "NOISE-NF-01"
       ],
-      "mathematicalDomain": "NF >= 0 dB (negative throws).",
-      "testedDomain": "invalid only (zero NF -> 0 K untested).",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Textbook relation (Friis, IRE noise-figure definition, Pozar) with no section or equation located."
-      },
+      "mathematicalDomain": "noise figure >= 0 dB",
+      "testedDomain": "0, 0.8, 1, 3.0103 and 10 dB; negative and NaN throw",
+      "limitations": [
+        "The relation Te = T0 (f - 1) is the standard definition; P.372-16 prints it only through the passive-element forms (3) and (4)."
+      ],
       "defects": []
     },
     {
@@ -5423,26 +5830,47 @@
       "quantity": "Noise temperature to noise figure, 10 log10(1 + Te/T0)",
       "units": "dB",
       "source": {
-        "publication": "As above.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eqs. (3), (4) and (9): f = 1 + Te/T0 with T0 = 290 K",
+        "equation": "(3)/(4) inverted: f = 1 + Te/T0"
       },
-      "status": "Implemented",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
-      },
-      "gaps": [
-        "Add the inverse of the 0.8 dB / 58.6567 K benchmark."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseTemperatureKToNoiseFigureDb: 290 K = 3.0102999566 dB, 50 K = 0.6908091914 dB, 870 K = 6.0205999133 dB, 0 K = 0 dB",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "noiseTemperatureKToNoiseFigureDb: negative or NaN temperature throws",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
+        }
       ],
+      "tolerance": {
+        "value": "abs 1e-12 dB (mpmath)",
+        "justification": "abs 1e-12 dB (mpmath)"
+      },
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "NOISE-NF-01"
       ],
-      "mathematicalDomain": "Te >= 0.",
-      "testedDomain": "no.",
+      "mathematicalDomain": "Te >= 0 K",
+      "testedDomain": "0, 50, 290 and 870 K; negative and NaN throw",
       "limitations": [],
       "defects": []
     },
@@ -5456,42 +5884,48 @@
       "quantity": "Input-referred noise temperature of a matched passive loss, (L - 1) Tp",
       "units": null,
       "source": {
-        "publication": "Standard attenuator noise model (Pozar, Microwave Engineering, noise section; ITU-R P.372 attenuator form); not in HQ library.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (3) (feeder) and (4) (transmission line)",
+        "equation": "(3): fc = 1 + (lc - 1) Tc/T0"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "passiveLossNoiseTemperatureK: P.372 eq. 3 (fc = 1 + (lc - 1) Tc/T0) gives (l - 1) Tc: 1 dB at 290 K = 75.0883694 K, 3 dB = 288.6260713 K, 10 dB = 2610 K",
+          "class": "published",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "passiveLossNoiseTemperatureK: zero loss or a 0 K load gives zero, negative loss or temperature and NaN throw",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts cascades: 1 dB at 290 K ahead of a 50 K LNA, Te = 138.03464001001686 K from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src) formula (L - 1) 290 + 50 L.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: noise figure, noise temperature and passive loss"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 / rel 1e-12.",
-        "justification": "abs 1e-10 / rel 1e-12."
+        "value": "abs 1e-10 K / rel 1e-12 (mpmath)",
+        "justification": "abs 1e-10 K / rel 1e-12 (mpmath)"
       },
-      "gaps": [
-        "Cite a retrievable source; mismatch loss not modelled."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "NOISE-LOSS-01"
       ],
-      "mathematicalDomain": "loss >= 0 dB, Tp >= 0 K.",
-      "testedDomain": "no direct zero-loss test.",
-      "limitations": [
-        "Matched passive only."
-      ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Textbook relation (Friis, IRE noise-figure definition, Pozar) with no section or equation located."
-      },
+      "mathematicalDomain": "loss >= 0 dB, physical temperature >= 0 K",
+      "testedDomain": "0, 0.5, 1, 3 and 10 dB at 270 K and 290 K; zero loss; 0 K load; negative and NaN throw",
+      "limitations": [],
       "defects": []
     },
     {
@@ -5521,6 +5955,39 @@
           "describe": [
             "independent benchmarks"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "skyNoiseTemperatureK: P.618-14 eq. 69 at A = 0 dB returns the background 2.7 K exactly",
+          "class": "published",
+          "origin": "P.618-14 eq. (69) values from validation/benchmarks/link-core-p2.py (mpmath)",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "skyNoiseTemperatureK: P.618-14 eq. 69 at A = 30 dB gives 274.7277 K and at A = 10 dB with Tm = 260 K gives 234.27 K",
+          "class": "published",
+          "origin": "P.618-14 eq. (69) values from validation/benchmarks/link-core-p2.py (mpmath)",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "skyNoiseTemperatureK: large attenuation tends to the medium temperature, negative attenuation and NaN throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
         }
       ],
       "tolerance": {
@@ -5535,10 +6002,9 @@
         "NOISE-SKY-01"
       ],
       "mathematicalDomain": "A >= 0 dB, mean radiating temperature >= 0 K, background >= 0 K. P.618 fixes the background at 2.7 K; this function takes it as an argument.",
-      "testedDomain": "A = 3 dB with Tm = 275 K and background 2.7 K",
+      "testedDomain": "A = 0 dB (returns the background), 3 dB, 10 dB at Tm 260 K, 30 dB and 400 dB (tends to Tm); negative attenuation and NaN throw",
       "limitations": [
-        "Tmr from surface temperature (eq. 70) is not exported.",
-        "Only one point is checked; the limits A = 0 and A large are not named tests."
+        "Tmr from surface temperature (eq. 70) is not exported."
       ],
       "defects": []
     },
@@ -5552,27 +6018,50 @@
       "quantity": "System noise temperature, antenna plus receiver at one plane",
       "units": null,
       "source": {
-        "publication": "Definition (Tsys = Ta + Te at the same reference plane; ITU-R P.372 / textbook link budgets).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (1) with eq. (9): T0 f = Ta + T0 (rest of the chain)",
+        "equation": "(1) and (9)"
       },
-      "status": "Implemented",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a.",
-        "justification": "n/a."
-      },
-      "gaps": [
-        "Test and cite; the plane-transfer (antenna temperature through feed loss) is a separate expression that is not exported here."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "systemNoiseTemperatureK: Ts = Ta + Te (P.372 eq. 1 with eq. 9, T0 f = Ta + receiver part): 50 K + 138.03464 K = 188.03464 K",
+          "class": "published",
+          "origin": "Sum follows from P.372-16 eq. (1) with eq. (9) (system temperature T0 f = Ta + receiver part).",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "systemNoiseTemperatureK: negative or NaN antenna or receiver temperature throws",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        }
       ],
+      "tolerance": {
+        "value": "abs 1e-12 K",
+        "justification": "abs 1e-12 K"
+      },
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-GT-01"
       ],
-      "mathematicalDomain": "both >= 0.",
-      "testedDomain": "no.",
-      "limitations": [],
+      "mathematicalDomain": "antenna and receiver temperatures >= 0 K",
+      "testedDomain": "50 K + 138.03464 K; zero; negative and NaN throw",
+      "limitations": [
+        "Sum of two temperatures at one reference plane; the caller must refer both to the same plane."
+      ],
       "defects": []
     },
     {
@@ -5585,40 +6074,74 @@
       "quantity": "Thermal noise power kTB, W",
       "units": null,
       "source": {
-        "publication": "k = 1.380649e-23 J/K exact (2019 SI); T0 = 290 K (IEEE standard noise-figure reference; also ITU-R P.372). TP 8347 line ~8420 gives Smin = (S/N)min k T0 B NF with k = 1.38e-23 and T0 = 290 K.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook; ITU-R P.372-16, Radio noise",
+        "revision": "4th edition (October 2013); P.372-16 (08/2022)",
+        "section": "TP 8347 Section 5-2 Noise Power kToB, p. 5-2.4 (Table 2); P.372-16 section 1.2.1",
+        "equation": "PN = k To B (TP 8347 unnumbered); P.372-16 eq. (2) fa = pn/(k T0 b) and eq. (9) fa = Ta/T0, so pn = k Ta b"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/fundamentals.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "thermalNoisePowerW: kT0 per Hz is 4.0038821e-21 W; TP 8347 table prints 4e-21 W, -204 dBW, -174 dBm",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. TP 8347 Section 5-2 Noise Power kToB, p. 5-2.4 (Table 2); P.372-16 section 1.2.1 and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "thermalNoisePowerW: 290 K over 1 MHz is -113.9751872 dBm and over 1 GHz -83.9751872 dBm; TP 8347 prints -114 and -84",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. TP 8347 Section 5-2 Noise Power kToB, p. 5-2.4 (Table 2); P.372-16 section 1.2.1 and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "thermalNoisePowerW: 100 K over 2 MHz is 2.761298e-15 W (mpmath, exact SI k)",
           "class": "analytical",
-          "origin": "test/fundamentals.test.ts: kTB at 290 K, 1 MHz = -113.9751871942281 dBm from validation/benchmarks/fundamentals.py (mpmath 40 digits, independent of src).",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-noise.test.ts",
+          "testName": "thermalNoisePowerW: zero temperature or zero bandwidth gives zero, negative and NaN inputs throw",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link noise: thermal noise power and density"
+          ]
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 dB, rel 1e-12.",
-        "justification": "abs 1e-10 dB, rel 1e-12."
+        "value": "published: 0.03 dB (TP 8347 prints 4e-21 W = -204 dBW = -174 dBm per Hz from k = 1.38e-23 and rounds); mpmath: abs 1e-10 dB / rel 1e-12",
+        "justification": "published: 0.03 dB (TP 8347 prints 4e-21 W = -204 dBW = -174 dBm per Hz from k = 1.38e-23 and rounds); mpmath: abs 1e-10 dB / rel 1e-12"
       },
       "gaps": [
-        "none (classical kTB; quantum correction at very low T/high f, hf/kT, is not applied: matters above about 100 GHz at 3 K, outside current use)."
+        "Classical kTB: the quantum correction (hf/kT) is not applied; it matters above about 100 GHz at 3 K."
       ],
       "deps": [],
       "auditRows": [
         "NOISE-KTB-01"
       ],
-      "mathematicalDomain": "T >= 0 K, B >= 0 Hz (negative throws).",
-      "testedDomain": "yes: zero allowed, negatives throw.",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "TP 8347 cited by line only; no section or equation located."
-      },
+      "mathematicalDomain": "T >= 0 K, B >= 0 Hz",
+      "testedDomain": "290 K at 1 Hz, 1 MHz, 1 GHz; 100 K at 2 MHz; zero temperature, zero bandwidth; negative and NaN throw",
+      "limitations": [
+        "The sources print k = 1.38e-23; the library uses the exact SI k = 1.380649e-23, which accounts for the 0.02 dB difference seen in the printed -204 dBW."
+      ],
       "defects": []
     },
     {
@@ -5631,34 +6154,61 @@
       "quantity": "EIRP = P_tx - losses + G, dBW",
       "units": "dBW",
       "source": {
-        "publication": "ITU Radio Regulations No. 1.161 (EIRP definition); TP 8347 uses Pt Gt in the signal-received equation eq. [10].",
-        "revision": "",
-        "section": "",
-        "equation": "equation eq."
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "4th edition (October 2013)",
+        "section": "Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (dBm) + Gt (dB); p. 4-3.9: combine line loss with antenna gain",
+        "equation": "EIRP (dBm) = Pt (dBm) + Gt (dB) (unnumbered)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/link-interference.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "eirpDbw: TP 8347 p. 4-2.2 prints Pt 100 W (50 dBm) with Gt 10 dB giving EIRP 60 dBm, which is 30 dBW",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (dBm) + Gt (dB); p. 4-3.9: combine line loss with antenna gain and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 link: EIRP and spectral overlap"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "eirpDbw: feed losses subtract, 20 dBW with 45 dBi and 5 dB of loss is 60 dBW (TP 8347 p. 4-3.9 combines cable loss into gain)",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Section 4-2 (p. 4-2.2): EIRP (dBm) = Pt (dBm) + Gt (dB); p. 4-3.9: combine line loss with antenna gain and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 link: EIRP and spectral overlap"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "eirpDbw: negative losses and non-finite inputs throw",
           "class": "analytical",
-          "origin": "test/link-interference.test.ts GEO C-band hand calculation: 20 dBW + 45 dBi - 1 dB = 64 dBW (analytical, written in the test). dBW vs dBm mutation test.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 link: EIRP and spectral overlap"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-9 dB (hand calc).",
-        "justification": "1e-9 dB (hand calc)."
+        "value": "exact (sums of representable values)",
+        "justification": "exact (sums of representable values)"
       },
       "gaps": [],
       "deps": [],
       "auditRows": [
         "XPDR-LINK-01"
       ],
-      "mathematicalDomain": "finite values; losses >= 0.",
-      "testedDomain": "yes: negative losses throw.",
-      "limitations": [],
+      "mathematicalDomain": "finite power and gain, loss >= 0 dB",
+      "testedDomain": "20 dBW + 10 dB, 20 dBW + 45 dBi - 5 dB, negative values; negative loss, NaN and Infinity throw",
+      "limitations": [
+        "The Radio Regulations definition of EIRP (No. 1.161) was not read; the printed form is the same sum."
+      ],
       "defects": []
     },
     {
@@ -5692,7 +6242,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Cite the flat-IM-noise assumption (e.g. Maral and Bousquet transponder chapter, ITU-R S.1432) and give a published multi-carrier example; IM3 products are discrete, not flat, for few carriers."
+        "Cite the flat-IM-noise assumption (e.g. Maral and Bousquet transponder chapter, ITU-R S.1432) and give a published multi-carrier example; IM3 products are discrete, not flat, for few carriers.",
+        "Phase 2 batch 2: modelling judgement (how IM power converts to a C/N0 term) and no readable source. Skipped."
       ],
       "deps": [],
       "auditRows": [
@@ -5736,7 +6287,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Published link-budget example with pinned inputs (e.g. a published GEO C-band budget or ITU-R P.618-14 Annex worked example, with the rain term outside rftk)."
+        "Published link-budget example with pinned inputs (e.g. a published GEO C-band budget or ITU-R P.618-14 Annex worked example, with the rain term outside rftk).",
+        "Phase 2 batch 2: the C/N0 = EIRP - FSL + G/T - k link equation was not found in a fetched text (ITU WRS-16/18 working documents and the DSN 810-005 handbook were located but not opened). TP 8347 eq. [10] prints the received-power chain only. Left Implemented."
       ],
       "deps": [],
       "auditRows": [
@@ -5780,7 +6332,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Published end-to-end example; the uplink noise referred through the transponder gain (uplink N0 = k/(G/T)) is Missing (inventory XPDR-NOISE-01)."
+        "Published end-to-end example; the uplink noise referred through the transponder gain (uplink N0 = k/(G/T)) is Missing (inventory XPDR-NOISE-01).",
+        "Phase 2 batch 2: no readable source for the total transponder C/N0 combination found; S.738 eq. (2) and (3) print ratios of uplink, downlink and total (C/N0) without the reciprocal sum. Left Implemented."
       ],
       "deps": [
         "combineCarrierToNoiseDb"
@@ -5805,45 +6358,60 @@
       "quantity": "IF = |RF - LO|",
       "units": "Hz",
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook; NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18)",
+        "revision": "4th edition (October 2013); NEETS (1998)",
+        "section": "TP 8347 Section 5-7 p. 5-7.3 low-side mixing example (RF - LO = IF); NEETS 12 Fig. 1-18 (difference frequency)",
+        "equation": "IF = |RF - LO| (unnumbered text: \"RF - LO = IF = 8.5 - 6 = 2.5 GHz\")"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "downconvertIfFrequencyHz: TP 8347 p. 5-7.3 prints IF = RF - LO = 8.5 - 6 = 2.5 GHz and 9.5 - 6 = 3.5 GHz",
           "class": "published",
-          "origin": "test/mixers.test.ts: C-band and Ku-band examples. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. TP 8347 Section 5-7 p. 5-7.3 low-side mixing example (RF - LO = IF); NEETS 12 Fig. 1-18 (difference frequency) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "downconvertIfFrequencyHz: NEETS 12 Fig. 1-18 difference of 10 Hz and 11 Hz is 1 Hz, in either order; equal inputs give 0 Hz",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. TP 8347 Section 5-7 p. 5-7.3 low-side mixing example (RF - LO = IF); NEETS 12 Fig. 1-18 (difference frequency) and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "downconvertIfFrequencyHz: zero, negative and NaN frequencies throw",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: C-band and Ku-band examples. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "exact (single subtraction of values representable in double)",
+        "justification": "exact (single subtraction of values representable in double)"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "RF, LO > 0.",
-      "testedDomain": "yes: equal RF and LO gives 0 Hz.",
+      "mathematicalDomain": "RF > 0 Hz, LO > 0 Hz",
+      "testedDomain": "8.5 and 9.5 GHz with a 6 GHz LO, 10 and 11 Hz in either order, RF = LO; zero, negative and NaN throw",
       "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
+        "Frequency arithmetic only; no mixer conversion loss or spurs."
       ],
       "defects": []
     },
@@ -5857,45 +6425,50 @@
       "quantity": "Spectral inversion on down-conversion (LO above RF)",
       "units": null,
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "NAWCWD TP 8347, EW and Radar Systems Engineering Handbook; derivation",
+        "revision": "4th edition (October 2013)",
+        "section": "IF = |RF - LO| (p. 5-7.3); inversion follows from the sign of d(IF)/d(RF)",
+        "equation": null,
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/mixers.test.ts: low-side vs high-side examples. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "downconvertInvertsSpectrum: RF 4 GHz under LO 5.15 GHz gives IF = LO - RF, which falls as RF rises, so it inverts; RF above LO does not",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "downconvertInvertsSpectrum: RF equal to LO is not inverted, invalid frequencies throw",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: low-side vs high-side examples. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "exact (boolean)",
+        "justification": "exact (boolean)"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "RF, LO > 0.",
-      "testedDomain": "yes: equal gives false.",
+      "mathematicalDomain": "RF > 0, LO > 0",
+      "testedDomain": "LO above RF (inverts), RF above LO (does not), RF = LO (does not), slopes checked on both sides; invalid input throws",
       "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
+        "Boolean only; the rule at RF = LO is a convention (not inverted)."
       ],
       "defects": []
     },
@@ -5909,48 +6482,40 @@
       "quantity": "Effective LO = LO (1 + y)",
       "units": "Hz",
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "SI prefix convention (parts per million = 1e-6)",
+        "revision": "n/a",
+        "section": "n/a",
+        "equation": null,
+        "sourceException": "definition: nominal LO plus fractional error times LO"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/mixers.test.ts: effective LO adds the error. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "effectiveLoFrequencyHz: LO plus fractional error times LO, 10.6 GHz at 1 ppm is 10600010600 Hz, zero error leaves the LO unchanged",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: effective LO adds the error. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "abs 1e-4 Hz",
+        "justification": "abs 1e-4 Hz"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [
         "loFrequencyErrorHz"
       ],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "as loFrequencyErrorHz.",
-      "testedDomain": "yes.",
-      "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
-      ],
+      "mathematicalDomain": "LO > 0, finite fractional error",
+      "testedDomain": "10.6 GHz at 1 ppm and at zero error; non-positive LO throws",
+      "limitations": [],
       "defects": []
     },
     {
@@ -5963,45 +6528,60 @@
       "quantity": "Image frequency 2 LO - RF",
       "units": "Hz",
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "NEETS Module 17 Radio-Frequency Communications Principles ch. 2 (frequency conversion, image signals)",
+        "revision": "NEETS (1998)",
+        "section": "Chapter 2: image signals differ from the tuned frequency by twice the intermediate frequency; TP 8347 p. 5-7.3 example gives IF 2.5 GHz at RF 8.5 GHz, LO 6 GHz",
+        "equation": "f_image = f_RF - 2 IF = 2 LO - RF (stated in words)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "imageFrequencyHz: NEETS 17 says the image lies twice the IF from the tuned frequency: RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz gives 3.5 GHz",
           "class": "published",
-          "origin": "test/mixers.test.ts: image lies on the other side of the LO at the same IF; image of image is RF; mutation test. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. Chapter 2: image signals differ from the tuned frequency by twice the intermediate frequency; TP 8347 p. 5-7.3 example gives IF 2.5 GHz at RF 8.5 GHz, LO 6 GHz and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "imageFrequencyHz: the image of the image is the RF, and equal RF and LO give the LO itself",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: image lies on the other side of the LO at the same IF; image of image is RF; mutation test. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "imageFrequencyHz: RF at or above twice the LO has no positive image and throws, invalid input throws",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "exact (double arithmetic on representable values); 0.5 Hz at 6.3 GHz",
+        "justification": "exact (double arithmetic on representable values); 0.5 Hz at 6.3 GHz"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "RF, LO > 0; throws when 2 LO - RF <= 0.",
-      "testedDomain": "yes: RF >= 2 LO throws.",
+      "mathematicalDomain": "RF > 0, LO > 0, 2 LO - RF > 0",
+      "testedDomain": "RF 8.5 GHz with LO 6 GHz, RF 4 GHz with LO 5.15 GHz, RF = LO, double image, RF just under and at 2 LO (throws); NaN throws",
       "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
+        "Low-side and high-side LO both supported by the algebra; the image sits on the far side of the LO at the same IF."
       ],
       "defects": []
     },
@@ -6015,45 +6595,50 @@
       "quantity": "Absolute LO error = fractional error x LO",
       "units": "Hz",
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "SI prefix convention (parts per million = 1e-6)",
+        "revision": "n/a",
+        "section": "n/a",
+        "equation": null,
+        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/mixers.test.ts: 1 ppm of 10.6 GHz = 10.6 kHz; ppm-scaling mutation. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "loFrequencyErrorHz: 1 ppm of 10.6 GHz is 10.6 kHz and -2.5 ppm of 12.8 GHz is -32 kHz (ppm = 1e-6 of the LO)",
+          "class": "analytical",
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "loFrequencyErrorHz: non-positive LO and non-finite error throw",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: 1 ppm of 10.6 GHz = 10.6 kHz; ppm-scaling mutation. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "abs 1e-6 Hz",
+        "justification": "abs 1e-6 Hz"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "LO > 0, y finite.",
-      "testedDomain": "yes.",
+      "mathematicalDomain": "LO > 0, finite fractional error",
+      "testedDomain": "1 ppm of 10.6 GHz, -2.5 ppm of 12.8 GHz, zero error; non-positive LO and non-finite error throw",
       "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
+        "Arithmetic definition only, not a specification of any oscillator."
       ],
       "defects": []
     },
@@ -6067,46 +6652,59 @@
       "quantity": "RF from IF and LO: LO + IF (upper) or LO - IF (lower)",
       "units": "Hz",
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18); NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "NEETS (1998); 4th edition (October 2013)",
+        "section": "NEETS 12 ch. 1: a 100 kHz carrier with 5 kHz gives 95 kHz and 105 kHz side frequencies; Fig. 1-18: 10 Hz and 11 Hz give 21 Hz and 1 Hz; TP 8347 Section 6-8: sidebands LO +/- RF",
+        "equation": "f = LO + IF (upper), f = LO - IF (lower) (stated in words)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "mixerSidebandFrequencyHz: NEETS 12 prints a 100 kHz carrier with 5 kHz giving 105 kHz upper and 95 kHz lower side frequencies",
           "class": "published",
-          "origin": "test/mixers.test.ts: BUC example 6.4 GHz (upper) or 4.2 GHz (lower); wanted and image from LO +- IF. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. NEETS 12 ch. 1: a 100 kHz carrier with 5 kHz gives 95 kHz and 105 kHz side frequencies; Fig. 1-18: 10 Hz and 11 Hz give 21 Hz and 1 Hz; TP 8347 Section 6-8: sidebands LO +/- RF and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "mixerSidebandFrequencyHz: NEETS 12 Fig. 1-18 sum of 10 Hz and 11 Hz is 21 Hz (IF 11 on LO 10); lower sideband at IF = LO is rejected",
+          "class": "published",
+          "origin": "Value printed in NAWCWD TP 8347 4th ed. NEETS 12 ch. 1: a 100 kHz carrier with 5 kHz gives 95 kHz and 105 kHz side frequencies; Fig. 1-18: 10 Hz and 11 Hz give 21 Hz and 1 Hz; TP 8347 Section 6-8: sidebands LO +/- RF and compared within the print resolution; closed-form values from validation/benchmarks/link-core-p2.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "mixerSidebandFrequencyHz: an unknown sideband name and non-positive frequencies throw",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: BUC example 6.4 GHz (upper) or 4.2 GHz (lower); wanted and image from LO +- IF. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "exact",
+        "justification": "exact"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "IF, LO > 0; lower sideband needs LO > IF.",
-      "testedDomain": "yes: lower with LO <= IF throws.",
-      "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
-      ],
+      "mathematicalDomain": "IF > 0, LO > 0, lower sideband needs LO > IF",
+      "testedDomain": "100 kHz carrier with 5 kHz, 10/11 Hz, 5.3 GHz with 1.1 GHz; lower sideband at IF = LO and above throws; unknown sideband, zero and negative inputs throw",
+      "limitations": [],
       "defects": []
     },
     {
@@ -6119,46 +6717,38 @@
       "quantity": "Spectral inversion on up-conversion (lower sideband inverts)",
       "units": null,
       "source": {
-        "publication": "Ideal multiplier mixing, products at |RF +- LO| (and image 2 LO - RF): NAWCWD TP 8347 (EW and Radar Systems Engineering Handbook, 4th ed. 2013), HQ sources/nawcwd/tp8347-fourth-edition-complete.pdf Section 4 (receiver mixing, high-side and low-side mixing, image, Table 1 lines ~9525-9560 for real-mixer spurious products); NEETS Module 17 (RF communications, superheterodyne). Relations are definitions.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": ""
+        "publication": "NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18)",
+        "revision": "NEETS (1998)",
+        "section": "ch. 1: side frequencies LO + IF and LO - IF; inversion follows from the sign of d(f)/d(IF)",
+        "equation": null,
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/mixers.test.ts: BUC lower sideband inverted. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/mixers.test.ts",
-          "testName": "",
+          "testFile": "test/p2-link-mixers-misc.test.ts",
+          "testName": "upconvertInvertsSpectrum: the lower sideband LO - IF falls as IF rises, so it inverts; the upper sideband LO + IF does not",
           "class": "analytical",
-          "origin": "test/mixers.test.ts: BUC lower sideband inverted. All [analytical]: hand-written frequencies (C-band 4.0 GHz with LO 5.15 GHz, Ku 12.2 GHz with LO 10.6 GHz, BUC 1.1 GHz + 5.3 GHz); no published numeric dataset.",
-          "derivedBy": "named-in-audit"
+          "origin": "Expected values from validation/benchmarks/link-core-p2.py (mpmath, 50 digits, written from the printed equation, not from rftk); edge cases are stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P2 mixers: frequency plan"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact for double arithmetic on integer Hz values.",
-        "justification": "exact for double arithmetic on integer Hz values."
+        "value": "exact (boolean)",
+        "justification": "exact (boolean)"
       },
-      "gaps": [
-        "Add a published superheterodyne plan example (NEETS 17 or TP 8347) and spur products (m LO +- n RF) which are Missing here (inventory MIX-IMAGE-01)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "MIX-PLAN-01"
       ],
-      "mathematicalDomain": "sideband in {upper, lower}.",
-      "testedDomain": "yes: invalid throws.",
-      "limitations": [
-        "Ideal mixer only; real mixers add spurs (TP 8347 Table 1) not modelled."
-      ],
+      "mathematicalDomain": "sideband 'upper' or 'lower'",
+      "testedDomain": "upper (does not invert), lower (inverts), slopes checked through mixerSidebandFrequencyHz; unknown name throws",
+      "limitations": [],
       "defects": []
     },
     {
@@ -8120,7 +8710,9 @@
         "value": "1e-12.",
         "justification": "1e-12."
       },
-      "gaps": [],
+      "gaps": [
+        "Phase 2 batch 2: no readable source for the power sum of dBc/Hz profiles. Left Implemented."
+      ],
       "deps": [],
       "auditRows": [
         "LO-PN-01"
@@ -8161,7 +8753,8 @@
         "justification": "1e-12 relative (float allowance for a few multiplications and one power of ten)."
       },
       "gaps": [
-        "Pin IEEE 1139 section; a published example (a vendor OCXO phase-noise sheet integrated by an independent tool, or a Keysight/Rohde-Schwarz application-note example); multi-corner profiles Missing."
+        "Pin IEEE 1139 section; a published example (a vendor OCXO phase-noise sheet integrated by an independent tool, or a Keysight/Rohde-Schwarz application-note example); multi-corner profiles Missing.",
+        "Phase 2 batch 2: no readable source for sigma^2 = 2 int L(f) df with a flat-then-1/f^2 profile in the library (no oscillator or PLL text). Left Implemented."
       ],
       "deps": [],
       "auditRows": [
@@ -8205,7 +8798,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "Published example with phase noise to EVM/SNR (ITU-R or vendor)."
+        "Published example with phase noise to EVM/SNR (ITU-R or vendor).",
+        "Phase 2 batch 2: no readable source for the phase-noise SNR limit -10 log sigma^2. Left Implemented."
       ],
       "deps": [
         "phaseNoiseResidualJitterRad2"
