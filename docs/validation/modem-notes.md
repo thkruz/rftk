@@ -59,3 +59,33 @@ At M = 4 the form reduces to the QPSK result.
 about 1e-16, so the relative error is about 1e-16 / SER. Observed (rftk against the 60-digit values): relative error
 4e-14 at SER 1e-3, 1e-10 at 1e-6, 2e-8 at 1e-9 and 9e-5 at 1e-12, identical output 1.000088900582341e-12 for all four
 M at the 1e-12 target (the result is quantised in steps of 1.1e-16).
+
+## 2. Pulse shaping, bandwidth and Es/N0 relations
+
+Script: `validation/reference/modem-pulse-shaping-p2.py` (mpmath, 60 digits). Test: `test/p2modem-pulse-shaping.test.ts`.
+
+**Spectra.** The only printed source is ETSI EN 302 307-1 V1.4.1 clause 5.6: the root-raised-cosine amplitude
+H(f) = 1 below fN (1 - a), sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) between fN (1 - a) and fN (1 + a), 0 above,
+with fN = Rs / 2. The script evaluates that sine form directly. The raised cosine is RC = H^2 = 1/2 + 1/2 sin(...),
+which is the textbook raised cosine because both forms are the same function (the sine is a shifted cosine). The
+unit-energy RRC used by rftk is H / sqrt(Rs), so that the integral of its square over f is 1 (Parseval); the script checks
+the integral of H^2 over all f is 1 Rs at every roll-off, by quadrature split at the corner frequencies.
+
+**Impulses.** The time-domain pulses are the inverse Fourier transforms, p(t) = integral of RC(f) exp(j 2 pi f t) df, evaluated
+by mpmath quadrature over [0, fN (1 - a)] and [fN (1 - a), fN (1 + a)] with the cosine kernel (both spectra are even and real).
+At Rs = 1 the closed form of p(t) is sinc(t) cos(pi a t) / (1 - 4 a^2 t^2) and has a removable singularity at t = 1 / (2 a); the RRC
+closed form has one at t = 1 / (4 a) and its value at t = 0 is 1 - a + 4 a / pi. The quadrature has neither singularity, so it
+checks the closed forms at those points and in their neighbourhood (1e-6, 1e-7, 1e-8 symbol periods either side). Roll-off 0 is the sinc
+(inverse transform of the brick wall). The RRC impulse in rftk carries the sqrt(Rs) of the unit-energy normalisation, so the test divides it out.
+
+**Bandwidths.** H is exactly zero above fN (1 + a), so the null-to-null occupied bandwidth is 2 fN (1 + a) = Rs (1 + a), and
+its inverse is the symbol rate from occupied bandwidth. At Rs = 27.5 Msym/s the three printed roll-offs give 37.125, 34.375 and 33 MHz.
+The noise bandwidth of the matched filter is the integral of RC over f, which is Rs (RC satisfies the Nyquist criterion, so its aliased sum is 1 and the
+integral equals the value of the aliased sum times Rs); the script integrates it numerically at five roll-offs. The partial power integral is the
+same quadrature over a sub-interval, tested on signed, one-sided and straddling spans.
+
+**dB relations.** With carrier power C, noise density N0, symbol rate Rs and noise bandwidth B: Es = C / Rs (energy per symbol), N = N0 B,
+so C/N = (Es Rs) / (N0 B), Es/N0 = C/N + 10 log10 (B / Rs). Directly from the definition, Es/N0 = C - N0 - 10 log10 Rs in dBW and dBW/Hz.
+With m bits per symbol and code rate r the information bit energy is Eb = Es / (m r), so Eb/N0 = Es/N0 - 10 log10 (m r); this is the
+relation printed under ETSI EN 302 307-1 Table 13 ("Eb/N0 = Es/N0 - 10 log10 (eta_tot)") with eta_tot = m r when there is no
+framing overhead. The information rate is Rs m r. The script evaluates each with mpmath log10 at literal inputs.
