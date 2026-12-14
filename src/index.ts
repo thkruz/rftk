@@ -1,3 +1,5 @@
+export * from './amplifier/intermodulation';
+export * from './amplifier/models';
 export * from './antenna/dish';
 export * from './antenna/polarization';
 export * from './core/constants';

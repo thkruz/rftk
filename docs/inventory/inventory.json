@@ -2376,9 +2376,67 @@
     "dependencies": [
       "FUND-DB-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "Ported to src/amplifier/models.ts (phase 51). Not ported: Saleh AM/PM default (pi/3, 1) is a SignalRange choice, passed as amPm; 0.7 dB gap clamp; rounded 4.12 constant.",
+    "rftk": [
+      {
+        "functions": [
+          "salehAmplitude",
+          "salehPhaseRad",
+          "rappAmplitude",
+          "envelopeResponse",
+          "outputPowerDbm",
+          "compressionDb"
+        ],
+        "validationClasses": [
+          "analytical (closed forms, small-signal and hard-limiter limits, power conservation)",
+          "regression (SignalRange amplifier-models.ts)"
+        ],
+        "referenceProvenance": "Saleh 1981 IEEE Trans. Commun. 29(11) eqs. (1)-(2); Rapp 1991; curve-shape coefficients are caller inputs, none shipped",
+        "operatingDomain": "memoryless, single carrier; finite dBm input; Rapp smoothness > 0; Saleh peak = Psat",
+        "tolerance": "analytical 1e-8 to 1e-14 dB; regression 1e-9 dB",
+        "testFile": "test/amplifier.test.ts"
+      },
+      {
+        "functions": [
+          "p1dbBelowPsatDb",
+          "p1dbDbm",
+          "rappSmoothnessForGap",
+          "amplifierFromDatasheet",
+          "inputForOutputDbm"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath root-finding, validation/benchmarks/amplifier.py)",
+          "analytical (P1dB is exactly 1 dB compression)"
+        ],
+        "referenceProvenance": "closed forms re-derived from the Saleh and Rapp curve definitions; Saleh P1dB gap 4.115144895103403 dB (SignalRange rounds to 4.12)",
+        "operatingDomain": "Rapp smoothness 0.2-30 (gap resolvable in double precision); inverse needs target below Psat",
+        "tolerance": "1e-9 dB",
+        "testFile": "test/amplifier.test.ts"
+      },
+      {
+        "functions": [
+          "salehSaturationInputDbm",
+          "linearInterceptInputDbm",
+          "outputBackoffFromP1dbDb",
+          "outputBackoffFromSaturationDb",
+          "inputBackoffFromSaturationDb",
+          "inputBackoffFromLinearInterceptDb",
+          "inputForOutputBackoffFromSaturationDb",
+          "inputBackoffFromSaturationForOutputBackoffDb",
+          "inputBackoffFromLinearInterceptForOutputBackoffDb"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath)",
+          "analytical (round trips, small-signal limit)"
+        ],
+        "referenceProvenance": "reference named in every function; resolves AMP-HPA-01 (4.115 dB apart at P1dB for Saleh)",
+        "operatingDomain": "Saleh saturating input exists only for Saleh; Rapp uses the linear-intercept reference; output back-off >= 0 for the saturation reference",
+        "tolerance": "1e-9 dB (round trips 1e-9; small-signal limit 3e-6 dB, derived in test)",
+        "testFile": "test/amplifier.test.ts"
+      }
+    ]
   },
   {
     "id": "AMP-IM3-01",
@@ -2409,9 +2467,26 @@
     "dependencies": [
       "AMP-MODEL-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": "IM5, multi-carrier IM spectral shape, spectral regrowth missing."
+    "notes": "IM5, multi-carrier IM spectral shape, spectral regrowth missing. Not ported: SSPA never-better-than-OIP3 = P1dB + 10 floor (DEV-RF-07 datasheet rule of thumb); compose with carrierToIm3FromOip3Db.",
+    "rftk": [
+      {
+        "functions": [
+          "twoToneResponse",
+          "carrierToIm3Db",
+          "carrierToIm3FromOip3Db"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath Fourier quadrature of the curve)",
+          "analytical (cubic small-signal limit, 2 dB per dB; OIP3 line)"
+        ],
+        "referenceProvenance": "hand derivation of the cubic limit; Saleh AM/PM curve; OIP3 line C/IM3 = 2 (OIP3 - Pout)",
+        "operatingDomain": "two equal tones, memoryless curve, products at 1/2 and 3/2 beat units; total input power finite",
+        "tolerance": "1e-9 dB (benchmark); 2e-3 dB (cubic limit, fifth-order term derived in test)",
+        "testFile": "test/amplifier-intermodulation.test.ts"
+      }
+    ]
   },
   {
     "id": "AMP-HPA-01",
@@ -2441,7 +2516,7 @@
     ],
     "status": "not-started",
     "duplicates": [],
-    "notes": "Control loop is equipment gameplay; transfer curves rftk."
+    "notes": "Control loop is equipment gameplay; transfer curves rftk. Back-off references ported as outputBackoffFromP1dbDb / outputBackoffFromSaturationDb (src/amplifier/models.ts); ALC and attenuator control stay in SignalRange."
   },
   {
     "id": "AMP-THERM-01",
