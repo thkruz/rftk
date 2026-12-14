@@ -2848,9 +2848,10 @@
         "publication": "ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347",
         "revision": "P.525-4 (08/2019); 4th edition (October 2013)",
         "section": "P.525-4 section 2.2 (free-space basic transmission loss); TP 8347 Section 4-3 pp. 4-3.3 to 4-3.4 eq. [9] and [11]",
-        "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)"
+        "equation": "(3): Lbf = 20 log (4 pi d / lambda); (4): Lbf = 32.4 + 20 log f(MHz) + 20 log d(km)",
+        "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -2923,31 +2924,21 @@
         "value": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB",
         "justification": "published: 0.005 to 0.05 dB (print resolution); mpmath abs 1e-9 dB"
       },
-      "gaps": [
-        "Decision for Ted: add a near-field guard (throw or clamp at 0 dB), or document the far-field limit as the domain. The row stays Implemented until the guard or the documented domain is decided."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM (not used; own c)"
       ],
       "auditRows": [
         "FUND-FSPL"
       ],
-      "mathematicalDomain": "d > 0, f > 0; the P.525 expression is a far-field result and goes negative for d < lambda/(4 pi), where it has no physical meaning",
+      "mathematicalDomain": "d > 0, f > 0 (every positive input is evaluated by P.525-4 eq. 3, no clamp and no guard). Far-field assumption: the equation is a far-field result (d much larger than the wavelength and than the Fraunhofer distance 2 D^2/lambda of the apertures). For d < lambda/(4 pi) the expression is negative, which is the equation's value and has no physical meaning as a loss.",
       "testedDomain": "1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f; zero, negative and NaN inputs throw",
       "limitations": [
-        "Far-field only; atmospheric and ground effects are separate."
+        "Far-field assumption, documented behaviour (Ted decision, Phase 2 batch 2): the P.525-4 equation is evaluated unchanged for all positive inputs; there is no clamp and no throw at lambda/(4 pi). Callers in the near field must check the regime themselves.",
+        "Atmospheric and ground effects are separate.",
+        "Near-field and far-field boundary calculations (Fraunhofer distance, reactive near-field limit) are a roadmap item, not part of this function."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Source and published checks now in place (P.525-4 eq. 3, TP 8347 worked examples); stays below Verified only because of the unguarded near-field behaviour recorded in defects."
-      },
-      "defects": [
-        {
-          "summary": "No near-field guard: freeSpacePathLossDb returns a negative loss (gain) for d < lambda/(4 pi), e.g. 1 GHz at 0.01 m gives -7.5522 dB. P.525 eq. (3) is a far-field expression.",
-          "inDomain": false,
-          "evidence": "test/p2-core-fundamentals.test.ts: \"freeSpacePathLossDb: below lambda/(4 pi) the formula returns a negative loss with no guard (1 GHz, 0.01 m = -7.5522 dB)\"; mpmath -7.552216778116626"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "mismatchForResistiveLoad",

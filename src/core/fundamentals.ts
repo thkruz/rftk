@@ -40,7 +40,12 @@ export function wavelengthM(frequencyHz: number): number {
 
 /**
  * Free-space path loss between isotropic antennas in vacuum, dB: 20 log10(4 pi d f / c).
- * Valid in the far field (d >> wavelength); throws for d <= 0.
+ * ITU-R P.525-4 equation (3), Lbf = 20 log10(4 pi d / lambda), evaluated for every positive distance and frequency.
+ * Far-field assumption: the equation describes the far field of the two antennas (d much larger than the wavelength
+ * and than the Fraunhofer distance 2 D^2 / lambda of either aperture). Nothing is clamped or rejected inside that
+ * limit: below d = lambda / (4 pi) the expression is negative (a loss below 0 dB), which is the equation's value
+ * and not a physical gain. Callers working near the antennas must check the regime themselves. Throws for d <= 0 or
+ * f <= 0.
  */
 export function freeSpacePathLossDb(params: { distanceM: number; frequencyHz: number }): number {
   requirePositive('distanceM', params.distanceM, 'm');

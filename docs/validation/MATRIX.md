@@ -14,7 +14,7 @@ A defect with `inDomain` true blocks Verified.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 1 | 22 | 0 | 0 | 0 | 23 |
 | antenna | 12 | 2 | 4 | 12 | 0 | 30 |
-| core | 19 | 1 | 0 | 2 | 4 | 26 |
+| core | 20 | 0 | 0 | 2 | 4 | 26 |
 | filters | 15 | 0 | 0 | 1 | 0 | 16 |
 | instruments | 11 | 0 | 0 | 6 | 0 | 17 |
 | link | 14 | 6 | 2 | 16 | 0 | 38 |
@@ -22,7 +22,7 @@ A defect with `inDomain` true blocks Verified.
 | modem | 7 | 33 | 0 | 7 | 0 | 47 |
 | oscillator | 0 | 3 | 0 | 1 | 0 | 4 |
 | propagation | 32 | 0 | 0 | 13 | 0 | 45 |
-| **All** | 118 | 67 | 6 | 60 | 4 | 255 |
+| **All** | 119 | 66 | 6 | 60 | 4 | 255 |
 
 195 rows cover exports of `src/index.ts`; 60 are Missing rows (mathematics rftk should have, keyed by a proposed id).
 
@@ -30,7 +30,6 @@ A defect with `inDomain` true blocks Verified.
 
 | Row | Status | In domain | Defect |
 | --- | --- | --- | --- |
-| `freeSpacePathLossDb` | Implemented | no | No near-field guard: freeSpacePathLossDb returns a negative loss (gain) for d < lambda/(4 pi), e.g. 1 GHz at 0.01 m gives -7.5522 dB. P.525 eq. (3) is a far-fi… |
 | `vapourPressureHPa` | Verified | no | vapourPressureHPa does not validate rho or T although the matrix domain said it throws |
 
 ## amplifier
@@ -110,7 +109,7 @@ A defect with `inDomain` true blocks Verified.
 | `DEG_TO_RAD` | pi/180 |  | Verified | The International System of Units (SI Brochure), 9th edition (2019), section 4.1 / Table 8 (non-SI units accepted for use with th… | 1 named (1 / 0 / 0) | constant | n/a (constant compared with the printed definition) | 0 | exact |
 | `dopplerShiftHz` | One-way non-relativistic Doppler shift, Hz (positive range rate = negative shif… | Hz | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-6 Doppler, pp. 2-6.1 to 2-6.3 (o… | 5 named (2 / 3 / 0) | carrier > 0, finite range rate; non-relativistic (valid for \|v\| << c) | 1 m/s and 500 km/h at 10 GHz, 7.5 km/s at 2 GHz both signs, zero range rate; zero carrier… | 0 | published: 0.5 Hz of 67 Hz (print rounds 66.7) an… |
 | `fieldRatioToDb` | Field (voltage) ratio magnitude to dB, 20 log10\|r\| | dB | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (d… | 2 named (1 / 1 / 0) | finite ratio, sign ignored (magnitude) | ratios 1, 1.41, 2, 3.16, 10 and -10; 0 gives -Infinity; infinity and NaN throw | 0 | published values: print resolution of the source;… |
-| `freeSpacePathLossDb` | Free-space path loss between isotropic antennas, dB | dB | Implemented | ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347, P.525-4 (08/2019); 4th edition (October 2013), P.525-4 sect… | 6 named (3 / 3 / 0) | d > 0, f > 0; the P.525 expression is a far-field result and goes negative for d < lambda… | 1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f;… | 1 | published: 0.005 to 0.05 dB (print resolution); m… |
+| `freeSpacePathLossDb` | Free-space path loss between isotropic antennas, dB | dB | Verified | ITU-R P.525-4, Calculation of free-space attenuation; NAWCWD TP 8347, P.525-4 (08/2019); 4th edition (October 2013), P.525-4 sect… | 6 named (3 / 3 / 0) | d > 0, f > 0 (every positive input is evaluated by P.525-4 eq. 3, no clamp and no guard).… | 1 GHz at 1 km and 0.01 m, 5 and 7 GHz at 31 km, 7.5 GHz at 185.2 km, doubling of d and f;… | 0 | published: 0.005 to 0.05 dB (print resolution); m… |
 | `mismatchForResistiveLoad` | \|Gamma\| = \|ZL - Z0\|/(ZL + Z0) for a real load, with the derived mismatch set |  | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 6-2 VSWR, p. 6-2.1 (gamma); librar… | 3 named (1 / 2 / 0) | load >= 0 (Infinity = open), Z0 > 0, real impedances only | 100, 75, 50 ohm on 50 ohm; short and open circuit; negative load and zero Z0 throw | 0 | abs 1e-12 against mpmath; 0.001 against the print… |
 | `mismatchFromReflection` | VSWR, return loss, mismatch loss, reflected fraction from \|Gamma\| |  | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 6-2 VSWR, return loss and mismatch… | 4 named (2 / 2 / 0) | gamma in [0, 1] | gamma 0, 0.2, 1/3, VSWR 1.25 to 100 table values, 1; outside [0, 1] and NaN throw | 0 | abs 0.0006 to 0.06 dB against the printed mismatc… |
 | `powerRatioToDb` | Power ratio to dB | dB | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, pp. 2-4.1 to 2-4.4 (d… | 2 named (1 / 1 / 0) | ratio >= 0 (0 gives -Infinity) | ratios 1, 2, 10, 100 against the printed table; ratio 0 gives -Infinity; negative and NaN… | 0 | published values: print resolution of the source;… |

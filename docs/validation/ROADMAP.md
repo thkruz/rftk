@@ -50,7 +50,7 @@ Defects outside the valid input domain (documentation, citation, test, internal 
 - Done (2026-12-14): `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` now wraps the modem `erfc` (NaN throws, infinite limits), `normalIntervalProbability` enforces lo <= hi.
 - Done (2026-12-14): `dopplerShiftHz`: docstring now gives the first-order error as v/(2c), 1.7e-5 at 10 km/s.
 - Open: `vapourPressureHPa`: no input validation (negative density or non-positive temperature returns a number); add checks or restate the domain. Found in Phase 2 batch 1; row now Verified because the formula is correct on its domain.
-- Open: `freeSpacePathLossDb`: no near-field guard; returns a negative loss for d < lambda/(4 pi) (1 GHz at 0.01 m gives -7.5522 dB). P.525-4 eq. (3) is a far-field expression. Decide between throwing or clamping below lambda/(4 pi) and documenting the far-field limit. Found in Phase 2 batch 2; the row stays Implemented until decided (defect recorded with `inDomain: false`).
+- DONE: `freeSpacePathLossDb`: no near-field guard; negative loss below lambda/(4 pi). Decision (Ted, Phase 2 batch 2): keep the P.525-4 equation (3) for all positive inputs, no clamp and no throw; the far-field assumption is documented in the docstring and the matrix row, the recorded defect is removed and the row is Verified. Follow-up is the near-field boundary item in Phase 4.
 
 ## Phase 2: verify every Implemented function
 
@@ -87,6 +87,7 @@ Build from validated inputs upward.
 - Propagation: P.840-9 clouds, P.618 section 2.5 total attenuation and section 4.1 XPD, the P.836, P.837,
   P.839 and P.453 maps, P.618 frequency scaling, site diversity, P.676 Annex 2.
 - Link and interference algebra: dBm power sum, remove-one-term C/N, SFD, J/S, PSD to delta-T/T, multi-carrier operating point.
+- Near-field and far-field boundaries (each with its own independent reference): Fraunhofer distance 2 D^2/lambda, reactive near-field limit 0.62 sqrt(D^3/lambda), and a regime classifier built on them; `freeSpacePathLossDb` stays a pure far-field equation and does not call them. Sources to locate before coding: IEEE Std 145 (definitions of the field regions) and an antenna textbook (for example Balanis, Antenna Theory, field-region section).
 - Terrestrial: P.368 ground wave, radio horizon, P.530 terms, P.533 if HF sky-wave stays in scope.
 - Antenna and passive: S.465, S.580, S.1428, S.672, S.1528 patterns, dipole and Yagi, array factor and scan loss,
   general polarization efficiency, lossy lines, complex reflection, couplers and hybrids.
