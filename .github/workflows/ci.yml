@@ -1,6 +1,6 @@
 name: CI
 
-# Gates every PR: audit, typecheck, lint, the full validation suite (every reference case), build,
+# Gates every PR: audit, typecheck, lint, the full validation suite (every reference case), the matrix gate, build,
 # a pack-and-install check, and an accuracy report that fails on any failing or vacuous model.
 on: [pull_request]
 
@@ -19,6 +19,7 @@ jobs:
       - run: pnpm run typecheck
       - run: pnpm run lint
       - run: pnpm run test
+      - run: pnpm run validate:matrix
       - run: pnpm run report
       - run: pnpm run build
       - run: pnpm run verify:pack

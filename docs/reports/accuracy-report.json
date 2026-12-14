@@ -1,10 +1,10 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "b2229b9",
- "generated": "2026-12-13T21:22:31.861Z",
+ "revision": "cbc7a5a",
+ "generated": "2026-12-14T21:31:48.178Z",
  "node": "v24.22.1",
- "totalCases": 9593,
+ "totalCases": 9939,
  "problems": [],
  "models": [
   {
@@ -336,9 +336,1618 @@
    "cases": 1,
    "failed": 0,
    "uncoveredBranches": []
+  },
+  {
+   "id": "AMP-MODEL",
+   "title": "Amplifier AM/AM and AM/PM curves (Saleh, Rapp)",
+   "status": "validated",
+   "method": "Saleh 1981 closed forms; Rapp smooth-limiter; datasheet P1dB/Psat conversion",
+   "domain": "single carrier, memoryless, any drive level; Rapp smoothness > 0",
+   "approximations": [
+    "memoryless envelope model: no frequency dependence, no thermal or memory effects",
+    "Saleh/Rapp are empirical curve families, not device physics; parameters must come from the device"
+   ],
+   "unsupported": [
+    "memory polynomial and Volterra models",
+    "temperature and frequency dependence"
+   ],
+   "branches": [
+    {
+     "id": "Saleh AM/AM and AM/PM",
+     "coveredBy": "closed-form hand derivations + mpmath amplifier.py"
+    },
+    {
+     "id": "Rapp AM/AM",
+     "coveredBy": "mpmath amplifier.py + large-smoothness limit"
+    },
+    {
+     "id": "backoff and datasheet conversions",
+     "coveredBy": "mpmath root-finding benchmark; SignalRange amplifier-models.ts equivalence (regression, not correctness)"
+    }
+   ],
+   "outputs": 43,
+   "cases": 43,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "AMP-IM3",
+   "title": "Two-tone third-order intermodulation (C/IM3)",
+   "status": "validated",
+   "method": "two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line",
+   "domain": "two equal tones, memoryless amplifier",
+   "approximations": [
+    "memoryless model; IM products beyond third order and spectral regrowth of modulated carriers are not modelled"
+   ],
+   "unsupported": [
+    "unequal tones",
+    "modulated multi-carrier loading"
+   ],
+   "branches": [
+    {
+     "id": "curve-based C/IM3",
+     "coveredBy": "mpmath Fourier quadrature (amplifier.py)"
+    },
+    {
+     "id": "small-signal 3:1 slope",
+     "coveredBy": "analytical limit"
+    },
+    {
+     "id": "OIP3 line",
+     "coveredBy": "analytical"
+    }
+   ],
+   "outputs": 13,
+   "cases": 13,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "ANT-GAIN-01",
+   "title": "Parabolic dish boresight gain with Ruze and blockage",
+   "status": "partially-validated",
+   "method": "G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency",
+   "domain": "far-field dish, caller-supplied efficiency",
+   "approximations": [
+    "efficiency is an input; the library does not predict aperture efficiency from feed taper or spillover"
+   ],
+   "unsupported": [
+    "shaped reflectors",
+    "near-field gain"
+   ],
+   "branches": [
+    {
+     "id": "aperture gain, one datasheet point",
+     "coveredBy": "CPI 655-0025C 9 m C-band receive gain"
+    },
+    {
+     "id": "Ruze and blockage",
+     "coveredBy": ""
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": [
+    "Ruze and blockage"
+   ]
+  },
+  {
+   "id": "ANT-PAT-01",
+   "title": "Dish off-axis pattern and ITU sidelobe envelopes",
+   "status": "partially-validated",
+   "method": "parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes",
+   "domain": "co-polar, far field",
+   "approximations": [
+    "envelopes are regulatory maxima, not measured patterns; the composite is an engineering pattern"
+   ],
+   "unsupported": [
+    "cross-polar patterns (S.1428, S.731)",
+    "Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope"
+   ],
+   "branches": [
+    {
+     "id": "S.580-6 envelope breakpoint at 20 deg",
+     "coveredBy": "ITU-R S.580-6 (-3.5 dBi at 20 deg)"
+    },
+    {
+     "id": "S.465-6 envelope",
+     "coveredBy": ""
+    },
+    {
+     "id": "main lobe and composite",
+     "coveredBy": "test/antenna.test.ts analytical limits"
+    }
+   ],
+   "outputs": 1,
+   "cases": 1,
+   "failed": 0,
+   "uncoveredBranches": [
+    "S.465-6 envelope"
+   ]
+  },
+  {
+   "id": "PROP-SCINT-P618",
+   "title": "Tropospheric scintillation fade depth",
+   "status": "validated",
+   "method": "ITU-R P.618-14 section 2.4.1",
+   "domain": "14.25-20 GHz, elevation 20-86 deg, D = 1 m, eta = 0.65, p 0.01-1 % (validated vectors only; P.618 states 4-20 GHz, el >= 5 deg)",
+   "approximations": [
+    "P.618 is a statistical prediction; Nwet is supplied by the caller (P.453 median)"
+   ],
+   "unsupported": [
+    "P.453 Nwet map",
+    "frequencies outside 4-20 GHz"
+   ],
+   "branches": [
+    {
+     "id": "reference sigma, L, x, g(x), sigma, A_s",
+     "coveredBy": "SG3 8.3.0 P.618-14 A_Scint rows"
+    },
+    {
+     "id": "elevation < 20 deg or other antenna sizes",
+     "coveredBy": ""
+    }
+   ],
+   "outputs": 6,
+   "cases": 288,
+   "failed": 0,
+   "uncoveredBranches": [
+    "elevation < 20 deg or other antenna sizes"
+   ]
   }
  ],
  "outputs": [
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CIM3-10",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 2.947547231240642e-16,
+   "meanSignedError": 7.105427357601002e-15,
+   "worstCase": "IM3-CIM3-10",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CIM3-20",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.394884621840902e-14,
+   "maxRelError": 1.488999707241814e-15,
+   "meanSignedError": 6.394884621840902e-14,
+   "worstCase": "IM3-CIM3-20",
+   "errorPercentiles": {
+    "p50": 6.394884621840902e-14,
+    "p95": 6.394884621840902e-14,
+    "max": 6.394884621840902e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CIM3-3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.329070518200751e-15,
+   "maxRelError": 3.896039486551679e-16,
+   "meanSignedError": 5.329070518200751e-15,
+   "worstCase": "IM3-CIM3-3",
+   "errorPercentiles": {
+    "p50": 5.329070518200751e-15,
+    "p95": 5.329070518200751e-15,
+    "max": 5.329070518200751e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CIM3-30",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.2808421817899216e-12,
+   "maxRelError": 3.630772668389695e-14,
+   "meanSignedError": -2.2808421817899216e-12,
+   "worstCase": "IM3-CIM3-30",
+   "errorPercentiles": {
+    "p50": 2.2808421817899216e-12,
+    "p95": 2.2808421817899216e-12,
+    "max": 2.2808421817899216e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CIM3-6",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 2.0085895822477835e-16,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "IM3-CIM3-6",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CUBIC-40",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.0008685238152565944,
+   "maxRelError": 0.000010096695630258143,
+   "meanSignedError": 0.0008685238152565944,
+   "worstCase": "IM3-CUBIC-40",
+   "errorPercentiles": {
+    "p50": 0.0008685238152565944,
+    "p95": 0.0008685238152565944,
+    "max": 0.0008685238152565944
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CUBIC-50",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.00008685794470864039,
+   "maxRelError": 8.192553596158342e-7,
+   "meanSignedError": 0.00008685794470864039,
+   "worstCase": "IM3-CUBIC-50",
+   "errorPercentiles": {
+    "p50": 0.00008685794470864039,
+    "p95": 0.00008685794470864039,
+    "max": 0.00008685794470864039
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-CUBIC-PM-40",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.0014363206182963495,
+   "maxRelError": 0.000017345736744107467,
+   "meanSignedError": 0.0014363206182963495,
+   "worstCase": "IM3-CUBIC-PM-40",
+   "errorPercentiles": {
+    "p50": 0.0014363206182963495,
+    "p95": 0.0014363206182963495,
+    "max": 0.0014363206182963495
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-PERTONE-10",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 4.3355756018520737e-16,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "IM3-PERTONE-10",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-PERTONE-20",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 2.0753137871491986e-16,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "IM3-PERTONE-20",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-PERTONE-3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 1.8878157000448958e-16,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "IM3-PERTONE-3",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-PERTONE-30",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-14,
+   "maxRelError": 6.578437142906252e-16,
+   "meanSignedError": 1.7763568394002505e-14,
+   "worstCase": "IM3-PERTONE-30",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-14,
+    "p95": 1.7763568394002505e-14,
+    "max": 1.7763568394002505e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-IM3",
+   "output": "IM3-PERTONE-6",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6645352591003757e-15,
+   "maxRelError": 4.661390573046997e-16,
+   "meanSignedError": -2.6645352591003757e-15,
+   "worstCase": "IM3-PERTONE-6",
+   "errorPercentiles": {
+    "p50": 2.6645352591003757e-15,
+    "p95": 2.6645352591003757e-15,
+    "max": 2.6645352591003757e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "HPA01-FROM-P1DB",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": null,
+   "meanSignedError": 1.7763568394002505e-15,
+   "worstCase": "HPA01-FROM-P1DB",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "HPA01-FROM-SAT",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-15,
+   "maxRelError": 1.079158137003834e-15,
+   "meanSignedError": 4.440892098500626e-15,
+   "worstCase": "HPA01-FROM-SAT",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-15,
+    "p95": 4.440892098500626e-15,
+    "max": 4.440892098500626e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "OBO-SAT-IBO-0",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "OBO-SAT-IBO-0",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "OBO-SAT-IBO-10",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 1.8475796338628403e-16,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "OBO-SAT-IBO-10",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "OBO-SAT-IBO-3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 2.1850597260890946e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "OBO-SAT-IBO-3",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "OBO-SAT-IBO-6",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 1.1529657951258375e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "OBO-SAT-IBO-6",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-COMPRESSION-rapp-1",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": 1.7763568394002505e-15,
+   "meanSignedError": 1.7763568394002505e-15,
+   "worstCase": "P1DB-COMPRESSION-rapp-1",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-COMPRESSION-rapp-2",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.661338147750939e-16,
+   "maxRelError": 6.661338147750939e-16,
+   "meanSignedError": -6.661338147750939e-16,
+   "worstCase": "P1DB-COMPRESSION-rapp-2",
+   "errorPercentiles": {
+    "p50": 6.661338147750939e-16,
+    "p95": 6.661338147750939e-16,
+    "max": 6.661338147750939e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-COMPRESSION-rapp-3.5",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "P1DB-COMPRESSION-rapp-3.5",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-COMPRESSION-rapp-5",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 3.552713678800501e-15,
+   "meanSignedError": 3.552713678800501e-15,
+   "worstCase": "P1DB-COMPRESSION-rapp-5",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-COMPRESSION-saleh-1",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "definition rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 8.881784197001252e-16,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "P1DB-COMPRESSION-saleh-1",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-1",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": 2.5863298517763247e-16,
+   "meanSignedError": -1.7763568394002505e-15,
+   "worstCase": "P1DB-GAP-RAPP-1",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-1000",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier-rapp-large-s.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.857779297986985e-117,
+   "maxRelError": 1.1185450196599913e-14,
+   "meanSignedError": -4.857779297986985e-117,
+   "worstCase": "P1DB-GAP-RAPP-1000",
+   "errorPercentiles": {
+    "p50": 4.857779297986985e-117,
+    "p95": 4.857779297986985e-117,
+    "max": 4.857779297986985e-117
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-2",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "P1DB-GAP-RAPP-2",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-200",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier-rapp-large-s.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.88079096131566e-37,
+   "maxRelError": 8.661362461126761e-16,
+   "meanSignedError": -1.88079096131566e-37,
+   "worstCase": "P1DB-GAP-RAPP-200",
+   "errorPercentiles": {
+    "p50": 1.88079096131566e-37,
+    "p95": 1.88079096131566e-37,
+    "max": 1.88079096131566e-37
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-3",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.2052851553910912e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "P1DB-GAP-RAPP-3",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-3000",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier-rapp-large-s.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.30163926e-316,
+   "maxRelError": 8.991405496309406e-14,
+   "meanSignedError": -1.30163926e-316,
+   "worstCase": "P1DB-GAP-RAPP-3000",
+   "errorPercentiles": {
+    "p50": 1.30163926e-316,
+    "p95": 1.30163926e-316,
+    "max": 1.30163926e-316
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-5",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 6.72501576342096e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "P1DB-GAP-RAPP-5",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-50",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier-rapp-large-s.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.1763735522036263e-22,
+   "maxRelError": 3.6569169108358543e-16,
+   "meanSignedError": -3.1763735522036263e-22,
+   "worstCase": "P1DB-GAP-RAPP-50",
+   "errorPercentiles": {
+    "p50": 3.1763735522036263e-22,
+    "p95": 3.1763735522036263e-22,
+    "max": 3.1763735522036263e-22
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-RAPP-5000",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier-rapp-large-s.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "P1DB-GAP-RAPP-5000",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-GAP-SALEH",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6645352591003757e-15,
+   "maxRelError": 6.474948822023004e-16,
+   "meanSignedError": 2.6645352591003757e-15,
+   "worstCase": "P1DB-GAP-SALEH",
+   "errorPercentiles": {
+    "p50": 2.6645352591003757e-15,
+    "p95": 2.6645352591003757e-15,
+    "max": 2.6645352591003757e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "P1DB-IBO-SALEH",
+   "unit": "dB",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 3.8888057332123646e-16,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "P1DB-IBO-SALEH",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "RAPP-S-FOR-GAP-2",
+   "unit": "1",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RAPP-S-FOR-GAP-2",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "RAPP-S-FOR-GAP-3",
+   "unit": "1",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "amplifier.py rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RAPP-S-FOR-GAP-3",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SALEH-PEAK-R",
+   "unit": "sqrt(mW)",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SALEH-PEAK-R",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SALEH-PM-HALF",
+   "unit": "rad",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": 1.262392328352537e-16,
+   "meanSignedError": 2.7755575615628914e-17,
+   "worstCase": "SALEH-PM-HALF",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SALEH-PSAT",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SALEH-PSAT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SALEH-SS-GAIN",
+   "unit": "dB",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.644462923257379e-11,
+   "maxRelError": 2.1611157308143446e-12,
+   "meanSignedError": -8.644462923257379e-11,
+   "worstCase": "SALEH-SS-GAIN",
+   "errorPercentiles": {
+    "p50": 8.644462923257379e-11,
+    "p95": 8.644462923257379e-11,
+    "max": 8.644462923257379e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-IM3--10",
+   "unit": "dB",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange twoToneResponse rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-IM3--10",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-IM3--30",
+   "unit": "dB",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange twoToneResponse rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-IM3--30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-IM3-0",
+   "unit": "dB",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange twoToneResponse rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-IM3-0",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-OUT--10",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-OUT--10",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-OUT-0",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-OUT-0",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-OUT-10",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-OUT-10",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-OUT-20",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-OUT-20",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-OUT-30",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-OUT-30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-RAPP-S",
+   "unit": "1",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange rappSmoothnessForGap rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-RAPP-S",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT--10",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT--10",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT--20",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT--20",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT--30",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT--30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT--40",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT--40",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT-0",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT-0",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "AMP-MODEL",
+   "output": "SR-SALEH-OUT-10",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "SignalRange amplifier-models.ts rftk-amplifier@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SR-SALEH-OUT-10",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "ANT-GAIN-01",
+   "output": "apertureGainDbi",
+   "unit": "dBi",
+   "evidence": [
+    "manufacturer-datasheet"
+   ],
+   "editions": [
+    "cpi-655-0025c 655-0025C 10-2023"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.016386189187556965,
+   "maxRelError": 0.0003277237837511393,
+   "meanSignedError": -0.016386189187556965,
+   "worstCase": "ANT-GAIN-CPI9M-C",
+   "errorPercentiles": {
+    "p50": 0.016386189187556965,
+    "p95": 0.016386189187556965,
+    "max": 0.016386189187556965
+   },
+   "domain": {}
+  },
+  {
+   "model": "ANT-PAT-01",
+   "output": "s580EnvelopeDbi",
+   "unit": "dBi",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-s580-6 S.580-6"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.025749891599531338,
+   "maxRelError": 0.007357111885580382,
+   "meanSignedError": -0.025749891599531338,
+   "worstCase": "ANT-PAT-S580-20DEG",
+   "errorPercentiles": {
+    "p50": 0.025749891599531338,
+    "p95": 0.025749891599531338,
+    "max": 0.025749891599531338
+   },
+   "domain": {}
+  },
   {
    "model": "FUND-FSPL",
    "output": "fsplDb",
@@ -2624,6 +4233,306 @@
     "tau": [
      0,
      90
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "As",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 4.6629367034256575e-15,
+   "maxRelError": 4.214447774591221e-15,
+   "meanSignedError": 2.0122792321330962e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r49",
+   "errorPercentiles": {
+    "p50": 3.885780586188048e-16,
+    "p95": 1.6653345369377348e-15,
+    "max": 4.6629367034256575e-15
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "gx",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 5.551115123125783e-16,
+   "maxRelError": 5.768994072565692e-16,
+   "meanSignedError": -1.5265566588595902e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r23",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 5.551115123125783e-16,
+    "max": 5.551115123125783e-16
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "L",
+   "unit": "m",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 6.821210263296962e-12,
+   "maxRelError": 4.535555730300655e-15,
+   "meanSignedError": 1.2789769243681803e-12,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r21",
+   "errorPercentiles": {
+    "p50": 4.092726157978177e-12,
+    "p95": 6.821210263296962e-12,
+    "max": 6.821210263296962e-12
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "sigma",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 3.608224830031759e-16,
+   "maxRelError": 3.3717023277553136e-15,
+   "meanSignedError": 1.9081958235744878e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r46",
+   "errorPercentiles": {
+    "p50": 1.3877787807814457e-16,
+    "p95": 3.608224830031759e-16,
+    "max": 3.608224830031759e-16
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "sigmaRef",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 3.9898639947466563e-17,
+   "maxRelError": 3.4353870417962064e-15,
+   "meanSignedError": 8.673617379884035e-19,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r23",
+   "errorPercentiles": {
+    "p50": 1.734723475976807e-18,
+    "p95": 3.9898639947466563e-17,
+    "max": 3.9898639947466563e-17
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-P618",
+   "output": "x",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 48,
+   "distinctInputs": 48,
+   "passed": 48,
+   "failed": 0,
+   "maxAbsError": 4.85722573273506e-17,
+   "maxRelError": 4.309629204841309e-15,
+   "meanSignedError": 3.06287113727155e-18,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_Scint:r52",
+   "errorPercentiles": {
+    "p50": 6.071532165918825e-18,
+    "p95": 4.85722573273506e-17,
+    "max": 4.85722573273506e-17
+   },
+   "domain": {
+    "f": [
+     14.25,
+     20
+    ],
+    "el": [
+     20.1433580862612,
+     85.8045956575008
+    ],
+    "D": [
+     1,
+     1
+    ],
+    "eta": [
+     0.65,
+     0.65
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "Nwet": [
+     50.3892622222222,
+     128.140800266667
     ]
    }
   }
