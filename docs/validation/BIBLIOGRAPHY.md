@@ -511,7 +511,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - chapter 4 and as cited: Q function, error-rate formulas (as cited by Implemented rows)
 - Notes: Cited by matrix rows; not read for this validation.
-- Rows: `squareQamBitErrorRateApprox`, `squareQamSymbolErrorRate`, `raisedCosineImpulse`, `rootRaisedCosineImpulse`
+- Rows: none cite this entry by refId
 
 ## balanis-antenna-theory-4e
 
