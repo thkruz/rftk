@@ -389,3 +389,72 @@ fractional form is the published quantity) is quoted in parts per million, meani
 substitution; there is no model choice. Independent check: the named tests take their expected values from `validation/benchmarks/link-core-p2.py`
 (mpmath), for example 1 ppm of 10.6 GHz is 10.6 kHz and -2.5 ppm of 12.8 GHz is -32 kHz; by hand,
 `10.6e9 x 1e-6 = 10 600 Hz`. Limit: a constant offset; drift and phase noise are separate rows.
+
+## link-noise-sum
+
+Rows: `carrierToNoisePlusInterference`, `carrierToNoisePlusInterferenceDb`, `combineCarrierToNoiseDb`,
+`transparentTransponderCn0DbHz`, `linkCarrierToNoiseDensityDbHz`, `ebN0Db`. Published support (read 2026-12-14):
+ITU-R Handbook, Mobile-satellite service, 2002 edition, printed p. 83 (PDF p. 97) prints the one-hop equation
+`C/N0 = e.i.r.p. - L + G/T - 10 log k - M` and, immediately before Table 12, the reciprocal equation for the overall
+C/N0 including intermodulation, `(C/N0)^-1 = (C/N0up)^-1 + (C/IM0)^-1 + (C/N0down)^-1` (the printed equation labels all
+three terms alike and reuses the subscript `th`; the Table 12 numbers show the intended reading: uplink, IM, downlink).
+JHU APL Technical Digest 20(3) (1999), p. 291, states `C/N0 = (Eb/N0) R`, `R = 1/T` the bit rate. Neither source prints
+the dB forms below or the C/(N+I) form, so the rows are `independently-derived` with those publications as support.
+
+**Reciprocal sum of independent noise.** A receiver output holds carrier power `C` and additive zero-mean noise
+contributions (thermal `N`, interference or intermodulation `I_k`), mutually uncorrelated. Powers of uncorrelated
+signals add, so the disturbance power is `N + sum I_k`, and
+
+    C/(N + sum I_k) = 1 / ( N/C + sum I_k/C ) = 1 / ( (C/N)^-1 + sum (C/I_k)^-1 )
+
+with `C/N`, `C/I_k` linear. In dB, `x_j = 10 log10(r_j)` gives `-10 log10( sum 10^(-x_j/10) )`, which is
+`combineCarrierToNoiseDb`. The same sum holds with every `r_j` a C/N0 (noise densities add, the carrier is common), so
+`transparentTransponderCn0DbHz` is `combineCarrierToNoiseDb([up, im, down])`. Assumptions: uncorrelated disturbances;
+one carrier and one reference plane for all terms; the same noise bandwidth for every C/N and C/I term (or all C/N0);
+interference already reduced by any receiver selectivity.
+
+**One-hop C/N0.** Received carrier `C = EIRP - L_path - L_other + G_r` (dB, at the receive antenna terminal), system noise
+density `N0 = k T_sys`; `C/N0 = EIRP - L - L_other + G_r - 10 log10 T_sys - 10 log10 k = EIRP - L - L_other + G/T - 10 log10 k`
+with `G/T = G_r - 10 log10 T_sys`. `10 log10 k = -228.5992` dBW/(K Hz) for the exact SI `k = 1.380649e-23`; the handbook
+arithmetic uses -228.6. The transponder gain, uplink noise referred through it and output back-off are outside the row;
+the downlink term is taken as already including output back-off (stated limitation).
+
+**Eb/N0.** Energy per bit `Eb = C T_b = C / R`, so `Eb/N0 = (C/N0) / R`; in dB `Eb/N0 = C/N0 - 10 log10 R`. This is the
+JHU relation rearranged.
+
+**Independent check.** `validation/benchmarks/link-closeout.py` evaluates the linear forms in mpmath (50 digits) without
+rftk: C/(N+I) for zero to three interferers, series combinations, Eb/N0 at six rates and a GEO budget computed from
+`EIRP (G/T) / (k L)` in linear power with `L = (4 pi d f / c)^2`. Named tests: `test/link-closeout.test.ts`.
+
+**Table 12 check and its bound.** Printed (dB-Hz): uplink 49.3, C/IM0 67.0, downlink 54.5, overall 48.1; hop inputs
+e.i.r.p. 30.0 / -4.5 dBW, L 190.3 / 197.6 dB, G/T -14.0 / 29.0 dB/K, M 5.0 / 1.0 dB. Computed: the hops are 49.2992 and
+54.4992 dB-Hz (exact k) and the combination of 49.3, 67.0, 54.5 is 48.0976. Every printed value is rounded to 0.1 dB, so
+each is uncertain by 0.05. Combination bound: `y(x) = -10 log10 sum 10^(-x_i/10)` is increasing in each `x_i` and obeys
+`y(x + c) = y(x) + c` for a common shift `c`, so inputs rounded by at most 0.05 move `y` by at most 0.05 (exact, no
+linearisation); the printed result adds 0.05: the test tolerance is 0.10 dB. Hop bound: with the printed inputs taken as the
+arithmetic's inputs, the printed result's rounding (0.05) plus 228.6 versus 228.5992 (0.0008): 0.051 dB. Observed
+differences: 0.0024 (combination), 0.0008 (each hop).
+
+## polarization-xpd-phase-average
+
+Row: `linearPolarizationLossWithXpdDb`. Context: `polarization-jones` above. Assumptions (approved 2026-12-14):
+(1) the co-polar and cross-polar field components of the incident wave on the antenna are `cos psi` and `sqrt(L) sin psi`
+in amplitude, where `psi` is the linear skew angle and `L = 10^(-XPD/10)` the cross-polar power ratio, lumping the
+cross-polar leakage of both ends into one `XPD`; (2) their relative phase `phi` is uniformly distributed on `[0, 2 pi)`
+and independent of `psi`; (3) the loss reported is that of the phase-averaged received power, `-10 log10 E[|c|^2]`, not
+the average of the dB loss.
+
+Coherent coupling: `c(phi) = cos psi + sqrt(L) sin psi e^(j phi)`. Then
+
+    |c|^2 = cos^2 psi + L sin^2 psi + 2 sqrt(L) sin psi cos psi cos phi
+
+and `E_phi[cos phi] = 0`, so `E[|c|^2] = cos^2 psi + L sin^2 psi` exactly, which is the argument of the logarithm in the
+function. At `psi = 90 deg` it is `L`, so the loss is `XPD`; at `psi = 0` it is 0 dB. The coherent extremes are
+`(cos psi +/- sqrt(L) sin psi)^2`; the mean lies between them (not implemented as separate rows). Limit: the value is a mean
+of power, not a probability or a bound; a single link with a fixed phase sees the best-to-worst range, which near the null
+(psi near 90 deg) spans several dB (about 10 dB at skew 89, XPD 30 dB).
+
+Independent evidence: mpmath `quad` of `|c(phi)|^2` over `[0, 2 pi]` (50 digits) at ten (psi, XPD) pairs; a Monte Carlo over
+uniform phase (numpy, seeds 1 to 20, 1e6 draws each) whose pooled loss agrees with the analytic value to 0.0005 dB, with
+per-seed z scores of mean 0.18 and rms 0.68; and in the test a uniform phase-grid average of the complex coupling. All in
+`validation/benchmarks/link-closeout.py` and `test/link-closeout.test.ts`.

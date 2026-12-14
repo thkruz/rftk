@@ -1,4 +1,7 @@
 /**
+ * With `--check` nothing is written: the report is rebuilt in memory and compared with the tracked
+ * docs/reports/accuracy-report.{json,md}; the run fails if they differ (see "Freshness" below).
+ *
  * Builds docs/reports/accuracy-report.{json,md} from per-case results written by the test run
  * (reports/tmp/*.json) and the model registry (docs/models/registry.json).
  *
@@ -7,10 +10,11 @@
  * are rejected (run `pnpm test` first).
  */
 import { execSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CaseResult } from '../validation/lib/fixtures';
 
+const checkOnly = process.argv.includes('--check');
 const root = join(import.meta.dirname, '..');
 const tmp = join(root, 'reports', 'tmp');
 const registry = JSON.parse(readFileSync(join(root, 'docs', 'models', 'registry.json'), 'utf8')) as {
@@ -124,14 +128,16 @@ const report = {
   models,
   outputs: stats,
 };
-mkdirSync(join(root, 'docs', 'reports'), { recursive: true });
-writeFileSync(join(root, 'docs', 'reports', 'accuracy-report.json'), `${JSON.stringify(report, null, 1)}\n`);
+const reportsDir = join(root, 'docs', 'reports');
 
+function headerLine(revision: string, generated: string, node: string): string {
+  return `Version ${pkg.version}, revision ${revision}, ${generated}, Node ${node}. ${results.length} recorded checks.`;
+}
 const g = (n: number | null) => (n === null ? 'n/a' : n === 0 ? '0' : n.toExponential(2));
 const md: string[] = [
   `# rftk numerical accuracy report`,
   '',
-  `Version ${pkg.version}, revision ${rev}, ${report.generated}, Node ${process.version}. ${results.length} recorded checks.`,
+  headerLine(rev, report.generated, process.version),
   '',
   'Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the',
   'standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.',
@@ -165,7 +171,47 @@ const md: string[] = [
   ...[...new Set(stats.flatMap((s) => s.editions))].map((e) => `- ${e}`),
   '',
 ];
-writeFileSync(join(root, 'docs', 'reports', 'accuracy-report.md'), md.join('\n'));
+const jsonText = `${JSON.stringify(report, null, 1)}\n`;
+const mdText = md.join('\n');
+
+/**
+ * Freshness. Three values change on every run or commit without the numbers changing: the generation time, the git
+ * revision (and its -dirty suffix) and the Node version. They are replaced by a fixed token on both sides before the
+ * comparison; every number, model row, source and problem line is compared exactly.
+ */
+const VOLATILE = '<volatile>';
+function normaliseJson(text: string): string {
+  const o = JSON.parse(text) as Record<string, unknown>;
+  o.generated = VOLATILE;
+  o.revision = VOLATILE;
+  o.node = VOLATILE;
+  return JSON.stringify(o);
+}
+function normaliseMd(text: string): string {
+  return text.replace(
+    /^Version (.*?), revision .*?, Node \S+\. (\d+ recorded checks\.)$/mu,
+    `Version $1, revision ${VOLATILE}, ${VOLATILE}, Node ${VOLATILE}. $2`,
+  );
+}
+if (checkOnly) {
+  const stale: string[] = [];
+  const trackedJson = join(reportsDir, 'accuracy-report.json');
+  const trackedMd = join(reportsDir, 'accuracy-report.md');
+  if (!existsSync(trackedJson) || normaliseJson(readFileSync(trackedJson, 'utf8')) !== normaliseJson(jsonText))
+    stale.push('docs/reports/accuracy-report.json');
+  if (!existsSync(trackedMd) || normaliseMd(readFileSync(trackedMd, 'utf8')) !== normaliseMd(mdText))
+    stale.push('docs/reports/accuracy-report.md');
+  if (stale.length) {
+    console.error(`accuracy report is out of date (${stale.join(', ')}): the tracked files differ from a fresh regeneration.`);
+    console.error('Regenerate with `pnpm test && pnpm report`, then commit docs/reports/.');
+    process.exit(1);
+  }
+  console.log('accuracy report: tracked files match a fresh regeneration');
+  process.exit(0);
+}
+mkdirSync(reportsDir, { recursive: true });
+writeFileSync(join(reportsDir, 'accuracy-report.json'), jsonText);
+writeFileSync(join(reportsDir, 'accuracy-report.md'), mdText);
 console.log(`${results.length} checks, ${stats.length} outputs, ${problems.length} problems`);
 if (problems.length) {
   console.error(problems.join('\n'));
