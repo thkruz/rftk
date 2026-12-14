@@ -4,6 +4,7 @@ export * from './core/constants';
 export * from './core/fundamentals';
 export * from './core/validate';
 export * from './filters/butterworth';
+export * from './instruments/spectrum-analyzer';
 export * from './link/interference';
 export * from './link/noise';
 export * from './link/transponder';
