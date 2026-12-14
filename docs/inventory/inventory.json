@@ -501,15 +501,25 @@
     "references": [
       "ITU-R P.618-14 sec 2.4"
     ],
-    "tests": [],
+    "tests": [
+      "test/scintillation.test.ts"
+    ],
     "deviations": [
       "DEV-PROP-02"
     ],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "missing",
+    "status": "implemented-in-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "SignalRange does not use it yet (DEV-PROP-02). Nwet is an input (P.453 map is not in rftk). Stationary-statistics method only; no time series.",
+    "functions": [
+      "scintillationFadeP618",
+      "scintillationPercentFactor"
+    ],
+    "validationClass": "published (SG3 ValEx rev 8.3.0 sheet \"P.618-14 A_Scint\", 48 rows, same edition) + analytical",
+    "provenance": "validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation.json, extracted by validation/scripts/extract_valex.py",
+    "operatingDomain": "4-20 GHz, elevation 5-90 deg, 0.01-50 %; throws outside; workbook rows cover 14.25 and 20 GHz, el 20-53 deg, p 0.01-1 %, D 1 m, eta 0.65",
+    "tolerance": "abs 1e-12, rel 1e-10 (double reproduction of workbook closed form)"
   },
   {
     "id": "PROP-TOTAL-01",
@@ -765,11 +775,21 @@
     "dependencies": [
       "FUND-FREQ-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [
       "src/plugins-builtin/phased-array/phased-array-core.ts:168"
     ],
-    "notes": "Aperture efficiency (antenna-core.ts:2656) is a separable function."
+    "notes": "Aperture efficiency (antenna-core.ts:2656) is a separable function.",
+    "rftkNotes": "apertureGainDbi, ruzeEfficiency, ruzeLossDb, blockageEfficiency (src/antenna/dish.ts). SR clamps (efficiency 0.01-0.95, blockage 0.3) and the fixed-gain/out-of-band console.warn are not ported. Evidence: analytical closed forms + CPI 9 m / Prodelin 1244 datasheet gain consistency (efficiency inferred, tolerance 0.1 dB).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit",
+      "manufacturer-datasheet"
+    ],
+    "operatingDomain": "D/lambda >> 1; small uncorrelated surface error",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-BW-01",
@@ -801,9 +821,18 @@
     "dependencies": [
       "FUND-FREQ-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "",
+    "rftkNotes": "halfPowerBeamwidthDeg (kFactorDeg required, no default). SR k=70 vs datasheets: CPI 9 m 4 GHz 0.583 vs 0.53 deg (+10%), Prodelin 1244 0.746 vs 0.70 deg (+6.5%).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "D/lambda > ~10",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-PAT-01",
@@ -841,9 +870,19 @@
       "ANT-GAIN-01",
       "ANT-BW-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": "S.580 text claims \"-3.5 dBi to 26.3 deg\" which the code implements as min(-3.5, 32-25log); verify against the standard. Also copol only: no S.1428 / S.731 cross-polar patterns or Recommendation F.1245 for fixed wireless."
+    "notes": "S.580 text claims \"-3.5 dBi to 26.3 deg\" which the code implements as min(-3.5, 32-25log); verify against the standard. Also copol only: no S.1428 / S.731 cross-polar patterns or Recommendation F.1245 for fixed wireless.",
+    "rftkNotes": "dishMainLobeGainDbi, firstSidelobeLevelDbi, s580EnvelopeDbi, s465EnvelopeDbi, dishPatternGainDbi, dishPointingLossDb. Envelopes are regulatory maxima, the composite is an engineering pattern. Wire (fixed gain) branch and the 1e-3 deg / max(1, D/lambda) clamps not ported. S.580 as printed steps up 0.0257 dB at 20 deg.",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit",
+      "published-vector"
+    ],
+    "operatingDomain": "D/lambda > ~10; copolar; S.580 defined from 100 lambda/D",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-PAT-02",
@@ -981,9 +1020,18 @@
       "ANT-PAT-01",
       "ANT-OFFAX-01"
     ],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [],
-    "notes": "Note antenna-core.ts:811 pointingLossDb is a separate accessor (check it uses the same pattern term; not read)."
+    "notes": "Note antenna-core.ts:811 pointingLossDb is a separate accessor (check it uses the same pattern term; not read).",
+    "rftkNotes": "dishPointingLossDb = peak - dishPatternGainDbi at the pointing error.",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "copolar",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-POL-01",
@@ -1019,13 +1067,22 @@
     ],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "not-started",
+    "status": "done-rftk",
     "duplicates": [
       "src/equipment/antenna/antenna-core.ts:2528",
       "src/ham/rf/antenna-model.ts:143",
       "src/ham/radio/link-model.ts:64"
     ],
-    "notes": "Polarization ellipse / axial ratio loss (general 1+/- formula) is missing: PolarizationLoss from axial ratios needed for circular-vs-elliptic accuracy."
+    "notes": "Polarization ellipse / axial ratio loss (general 1+/- formula) is missing: PolarizationLoss from axial ratios needed for circular-vs-elliptic accuracy.",
+    "rftkNotes": "linearPolarizationLossDb, linearPolarizationLossWithXpdDb, linearOnCircularLossDb, circularPolarizationEfficiency/LossDb, axialRatioFromOppositeHandLossDb, axialRatioDbToLinear (src/antenna/polarization.ts). SR min(xpd, ideal) cap and 1e-6 floor not ported (replaced by the cos^2 + L sin^2 power sum).",
+    "rftkTests": [
+      "test/antenna.test.ts"
+    ],
+    "validationClasses": [
+      "analytical-limit"
+    ],
+    "operatingDomain": "ideal incident wave",
+    "tolerance": "closed forms 1e-8..1e-12; datasheet 0.1 dB; printed envelope 0.05 dB"
   },
   {
     "id": "ANT-POL-02",
@@ -2319,9 +2376,67 @@
     "dependencies": [
       "FUND-DB-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "Ported to src/amplifier/models.ts (phase 51). Not ported: Saleh AM/PM default (pi/3, 1) is a SignalRange choice, passed as amPm; 0.7 dB gap clamp; rounded 4.12 constant.",
+    "rftk": [
+      {
+        "functions": [
+          "salehAmplitude",
+          "salehPhaseRad",
+          "rappAmplitude",
+          "envelopeResponse",
+          "outputPowerDbm",
+          "compressionDb"
+        ],
+        "validationClasses": [
+          "analytical (closed forms, small-signal and hard-limiter limits, power conservation)",
+          "regression (SignalRange amplifier-models.ts)"
+        ],
+        "referenceProvenance": "Saleh 1981 IEEE Trans. Commun. 29(11) eqs. (1)-(2); Rapp 1991; curve-shape coefficients are caller inputs, none shipped",
+        "operatingDomain": "memoryless, single carrier; finite dBm input; Rapp smoothness > 0; Saleh peak = Psat",
+        "tolerance": "analytical 1e-8 to 1e-14 dB; regression 1e-9 dB",
+        "testFile": "test/amplifier.test.ts"
+      },
+      {
+        "functions": [
+          "p1dbBelowPsatDb",
+          "p1dbDbm",
+          "rappSmoothnessForGap",
+          "amplifierFromDatasheet",
+          "inputForOutputDbm"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath root-finding, validation/benchmarks/amplifier.py)",
+          "analytical (P1dB is exactly 1 dB compression)"
+        ],
+        "referenceProvenance": "closed forms re-derived from the Saleh and Rapp curve definitions; Saleh P1dB gap 4.115144895103403 dB (SignalRange rounds to 4.12)",
+        "operatingDomain": "Rapp smoothness 0.2-30 (gap resolvable in double precision); inverse needs target below Psat",
+        "tolerance": "1e-9 dB",
+        "testFile": "test/amplifier.test.ts"
+      },
+      {
+        "functions": [
+          "salehSaturationInputDbm",
+          "linearInterceptInputDbm",
+          "outputBackoffFromP1dbDb",
+          "outputBackoffFromSaturationDb",
+          "inputBackoffFromSaturationDb",
+          "inputBackoffFromLinearInterceptDb",
+          "inputForOutputBackoffFromSaturationDb",
+          "inputBackoffFromSaturationForOutputBackoffDb",
+          "inputBackoffFromLinearInterceptForOutputBackoffDb"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath)",
+          "analytical (round trips, small-signal limit)"
+        ],
+        "referenceProvenance": "reference named in every function; resolves AMP-HPA-01 (4.115 dB apart at P1dB for Saleh)",
+        "operatingDomain": "Saleh saturating input exists only for Saleh; Rapp uses the linear-intercept reference; output back-off >= 0 for the saturation reference",
+        "tolerance": "1e-9 dB (round trips 1e-9; small-signal limit 3e-6 dB, derived in test)",
+        "testFile": "test/amplifier.test.ts"
+      }
+    ]
   },
   {
     "id": "AMP-IM3-01",
@@ -2352,9 +2467,26 @@
     "dependencies": [
       "AMP-MODEL-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": "IM5, multi-carrier IM spectral shape, spectral regrowth missing."
+    "notes": "IM5, multi-carrier IM spectral shape, spectral regrowth missing. Not ported: SSPA never-better-than-OIP3 = P1dB + 10 floor (DEV-RF-07 datasheet rule of thumb); compose with carrierToIm3FromOip3Db.",
+    "rftk": [
+      {
+        "functions": [
+          "twoToneResponse",
+          "carrierToIm3Db",
+          "carrierToIm3FromOip3Db"
+        ],
+        "validationClasses": [
+          "independent-benchmark (mpmath Fourier quadrature of the curve)",
+          "analytical (cubic small-signal limit, 2 dB per dB; OIP3 line)"
+        ],
+        "referenceProvenance": "hand derivation of the cubic limit; Saleh AM/PM curve; OIP3 line C/IM3 = 2 (OIP3 - Pout)",
+        "operatingDomain": "two equal tones, memoryless curve, products at 1/2 and 3/2 beat units; total input power finite",
+        "tolerance": "1e-9 dB (benchmark); 2e-3 dB (cubic limit, fifth-order term derived in test)",
+        "testFile": "test/amplifier-intermodulation.test.ts"
+      }
+    ]
   },
   {
     "id": "AMP-HPA-01",
@@ -2384,7 +2516,7 @@
     ],
     "status": "not-started",
     "duplicates": [],
-    "notes": "Control loop is equipment gameplay; transfer curves rftk."
+    "notes": "Control loop is equipment gameplay; transfer curves rftk. Back-off references ported as outputBackoffFromP1dbDb / outputBackoffFromSaturationDb (src/amplifier/models.ts); ALC and attenuator control stay in SignalRange."
   },
   {
     "id": "AMP-THERM-01",
@@ -2958,9 +3090,7 @@
     "plane": "selected tap point with instrument input at coupler tap",
     "assumptions": "Auto RBW = span/300 in 1-3 steps; ENBW = 1.065 RBW; line noise + instrument noise power-summed (not coupling-referred).",
     "validity": "",
-    "references": [
-      "Keysight AN 150"
-    ],
+    "references": [],
     "tests": [
       "test/reference/analyzer.reference.test.ts",
       "test/equipment/real-time-spectrum-analyzer/rbw-coupling.test.ts"
@@ -2972,9 +3102,19 @@
     "dependencies": [
       "NOISE-KTB-01"
     ],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "Ported: ENBW factor and kT0 B + NF. Not ported: autoRbwHz (span/300 1-3 steps, UI choice), coupling-offset raise of the floor, instrument/line noise power sum (SignalRange state), MAX_SPAN_TO_RBW cap.",
+    "validationClass": "analytical + regression",
+    "referenceProvenance": "kT0 B + NF and the Gaussian ENBW integral are derived in the test (Simpson integral of exp(-4 ln2 f^2/RBW^2)); -173.975 dBm/Hz from CODATA/SI k via python. Keysight AN 150 (HQ record keysight-an150) is aiProcessing excluded and is not cited.",
+    "operatingDomain": "noiseFigureDb >= 0, noiseBandwidthHz > 0, temperatureK > 0; Gaussian RBW only (no other filter shapes)",
+    "tolerance": "1e-5 dB (python 8-digit expected); ENBW 1e-9 Hz relative to 1 kHz RBW",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "gaussianRbwNoiseBandwidthHz",
+      "analyzerNoiseFloorDbm",
+      "GAUSSIAN_RBW_ENBW_FACTOR"
+    ]
   },
   {
     "id": "SA-DET-01",
@@ -3003,9 +3143,23 @@
     ],
     "ownership": "split",
     "dependencies": [],
-    "status": "not-started",
+    "status": "ported",
     "duplicates": [],
-    "notes": "Detector statistics (-2.51 dB bias, 5.57 dB sigma) rftk; display shaping is SignalRange."
+    "notes": "Ported: detector bias/sigma, peak bias (quadrature, replaces SignalRange sampling), signal through Gaussian RBW for a flat rectangle or CW. Not ported: MAX_VIDEO_AVERAGES cap of 16, gammaMean_ normal approximation (floor 0.01), 0.999999 draw clamp, raised-cosine roll-off smoothing (sigma = 0.2 Rs/2.56), erf of A&S 7.1.26 (replaced by series/continued-fraction erfc), rendering and phase-noise skirts.",
+    "validationClass": "analytical + published (math constants) + regression",
+    "referenceProvenance": "Euler-Mascheroni constant per Abramowitz and Stegun 6.1.3; bias/sigma derived (E ln X = -gamma, Var ln X = pi^2/6 for X~Exp(1)) and integrated numerically in the test; peak-of-M checked against the exact alternating binomial sum. AN 150 excluded, not cited.",
+    "operatingDomain": "noise-like input (exponential power), independent bins; peak binsPerPoint >= 1",
+    "tolerance": "bias/sigma 1e-7 dB; peak vs exact sum 5e-7 dB",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "LOG_DETECTED_NOISE_BIAS_DB",
+      "LOG_DETECTED_NOISE_STD_DB",
+      "detectorNoiseBiasDb",
+      "displayedAverageNoiseLevelDbm",
+      "logDetectedNoiseStdDb",
+      "noiseDensityFromReadingDbmPerHz",
+      "gaussianRbwSignalReadingDbm"
+    ]
   },
   {
     "id": "SA-CHPWR-01",
@@ -3023,9 +3177,17 @@
     "deviations": [],
     "ownership": "rftk",
     "dependencies": [],
-    "status": "missing",
+    "status": "ported",
     "duplicates": [],
-    "notes": ""
+    "notes": "SignalRange has no integrated-power helper; function written new from the PSD definition. Occupied bandwidth and ACPR not done.",
+    "validationClass": "analytical",
+    "referenceProvenance": "Integral of the PSD (reading / ENBW) over bins; closed forms and a Simpson-computed rectangular signal swept through the filter, in the test.",
+    "operatingDomain": "binSpacingHz > 0, noiseBandwidthHz > 0, finite bin powers in dBm; caller selects bins and corrects log-detector bias",
+    "tolerance": "1e-9 dB for closed forms; 1e-4 dB for the swept-signal recovery (tail truncation)",
+    "testFile": "test/instruments-spectrum-analyzer.test.ts",
+    "rftk": [
+      "channelPowerDbm"
+    ]
   },
   {
     "id": "INTF-CI-01",
@@ -3049,8 +3211,7 @@
       "ITU-R S.738"
     ],
     "tests": [
-      "test/equipment/receiver/receiver.test.ts",
-      "test/interference"
+      "test/link-interference.test.ts"
     ],
     "deviations": [
       "DEV-ANT-09"
@@ -3059,9 +3220,19 @@
     "dependencies": [
       "FUND-DB-02"
     ],
-    "status": "not-started",
+    "status": "implemented-in-rftk",
     "duplicates": [],
-    "notes": ""
+    "notes": "",
+    "functions": [
+      "spectralOverlapHz",
+      "interferencePowerInBandW",
+      "carrierToNoisePlusInterference",
+      "carrierToNoisePlusInterferenceDb"
+    ],
+    "validationClass": "analytical (closed form in test, linear units) + regression-by-construction with receiver.ts:930-943 and 1150-1171; not published",
+    "provenance": "Flat-PSD overlap model, textbook re-derivation; no standard prints a numeric case",
+    "operatingDomain": "any finite bands; brick-wall receiver passband; zero-bandwidth line counted fully when inside the closed passband",
+    "tolerance": "1e-9 dB (double rounding of a division and a log10); exact for linear cases"
   },
   {
     "id": "INTF-EA-01",
@@ -3339,5 +3510,411 @@
     "status": "not-started",
     "duplicates": [],
     "notes": "test/helpers contains only css-escape and sim-time (no RF helpers)."
+  },
+  {
+    "id": "XPDR-LINK-01",
+    "srRegistryId": null,
+    "quantity": "EIRP (power + gain - losses) and one-hop C/N0 = EIRP - path loss - other losses + G/T - 10 log10 k",
+    "implementation": [],
+    "callers": [],
+    "inputUnits": "dBW, dBi, dB, dB/K",
+    "outputUnits": "dBW, dB-Hz",
+    "plane": "caller states; EIRP at antenna output, G/T at the receive reference plane",
+    "assumptions": "Losses are positive dB; no clamps.",
+    "validity": "finite values, losses >= 0",
+    "references": [
+      "Maral and Bousquet, Satellite Communications Systems (link budget equations, ch. 5)"
+    ],
+    "tests": [
+      "test/link-interference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "NOISE-SYS-01"
+    ],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "",
+    "functions": [
+      "eirpDbw",
+      "linkCarrierToNoiseDensityDbHz"
+    ],
+    "validationClass": "analytical (independent linear-unit GEO C-band hand calc)",
+    "provenance": "textbook equations re-derived; case computed in the test from c, k and 4 pi d / lambda",
+    "operatingDomain": "any finite link",
+    "tolerance": "1e-9 dB (dB chain vs linear chain, double rounding ~1e-13 dB)"
+  },
+  {
+    "id": "XPDR-LINK-02",
+    "srRegistryId": null,
+    "quantity": "Transparent transponder end-to-end C/N0: 1/total = 1/up + 1/IM + 1/down; IM C/N0 from carrier EIRP and total IM power over the bandwidth",
+    "implementation": [
+      "src/equipment/satellite/transponder-model.ts:196",
+      "src/equipment/satellite/transponder-model.ts:260"
+    ],
+    "callers": [],
+    "inputUnits": "dB-Hz, dBW, Hz",
+    "outputUnits": "dB-Hz",
+    "plane": "uplink at satellite receive, downlink at earth-station receive",
+    "assumptions": "Independent noise sources; IM flat across the bandwidth; the downlink C/N0 already includes output back-off.",
+    "validity": "finite or +Infinity (absent) terms; NaN throws",
+    "references": [
+      "Maral and Bousquet, Satellite Communications Systems (transparent repeater C/N, ch. 5)"
+    ],
+    "tests": [
+      "test/link-interference.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [
+      "XPDR-LINK-01"
+    ],
+    "status": "implemented-in-rftk",
+    "duplicates": [],
+    "notes": "The IM level itself (Saleh/Rapp curve) stays in SignalRange / amplifier-models.",
+    "functions": [
+      "transparentTransponderCn0DbHz",
+      "intermodCarrierToNoiseDensityDbHz"
+    ],
+    "validationClass": "analytical (harmonic combination solved in linear units in the test)",
+    "provenance": "textbook equations re-derived",
+    "operatingDomain": "any finite dB-Hz values",
+    "tolerance": "1e-9 dB"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "FILT-BUTTER-02",
+    "supersedes": "FILT-BUTTER-01",
+    "quantity": "Butterworth band-pass |H|^2, attenuation dB, 20n dB/decade roll-off, insertion-loss-added transmission, notch response",
+    "implementation": [
+      "src/filters/butterworth.ts"
+    ],
+    "inputUnits": "Hz, order, dB",
+    "outputUnits": "power ratio, dB",
+    "assumptions": "Narrow-band low-pass-prototype mapping (W << f0), amplitude only. Insertion loss is a caller input; no SignalRange bandwidth table.",
+    "validity": "order integer >= 1, bandwidthHz > 0, notch depthDb >= 0",
+    "references": [
+      "Butterworth low-pass prototype |H|^2 = 1/(1+x^2n) (standard textbook form)"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "W much smaller than f0; any order >= 1",
+    "tolerance": "1e-12 relative (float allowance)",
+    "tests": [
+      "test/filters.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "FILT-ENBW-01",
+    "quantity": "Equivalent noise bandwidth of an n-pole Butterworth band-pass and filtered thermal noise power k T ENBW G",
+    "implementation": [
+      "src/filters/butterworth.ts"
+    ],
+    "inputUnits": "Hz, order, K",
+    "outputUnits": "Hz, W",
+    "assumptions": "White input noise; ENBW = W (pi/2n)/sin(pi/2n) for the narrow-band mapping.",
+    "validity": "order integer >= 1, bandwidthHz > 0",
+    "references": [
+      "closed-form integral of 1/(1+x^2n)"
+    ],
+    "validation": "analytical (closed form plus independent numerical integration)",
+    "operatingDomain": "W much smaller than f0",
+    "tolerance": "1e-14 relative closed form; 1e-4 absolute vs trapezoid",
+    "tests": [
+      "test/filters.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "MIX-PLAN-01",
+    "supersedes": "MIX-IMAGE-01 (frequency math only; image rejection and spurs not ported)",
+    "quantity": "Mixer frequency plan: IF = |RF - LO|, spectral inversion, image 2 LO - RF, up-conversion LO +/- IF, LO fractional frequency error",
+    "implementation": [
+      "src/mixers/frequency-plan.ts"
+    ],
+    "inputUnits": "Hz, ppm as fraction",
+    "outputUnits": "Hz, boolean",
+    "assumptions": "Ideal multiplier; sideband chosen by the caller; no spurs or conversion loss.",
+    "validity": "all frequencies > 0; image needs RF < 2 LO; lower sideband needs LO > IF",
+    "references": [
+      "mixer frequency relations (textbook)"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "ideal mixer",
+    "tolerance": "exact to float (1e-3 Hz property tolerance at GHz)",
+    "tests": [
+      "test/mixers.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "srRegistryId": null,
+    "callers": [],
+    "plane": "n/a (pure function)",
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "duplicates": [],
+    "notes": "",
+    "id": "LO-PN-02",
+    "supersedes": "LO-PN-01 (math only; class values and loop fraction stay in SignalRange)",
+    "quantity": "Phase-noise residual jitter 2 int L(f) df over [f1, f2] for plateau-plus-1/f^2 profile, SNR ceiling, power combination",
+    "implementation": [
+      "src/oscillator/phase-noise.ts"
+    ],
+    "inputUnits": "dBc/Hz, Hz",
+    "outputUnits": "rad^2, dB, dBc/Hz",
+    "assumptions": "Caller supplies corner, loop bandwidth and band edges.",
+    "validity": "f1 > 0, f2 >= f1, corner > 0",
+    "references": [
+      "closed-form integral of a piecewise-flat / 1/f^2 SSB profile"
+    ],
+    "validation": "analytical",
+    "operatingDomain": "small-angle (sigma^2 << 1)",
+    "tolerance": "1e-12 relative",
+    "tests": [
+      "test/phase-noise.test.ts"
+    ],
+    "status": "ported"
+  },
+  {
+    "id": "RFTK-MODEM-PULSE-01",
+    "srRegistryId": null,
+    "quantity": "Raised-cosine / root-raised-cosine spectra and impulse responses (unit-peak RC, unit-energy RRC), RC power integral",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:raisedCosineIntegralHz",
+      "src/equipment/receiver/demod-filter-distortion.ts:raisedCosine"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "roll-off 0..1, any positive symbol rate",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., sec. 9.2"
+    ],
+    "tests": [
+      "test/modem-pulse-shaping.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Roll-off 0 edge returns 0.5 so the Nyquist sum holds at the brick-wall edge.",
+    "rftkImplementation": [
+      "src/modem/pulse-shaping.ts"
+    ],
+    "validationClass": "analytical",
+    "referenceProvenance": "Nyquist sum = 1, unit energy, zero autocorrelation at symbol lags, removable-singularity continuity, closed-form integral vs quadrature (tests derive them independently)",
+    "operatingDomain": "roll-off 0..1, any positive symbol rate",
+    "tolerance": "1e-14 (Nyquist sum), 1e-8 (energy), 2e-6 (time-domain orthogonality, truncation of +-250 symbols)",
+    "testFile": "test/modem-pulse-shaping.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-ESN0-01",
+    "srRegistryId": null,
+    "quantity": "Es/N0 from C/N via matched-filter noise bandwidth (= Rs for any roll-off), Es/N0 from C and N0, Eb/N0 <-> Es/N0, occupied bandwidth Rs(1+a)",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:symbolRateHz",
+      "src/equipment/receiver/modcod.ts:esN0FromCnDb",
+      "src/equipment/receiver/modcod.ts:requiredCnDb",
+      "src/equipment/receiver/receiver.ts:782"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "positive bandwidths and symbol rates, finite dB",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., ch. 9-10 (matched filter)"
+    ],
+    "tests": [
+      "test/modem-pulse-shaping.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "No universal 1.2 factor: roll-off is a required argument.",
+    "rftkImplementation": [
+      "src/modem/pulse-shaping.ts"
+    ],
+    "validationClass": "analytical",
+    "referenceProvenance": "Hand derivations: B/Rs ratio in dB, C/(N0 Rs), Eb = Es/(m R); noise bandwidth integral of RC = Rs verified by quadrature",
+    "operatingDomain": "positive bandwidths and symbol rates, finite dB",
+    "tolerance": "1e-5 dB (hand-rounded constants), 1e-12 dB elsewhere",
+    "testFile": "test/modem-pulse-shaping.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-BER-01",
+    "srRegistryId": null,
+    "quantity": "erfc, Q(x), uncoded BER/SER of BPSK, QPSK, M-PSK (nearest-neighbour), square QAM (exact per-dimension form)",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:erfc",
+      "src/equipment/receiver/modcod.ts:qFunction",
+      "src/equipment/receiver/modcod.ts:uncodedBer"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "erfc/Q: all finite x; M-PSK approximation accurate for SER < 0.1; no clamp (result may exceed 1 for M-PSK at very low Es/N0)",
+    "references": [
+      "Abramowitz and Stegun table 7.1 (erfc values)",
+      "standard normal quantiles",
+      "Proakis and Salehi, Digital Communications, 5th ed., ch. 4"
+    ],
+    "tests": [
+      "test/modem-error-rate.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Replaces the Numerical Recipes erfc (1.2e-7 fractional error) and the [1e-15, 0.5] clamp in uncodedBer.",
+    "rftkImplementation": [
+      "src/modem/error-rate.ts"
+    ],
+    "validationClass": "published + analytical",
+    "referenceProvenance": "erfc to 16 digits at 0.5, 1, 2, 3, 5, 10; Q at quantiles for p = 0.1 .. 1e-6; BPSK Pb = 1e-5 at 9.5879 dB",
+    "operatingDomain": "erfc/Q: all finite x; M-PSK approximation accurate for SER < 0.1; no clamp (result may exceed 1 for M-PSK at very low Es/N0)",
+    "tolerance": "1e-12 relative (erfc), 1e-9 (Q at 11-digit quantiles)",
+    "testFile": "test/modem-error-rate.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-MODCOD-01",
+    "srRegistryId": null,
+    "quantity": "DVB-S2 QEF Es/N0 thresholds (28 MODCODs), required C/N from Es/N0",
+    "implementation": [
+      "src/equipment/receiver/modcod.ts:DVB_S2_TABLE_13",
+      "src/equipment/receiver/modcod.ts:requiredCnDb"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "normal FECFRAME 64 800, AWGN, ideal (no implementation loss); no interpolation for unlisted MODCODs",
+    "references": [
+      "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13, p. 36 (V1.2.1 values identical)"
+    ],
+    "tests": [
+      "test/modem-dvbs2-modcod.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "The 1.0 dB implementation loss, label mapping, interpolation and the coded PER waterfall stay in SignalRange (simulation choices).",
+    "rftkImplementation": [
+      "src/modem/dvbs2-modcod.ts"
+    ],
+    "validationClass": "published",
+    "referenceProvenance": "Every printed entry, exact two-decimal values; table size fixed at 28",
+    "operatingDomain": "normal FECFRAME 64 800, AWGN, ideal (no implementation loss); no interpolation for unlisted MODCODs",
+    "tolerance": "0 (exact decimals)",
+    "testFile": "test/modem-dvbs2-modcod.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-DEMODFILT-01",
+    "srRegistryId": null,
+    "quantity": "Decision-point SNR through filters on an RRC carrier: matched-filter-only and infinite MMSE linear equaliser",
+    "implementation": [
+      "src/equipment/receiver/demod-filter-distortion.ts:60"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "roll-off 0..1, amplitude response only (no group delay), 2048-point Nyquist zone default",
+    "references": [
+      "Proakis and Salehi, Digital Communications, 5th ed., sec. 9.4-2"
+    ],
+    "tests": [
+      "test/modem-demod-filter.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Numerical zone integration; zonePoints exposed.",
+    "rftkImplementation": [
+      "src/modem/demod-filter.ts"
+    ],
+    "validationClass": "analytical + regression",
+    "referenceProvenance": "Closed forms for no filter, flat attenuation, half-zone brick wall (matched and MMSE); regression to SignalRange at 1e-12",
+    "operatingDomain": "roll-off 0..1, amplitude response only (no group delay), 2048-point Nyquist zone default",
+    "tolerance": "1e-9 (closed forms), 1e-12 (regression)",
+    "testFile": "test/modem-demod-filter.test.ts"
+  },
+  {
+    "id": "RFTK-MODEM-ADC-01",
+    "srRegistryId": null,
+    "quantity": "ADC ideal SQNR (6.0206 N + 1.7609 dB), in-band quantisation SNR, Bussgang clipping SDR, combination of 1/SNR terms and Es/N0 penalty",
+    "implementation": [
+      "src/equipment/receiver/adc-degradation.ts:50",
+      "src/equipment/receiver/adc-degradation.ts:66",
+      "src/equipment/receiver/adc-degradation.ts:85"
+    ],
+    "callers": [],
+    "inputUnits": "",
+    "outputUnits": "",
+    "plane": "n/a (pure function)",
+    "assumptions": "",
+    "validity": "Rs <= fs/2; Gaussian composite; SDR above ~1e30 returns very large or Infinity",
+    "references": [
+      "IEEE Std 1241-2010 (ideal ADC reference)",
+      "Bussgang theorem"
+    ],
+    "tests": [
+      "test/modem-adc.test.ts"
+    ],
+    "deviations": [],
+    "ownership": "rftk",
+    "dependencies": [],
+    "status": "implemented",
+    "duplicates": [],
+    "notes": "Status thresholds, ADC class values (ENOB, fs, full scale) and dBm<->dBFS stay in SignalRange (DEV-MODEM-07).",
+    "rftkImplementation": [
+      "src/modem/adc.ts"
+    ],
+    "validationClass": "analytical + published (6.02N+1.76 rule) + regression",
+    "referenceProvenance": "SQNR = 10 log10(1.5 4^N); clipping SDR vs direct quadrature of the clipped Gaussian; regression to SignalRange",
+    "operatingDomain": "Rs <= fs/2; Gaussian composite; SDR above ~1e30 returns very large or Infinity",
+    "tolerance": "1e-10 (SQNR), 1e-6 (clipping vs quadrature), 1e-4 vs SignalRange (its erfc error), 0.0058 dB vs 6.02N+1.76 rule",
+    "testFile": "test/modem-adc.test.ts"
   }
 ]
