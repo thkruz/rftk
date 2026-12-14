@@ -241,7 +241,13 @@ export interface Source {
   /** Equation number or label; null only with `sourceException`. */
   equation: string | null;
   sourceException?: string;
+  /** Why the source can back a Verified row. See docs/validation/README.md, "Source classes". */
+  sourceClass?: SourceClass;
+  /** Repo-relative path (optionally with #section) of the derivation document; required for independently-derived. */
+  derivation?: string;
 }
+export const SOURCE_CLASSES = ['published-equation', 'published-definition', 'independently-derived'] as const;
+export type SourceClass = (typeof SOURCE_CLASSES)[number];
 export interface Defect {
   summary: string;
   /** True when the defect is a mathematical correctness defect inside the declared mathematical domain. */
@@ -347,6 +353,71 @@ function listTestFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
+const PENDING_SOURCE_CLASS_FILE = 'docs/validation/source-class-pending.json';
+
+/**
+ * Rows allowed to use a sourceException without a sourceClass until the backfill. The list may only shrink: an id
+ * that no longer needs the exemption (it has a sourceClass, is not Verified, or has no sourceException) is an error.
+ */
+function readPendingSourceClass(root: string, rows: MatrixRow[], errors: string[]): Set<string> {
+  const path = join(root, PENDING_SOURCE_CLASS_FILE);
+  if (!existsSync(path)) return new Set();
+  const ids = (JSON.parse(readFileSync(path, 'utf8')) as { rows: string[] }).rows;
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  for (const id of ids) {
+    const r = byId.get(id);
+    if (!r) errors.push(`${PENDING_SOURCE_CLASS_FILE}: names unknown row ${id}`);
+    else if (r.source.sourceClass || r.status !== 'Verified' || !(r.source.sourceException ?? '').trim())
+      errors.push(`${PENDING_SOURCE_CLASS_FILE}: ${id} no longer needs the exemption (remove it from the list)`);
+  }
+  return new Set(ids);
+}
+
+function slug(heading: string): string {
+  return heading
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9 -]/gu, '')
+    .replace(/ /gu, '-');
+}
+
+/** Source-class rules: see docs/validation/README.md. */
+function checkSourceClass(row: MatrixRow, root: string, pending: Set<string>): string[] {
+  const out: string[] = [];
+  const s = row.source;
+  const exception = (s.sourceException ?? '').trim();
+  if (row.status === 'Verified' && exception && !s.sourceClass && !pending.has(row.id))
+    out.push(`${row.id}: Verified row uses a sourceException but has no sourceClass`);
+  if (!s.sourceClass) {
+    if (s.derivation) out.push(`${row.id}: source.derivation without a sourceClass`);
+    return out;
+  }
+  if (s.sourceClass === 'published-equation') {
+    if (s.equation === null || !s.equation.trim()) out.push(`${row.id}: sourceClass published-equation needs source.equation`);
+    if (s.derivation) out.push(`${row.id}: sourceClass published-equation takes no derivation`);
+  } else if (s.sourceClass === 'published-definition') {
+    if (!exception) out.push(`${row.id}: sourceClass published-definition needs a sourceException saying what is defined`);
+    if (s.derivation) out.push(`${row.id}: sourceClass published-definition takes no derivation`);
+  } else {
+    if (!exception) out.push(`${row.id}: sourceClass independently-derived needs a sourceException stating the assumption`);
+    const ref = (s.derivation ?? '').trim();
+    if (!ref) out.push(`${row.id}: sourceClass independently-derived needs source.derivation (the derivation document path)`);
+    else {
+      const [file, anchor] = ref.split('#') as [string, string | undefined];
+      const path = join(root, file);
+      if (!existsSync(path)) out.push(`${row.id}: derivation document ${file} does not exist`);
+      else if (anchor) {
+        const slugs = readFileSync(path, 'utf8')
+          .split(/\r?\n/u)
+          .filter((l) => /^#{1,6} /u.test(l))
+          .map((l) => slug(l.replace(/^#+ /u, '')));
+        if (!slugs.includes(anchor)) out.push(`${row.id}: derivation document ${file} has no section "${anchor}"`);
+      }
+    }
+  }
+  return out;
+}
+
 /** Runs every gate check. An empty result means the matrix passes. */
 export function checkMatrix(opts: GateOptions): string[] {
   const root = opts.root;
@@ -374,6 +445,8 @@ export function checkMatrix(opts: GateOptions): string[] {
   const scans = new Map<string, TestFileScan | null>();
   const texts = new Map<string, string>();
 
+  const pendingSourceClass = readPendingSourceClass(root, matrix.rows, errors);
+
   for (const row of matrix.rows) {
     if (ids.has(row.id)) errors.push(`${row.id}: duplicate row id`);
     ids.add(row.id);
@@ -395,6 +468,8 @@ export function checkMatrix(opts: GateOptions): string[] {
     if (row.status !== 'Policy' && !row.source.publication.trim()) errors.push(`${row.id}: source.publication is empty`);
     if (row.source.equation === null && !(row.source.sourceException ?? '').trim())
       errors.push(`${row.id}: source.equation is null without a sourceException`);
+
+    errors.push(...checkSourceClass(row, root, pendingSourceClass));
 
     for (const ev of row.evidence) {
       if (ev.kind === 'test') errors.push(...checkTestEvidence(row.id, ev, row.status === 'Verified', root, scans, texts));

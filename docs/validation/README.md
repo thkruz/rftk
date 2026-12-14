@@ -34,6 +34,29 @@ export has no row. Add the row in the same change as the code, then run `pnpm ma
 Never raise a status without new evidence in the test suite. Agreement with a consuming application's output is
 never evidence.
 
+## Source classes
+
+A Verified row that has no numbered equation (`equation: null` with a `sourceException`) declares why its source
+suffices with `source.sourceClass`. Three classes are acceptable. Each keeps precise traceability and needs
+independent numerical evidence (rule 2 above); a class never replaces the evidence.
+
+- `published-equation`: a publication prints the equation. Needs `source.equation`. Traceability: publication,
+  revision, section, equation number or label.
+- `published-definition`: a publication defines the quantity or unit in words or a table but prints no equation
+  (G/T, C/N0, ppm). Needs a `sourceException` saying what is defined. Traceability: publication, revision and the
+  section that holds the definition.
+- `independently-derived`: the formula follows from published relations or definitions by a short derivation kept
+  in the repo. Needs a `sourceException` stating the assumption and `source.derivation`, the path of the
+  derivation document, optionally with a section anchor (`docs/validation/derivations.md#spectral-overlap`). The
+  derivation names its published starting point and the independent check.
+
+The gate requires `sourceClass` on every Verified row that uses a `sourceException`. The full backfill is a later
+package, so `docs/validation/source-class-pending.json` lists the Verified rows still exempt; the list may only
+shrink (the gate rejects an entry for a row that has a class, is not Verified or has no exception). New and changed
+rows get a class straight away. A row with a `sourceClass` is checked at once, listed or not: `independently-derived`
+fails without a derivation path, with a path to a missing file, or with an anchor the file has no heading for;
+`published-equation` fails without an equation; the published classes take no derivation.
+
 ## Evidence
 
 An entry is one of two kinds.
@@ -75,6 +98,8 @@ with literal titles together with their describe chain. It does not search for s
 - a test entry names a file that does not exist, or a title that is not a runnable test in that file: absent
   (deleted or renamed), only in a comment, `.skip`, `.todo`, `xit`, or inside a skipped describe, or under a
   different describe path;
+- a Verified row uses a `sourceException` without a `sourceClass` (rows in `source-class-pending.json` excepted), or a
+  `sourceClass` breaks its rules above;
 - a Verified row has an empty test name, or a generic marker such as `[published]` as the name;
 - a Verified row has no `published` or `analytical` evidence, a non-regression entry without `independent: true`
   or an `origin`, incomplete reference evidence, an incomplete source, an empty domain, or an open in-domain defect;

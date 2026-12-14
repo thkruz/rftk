@@ -5620,7 +5620,9 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "geometry: the overlap of two intervals centred at f1 and f2 is max(0, min(upper) - max(lower)); no publication prints it"
+        "sourceException": "geometry: the overlap of two intervals centred at f1 and f2 is max(0, min(upper) - max(lower)); no publication prints it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#spectral-overlap"
       },
       "status": "Verified",
       "evidence": [
@@ -5744,7 +5746,8 @@
         "revision": "S.733-1 (1993)",
         "section": "Annex 2 section 2: r = (C + k Tsat B + k T B)/(k T B), noise power kTB over bandwidth B",
         "equation": null,
-        "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB"
+        "sourceException": "definition: C/N = (C/N0)/B; S.733-1 uses noise power k T B but does not print C/N in dB",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -5799,7 +5802,8 @@
         "revision": "S.738-0 (1992); TP 8347 4th ed.",
         "section": "S.738 section 2.2.2 defines (C/N0) as a carrier-to-noise density ratio; TP 8347 p. 5-2.4 gives noise power per Hz as k T",
         "equation": null,
-        "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2"
+        "sourceException": "definition: C/N0 = C/(k Ts); S.738 defines the quantity without printing this expression, and N0 = k Ts follows from TP 8347 section 5-2",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6044,7 +6048,8 @@
         "revision": "S.733-1 (1993)",
         "section": "considering a): the primary figure of merit is the ratio of antenna power gain to system noise temperature",
         "equation": null,
-        "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form"
+        "sourceException": "definition: G/T is the antenna gain divided by the system noise temperature; the Recommendation names the ratio but gives no numbered equation for the dB form",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6817,7 +6822,9 @@
         "revision": "4th edition (October 2013)",
         "section": "IF = |RF - LO| (p. 5-7.3); inversion follows from the sign of d(IF)/d(RF)",
         "equation": null,
-        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly"
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from IF = |RF - LO| and the test checks the slope of that expression directly",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-inversion"
       },
       "status": "Verified",
       "evidence": [
@@ -6874,7 +6881,8 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "definition: nominal LO plus fractional error times LO"
+        "sourceException": "definition: nominal LO plus fractional error times LO",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -6987,7 +6995,8 @@
         "revision": "n/a",
         "section": "n/a",
         "equation": null,
-        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation"
+        "sourceException": "definition: a fractional error times the nominal frequency; ppm is the factor 1e-6, no publication prints this product as an equation",
+        "sourceClass": "published-definition"
       },
       "status": "Verified",
       "evidence": [
@@ -7109,7 +7118,9 @@
         "revision": "NEETS (1998)",
         "section": "ch. 1: side frequencies LO + IF and LO - IF; inversion follows from the sign of d(f)/d(IF)",
         "equation": null,
-        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly"
+        "sourceException": "no publication prints an inversion rule in the library; the rule is derived from f = LO +/- IF and the test checks the slope of that expression directly",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-inversion"
       },
       "status": "Verified",
       "evidence": [
