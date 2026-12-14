@@ -175,7 +175,11 @@ export function esN0DbFromCarrierPower(params: { carrierPowerDbw: number; noiseD
   return params.carrierPowerDbw - params.noiseDensityDbwPerHz - 10 * Math.log10(params.symbolRateHz);
 }
 
-/** Eb/N0 (dB) from Es/N0 (dB): Eb = Es / (bits per symbol x code rate), the information bit. */
+/**
+ * Eb/N0 (dB) from Es/N0 (dB): Eb = Es / (bits per symbol x code rate), the information bit. Coding only: framing
+ * overhead (headers, pilots, outer code, padding) is not included, so for a framed standard such as DVB-S2 this is
+ * about 0.03 to 0.05 dB too low. Use ebN0DbFromEsN0DbAtEfficiency with eta_tot (dvbS2SpectralEfficiency) there.
+ */
 export function ebN0DbFromEsN0Db(params: { esN0Db: number; bitsPerSymbol: number; codeRate: number }): number {
   requireFinite('esN0Db', params.esN0Db);
   requirePositive('bitsPerSymbol', params.bitsPerSymbol, 'bit/symbol');
@@ -191,10 +195,34 @@ export function esN0DbFromEbN0Db(params: { ebN0Db: number; bitsPerSymbol: number
   return params.ebN0Db + 10 * Math.log10(params.bitsPerSymbol * params.codeRate);
 }
 
-/** Information bit rate, bit/s: Rs x bits per symbol x code rate. */
+/** Information bit rate, bit/s: Rs x bits per symbol x code rate. Coding only, no framing overhead (see informationRateBpsAtEfficiency). */
 export function informationRateBps(params: { symbolRateHz: number; bitsPerSymbol: number; codeRate: number }): number {
   requireNonNegative('symbolRateHz', params.symbolRateHz, 'Hz');
   requirePositive('bitsPerSymbol', params.bitsPerSymbol, 'bit/symbol');
   requireRange('codeRate', params.codeRate, Number.MIN_VALUE, 1, '');
   return params.symbolRateHz * params.bitsPerSymbol * params.codeRate;
+}
+
+/**
+ * Eb/N0 (dB) from Es/N0 (dB) given the total spectral efficiency eta_tot (information bits per symbol, framing
+ * included): Eb/N0 = Es/N0 - 10 log10(eta_tot). ETSI EN 302 307-1 V1.4.1 Table 13 note.
+ */
+export function ebN0DbFromEsN0DbAtEfficiency(params: { esN0Db: number; spectralEfficiency: number }): number {
+  requireFinite('esN0Db', params.esN0Db);
+  requirePositive('spectralEfficiency', params.spectralEfficiency, 'bit/symbol');
+  return params.esN0Db - 10 * Math.log10(params.spectralEfficiency);
+}
+
+/** Es/N0 (dB) from Eb/N0 (dB) given eta_tot; inverse of ebN0DbFromEsN0DbAtEfficiency. */
+export function esN0DbFromEbN0DbAtEfficiency(params: { ebN0Db: number; spectralEfficiency: number }): number {
+  requireFinite('ebN0Db', params.ebN0Db);
+  requirePositive('spectralEfficiency', params.spectralEfficiency, 'bit/symbol');
+  return params.ebN0Db + 10 * Math.log10(params.spectralEfficiency);
+}
+
+/** Information bit rate, bit/s, given eta_tot (framing included): Rs x eta_tot. */
+export function informationRateBpsAtEfficiency(params: { symbolRateHz: number; spectralEfficiency: number }): number {
+  requireNonNegative('symbolRateHz', params.symbolRateHz, 'Hz');
+  requirePositive('spectralEfficiency', params.spectralEfficiency, 'bit/symbol');
+  return params.symbolRateHz * params.spectralEfficiency;
 }

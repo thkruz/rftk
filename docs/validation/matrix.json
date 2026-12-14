@@ -1247,7 +1247,7 @@
       "quantity": "Composite dish pattern gain for off-axis loss, dBi: min(peak, max(main lobe, min(G1, envelope)))",
       "units": "dBi",
       "source": {
-        "publication": "Engineering composite assembled by rftk from the three pieces above (docstring: \"not a standard pattern\"). The default envelope rule (S.580 when D/lambda > 50, S.465 below) is stated in the code to be a a consuming simulator selection rule; S.580-6 Note 3 restricts S.580 to D/lambda >= 50, which supports it except at exactly 50.",
+        "publication": "Engineering composite assembled by rftk from the three pieces above (docstring: \"not a standard pattern\"). The default envelope rule (S.580 when D/lambda >= 50, S.465 below) is stated in the code to be a a consuming simulator selection rule; S.580-6 Note 3 restricts S.580 to D/lambda >= 50, which the rule now matches including exactly 50.",
         "revision": "S.580-6",
         "section": "",
         "equation": ""
@@ -1269,6 +1269,17 @@
           "class": "regression",
           "origin": "test/antenna.test.ts: [analytical] -3 dB at theta3/2, 0 dB on axis, never above peak, floor -10 dBi, S.465 vs S.580 3 dB apart at 10 deg; [regression] a consuming simulator 9 m C-band at 10 deg = 4 dBi (a regression value, equivalence not validation). Probe: 4.000 dBi (G1 = 33.19, envelope = 4.0, so the floor is exactly the S.580 envelope).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[published] default envelope at exactly D / lambda = 50 is S.580 (S.580-6 Note 3: D / lambda greater than or equal to 50), 3 dB below S.465 at 10 deg",
+          "class": "published",
+          "origin": "S.580-6 Note 3 (read from the ITU PDF): 'applies to antennas with D/lambda greater than or equal to 50'; envelope values 29 - 25 log10(10) = 4 dBi and 32 - 25 log10(10) = 7 dBi by hand.",
+          "independent": true,
+          "describe": [
+            "main lobe and composite pattern"
+          ]
         }
       ],
       "tolerance": {
@@ -1290,20 +1301,15 @@
         "ANT-PAT-01",
         "POLICY"
       ],
-      "policyNotes": "dishPatternGainDbi default envelope rule (D/lambda > 50 -> S.580 else S.465) src/antenna/dish.ts:119: Stated in the code as a a consuming simulator rule; S.580-6 Note 3 supports >= 50 (not > 50). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
+      "policyNotes": "dishPatternGainDbi default envelope rule (D/lambda > 50 -> S.580 else S.465) src/antenna/dish.ts:119: Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
       "mathematicalDomain": "offAxis >= 0, theta3 > 0, D > 0, f > 0; envelope unknown value throws (the check runs after the call to the envelope function, so the thrown path is dead code for s580/s465 only).",
       "testedDomain": "yes for 0, theta3/2; transition between main lobe and floor not validated against a measured pattern.",
       "limitations": [
         "The floor is the regulatory maximum envelope, so pointing/adjacent-satellite loss is a worst-case bound, not an expected value; it can be 10 dB or more higher than a typical measured sidelobe.",
-        "Stated in the code as a a consuming simulator rule; S.580-6 Note 3 supports >= 50 (not > 50). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice."
+        "Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
+        "Behaviour change 2026-12-14: at exactly D/lambda = 50 the default envelope is now S.580 (was S.465), up to 3 dB lower floor at that single ratio. The S.580 and S.465 phi_min limits are not enforced (the function takes no minimum angle)."
       ],
-      "defects": [
-        {
-          "summary": "The S.580 default rule switches on D/lambda > 50 whereas S.580-6 supports D/lambda >= 50, so D/lambda = 50 exactly takes the wrong branch",
-          "inDomain": true,
-          "evidence": "Audit row ANT-PAT-01; S.580-6 Note 3"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "dishPointingLossDb",
@@ -1361,47 +1367,54 @@
       "quantity": "First-sidelobe level G1 = 2 + 15 log10(D/lambda), dBi",
       "units": "dBi",
       "source": {
-        "publication": "ITU-R F.699-6 (04/2004) recommends 2.1: G1 = 2 + 15 log(D/lambda), \"gain of the first side-lobe\"; the same G1 appears in F.1245. I read F.699-6. The code docstring attributes it to \"Radio Regulations Appendix 8\"; I could not confirm that attribution (Appendix 8 text was not available in the library or found online). ITU-R S.1428-1 uses G1 = -1 + 15 log(D/lambda) for D/lambda > 100 (a different value for non-GSO earth stations).",
-        "revision": "F.699-6",
-        "section": "Appendix 8",
-        "equation": ""
+        "publication": "ITU-R F.699-6 (04/2004), Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to about 70 GHz",
+        "revision": "F.699-6 (04/2004)",
+        "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
+        "equation": null,
+        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testName": "[analytical] G1 = 2 + 15 log10(D / lambda): D / lambda = 100 gives 32 dBi",
           "class": "analytical",
-          "origin": "test/antenna.test.ts [analytical] D/lambda = 100 -> 32 dBi (hand arithmetic). Probe: 9 m at 4 GHz -> 33.19 dBi.",
-          "derivedBy": "named-in-audit"
+          "origin": "Hand arithmetic: 2 + 15 log10(100) = 32.",
+          "independent": true,
+          "describe": [
+            "ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] G1 = 2 + 15 log10(D / lambda) at D / lambda = 10, 50, 114 (F.699 worked antenna), 1000, from validation/benchmarks/antenna-misc.py",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: 2 + 15 log10(D/lambda) in Python at D/lambda = 10, 50, 114 (the F.699-6 Annex worked antenna, 3 m 10.7 GHz, D/lambda printed as 114), 1000. The F.699-6 text was read to confirm the equation.",
+          "independent": true,
+          "describe": [
+            "ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-10 on arithmetic.",
         "justification": "1e-10 on arithmetic."
       },
-      "gaps": [
-        "Correct the source attribution (F.699-6 and F.1245 section, not Appendix 8) and state the D/lambda range; add the F.699 worked antennas (3 m, 10.7 GHz, D/lambda 114, gain 49.8 dBi) as published checks of G1."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM"
       ],
       "auditRows": [
         "ANT-PAT-01"
       ],
-      "mathematicalDomain": "D > 0, f > 0. F.699 states the relation for fixed-service radio-relay antennas, 1 to 70 GHz, D/lambda from about 35 to 100+; no range check here.",
-      "testedDomain": "one point (D/lambda = 100).",
+      "mathematicalDomain": "D > 0, f > 0. F.699-6 prints G1 for fixed-service antennas, 1 to about 70 GHz (recommends 2.1/2.2); no range check here.",
+      "testedDomain": "D/lambda = 10, 50, 100, 114, 1000 at 10.7 GHz and 10 GHz; no check of the 1 to 70 GHz frequency range.",
       "limitations": [
-        "Source mismatch in the docstring (suspected mis-citation, not a numerical error: 2 + 15 log(D/lambda) matches F.699-6). The 3 dB difference to S.1428-1 form means the choice matters for non-GSO use."
+        "Citation corrected 2026-12-14 (docstring said Radio Regulations Appendix 8; the equation is F.699-6 recommends 2.1/2.2). The math matches F.699-6 exactly: no numerical defect. The 3 dB difference to S.1428-1 (-1 + 15 log) matters for non-GSO use. Later F.699 revisions were not read."
       ],
-      "defects": [
-        {
-          "summary": "Docstring cites the wrong source (RR Appendix 8); 2 + 15 log10(D/lambda) is ITU-R F.699-6, so the value is right and the citation is wrong",
-          "inDomain": false,
-          "evidence": "Audit row ANT-PAT-01"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "halfPowerBeamwidthDeg",
@@ -1655,7 +1668,7 @@
         "justification": "0.05 dB: printed-value rounding (0.1 dB) plus breakpoint rounding (0.02 dB), justified in the test."
       },
       "gaps": [
-        "Enforce or document D/lambda >= 50 and the angular lower limit; the S.580 default rule in dishPatternGainDbi uses D/lambda > 50 (source says >= 50, Note 3)."
+        "Enforce or document D/lambda >= 50 and the angular lower limit; the S.580 default rule in dishPatternGainDbi now uses D/lambda >= 50 (Note 3, fixed 2026-12-14)."
       ],
       "deps": [],
       "auditRows": [
@@ -1782,6 +1795,17 @@
           "class": "analytical",
           "origin": "test/antenna.test.ts: [analytical] AR = 1 ideal, AR = infinity gives 0.5, the two sum to 1; r = 1.4125 test compares against the same formula typed in the test (tautology). My independent check by Poincare-sphere (Stokes) geometry, written from scratch: efficiency = (1 + s3)/2 with s3 = 2r/(1+r^2) gives AR 3 dB matched loss 0.12517 dB, opposite hand 15.4654 dB; rftk returns 0.12516696725293822 and 15.465378993322398 (agree to 1e-12).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: Jones-vector inner product |<e_antenna, e_wave>|^2 in Python (ellipse r : 1 against an ideal circular wave); AR 3 dB gives 0.971590597445697 matched (0.125166967252938 dB), 0.028409402554303 opposite. No retyped rftk formula.",
+          "independent": true,
+          "describe": [
+            "polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
@@ -1789,24 +1813,18 @@
         "justification": "1e-12 (closed form)."
       },
       "gaps": [
-        "Add my Stokes derivation as an independent benchmark in validation/benchmarks; add a published AR vs polarization-loss table (Stutzman or a datasheet); fix the test title (see uncertainties)."
+        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
       ],
       "deps": [],
       "auditRows": [
         "ANT-POL-02"
       ],
       "mathematicalDomain": "AR >= 1 (NaN or < 1 throws), +Infinity accepted.",
-      "testedDomain": "yes: 1, Infinity.",
+      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
       "limitations": [
-        "DISCREPANCY in the test, not the code: test/antenna.test.ts line 256 is titled \"AR 3 dB (r = 1.4125): matched ... = 0.9859 (0.0617 dB)\" but the formula (and the assertion that runs) gives efficiency 0.97163 (0.1252 dB). The title numbers are wrong by 2x. Because the assertion compares with the same formula typed in the test, it cannot catch this. Also only an ideal circular wave is handled (no wave axial ratio, no tilt, general case is Missing, inventory ANT-POL-02)."
+        "Test title corrected 2026-12-14 (0.9859 and 0.0617 dB were wrong; 0.9716 and 0.1252 dB are right). The code was never at fault. Only an ideal circular wave is handled; the general ellipse case is Missing (inventory ANT-POL-02)."
       ],
-      "defects": [
-        {
-          "summary": "The test titled \"AR 3 dB (r = 1.4125): matched ... = 0.9859 (0.0617 dB)\" asserts the formula value 0.97163 (0.1252 dB); the title numbers are wrong and the assertion retypes the formula, so it cannot catch this. The code is not at fault.",
-          "inDomain": false,
-          "evidence": "Audit row ANT-POL-01; test/antenna.test.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "circularPolarizationLossDb",
@@ -1832,6 +1850,17 @@
           "class": "analytical",
           "origin": "test/antenna.test.ts: as circularPolarizationEfficiency; 18 dB opposite-hand rejection gives 0.07 dB matched (hand-derived). My Stokes check agrees (see above).",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python",
+          "class": "analytical",
+          "origin": "validation/benchmarks/antenna-misc.py: Jones-vector inner product |<e_antenna, e_wave>|^2 in Python (ellipse r : 1 against an ideal circular wave); AR 3 dB gives 0.971590597445697 matched (0.125166967252938 dB), 0.028409402554303 opposite. No retyped rftk formula.",
+          "independent": true,
+          "describe": [
+            "polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
@@ -1839,7 +1868,7 @@
         "justification": "1e-10."
       },
       "gaps": [
-        "As efficiency."
+        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
       ],
       "deps": [
         "circularPolarizationEfficiency"
@@ -1848,17 +1877,11 @@
         "ANT-POL-02"
       ],
       "mathematicalDomain": "As efficiency; +Infinity for opposite hand at r = 1.",
-      "testedDomain": "yes.",
+      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
       "limitations": [
-        "See the 0.0617 vs 0.1252 dB title discrepancy."
+        "Title of the 3 dB test corrected 2026-12-14; code unchanged."
       ],
-      "defects": [
-        {
-          "summary": "Shares the mis-titled 3 dB axial-ratio test (0.0617 dB in the title, 0.1252 dB asserted); code not at fault",
-          "inDomain": false,
-          "evidence": "Audit row ANT-POL-01; test/antenna.test.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "linearOnCircularLossDb",
@@ -2464,7 +2487,7 @@
       "mathematicalDomain": "carrier > 0, range rate finite; |v| << c assumed, no check for |v| >= c.",
       "testedDomain": "sign and zero only; |v| near c not tested.",
       "limitations": [
-        "Docstring gives the error vs relativistic as about 3e-5 at 10 km/s (v/c = 3.3e-5); I measured 1.7e-5 relative (about v/(2c)) for the receding case. Docstring overstates by about 2x; not a numerical error in the function."
+        "Docstring corrected 2026-12-14: first-order error against the exact relativistic shift is about v/(2c), 1.7e-5 at 10 km/s (it said 3e-5). No numerical change."
       ],
       "defects": []
     },
@@ -3877,18 +3900,7 @@
       "limitations": [
         "Ideal Gaussian model vs real analyzer: 60 dB/3 dB selectivity 4.46:1 (computed from AN150 H(f) with alpha = 2: (60/3.01)^(1/2)) vs AN150 4.1:1 for alpha = 2.12 (checked: (60/3.01)^(1/2.12) = 4.10); digital RBW and FFT window shapes differ."
       ],
-      "defects": [
-        {
-          "summary": "The private helper erfc in src/instruments/special.ts has no NaN guard (the exported modem erfc throws on NaN); not reachable with validated public inputs (suspected, not probed)",
-          "inDomain": false,
-          "evidence": "Audit row SA-RBW-01; src/instruments/special.ts"
-        },
-        {
-          "summary": "The private helper normalIntervalProbability(lo, hi) in src/instruments/special.ts does not check lo <= hi; the caller always passes an ordered pair",
-          "inDomain": false,
-          "evidence": "Audit row SA-RBW-01; src/instruments/special.ts"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "LOG_DETECTED_NOISE_BIAS_DB",
@@ -5913,6 +5925,232 @@
       "defects": []
     },
     {
+      "id": "informationRateBpsAtEfficiency",
+      "kind": "export",
+      "export": "informationRateBpsAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Information bit rate with framing = Rs x eta_tot",
+      "units": "bit/s",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note: spectral efficiencies are per unit symbol rate",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": null,
+        "sourceException": "definition of spectral efficiency per unit symbol rate; no numbered equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "analytical: information rate with framing = Rs x eta_tot (QPSK 1/2: 0.988858 of the unframed 1.0 bit/symbol)",
+          "class": "analytical",
+          "origin": "30 Msym/s x 0.988858 by hand: 29.66574 Mbit/s.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Rs >= 0, eta_tot > 0",
+      "testedDomain": "One value; zero efficiency rejected.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "esN0DbFromEbN0DbAtEfficiency",
+      "kind": "export",
+      "export": "esN0DbFromEbN0DbAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Es/N0 from Eb/N0 and total spectral efficiency eta_tot",
+      "units": "dB",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot), inverted"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "published: Eb/N0 = Es/N0 - 10 log10(eta_tot) with the printed Table 13 eta_tot (QPSK 1/2 0.988858, QPSK 9/10 1.788612, 32APSK 9/10 4.453027)",
+          "class": "published",
+          "origin": "Round trip of the QPSK 1/2 value from validation/benchmarks/dvbs2-framing.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [
+        "ebN0DbFromEsN0DbAtEfficiency"
+      ],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "finite Eb/N0, eta_tot > 0",
+      "testedDomain": "One round trip (QPSK 1/2) at 1e-10 dB.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "ebN0DbFromEsN0DbAtEfficiency",
+      "kind": "export",
+      "export": "ebN0DbFromEsN0DbAtEfficiency",
+      "module": "src/modem/pulse-shaping.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Eb/N0 from Es/N0 and total spectral efficiency eta_tot (framing included)",
+      "units": "dB",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 13 note",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 13 note",
+        "equation": "Eb/N0 = Es/N0 - 10 log10(eta_tot)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-pulse-shaping.test.ts",
+          "testName": "published: Eb/N0 = Es/N0 - 10 log10(eta_tot) with the printed Table 13 eta_tot (QPSK 1/2 0.988858, QPSK 9/10 1.788612, 32APSK 9/10 4.453027)",
+          "class": "published",
+          "origin": "Es/N0 and eta_tot are printed in Table 13; expected Eb/N0 from validation/benchmarks/dvbs2-framing.py (Python math.log10).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "finite Es/N0, eta_tot > 0",
+      "testedDomain": "Three Table 13 MODCODs (QPSK 1/2, QPSK 9/10, 32APSK 9/10) at 1e-10 dB.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "DVB_S2_KBCH_NORMAL",
+      "kind": "export",
+      "export": "DVB_S2_KBCH_NORMAL",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "const",
+      "quantity": "BCH uncoded block Kbch per code rate, normal FECFRAME",
+      "units": "bit",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Table 5a: Coding parameters (normal FECFRAME nldpc = 64 800)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "Table 5a",
+        "equation": null,
+        "sourceException": "printed table of constants"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 5a",
+          "revision": "V1.4.1",
+          "section": "Table 5a",
+          "value": "1/4 16008; 1/3 21408; 2/5 25728; 1/2 32208; 3/5 38688; 2/3 43040; 3/4 48408; 4/5 51648; 5/6 53840; 8/9 57472; 9/10 58192",
+          "origin": "Read from the ETSI PDF; transcribed into validation/benchmarks/dvbs2-framing.py, which reproduces the 28 printed Table 13 efficiencies from them.",
+          "class": "published",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Eleven code rates of the normal FECFRAME.",
+      "testedDomain": "Eleven values, all used by the eta_tot tests.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "dvbS2SpectralEfficiency",
+      "kind": "export",
+      "export": "dvbS2SpectralEfficiency",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 total spectral efficiency eta_tot (information bit/symbol incl. PLHEADER, BBHEADER, BCH/LDPC overhead, optional pilots)",
+      "units": "bit/symbol",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.5 PLFRAMING, Table 5a (Kbch), Table 11 (S), Table 13 (printed eta_tot)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "5.5, Tables 5a, 11, 13",
+        "equation": "PLFRAMING efficiency 90S/[90(S+1)+P int{(S-1)/16}], P = 36 (below Table 11); eta_tot = (Kbch - 80)/PLFRAME symbols"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-modcod.test.ts",
+          "testName": "published: all 28 Table 13 spectral efficiencies (normal FECFRAME, no pilots) to the six printed decimals",
+          "class": "published",
+          "origin": "Printed Spectral efficiency column of EN 302 307-1 V1.4.1 Table 13, read from the ETSI PDF; also reproduced by validation/benchmarks/dvbs2-framing.py from Table 5a Kbch and the Table 11 PLFRAME formula.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency eta_tot"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-dvbs2-modcod.test.ts",
+          "testName": "analytical: with pilots eta = (Kbch - 80) / (90 (S + 1) + 36 int((S - 1) / 16)), values from validation/benchmarks/dvbs2-framing.py",
+          "class": "analytical",
+          "origin": "validation/benchmarks/dvbs2-framing.py (Python, fractions and integers from Table 5a and the clause 5.5 formula, not rftk); the pilot-less case of the same script reproduces all 28 printed values.",
+          "independent": true,
+          "describe": [
+            "DVB-S2 total spectral efficiency eta_tot"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 (analytical), printed six decimals (published)",
+        "justification": "Closed form in double precision against exact arithmetic; Table 13 prints eta_tot to six decimals so the published comparison is to 5e-7."
+      },
+      "gaps": [],
+      "deps": [
+        "dvbS2QefEsN0Db",
+        "DVB_S2_KBCH_NORMAL",
+        "DVB_S2_BITS_PER_SYMBOL"
+      ],
+      "auditRows": [
+        "MODEM-EBN0-01"
+      ],
+      "mathematicalDomain": "Normal FECFRAME (64 800) MODCODs listed in Table 13, with or without pilots. Short FECFRAME, VCM/ACM dummy frames and S2X are not covered (short is Missing).",
+      "testedDomain": "All 28 Table 13 MODCODs without pilots (published, 5e-7); five MODCODs with pilots (analytical).",
+      "limitations": [
+        "Pilot-case values come from the clause 5.5 formula, not from a printed table; PLFRAME lengths 33282, 22194, 16686, 13338 were not found as printed numbers in the text extraction."
+      ],
+      "defects": []
+    },
+    {
       "id": "requiredCnDb",
       "kind": "export",
       "export": "requiredCnDb",
@@ -6079,8 +6317,7 @@
         "justification": "observed <= 3.5e-14"
       },
       "gaps": [
-        "The 16-digit table in the test comment is not tied to a specific edition printing; replace with a DLMF 7.x table cite or mpmath-derived values stored with their generation script.",
-        "No NaN/Infinity check (error-rate.ts erfc has requireFinite). Remove the duplicate by importing error-rate.ts erfc."
+        "The 16-digit table in the test comment is not tied to a specific edition printing; replace with a DLMF 7.x table cite or mpmath-derived values stored with their generation script."
       ],
       "deps": [],
       "auditRows": [
@@ -6090,8 +6327,7 @@
       "mathematicalDomain": "Any finite x (throws on NaN/Inf). exp underflow below ~1e-308 (x ~ 26.6).",
       "testedDomain": "yes: both branches and the join at 2; negative x",
       "limitations": [
-        "Duplicate implementation: src/instruments/special.ts:32 (switch at 2.5 instead of 2, 80 CF terms). Both agree with mpmath to < 1e-13; two copies is a maintenance finding, not an accuracy one.",
-        "Duplicate of error-rate.ts:16 with different switch point (2.5 vs 2) and CF depth (80 vs 120); both within 7e-14 of mpmath."
+        "Merged 2026-12-14: src/instruments/special.ts no longer has its own erfc; it wraps this one (adds NaN throw and +-Infinity limits). Accuracy unchanged (existing erfc published and mpmath tests pass)."
       ],
       "downgrade": {
         "from": "Verified",
@@ -6492,7 +6728,7 @@
         "publication": "Definition for information bit energy; ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13 note uses eta_tot (spectral efficiency) instead.",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "Table 13",
-        "equation": ""
+        "equation": "Eb/N0 = Es/N0 - 10 log10(m R)"
       },
       "status": "Implemented",
       "evidence": [
@@ -6509,9 +6745,7 @@
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Add the standard eta_tot path; test against Table 13 for a few MODCODs (computed from the PDF)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ESN0-01"
@@ -6519,15 +6753,9 @@
       "mathematicalDomain": "finite Es/N0, bits > 0, code rate in (0,1]",
       "testedDomain": "yes",
       "limitations": [
-        "Discrepancy with the standard: for DVB-S2 the information bit energy per ETSI includes frame overhead, so Eb/N0 from this function is higher than the standard-derived value by 10 log10(bits x R / eta_tot): QPSK 1/2 +0.049 dB (1.0 vs 0.988858), QPSK 9/10 +0.027 dB, 32APSK 9/10 +0.046 dB."
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Eb/N0 ignores eta_tot (DVB-S2 frame overhead): higher than the standard-derived value by 10 log10(bits x R / eta_tot), for example QPSK 1/2 +0.049 dB (1.0 vs 0.988858)",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "esN0DbFromCarrierPower",
@@ -6649,9 +6877,7 @@
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Same as ebN0DbFromEsN0Db."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-ESN0-01"
@@ -6659,15 +6885,10 @@
       "mathematicalDomain": "as above",
       "testedDomain": "yes",
       "limitations": [
-        "Same."
+        "Same.",
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Inverse of ebN0DbFromEsN0Db and carries the same eta_tot omission",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "informationRateBps",
@@ -6699,9 +6920,7 @@
         "value": "exact",
         "justification": "exact"
       },
-      "gaps": [
-        "Use eta_tot x Rs for DVB-S2 net throughput; rename to \"gross information rate\"."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-BW-01"
@@ -6709,15 +6928,9 @@
       "mathematicalDomain": "Rs >= 0, bits > 0, code rate in (0,1]",
       "testedDomain": "yes",
       "limitations": [
-        "Overstates DVB-S2 payload by 1 to 2 percent (QPSK 1/2: 1.0 vs 0.988858, 1.1 percent)."
+        "Contract (documented 2026-12-14): coding only, bits per symbol x code rate; no framing overhead. For a framed standard such as DVB-S2 this overstates the information bit rate by 1 to 2 percent and understates Eb/N0 by 0.03 to 0.05 dB (QPSK 1/2: 0.988858 against 1.0, 0.049 dB). Use the ...AtEfficiency functions with dvbS2SpectralEfficiency. Behaviour of these functions is unchanged; no breaking change."
       ],
-      "defects": [
-        {
-          "summary": "Information rate ignores eta_tot; overstates the DVB-S2 payload by 1 to 2 percent (QPSK 1/2: 1.0 vs 0.988858)",
-          "inDomain": true,
-          "evidence": "Audit row MODEM-EBN0-01; ETSI EN 302 307-1 V1.4.1 Table 13"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "matchedFilterNoiseBandwidthHz",
@@ -10982,13 +11195,13 @@
         "justification": "1e-7 absolute (printed decimals)"
       },
       "gaps": [
-        "Duplicate of qFunction in error-rate.ts."
+        "Now delegates to the single erfc in error-rate.ts (merged 2026-12-14); still a thin duplicate of qFunction."
       ],
       "deps": [],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "internalName": "normalUpperTail src/instruments/special.ts:39",
+      "internalName": "normalUpperTail src/instruments/special.ts",
       "evidence": [],
       "kind": "internal",
       "mathematicalDomain": "any finite z",
@@ -11017,17 +11230,17 @@
         "justification": "1e-12"
       },
       "gaps": [
-        "Enforce lo <= hi or document; add a far-tail published value (e.g. Q(8) = 6.22e-16)."
+        "Add a far-tail published value (e.g. Q(8) = 6.22e-16)."
       ],
       "deps": [],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "internalName": "normalIntervalProbability src/instruments/special.ts:44",
+      "internalName": "normalIntervalProbability src/instruments/special.ts",
       "evidence": [],
       "kind": "internal",
-      "mathematicalDomain": "lo <= hi not enforced (returns negative if reversed)",
-      "testedDomain": "partly",
+      "mathematicalDomain": "lo <= hi, infinite bounds allowed; lo > hi or NaN throws RangeError (2026-12-14).",
+      "testedDomain": "Guards tested; symmetric and unit-sum cases.",
       "limitations": [],
       "downgrade": {
         "from": "Verified",

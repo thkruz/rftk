@@ -284,4 +284,14 @@ describe('erfc and normal tails (module-private helper)', () => {
     expect(normalIntervalProbability(-40, 40)).toBeCloseTo(1, 14);
     expect(normalIntervalProbability(2, 3)).toBeCloseTo(normalIntervalProbability(-3, -2), 15);
   });
+  it('[analytical] input guards: NaN erfc and an interval with lo > hi or NaN bounds throw RangeError; infinite bounds are the limits', () => {
+    expect(() => erfc(Number.NaN)).toThrow(RangeError);
+    expect(() => normalIntervalProbability(1, 0)).toThrow(RangeError);
+    expect(() => normalIntervalProbability(Number.NaN, 1)).toThrow(RangeError);
+    expect(() => normalIntervalProbability(0, Number.NaN)).toThrow(RangeError);
+    expect(erfc(Number.POSITIVE_INFINITY)).toBe(0);
+    expect(erfc(Number.NEGATIVE_INFINITY)).toBe(2);
+    expect(normalIntervalProbability(Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY)).toBe(1);
+    expect(normalIntervalProbability(0.5, 0.5)).toBe(0);
+  });
 });

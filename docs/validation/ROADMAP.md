@@ -22,22 +22,24 @@ independent computation, then the fix. Matrix ids are export names.
 
 In-domain defects:
 
-- `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` is -Infinity; the large-s limit is 0 dB.
+- DONE: `p1dbBelowPsatDb`, `p1dbDbm`: Rapp model overflow, `p1dbBelowPsatDb('rapp', 5000)` was -Infinity.
+  Fixed: log1p/expm1 closed form checked against mpmath; large-s limit 0 dB. Rows stay Implemented until the Rapp 1991 equation is located.
 - DONE: `scintillationFadeP618` (and the range constant `SCINTILLATION_TURBULENCE_HEIGHT_M` documentation): frequency
   limited to 4-20 GHz where P.618-14 section 2.4.1 gives 4-55 GHz; x >= 7 must return zero fade, not throw.
   Fixed: 4-55 GHz accepted, x >= 7 returns zero; row now Verified.
-- `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
-- `dishPatternGainDbi`: the S.580 rule uses D/lambda > 50; the source gives >= 50.
+- DONE: `ebN0DbFromEsN0Db`, `esN0DbFromEbN0Db`, `informationRateBps`: DVB-S2 ignores eta_tot (QPSK 1/2 is 1.0 against 0.988858).
+  Fixed: these stay coding-only by documented contract; new `dvbS2SpectralEfficiency` and `*AtEfficiency` functions reproduce all 28 EN 302 307-1 Table 13 eta_tot values (normal FECFRAME; short FECFRAME open).
+- DONE: `dishPatternGainDbi`: the S.580 rule used D/lambda > 50; S.580-6 Note 3 gives >= 50. Open: enforcing the S.465/S.580 minimum off-axis angle needs an API decision.
 - `butterworthBandpassPowerRatio`, `butterworthBandpassAttenuationDb`, `prepareButterworthBandpass`,
   `bandpassTransmissionDb`: linear narrow-band mapping against the exact low-pass to band-pass substitution (24.10 dB against about 23 dB at n = 4, 1.5 GHz, 36 MHz).
 - `notchPowerRatio`, `notchAttenuationDb`, `prepareNotch`: no source; find one or replace with a sourced band-stop.
 
 Defects outside the valid input domain (documentation, citation, test, internal helper):
 
-- `circularPolarizationEfficiency`, `circularPolarizationLossDb`: the 3 dB axial-ratio test title says 0.9859 (0.0617 dB); the asserted and correct value is 0.97163 (0.1252 dB). Fix the title and replace the retyped formula with an independent value.
-- `firstSidelobeLevelDbi`: cite ITU-R F.699-6, not RR Appendix 8.
-- `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` has no NaN guard and `normalIntervalProbability` does not check lo <= hi; merge the duplicate `erfc` with the modem one.
-- `dopplerShiftHz`: the docstring overstates the first-order error by 2x.
+- Done (2026-12-14): `circularPolarizationEfficiency`, `circularPolarizationLossDb`: 3 dB axial-ratio test retitled 0.9716 (0.1252 dB) and now asserts Jones-vector values computed in Python.
+- Done (2026-12-14): `firstSidelobeLevelDbi`: cited as ITU-R F.699-6 recommends 2.1/2.2 (math matches; later revisions not read).
+- Done (2026-12-14): `gaussianRbwSignalReadingDbm`: `src/instruments/special.ts` `erfc` now wraps the modem `erfc` (NaN throws, infinite limits), `normalIntervalProbability` enforces lo <= hi.
+- Done (2026-12-14): `dopplerShiftHz`: docstring now gives the first-order error as v/(2c), 1.7e-5 at 10 km/s.
 
 ## Phase 2: verify every Implemented function
 

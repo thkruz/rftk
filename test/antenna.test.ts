@@ -145,6 +145,18 @@ describe('ITU-R sidelobe envelopes (regulatory maxima, not measured patterns)', 
   it('[analytical] G1 = 2 + 15 log10(D / lambda): D / lambda = 100 gives 32 dBi', () => {
     expect(rf.firstSidelobeLevelDbi({ diameterM: 100 * lambda(10e9), frequencyHz: 10e9 })).toBeCloseTo(32, 10);
   });
+  it('[analytical] G1 = 2 + 15 log10(D / lambda) at D / lambda = 10, 50, 114 (F.699 worked antenna), 1000, from validation/benchmarks/antenna-misc.py', () => {
+    // ITU-R F.699-6 recommends 2.1 / 2.2; expected values computed in Python, not by rftk
+    const expected: Array<[number, number]> = [
+      [10, 17],
+      [50, 27.484550065040281],
+      [114, 32.853572770047094],
+      [1000, 47],
+    ];
+    for (const [ratio, g1] of expected) {
+      expect(rf.firstSidelobeLevelDbi({ diameterM: ratio * lambda(10.7e9), frequencyHz: 10.7e9 })).toBeCloseTo(g1, 10);
+    }
+  });
 });
 
 describe('main lobe and composite pattern', () => {
@@ -196,6 +208,14 @@ describe('main lobe and composite pattern', () => {
     const p = { peakGainDbi: 30, beamwidthDeg: 5, diameterM: 0.6, frequencyHz: 12e9, offAxisDeg: 30 };
     // D / lambda = 24 (< 50): default is s465
     expect(rf.dishPatternGainDbi(p)).toBeCloseTo(rf.dishPatternGainDbi({ ...p, envelope: 's465' }), 12);
+  });
+  it('[published] default envelope at exactly D / lambda = 50 is S.580 (S.580-6 Note 3: D / lambda greater than or equal to 50), 3 dB below S.465 at 10 deg', () => {
+    // S.580-6 Note 3 "applies to antennas with D/lambda greater than or equal to 50"; 29 - 25 log10(10) = 4 dBi, S.465 gives 32 - 25 = 7 dBi
+    const f = 12e9;
+    const p = { peakGainDbi: 40, beamwidthDeg: 1, diameterM: 50 * lambda(f), frequencyHz: f, offAxisDeg: 10 };
+    expect(rf.dishPatternGainDbi(p)).toBeCloseTo(4, 10);
+    expect(rf.dishPatternGainDbi({ ...p, diameterM: 49.9 * lambda(f) })).toBeCloseTo(7, 10);
+    expect(rf.dishPatternGainDbi({ ...p, diameterM: 50.1 * lambda(f) })).toBeCloseTo(4, 10);
   });
   it('[analytical] symmetric in sign convention: callers pass magnitude, negative angle throws', () => {
     expect(() => rf.dishMainLobeGainDbi({ peakGainDbi: 50, offAxisDeg: -1, beamwidthDeg: 0.5 })).toThrow(RangeError);
@@ -253,12 +273,13 @@ describe('polarization mismatch', () => {
       expect(m + o).toBeCloseTo(1, 12);
     }
   });
-  it('[analytical] AR 3 dB (r = 1.4125): matched (1+r)^2 / (2(1+r^2)) written out = 0.9859 (0.0617 dB)', () => {
+  it('[analytical] AR 3 dB (r = 1.4125): matched efficiency 0.9716 (0.1252 dB), opposite 0.0284, from a Jones-vector inner product in Python', () => {
+    // validation/benchmarks/antenna-misc.py: |<e_antenna, e_wave>|^2 for a unit Jones ellipse (r : 1) and an ideal circular wave
     const r = 10 ** (3 / 20);
-    const m = (1 + r) ** 2 / (2 * (1 + r * r));
-    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'matched' })).toBeCloseTo(m, 12);
-    expect(rf.circularPolarizationLossDb({ axialRatio: r, hand: 'matched' })).toBeCloseTo(-10 * Math.log10(m), 12);
     expect(rf.axialRatioDbToLinear(3)).toBeCloseTo(r, 12);
+    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'matched' })).toBeCloseTo(0.971590597445697, 12);
+    expect(rf.circularPolarizationLossDb({ axialRatio: r, hand: 'matched' })).toBeCloseTo(0.125166967252938, 12);
+    expect(rf.circularPolarizationEfficiency({ axialRatio: r, hand: 'opposite' })).toBeCloseTo(0.028409402554303, 12);
   });
   it('[analytical] axialRatioFromOppositeHandLossDb inverts the opposite-hand loss (round trip at 10 to 40 dB)', () => {
     for (const xdb of [3.5, 10, 18, 25, 30, 40]) {
