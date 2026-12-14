@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.json",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "src/antenna/dish.ts",
+    "src/antenna/polarization.ts",
+    "src/antenna/f1245.ts",
+    "src/modem/error-rate.ts",
+    "src/modem/pulse-shaping.ts",
+    "src/modem/dvbs2-modcod.ts",
+    "src/core/fundamentals.ts"
+  ],
+  "reporters": ["json", "clear-text"],
+  "jsonReporter": { "fileName": "research/mutation/out/report.json" },
+  "tempDirName": "research/mutation/out/tmp",
+  "cleanTempDir": true,
+  "timeoutMS": 20000,
+  "concurrency": 4,
+  "ignoreStatic": false
+}
