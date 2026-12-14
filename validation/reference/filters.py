@@ -1,6 +1,6 @@
 """Independent references for test/filters.test.ts. Writes filters-reference.json next to this file.
 
-Run (SciPy 1.13.1 and NumPy 1.26 tested; SciPy 1.12 with NumPy 2 does not import):
+Run (pinned environment: validation/requirements.txt, SciPy 1.15.1 and NumPy 2.2.6):
     python -I validation/reference/filters.py
 
 Nothing here imports or calls rftk. Expected values come from scipy.signal on the analog transfer functions.

@@ -97,3 +97,5 @@ Only after the matching rows are Verified do consuming applications replace thei
 free-space loss, inline dB arithmetic, link-budget C/N code, inline Friis, polarization coupling, dipole),
 retune equipment and replay their scenarios. `consumer-duplicates.json` is the starting list. Nothing in
 phases 0 to 4 depends on this phase.
+
+DSP additions (SciPy audit, window functions, filters, spectral estimators, IQ experiments): [ROADMAP-DSP.md](ROADMAP-DSP.md).

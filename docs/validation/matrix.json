@@ -7546,6 +7546,17 @@
           "class": "analytical",
           "origin": "test: Pb = 1e-5 at Eb/N0 = 9.5879 dB (z = 4.2648907939), 0 dB = erfc(1)/2, 10 dB = 3.87e-6, mutation 10log vs 20log (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath Q(sqrt(2 Eb/N0)) at 0, 4, 9.5879, 10 dB: max rel diff 1.9e-14.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "BPSK and QPSK bit error rates match the mpmath Gaussian tail within 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): Q(sqrt(2 Eb/N0)) from the mpmath tail at Eb/N0 = 0 to 12 dB including 9.5879 dB. Same formula as the source, evaluated independently at 40 digits: it checks implementation, not the formula.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7582,83 +7593,52 @@
       "quantity": "Complementary error function",
       "units": null,
       "source": {
-        "publication": "Abramowitz and Stegun ch. 7 (7.1.5 series, 7.1.14 continued fraction); DLMF sec. 7.2, 7.9. Series for |x| < 2, continued fraction for x >= 2 (120 terms), reflection for x < 0.",
-        "revision": "",
-        "section": "ch. 7",
-        "equation": ""
+        "publication": "NIST Digital Library of Mathematical Functions (DLMF), ch. 7 Error Functions and Fresnel Integrals. Definition: 7.2.2 (erfc z = (2/sqrt(pi)) integral from z to infinity of e^(-t^2) dt = 1 - erf z). Series branch (|x| < 2): 7.6.2 (erf z = (2/sqrt(pi)) e^(-z^2) sum 2^n z^(2n+1) / (1.3...(2n+1))) with 7.2.2. Continued-fraction branch (x >= 2): DLMF 7.9.3 gives the Faddeeva function w(z) = (i/sqrt(pi)) / (z - (1/2)/(z - 1/(z - (3/2)/(z - 2/(z - ...))))) for Im z > 0; with 7.2.3 (w(z) = e^(-z^2) erfc(-iz)) and z = ix, w(ix) = e^(x^2) erfc(x), which gives the implemented erfc(x) = e^(-x^2) / (sqrt(pi) (x + (1/2)/(x + 1/(x + (3/2)/(x + ...))))). Reflection for x < 0: 7.4.2 (erfc(-z) = 2 - erfc z). All equation text above was read at dlmf.nist.gov (sections 7.2, 7.4, 7.6, 7.9) on 2026-12-14. DLMF 7.9.1 is a different continued-fraction arrangement (in z^2, sqrt(pi) e^(z^2) erfc z for Re z > 0) and is not the form implemented.",
+        "revision": "DLMF online edition, read 2026-12-14",
+        "section": "7.2, 7.4, 7.6, 7.9",
+        "equation": "7.2.2; 7.4.2; 7.6.2; 7.9.3 with 7.2.3 at z = ix"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "erfc matches mpmath 40-digit values within 1e-12 relative, x from -3 to 26 across the series/continued-fraction join at 2",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath erfc at 21 points from -3 to 26 (40 digits, rounded to double), including 1.99, 2 and 2.01 around the branch join. scipy.special.erfc agrees with mpmath to 3.8e-16 relative (recorded as erfc_worst_rel_gap_scipy). Observed rftk error is below 1e-14; tolerance 1e-12.",
+          "independent": true,
+          "describe": [
+            "erfc and Q against mpmath (scipy.special agreement recorded in the fixture)"
+          ]
+        },
+        {
+          "kind": "test",
           "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/modem-error-rate.test.ts: published erfc values at 0, 0.5, 1, 2, 3, 5, 10 (16 digits, \"A&S Table 7.1 extended; any CAS reproduces them\"), tolerance 1e-12 relative. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc (30 digits, then 15) at x = -1, 0.5, 1, 1.99, 2, 2.01, 2.5, 3, 5, 8, 20: max relative error 3.5e-14.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-error-rate.test.ts",
-          "testName": "",
+          "testName": "analytical: erfc(-x) = 2 - erfc(x)",
           "class": "analytical",
-          "origin": "test/modem-error-rate.test.ts: published erfc values at 0, 0.5, 1, 2, 3, 5, 10 (16 digits, \"A&S Table 7.1 extended; any CAS reproduces them\"), tolerance 1e-12 relative. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc (30 digits, then 15) at x = -1, 0.5, 1, 1.99, 2, 2.01, 2.5, 3, 5, 8, 20: max relative error 3.5e-14.",
-          "derivedBy": "named-in-audit"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test: A&S Table 26.1 Phi(1), Phi(2), Phi(3) (7 decimals); erf(1) = 0.8427007929, erfc(3) = 2.2090496998585e-5 (A&S Table 7.1); both branches agree across 2.5. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc at -1, 0.5, 1, 2, 2.49, 2.5, 2.51, 3, 5, 8, 20 (run through tsx on the module directly): max relative error 6.5e-14. Not exported from src/index.ts (module-private).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: A&S Table 26.1 Phi(1), Phi(2), Phi(3) (7 decimals); erf(1) = 0.8427007929, erfc(3) = 2.2090496998585e-5 (A&S Table 7.1); both branches agree across 2.5. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc at -1, 0.5, 1, 2, 2.49, 2.5, 2.51, 3, 5, 8, 20 (run through tsx on the module directly): max relative error 6.5e-14. Not exported from src/index.ts (module-private).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test: A&S Table 26.1 Phi(1), Phi(2), Phi(3) (7 decimals); erf(1) = 0.8427007929, erfc(3) = 2.2090496998585e-5 (A&S Table 7.1); both branches agree across 2.5. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc at -1, 0.5, 1, 2, 2.49, 2.5, 2.51, 3, 5, 8, 20 (run through tsx on the module directly): max relative error 6.5e-14. Not exported from src/index.ts (module-private).",
-          "derivedBy": "grep-of-tests-for-export"
-        },
-        {
-          "kind": "test",
-          "testFile": "test/modem-adc.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: A&S Table 26.1 Phi(1), Phi(2), Phi(3) (7 decimals); erf(1) = 0.8427007929, erfc(3) = 2.2090496998585e-5 (A&S Table 7.1); both branches agree across 2.5. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mpmath erfc at -1, 0.5, 1, 2, 2.49, 2.5, 2.51, 3, 5, 8, 20 (run through tsx on the module directly): max relative error 6.5e-14. Not exported from src/index.ts (module-private).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Reflection identity erfc(-x) = 2 - erfc(x) (DLMF 7.4.2) applied to the 16-digit erfc(1) = 0.15729920705028513, a value reproduced by mpmath in the fixture test above.",
+          "independent": true,
+          "describe": [
+            "erfc and Q: published high-precision values"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 relative in test",
-        "justification": "observed <= 3.5e-14"
+        "value": "1e-12 relative",
+        "justification": "Observed error below 1e-14 against mpmath; tolerance leaves two orders for platform exp differences."
       },
-      "gaps": [
-        "The 16-digit table in the test comment is not tied to a specific edition printing; replace with a DLMF 7.x table cite or mpmath-derived values stored with their generation script."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-BER-01",
         "SA-RBW-01"
       ],
-      "mathematicalDomain": "Any finite x (throws on NaN/Inf). exp underflow below ~1e-308 (x ~ 26.6).",
-      "testedDomain": "yes: both branches and the join at 2; negative x",
+      "mathematicalDomain": "Any finite x (throws on NaN and Infinity). Returns 0 below about 1e-308 (x above about 26.6) because exp underflows; the mathematical function is positive there.",
+      "testedDomain": "x in {-3, -1, -0.5, 0, 1e-6, 0.25, 0.5, 1, 1.5, 1.99, 2, 2.01, 2.5, 3, 4, 5, 7, 10, 15, 20, 26}: both branches and the join at 2, negative x. Not tested: x above 26.6 (underflow), x between 26 and 26.6.",
       "limitations": [
-        "Merged 2026-12-14: src/instruments/special.ts no longer has its own erfc; it wraps this one (adds NaN throw and +-Infinity limits). Accuracy unchanged (existing erfc published and mpmath tests pass)."
+        "Merged 2026-12-14: src/instruments/special.ts no longer has its own erfc; it wraps this one (adds NaN throw and +-Infinity limits). Accuracy unchanged (existing erfc published and mpmath tests pass).",
+        "The previous source cited A&S 7.1.5 for the series; the code implements the e^(-x^2) form that is A&S 7.1.6 and DLMF 7.6.2 (7.1.5 is the alternating series). A&S equation numbers were not re-checked against a printed copy."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis, Sklar and Abramowitz and Stegun equations not in hand; the erfc table tests have computed titles."
-      },
       "defects": []
     },
     {
@@ -7685,6 +7665,17 @@
           "class": "analytical",
           "origin": "No dedicated numeric test beyond error-rate suite; derived from mpskSymbolErrorRateApprox.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "M-PSK approximation is an upper bound of the exact Craig integral and within 2 percent of it once the exact SER is below 1e-2",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): SER/log2(M) inherits the bound on SER; Gray-mapped BER itself has no exact form in the fixture.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7731,6 +7722,28 @@
           "class": "analytical",
           "origin": "test: 8PSK SER = 2e-3 when the argument z = 3.0902323062 (analytical, inverse of the approximation itself, so it checks arithmetic only). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): vs exact Craig integral Ps = (1/pi) int_0^{pi - pi/M} exp(-g sin^2(pi/M) / sin^2 theta) dtheta for 8PSK: 5 dB approx 0.33585 vs exact 0.33523 (0.19 percent high), 10 dB 0.0870050 vs 0.0870048 (3e-6), 14 dB agree to 5e-12. M = ",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "M-PSK nearest-neighbour approximation equals its own formula evaluated in mpmath within 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): the printed approximation evaluated in mpmath for M = 4, 8, 16, 32, Es/N0 = 0 to 18 dB.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "M-PSK approximation is an upper bound of the exact Craig integral and within 2 percent of it once the exact SER is below 1e-2",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): exact M-PSK SER by Craig's integral (mpmath quad). Measures the approximation error of the source's own simplification: an upper bound, within 2 percent once SER < 1e-2.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7785,6 +7798,17 @@
           "class": "analytical",
           "origin": "test: published Q at standard quantiles 0.1 to 1e-6 (11-digit quantiles), tolerance 1e-9 relative with justification dQ/Q <= x dx. Independent: mpmath, BPSK composite test below.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "Q matches mpmath normal tail within 1e-12 relative, z from 0 to 10",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath normal tail ncdf(-z) at 14 points z = 0 to 10 (40 digits). scipy.stats.norm.sf agrees to 7.3e-15 relative. Tolerance 1e-12.",
+          "independent": true,
+          "describe": [
+            "erfc and Q against mpmath (scipy.special agreement recorded in the fixture)"
+          ]
         }
       ],
       "tolerance": {
@@ -7831,6 +7855,17 @@
           "class": "analytical",
           "origin": "test: QPSK BER at Es/N0 equals BPSK at Es/N0 - 3.0103 dB (analytical); QPSK SER = 2Q - Q^2 with Q=0.1 gives 0.19.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "BPSK and QPSK bit error rates match the mpmath Gaussian tail within 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): Q(sqrt(Es/N0)) from the mpmath tail, Es/N0 = 0 to 18 dB.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7879,6 +7914,17 @@
           "class": "analytical",
           "origin": "test: Q=0.1 gives 0.19 (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): QPSK SER at 0 dB 0.2921390182628 and 5 dB 0.0739382701471 equal the code value to 1e-15.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "QPSK symbol error rate equals the exact M-PSK integral of Craig for M = 4 within 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): exact M = 4 symbol error rate by Craig's integral (1/pi) int_0^(3 pi/4) exp(-g sin^2(pi/4)/sin^2 theta) dtheta, mpmath quad. A different derivation from 2Q - Q^2; they agree to 1e-15 in the script.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7971,6 +8017,17 @@
           "class": "analytical",
           "origin": "test: 16QAM Pc = 1.5 Q(...) at z = 3.0902; M=4 reduces to QPSK (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): I computed the 16QAM and 64QAM SER by direct decision-region probabilities (per-axis, levels +-1,+-3,..., average over the L levels) at 5, 10, 16 dB and 10, 20 dB: max relative difference 3.1e-14 (16QAM) and 1.3e-14 (64QAM).",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "square M-QAM symbol error rate matches the enumeration of the PAM decision regions in mpmath within 1e-12 relative, M = 4, 16, 64, 256",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): exact SER by enumerating the decision regions of sqrt(M)-PAM per axis (outer levels one tail, inner levels two tails, Es = 2 d^2 (L^2 - 1)/3), mpmath 40 digits. Tolerance 1e-12 + 1e-15/SER because rftk evaluates 1 - (1 - pc)^2, which cancels.",
+          "independent": true,
+          "describe": [
+            "uncoded error rates against independent exact forms"
+          ]
         }
       ],
       "tolerance": {
@@ -7987,7 +8044,8 @@
       "mathematicalDomain": "M = 4^k, power of two and perfect square (throws otherwise); any Es/N0",
       "testedDomain": "yes: M=4 collapses to QPSK; non-square throws",
       "limitations": [
-        "Es is the average symbol energy; ideal coherent detection."
+        "Es is the average symbol energy; ideal coherent detection.",
+        "Finding (SciPy cross-check 2026-12-14): 1 - (1 - pc)^2 loses precision when the SER is small, relative error about 2e-16/SER (1.2e-10 at M = 4, Es/N0 = 14 dB, SER near 1.5e-6, growing as 1/SER). 2pc - pc^2 would not cancel. Not changed here."
       ],
       "downgrade": {
         "from": "Verified",
@@ -8282,6 +8340,17 @@
           "class": "analytical",
           "origin": "test: integral of RC df = Rs for every roll-off by numerical quadrature (analytical); Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad integral of RC for a = 0.35 over [-0.675, 0.675] Rs returns 1.0 to 1e-15 (consistent with the partial-integral check below).",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "matched-filter noise bandwidth is Rs: the quadrature of RC over all f is 1 Rs for every roll-off",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath quad of RC(f) from -2 Rs to 2 Rs equals Rs to 1e-12 for every roll-off.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -8368,7 +8437,7 @@
       "quantity": "RC impulse response p(t) = sinc(x) cos(pi a x) / (1 - (2 a x)^2), x = t Rs",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (RRC with roll-off 0.35, 0.25, 0.20).",
+        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "section level",
         "equation": "equation numbers could not be ch"
@@ -8382,6 +8451,17 @@
           "class": "analytical",
           "origin": "test: 1 at t=0, 0 at all non-zero symbol instants; removable singularity at t = 1/(2 a Rs) continuous (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): numerical inverse Fourier transform (mp.quad) of the RC spectrum at t = 0.1, 0.5, 0.7, 1.3, 2.5 Ts, roll-offs 0.22, 0.35, 1: max absolute difference 2.8e-16.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "raised-cosine impulse equals the numerical inverse Fourier transform of RC(f) (mpmath quadrature) within 1e-10, roll-off 0 to 1, t up to 17.5 symbols",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): p(t) = 2 int_0^((1+a)/2) RC(f) cos(2 pi f t) df by mpmath quad at 13 times from 0 to 17.5 symbols, six roll-offs plus the brick wall. Independent of the closed form in src.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -8430,6 +8510,17 @@
           "class": "analytical",
           "origin": "test: matches quadrature of the spectrum. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad of RC over [0.1,0.6], [0.3,0.45], [-0.7,0.2] Rs for a = 0.35: max abs diff 1.1e-16.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "partial raised-cosine power integral equals mpmath quadrature of RC(f) within 1e-12 relative of Rs, roll-off 0 to 1",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath quad of RC(f) between 7 offset pairs (negative, one-sided and full ranges) for seven roll-offs, split at the skirt edges.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -8460,7 +8551,7 @@
       "quantity": "Raised-cosine spectrum RC(f), unit peak",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (RRC with roll-off 0.35, 0.25, 0.20).",
+        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "section level",
         "equation": "equation numbers could not be ch"
@@ -8474,6 +8565,17 @@
           "class": "analytical",
           "origin": "test/modem-pulse-shaping.test.ts: analytical unit/0.5/0 at the three regions; Nyquist sum_m RC(f + m Rs) = 1 for every roll-off; RRC^2 = RC. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): inverse transform of RC compared with raisedCosineImpulse (below) gives the same function to 2.8e-16, so spectrum and impulse formulas are mutually consistent.",
           "derivedBy": "named-in-audit"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "root-raised-cosine amplitude equals the ETSI EN 302 307-1 sec. 5.6 printed sine form within 1e-12 and its square is the raised cosine",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): square of the ETSI printed RRC transfer function. RC = H^2 is the definition of the end-to-end response of two matched RRC filters; rftk's own convention.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -8508,7 +8610,7 @@
       "quantity": "Unit-energy RRC impulse response h(t) in 1/sqrt(s)",
       "units": "s",
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (RRC with roll-off 0.35, 0.25, 0.20).",
+        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (RRC with roll-off 0.35, 0.25, 0.20).",
         "revision": "EN 302 307-1 V1.4.1",
         "section": "section level",
         "equation": "equation numbers could not be ch"
@@ -8522,6 +8624,28 @@
           "class": "analytical",
           "origin": "test: h(0) = sqrt(Rs)(1 - a + 4a/pi); continuity at t = 1/(4 a Rs); unit energy; zero autocorrelation at non-zero symbol lags; roll-off 0 equals sqrt(Rs) sinc. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): inverse Fourier transform of sqrt(RC) at the same 15 points as above: max absolute difference 2.2e-16 in units of sqrt(Rs=1).",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "root-raised-cosine impulse equals sqrt(Rs) times the inverse Fourier transform of sqrt(RC) (mpmath quadrature) within 1e-9, roll-off 0 to 1",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): h(t) = 2 int sqrt(RC(f)) cos(2 pi f t) df by mpmath quad, Rs = 1; rftk's sqrt(Rs) scaling divided out in the test.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "root-raised-cosine samples equal the scipy.fft.irfft frequency-sampled taps within 1e-7, and their autocorrelation matches scipy.signal.correlate at symbol lags",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): taps from scipy.fft.irfft of the ETSI spectrum on 2**18 points (8 samples per symbol, +-64 symbols, a = 0.2, 0.35, 0.5, 1); autocorrelation of the truncated taps by scipy.signal.correlate at symbol lags (residual ISI about 3e-7).",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -8552,25 +8676,29 @@
       "quantity": "RRC amplitude response sqrt(RC(f))",
       "units": null,
       "source": {
-        "publication": "Proakis and Salehi, Digital Communications, 5th ed. (cited by code at chapter/section level; NOT in the HQ library, so equation numbers could not be checked), sec. 9.2 (raised cosine, eq. 9.2-26/27) as cited in the file header; the RC family is also the Nyquist-criterion pulse in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (RRC with roll-off 0.35, 0.25, 0.20).",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section level",
-        "equation": "equation numbers could not be ch"
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 1: DVB-S2. Section 5.6 Baseband shaping and quadrature modulation, printed on page 35 of the PDF read 2026-12-14. Earlier matrix text cited this as sec. 5.7; the V1.4.1 section number is 5.6.",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.6",
+        "equation": null,
+        "sourceException": "Unnumbered printed formula. H(f) = 1 for f < fN (1 - a); H(f) = sqrt(1/2 + 1/2 sin[(pi / (2 fN)) (fN - f) / a]) for fN (1 - a) <= f <= fN (1 + a); H(f) = 0 for f > fN (1 + a); fN = 1/(2 Ts) = Rs/2, a the roll-off. The sine form equals rftk's cosine form sqrt(0.5 (1 + cos(pi (|f| - (1 - a) Rs / 2) / (a Rs)))). The standard prints roll-offs 0.35, 0.25 and 0.20 only; the formula is general in a. Roll-off 0 (brick wall) is not covered by the printed formula (division by a). Re-read 2026-12-14 from the PDF text layer of page 35 (the pi and alpha glyphs do not survive extraction, so the argument was read from the layout and checked by its end points: the sine argument is +pi/2 at f = fN (1 - a), giving H = 1, and -pi/2 at f = fN (1 + a), giving H = 0, which fixes the form). Section number 5.6, roll-offs 0,35 / 0,25 / 0,20 and the three-region definition confirmed in the same text."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/modem-pulse-shaping.test.ts",
-          "testName": "",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "root-raised-cosine amplitude equals the ETSI EN 302 307-1 sec. 5.6 printed sine form within 1e-12 and its square is the raised cosine",
           "class": "analytical",
-          "origin": "test: squared equals RC (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): numpy evaluation of the ETSI sine form at 9 to 12 offsets per roll-off for a = 0.2, 0.25, 0.35, 0.5, 0.75, 1 (flat part, 7 skirt points, both edges, 1.05 outer, 1.0 Rs). Written from the printed formula, not from rftk. Tolerance 1e-12.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-14",
-        "justification": "1e-14"
+        "value": "1e-12 absolute",
+        "justification": "sin and cos forms differ by double rounding of the argument, observed below 1e-15; 1e-12 leaves headroom."
       },
       "gaps": [],
       "deps": [
@@ -8579,13 +8707,9 @@
       "auditRows": [
         "RFTK-MODEM-PULSE-01"
       ],
-      "mathematicalDomain": "as raisedCosineSpectrum",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Any finite offset (sign ignored), Rs > 0, roll-off 0 to 1 (throws outside). ETSI prints the formula for a = 0.35, 0.25, 0.20 and the algebra is general in a > 0; roll-off 0 returns sqrt(0.5) at the edge (the Nyquist midpoint), which the source does not print.",
+      "testedDomain": "a = 0.2, 0.25, 0.35, 0.5, 0.75, 1 at offsets from 0 to Rs, both signs, Rs = 2.5 MHz. Roll-off 0 is not tested against the source.",
       "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "Proakis equations not in hand; structural tests do not pin the raised-cosine shape and the definitions have no publication."
-      },
       "defects": []
     },
     {
@@ -8612,6 +8736,17 @@
           "class": "analytical",
           "origin": "test: integral of |H|^2 = 1 for roll-off > 0 (analytical, numerical integration).",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/modem-scipy-crosscheck.test.ts",
+          "testName": "matched-filter noise bandwidth is Rs: the quadrature of RC over all f is 1 Rs for every roll-off",
+          "class": "analytical",
+          "origin": "validation/reference/modem.py -> validation/reference/modem-reference.json (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; SciPy is an independent implementation here, not the authority): mpmath integral of RC(f) over all f is 1 Rs for every roll-off, so sqrt(RC/Rs) has unit energy.",
+          "independent": true,
+          "describe": [
+            "raised-cosine pulse shaping against independent transforms"
+          ]
         }
       ],
       "tolerance": {
@@ -12162,9 +12297,9 @@
       "quantity": "Practical FIR RRC with finite span, DVB-S2 roll-off set",
       "units": null,
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.7 (0.35, 0.25, 0.20)",
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (0.35, 0.25, 0.20)",
         "revision": "EN 302 307-1 V1.4.1",
-        "section": "sec. 5.7",
+        "section": "sec. 5.6",
         "equation": ""
       },
       "status": "Missing",
