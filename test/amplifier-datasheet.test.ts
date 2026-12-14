@@ -179,10 +179,36 @@ describe('amplifierFromDatasheet feasibility', () => {
     }
   });
 
-  // KNOWN DEFECT (reported, API not changed): a Saleh curve has one fixed P1dB-to-Psat gap, so a datasheet Psat that
-  // differs from P1dB + 4.115 dB cannot be realised, yet amplifierFromDatasheet accepts psatDbm for Saleh and drops it.
-  it.fails('Saleh: a contradictory psatDbm (P1dB + 1 dB) is rejected or honoured, not silently ignored', () => {
-    const m = rf.amplifierFromDatasheet({ kind: 'saleh', gainDb: 30, p1dbDbm: 33, psatDbm: 34 });
-    expect(Math.abs(m.psatDbm - 34) < 1e-9).toBe(true);
+  describe('Saleh psatDbm consistency', () => {
+    const gap = rf.p1dbBelowPsatDb('saleh');
+    const base = { kind: 'saleh', gainDb: 30, p1dbDbm: 33 } as const;
+    const tol = 32 * Number.EPSILON * 37.2; // as in amplifierFromDatasheet: 32 eps x max(1, |P1dB|, |Psat|)
+
+    it('a contradictory psatDbm (P1dB + 1 dB) throws RftkDomainError', () => {
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: 34 })).toThrow(rf.RftkDomainError);
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: 37.115 })).toThrow(rf.RftkDomainError); // rounded constant
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: Number.NaN })).toThrow(rf.RftkDomainError);
+    });
+
+    it('the exact realisable psatDbm is accepted and returned', () => {
+      const m = rf.amplifierFromDatasheet({ ...base, psatDbm: 33 + gap });
+      expect(m.psatDbm).toBe(33 + gap);
+    });
+
+    it('a psatDbm within float64 error of the realisable value is accepted', () => {
+      const exact = 33 + gap;
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: exact + tol / 2 })).not.toThrow();
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: exact - tol / 2 })).not.toThrow();
+    });
+
+    it('a psatDbm just outside the tolerance throws', () => {
+      const exact = 33 + gap;
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: exact + 4 * tol })).toThrow(rf.RftkDomainError);
+      expect(() => rf.amplifierFromDatasheet({ ...base, psatDbm: exact - 4 * tol })).toThrow(rf.RftkDomainError);
+    });
+
+    it('omitting psatDbm gives Psat = P1dB + gap as before', () => {
+      expect(rf.amplifierFromDatasheet(base).psatDbm).toBe(33 + gap);
+    });
   });
 });

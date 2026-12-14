@@ -16,20 +16,20 @@ it is a policy choice, so rows that depend on it are marked "needs Ted: confirm"
 
 | # | Row | Module | Status | Blocker | Effort | Needs Ted |
 |---|-----|--------|--------|---------|--------|-----------|
-| 1 | `twoToneResponse` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none; derivation `two-tone-envelope`, time-domain FFT reference | done | no |
-| 2 | `carrierToIm3Db` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none | done | no |
-| 3 | `amplifierFromDatasheet` | `src/amplifier/models.ts` | Verified 2026-12-14 (branch verify/imd-amp) | none; open defect outside the domain: Saleh ignores `psatDbm` (`it.fails` test) | done | no |
+| 1 | `twoToneResponse` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (#26) | none; derivation `two-tone-envelope`, time-domain FFT reference | done | no |
+| 2 | `carrierToIm3Db` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (#26) | none | done | no |
+| 3 | `amplifierFromDatasheet` | `src/amplifier/models.ts` | Verified 2026-12-14 (#26) | none; the Saleh `psatDbm` defect is resolved (inconsistent value now throws) | done | no |
 | 4 | `dishPatternGainDbi` | `src/antenna/dish.ts` | Unverified | modelling question, missing independent evidence | M | yes |
 | 5 | `dishPointingLossDb` | `src/antenna/dish.ts` | Unverified | inherits row 4 | S after row 4 | with row 4 |
-| 6 | `linearPolarizationLossWithXpdDb` | `src/antenna/polarization.ts` | Unverified | missing source, modelling question | S | yes |
-| 7 | `carrierToNoisePlusInterference` | `src/link/interference.ts` | Implemented | missing source | S | confirm |
-| 8 | `carrierToNoisePlusInterferenceDb` | `src/link/interference.ts` | Implemented | same as row 7 | S with row 7 | with row 7 |
-| 9 | `combineCarrierToNoiseDb` | `src/link/noise.ts` | Implemented | missing source | S | confirm |
-| 10 | `ebN0Db` | `src/link/noise.ts` | Implemented | missing source | S | confirm |
-| 11 | `linkCarrierToNoiseDensityDbHz` | `src/link/transponder.ts` | Implemented | missing source and published example | S | confirm |
-| 12 | `transparentTransponderCn0DbHz` | `src/link/transponder.ts` | Implemented | missing source | S | confirm |
+| 6 | `linearPolarizationLossWithXpdDb` | `src/antenna/polarization.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 7 | `carrierToNoisePlusInterference` | `src/link/interference.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 8 | `carrierToNoisePlusInterferenceDb` | `src/link/interference.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 9 | `combineCarrierToNoiseDb` | `src/link/noise.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 10 | `ebN0Db` | `src/link/noise.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 11 | `linkCarrierToNoiseDensityDbHz` | `src/link/transponder.ts` | Verified 2026-12-14 (#25) | none | done | no |
+| 12 | `transparentTransponderCn0DbHz` | `src/link/transponder.ts` | Verified 2026-12-14 (#25) | none | done | no |
 
-None of the 12 has an open defect (`defects` is empty for all). All 12 are held back by evidence or by a modelling
+Rows 1 to 3 (#26) and 6 to 12 (#25) are Verified (10 of 12); rows 4 and 5 remain Unverified. None of the 12 has an open defect (`defects` is empty for all). All 12 are held back by evidence or by a modelling
 decision, not by wrong output. Rows 7 to 12 (the six link rows) share one fix and can be done in one package of about a
 day; rows 1 to 6 each need a decision first.
 

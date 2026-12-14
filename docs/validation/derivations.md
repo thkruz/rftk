@@ -522,7 +522,11 @@ strictly decreasing in `s`, so their product `gap(s)` is strictly decreasing: ea
 inside the range `gap(s)` takes.
 
 Feasibility. Saleh: every finite `(G, P1dB)` is realisable and `Psat` is not an input (a datasheet `Psat` other than
-`P1dB + 4.115 dB` cannot be realised). Rapp: the gap `Psat - P1dB` must lie in `(gap(30), gap(0.2))` =
+`P1dB + 4.115 dB` cannot be realised, so `amplifierFromDatasheet` throws `RftkDomainError` for it). A stated Saleh `Psat` is
+accepted when `|Psat - (P1dB + gap_S)| <= 32 eps max(1, |P1dB|, |Psat|)`, `eps = 2^-52`. Basis: the gap is evaluated from
+`x = 10^0.05 - 1` with absolute error about 1.2e-16, and `d gap / dx = (10/ln 10)(2/(1+x) - 1/x)` is about 28 dB per unit, so the
+gap carries up to about 4.5e-15 dB (20 eps); the sum and difference add a few ulps of the largest operand. The bound is no wider
+than that, so a `Psat` rounded to a printed figure (for example 37.115 for P1dB 33) is rejected. Omitting `Psat` is unchanged. Rapp: the gap `Psat - P1dB` must lie in `(gap(30), gap(0.2))` =
 (1.448e-4 dB, 67.336 dB), the search range of `s`; a gap outside it (including `P1dB >= Psat`) is rejected with
 `RftkDomainError`. OIP3 is not an input; a built curve has an implied OIP3 that follows from `G`, `P1dB` and the shape.
 
@@ -532,6 +536,4 @@ curves (eqs. 11 and 14) meet the datasheet requirements, with the 1 dB point its
 bisection, no closed form). The test also evaluates the model rftk returns with a transcription of eqs. 11 and 14 and checks the
 small-signal gain, the 1 dB point (output = P1dB at input `P1dB - G + 1`) and the saturated output, to 1e-9 dB.
 
-Known defect (outside the documented domain, reported): for `kind: 'saleh'` the function accepts `psatDbm` and discards it, so a
-datasheet `Psat` that Saleh cannot realise is not rejected. The test `Saleh: a contradictory psatDbm ... ` is marked `it.fails`
-until the API is changed.
+Resolved (PR #26): for `kind: 'saleh'` a `psatDbm` that differs from `P1dB + gap_S` beyond the tolerance above now throws `RftkDomainError`; the former `it.fails` test is a normal test and regression tests cover exact, within-tolerance, just-outside and omitted `psatDbm`.

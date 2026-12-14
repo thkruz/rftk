@@ -357,20 +357,14 @@
         "POLICY"
       ],
       "policyNotes": "amplifierFromDatasheet Saleh psat = P1dB + 4.115 dB src/amplifier/models.ts:162: Equipment behaviour assumption (real TWTA datasheets state Psat separately).",
-      "mathematicalDomain": "finite gain and P1dB; Saleh: psatDbm is not an input (Psat = P1dB + 4.115 dB); Rapp: psatDbm required and the P1dB-to-Psat gap in (1.448e-4, 67.336) dB (smoothness 0.2 to 30).",
+      "mathematicalDomain": "finite gain and P1dB; Saleh: psatDbm is optional and must equal P1dB + 4.115 dB within 32 eps x max(1, |P1dB|, |Psat|), otherwise RftkDomainError; Rapp: psatDbm required and the P1dB-to-Psat gap in (1.448e-4, 67.336) dB (smoothness 0.2 to 30).",
       "testedDomain": "Saleh gains 0 to 45 dB and P1dB -5 to 47.5 dBm; Rapp gains 20 to 35 dB with gaps 0.1 to 2.5 dB (smoothness 1.8 to 7.8) and a gap scan 0.01 to 60 dB; rejection of gaps <= 0, >= 68 dB and < 1.4e-4 dB.",
       "limitations": [
         "Verifies that the model reproduces its inputs, not that it matches any real amplifier.",
         "A Saleh model from P1dB alone fixes Psat 4.115 dB above P1dB, which real TWTA datasheets do not print.",
         "OIP3 is not an input; the implied OIP3 is whatever the curve gives."
       ],
-      "defects": [
-        {
-          "summary": "kind 'saleh' accepts psatDbm and ignores it, so a Psat the Saleh family cannot realise (not P1dB + 4.115 dB) is silently accepted. Failing test: it.fails in test/amplifier-datasheet.test.ts. API unchanged.",
-          "inDomain": false,
-          "evidence": "test/amplifier-datasheet.test.ts: 'Saleh: a contradictory psatDbm (P1dB + 1 dB) is rejected or honoured, not silently ignored' (it.fails); amplifierFromDatasheet({kind:'saleh', gainDb:30, p1dbDbm:33, psatDbm:34}).psatDbm is 37.115, not 34"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "compressionDb",
