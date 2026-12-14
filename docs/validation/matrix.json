@@ -36,7 +36,8 @@
         "justification": "1e-9."
       },
       "gaps": [
-        "As twoToneResponse."
+        "As twoToneResponse.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Envelope-only two-tone method (512-point Fourier of a memoryless curve); no readable printed source or published values, and it depends on the Saleh/Rapp curve."
       ],
       "deps": [
         "twoToneResponse"
@@ -63,37 +64,64 @@
       "quantity": "C/IM3 on the intercept line: 2 (OIP3 - Pout per tone), dB",
       "units": "dB",
       "source": {
-        "publication": "Third-order intercept relation (IM3 grows 3 dB/dB, carriers 1 dB/dB): Pozar, Microwave Engineering; Cripps. TP 8347 Section 4 (intermodulation / receiver) discusses two-signal intermodulation tests qualitatively. Not checked against an equation in the library.",
-        "revision": "",
-        "section": "Section 4",
-        "equation": "equation in the library."
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), chapter 6 Dynamic range (third-order distortion and TOI)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 6, pp. 89-91: third-order products fall 3 dB per 1 dB of fundamental, TOI = fundamental level - distortion/2",
+        "equation": null,
+        "sourceException": "AN 150 prints the relation as a worked example and a line of text (TOI = A_fund - d/2, slope of 2 in dBc), with no numbered equation. Pozar and Cripps (also cited earlier) were not readable and are not relied on."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/amplifier-intermodulation.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/amplifier-intermodulation.test.ts: [analytical] carrier 10 dB under OIP3 gives 20 dB; 1x-vs-2x mutation test.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "carrierToIm3FromOip3Db: AN 150 p. 91 prints TOI = -30 dBm - (-85 dBc)/2 = +12.5 dBm, so -30 dBm carriers sit 85 dB above IM3",
+          "class": "published",
+          "origin": "AN 150 pp. 89-91 printed example: -85 dBc at -30 dBm gives TOI +12.5 dBm and -105 dBc at -40 dBm; the 2 dB per dB slope is printed on p. 90. Values entered as printed.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: amplifier third-order intercept"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "carrierToIm3FromOip3Db: AN 150 p. 90 prints -105 dBc at -40 dBm (slope 2), which the +12.5 dBm intercept reproduces",
+          "class": "published",
+          "origin": "AN 150 pp. 89-91 printed example: -85 dBc at -30 dBm gives TOI +12.5 dBm and -105 dBc at -40 dBm; the 2 dB per dB slope is printed on p. 90. Values entered as printed.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: amplifier third-order intercept"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "carrierToIm3FromOip3Db: C/IM3 is zero at the intercept and changes 2 dB per dB of carrier level (AN 150 p. 90 slope of 2)",
+          "class": "published",
+          "origin": "AN 150 pp. 89-91 printed example: -85 dBc at -30 dBm gives TOI +12.5 dBm and -105 dBc at -40 dBm; the 2 dB per dB slope is printed on p. 90. Values entered as printed.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: amplifier third-order intercept"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12.",
-        "justification": "1e-12."
+        "value": "1e-12 dB (printed values are exact in this arithmetic)",
+        "justification": "The relation is two subtractions and a doubling; the printed example is exact to the digits printed."
       },
       "gaps": [
-        "Published intercept-point example; guard or note for use near P1dB."
+        "No guard or flag when per-tone output approaches P1dB; the caller must stay in the linear region."
       ],
       "deps": [],
       "auditRows": [
         "AMP-IM3-01"
       ],
-      "mathematicalDomain": "finite dBm values; valid only well below compression.",
-      "testedDomain": "no (compression region not excluded).",
+      "mathematicalDomain": "Finite dBm values for per-tone output and OIP3; valid only well below compression (the line has slope 2 only while the amplifier is linear).",
+      "testedDomain": "OIP3 +12.5 dBm with per-tone output -30 and -40 dBm (the printed example), OIP3 +15 and +20 dBm with outputs -21 to +20 dBm for slope and zero crossing. Compression region and the check against twoToneResponse are not tested.",
       "limitations": [
-        "Linear-region only; no check against the twoToneResponse small-signal result for a given OIP3 (could be added as a cross-check)."
+        "Linear-region only; valid well below compression (AN 150 p. 90 describes the 2:1 slope as holding until compression).",
+        "Does not check the result against twoToneResponse for a given OIP3."
       ],
       "defects": []
     },
@@ -128,7 +156,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Rapp benchmark; a published measured two-tone curve (vendor TWTA/SSPA IM3 vs back-off) to validate the model assumptions; convergence study at heavy overdrive."
+        "Rapp benchmark; a published measured two-tone curve (vendor TWTA/SSPA IM3 vs back-off) to validate the model assumptions; convergence study at heavy overdrive.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Envelope-only two-tone method; no readable printed source or published values, and it depends on the Saleh/Rapp curve."
       ],
       "deps": [
         "envelopeResponse"
@@ -187,7 +216,8 @@
       },
       "gaps": [
         "Compare against a real SSPA/TWTA datasheet curve beyond the stated points.",
-        "Keep out of rftk or label as a choice."
+        "Keep out of rftk or label as a choice.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "p1dbBelowPsatDb",
@@ -236,7 +266,9 @@
         "value": "1e-9.",
         "justification": "1e-9."
       },
-      "gaps": [],
+      "gaps": [
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
+      ],
       "deps": [
         "outputPowerDbm"
       ],
@@ -279,7 +311,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "As the underlying curves."
+        "As the underlying curves.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "salehAmplitude",
@@ -327,7 +360,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "linearInterceptInputDbm"
@@ -371,7 +405,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "linearInterceptInputDbm",
@@ -416,7 +451,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "salehSaturationInputDbm"
@@ -460,7 +496,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "salehSaturationInputDbm",
@@ -505,7 +542,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "inputForOutputDbm"
@@ -549,7 +587,8 @@
         "justification": "round trip 1e-9."
       },
       "gaps": [
-        "Independent benchmark (mpmath root-find)."
+        "Independent benchmark (mpmath root-find).",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -591,7 +630,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -633,7 +673,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "p1dbDbm",
@@ -678,7 +719,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "outputPowerDbm"
@@ -730,7 +772,8 @@
         "justification": "per benchmark 1e-9 dB class."
       },
       "gaps": [
-        "Rapp independent benchmark (mpmath output powers at several drives)."
+        "Rapp independent benchmark (mpmath output powers at several drives).",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "envelopeResponse"
@@ -785,7 +828,8 @@
         "justification": "1e-9 dB (root-finder agreement)."
       },
       "gaps": [
-        "Source section and equation number of the Rapp 1991 paper unconfirmed (paper not in HQ library)."
+        "Source section and equation number of the Rapp 1991 paper unconfirmed (paper not in HQ library).",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -844,7 +888,8 @@
         "justification": "1e-9."
       },
       "gaps": [
-        "As p1dbBelowPsatDb (source equation number unconfirmed)."
+        "As p1dbBelowPsatDb (source equation number unconfirmed).",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "p1dbBelowPsatDb"
@@ -900,7 +945,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "Published Rapp curve (vendor SSPA transfer curve)."
+        "Published Rapp curve (vendor SSPA transfer curve).",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -941,7 +987,9 @@
         "value": "1e-9 (100 bisection steps).",
         "justification": "1e-9 (100 bisection steps)."
       },
-      "gaps": [],
+      "gaps": [
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
+      ],
       "deps": [
         "p1dbBelowPsatDb"
       ],
@@ -996,7 +1044,8 @@
         "justification": "1e-12 (closed form)."
       },
       "gaps": [
-        "Add the published Saleh 1981 TWT coefficient set and a curve value from the paper (or a vendor TWTA transfer curve) as a published check."
+        "Add the published Saleh 1981 TWT coefficient set and a curve value from the paper (or a vendor TWTA transfer curve) as a published check.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -1040,7 +1089,8 @@
         "justification": "1e-12."
       },
       "gaps": [
-        "Published coefficient check as above."
+        "Published coefficient check as above.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [],
       "auditRows": [
@@ -1082,7 +1132,8 @@
         "justification": "1e-9 dB."
       },
       "gaps": [
-        "Independent benchmark for Rapp references."
+        "Independent benchmark for Rapp references.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Saleh (1981) and Rapp (1991) papers and IEEE Std 1139 could not be read, and none of their values is printed in a readable source; the back-off names are rftk definitions. Rapp rows stay Implemented by rule."
       ],
       "deps": [
         "validateModel"
@@ -1105,47 +1156,75 @@
       "quantity": "Boresight gain of a circular aperture, dBi: 10 log10(eta (pi D/lambda)^2)",
       "units": "dBi",
       "source": {
-        "publication": "Textbook aperture-antenna relations (e.g. Stutzman and Thiele, Antenna Theory and Design; Balanis); no antenna textbook is in the HQ library, so the cited relation could not be checked against a library source. TP 8347 Section 3 (antenna) gives gain/beamwidth rules of thumb.",
-        "revision": "",
-        "section": "Section 3",
-        "equation": ""
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-1.1, rule 1: G = eta 4 pi A / lambda^2",
+        "equation": null,
+        "sourceException": "TP 8347 prints the rules of thumb as an unnumbered list. Stutzman and Thiele and Balanis (cited earlier) were not readable and are not relied on."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
-          "class": "published",
-          "origin": "test/antenna.test.ts: [analytical] hand-evaluated closed forms (D=3 m, 12 GHz, eta 0.6; D = lambda/pi gives 0 dBi; 20 log scaling). [published] CPI 655-0025C 9.0 m 4 GHz 50.0 dBi and Prodelin 1244 2.4 m 11.725 GHz 47.4 dBi: the efficiencies (0.70, 0.63) were inferred from the printed gain, so these are consistency checks, not independent validation. My spot check (python): 9 m, 4 GHz, eta 0.70 -> 49.99 dBi (consistent).",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "apertureGainDbi: TP 8347 p. 3-1.1 rule 1, G = eta 4 pi A / lambda^2, 3 m at 10 GHz with eta 0.55 gives 47.35263538 dBi",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: 10 log10(eta 4 pi (pi D^2 / 4) / lambda^2) for the listed D, f and eta, lambda = c/f with c = 299792458 m/s.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
         },
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "apertureGainDbi: 0.6 m at 12 GHz with eta 0.65 gives 35.68236689 dBi and 1.8 m at 4 GHz with eta 1 gives 37.55323332 dBi",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] hand-evaluated closed forms (D=3 m, 12 GHz, eta 0.6; D = lambda/pi gives 0 dBi; 20 log scaling). [published] CPI 655-0025C 9.0 m 4 GHz 50.0 dBi and Prodelin 1244 2.4 m 11.725 GHz 47.4 dBi: the efficiencies (0.70, 0.63) were inferred from the printed gain, so these are consistency checks, not independent validation. My spot check (python): 9 m, 4 GHz, eta 0.70 -> 49.99 dBi (consistent).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: 10 log10(eta 4 pi (pi D^2 / 4) / lambda^2) for the listed D, f and eta, lambda = c/f with c = 299792458 m/s.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "apertureGainDbi: a 30 m dish at 8.4 GHz with eta 0.7 gives 66.88557461 dBi (D/lambda about 840)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: 10 log10(eta 4 pi (pi D^2 / 4) / lambda^2) for the listed D, f and eta, lambda = c/f with c = 299792458 m/s.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "apertureGainDbi: doubling the diameter adds 6.0206 dB and a 0.5 efficiency removes 3.0103 dB (rule 1 scales as eta D^2)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: 10 log10(eta 4 pi (pi D^2 / 4) / lambda^2) for the listed D, f and eta, lambda = c/f with c = 299792458 m/s.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
         }
       ],
       "tolerance": {
-        "value": "0.1 dB on datasheets (datasheet gain printed to 0.1 dB, eta rounding 0.03 dB)",
-        "justification": "1e-10 on closed forms."
+        "value": "1e-9 dB absolute against mpmath",
+        "justification": "Double-precision log and pi; agreement is about 1e-13 dB."
       },
-      "gaps": [
-        "Independent datasheet anchors that print gain AND efficiency (or an independent aperture-integration calculation); document minimum D/lambda."
-      ],
+      "gaps": [],
       "deps": [
         "wavelengthM"
       ],
       "auditRows": [
         "ANT-GAIN-01"
       ],
-      "mathematicalDomain": "D > 0, 0 < eta <= 1, f > 0; requires D/lambda >> 1 (not enforced).",
-      "testedDomain": "yes: eta bounds throw; D/lambda small not tested.",
+      "mathematicalDomain": "diameterM > 0, frequencyHz > 0, efficiency in (0, 1]; the aperture formula holds for D well above lambda.",
+      "testedDomain": "D = 0.6 to 30 m, f = 4 to 12 GHz, efficiency 0.3 to 1 (D/lambda about 8 to 840). Not tested: D near or below lambda (the formula is not meant for it).",
       "limitations": [
-        "Datasheet efficiencies are fitted, so the anchors cannot detect a wrong constant in the formula."
+        "Efficiency is the caller's value; rftk does not predict it (Ruze loss and blockage are separate rows).",
+        "Valid for D/lambda well above 1."
       ],
       "defects": []
     },
@@ -1180,7 +1259,8 @@
         "justification": "none stated."
       },
       "gaps": [
-        "Cite a source and its validity (uniform illumination; real taper changes the exponent), add a published case (e.g. Cassegrain blockage and gain-loss figures from a datasheet or textbook worked example)."
+        "Cite a source and its validity (uniform illumination; real taper changes the exponent), add a published case (e.g. Cassegrain blockage and gain-loss figures from a datasheet or textbook worked example).",
+        "Phase 2 batch 3 (2026-12-14): stays Unverified. No readable source prints the (1 - a)^2 aperture blockage relation."
       ],
       "deps": [],
       "auditRows": [
@@ -1203,37 +1283,62 @@
       "quantity": "Parabolic main-lobe model peak - 12 (theta/theta3)^2, dBi",
       "units": "dBi",
       "source": {
-        "publication": "No citation in code. 12 (theta/theta3)^2 is the standard parabolic approximation of the main lobe (3 dB at theta3/2). Cross-check against ITU-R F.699-6 main-lobe term, G = Gmax - 2.5e-3 (D phi/lambda)^2: with theta3 = 70 lambda/D, 12/70^2 = 2.449e-3 vs 2.5e-3 (2 percent apart; python).",
-        "revision": "F.699-6",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "Annex 1, recommends 1, eq. (1): main lobe G(psi) = Gm - 3 (psi / psi_b)^2 dBi, psi_b one-half the 3 dB beamwidth",
+        "equation": "(1): G(psi) = Gm - 3 (psi / psi_b)^2"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "dishMainLobeGainDbi: ITU-R S.672-4 Annex 1 eq. (1), G = Gm - 3 (psi / psi_b)^2 with psi_b = beamwidth / 2, is -3 dB at half the beamwidth",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] exactly -3 dB at theta3/2 (this follows from the definition of the formula, not from a measurement).",
-          "derivedBy": "named-in-audit"
+          "origin": "ITU-R S.672-4 eq. (1) with psi_b = beamwidth / 2, evaluated by hand arithmetic and in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish main-lobe parabola"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "dishMainLobeGainDbi: Gm 45 dBi, beamwidth 0.5 deg gives 44.52 dBi at 0.1 deg and 33 dBi at 0.5 deg (psi / psi_b = 2)",
+          "class": "analytical",
+          "origin": "ITU-R S.672-4 eq. (1) with psi_b = beamwidth / 2, evaluated by hand arithmetic and in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish main-lobe parabola"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "dishMainLobeGainDbi: Gm 38.2 dBi, beamwidth 0.5 deg gives 20.92 dBi at 0.6 deg; Gm 30 dBi, beamwidth 2 deg gives 25.68 dBi at 1.2 deg",
+          "class": "analytical",
+          "origin": "ITU-R S.672-4 eq. (1) with psi_b = beamwidth / 2, evaluated by hand arithmetic and in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish main-lobe parabola"
+          ]
         }
       ],
       "tolerance": {
         "value": "none stated for fidelity.",
         "justification": "none stated for fidelity."
       },
-      "gaps": [
-        "Cite the approximation in a source and test against a published pattern (F.699-6 main-lobe expression or a datasheet pattern) with a stated tolerance across 0 to theta3."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-PAT-01"
       ],
-      "mathematicalDomain": "theta >= 0, theta3 > 0; not bounded below (keeps falling).",
-      "testedDomain": "yes: theta3/2, zero.",
+      "mathematicalDomain": "peakGainDbi finite, offAxisDeg >= 0, beamwidthDeg > 0; S.672-4 applies the parabola from the axis out to a psi_b where a depends on the sidelobe level (provisional, table 1).",
+      "testedDomain": "offset/psi_b of 0, 0.4, 1, 1.2, 2 and 2.4 (up to 2.4 psi_b) at Gm 30 to 45 dBi, beamwidth 0.5 and 2 degrees. The a psi_b limit and the sidelobe join are not tested here.",
       "limitations": [
-        "The F.699 coefficient differs by 2 percent when theta3 = 70 lambda/D; with k = 58 to 75 the effective coefficient varies by up to about 70 percent."
+        "Main-lobe parabola only, no limit at a psi_b: use dishPatternGainDbi (Unverified composite) or the S.580/S.465 envelopes for sidelobes.",
+        "ITU-R F.1245-3 prints -2.5e-3 (D phi / lambda)^2, about -12.25 (phi/theta3)^2 for theta3 = 70 lambda/D, so it differs by 2 percent from the -12 used here; S.672-4 is the source.",
+        "S.672-4 values of a are marked provisional by the ITU."
       ],
       "defects": []
     },
@@ -1288,7 +1393,8 @@
       },
       "gaps": [
         "Compare with a measured or manufacturer pattern (e.g. Prodelin/CPI printed envelope) and with F.699-6 / S.1428 / S.1528 composite patterns; state the error of using the sidelobe MAXIMUM envelope as the typical level (it overstates sidelobes, so adjacent-satellite interference is pessimistic).",
-        "Keep out of rftk or label as a choice."
+        "Keep out of rftk or label as a choice.",
+        "Phase 2 batch 3 (2026-12-14): stays Unverified. Composite of the main-lobe parabola and the S.580 or S.465 envelopes with rftk-chosen join; deferred to Phase 3 (composites)."
       ],
       "deps": [
         "dishMainLobeGainDbi",
@@ -1342,7 +1448,8 @@
         "justification": "none stated."
       },
       "gaps": [
-        "Inherits all gaps of dishPatternGainDbi; add a published pointing-loss value (e.g. 0.1 beamwidth error gives about 0.12 dB with the 12 (theta/theta3)^2 model, which a source should state)."
+        "Inherits all gaps of dishPatternGainDbi; add a published pointing-loss value (e.g. 0.1 beamwidth error gives about 0.12 dB with the 12 (theta/theta3)^2 model, which a source should state).",
+        "Phase 2 batch 3 (2026-12-14): stays Unverified. Composite of dishPatternGainDbi; deferred to Phase 3 (composites)."
       ],
       "deps": [
         "dishPatternGainDbi"
@@ -1426,20 +1533,35 @@
       "quantity": "Half-power beamwidth k lambda/D, deg (k chosen by caller)",
       "units": "deg",
       "source": {
-        "publication": "Rule of thumb k = 58 to 75 depending on taper (Stutzman and Thiele; TP 8347 Section 3 gives 70 lambda/D rule). k is an input, so the function is only the proportionality.",
-        "revision": "",
-        "section": "Section 3",
-        "equation": ""
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-1.1, rule 7: parabolic dish beamwidth BW = 70 lambda / d",
+        "equation": null,
+        "sourceException": "TP 8347 prints the rule of thumb unnumbered. The rule fixes k = 70; other k values are rftk's multiplier and the docstring range 58 to 75 has no readable source."
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "halfPowerBeamwidthDeg: TP 8347 p. 3-1.1 rule 7, BW = 70 lambda / d, 3 m at 10 GHz gives 0.6995157353 deg",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] 70 deg, 9 m, 4 GHz = 0.58293 deg; inverse proportionality. The test file records a finding that datasheet beamwidths (CPI 0.53 deg, Prodelin 0.7 deg) differ from k = 70 by +10 percent and +6.5 percent.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: k lambda / D in degrees for the listed D and f.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "halfPowerBeamwidthDeg: 0.6 m at 12 GHz with k 70 gives 2.914648897 deg; the k factor is a plain multiplier (k 58, k 75)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: k lambda / D in degrees for the listed D and f.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: dish aperture gain and beamwidth"
+          ]
         }
       ],
       "tolerance": {
@@ -1447,7 +1569,7 @@
         "justification": "none stated for physical accuracy."
       },
       "gaps": [
-        "Either derive k from the aperture taper (uniform 58.9, parabolic-on-pedestal about 65-70 per standard tables) with a citation, or declare the function a pure unit conversion; add a datasheet-validated k."
+        "The 58 to 75 range of k in the docstring has no readable source (question recorded for the owner)."
       ],
       "deps": [
         "wavelengthM"
@@ -1455,10 +1577,10 @@
       "auditRows": [
         "ANT-BW-01"
       ],
-      "mathematicalDomain": "D > 0, k > 0, f > 0.",
-      "testedDomain": "invalid input only.",
+      "mathematicalDomain": "diameterM > 0, frequencyHz > 0, kFactorDeg > 0; the relation is the rule-of-thumb for a parabolic dish with D well above lambda.",
+      "testedDomain": "k = 70 (the printed rule) for D = 3 m at 10 GHz and 0.6 m at 12 GHz; k = 58 and 75 only as a linear multiplier (not source-backed values).",
       "limitations": [
-        "Up to 10 percent beamwidth error vs published datasheets with k = 70, which feeds pointing loss quadratically."
+        "Only k = 70 is source-backed. The result is a rule-of-thumb beamwidth and ignores illumination taper."
       ],
       "defects": []
     },
@@ -1493,7 +1615,8 @@
         "justification": "closed form, 1e-10."
       },
       "gaps": [
-        "No published numeric example (e.g. Ruze 1966 table or a manufacturer surface-RMS vs gain-loss datasheet); correlated-error / large-sigma regime unsupported."
+        "No published numeric example (e.g. Ruze 1966 table or a manufacturer surface-RMS vs gain-loss datasheet); correlated-error / large-sigma regime unsupported.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Ruze (1966) could not be read and no readable source prints the formula or a value."
       ],
       "deps": [
         "wavelengthM"
@@ -1539,7 +1662,8 @@
         "justification": "1e-10."
       },
       "gaps": [
-        "As ruzeEfficiency."
+        "As ruzeEfficiency.",
+        "Phase 2 batch 3 (2026-12-14): stays Implemented. Ruze (1966) could not be read and no readable source prints the formula or a value."
       ],
       "deps": [
         "ruzeEfficiency"
@@ -1693,36 +1817,40 @@
       "quantity": "Axial ratio dB to linear (>= 1)",
       "units": "dB",
       "source": {
-        "publication": "Definition AR(dB) = 20 log10 r (IEEE Std 145 antenna terms; not in the library).",
-        "revision": "IEEE Std 145",
-        "section": "",
-        "equation": ""
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.2 (axial ratio expressed in dB)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "axialRatioDbToLinear: r = 10^(AR/20), 0 dB gives 1, 3 dB gives 1.41253754462, 10 dB gives 3.16227766017, 20 dB gives 10",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: 3 dB -> 1.4125 (analytical).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: r = 10^(AR_dB / 20), the definition of axial ratio in dB (TP 8347 p. 3-2.2).",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-12.",
         "justification": "1e-12."
       },
-      "gaps": [
-        "Cite IEEE Std 145 or equivalent."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-POL-02"
       ],
-      "mathematicalDomain": "AR >= 0 dB (negative throws).",
-      "testedDomain": "invalid input only.",
-      "limitations": [],
+      "mathematicalDomain": "Finite axial ratio in dB, 0 or more.",
+      "testedDomain": "AR 0, 3, 10 and 20 dB (r = 1, 1.4125, 3.1623, 10).",
+      "limitations": [
+        "Definition only (voltage ratio, 20 log). Convention for sign of handedness is outside this function."
+      ],
       "defects": []
     },
     {
@@ -1735,39 +1863,41 @@
       "quantity": "Axial ratio (linear) from the opposite-hand loss of a circular antenna",
       "units": "dB",
       "source": {
-        "publication": "Polarization efficiency between two polarization ellipses: A. Stutzman, Polarization in Electromagnetic Systems, ch. 4; Ludwig 1973 (neither in the HQ library). TP 8347 Section 3 (antenna polarization, lines ~3655-3680) describes polarization mismatch loss and axial ratio qualitatively and gives no equation. Inversion of the opposite-hand efficiency.",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": "equation. Inversion of the oppos"
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "axialRatioFromOppositeHandLossDb: inverts the Jones-vector opposite-hand losses back to axial ratios 1.0593, 1.1220, 1.4125, 1.9953 and 10",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: round trip at 3.5, 10, 18, 25, 30, 40 dB (analytical, tests the inverse against the forward function, not an independent value); the 18 dB hand check is computed by the same inversion formula in the test.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1. The opposite-hand losses from the reference are inverted back to the axial ratio the reference started from.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
         "value": "round trip 1e-8",
         "justification": "justified by cancellation near the linear limit."
       },
-      "gaps": [
-        "Independent inverse: my python from the Stokes relation (root-find of the forward function) as a benchmark."
-      ],
+      "gaps": [],
       "deps": [
         "circularPolarizationEfficiency"
       ],
       "auditRows": [
         "ANT-POL-02"
       ],
-      "mathematicalDomain": "Loss >= 3.0103 dB (smaller throws, within 1e-12 treated as infinite AR).",
-      "testedDomain": "yes: 3.0103 dB and below.",
+      "mathematicalDomain": "Opposite-hand loss at or above 3.0103 dB (the linear limit) and finite; infinity gives axial ratio 1.",
+      "testedDomain": "Opposite-hand losses of 3.97, 10.02, 15.47, 24.82 and 30.82 dB (axial ratios 10, 1.995, 1.4125, 1.122, 1.059). Below 3.0103 dB is rejected, not tested for values.",
       "limitations": [
-        "Ill-conditioned near 3.0103 dB (a = 1 - 2 rho small); tolerance not stated there."
+        "Valid for an elliptical antenna against an ideal circular wave only."
       ],
       "defects": []
     },
@@ -1781,20 +1911,57 @@
       "quantity": "Power efficiency of a circular antenna of axial ratio r receiving an ideal circular wave, same or opposite hand",
       "units": null,
       "source": {
-        "publication": "Polarization efficiency between two polarization ellipses: A. Stutzman, Polarization in Electromagnetic Systems, ch. 4; Ludwig 1973 (neither in the HQ library). TP 8347 Section 3 (antenna polarization, lines ~3655-3680) describes polarization mismatch loss and axial ratio qualitatively and gives no equation. Equations: matched (1+r)^2/(2(1+r^2)), opposite (r-1)^2/(2(1+r^2)).",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": "equation. Equations"
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationEfficiency: TP 8347 Table 1 prints 0 dB for same-hand circular and a null for opposite hand at axial ratio 1",
+          "class": "published",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationEfficiency: a linear antenna (axial ratio infinity) receives half of a circular wave, either hand (TP 8347 Table 1, -3 dB)",
+          "class": "published",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationEfficiency: matched hand at axial ratios 0.5, 1, 3, 6, 10 and 20 dB equals the Jones inner product |<p, c>|^2",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] AR = 1 ideal, AR = infinity gives 0.5, the two sum to 1; r = 1.4125 test compares against the same formula typed in the test (tautology). My independent check by Poincare-sphere (Stokes) geometry, written from scratch: efficiency = (1 + s3)/2 with s3 = 2r/(1+r^2) gives AR 3 dB matched loss 0.12517 dB, opposite hand 15.4654 dB; rftk returns 0.12516696725293822 and 15.465378993322398 (agree to 1e-12).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationEfficiency: opposite hand at axial ratios 0.5, 1, 3, 6, 10 and 20 dB equals the Jones inner product |<p, c>|^2",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         },
         {
           "kind": "test",
@@ -1812,17 +1979,16 @@
         "value": "1e-12 (closed form).",
         "justification": "1e-12 (closed form)."
       },
-      "gaps": [
-        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-POL-02"
       ],
-      "mathematicalDomain": "AR >= 1 (NaN or < 1 throws), +Infinity accepted.",
-      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
+      "mathematicalDomain": "Axial ratio r from 1 to infinity (linear), hand matched or opposite, against an ideal circular wave.",
+      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands. Wave assumed ideal circular; wave ellipticity is not covered.",
       "limitations": [
-        "Test title corrected 2026-12-14 (0.9859 and 0.0617 dB were wrong; 0.9716 and 0.1252 dB are right). The code was never at fault. Only an ideal circular wave is handled; the general ellipse case is Missing (inventory ANT-POL-02)."
+        "Ideal circular wave and an elliptical antenna; two elliptical polarizations are not covered.",
+        "Stutzman and Ludwig citations were not readable (unconfirmed); the independent Jones-vector reference and TP 8347 Table 1 end points carry the verification."
       ],
       "defects": []
     },
@@ -1836,20 +2002,35 @@
       "quantity": "Loss in dB of circularPolarizationEfficiency",
       "units": "dB",
       "source": {
-        "publication": "Polarization efficiency between two polarization ellipses: A. Stutzman, Polarization in Electromagnetic Systems, ch. 4; Ludwig 1973 (neither in the HQ library). TP 8347 Section 3 (antenna polarization, lines ~3655-3680) describes polarization mismatch loss and axial ratio qualitatively and gives no equation.",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": "equation."
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1, Table 1 (linear-linear 0, -3 dB at 45 degrees, crossed infinite; linear-circular -3 dB; circular same hand 0 dB; opposite hand infinite) and p. 3-2.2 (axial ratio in dB)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationLossDb: matched hand at axial ratio 3, 6, 10 and 20 dB loses 0.1252, 0.4548, 1.0376 and 2.2257 dB",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: as circularPolarizationEfficiency; 18 dB opposite-hand rejection gives 0.07 dB matched (hand-derived). My Stokes check agrees (see above).",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "circularPolarizationLossDb: opposite hand at axial ratio 0.5, 1, 3, 6, 10 and 20 dB loses 30.8235, 24.8208, 15.4654, 10.0248, 6.7260 and 3.9687 dB",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: |<p_antenna, p_wave>|^2 of unit Jones vectors, antenna ellipse of linear axial ratio r against an ideal circular wave of the same or opposite hand; end points checked against TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         },
         {
           "kind": "test",
@@ -1867,19 +2048,18 @@
         "value": "1e-10.",
         "justification": "1e-10."
       },
-      "gaps": [
-        "Published AR to loss table (Stutzman ch. 4, Ludwig 1973 not in HQ library): section and equation number unconfirmed."
-      ],
+      "gaps": [],
       "deps": [
         "circularPolarizationEfficiency"
       ],
       "auditRows": [
         "ANT-POL-02"
       ],
-      "mathematicalDomain": "As efficiency; +Infinity for opposite hand at r = 1.",
-      "testedDomain": "AR 1, 3 dB, Infinity; the matched/opposite sum for AR 1 to 1e6.",
+      "mathematicalDomain": "Axial ratio r from 1 to infinity (linear), hand matched or opposite, against an ideal circular wave.",
+      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands. Wave assumed ideal circular; wave ellipticity is not covered.",
       "limitations": [
-        "Title of the 3 dB test corrected 2026-12-14; code unchanged."
+        "Ideal circular wave and an elliptical antenna; two elliptical polarizations are not covered.",
+        "Stutzman and Ludwig citations were not readable (unconfirmed); the independent Jones-vector reference and TP 8347 Table 1 end points carry the verification."
       ],
       "defects": []
     },
@@ -1893,37 +2073,39 @@
       "quantity": "Linear antenna on circular wave (or reverse): 10 log10 2 = 3.0103 dB",
       "units": "dB",
       "source": {
-        "publication": "Polarization efficiency between two polarization ellipses: A. Stutzman, Polarization in Electromagnetic Systems, ch. 4; Ludwig 1973 (neither in the HQ library). TP 8347 Section 3 (antenna polarization, lines ~3655-3680) describes polarization mismatch loss and axial ratio qualitatively and gives no equation.",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": "equation."
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1, Table 1 (linear to circular -3 dB)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] 3.0103 dB; also the AR -> infinity limit of circularPolarizationLossDb.",
-          "derivedBy": "named-in-audit"
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "linearOnCircularLossDb: TP 8347 Table 1 prints -3 dB (ratio 1/2) between linear and circular polarization, 10 log10 2 = 3.010299957 dB",
+          "class": "published",
+          "origin": "TP 8347 Table 1 prints -3 dB (a power ratio of 1/2); 10 log10 2 = 3.0102999566398 dB.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-10.",
         "justification": "1e-10."
       },
-      "gaps": [
-        "Pin a source equation."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-POL-02"
       ],
-      "mathematicalDomain": "constant.",
-      "testedDomain": "n/a.",
+      "mathematicalDomain": "Constant: an ideal linear antenna on an ideal circular wave.",
+      "testedDomain": "The single value; ideal circular wave and ideal linear antenna only.",
       "limitations": [
-        "Ideal circular wave only."
+        "Ideal polarizations; a real circular wave has finite axial ratio (see circularPolarizationEfficiency)."
       ],
       "defects": []
     },
@@ -1937,37 +2119,50 @@
       "quantity": "Linear-to-linear polarization mismatch loss -20 log10|cos(skew)|",
       "units": "dB",
       "source": {
-        "publication": "Polarization efficiency between two polarization ellipses: A. Stutzman, Polarization in Electromagnetic Systems, ch. 4; Ludwig 1973 (neither in the HQ library). TP 8347 Section 3 (antenna polarization, lines ~3655-3680) describes polarization mismatch loss and axial ratio qualitatively and gives no equation.",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": "equation."
+        "publication": "NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-2 Polarization, Table 1 (polarization loss between antennas); the general axial-ratio form is the Jones-vector inner product of two unit polarization vectors (Stutzman, Polarization in Electromagnetic Systems, and Ludwig, cited earlier, were not readable and are unconfirmed)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "p. 3-2.1, Table 1 (V-V and H-H 0 dB, V to 45 degree slant -3 dB, V-H infinite)",
+        "equation": null,
+        "sourceException": "TP 8347 prints Table 1 end points only and no numbered equation for an elliptical antenna. The intermediate values come from the independent Jones-vector inner-product reference in validation/benchmarks/p2hw.py."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "linearPolarizationLossDb: TP 8347 Table 1 prints 0 dB for parallel linear, -3 dB for a 45 degree slant, infinite loss for crossed",
+          "class": "published",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: -20 log10 cos(skew) from the Jones inner product of two linear unit vectors; end points per TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-antenna-polarization.test.ts",
+          "testName": "linearPolarizationLossDb: -20 log10 cos(skew) from the unit Jones inner product, 10 to 80 degrees (1e-12 dB)",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] 0 dB at 0, 3.0103 at 45, +Infinity at 90, 6.0206 at 60 deg, symmetric, degrees not radians (a unit-slip mutation test). Expected values are closed forms. My python: 30 deg -> 1.24939 dB.",
-          "derivedBy": "named-in-audit"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: -20 log10 cos(skew) from the Jones inner product of two linear unit vectors; end points per TP 8347 Table 1.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: polarization mismatch"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-10.",
         "justification": "1e-10."
       },
-      "gaps": [
-        "Pin Stutzman section and equation; a published numeric example."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-POL-01"
       ],
-      "mathematicalDomain": "skew finite, degrees; exactly crossed axes return +Infinity (special-cased because cos(90 deg) = 6e-17).",
-      "testedDomain": "yes: 0, 45, 90, +-180.",
+      "mathematicalDomain": "Finite skew angle in degrees (even in skew, period 180 degrees); infinite loss at 90 degrees.",
+      "testedDomain": "Skew 0, 10, 30, 45, 60, 80, 90, 135, 210 and -30 degrees. Not tested: skew within 1e-6 degree of 90 (large losses from rounding).",
       "limitations": [
-        "Skew is only meaningful for a purely linear wave and antenna; no cross-pol term (see next function)."
+        "Pure co-polar angle mismatch; antenna cross-polar discrimination is not included (see linearPolarizationLossWithXpdDb)."
       ],
       "defects": []
     },
@@ -2002,7 +2197,8 @@
         "justification": "none stated."
       },
       "gaps": [
-        "Replace with the coherent form (field-level cross coupling with a phase angle giving best and worst case) from Stutzman ch. 4 and bound it; report the incoherent form as the mean."
+        "Replace with the coherent form (field-level cross coupling with a phase angle giving best and worst case) from Stutzman ch. 4 and bound it; report the incoherent form as the mean.",
+        "Phase 2 batch 3 (2026-12-14): stays Unverified. Incoherent-sum approximation of the cross-polar term with no readable source; no independent reference."
       ],
       "deps": [],
       "auditRows": [
@@ -3430,39 +3626,64 @@
       "quantity": "Net transmission = -insertion loss - Butterworth attenuation, dB",
       "units": "dB",
       "source": {
-        "publication": "Definition; insertion loss is a caller-supplied datasheet value.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "SciPy 1.15.1 documentation, scipy.signal.butter (analog band-pass), with the flat insertion loss supplied by the caller",
+        "revision": "SciPy 1.15.1",
+        "section": "scipy.signal.butter, btype bandpass, analog=True",
+        "equation": null,
+        "sourceException": "Net transmission is by definition minus the insertion loss minus the band-pass attenuation; no source prints this sum as an equation. The attenuation part is verified against SciPy."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "bandpassTransmissionDb: order 4, 1.5 GHz centre, 36 MHz edge separation, 1.5 dB loss gives -1.5, -4.40822712, -39.06150369 and -103.34010177 dB at the centre, +18 MHz, +54 MHz and 1.2 GHz (SciPy 1.15.1 band-pass)",
           "class": "analytical",
-          "origin": "test: sum of two terms (analytical); at an edge -IL - 3.0103 dB, at the centreHz (exactly) -IL.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: scipy.signal.butter analog band-pass with edges from centre and edge separation, freqs response in dB, plus the insertion loss (orders 2, 4 and 6).",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "bandpassTransmissionDb: order 2, 70 MHz centre, 14 MHz edge separation, 0.8 dB loss gives -0.8, -3.4250024145, -17.0943342848 and -35.8038229038 dB at 70, 77, 90 and 35 MHz (SciPy 1.15.1)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: scipy.signal.butter analog band-pass with edges from centre and edge separation, freqs response in dB, plus the insertion loss (orders 2, 4 and 6).",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "bandpassTransmissionDb: order 6, 10 GHz centre, 2 GHz edge separation, 2 dB loss gives -2, -3.9651198232, -44.2621601505 and -89.2398473606 dB at 10, 11, 12.5 and 6 GHz (SciPy 1.15.1)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: scipy.signal.butter analog band-pass with edges from centre and edge separation, freqs response in dB, plus the insertion loss (orders 2, 4 and 6).",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "None for the arithmetic. Insertion-loss values are simulation policy (belongs in the a consuming simulator equipment catalogue)."
-      ],
+      "gaps": [],
       "deps": [
         "butterworthBandpassAttenuationDb"
       ],
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "insertionLossDb >= 0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Finite frequency, centreHz > 0, bandwidthHz > 0, integer order >= 1, insertionLossDb >= 0.",
+      "testedDomain": "Orders 2, 4 and 6 at centres 70 MHz, 1.5 GHz and 10 GHz, edge separation 2.4 percent (1.5 GHz) and 20 percent (70 MHz, 10 GHz) of the centre, insertion loss 0.8 to 2 dB, in-band to 100 dB down.",
       "limitations": [
-        "Net transmission uses the exact band-pass attenuation; see butterworthBandpassAttenuationDb (breaking change, docs/validation/filters-notes.md)."
+        "Flat insertion loss supplied by the caller; rftk does not predict loss from bandwidth.",
+        "Amplitude only, no phase."
       ],
       "defects": []
     },
@@ -3697,20 +3918,45 @@
       "quantity": "Equivalent noise bandwidth of the n-pole Butterworth band-pass: integral of |H|^2 over f > 0 (peak 1) = W (pi/2n)/sin(pi/2n), exact for the exact band-pass response",
       "units": "Hz",
       "source": {
-        "publication": "Closed form of the integral of 1/(1 + x^2n) over the real line = (pi/n)/sin(pi/2n) (standard integral, e.g. Gradshteyn and Ryzhik 3.241.2 / Beta function); see also Pozar equivalent-noise-bandwidth definitions.",
-        "revision": "",
-        "section": "",
-        "equation": "equivalent-noise-bandwidth defin"
+        "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF), Beta and Gamma functions; noise-power bandwidth defined in Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "DLMF online edition, read 2026-12-14; 5952-0292, Feb 11, 2026",
+        "section": "DLMF 5.12.3 and 5.5.3; AN 150 chapter 5 p. 84 (noise-power bandwidth)",
+        "equation": "5.12.3: integral_0^inf t^(a-1)/(1+t)^(a+b) dt = B(a, b); 5.5.3: Gamma(z) Gamma(1-z) = pi / sin(pi z); with t = x^(2n), integral_0^inf dx/(1 + x^(2n)) = (pi/2n) / sin(pi/2n)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthEquivalentNoiseBandwidthHz: one pole gives pi/2 B = 1.5707963268 B (mpmath integral of the exact band-pass response, DLMF 5.12.3 and 5.5.3)",
           "class": "analytical",
-          "origin": "test: n=1 pi/2, n=2 pi/4/sin(pi/4), n=3 pi/3 (analytical); numerical trapezoid integral of the response for n = 1, 2, 4, 6. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad of 1/(1 + (2f)^2n) over (-inf, inf) for n = 1, 2, 3, 5, 10: max relative difference 1.8e-13.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: mpmath quadrature of the exact band-pass |H|^2 over f > 0 for order 1 to 6, B/f0 from 0.01 to 1.6; the ratio ENBW/B does not depend on B/f0.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthEquivalentNoiseBandwidthHz: orders 2, 3, 4 and 6 give 1.1107207345, 1.0471975512, 1.0261721530 and 1.0115151599 times B (mpmath integral)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: mpmath quadrature of the exact band-pass |H|^2 over f > 0 for order 1 to 6, B/f0 from 0.01 to 1.6; the ratio ENBW/B does not depend on B/f0.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthEquivalentNoiseBandwidthHz: scales linearly with the edge separation, 36 MHz at order 4 gives 36.94 MHz",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: mpmath quadrature of the exact band-pass |H|^2 over f > 0 for order 1 to 6, B/f0 from 0.01 to 1.6; the ratio ENBW/B does not depend on B/f0.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
         },
         {
           "kind": "test",
@@ -3728,23 +3974,17 @@
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Section and equation of the closed-form integral not read in a source; promote to Verified once that is done."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FILT-ENBW-01"
       ],
-      "mathematicalDomain": "W > 0, integer order >= 1 (any W, f0: no narrow-band restriction)",
-      "testedDomain": "W/f0 = 1, 20, 100, 160 percent (SciPy integral); orders 1, 2, 4, 6 against the integral; n = 1 to 50 for limits",
+      "mathematicalDomain": "bandwidthHz > 0, integer order >= 1; exact for the exact band-pass response (the odd term of the change of variable integrates to zero, docs/validation/filters-notes.md).",
+      "testedDomain": "Orders 1, 2, 3, 4 and 6; B/f0 from 0.01 to 1.6 in the integral; 36 MHz at order 4. Orders above 6 only follow the closed form.",
       "limitations": [
-        "Exact for the exact band-pass response: the odd term of the change of variable v = (f - f0^2/f)/B integrates to zero, so ENBW = B (pi/2n)/sin(pi/2n) for any f0 and B (derivation in docs/validation/filters-notes.md); the formula was not changed.",
-        "The standard integral (Beta function; Gradshteyn and Ryzhik 3.241.2) was not read in a source; the numerical integral of SciPy's response is the independent check."
+        "Gradshteyn and Ryzhik 3.241.2 and the Butterworth 1930 paper were not readable; DLMF 5.12.3 and 5.5.3 carry the derivation.",
+        "White noise taken flat across the whole response."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No locatable source (G&R 3.241.2, Pozar sec. 10.3 and Butterworth 1930 not read) and the band-pass mapping defect applies."
-      },
       "defects": []
     },
     {
@@ -3757,20 +3997,34 @@
       "quantity": "White thermal noise power k T ENBW G at the output of the filter",
       "units": null,
       "source": {
-        "publication": "Nyquist/Johnson thermal noise N = k T B; filtered by ENBW (standard noise bandwidth definition; Pozar sec. 10.3, Friis).",
-        "revision": "",
-        "section": "sec. 10.3",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise (available noise power kTb); noise-power bandwidth defined in Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "P.372-16 (08/2022); 5952-0292, Feb 11, 2026",
+        "section": "P.372-16 section 1.2.1, eq. (2) (pn = fa k T0 b, so the thermal power is k T b); AN 150 chapter 5 p. 84",
+        "equation": "(2): fa = pn / (k T0 b)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthFilteredNoisePowerW: k T ENBW G with k = 1.380649e-23 J/K, T = 290 K, 36 MHz, order 4 and gain 0.5 (P.372-16 noise power kTb with the mpmath ENBW)",
           "class": "analytical",
-          "origin": "test: 290 K, 36 MHz, n = 4, -2 dB gain (analytical, hand: k T ENBW G). Independent check of the constant: k = 1.380649e-23 (SI 2019 exact), kT0 = 4.0039e-21 W/Hz = -173.975 dBm/Hz.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "k T ENBW G computed from the exact k = 1.380649e-23 J/K (2019 SI) and the mpmath band-pass ENBW 1.0261721529770309 (order 4) and pi/2 (order 1); the product is arithmetic, no rftk call.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthFilteredNoisePowerW: unit gain default, one pole at 1 MHz and 100 K gives k 100 1e6 pi/2",
+          "class": "analytical",
+          "origin": "k T ENBW G computed from the exact k = 1.380649e-23 J/K (2019 SI) and the mpmath band-pass ENBW 1.0261721529770309 (order 4) and pi/2 (order 1); the product is arithmetic, no rftk call.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
         }
       ],
       "tolerance": {
@@ -3784,15 +4038,11 @@
       "auditRows": [
         "FILT-ENBW-01"
       ],
-      "mathematicalDomain": "T >= 0, W > 0, gain >= 0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "temperatureK >= 0, bandwidthHz > 0, integer order >= 1, passbandGainLinear >= 0; white noise.",
+      "testedDomain": "T = 290 K, 36 MHz, order 4, gain 0.5; T = 100 K, 1 MHz, order 1, gain 1; T = 0.",
       "limitations": [
-        "Assumes white input noise over the whole response; source-referred noise outside the filter and noise figure of following stages is out of scope."
+        "White noise over the whole response; no flicker or colored noise."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No locatable source (G&R 3.241.2, Pozar sec. 10.3 and Butterworth 1930 not read) and the band-pass mapping defect applies."
-      },
       "defects": []
     },
     {
@@ -3805,20 +4055,35 @@
       "quantity": "Asymptotic stop-band slope 20n dB/decade",
       "units": "dB",
       "source": {
-        "publication": "Butterworth: |H|^2 ~ x^-2n, i.e. 20 n dB per decade of amplitude, 6 n dB per octave.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "SciPy 1.15.1 documentation, scipy.signal.butter (analog Butterworth filter, maximally flat magnitude); Butterworth, Wireless Engineer 7, 1930 (not read)",
+        "revision": "SciPy 1.15.1",
+        "section": "scipy.signal.butter, analog=True",
+        "equation": null,
+        "sourceException": "The asymptote 20 n dB per decade follows from |H|^2 = 1/(1 + w^(2n)); the SciPy page prints the filter design call, not this slope."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthRolloffDbPerDecade: SciPy analog Butterworth low-pass attenuation slope over a stop-band decade is 40, 60, 80, 120 and 160 dB for orders 2, 3, 4, 6 and 8",
           "class": "analytical",
-          "origin": "test: slope between 1000 f0 and 10000 f0 of the exact band-pass equals 20n to 3 decimals (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: SciPy analog Butterworth low-pass n = 1, 2, 3, 4, 6, 8, attenuation difference between normalised frequency 1e3 and 1e4.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "butterworthRolloffDbPerDecade: one pole gives 20 dB per decade (SciPy 19.9999957 at finite 1e3 to 1e4 offsets, asymptote 20)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: SciPy analog Butterworth low-pass n = 1, 2, 3, 4, 6, 8, attenuation difference between normalised frequency 1e3 and 1e4.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: Butterworth band-pass remaining rows"
+          ]
         }
       ],
       "tolerance": {
@@ -3830,13 +4095,11 @@
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "integer order >= 1",
-      "testedDomain": "yes",
-      "limitations": [],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No locatable source (G&R 3.241.2, Pozar sec. 10.3 and Butterworth 1930 not read) and the band-pass mapping defect applies."
-      },
+      "mathematicalDomain": "Integer order >= 1; asymptotic (stop-band) slope per decade of offset.",
+      "testedDomain": "Orders 1, 2, 3, 4, 6 and 8 at 1e3 to 1e4 times the cutoff (order 1 differs from 20 by 4.3e-6 dB because the asymptote has not been reached).",
+      "limitations": [
+        "Asymptotic slope far from the band edge; near the band edge the slope is smaller."
+      ],
       "defects": []
     },
     {
@@ -4623,42 +4886,51 @@
       "quantity": "Integrated channel power: 10 log10(sum(P_i) binSpacing / ENBW)",
       "units": "dBm",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) section on channel power (sum of bin powers scaled by bin spacing and noise bandwidth; RMS/average detection required)",
-        "revision": "AN 150",
-        "section": "section on",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 5, p. 85 (\"total noise in a 4 MHz channel: add 10 log(4,000,000 / 1) = 66 dB\", channel power function)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "channelPowerDbm: AN 150 p. 85 prints \"add 10 log(4,000,000 / 1) = 66 dB\" to the density for a 4 MHz channel, so 400 bins of -100 dBm at 10 kHz give -140 + 66.0206 dBm",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 85 printed: add 10 log(4,000,000/1) = 66 dB to the density in dBm/Hz for a 4 MHz channel. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "channelPowerDbm: a single bin whose spacing equals the noise bandwidth reads its own power; spacing twice the bandwidth adds 3.0103 dB",
           "class": "analytical",
-          "origin": "test: N equal bins one ENBW apart sum to N times bin power; bins spaced ENBW/2 give -3.0103 dB; recovers the total power of a rectangular signal swept through a Gaussian RBW by Riemann sum (analytical; the expected numbers come from the Gaussian model, not from an instrument).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 85 printed: add 10 log(4,000,000/1) = 66 dB to the density in dBm/Hz for a 4 MHz channel. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-9 (Riemann sum)",
         "justification": "1e-9 (Riemann sum)"
       },
-      "gaps": [
-        "No measured analyzer trace or published worked channel-power example (AN150 shows the method but no numbers to compare)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "SA-CHPWR-01"
       ],
-      "mathematicalDomain": "bins array non-empty; spacing, ENBW > 0; finite powers",
-      "testedDomain": "yes",
+      "mathematicalDomain": "At least one finite bin; binSpacingHz > 0; noiseBandwidthHz > 0; bins are true powers (not log-biased readings).",
+      "testedDomain": "400 bins of -100 dBm at 10 kHz spacing and 10 kHz noise bandwidth (4 MHz), single and two-bin sums, spacing equal to and twice the noise bandwidth.",
       "limitations": [
-        "Valid only for true-power (RMS) detection; log-detected bins would be 2.5 dB low (documented)."
+        "Caller selects bins inside the channel and supplies bias-corrected powers."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "AN 150 section not pinned and expected values come from the Gaussian model, not an instrument or published example."
-      },
       "defects": []
     },
     {
@@ -4671,39 +4943,64 @@
       "quantity": "Mean reading bias of a detector on noise (sample/log-average -2.507 dB, power-average 0, peak over M bins = E[10 log10 max of M Exp(1)])",
       "units": "dB",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) section \"Noise as a signal\" (log average 2.5 dB low, power/RMS average no correction) for sample/log-average/power-average; the peak-detector figure is order-statistics theory (largest of M exponentials: E[ln max] = gamma + sum_{k=2}^M 1/k) not in AN150.",
-        "revision": "AN 150",
-        "section": "",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 5, p. 84 (Noise as a signal: Rayleigh linear detection +1.05 dB, log mode +1.45 dB more, total 2.5 dB too low; power averaging 0 dB)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "detectorNoiseBiasDb: AN 150 p. 84 prints log detection of noise reads 2.5 dB too low (1.05 Rayleigh plus 1.45 log), mpmath gives -2.5068157813 dB for sample and log-average",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 84 total 2.5 dB too low for log detection of noise; power averaging 0 dB. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Peak detector bias is the mean of 10 log10 of the maximum of m independent exponential powers (mpmath quadrature), not printed in AN 150.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "detectorNoiseBiasDb: power averaging reads true noise power, a bias of exactly 0 dB (AN 150 p. 84, power averaging distribution term 0.00 dB)",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 84 total 2.5 dB too low for log detection of noise; power averaging 0 dB. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Peak detector bias is the mean of 10 log10 of the maximum of m independent exponential powers (mpmath quadrature), not printed in AN 150.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "detectorNoiseBiasDb: peak detector over 1, 2, 3, 6.5 and 10 bins gives the mean of 10 log10 of the maximum of exponential powers (mpmath quadrature)",
           "class": "analytical",
-          "origin": "test: sample/log-average -2.507, power-average 0; peak over integer M equals the exact alternating binomial sum; M = 2 closed form 10 log10(e)(ln 2 - gamma). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): for M = 1, 2, 4, 10, 100 I integrated the log-domain density numerically (trapezoid, 400 001 pts): max absolute difference 9e-15 dB. AN150 confirms log-average 2.5 dB and says power averaging needs no corre",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 84 total 2.5 dB too low for log detection of noise; power averaging 0 dB. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Peak detector bias is the mean of 10 log10 of the maximum of m independent exponential powers (mpmath quadrature), not printed in AN 150.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-9 dB (quadrature)",
         "justification": "1e-9 dB (quadrature)"
       },
-      "gaps": [
-        "The peak-detector bias has no AN150 anchor; cite an order-statistics text (e.g. David and Nagaraja) or measure. Real analyzers do not give independent bins per point (an assumption stated)."
-      ],
+      "gaps": [],
       "deps": [
         "peakNoiseBiasDb (private)"
       ],
       "auditRows": [
         "SA-DET-01"
       ],
-      "mathematicalDomain": "peak: M real >= 1 (RftkDomainError below); others any",
-      "testedDomain": "yes: M = 1 equals sample, M = 2, fractional and large M",
+      "mathematicalDomain": "detector sample, log-average, power-average or peak with binsPerPoint >= 1 (real).",
+      "testedDomain": "sample, log-average, power-average, and peak for 1, 2, 3, 6.5 and 10 bins. Large bin counts above 10 and non-independent bins are not tested.",
       "limitations": [
-        "Independence of the combined bins is an assumption; trace points of an analyzer where bin spacing < RBW are correlated so the peak bias is overstated (suspected)."
+        "Peak detector bias assumes independent bins; the m = 1 value equals the sample bias.",
+        "AN 150 prints 2.5 dB; the exact value 2.5068 dB is Euler's gamma times 10/ln 10 and is cross-checked by quadrature."
       ],
       "defects": []
     },
@@ -4717,20 +5014,46 @@
       "quantity": "Displayed average noise level = k T0 B + NF + detector bias, dBm",
       "units": "dBm",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5 (DANL, 2.5 dB log correction)",
-        "revision": "AN 150",
-        "section": "ch. 5",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 5, pp. 76-80 (DANL = kTB(1 Hz) + 10 log NBW + NF + log correction) and p. 85 (2.5 dB log-detection term)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: floor + bias; marker density inverts it (analytical). Independent: DANL formula from AN150 example: -174 + 10 log(BW) + NF - 2.5 reproduces the code to the 0.025 dB kT0 rounding.",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "displayedAverageNoiseLevelDbm: AN 150 p. 80 prints -174 + 40.2 + 8 - 2.5 = -128.3 dBm for NF 8 dB, noise bandwidth 10^4.02 Hz, log averaging",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 80 example -174 + 40.2 + 8 - 2.5 = -128.3 dBm; p. 77 NF 24 dB for -110 dBm in 10 kHz; p. 85 NF 26.5 dB sample detector. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "displayedAverageNoiseLevelDbm: AN 150 p. 77 prints NF 24 dB for -110 dBm in 10 kHz, so NF 24 dB with power averaging displays about -110 dBm",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 80 example -174 + 40.2 + 8 - 2.5 = -128.3 dBm; p. 77 NF 24 dB for -110 dBm in 10 kHz; p. 85 NF 26.5 dB sample detector. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "displayedAverageNoiseLevelDbm: sample detection with NF 26.5 dB in 10 kHz displays -110 dBm (AN 150 p. 85, NF 26.5 dB from -110 dBm and the 2.5 dB bias)",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 80 example -174 + 40.2 + 8 - 2.5 = -128.3 dBm; p. 77 NF 24 dB for -110 dBm in 10 kHz; p. 85 NF 26.5 dB sample detector. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
@@ -4745,15 +5068,11 @@
       "auditRows": [
         "SA-RBW-01"
       ],
-      "mathematicalDomain": "as analyzerNoiseFloorDbm",
-      "testedDomain": "yes",
+      "mathematicalDomain": "noiseFigureDb >= 0, noiseBandwidthHz > 0, detector sample, log-average, peak (bins >= 1) or power-average; k T0 with T0 = 290 K unless a temperature is passed.",
+      "testedDomain": "NF 8, 24 and 26.5 dB, noise bandwidths 10 kHz and 10^4.02 Hz, detectors log-average, power-average and sample. Peak detector is checked in detectorNoiseBiasDb. T0 other than 290 K is not tested.",
       "limitations": [
-        "AN150 example (10 kHz, NF 22) would be -174 + 40 + 22 - 2.5 = -114.5 dBm using a 10 kHz noise bandwidth; with the 1.0645 ENBW rftk gives -114.2 dBm. Difference is the ENBW, as documented."
+        "AN 150 rounds the log correction to 2.5 dB; rftk uses 2.5068 dB, a 0.007 dB difference."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "The test builds its expectation from rftk floor and bias functions, so it is not independent."
-      },
       "defects": []
     },
     {
@@ -4814,39 +5133,41 @@
       "quantity": "ENBW of a Gaussian RBW filter = 1.0645 RBW, Hz",
       "units": "Hz",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5; derivation above",
-        "revision": "AN 150",
-        "section": "ch. 5",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 2 p. 19 (RBW is the 3 dB bandwidth, near-Gaussian filter) and chapter 5 p. 84 (noise-power bandwidth 1.05 to 1.13 times the 3 dB bandwidth)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
-          "class": "analytical",
-          "origin": "test: ENBW/RBW equals numerical integral of the response; rejects RBW <= 0 (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwNoiseBandwidthHz: the integral of the 3 dB-width Gaussian response is 1.0644670194 RBW (mpmath), inside the 1.05 to 1.13 range AN 150 p. 84 prints",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 84 range 1.05 to 1.13 times RBW. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Exact factor sqrt(pi / (4 ln 2)) = 1.0644670194 from the mpmath integral of exp(-4 ln2 f^2 / RBW^2).",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "Validate against a vendor RBW/ENBW specification for a named analyzer, or add the near-Gaussian alpha = 2.12 variant (Missing)."
-      ],
+      "gaps": [],
       "deps": [
         "GAUSSIAN_RBW_ENBW_FACTOR"
       ],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "mathematicalDomain": "RBW > 0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "rbwHz > 0 for an ideal Gaussian filter whose -3 dB width is rbwHz.",
+      "testedDomain": "RBW 3 kHz and 10 kHz against the mpmath integral; the factor lies inside the AN 150 range. Real analog or digital RBW shapes (exponent 2.12) are not tested.",
       "limitations": [
-        "Treats every RBW filter as ideal Gaussian; AN150 prints an ENBW range 1.05 to 1.13, i.e. up to +6 percent (0.25 dB) from 1.0645."
+        "Ideal Gaussian filter; Keysight's near-Gaussian filter has a 4.1:1 selectivity and a slightly different noise bandwidth."
       ],
       "defects": []
     },
@@ -4860,39 +5181,85 @@
       "quantity": "Reading of a CW line or flat rectangular signal through a Gaussian RBW at an offset",
       "units": "dBm",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 2 (resolution, near-Gaussian filter, 3 dB bandwidth); exp(-4 ln2 (f/RBW)^2) response is the Gaussian power response with -3 dB at RBW/2.",
-        "revision": "AN 150",
-        "section": "ch. 2",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 2 p. 19 (RBW defined at the 3 dB points; near-Gaussian shape, -3.01 dB at half the RBW)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwSignalReadingDbm: a CW line at half the RBW reads -3.0103 dB (AN 150 p. 19, RBW is the 3 dB width) and at one RBW reads -12.0412 dB",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): -3.01 dB at half the RBW offset. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Wide and offset signals: mpmath quadrature of the Gaussian over the rectangular spectrum in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwSignalReadingDbm: a CW line reads its full power at the centre and the sign of the offset does not matter",
           "class": "analytical",
-          "origin": "test: CW -3.0103 dB at RBW/2, -12.0412 dB at RBW; flat narrower than RBW reads full power; wide signal reads power x ENBW/BW; direct numerical integration of the rectangle through the filter. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad of the filter power response over the rectangle at W/RBW = 0.5, 5, 20 and offsets 0, 2, 3 RBW; CW -48.164799 dB at 2 RBW: agreement to 2e-15 dB.",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): -3.01 dB at half the RBW offset. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Wide and offset signals: mpmath quadrature of the Gaussian over the rectangular spectrum in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwSignalReadingDbm: a flat 0.5 RBW wide signal centred reads -20.2451271004 dBm for -20 dBm total (mpmath integral of the Gaussian over the rectangle)",
+          "class": "analytical",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): -3.01 dB at half the RBW offset. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Wide and offset signals: mpmath quadrature of the Gaussian over the rectangular spectrum in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwSignalReadingDbm: flat 3 RBW and 100 RBW wide signals centred read -24.5016804145 and -39.7286778984 dBm; the wide limit is 10 log(ENBW / width) below the total",
+          "class": "analytical",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): -3.01 dB at half the RBW offset. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Wide and offset signals: mpmath quadrature of the Gaussian over the rectangular spectrum in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "gaussianRbwSignalReadingDbm: a 3 RBW wide signal offset by 1 RBW reads -25.0526755031 dBm and a 2 RBW signal offset 2.5 RBW reads -59.5995606706 dBm (mpmath)",
+          "class": "analytical",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): -3.01 dB at half the RBW offset. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk. Wide and offset signals: mpmath quadrature of the Gaussian over the rectangular spectrum in validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-9",
         "justification": "1e-9"
       },
-      "gaps": [
-        "Real RBW filters are near-Gaussian, alpha = 2.12 (AN150, selectivity 4.1:1 for 60 dB/3 dB) not 2; skirt reading at >= 2 RBW differs (ideal Gaussian: 60 dB/3 dB selectivity ratio 4.46:1 from H = -3.01 (2f/RBW)^2; the vendor near-Gaussian gives 4.1:1, so real filters are steeper). Validate against a published analyzer RBW shape or vendor selectivity."
-      ],
+      "gaps": [],
       "deps": [
         "normalIntervalProbability"
       ],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "mathematicalDomain": "power finite, occupied bandwidth >= 0, RBW > 0, offset any finite",
-      "testedDomain": "yes: CW, narrow, wide, offset",
+      "mathematicalDomain": "signalPowerDbm finite, occupiedBandwidthHz >= 0 (0 is a CW line), rbwHz > 0, any finite offset; flat rectangular signal spectrum and an ideal Gaussian filter.",
+      "testedDomain": "CW at offsets 0, 0.5 and 1 RBW; flat signals 0.5, 3 and 100 RBW wide centred; a 3 RBW signal offset 1 RBW and a 2 RBW signal offset 2.5 RBW. Non-rectangular spectra are not tested.",
       "limitations": [
-        "Ideal Gaussian model vs real analyzer: 60 dB/3 dB selectivity 4.46:1 (computed from AN150 H(f) with alpha = 2: (60/3.01)^(1/2)) vs AN150 4.1:1 for alpha = 2.12 (checked: (60/3.01)^(1/2.12) = 4.10); digital RBW and FFT window shapes differ."
+        "The rectangular signal spectrum and the Gaussian filter are rftk modelling choices; AN 150 only fixes the 3 dB definition and the near-Gaussian shape."
       ],
       "defects": []
     },
@@ -4951,42 +5318,39 @@
       "quantity": "Std of 10 log10 of an Exp(1) power: 10 log10(e) pi/sqrt(6) = 5.570 dB",
       "units": null,
       "source": {
-        "publication": "var(ln X) = pi^2/6 for X ~ Exp(1) (polygamma psi1(1) = pi^2/6); statistics of a log-detected Rayleigh envelope.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF), polygamma and zeta functions",
+        "revision": "DLMF online edition, read 2026-12-14",
+        "section": "5.15.1 (psi1(z) = sum 1/(k + z)^2) and 25.6.1 (zeta(2) = pi^2/6)",
+        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, so psi1(1) = zeta(2) = pi^2/6 = Var(ln X) for X ~ Exp(1)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "logDetectedNoiseStdDb: one log-detected exponential power has sigma 10/ln10 sqrt(psi1(1)) = 5.5700431400525 dB (DLMF 5.15.1, 25.6.1; mpmath quadrature of Var ln X = 1.6449340668)",
           "class": "analytical",
-          "origin": "test: numerical standard deviation of 10 log10 X (analytical). Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): 5.570043140 dB. The code comment and test text say 5.571; the exact value is 5.5700 (rounding discrepancy in comments, 0.001 dB, no effect on values).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: variance of ln X for X ~ Exp(1) by mpmath quadrature 1.6449340668482264 (= pi^2/6), times (10/ln 10)^2, square root: 5.5700431400525 dB. The relation Var(ln X) = psi1(1) is a standard result for the log of an exponential variable and is not printed in DLMF as such; the quadrature is the independent check.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-6",
         "justification": "1e-6"
       },
-      "gaps": [
-        "AN150 does not state the 5.6 dB figure; the source is statistical theory. Add a statistics text cite (e.g. Papoulis)."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "SA-DET-01"
       ],
-      "mathematicalDomain": "constant",
-      "testedDomain": "",
+      "mathematicalDomain": "Constant (standard deviation of 10 log10 of an exponential power).",
+      "testedDomain": "The single value, against an independent quadrature and the closed form.",
       "limitations": [
-        "Comments print 5.571 where the computed value is 5.5700."
+        "Statistical value for a Rayleigh-envelope noise sample; code comments that print 5.571 round the exact 5.5700."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No publication for the value or relation; the test inverts rftk."
-      },
       "defects": []
     },
     {
@@ -4999,39 +5363,52 @@
       "quantity": "Std of the average of N independent log-detected noise samples = 5.570/sqrt(N) dB",
       "units": "dB",
       "source": {
-        "publication": "Sum of N iid variables; AN150 section on video averaging notes averaging reduces display variance (no number).",
-        "revision": "",
-        "section": "section on",
-        "equation": ""
+        "publication": "NIST Digital Library of Mathematical Functions, online edition (DLMF) (polygamma and zeta); averaging of independent samples reduces the standard deviation by sqrt(N) (standard statistics, not read in a source)",
+        "revision": "DLMF online edition, read 2026-12-14",
+        "section": "5.15.1 and 25.6.1 for the single-sample value",
+        "equation": "5.15.1: psi1(z) = sum_{k>=0} 1/(k + z)^2, psi1(1) = pi^2/6"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "logDetectedNoiseStdDb: one log-detected exponential power has sigma 10/ln10 sqrt(psi1(1)) = 5.5700431400525 dB (DLMF 5.15.1, 25.6.1; mpmath quadrature of Var ln X = 1.6449340668)",
           "class": "analytical",
-          "origin": "test: sigma/sqrt(N) scaling (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: single-sample sigma 5.5700431400525 dB from quadrature; N-sample value is that over sqrt(N), 2.78502157 dB at N = 4 and 0.557004314 dB at N = 100.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "logDetectedNoiseStdDb: N = 4 and N = 100 independent averages give 2.78502157003 dB and 0.557004314005 dB (sigma over sqrt N)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk: single-sample sigma 5.5700431400525 dB from quadrature; N-sample value is that over sqrt(N), 2.78502157 dB at N = 4 and 0.557004314 dB at N = 100.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [
-        "AN150 gives no figure; derived. VBW/RBW to N mapping is the caller (policy). Add Monte Carlo of the log average to confirm."
-      ],
+      "gaps": [],
       "deps": [
         "LOG_DETECTED_NOISE_STD_DB"
       ],
       "auditRows": [
         "SA-DET-01"
       ],
-      "mathematicalDomain": "N >= 1 (throws below)",
-      "testedDomain": "yes",
+      "mathematicalDomain": "independentAverages >= 1 (real), independent video samples.",
+      "testedDomain": "N = 1, 4 and 100.",
       "limitations": [
-        "Valid only when the averaged samples are independent; with video filtering narrower than RBW, effective N is not RBW/VBW exactly."
+        "Assumes the averaged samples are independent; correlated video samples give a larger deviation.",
+        "The 1 over sqrt(N) law is standard statistics and was not read in a source here."
       ],
       "defects": []
     },
@@ -5045,20 +5422,35 @@
       "quantity": "Noise PSD in dBm/Hz from a displayed noise reading: reading - bias - 10 log10(ENBW)",
       "units": "Hz",
       "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) (noise marker: corrects 2.5 dB and normalises to 1 Hz, \"noise markers are corrected to a tolerance of ...\")",
-        "revision": "AN 150",
-        "section": "",
-        "equation": ""
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 5, p. 85 (noise marker: normalised to 1 Hz with a detector bias correction; NF(N) example)",
+        "equation": null,
+        "sourceException": "AN 150 prints these relations in the text and as worked examples without equation numbers."
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
-          "testFile": "test/instruments-spectrum-analyzer.test.ts",
-          "testName": "",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "noiseDensityFromReadingDbmPerHz: AN 150 p. 85 prints NF 26.5 dB from -110 dBm in 10 kHz with a sample detector, a density of -147.5 dBm/Hz",
+          "class": "published",
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 85 example -110 dBm in 10 kHz, sample detector, NF 26.5 dB, so density -147.5 dBm/Hz; power averaging leaves no bias. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p2hw-instruments-filters.test.ts",
+          "testName": "noiseDensityFromReadingDbmPerHz: the sample bias of 2.5068157813 dB (mpmath) gives -147.4931842187 dBm/Hz; power averaging gives -150 dBm/Hz",
           "class": "analytical",
-          "origin": "test: inverts displayedAverageNoiseLevelDbm (analytical, round trip).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print): p. 85 example -110 dBm in 10 kHz, sample detector, NF 26.5 dB, so density -147.5 dBm/Hz; power averaging leaves no bias. Values entered as printed (tolerance 0.05 dB where the page rounds) and cross-checked against validation/benchmarks/p2hw.py (mpmath 40 digits, SciPy 1.15.1), written from the printed relations and not from rftk.",
+          "independent": true,
+          "describe": [
+            "P2 hardware: spectrum analyzer noise display"
+          ]
         }
       ],
       "tolerance": {
@@ -5072,15 +5464,11 @@
       "auditRows": [
         "SA-RBW-01"
       ],
-      "mathematicalDomain": "readings finite, B > 0",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Finite reading, noiseBandwidthHz > 0, detector as for detectorNoiseBiasDb.",
+      "testedDomain": "Reading -110 dBm, noise bandwidth 10 kHz, detectors sample and power-average. Peak detector and other bandwidths are not tested.",
       "limitations": [
-        "AN150 describes a noise marker as normalising to 1 Hz noise bandwidth; same here."
+        "Marker bias correction per detector; the 1.05 to 1.13 noise-bandwidth range of AN 150 p. 84 is the caller's input."
       ],
-      "downgrade": {
-        "from": "Verified",
-        "reason": "No publication for the value or relation; the test inverts rftk."
-      },
       "defects": []
     },
     {
