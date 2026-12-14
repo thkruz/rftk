@@ -3089,7 +3089,7 @@
           "testFile": "test/filters.test.ts",
           "testName": "",
           "class": "analytical",
-          "origin": "test: sum of two terms (analytical).",
+          "origin": "test: sum of two terms (analytical); at the band edge -IL - 3.0103 dB, at the geometric centre -IL.",
           "derivedBy": "grep-of-tests-for-export"
         }
       ],
@@ -3108,14 +3108,10 @@
       ],
       "mathematicalDomain": "insertionLossDb >= 0",
       "testedDomain": "yes",
-      "limitations": [],
-      "defects": [
-        {
-          "summary": "Same narrow-band mapping error when used with the Butterworth band-pass",
-          "inDomain": true,
-          "evidence": "Audit row FILT-BUTTER-01"
-        }
-      ]
+      "limitations": [
+        "Net transmission uses the exact band-pass attenuation; see butterworthBandpassAttenuationDb (breaking change, docs/validation/filters-notes.md)."
+      ],
+      "defects": []
     },
     {
       "id": "butterworthBandpassAttenuationDb",
@@ -3124,48 +3120,114 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Attenuation relative to centre 10 log10(1 + x^2n), dB",
+      "quantity": "Attenuation relative to the peak 10 log10(1 + Omega^2n), dB (Infinity at DC)",
       "units": "dB",
       "source": {
-        "publication": "Butterworth, \"On the Theory of Filter Amplifiers\", Wireless Engineer 7, 1930; |H|^2 = 1/(1 + x^2n) per e.g. Oppenheim and Schafer, Discrete-Time Signal Processing 3rd ed. sec. 7.1 or Pozar, Microwave Engineering 4th ed. sec. 8.3. The code cites no reference; none of these are in the HQ library.",
-        "revision": "",
-        "section": "sec. 7.1",
-        "equation": ""
+        "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
           "class": "analytical",
-          "origin": "test: -3.0103 dB at edges all orders; 20n dB/decade slope; known values. Independent: same as above (7e-15).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] narrow (1 percent), wide (20 percent) and 100 percent or more fractional bandwidth all agree",
+          "class": "analytical",
+          "origin": "dB agreement 1e-9 for 1, 20, 100 and 160 percent, orders 1, 4, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "class": "analytical",
+          "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "class": "analytical",
+          "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] near DC and at high frequency (0.001 f0 to 100 f0) agree, including the zero at f = 0",
+          "class": "analytical",
+          "origin": "0.001 to 100 times the centre, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "class": "analytical",
+          "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "attenuation dB equals -10 log10 of the power ratio",
+          "class": "analytical",
+          "origin": "Identity 10 log10 (1/P) = -10 log10 P; with the SciPy rows above it ties the dB form to SciPy.",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12",
-        "justification": "1e-12"
+        "value": "1e-11 relative against SciPy (SciPy against a 30-digit evaluation: 2.7e-13); 1e-9 dB absolute in the dB comparison",
+        "justification": "Double-precision SciPy zpk evaluation is good to about 3e-13 relative; the implementation to a few ulp; 1e-11 leaves a factor 40 over the larger."
       },
       "gaps": [
-        "As above."
+        "Textbook section and equation numbers (Williams and Taylor, Zverev) were not read; the SciPy documentation page is the cited source."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "as power ratio",
-      "testedDomain": "yes",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range.",
+      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
       "limitations": [
-        "log1p form keeps small-x precision (good)."
+        "Amplitude response only: no phase or group delay.",
+        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
+        "Ideal lossless prototype: no finite-Q loss, no ripple."
       ],
-      "defects": [
-        {
-          "summary": "Same narrow-band mapping error as butterworthBandpassPowerRatio",
-          "inDomain": true,
-          "evidence": "Audit row FILT-BUTTER-01"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "butterworthBandpassPowerRatio",
@@ -3174,48 +3236,103 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Narrow-band Butterworth band-pass power transmission |H|^2 = 1/(1 + x^2n), x = (f - f0)/(W/2)",
+      "quantity": "Exact analog Butterworth band-pass power transmission |H|^2 = 1/(1 + Omega^2n), Omega = |(f^2 - f1 f2)/(B f)|, B = f2 - f1, edges f1,2 = centreHz -/+ bandwidthHz/2",
       "units": null,
       "source": {
-        "publication": "Butterworth, \"On the Theory of Filter Amplifiers\", Wireless Engineer 7, 1930; |H|^2 = 1/(1 + x^2n) per e.g. Oppenheim and Schafer, Discrete-Time Signal Processing 3rd ed. sec. 7.1 or Pozar, Microwave Engineering 4th ed. sec. 8.3. The code cites no reference; none of these are in the HQ library.",
-        "revision": "",
-        "section": "sec. 7.1",
-        "equation": ""
+        "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
           "class": "analytical",
-          "origin": "test/filters.test.ts: analytical half-power at edges, n=2 at x=2 is 1/17, n=3 at x=1.5; 20n dB/decade; symmetry (fast-check). Expected numbers hand-derived from the prototype formula. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): 10 log10(1 + x^2n) at x = 1.5, 3, n = 2, 4: agrees to 7e-15.",
-          "derivedBy": "named-in-audit"
+          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] narrow (1 percent), wide (20 percent) and 100 percent or more fractional bandwidth all agree",
+          "class": "analytical",
+          "origin": "dB agreement 1e-9 for 1, 20, 100 and 160 percent, orders 1, 4, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "class": "analytical",
+          "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "class": "analytical",
+          "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] near DC and at high frequency (0.001 f0 to 100 f0) agree, including the zero at f = 0",
+          "class": "analytical",
+          "origin": "0.001 to 100 times the centre, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "class": "analytical",
+          "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "1e-12 relative (few ulp)",
-        "justification": "1e-12 relative (few ulp)"
+        "value": "1e-11 relative against SciPy (SciPy against a 30-digit evaluation: 2.7e-13); 1e-9 dB absolute in the dB comparison",
+        "justification": "Double-precision SciPy zpk evaluation is good to about 3e-13 relative; the implementation to a few ulp; 1e-11 leaves a factor 40 over the larger."
       },
       "gaps": [
-        "Cite section/equation. A published validation of the band-pass mapping (e.g. Pozar low-pass to band-pass transformation, Zverev tables) against a true LC band-pass. Add a limit on W/f0 or the exact transformation (Missing row)."
+        "Textbook section and equation numbers (Williams and Taylor, Zverev) were not read; the SciPy documentation page is the cited source."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "frequency, centre finite; W > 0; integer order >= 1 (RftkDomainError otherwise). No limit on W/f0.",
-      "testedDomain": "yes: edges, centre, far skirt",
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range.",
+      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
       "limitations": [
-        "Linear-frequency symmetric mapping is the narrow-band approximation. I compared with the exact low-pass to band-pass substitution x = (f^2 - f0^2)/(f W) for f0 = 1.5 GHz, W = 36 MHz (2.4 percent fractional): n = 4 attenuation at f0 + W is 24.10 dB (rftk) vs 23.69 dB (exact upper skirt) and 24.52 dB (lower skirt), about 0.4 dB difference; at f0 +- 2W 48.16 vs 47.36 / 49.03 dB. For wide bandwidths (W/f0 > 10 percent) the error grows. The exact substitution also makes the -3 dB points not exactly f0 +- W/2 unless W is defined by f2 - f1 with f0 = sqrt(f1 f2), so this comparison is indicative."
+        "Amplitude response only: no phase or group delay.",
+        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
+        "Ideal lossless prototype: no finite-Q loss, no ripple."
       ],
-      "defects": [
-        {
-          "summary": "Linear-frequency symmetric mapping is the narrow-band approximation of the low-pass to band-pass substitution; for f0 = 1.5 GHz, W = 36 MHz, n = 4 it gives 24.10 dB at f0 + W against about 23 dB (23.69 and 24.52 dB for the exact upper and lower skirts), and the error grows with W/f0",
-          "inDomain": true,
-          "evidence": "Audit row FILT-BUTTER-01; exact substitution x = (f^2 - f0^2)/(f W)"
-        }
-      ]
+      "defects": []
     },
     {
       "id": "butterworthEquivalentNoiseBandwidthHz",
@@ -3224,7 +3341,7 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Equivalent noise bandwidth of n-pole Butterworth band-pass W (pi/2n)/sin(pi/2n)",
+      "quantity": "Equivalent noise bandwidth of the n-pole Butterworth band-pass: integral of |H|^2 over f > 0 (peak 1) = W (pi/2n)/sin(pi/2n), exact for the exact band-pass response",
       "units": "Hz",
       "source": {
         "publication": "Closed form of the integral of 1/(1 + x^2n) over the real line = (pi/n)/sin(pi/2n) (standard integral, e.g. Gradshteyn and Ryzhik 3.241.2 / Beta function); see also Pozar equivalent-noise-bandwidth definitions.",
@@ -3241,21 +3358,35 @@
           "class": "analytical",
           "origin": "test: n=1 pi/2, n=2 pi/4/sin(pi/4), n=3 pi/3 (analytical); numerical trapezoid integral of the response for n = 1, 2, 4, 6. Independent recompute (python -I, mpmath/numpy, written from the equations, 2026-12-14, scratch D:/code/tmp/rftk-audit/modem/indep.py): mp.quad of 1/(1 + (2f)^2n) over (-inf, inf) for n = 1, 2, 3, 5, 10: max relative difference 1.8e-13.",
           "derivedBy": "grep-of-tests-for-export"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] the equivalent noise bandwidth equals the integral of the SciPy |H|^2 over f > 0 for any fractional bandwidth",
+          "class": "analytical",
+          "origin": "Numerical integral (scipy.integrate.quad, cross-checked with mpmath) of the SciPy band-pass |H|^2 over f in (0, inf), fractional bandwidths 1, 20, 100, 160 percent, orders 1, 2, 4, 6, agrees to 1e-9 relative (script check 1e-8); from validation/reference/filters.py.",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
         }
       ],
       "tolerance": {
         "value": "1e-12",
         "justification": "1e-12"
       },
-      "gaps": [],
+      "gaps": [
+        "Section and equation of the closed-form integral not read in a source; promote to Verified once that is done."
+      ],
       "deps": [],
       "auditRows": [
         "FILT-ENBW-01"
       ],
-      "mathematicalDomain": "W > 0, integer order >= 1",
-      "testedDomain": "yes: n=1 limit 1.5708, large n -> W",
+      "mathematicalDomain": "W > 0, integer order >= 1 (any W, f0: no narrow-band restriction)",
+      "testedDomain": "W/f0 = 1, 20, 100, 160 percent (SciPy integral); orders 1, 2, 4, 6 against the integral; n = 1 to 50 for limits",
       "limitations": [
-        "For the narrow-band mapping the infinite-skirt integral is exact; for a real filter with W/f0 not small the true ENBW differs slightly (see above)."
+        "Exact for the exact band-pass response: the odd term of the change of variable v = (f - f0^2/f)/B integrates to zero, so ENBW = B (pi/2n)/sin(pi/2n) for any f0 and B (derivation in docs/validation/filters-notes.md); the formula was not changed.",
+        "The standard integral (Beta function; Gradshteyn and Ryzhik 3.241.2) was not read in a source; the numerical integral of SciPy's response is the independent check."
       ],
       "downgrade": {
         "from": "Verified",
@@ -3333,7 +3464,7 @@
           "testFile": "test/filters.test.ts",
           "testName": "",
           "class": "analytical",
-          "origin": "test: slope between x=100 and 1000 equals 20n to 3 decimals (analytical).",
+          "origin": "test: slope between 1000 f0 and 10000 f0 of the exact band-pass equals 20n to 3 decimals (analytical).",
           "derivedBy": "grep-of-tests-for-export"
         }
       ],
@@ -3466,48 +3597,124 @@
       "module": "src/filters/butterworth.ts",
       "area": "filters",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Closure form of butterworthBandpassPowerRatio for sweeps/integrals",
+      "quantity": "Closure form of butterworthBandpassPowerRatio: f -> |H(f)|^2 for a prepared filter",
       "units": null,
       "source": {
-        "publication": "Same as butterworthBandpassPowerRatio",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n) (Butterworth, Wireless Engineer 7, 1930). The same transformation is printed in Williams and Taylor, Electronic Filter Design Handbook, and Zverev, Handbook of Filter Synthesis (neither is in the HQ library; section numbers not checked).",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": "s -> (s^2 + w0^2) / (s BW), w0 = sqrt(w1 w2), BW = w2 - w1; hence Omega = |(f^2 - f0^2) / (B f)| and |H|^2 = 1 / (1 + Omega^2n)"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/filters.test.ts",
-          "testName": "",
+          "testName": "[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)",
           "class": "analytical",
-          "origin": "test: bit-identical to the pointwise function at every swept frequency (analytical).",
-          "derivedBy": "grep-of-tests-for-export"
+          "origin": "882 points, fractional bandwidths 1, 2.4, 5, 20, 60, 100, 160 percent, orders 1, 2, 3, 4, 6, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] narrow (1 percent), wide (20 percent) and 100 percent or more fractional bandwidth all agree",
+          "class": "analytical",
+          "origin": "dB agreement 1e-9 for 1, 20, 100 and 160 percent, orders 1, 4, 8, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order",
+          "class": "analytical",
+          "origin": "SciPy edge power 0.5 to 1e-12 and rftk 3.0103 dB to 1e-11, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not",
+          "class": "analytical",
+          "origin": "SciPy symmetric pairs at ratios 1.003 to 3 and rftk symmetry, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] near DC and at high frequency (0.001 f0 to 100 f0) agree, including the zero at f = 0",
+          "class": "analytical",
+          "origin": "0.001 to 100 times the centre, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value",
+          "class": "analytical",
+          "origin": "fraction 0.024 point centre + 1.5 W, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "prepared band-pass equals the SciPy values too (bit-identical to the pointwise form)",
+          "class": "analytical",
+          "origin": "SciPy values for n = 4, all widths, from validation/reference/filters.py (scipy.signal.butter analog band-pass, output zpk, evaluated with freqs_zpk; checked in the script against a 30-digit evaluation of the same transform, 2.7e-13 relative)",
+          "independent": true,
+          "describe": [
+            "Butterworth band-pass against SciPy [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/filters.test.ts",
+          "testName": "Butterworth band-pass matches butterworthBandpassPowerRatio at every swept frequency",
+          "class": "regression",
+          "origin": "Bit-identical to the pointwise form (self-consistency only).",
+          "describe": [
+            "prepared responses [analytical: bit-identical to the validated pointwise forms]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "exact (bit-identical)",
-        "justification": "exact (bit-identical)"
+        "value": "exact against the pointwise form; 1e-11 relative against SciPy",
+        "justification": "Same arithmetic as the pointwise form; SciPy tolerance as above."
       },
       "gaps": [
-        "Same as pointwise form."
+        "Textbook section and equation numbers (Williams and Taylor, Zverev) were not read; the SciPy documentation page is the cited source."
       ],
-      "deps": [
-        "butterworthBandpassPowerRatio"
-      ],
+      "deps": [],
       "auditRows": [
         "FILT-BUTTER-02"
       ],
-      "mathematicalDomain": "validates once, then non-finite frequency throws",
-      "testedDomain": "yes",
-      "limitations": [],
-      "defects": [
-        {
-          "summary": "Same narrow-band mapping error as butterworthBandpassPowerRatio",
-          "inDomain": true,
-          "evidence": "Audit row FILT-BUTTER-01"
-        }
-      ]
+      "mathematicalDomain": "Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; 0 < bandwidthHz < 2 centreHz (lower edge above DC; RftkDomainError otherwise); integer order >= 1. The transform is exact for any fractional bandwidth in that range. Validated once at preparation; a non-finite frequency throws on each call.",
+      "testedDomain": "Fractional bandwidth 1 to 160 percent (7 values), orders 1, 2, 3, 4, 6, 8, frequencies 0.001 to 100 times centreHz (882 SciPy points), plus DC and the rejection of bandwidthHz >= 2 centreHz. Orders above 8 are checked only at the band edges.",
+      "limitations": [
+        "Amplitude response only: no phase or group delay.",
+        "centreHz is the midpoint of the -3 dB edges; the peak is at sqrt(f1 f2), below centreHz by about W^2/(8 centreHz). The reading of centreHz as the geometric centre was not adopted (see docs/validation/filters-notes.md).",
+        "Breaking change from the earlier linear narrow-band mapping (see docs/validation/filters-notes.md).",
+        "Ideal lossless prototype: no finite-Q loss, no ripple."
+      ],
+      "defects": []
     },
     {
       "id": "prepareNotch",
@@ -9577,7 +9784,7 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Exact band-pass response for wide fractional bandwidth; group delay",
+      "quantity": "Band-pass group delay and phase; other families (Chebyshev, elliptic), band-stop transform, finite-Q LC",
       "units": null,
       "source": {
         "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis",
@@ -9592,17 +9799,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Add the exact transformation and a validity bound (W/f0) for the narrow-band mapping."
+        "The exact low-pass to band-pass amplitude response is implemented; phase, group delay and other families remain."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "[not exported] Exact low-pass to band-pass / band-stop Butterworth transformation, phase and group delay, other families (Chebyshev, elliptic, LC with finite Q)",
+      "proposal": "[not exported] Phase and group delay of the band-pass, other families (Chebyshev, elliptic), exact band-stop transformation, LC with finite Q",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
-        "Quantified above: ~0.4 dB at f0 +- W for n = 4, 2.4 percent fractional bandwidth."
+        "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
       ],
       "defects": []
     },

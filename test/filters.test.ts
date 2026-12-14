@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
@@ -21,44 +22,29 @@ const base = { centreHz: f0, bandwidthHz: W };
 const REL = 1e-12;
 
 describe('Butterworth band-pass [analytical]', () => {
-  it('is -3.0103 dB (half power) at the edges f0 +/- W/2 for every order, and 0 dB at centre', () => {
+  it('is -3.0103 dB (half power) at the edges f0 +/- W/2 for every order, and 0 dB at the geometric centre', () => {
+    const geometricCentre = Math.sqrt((f0 - W / 2) * (f0 + W / 2));
     for (const order of [1, 2, 3, 4, 6, 10]) {
       for (const sign of [-1, 1]) {
         const p = butterworthBandpassPowerRatio({ ...base, order, frequencyHz: f0 + (sign * W) / 2 });
-        // Independent: x = 1 so |H|^2 = 1/(1+1) exactly.
+        // Independent: Omega = 1 at a band edge by construction of the transform, so |H|^2 = 1/(1+1).
         expect(p).toBeCloseTo(0.5, 14);
         const db = butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: f0 + (sign * W) / 2 });
         expect(db).toBeCloseTo(10 * Math.log10(2), 12);
       }
-      expect(butterworthBandpassPowerRatio({ ...base, order, frequencyHz: f0 })).toBe(1);
-      expect(butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: f0 })).toBe(0);
+      expect(butterworthBandpassPowerRatio({ ...base, order, frequencyHz: geometricCentre })).toBeCloseTo(1, 12);
+      expect(butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: geometricCentre })).toBeCloseTo(0, 12);
     }
   });
 
-  it('known values: n=2 at x=2 is 1/17; n=3 at x=1.5 is 1/(1+1.5^6)', () => {
-    // Hand derivation: x^(2n) = 2^4 = 16; 1.5^6 = 11.390625.
-    expect(butterworthBandpassPowerRatio({ ...base, order: 2, frequencyHz: f0 + W })).toBeCloseTo(1 / 17, 14);
-    expect(butterworthBandpassPowerRatio({ ...base, order: 3, frequencyHz: f0 + 0.75 * W })).toBeCloseTo(1 / 12.390625, 14);
-  });
-
-  it('rolls off at 20 n dB per decade far from the band (slope between x=100 and x=1000 -> 20n dB)', () => {
+  it('rolls off at 20 n dB per decade far from the band (slope between 1000 f0 and 10000 f0 -> 20n dB)', () => {
     for (const order of [1, 2, 4, 6]) {
-      const a1 = butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: f0 + 100 * (W / 2) });
-      const a2 = butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: f0 + 1000 * (W / 2) });
-      // Exact slope is 10 log10((1+1000^2n)/(1+100^2n)) = 20n up to a 1e-4-relative remainder at n=1 (x=100: 1e-4).
+      const a1 = butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: 1000 * f0 });
+      const a2 = butterworthBandpassAttenuationDb({ ...base, order, frequencyHz: 10000 * f0 });
+      // Far above the band Omega -> f / B, so 10 log10(1 + Omega^2n) gains 20 n dB per decade.
       expect(a2 - a1).toBeCloseTo(20 * order, 3);
       expect(butterworthRolloffDbPerDecade(order)).toBe(20 * order);
     }
-  });
-
-  it('is symmetric about the centre', () => {
-    fc.assert(
-      fc.property(fc.double({ min: 0, max: 5e7, noNaN: true }), fc.integer({ min: 1, max: 12 }), (d, order) => {
-        const hi = butterworthBandpassPowerRatio({ ...base, order, frequencyHz: f0 + d });
-        const lo = butterworthBandpassPowerRatio({ ...base, order, frequencyHz: f0 - d });
-        expect(hi).toBeCloseTo(lo, 14);
-      }),
-    );
   });
 
   it('attenuation dB equals -10 log10 of the power ratio', () => {
@@ -72,16 +58,11 @@ describe('Butterworth band-pass [analytical]', () => {
     expect(Math.abs(db - 6.0206)).toBeGreaterThan(1);
   });
 
-  it('mutation check: an exponent of n instead of 2n would make n=2 at x=2 equal 1/5, not 1/17', () => {
-    const p = butterworthBandpassPowerRatio({ ...base, order: 2, frequencyHz: f0 + W });
-    expect(Math.abs(p - 1 / 17)).toBeLessThan(1e-12);
-    expect(Math.abs(p - 1 / 5)).toBeGreaterThan(0.1);
-  });
-
   it('adds a flat insertion loss to the shape [analytical]', () => {
     const t = bandpassTransmissionDb({ ...base, order: 3, frequencyHz: f0 + W / 2, insertionLossDb: 2 });
     expect(t).toBeCloseTo(-2 - 10 * Math.log10(2), 12);
-    expect(bandpassTransmissionDb({ ...base, order: 3, frequencyHz: f0, insertionLossDb: 2.5 })).toBe(-2.5);
+    const geometricCentre = Math.sqrt((f0 - W / 2) * (f0 + W / 2));
+    expect(bandpassTransmissionDb({ ...base, order: 3, frequencyHz: geometricCentre, insertionLossDb: 2.5 })).toBeCloseTo(-2.5, 12);
   });
 
   it('rejects invalid input', () => {
@@ -93,6 +74,144 @@ describe('Butterworth band-pass [analytical]', () => {
     expect(() => butterworthBandpassAttenuationDb({ ...ok, frequencyHz: Number.NaN })).toThrow(RftkDomainError);
     expect(() => bandpassTransmissionDb({ ...ok, insertionLossDb: -1 })).toThrow(RftkDomainError);
     expect(() => butterworthRolloffDbPerDecade(0)).toThrow(RftkDomainError);
+  });
+});
+
+interface RefPoint {
+  name: string;
+  f: number;
+  power: number;
+}
+interface BandpassRef {
+  order: number;
+  fraction: number;
+  points: RefPoint[];
+}
+interface EnbwRef {
+  order: number;
+  fraction: number;
+  enbw_over_bandwidth: number;
+}
+// Expected values: validation/reference/filters.py (scipy.signal.butter(..., analog=True, output='zpk') + freqs_zpk;
+// frequencies in units of the centre, so they are scaled by f0 here). Not produced by rftk.
+const reference = JSON.parse(readFileSync(new URL('../validation/reference/filters-reference.json', import.meta.url), 'utf8')) as {
+  bandpass: BandpassRef[];
+  enbw: EnbwRef[];
+};
+// SciPy zpk evaluation agrees with a 30-digit evaluation of the same transform to 2.4e-13 relative (script check).
+const SCIPY_REL = 1e-11;
+const pointsOf = (fraction: number, order: number, prefix?: string) => {
+  const c = reference.bandpass.find((r) => r.fraction === fraction && r.order === order);
+  if (!c) throw new Error(`no reference for ${fraction}, ${order}`);
+  return prefix ? c.points.filter((p) => p.name.startsWith(prefix)) : c.points;
+};
+const relErr = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
+
+describe('Butterworth band-pass against SciPy [analytical]', () => {
+  it('[scipy] matches scipy.signal.butter analog band-pass |H|^2 at every reference point (7 widths, 6 orders)', () => {
+    let count = 0;
+    for (const r of reference.bandpass) {
+      for (const pt of r.points) {
+        const p = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: r.fraction * f0, order: r.order, frequencyHz: pt.f * f0 });
+        expect(relErr(p, pt.power), `${r.fraction} n=${r.order} ${pt.name}`).toBeLessThan(SCIPY_REL);
+        count++;
+      }
+    }
+    expect(count).toBeGreaterThan(800);
+  });
+
+  it('[scipy] narrow (1 percent), wide (20 percent) and 100 percent or more fractional bandwidth all agree', () => {
+    for (const fraction of [0.01, 0.2, 1.0, 1.6]) {
+      for (const order of [1, 4, 8]) {
+        for (const pt of pointsOf(fraction, order)) {
+          const db = butterworthBandpassAttenuationDb({
+            centreHz: f0,
+            bandwidthHz: fraction * f0,
+            order,
+            frequencyHz: pt.f * f0,
+          });
+          const ref = -10 * Math.log10(pt.power);
+          expect(Math.abs(db - ref), `${fraction} n=${order} ${pt.name}`).toBeLessThan(1e-9 + 1e-11 * Math.abs(ref));
+        }
+      }
+    }
+  });
+
+  it('[scipy] both band edges f0 +/- W/2 are -3.0103 dB, for the SciPy design and for rftk, every width and order', () => {
+    for (const r of reference.bandpass) {
+      for (const pt of r.points.filter((q) => q.name.startsWith('edge_'))) {
+        expect(pt.power).toBeCloseTo(0.5, 12);
+        const db = butterworthBandpassAttenuationDb({
+          centreHz: f0,
+          bandwidthHz: r.fraction * f0,
+          order: r.order,
+          frequencyHz: pt.f * f0,
+        });
+        expect(Math.abs(db - 10 * Math.log10(2))).toBeLessThan(1e-11);
+      }
+    }
+  });
+
+  it('[scipy] is symmetric about the geometric centre sqrt(f1 f2): |H(f0 r)| = |H(f0 / r)| and the arithmetic mirror is not', () => {
+    for (const r of reference.bandpass) {
+      const bw = r.fraction * f0;
+      const geo = Math.sqrt((f0 - bw / 2) * (f0 + bw / 2));
+      for (const name of ['1.003', '1.02', '1.1', '1.5', '3.0']) {
+        const ratio = Number(name);
+        const up = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: bw, order: r.order, frequencyHz: geo * ratio });
+        const down = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: bw, order: r.order, frequencyHz: geo / ratio });
+        expect(relErr(up, down)).toBeLessThan(1e-11);
+        const refUp = r.points.find((q) => q.name === `geo_up_${name}`);
+        const refDown = r.points.find((q) => q.name === `geo_down_${name}`);
+        expect(relErr(refUp?.power ?? Number.NaN, refDown?.power ?? Number.NaN)).toBeLessThan(1e-9);
+      }
+    }
+    // Arithmetic mirror at a 100 percent bandwidth: f0 + d and f0 - d differ (the old narrow-band model said equal).
+    const bw = f0;
+    const hi = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: bw, order: 2, frequencyHz: f0 + 0.9 * f0 });
+    const lo = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: bw, order: 2, frequencyHz: f0 - 0.4 * f0 });
+    expect(Math.abs(hi - lo)).toBeGreaterThan(0.05);
+  });
+
+  it('[scipy] near DC and at high frequency (0.001 f0 to 100 f0) agree, including the zero at f = 0', () => {
+    for (const r of reference.bandpass) {
+      for (const pt of r.points.filter((q) => q.name.startsWith('low_') || q.name.startsWith('high_'))) {
+        const p = butterworthBandpassPowerRatio({ centreHz: f0, bandwidthHz: r.fraction * f0, order: r.order, frequencyHz: pt.f * f0 });
+        expect(relErr(p, pt.power), `${r.fraction} n=${r.order} ${pt.name}`).toBeLessThan(SCIPY_REL);
+      }
+    }
+    expect(butterworthBandpassPowerRatio({ ...base, order: 3, frequencyHz: 0 })).toBe(0);
+    expect(butterworthBandpassAttenuationDb({ ...base, order: 3, frequencyHz: 0 })).toBe(Number.POSITIVE_INFINITY);
+  });
+
+  it('[scipy] 1.5 GHz, 36 MHz, n = 4 at f0 + 1.5 W: SciPy gives the exact value, not the old linear narrow-band value', () => {
+    const pt = pointsOf(0.024, 4).find((q) => q.name === 'x3_above');
+    const f = f0 + 1.5 * W;
+    expect(Math.abs((pt?.f ?? 0) * f0 - f)).toBeLessThan(1e-3);
+    const db = butterworthBandpassAttenuationDb({ ...base, order: 4, frequencyHz: f });
+    expect(Math.abs(db + 10 * Math.log10(pt?.power ?? Number.NaN))).toBeLessThan(1e-9);
+    // The linear mapping gave 10 log10(1 + 3^8) = 38.2 dB here; the exact transform differs by well over 0.1 dB.
+    expect(Math.abs(db - 10 * Math.log10(1 + 3 ** 8))).toBeGreaterThan(0.1);
+  });
+
+  it('[scipy] the equivalent noise bandwidth equals the integral of the SciPy |H|^2 over f > 0 for any fractional bandwidth', () => {
+    for (const r of reference.enbw) {
+      const e = butterworthEquivalentNoiseBandwidthHz({ bandwidthHz: r.fraction * f0, order: r.order });
+      expect(relErr(e / (r.fraction * f0), r.enbw_over_bandwidth)).toBeLessThan(1e-9);
+    }
+    expect(reference.enbw.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it('prepared band-pass equals the SciPy values too (bit-identical to the pointwise form)', () => {
+    for (const r of reference.bandpass.filter((q) => q.order === 4)) {
+      const h = prepareButterworthBandpass({ centreHz: f0, bandwidthHz: r.fraction * f0, order: 4 });
+      for (const pt of r.points) expect(relErr(h(pt.f * f0), pt.power)).toBeLessThan(SCIPY_REL);
+    }
+  });
+
+  it('rejects a bandwidth of 2 f0 or more (the lower edge would be at or below DC)', () => {
+    expect(() => butterworthBandpassPowerRatio({ ...base, bandwidthHz: 2 * f0, order: 2, frequencyHz: f0 })).toThrow(RftkDomainError);
+    expect(() => prepareButterworthBandpass({ ...base, bandwidthHz: 3 * f0, order: 2 })).toThrow(RftkDomainError);
   });
 });
 
