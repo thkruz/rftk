@@ -55,6 +55,8 @@ interface Exports {
   rfw_captured_copy(h: number, dst: number, cap: number): number;
   rfw_nco_phase(h: number): number;
   rfw_convert(fmt: number, src: number, n: number, dst: number, cap: number): number;
+  /** Optional: absent in artifacts built before the estimator existed. */
+  rfw_estimate_tones?(src: number, n: number, count: number, dst: number, cap: number): number;
 }
 const REQUIRED: (keyof Exports)[] = ['memory', 'rfw_abi', 'rfw_capabilities', 'rfw_limit', 'rfw_check_abi', 'rfw_alloc', 'rfw_free', 'rfw_last_error', 'rfw_build_info', 'rfw_pipeline_new', 'rfw_pipeline_free', 'rfw_process', 'rfw_push', 'rfw_set_center', 'rfw_segment_count', 'rfw_segment_get', 'rfw_counters', 'rfw_end_report', 'rfw_out_count', 'rfw_out_pop', 'rfw_captured_len', 'rfw_captured_copy', 'rfw_nco_phase', 'rfw_convert'];
 
@@ -217,6 +219,25 @@ export class WasmBackend {
       this.bytes(src, wire.length).set(wire);
       this.ok(this.call(() => this.x.rfw_convert(FORMAT_CODE[format], src, wire.length, dst, floats)), 'convert');
       return new Float32Array(this.x.memory.buffer.slice(dst, dst + floats * 4));
+    } finally {
+      this.free(src);
+      if (dst) this.free(dst);
+    }
+  }
+
+  /** Joint-ml tone frequency estimate over interleaved f32 IQ, computed inside the module (packed layout of ToneEstimate). */
+  estimateTones(iq: Float32Array, count: number): Float64Array {
+    const fn = this.x.rfw_estimate_tones;
+    if (!fn) throw new DspError('UnsupportedOperation', 'this wasm artifact has no tone estimator');
+    const n = iq.length / 2;
+    const need = 3 * count + 2;
+    const src = this.alloc(iq.length * 4);
+    let dst = 0;
+    try {
+      dst = this.alloc(need * 8);
+      new Float32Array(this.x.memory.buffer, src, iq.length).set(iq);
+      this.ok(this.call(() => fn.call(this.x, src, n, count, dst, need)), 'estimateTones');
+      return new Float64Array(this.x.memory.buffer.slice(dst, dst + need * 8));
     } finally {
       this.free(src);
       if (dst) this.free(dst);

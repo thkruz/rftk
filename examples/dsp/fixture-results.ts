@@ -16,6 +16,7 @@ import type { GraphSpec, IqData, IqFormat, WindowName } from '@rftk/dsp-types';
 import { Pipeline } from '../../packages/dsp/src/index.js';
 import { convertIq } from '../../packages/dsp/src/kernels.js';
 import { getWasmBackend } from '../../packages/dsp/src/backends/wasm.js';
+import { measureToneFrequencies } from '../../packages/dsp/src/measure-tones.js';
 import { registeredBackend } from '../../packages/dsp/src/backends/registry.js';
 
 type Backend = 'ts' | 'wasm' | 'wasm-simd' | 'native';
@@ -122,6 +123,9 @@ function lines(p: Float64Array, enbw: number, fs: number, count: number): { f: n
     .sort((a, b) => a.f - b.f);
 }
 
+/** Baseline switch: the 67/3/35 results were produced by the centroid. */
+export const useCentroid = (): boolean => process.env.RFTK_FREQ_ESTIMATOR === 'centroid';
+
 const total = (p: Float64Array) => p.reduce((a, b) => a + b, 0);
 
 export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, meta: Meta, fs: number): Metrics {
@@ -200,7 +204,8 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
       m.freq_offset_hz = lines(hann.p, hann.enbw, fs, 1)[0]!.f;
     } else {
       const l = lines(hann.p, hann.enbw, fs, tones);
-      m.tone_freqs_hz = l.map((x) => x.f);
+      // Frequency estimator: the production joint-ml (default) or the previous power centroid (RFTK_FREQ_ESTIMATOR=centroid) for the baseline.
+      m.tone_freqs_hz = useCentroid() ? l.map((x) => x.f) : measureToneFrequencies(backend, iq, tones, fs).freqsHz;
       m.tone_powers_dbfs = l.map((x) => dbf(x.power));
       // Noise per bin from the bins that are not within 8 bins of a line, scaled to the whole band: sigma^2 = mean(P) * N / ENBW.
       const near = new Uint8Array(hann.p.length);
@@ -241,5 +246,5 @@ export function emitResults(backend: Backend, dataDir: string, manifest: Fixture
       }
     }
   }
-  return { doc: { schema: 'rftk-dsp-ref-result/1', backend: `rftk-${backend}`, results }, errors };
+  return { doc: { schema: 'rftk-dsp-ref-result/1', backend: `rftk-${backend}`, estimators: { tone_freqs_hz: useCentroid() ? 'centroid' : 'joint-ml' }, results }, errors };
 }

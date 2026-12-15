@@ -8,6 +8,7 @@
 //! for the output frame vectors it hands back and the optional decimated-IQ capture used by tests.
 pub mod convert;
 pub mod error;
+pub mod estimator;
 pub mod events;
 pub mod fft;
 pub mod fir;

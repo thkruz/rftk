@@ -624,3 +624,49 @@ pub extern "C" fn rfw_convert(format: u32, src_off: u32, n: u32, dst_off: u32, c
         floats as i32
     })
 }
+
+/// Tone frequency estimate (joint-ml). `src` holds `n` complex f32 samples (2n floats); `dst` receives `3 * count + 2` f64 values
+/// (see `ToneEstimate::pack`). Returns the number of f64 values written, or a negative status code.
+#[no_mangle]
+pub extern "C" fn rfw_estimate_tones(
+    src_off: u32,
+    n: u32,
+    count: u32,
+    dst_off: u32,
+    cap: u32,
+) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        let need = 3 * count as usize + 2;
+        if need > cap as usize {
+            return fail(&mut st, E_RANGE, "estimator output buffer is too small");
+        }
+        let (Some(sp), Some(dp)) = (
+            region(&st, src_off, n as usize * 8, 4),
+            region(&st, dst_off, need * 8, 8),
+        ) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "estimator buffers outside registered memory",
+            );
+        };
+        let (s0, d0) = (sp as usize, dp as usize);
+        if s0 < d0 + need * 8 && d0 < s0 + n as usize * 8 {
+            return fail(&mut st, E_RANGE, "estimator buffers overlap");
+        }
+        let src = unsafe { std::slice::from_raw_parts(sp as *const f32, n as usize * 2) };
+        match rftk_dsp::estimator::estimate_tones(src, count as usize) {
+            Ok(est) => {
+                let packed = est.pack();
+                let dst = unsafe { std::slice::from_raw_parts_mut(dp as *mut f64, need) };
+                dst.copy_from_slice(&packed);
+                need as i32
+            }
+            Err(e) => {
+                let c = code_of(&e);
+                fail(&mut st, c, e.to_string())
+            }
+        }
+    })
+}

@@ -306,3 +306,10 @@ pub fn convert(format: String, data: Buffer) -> Result<Float32Array> {
     convert_wire(f, &data, &mut dst);
     Ok(Float32Array::new(dst))
 }
+
+/// Tone frequency estimate (joint-ml) over interleaved f32 IQ; returns `[f.., ampRe.., ampIm.., iterations, converged]`.
+#[napi]
+pub fn estimate_tones(iq: Float32Array, count: u32) -> Result<Float64Array> {
+    let est = rftk_dsp::estimator::estimate_tones(&iq, count as usize).map_err(err)?;
+    Ok(Float64Array::new(est.pack()))
+}
