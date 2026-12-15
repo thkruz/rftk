@@ -313,3 +313,10 @@ pub fn estimate_tones(iq: Float32Array, count: u32) -> Result<Float64Array> {
     let est = rftk_dsp::estimator::estimate_tones(&iq, count as usize).map_err(err)?;
     Ok(Float64Array::new(est.pack()))
 }
+
+/// Signal measurement (see `rftk_dsp::measure::measure`) over interleaved f32 IQ and flat f64 parameters.
+#[napi]
+pub fn measure(kind: u32, iq: Float32Array, params: Float64Array) -> Result<Float64Array> {
+    let v = rftk_dsp::measure::measure(kind, &iq, &params).map_err(err)?;
+    Ok(Float64Array::new(v))
+}

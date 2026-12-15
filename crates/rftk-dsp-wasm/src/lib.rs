@@ -670,3 +670,53 @@ pub extern "C" fn rfw_estimate_tones(
         }
     })
 }
+
+/// Signal measurement (see `rftk_dsp::measure::measure`). `src` holds `n` complex f32 samples, `par` holds `npar` f64 parameters
+/// and `dst` has room for `cap` f64 results. Returns the number of f64 values written, or a negative status code.
+#[no_mangle]
+pub extern "C" fn rfw_measure(
+    kind: u32,
+    src_off: u32,
+    n: u32,
+    par_off: u32,
+    npar: u32,
+    dst_off: u32,
+    cap: u32,
+) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        let (Some(sp), Some(pp), Some(dp)) = (
+            region(&st, src_off, n as usize * 8, 4),
+            region(&st, par_off, npar as usize * 8, 8),
+            region(&st, dst_off, cap as usize * 8, 8),
+        ) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "measure buffers outside registered memory",
+            );
+        };
+        let (s0, p0, d0) = (sp as usize, pp as usize, dp as usize);
+        let (sl, pl, dl) = (n as usize * 8, npar as usize * 8, cap as usize * 8);
+        let overlap = |a: usize, al: usize, b: usize, bl: usize| a < b + bl && b < a + al;
+        if overlap(s0, sl, d0, dl) || overlap(p0, pl, d0, dl) || overlap(s0, sl, p0, pl) {
+            return fail(&mut st, E_RANGE, "measure buffers overlap");
+        }
+        let src = unsafe { std::slice::from_raw_parts(sp as *const f32, n as usize * 2) };
+        let par = unsafe { std::slice::from_raw_parts(pp as *const f64, npar as usize) };
+        match rftk_dsp::measure::measure(kind, src, par) {
+            Ok(v) => {
+                if v.len() > cap as usize {
+                    return fail(&mut st, E_RANGE, "measure output buffer is too small");
+                }
+                let dst = unsafe { std::slice::from_raw_parts_mut(dp as *mut f64, v.len()) };
+                dst.copy_from_slice(&v);
+                v.len() as i32
+            }
+            Err(e) => {
+                let c = code_of(&e);
+                fail(&mut st, c, e.to_string())
+            }
+        }
+    })
+}

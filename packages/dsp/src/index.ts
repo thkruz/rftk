@@ -9,5 +9,16 @@ export * from './api/index.js';
 export * from './backends/registry.js';
 export * from './backends/wasm.js';
 export * from './backends/native.js';
-export * from './estimator.js';
+export { estimateTones, MAX_TONES, packEstimate, type ToneEstimate, type ToneEstimatorName, unpackEstimate } from './estimator.js';
 export * from './measure-tones.js';
+export * from './measure-signal.js';
+export {
+  type AmMeasurement,
+  type DigitalConfig,
+  type DigitalMeasurement,
+  type FmMeasurement,
+  type Jump,
+  MEASURE_KIND,
+  packDigitalConfig,
+  unpackDigitalConfig,
+} from './measurements.js';

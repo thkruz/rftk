@@ -30,6 +30,7 @@ interface RawAddon {
   buildInfo(): string;
   convert(format: string, data: Uint8Array): Float32Array;
   estimateTones(iq: Float32Array, count: number): Float64Array;
+  measure(kind: number, iq: Float32Array, params: Float64Array): Float64Array;
 }
 
 const CODES: DspErrorCode[] = ['ReconfigurationRequired', 'SourceFailed', 'InvalidParameter', 'UnsupportedFormat', 'ResourceLimitExceeded', 'MalformedFrame', 'BackendIncompatible', 'Disposed', 'InternalError'];
@@ -116,6 +117,9 @@ export class NativeBackend implements ConformanceBackend {
   }
   estimateTones(iq: Float32Array, count: number): Float64Array {
     return guard(() => this.addon.estimateTones(iq, count));
+  }
+  measure(kind: number, iq: Float32Array, params: Float64Array): Float64Array {
+    return guard(() => this.addon.measure(kind, iq, params));
   }
   createPipeline(cfg: WasmPipelineConfig): NativePipelineHandle {
     return guard(() => new NativePipelineHandle(new this.addon.NativePipeline({
