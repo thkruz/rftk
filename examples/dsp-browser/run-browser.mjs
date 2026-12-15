@@ -1,7 +1,7 @@
 // Drives the harness in the installed Brave (never a downloaded browser): conformance of both WASM builds inside a dedicated
 // Worker, and the transport scenarios in an isolated page (SharedArrayBuffer ring + transfer pool) and a non-isolated page
 // (transfer pool only; the ring must refuse). Usage: node run-browser.mjs <out-dir> <native-result.json>
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { serve } from './server.mjs';
 
@@ -9,6 +9,7 @@ const [outDir = 'out', nativePath] = process.argv.slice(2);
 const require = createRequire(import.meta.url);
 const puppeteer = require('puppeteer-core');
 const BRAVE = process.env.BRAVE_PATH ?? 'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe';
+mkdirSync(outDir, { recursive: true });
 const native = nativePath ? JSON.parse(readFileSync(nativePath, 'utf8')) : null;
 const id = (c) => `${c.case}|${c.plan}|${c.name}`;
 
