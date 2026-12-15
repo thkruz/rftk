@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 pub type C32 = Complex<f32>;
 
-pub trait FftBackend {
+pub trait FftBackend: Send {
     fn size(&self) -> usize;
     /// In-place forward transform, natural order, unnormalised. `buf.len() == size()`.
     fn forward(&mut self, buf: &mut [C32]);

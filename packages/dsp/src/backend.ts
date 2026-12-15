@@ -1,5 +1,7 @@
 import { ABI_VERSION, type BackendCapabilities, type BackendId, DspError } from '@rftk/dsp-types';
 
+import { registeredBackend } from './backends/registry.js';
+
 export interface BackendProbe {
   id: BackendId;
   available: boolean;
@@ -18,12 +20,20 @@ export const TS_CAPABILITIES: BackendCapabilities = {
 
 const AUTO_ORDER: BackendId[] = ['native', 'wasm-simd', 'wasm', 'ts'];
 
-/** Phase 1: only the TypeScript reference runs from this package. The Rust crate is exercised by its own conformance binary. */
+/**
+ * 'ts' always runs from this package. 'wasm' and 'wasm-simd' are available once `loadWasmBackend` (backends/wasm.ts) loaded
+ * and verified them; 'native' once an addon registers itself. Anything not registered reports why it is unavailable.
+ */
 export function detectBackends(): BackendProbe[] {
+  const probe = (id: BackendId, hint: string): BackendProbe => {
+    const r = registeredBackend(id);
+    if (!r) return { id, available: false, reason: hint };
+    return { id, available: r.available, ...(r.reason ? { reason: r.reason } : {}), ...(r.capabilities ? { capabilities: r.capabilities } : {}) };
+  };
   return [
-    { id: 'native', available: false, reason: 'no napi addon in phase 1; the Rust crate is verified through the rftk-conformance binary' },
-    { id: 'wasm-simd', available: false, reason: 'WASM build not part of phase 1' },
-    { id: 'wasm', available: false, reason: 'WASM build not part of phase 1' },
+    probe('native', 'no native addon registered'),
+    probe('wasm-simd', 'wasm-simd not loaded (call loadWasmBackend)'),
+    probe('wasm', 'wasm not loaded (call loadWasmBackend)'),
     { id: 'ts', available: true, capabilities: TS_CAPABILITIES },
   ];
 }
