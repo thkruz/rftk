@@ -174,9 +174,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.672-4 (09/1997)
 - Year: 1997
 - URL: https://www.itu.int/rec/R-REC-S.672/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
+- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
 - Rows: `dishMainLobeGainDbi`
 
 ## itu-r-s580-6
@@ -187,9 +188,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.580-6 (01/2004)
 - Year: 2004
 - URL: https://www.itu.int/rec/R-REC-S.580/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - recommends 1, Note 5: G = 29 - 25 log10(phi) and the -3.5 dBi level
+- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
 - Rows: `s580EnvelopeDbi`
 
 ## itu-r-s465-6
@@ -200,9 +202,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.465-6 (01/2010)
 - Year: 2010
 - URL: https://www.itu.int/rec/R-REC-S.465/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - recommends 2: G = 32 - 25 log10(phi) and the -10 dBi level
+- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
 - Rows: `s465EnvelopeDbi`
 
 ## itu-r-f699-6

@@ -1607,28 +1607,47 @@
       "quantity": "Composite dish pattern gain for off-axis loss, dBi: min(peak, max(main lobe, min(G1, envelope)))",
       "units": "dBi",
       "source": {
-        "publication": "Engineering composite assembled by rftk from the three pieces above (docstring: \"not a standard pattern\"). The default envelope rule (S.580 when D/lambda >= 50, S.465 below) is stated in the code to be a a consuming simulator selection rule; S.580-6 Note 3 restricts S.580 to D/lambda >= 50, which the rule now matches including exactly 50.",
-        "revision": "S.580-6",
-        "section": "",
-        "equation": ""
+        "publication": "Composite of ITU-R S.672-4 eq. (1) main lobe, F.699-6 G1 and the S.580-6 / S.465-6 sidelobe envelopes (rftk construction, joined by min/max)",
+        "revision": "S.672-4 (09/1997); F.699-6 (04/2004); S.580-6 (01/2004); S.465-6 (01/2010)",
+        "section": "S.672-4 recommends 1; F.699-6 recommends 2.1 and 2.2; S.580-6 recommends 1 and Note 5; S.465-6 recommends 2",
+        "equation": null,
+        "sourceException": "No publication prints this composite. Each piece is a published formula (S.672-4 eq. 1, F.699-6 G1, S.580-6 recommends 1 and Note 5, S.465-6 recommends 2); the join min(P, max(main lobe, min(G1, envelope))) and the D/lambda = 50 default rule are rftk constructions, derived and checked against an independent mpmath transcription. Verified means implementation correctness against that documented composite only, not agreement with real antennas.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#dish-composite"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testName": "[analytical] pointing loss is quadratic in the error inside the main lobe (a tenth of a beamwidth costs 0.12 dB)",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] -3 dB at theta3/2, 0 dB on axis, never above peak, floor -10 dBi, S.465 vs S.580 3 dB apart at 10 deg; [regression] a consuming simulator 9 m C-band at 10 deg = 4 dBi (a regression value, equivalence not validation). Probe: 4.000 dBi (G1 = 33.19, envelope = 4.0, so the floor is exactly the S.580 envelope).",
-          "derivedBy": "named-in-audit"
+          "origin": "a tenth of a beamwidth costs 12 x 0.01 = 0.12 dB (hand arithmetic from the main-lobe parabola).",
+          "independent": true,
+          "describe": [
+            "main lobe and composite pattern"
+          ]
         },
         {
           "kind": "test",
           "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testName": "[analytical] composite pattern is also 3 dB down at theta3 / 2 (main lobe is above the floor)",
+          "class": "analytical",
+          "origin": "S.672-4 eq. (1) at psi = psi_b gives exactly -3 dB.",
+          "independent": true,
+          "describe": [
+            "main lobe and composite pattern"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna.test.ts",
+          "testName": "[regression] SignalRange 9 m C-band at 10 deg off axis: 4 dBi (DEV-ANT docs: \"about 46 dB down\")",
           "class": "regression",
-          "origin": "test/antenna.test.ts: [analytical] -3 dB at theta3/2, 0 dB on axis, never above peak, floor -10 dBi, S.465 vs S.580 3 dB apart at 10 deg; [regression] a consuming simulator 9 m C-band at 10 deg = 4 dBi (a regression value, equivalence not validation). Probe: 4.000 dBi (G1 = 33.19, envelope = 4.0, so the floor is exactly the S.580 envelope).",
-          "derivedBy": "named-in-audit"
+          "origin": "a consuming simulator 9 m C-band at 10 deg = 4 dBi (regression value, equivalence not validation).",
+          "describe": [
+            "main lobe and composite pattern"
+          ]
         },
         {
           "kind": "test",
@@ -1640,16 +1659,224 @@
           "describe": [
             "main lobe and composite pattern"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "composite gain matches the mpmath transcription within 1e-11 dB on every reference case, both envelopes and the default rule",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: 3315 cases from validation/reference/dish-composite-p3.py (mpmath, 50 digits, exact double inputs, literal piecewise ITU text; nothing from rftk); every branch, boundary and crossing, both envelopes and the default rule, within 1e-11 dB (clamp slivers within 0.0312 dB).",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "pointing loss equals peak minus the mpmath composite within 1e-11 dB on every reference case",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: peak minus the mpmath composite on the same 3315 cases, within 1e-11 dB.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "every branch of the composite is exercised: axis, peak cap, main lobe, G1 floor and each envelope sub-branch for S.580 and S.465",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: the reference contains a case in each of the 17 regimes (axis, main lobe, G1 floor, each S.580 and S.465 envelope sub-branch, peak cap in each).",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "the default envelope rule (S.580 when D / lambda >= 50 in IEEE doubles, else S.465) matches at the tie and one ulp either side",
+          "class": "published",
+          "origin": "IMPLEMENTATION: S.580-6 Note 3 (read from the ITU PDF 2026-12-14): S.580 for D/lambda >= 50; tie and one ulp either side evaluated in IEEE doubles by the reference.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "the main-lobe/floor, G1/envelope and peak-cap crossings are continuous: the jump across each equals the mpmath jump within 1e-11 dB",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: 160+ crossings found by bisection in mpmath; the jump across each equals the mpmath jump within 1e-11 dB.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "[finding] S.580 envelope joint at 20 deg is a documented step of +0.0257 dB (flat -3.5 dBi above 20 deg versus 29 - 25 log10(20) = -3.5257 below); the composite shows it where the envelope is the floor",
+          "class": "published",
+          "origin": "IMPLEMENTATION finding: S.580-6 recommends 1 and Note 5 give 29 - 25 log10(20) = -3.5257 below 20 deg and -3.5 above, a +0.0257 dB step recorded as found.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "[finding] the min/max clamps in the envelopes differ from the literal piecewise text only inside (26.3, 26.3027) by at most 0.0012 dB and inside (47.863, 48) by at most 0.0311 dB",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION finding: rftk clamps differ from the literal ITU text by <= 0.0012 dB in (26.3, 26.3027) deg and <= 0.0311 dB in (47.863, 48) deg; mpmath literal values.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "[finding] switching the default envelope at D / lambda = 50 is a parameter step of 3 dB wherever the envelope sets the floor (S.465 minus S.580 = 3 dB for 1 to 20 deg)",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION finding: the envelope switch at D/lambda = 50 is a 3 dB parameter step (S.465 - S.580 = 3 dB at 10 deg).",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "limits: gain tends to the peak as the angle tends to zero and to -10 dBi (or G1 / the peak when lower) as it tends to infinity",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: limits t -> 0 (peak), t -> infinity (-10 dBi, G1 = -13 dBi at D/lambda = 0.1, or the peak when lower), derived by hand and from the mpmath transcription.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "pointing loss is never negative, never exceeds peak + 10 dBi for D / lambda >= 0.158 and is monotone non-decreasing inside the main lobe",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: pointing loss >= 0 on all reference cases and non-decreasing inside the main lobe.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "input handling: negative or non-positive arguments throw RangeError; at zero angle the composite returns the peak without validating the other arguments",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: RangeError on negative angle, zero beamwidth, diameter, frequency, unknown envelope; at t = 0 the later checks are skipped (found, recorded).",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] main lobe agrees with the uniform circular aperture (Bessel J1) pattern within 0.05 / 0.1 / 0.5 / 1 dB out to 0.55 / 0.58 / 0.72 / 0.80 half-power beamwidths, using the aperture own beamwidth",
+          "class": "published",
+          "origin": "MODEL VALIDITY (theory, not measurement): mpmath Bessel J1 uniform aperture; main lobe within 0.05/0.1/0.5/1 dB out to 0.55/0.58/0.72/0.80 half-power beamwidths.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] main lobe diverges from the Bessel pattern beyond 0.8 half-power beamwidths: the parabola is 4.2 dB high at 1.0, and has no null (first null at 1.187, first side lobe -17.57 dB at 1.591)",
+          "class": "published",
+          "origin": "MODEL VALIDITY: beyond 0.8 beamwidths the parabola is 4.2 dB high at 1.0 and has no null (first null 1.187, first side lobe -17.57 dB at 1.591 beamwidths).",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] 12 (theta / theta3)^2 is the Gaussian beam 4 ln2 x 10 log10(e) (theta / theta3)^2 = 12.0412 (theta / theta3)^2 to within 0.34 percent, 0.0103 dB at the half-power point",
+          "class": "published",
+          "origin": "MODEL VALIDITY: 12 versus 12.0412 (theta/theta3)^2, 0.34 percent.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] main-lobe term equals ITU-R S.672-4 recommends 1 eq. (1), Gm - 3 (psi / psi_b)^2 with psi_b = theta3 / 2, to 1e-12 dB over 0 to 1.29 beamwidths (0 to a psi_b, a = 2.58)",
+          "class": "published",
+          "origin": "MODEL VALIDITY: same expression as S.672-4 eq. (1) with psi_b = theta3/2 (PDF read 2026-12-14).",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] pointing loss agrees with the uniform-aperture loss within 7 percent up to 0.5 beamwidths and underestimates it by 9 percent at 0.75 and 4.2 dB at 1.0",
+          "class": "published",
+          "origin": "MODEL VALIDITY: within 7 percent up to 0.5 beamwidths, -9 percent at 0.75, -4.2 dB at 1.0.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] with the sourced k = 70 instead of the uniform aperture 58.9, the same physical pointing error costs 25 to 28 percent less than the uniform aperture predicts, so a 10 percent beamwidth error is a 20 percent loss error",
+          "class": "published",
+          "origin": "MODEL VALIDITY: with the sourced k = 70 the loss is 25 to 28 percent below the uniform aperture for the same physical error; a 10 percent beamwidth error is a 20 percent loss error.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] the side-lobe floor sits below the ideal uniform-aperture side-lobe peaks where the envelope sets it (D / lambda = 120: -2.3 dB at the first, -1.4 dB at the second) and above them where G1 > peak is not reached; the composite is a smooth floor with no nulls, not a side-lobe model",
+          "class": "published",
+          "origin": "MODEL VALIDITY: the floor is below the ideal uniform-aperture side-lobe peaks (2.3 and 1.4 dB at D/lambda = 120; 5.4 dB at 1000) and has no nulls.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] the S.580 and S.465 definitions apply from 1 deg or 100 lambda / D, and S.580 only for D / lambda >= 50; the composite evaluates both formulas below that angle (an extension, not a standard value)",
+          "class": "published",
+          "origin": "MODEL VALIDITY: envelopes are defined from 1 deg or 100 lambda/D; the composite extends them below.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "none (no physical validation).",
-        "justification": "none (no physical validation)."
+        "value": "1e-11 dB against the mpmath transcription of the documented composite everywhere except two clamp slivers (<= 0.0312 dB). No tolerance against measured antennas: none was compared.",
+        "justification": "Double-precision log10 and power evaluation of a closed-form composite; the slivers are the min/max continuity clamps measured against the literal ITU text."
       },
       "gaps": [
-        "Compare with a measured or manufacturer pattern (e.g. Prodelin/CPI printed envelope) and with F.699-6 / S.1428 / S.1528 composite patterns; state the error of using the sidelobe MAXIMUM envelope as the typical level (it overstates sidelobes, so adjacent-satellite interference is pessimistic).",
-        "Keep out of rftk or label as a choice.",
-        "Phase 2 batch 3 (2026-12-14): stays Unverified. Composite of the main-lobe parabola and the S.580 or S.465 envelopes with rftk-chosen join; deferred to Phase 3 (composites)."
+        "MODEL VALIDITY (separate from implementation correctness): no measured or manufacturer pattern was compared; the composite is compared with published theory only (derivations.md#dish-composite). Compare with a measured or manufacturer pattern (e.g. Prodelin/CPI) before claiming it represents a real dish.",
+        "F.699 could not be re-downloaded for Phase 3 (404 at the ITU URLs tried); G1 comes from the earlier read recorded in the bibliography."
       ],
       "deps": [
         "dishMainLobeGainDbi",
@@ -1662,13 +1889,17 @@
         "ANT-PAT-01",
         "POLICY"
       ],
-      "policyNotes": "dishPatternGainDbi default envelope rule (D/lambda > 50 -> S.580 else S.465) src/antenna/dish.ts:119: Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
-      "mathematicalDomain": "offAxis >= 0, theta3 > 0, D > 0, f > 0; envelope unknown value throws (the check runs after the call to the envelope function, so the thrown path is dead code for s580/s465 only).",
-      "testedDomain": "yes for 0, theta3/2; transition between main lobe and floor not validated against a measured pattern.",
+      "policyNotes": "Default envelope rule (D/lambda >= 50 -> S.580 else S.465) follows S.580-6 Note 3; use of a regulatory envelope as the typical sidelobe level remains a simulation choice.",
+      "mathematicalDomain": "peakGainDbi finite; offAxisDeg >= 0; beamwidthDeg > 0; diameterM > 0; frequencyHz > 0 (the last two are not checked at offAxisDeg = 0, where the peak is returned); envelope s580 or s465 (checked only for offAxisDeg > 0). The ITU envelopes are evaluated at every positive angle, below their own phi_min as an extension.",
+      "testedDomain": "3315 mpmath cases: nine dishes (D/lambda 0.1 to 1000, peak -20 to 70 dBi, beamwidth 0.07 to 80 deg), angles 1e-5 to 1e5 deg on a log grid plus every branch boundary and crossing with neighbours, both envelopes and the default rule including the D/lambda = 50 tie.",
       "limitations": [
-        "The floor is the regulatory maximum envelope, so pointing/adjacent-satellite loss is a worst-case bound, not an expected value; it can be 10 dB or more higher than a typical measured sidelobe.",
-        "Stated in the code as a a consuming simulator rule; S.580-6 Note 3 gives >= 50, now implemented (2026-12-14). The choice itself, and use of a regulatory maximum envelope as a typical sidelobe level, is a simulation choice.",
-        "Behaviour change 2026-12-14: at exactly D/lambda = 50 the default envelope is now S.580 (was S.465), up to 3 dB lower floor at that single ratio. The S.580 and S.465 phi_min limits are not enforced (the function takes no minimum angle)."
+        "Implementation correctness only: Verified says the code computes the documented composite. It does not say the composite matches real antennas; no measured dataset was compared (MODEL VALIDITY gaps).",
+        "Main lobe: the parabola matches the uniform-aperture Bessel pattern within 0.1 dB to 0.58, 0.5 dB to 0.72 and 1 dB to 0.80 half-power beamwidths, is 4.2 dB high at 1.0 and has no null. The sourced k = 70 gives a loss 25 to 28 percent below the uniform aperture's for the same angle.",
+        "The floor is the lower of G1 and an ITU envelope. The S.580 and S.465 texts define the level not exceeded by 90 percent (S.580) or all but a small percentage (S.465) of side-lobe peaks, so it is not a strict maximum, and it is a smooth floor with no nulls and no side-lobe structure. It can sit above a typical measured sidelobe, and below an ideal uniform aperture's peaks.",
+        "Steps found: +0.0257 dB at 20 deg in the S.580 envelope (in the standard); 3 dB when the default envelope switches at D/lambda = 50; envelope clamps differ from the literal ITU text by <= 0.0012 dB in (26.3, 26.3027) deg and <= 0.0311 dB in (47.863, 48) deg.",
+        "The envelope phi_min limits (1 deg or 100 lambda/D; 2 deg or 114 (D/lambda)^-1.09 for D/lambda < 50) are not enforced; S.580 is used for D/lambda >= 50 only (Note 3), S.465 below.",
+        "Argument validation: at offAxisDeg = 0 the diameter, frequency and envelope name are not checked.",
+        "Behaviour change 2026-12-14: at exactly D/lambda = 50 the default envelope is S.580 (was S.465), up to 3 dB lower floor at that single ratio."
       ],
       "defects": []
     },
@@ -1682,29 +1913,111 @@
       "quantity": "Pointing loss = peak gain - composite pattern gain at the pointing error, dB",
       "units": "dB",
       "source": {
-        "publication": "Definition on top of dishPatternGainDbi (no external source).",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Definition on top of dishPatternGainDbi: P minus the composite at the pointing error",
+        "revision": "S.672-4 (09/1997); F.699-6 (04/2004); S.580-6 (01/2004); S.465-6 (01/2010)",
+        "section": "as dishPatternGainDbi",
+        "equation": null,
+        "sourceException": "Pointing loss is defined here as peak gain minus the composite pattern gain at the pointing error; inside the main lobe it is 12 (t/T3)^2, the S.672-4 eq. (1) parabola and the Gaussian-beam pointing-loss approximation. Verified means implementation correctness against that definition, not agreement with measured antennas.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#dish-composite"
       },
-      "status": "Unverified",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
           "testFile": "test/antenna.test.ts",
-          "testName": "",
+          "testName": "[analytical] pointing loss is quadratic in the error inside the main lobe (a tenth of a beamwidth costs 0.12 dB)",
           "class": "analytical",
-          "origin": "test/antenna.test.ts: [analytical] quadratic in error inside main lobe (a tenth of a beamwidth costs 0.12 dB: 12 x 0.01), zero at zero error.",
-          "derivedBy": "named-in-audit"
+          "origin": "a tenth of a beamwidth costs 12 x 0.01 = 0.12 dB (hand arithmetic from the main-lobe parabola).",
+          "independent": true,
+          "describe": [
+            "main lobe and composite pattern"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "pointing loss equals peak minus the mpmath composite within 1e-11 dB on every reference case",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: peak minus the mpmath composite on the same 3315 cases, within 1e-11 dB.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "limits: gain tends to the peak as the angle tends to zero and to -10 dBi (or G1 / the peak when lower) as it tends to infinity",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: limits t -> 0 (peak), t -> infinity (-10 dBi, G1 = -13 dBi at D/lambda = 0.1, or the peak when lower), derived by hand and from the mpmath transcription.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "pointing loss is never negative, never exceeds peak + 10 dBi for D / lambda >= 0.158 and is monotone non-decreasing inside the main lobe",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: pointing loss >= 0 on all reference cases and non-decreasing inside the main lobe.",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-composite.test.ts",
+          "testName": "input handling: negative or non-positive arguments throw RangeError; at zero angle the composite returns the peak without validating the other arguments",
+          "class": "analytical",
+          "origin": "IMPLEMENTATION: RangeError on negative angle, zero beamwidth, diameter, frequency, unknown envelope; at t = 0 the later checks are skipped (found, recorded).",
+          "independent": true,
+          "describe": [
+            "p3 dish composite: implementation correctness against mpmath"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] 12 (theta / theta3)^2 is the Gaussian beam 4 ln2 x 10 log10(e) (theta / theta3)^2 = 12.0412 (theta / theta3)^2 to within 0.34 percent, 0.0103 dB at the half-power point",
+          "class": "published",
+          "origin": "MODEL VALIDITY: 12 versus 12.0412 (theta/theta3)^2, 0.34 percent.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] pointing loss agrees with the uniform-aperture loss within 7 percent up to 0.5 beamwidths and underestimates it by 9 percent at 0.75 and 4.2 dB at 1.0",
+          "class": "published",
+          "origin": "MODEL VALIDITY: within 7 percent up to 0.5 beamwidths, -9 percent at 0.75, -4.2 dB at 1.0.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p3dish-validity.test.ts",
+          "testName": "[published] with the sourced k = 70 instead of the uniform aperture 58.9, the same physical pointing error costs 25 to 28 percent less than the uniform aperture predicts, so a 10 percent beamwidth error is a 20 percent loss error",
+          "class": "published",
+          "origin": "MODEL VALIDITY: with the sourced k = 70 the loss is 25 to 28 percent below the uniform aperture for the same physical error; a 10 percent beamwidth error is a 20 percent loss error.",
+          "independent": true,
+          "describe": [
+            "p3 dish model validity: comparison with published theory (not experimental validation)"
+          ]
         }
       ],
       "tolerance": {
-        "value": "none stated.",
-        "justification": "none stated."
+        "value": "1e-11 dB against the mpmath composite (peak minus gain) except the two clamp slivers (<= 0.0312 dB). No tolerance against measured antennas.",
+        "justification": "Subtraction of two double-precision values on top of dishPatternGainDbi."
       },
       "gaps": [
-        "Inherits all gaps of dishPatternGainDbi; add a published pointing-loss value (e.g. 0.1 beamwidth error gives about 0.12 dB with the 12 (theta/theta3)^2 model, which a source should state).",
-        "Phase 2 batch 3 (2026-12-14): stays Unverified. Composite of dishPatternGainDbi; deferred to Phase 3 (composites)."
+        "MODEL VALIDITY (separate): no measured pointing-loss dataset; compared with the uniform-aperture and Gaussian-beam theory only (derivations.md#dish-composite). A published worked pointing-loss example from a textbook or datasheet is still missing."
       ],
       "deps": [
         "dishPatternGainDbi"
@@ -1712,10 +2025,12 @@
       "auditRows": [
         "ANT-POINT-01"
       ],
-      "mathematicalDomain": "As dishPatternGainDbi.",
-      "testedDomain": "zero error yes.",
+      "mathematicalDomain": "As dishPatternGainDbi, with pointingErrorDeg in place of offAxisDeg (>= 0). Result >= 0.",
+      "testedDomain": "The same 3315 mpmath cases (peak minus gain), limits at 1e-300 deg and 1e12 deg, and the quadratic main-lobe law.",
       "limitations": [
-        "Depends on k chosen for theta3 (10 percent beamwidth error gives about 20 percent pointing-loss error)."
+        "Implementation correctness only. Inside the main lobe the loss is 12 (t/T3)^2: 0.34 percent below the Gaussian-beam value 12.0412 (t/T3)^2, within 7 percent of the uniform circular aperture up to 0.5 T3, and 4.2 dB low at T3.",
+        "The result scales with the chosen beamwidth: a 10 percent beamwidth error is a 20 percent loss error; the sourced k = 70 gives a loss 25 to 28 percent below the uniform aperture's.",
+        "Beyond the main lobe the loss inherits the composite floor (a smooth bound with no nulls, not a measured sidelobe); see dishPatternGainDbi."
       ],
       "defects": []
     },
