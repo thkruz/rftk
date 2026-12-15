@@ -37,6 +37,7 @@
     "test:dsp": "pnpm exec vitest run --root packages/dsp-types && pnpm exec vitest run --root packages/dsp && pnpm exec vitest run --root packages/iq-sources",
     "conformance:dsp": "node scripts/dsp-conformance.mjs",
     "discontinuity:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-discontinuity.mjs",
+    "fixtures:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-fixtures.mjs",
     "demo:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-demo.mjs",
     "mutation": "stryker run",
     "mutation:pr": "node research/mutation/changed.mjs",

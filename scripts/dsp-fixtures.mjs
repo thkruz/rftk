@@ -1,0 +1,84 @@
+// pnpm fixtures:dsp [--out <dir>]
+// Runs every built production backend (ts, wasm, wasm-simd, native addon) over the reference fixtures, writes one result JSON per
+// backend and checks it with the pinned-python check.py twice: default tolerances and --tight. Metrics the kernels do not cover are
+// reported as missing by design (see examples/dsp/fixture-results.ts); the third run, --tight --require-all, counts them as failures.
+// Needs RFTK_PY (path to python with numpy) only for the check step; without it the JSON files are still written.
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { emitResults } from '../examples/dsp/fixture-results.js';
+import { registerNative } from '../packages/dsp/src/backends/native.js';
+import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
+import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
+import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const fx = `${root}research/dsp-engine/reference/fixtures`;
+const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : `${root}reports/dsp`;
+const py = process.env.RFTK_PY;
+mkdirSync(outDir, { recursive: true });
+const manifest = JSON.parse(readFileSync(`${fx}/manifest.json`, 'utf8'));
+
+const ready = ['ts'];
+const notRun = new Map();
+for (const variant of ['wasm', 'wasm-simd']) {
+  try {
+    const a = readManifest().artifacts[variant];
+    if (!a) throw new Error(`manifest has no ${variant} artifact`);
+    await loadWasmBackend(
+      variant,
+      { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 },
+      { force: true },
+    );
+    ready.push(variant);
+  } catch (e) {
+    notRun.set(variant, e.message);
+  }
+}
+try {
+  if (!registerNative(() => loadNativeBackend())) throw new Error('addon not available');
+  ready.push('native');
+} catch (e) {
+  notRun.set('native', e.message);
+}
+notRun.set(
+  'native-binary',
+  'the Rust rftk-conformance binary has no fixture runner; the addon runs the same crate and is the "native" row',
+);
+for (const [b, why] of notRun) console.log(`  ${b}: NOT RUN. Reason: ${why}`);
+
+const summary = [];
+let bad = 0;
+for (const backend of ready) {
+  const { doc, errors } = emitResults(backend, `${fx}/data`, manifest);
+  const file = `${outDir}/fixtures-${backend}.json`;
+  writeFileSync(file, JSON.stringify(doc));
+  for (const e of errors) console.log(`  ${backend}: emit error ${e}`);
+  const row = { backend, file, emitErrors: errors.length };
+  if (py) {
+    for (const [label, flags] of [
+      ['normal', []],
+      ['tight', ['--tight']],
+      ['tight-require-all', ['--tight', '--require-all']],
+    ]) {
+      const r = spawnSync(py, ['-I', 'check.py', file, ...flags], { cwd: fx, encoding: 'utf8' });
+      const m = /checked=(\d+) fail=(\d+) missing=(\d+)/.exec(`${r.stdout}${r.stderr}`);
+      // check.py: checked = rows with a tolerance (the 106th expectation is informational); missing rows count as failures only
+      // with --require-all, in which case `fail` already includes them.
+      const rows = m ? +m[1] : 0;
+      const failedOnly = label === 'tight-require-all' ? (m ? +m[2] - +m[3] : 0) : m ? +m[2] : 0;
+      row[label] = m
+        ? { passed: rows - failedOnly - +m[3], failed: failedOnly, missing: +m[3], total: rows }
+        : { error: `${r.stdout}${r.stderr}`.slice(-300) };
+      writeFileSync(`${outDir}/fixtures-${backend}-${label}.txt`, `${r.stdout}${r.stderr}`);
+    }
+    if (row.tight?.failed) bad++;
+  }
+  console.log(`  ${backend}: ${JSON.stringify({ normal: row.normal, tight: row.tight, tightRequireAll: row['tight-require-all'] })}`);
+  summary.push(row);
+}
+writeFileSync(
+  `${outDir}/fixtures-summary.json`,
+  JSON.stringify({ schema: 'rftk-dsp-fixture-summary/1', notRun: Object.fromEntries(notRun), rows: summary }, null, 1),
+);
+process.exit(bad ? 1 : 0);

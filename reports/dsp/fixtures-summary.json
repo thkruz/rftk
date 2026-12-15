@@ -1,0 +1,100 @@
+{
+ "schema": "rftk-dsp-fixture-summary/1",
+ "notRun": {
+  "native-binary": "the Rust rftk-conformance binary has no fixture runner; the addon runs the same crate and is the \"native\" row"
+ },
+ "rows": [
+  {
+   "backend": "ts",
+   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-overnight\\reports/dsp/fixtures-ts.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 70,
+    "failed": 0,
+    "missing": 35,
+    "total": 105
+   },
+   "tight": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   },
+   "tight-require-all": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   }
+  },
+  {
+   "backend": "wasm",
+   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-overnight\\reports/dsp/fixtures-wasm.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 70,
+    "failed": 0,
+    "missing": 35,
+    "total": 105
+   },
+   "tight": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   },
+   "tight-require-all": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   }
+  },
+  {
+   "backend": "wasm-simd",
+   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-overnight\\reports/dsp/fixtures-wasm-simd.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 70,
+    "failed": 0,
+    "missing": 35,
+    "total": 105
+   },
+   "tight": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   },
+   "tight-require-all": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   }
+  },
+  {
+   "backend": "native",
+   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-overnight\\reports/dsp/fixtures-native.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 70,
+    "failed": 0,
+    "missing": 35,
+    "total": 105
+   },
+   "tight": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   },
+   "tight-require-all": {
+    "passed": 67,
+    "failed": 3,
+    "missing": 35,
+    "total": 105
+   }
+  }
+ ]
+}
