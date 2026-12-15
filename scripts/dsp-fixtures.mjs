@@ -41,18 +41,29 @@ try {
 } catch (e) {
   notRun.set('native', e.message);
 }
-notRun.set(
-  'native-binary',
-  'the Rust rftk-conformance binary has no fixture runner; the addon runs the same crate and is the "native" row',
-);
+// The Rust binary measures every fixture itself (crates/rftk-dsp/src/fixtures.rs); nothing is shared with the TS emitter.
+const nativeBinaryFile = `${outDir}/fixtures-native-binary.json`;
+{
+  const r = spawnSync('cargo', ['run', '--release', '-q', '--bin', 'rftk-fixtures', '--', fx, '--out', nativeBinaryFile], {
+    cwd: `${root}crates/rftk-dsp`,
+    encoding: 'utf8',
+    shell: process.platform === 'win32',
+  });
+  if (r.status === 0) ready.push('native-binary');
+  else notRun.set('native-binary', `rftk-fixtures failed: ${`${r.stdout}${r.stderr}`.slice(-300)}`);
+}
 for (const [b, why] of notRun) console.log(`  ${b}: NOT RUN. Reason: ${why}`);
 
 const summary = [];
 let bad = 0;
 for (const backend of ready) {
-  const { doc, errors } = emitResults(backend, `${fx}/data`, manifest);
   const file = `${outDir}/fixtures-${backend}.json`;
-  writeFileSync(file, JSON.stringify(doc));
+  let errors = [];
+  if (backend !== 'native-binary') {
+    const emitted = emitResults(backend, `${fx}/data`, manifest);
+    errors = emitted.errors;
+    writeFileSync(file, JSON.stringify(emitted.doc));
+  }
   for (const e of errors) console.log(`  ${backend}: emit error ${e}`);
   const row = { backend, file, emitErrors: errors.length };
   if (py) {

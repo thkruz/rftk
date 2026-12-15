@@ -25,6 +25,16 @@ if (process.argv.includes('--regenerate')) {
 }
 failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', fixture], `${root}crates/rftk-dsp`);
 failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', discontinuity], `${root}crates/rftk-dsp`);
+// Native fixture runner: Rust measures the reference fixtures itself; check.py (pinned venv, RFTK_PY) compares against the manifest.
+const fxDir = `${root}research/dsp-engine/reference/fixtures`;
+const nativeOut = `${root}reports/dsp/fixtures-native-binary.json`;
+failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-fixtures', '--', fxDir, '--out', nativeOut], `${root}crates/rftk-dsp`);
+if (process.env.RFTK_PY && existsSync(process.env.RFTK_PY)) {
+  // Default tolerances must pass with no failures; missing metrics (no kernel yet) are reported, not failed. --tight is run by fixtures:dsp.
+  failed += run(process.env.RFTK_PY, ['-I', `${fxDir}/check.py`, nativeOut, '-q']);
+} else {
+  console.log('RFTK_PY not set: native fixture result written but not checked against the manifest');
+}
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp-types']);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp']);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/iq-sources']);

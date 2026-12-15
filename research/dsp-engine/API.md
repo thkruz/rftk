@@ -266,7 +266,7 @@ USB drop of unknown size followed by the retune that caused it. The executor app
 one **boundary class** for each block, using the rules below.
 
 **R1. Reset on any discontinuity.** On `loss` (known or unknown), `seek`, `retune`, `gain-change` and `rate-change` (the last also rebuilds), every stateful block
-resets: FIR and decimator history are zeroed and decimation phase is resynchronised to the absolute index modulo M; FFT and spectrum accumulators (linear
+resets: FIR and decimator history are zeroed and decimation phase is resynchronised to the anchor grid (next index `n >= start` with `(n - anchor) % M == 0`, see **Decimation anchor** below); FFT and spectrum accumulators (linear
 average, exponential average, peak hold) restart; measurement windows restart; demodulator and tracking-loop state restart. There is no zero-fill
 policy: **the engine never inserts samples**, and `GapPolicy` has the single value `'reset'`. (`zero-fill` and `discard` from revision 1 are removed; a spectrum frame
 that would span a boundary is not produced, which is the same rule as R1 applied to the FFT window.)
@@ -284,6 +284,12 @@ integer-rational arithmetic. It is carried across a boundary (phase-continuous i
 | `rate-change` | no | rebuild |
 
 If any event at the boundary is "no", the NCO re-anchors. The conservative reading wins, so `[loss(known), retune]` re-anchors.
+
+**Decimation anchor.** A decimating block keeps the output samples whose input index `n` satisfies `(n - anchor) % M == 0`, where `M` is the decimation factor. It is **not** `n % M == 0`: the grid is relative to the anchor, and the anchor is not required to be a multiple of `M`.
+- The anchor is the absolute index of the first sample of the stream (which may be any index, for example a start that is 1 or 2 mod `M`), or the first sample of the segment that last re-anchored. It is the same anchor the NCO uses in R2, so the NCO phase and the decimation grid always move together (the independent model is `conformance/dsp/discontinuity.py`).
+- **Known loss** (and an authoritative seek, and a gain change) keeps the anchor. The gap length does not have to be a multiple of `M`: after the boundary the grid continues at the next `n >= start` with `(n - anchor) % M == 0`, so the first output of the new segment can come up to `M - 1` samples after its first input. Repeated known losses all keep the original anchor.
+- **Unknown loss** (including an unexplained index jump), a retune and a non-authoritative seek reset the anchor to the first sample of the new segment, so the grid restarts there and its first output is that sample. A later known loss then keeps this new anchor, not the stream's first one.
+- Because of R1, FIR and decimator history are zero at every boundary whichever way the anchor goes; the anchor only decides which indices are kept.
 
 **R3. Unknown discontinuity is never a phase-coherent measurement.** Every output carries a `validity` record (section 4):
 

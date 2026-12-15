@@ -65,7 +65,7 @@ function run(c: Case) {
 
 describe('discontinuity matrix against the Python model', () => {
   it('the case file has both the small and the beyond-2^53 variants', () => {
-    expect(file.cases.length).toBe(28);
+    expect(file.cases.length).toBe(38);
     expect(file.cases.some((c) => B(c.frames[0]!.start) > 2n ** 60n)).toBe(true);
     expect(file.cases.some((c) => c.frames.some((f) => f.events.some((e) => e.kind === 'loss' && B(e.lostSamples as Big) > 2n ** 53n)))).toBe(true);
   });

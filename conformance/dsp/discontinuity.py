@@ -207,6 +207,17 @@ def cases(base):
                     [(0, 90, []), (190, 90, [kl(100)])], avg=2))
     cs.append(build(f"zero-run-{tag}", "a genuine run of zero samples is not loss", b,
                     [(0, 60, []), (60, 60, [])], zero=(40, 80)))
+    # Decimation anchor regressions (API.md 2.4): the grid is (n - anchor) % DEC == 0, anchor = stream start or the segment start
+    # of the last re-anchoring boundary; it is never n % DEC == 0. Starts and gaps here are deliberately not multiples of DEC = 3.
+    cs.append(build(f"anchor-start-mod1-{tag}", "stream starts at index = 1 mod M: the anchor is the first sample, not a multiple of M", b,
+                    [(1, 70, [])]))
+    cs.append(build(f"anchor-start-mod2-{tag}", "stream starts at index = 2 mod M", b, [(2, 70, [])]))
+    cs.append(build(f"anchor-known-gap-mod1-{tag}", "known loss of 4 (1 mod M) after a nonaligned start: the grid stays on the first anchor", b,
+                    [(1, 70, []), (75, 70, [kl(4)])]))
+    cs.append(build(f"anchor-known-gap-twice-{tag}", "two known losses (5 = 2 mod M, 7 = 1 mod M): the anchor carries across both", b,
+                    [(2, 60, []), (67, 60, [kl(5)]), (134, 60, [kl(7)])]))
+    cs.append(build(f"anchor-known-unknown-known-{tag}", "known loss, unknown loss, known loss: unknown resets the anchor to the new segment start, the later known loss keeps it", b,
+                    [(1, 60, []), (66, 60, [kl(5)]), (130, 60, [UL]), (195, 60, [kl(5)])]))
     for c in cs:
         c.update(model(c))
     return cs

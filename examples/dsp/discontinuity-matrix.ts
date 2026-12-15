@@ -96,7 +96,7 @@ export function runMatrix(backend: BackendId): MatrixResult {
     }
   };
   check(N_FILE, () => {
-    eq('cases', file.cases.length, 28);
+    eq('cases', file.cases.length, 38);
     if (!file.cases.some((c) => B(c.frames[0]!.start) > 2n ** 60n)) throw new Fail('no start index above 2^60');
     if (!file.cases.some((c) => c.frames.some((f) => f.events.some((e) => e.kind === 'loss' && B(e.lostSamples as Big) > 2n ** 53n)))) throw new Fail('no loss above 2^53');
   });
