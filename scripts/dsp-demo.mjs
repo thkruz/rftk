@@ -10,6 +10,12 @@ import { fileURLToPath } from 'node:url';
 import { buildGraph, CONFORMANCE_DIR, compareSpectra, flatSpectra, loadExpect, loadRawCs16, tonesOf } from '../examples/dsp/demo-lib.js';
 import { compileReceiver, MemorySource, syntheticToneSource } from '../packages/dsp/src/index.js';
 import { FixtureSource } from '../packages/dsp/src/sources/fixture.js';
+import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
+import { registerNative } from '../packages/dsp/src/backends/native.js';
+import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
+import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
+import { runMatrix } from '../examples/dsp/discontinuity-matrix.js';
+import { mkdirSync, writeFileSync } from 'node:fs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const e = loadExpect();
@@ -160,13 +166,43 @@ section('Gap recorded in the file (sidecar gap, cause file-gap)');
 
 // ---- 4. backends --------------------------------------------------------------------------------------------------------
 section('Backends (each forced; a forced backend runs or throws, it never falls back)');
+// Register every built backend first, so a backend is skipped only when its artifact is missing, never because nobody loaded it.
+const notLoaded = new Map();
+for (const variant of ['wasm', 'wasm-simd']) {
+  try {
+    const a = readManifest().artifacts[variant];
+    if (!a) throw new Error(`manifest has no ${variant} artifact`);
+    await loadWasmBackend(variant, { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 }, { force: true });
+  } catch (err) {
+    notLoaded.set(variant, `${err.message} (build with: node packages/dsp-wasm/scripts/build.mjs)`);
+  }
+}
+try {
+  if (!registerNative(() => loadNativeBackend())) throw new Error('addon not available');
+} catch (err) {
+  notLoaded.set('native', `${err.message} (build with: node packages/dsp-node/scripts/build.mjs)`);
+}
+const outDir = `${root}reports/dsp`;
+mkdirSync(outDir, { recursive: true });
 for (const id of ['ts', 'wasm-simd', 'wasm', 'native']) {
+  if (notLoaded.has(id)) {
+    console.log(`  ${id}: NOT RUN. Reason: ${notLoaded.get(id)}`);
+    rows.push(['SKIP', `backend ${id} not loaded`]);
+    continue;
+  }
   try {
     const r = await compileReceiver(graph, file.info, { backend: id }).run(file);
     const problems = compareSpectra(r.outputs, expectClean, e);
     if (r.result.provenance.backend.id !== id) problems.push(`ran ${r.result.provenance.backend.id}, not ${id}`);
     console.log(`  ${id}: ran. ${provenanceLine(r.result.provenance).trim()}`);
     verdict(`backend ${id} matches Python`, problems);
+    const m = runMatrix(id);
+    writeFileSync(
+      `${outDir}/discontinuity-${id}.json`,
+      JSON.stringify({ schema: 'rftk-dsp-discontinuity-result/1', backend: id, passed: m.passed, failed: m.failed, missing: m.missing, total: m.total, missingIds: m.missingIds, failures: m.checks.filter((c) => !c.pass) }, null, 1),
+    );
+    console.log(`  ${id}: discontinuity matrix ${m.passed} passed, ${m.failed} failed, ${m.missing} missing of ${m.total}`);
+    verdict(`backend ${id} discontinuity matrix`, m.failed === 0 && m.missing === 0 ? [] : [`${m.failed} failed, ${m.missing} missing`]);
   } catch (err) {
     console.log(`  ${id}: UNAVAILABLE, not run. Reason: ${err.message}`);
     rows.push(['SKIP', `backend ${id} unavailable`]);

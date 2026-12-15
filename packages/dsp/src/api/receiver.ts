@@ -264,6 +264,7 @@ class RunCore {
   private segment = 0;
   private segStart = 0n;
   private segInput = 0n;
+  private segFirstOut: bigint | null = null;
   private segEmitted = 0n;
   private nextStream: bigint | null = null;
   private lastDisc = 0n;
@@ -354,21 +355,18 @@ class RunCore {
   }
 
   /**
-   * Decimated outputs of the segment that holds `segInput` samples, counted on the grid R1 keeps (absolute index modulo M
-   * from the segment's NCO anchor), not as ceil(input / M): a segment that starts off the grid skips its first samples.
-   * `back` is 0 for the latest segment and 1 for the one before it.
+   * Decimated outputs of the current segment, counted on the grid R1 keeps (absolute index modulo M from the NCO anchor), not as
+   * ceil(input / M): a segment that starts off the grid skips its first samples. `segFirstOut` is read from the pipeline when
+   * the segment opens, so this works after the pipeline is disposed.
    */
-  private segDecimated(back: number): bigint {
-    const segs = this.pipeline.segments;
-    const rec = segs[segs.length - 1 - back];
-    if (!rec) return ceilDiv(this.segInput, this.D);
-    const end = rec.startSample + this.segInput;
-    const first = rec.firstOutputSample;
-    return end > first ? ceilDiv(end - first, this.D) : 0n;
+  private segDecimated(): bigint {
+    if (this.segFirstOut === null) return ceilDiv(this.segInput, this.D);
+    const end = this.segStart + this.segInput;
+    return end > this.segFirstOut ? ceilDiv(end - this.segFirstOut, this.D) : 0n;
   }
 
   private counters(): ReceiverCounters {
-    const segDec = this.segInput === 0n ? 0n : this.segDecimated(0);
+    const segDec = this.segInput === 0n ? 0n : this.segDecimated();
     const tail = segDec - this.segEmitted * this.winSamples;
     return {
       framesIn: this.framesIn,
@@ -394,7 +392,7 @@ class RunCore {
     if (this.ended) return;
     this.ended = true;
     if (this.stopCtl.signal.aborted && this.status !== 'failed' && this.status !== 'completed') this.status = this.userAborted ? 'aborted' : 'stopped';
-    this.pipeline.dispose();
+    // Read counters and the manifest before dispose: an engine-backed pipeline cannot be queried afterwards.
     this.final = {
       runId: this.runId,
       status: this.status,
@@ -405,6 +403,7 @@ class RunCore {
       calibration: this.calibrationNow(),
       manifest: this.pipeline.manifest(),
     };
+    this.pipeline.dispose();
     this.release();
     this.resolveResult(this.final);
   }
@@ -466,13 +465,14 @@ class RunCore {
         const reset = this.pipeline.manifest().counters.discontinuities > countBefore && this.nextStream !== null;
         let rec: DiscontinuityRecord | null = null;
         if (reset) {
-          const segDec = this.segDecimated(1);
+          const segDec = this.segDecimated();
           const dropped = segDec - this.segEmitted * this.winSamples;
           this.samplesDiscarded += dropped;
           this.framesDiscarded += ceilDiv(dropped, this.fft);
           if (dropped > 0n) this.windowsDiscarded += 1n;
           this.segment++;
           this.segStart = frame.startSample;
+          this.segFirstOut = this.pipeline.segments.at(-1)?.firstOutputSample ?? null;
           this.segInput = 0n;
           this.segEmitted = 0n;
           rec = {
@@ -486,7 +486,10 @@ class RunCore {
             firstValidOutputSample: null,
           };
           this.records.push(rec);
-        } else if (this.nextStream === null) this.segStart = frame.startSample;
+        } else if (this.nextStream === null) {
+          this.segStart = frame.startSample;
+          this.segFirstOut = this.pipeline.segments.at(-1)?.firstOutputSample ?? null;
+        }
         this.framesIn++;
         this.samplesIn += count;
         this.segInput += count;
