@@ -11,6 +11,7 @@ use rftk_dsp::format::Format;
 use rftk_dsp::pipeline::Pipeline;
 use rftk_dsp::plan::Config;
 use rftk_dsp::window::Window;
+use rftk_dsp::wire;
 use std::cell::RefCell;
 use std::collections::VecDeque;
 
@@ -27,6 +28,8 @@ const E_FORMAT: i32 = -5;
 const E_RESOURCE: i32 = -6;
 const E_MALFORMED: i32 = -7;
 const E_ABI: i32 = -8;
+const E_RECONFIG: i32 = -9;
+const E_SOURCE: i32 = -10;
 
 struct Buf {
     data: Vec<u128>,
@@ -62,11 +65,14 @@ fn fail(st: &mut State, code: i32, msg: impl Into<String>) -> i32 {
 /// Finds the registered buffer containing [off, off+len) with `align` alignment and returns a raw (ptr, len).
 fn region(st: &State, off: u32, len: usize, align: usize) -> Option<*mut u8> {
     let off = off as usize;
-    if off % align != 0 {
+    if !off.is_multiple_of(align) {
         return None;
     }
     let end = off.checked_add(len)?;
-    st.bufs.iter().find(|b| off >= b.base() && end <= b.base() + b.bytes).map(|_| off as *mut u8)
+    st.bufs
+        .iter()
+        .find(|b| off >= b.base() && end <= b.base() + b.bytes)
+        .map(|_| off as *mut u8)
 }
 
 fn code_of(e: &rftk_dsp::error::DspError) -> i32 {
@@ -77,6 +83,8 @@ fn code_of(e: &rftk_dsp::error::DspError) -> i32 {
         ResourceLimitExceeded(_) => E_RESOURCE,
         MalformedFrame(_) => E_MALFORMED,
         AbiMismatch { .. } => E_ABI,
+        ReconfigurationRequired(_) => E_RECONFIG,
+        SourceFailed(_) => E_SOURCE,
     }
 }
 
@@ -99,9 +107,11 @@ fn win_of(n: u32) -> Option<Window> {
 }
 
 /// Handles are `(gen << 8) | index`, with gen >= 1, so 0 and stale handles are rejected.
-fn slot<'a>(st: &'a mut State, h: u32) -> Option<&'a mut Slot> {
+fn slot(st: &mut State, h: u32) -> Option<&mut Slot> {
     let (idx, gen) = ((h & 0xff) as usize, h >> 8);
-    st.slots.get_mut(idx).filter(|s| s.gen == gen && s.pipe.is_some())
+    st.slots
+        .get_mut(idx)
+        .filter(|s| s.gen == gen && s.pipe.is_some())
 }
 
 #[no_mangle]
@@ -218,19 +228,47 @@ pub extern "C" fn rfw_build_info(dst: u32, cap: u32) -> i32 {
 pub extern "C" fn rfw_pipeline_new(cfg_off: u32, taps_off: u32, ntaps: u32) -> i32 {
     ST.with(|s| {
         let mut st = s.borrow_mut();
-        let (Some(cp), Some(tp)) = (region(&st, cfg_off, 11 * 8, 8), region(&st, taps_off, ntaps as usize * 8, 8)) else {
-            return fail(&mut st, E_RANGE, "config or taps outside registered buffers");
+        let (Some(cp), Some(tp)) = (
+            region(&st, cfg_off, 11 * 8, 8),
+            region(&st, taps_off, ntaps as usize * 8, 8),
+        ) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "config or taps outside registered buffers",
+            );
         };
         let c: Vec<f64> = unsafe { std::slice::from_raw_parts(cp as *const f64, 11) }.to_vec();
-        let taps: Vec<f64> = unsafe { std::slice::from_raw_parts(tp as *const f64, ntaps as usize) }.to_vec();
+        let taps: Vec<f64> =
+            unsafe { std::slice::from_raw_parts(tp as *const f64, ntaps as usize) }.to_vec();
         let whole = |v: f64, max: f64| v.is_finite() && v >= 0.0 && v.fract() == 0.0 && v <= max;
-        if !(whole(c[0], 3.0) && whole(c[4], 65536.0) && whole(c[5], 1.0) && whole(c[6], 1048576.0) && whole(c[7], 2.0) && whole(c[8], 4294967295.0) && whole(c[9], 1048576.0) && whole(c[10], 1.0)) {
-            return fail(&mut st, E_PARAM, "configuration field is not a small non-negative integer");
+        if !(whole(c[0], 3.0)
+            && whole(c[4], 65536.0)
+            && whole(c[5], 1.0)
+            && whole(c[6], 1048576.0)
+            && whole(c[7], 2.0)
+            && whole(c[8], 4294967295.0)
+            && whole(c[9], 1048576.0)
+            && whole(c[10], 1.0))
+        {
+            return fail(
+                &mut st,
+                E_PARAM,
+                "configuration field is not a small non-negative integer",
+            );
         }
         let (Some(format), Some(window)) = (fmt_of(c[0] as u32), win_of(c[7] as u32)) else {
             return fail(&mut st, E_FORMAT, "unknown format or window code");
         };
-        let mut cfg = Config::new(format, c[1], taps, c[4] as usize, c[6] as usize, window, c[8] as u32);
+        let mut cfg = Config::new(
+            format,
+            c[1],
+            taps,
+            c[4] as usize,
+            c[6] as usize,
+            window,
+            c[8] as u32,
+        );
         cfg.mix_hz = c[2];
         cfg.mix_phase_cycles = c[3];
         cfg.high_precision_fir = c[5] != 0.0;
@@ -249,7 +287,11 @@ pub extern "C" fn rfw_pipeline_new(cfg_off: u32, taps_off: u32, ntaps: u32) -> i
         let idx = match st.slots.iter().position(|s| s.pipe.is_none()) {
             Some(i) => i,
             None => {
-                st.slots.push(Slot { gen: 0, pipe: None, out: VecDeque::new() });
+                st.slots.push(Slot {
+                    gen: 0,
+                    pipe: None,
+                    out: VecDeque::new(),
+                });
                 st.slots.len() - 1
             }
         };
@@ -299,6 +341,149 @@ pub extern "C" fn rfw_process(h: u32, src_off: u32, src_len: u32, start: u64) ->
     })
 }
 
+/// Like `rfw_process`, with the stream events that happened immediately before the frame: `ev_len` bytes of 32-byte event
+/// records (see `rftk_dsp::wire`). A frame of `src_len` 0 with one End event closes the stream. Returns queued spectrum frames.
+#[no_mangle]
+pub extern "C" fn rfw_push(
+    h: u32,
+    src_off: u32,
+    src_len: u32,
+    start: u64,
+    ev_off: u32,
+    ev_len: u32,
+) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        let (Some(p), Some(ep)) = (
+            region(&st, src_off, src_len as usize, 1),
+            region(&st, ev_off, ev_len as usize, 8),
+        ) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "input or events outside registered buffers",
+            );
+        };
+        let events = match wire::decode_events(unsafe {
+            std::slice::from_raw_parts(ep as *const u8, ev_len as usize)
+        }) {
+            Ok(e) => e,
+            Err(e) => return fail(&mut st, code_of(&e), e.to_string()),
+        };
+        let Some(sl) = slot(&mut st, h) else {
+            return fail(&mut st, E_HANDLE, "stale or invalid pipeline handle");
+        };
+        let bytes = unsafe { std::slice::from_raw_parts(p as *const u8, src_len as usize) };
+        let pipe = sl.pipe.as_mut().unwrap();
+        match pipe.push(bytes, start, &events) {
+            Ok(_) => {
+                sl.out.extend(pipe.take_outputs());
+                sl.out.len() as i32
+            }
+            Err(e) => fail(&mut st, code_of(&e), e.to_string()),
+        }
+    })
+}
+
+fn write_words(
+    st: &mut State,
+    h: u32,
+    dst: u32,
+    words: impl FnOnce(&rftk_dsp::pipeline::Pipeline) -> Option<Vec<u64>>,
+    n: usize,
+) -> i32 {
+    let Some(p) = region(st, dst, n * 8, 8) else {
+        return fail(st, E_RANGE, "output outside registered buffers");
+    };
+    let Some(sl) = slot(st, h) else {
+        return fail(st, E_HANDLE, "stale or invalid pipeline handle");
+    };
+    match words(sl.pipe.as_ref().unwrap()) {
+        Some(w) => {
+            debug_assert_eq!(w.len(), n);
+            unsafe { std::ptr::copy_nonoverlapping(w.as_ptr(), p as *mut u64, n) };
+            1
+        }
+        None => 0,
+    }
+}
+
+/// Sets the RF centre of the stream before the first frame (`has` 0 = unknown). Segment 0 and later spectra carry it.
+#[no_mangle]
+pub extern "C" fn rfw_set_center(h: u32, has: u32, hz: f64) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        match slot(&mut st, h) {
+            Some(sl) => {
+                sl.pipe
+                    .as_mut()
+                    .unwrap()
+                    .set_center_frequency_hz(if has == 1 { Some(hz) } else { None });
+                0
+            }
+            None => fail(&mut st, E_HANDLE, "stale or invalid pipeline handle"),
+        }
+    })
+}
+
+/// Number of segment records so far.
+#[no_mangle]
+pub extern "C" fn rfw_segment_count(h: u32) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        match slot(&mut st, h) {
+            Some(sl) => sl.pipe.as_ref().unwrap().segments().len() as i32,
+            None => fail(&mut st, E_HANDLE, "stale or invalid pipeline handle"),
+        }
+    })
+}
+
+/// Writes segment record `idx` (`wire::SEGMENT_WORDS` u64 words) to `dst`; returns 1, or 0 when `idx` is out of range.
+#[no_mangle]
+pub extern "C" fn rfw_segment_get(h: u32, idx: u32, dst: u32) -> i32 {
+    ST.with(|s| {
+        write_words(
+            &mut s.borrow_mut(),
+            h,
+            dst,
+            |p| {
+                p.segments()
+                    .get(idx as usize)
+                    .map(|r| wire::encode_segment(r).to_vec())
+            },
+            wire::SEGMENT_WORDS,
+        )
+    })
+}
+
+/// Writes the counters (`wire::COUNTER_WORDS` u64 words) to `dst`.
+#[no_mangle]
+pub extern "C" fn rfw_counters(h: u32, dst: u32) -> i32 {
+    ST.with(|s| {
+        write_words(
+            &mut s.borrow_mut(),
+            h,
+            dst,
+            |p| Some(wire::encode_counters(&p.counters()).to_vec()),
+            wire::COUNTER_WORDS,
+        )
+    })
+}
+
+/// Writes the end report (`wire::END_WORDS` u64 words, first word 0 when no end event was seen) to `dst`.
+#[no_mangle]
+pub extern "C" fn rfw_end_report(h: u32, dst: u32) -> i32 {
+    ST.with(|s| {
+        write_words(
+            &mut s.borrow_mut(),
+            h,
+            dst,
+            |p| Some(wire::encode_end(p.end_report()).to_vec()),
+            wire::END_WORDS,
+        )
+    })
+}
+
 /// Queued spectrum frames.
 #[no_mangle]
 pub extern "C" fn rfw_out_count(h: u32) -> i32 {
@@ -311,13 +496,16 @@ pub extern "C" fn rfw_out_count(h: u32) -> i32 {
     })
 }
 
-/// Pops the oldest spectrum frame: dBFS floats into `dst` (capacity `cap` floats), and meta (u64 x 5: segment, firstSample,
-/// lastSample, framesAveraged, bins). Returns the bin count. A too-small `dst` is an error and the frame stays queued.
+/// Pops the oldest spectrum frame: dBFS floats into `dst` (capacity `cap` floats), and meta (u64 x 8: segment, firstSample,
+/// lastSample, framesAveraged, bins, warmup, hasCentre, centreBits). Returns the bin count. A too-small `dst` is an error and the frame stays queued.
 #[no_mangle]
 pub extern "C" fn rfw_out_pop(h: u32, dst_off: u32, cap: u32, meta_off: u32) -> i32 {
     ST.with(|s| {
         let mut st = s.borrow_mut();
-        let (Some(dp), Some(mp)) = (region(&st, dst_off, cap as usize * 4, 4), region(&st, meta_off, 5 * 8, 8)) else {
+        let (Some(dp), Some(mp)) = (
+            region(&st, dst_off, cap as usize * 4, 4),
+            region(&st, meta_off, wire::SPECTRUM_META_WORDS * 8, 8),
+        ) else {
             return fail(&mut st, E_RANGE, "output outside registered buffers");
         };
         let Some(sl) = slot(&mut st, h) else {
@@ -338,6 +526,10 @@ pub extern "C" fn rfw_out_pop(h: u32, dst_off: u32, cap: u32, meta_off: u32) -> 
             m.add(2).write(f.last_sample);
             m.add(3).write(f.frames_averaged as u64);
             m.add(4).write(f.dbfs.len() as u64);
+            m.add(5).write(f.warmup as u64);
+            m.add(6).write(f.center_frequency_hz.is_some() as u64);
+            m.add(7)
+                .write(f.center_frequency_hz.unwrap_or(0.0).to_bits());
         }
         f.dbfs.len() as i32
     })
@@ -349,7 +541,13 @@ pub extern "C" fn rfw_captured_len(h: u32) -> i32 {
     ST.with(|s| {
         let mut st = s.borrow_mut();
         match slot(&mut st, h) {
-            Some(sl) => sl.pipe.as_ref().unwrap().captured().len().min(i32::MAX as usize) as i32,
+            Some(sl) => sl
+                .pipe
+                .as_ref()
+                .unwrap()
+                .captured()
+                .len()
+                .min(i32::MAX as usize) as i32,
             None => fail(&mut st, E_HANDLE, "stale or invalid pipeline handle"),
         }
     })
@@ -361,7 +559,11 @@ pub extern "C" fn rfw_captured_copy(h: u32, dst_off: u32, cap: u32) -> i32 {
     ST.with(|s| {
         let mut st = s.borrow_mut();
         let Some(dp) = region(&st, dst_off, cap as usize * 4, 4) else {
-            return fail(&mut st, E_RANGE, "capture destination outside registered buffers");
+            return fail(
+                &mut st,
+                E_RANGE,
+                "capture destination outside registered buffers",
+            );
         };
         let Some(sl) = slot(&mut st, h) else {
             return fail(&mut st, E_HANDLE, "stale or invalid pipeline handle");
@@ -395,11 +597,22 @@ pub extern "C" fn rfw_convert(format: u32, src_off: u32, n: u32, dst_off: u32, c
             return fail(&mut st, E_FORMAT, "unknown format code");
         };
         let floats = n as usize / f.component_bytes();
-        if n as usize % f.component_bytes() != 0 || floats > cap as usize {
-            return fail(&mut st, E_RANGE, "conversion length is not whole components or output is too small");
+        if !(n as usize).is_multiple_of(f.component_bytes()) || floats > cap as usize {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "conversion length is not whole components or output is too small",
+            );
         }
-        let (Some(sp), Some(dp)) = (region(&st, src_off, n as usize, 1), region(&st, dst_off, floats * 4, 4)) else {
-            return fail(&mut st, E_RANGE, "conversion buffers outside registered memory");
+        let (Some(sp), Some(dp)) = (
+            region(&st, src_off, n as usize, 1),
+            region(&st, dst_off, floats * 4, 4),
+        ) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "conversion buffers outside registered memory",
+            );
         };
         let (s0, d0) = (sp as usize, dp as usize);
         if s0 < d0 + floats * 4 && d0 < s0 + n as usize {

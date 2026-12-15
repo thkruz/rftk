@@ -17,6 +17,7 @@ pub mod pipeline;
 pub mod plan;
 pub mod spectrum;
 pub mod window;
+pub mod wire;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;

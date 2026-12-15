@@ -61,17 +61,17 @@ def tone(freq_hz, amp, n, phase=0.0):
     return amp * np.exp(1j * (2 * np.pi * freq_hz * k / FS + phase))
 
 
-def pipeline(fmt, raw, mix_hz, win):
+def pipeline(fmt, raw, mix_hz, win, n0=0, skip=0):
     """Full float64 reference: decode -> mix -> FIR -> decimate (phase 0) -> windowed DFT -> power average -> dBFS."""
     n = len(raw) // 2
     x = decode(fmt, raw.astype(np.float64)[0::2]) + 1j * decode(fmt, raw.astype(np.float64)[1::2])
     f = mix_hz / FS
     idx = np.arange(n, dtype=np.float64)
-    ph = idx * f
+    ph = (idx + n0) * f   # n0: samples between the NCO anchor and this segment's first sample (API.md 2.4 R2)
     ph = ph - np.floor(ph)
     mixed = x * np.exp(1j * 2 * np.pi * ph)
     y = lfilter(taps, 1.0, mixed)
-    dec = y[::DEC]
+    dec = y[skip::DEC]  # skip: first output is the next grid index (n - anchor) % DEC == 0 at or after the segment start (R1)
     w = window(win, NFFT)
     sw = w.sum()
     nfr = len(dec) // NFFT
@@ -258,9 +258,9 @@ demo_f[1::2] = demo_sig.imag
 demo_raw = encode(DEMO_FMT, demo_f)               # int16, interleaved I,Q
 
 
-def spectra_of_segment(raw_seg, seg_start):
+def spectra_of_segment(raw_seg, seg_start, n0=0, skip=0):
     """Independent expectation for one contiguous segment: full float64 pipeline, then one averaged spectrum per AVG frames."""
-    _, dec, _, nfr, _ = pipeline(DEMO_FMT, raw_seg, DEMO_MIX, DEMO_WIN)
+    _, dec, _, nfr, _ = pipeline(DEMO_FMT, raw_seg, DEMO_MIX, DEMO_WIN, n0, skip)
     w = window(DEMO_WIN, NFFT)
     sw = w.sum()
     out = []
@@ -276,7 +276,7 @@ def spectra_of_segment(raw_seg, seg_start):
         out.append({
             "peakBin": pk, "peakFreqHz": float((pk if pk < NFFT // 2 else pk - NFFT) * BIN_HZ), "peakDbfs": float(db[pk]),
             "rejectBin": DEMO_REJECT_BIN, "rejectDbfs": float(db[DEMO_REJECT_BIN]),
-            "firstSample": str(seg_start + first * DEC), "lastSample": str(seg_start + (first + AVG * NFFT - 1) * DEC),
+            "firstSample": str(seg_start + skip + first * DEC), "lastSample": str(seg_start + skip + (first + AVG * NFFT - 1) * DEC),
             "dbfs": [float(v) for v in db],
         })
     consumed = nwin * AVG * NFFT
@@ -292,7 +292,13 @@ def gap_expect(announce, drop):
     a = demo_raw[:2 * GAP_AT]
     b = demo_raw[2 * (GAP_AT + drop):]
     b_start = BASE + GAP_AT + (drop if announce != "unknown" else 0)
-    segs = [spectra_of_segment(a, BASE), spectra_of_segment(b, b_start)]
+    if announce == "known":
+        # API.md 2.4 R2: a known loss keeps the NCO anchored to the stream index; R1: decimation stays on the absolute grid.
+        n0 = GAP_AT + drop
+        segs = [spectra_of_segment(a, BASE), spectra_of_segment(b, b_start, n0, (-n0) % DEC)]
+    else:
+        # unknown loss (announced or inferred): the NCO re-anchors at the segment's first sample and the grid restarts there.
+        segs = [spectra_of_segment(a, BASE), spectra_of_segment(b, b_start)]
     return {"announce": announce, "at": GAP_AT, "drop": drop, "segments": segs,
             "spectraEmitted": sum(len(s["spectra"]) for s in segs),
             "samplesIn": len(a) // 2 + len(b) // 2,

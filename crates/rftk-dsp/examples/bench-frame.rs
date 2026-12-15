@@ -37,5 +37,9 @@ fn main() {
     }
     times.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let med = times[times.len() / 2];
-    println!("{{\"frameSamples\":{n},\"frames\":{frames},\"medianUs\":{med:.2},\"p90Us\":{:.2},\"msps\":{:.2}}}", times[times.len() * 9 / 10], n as f64 / med);
+    println!(
+        "{{\"frameSamples\":{n},\"frames\":{frames},\"medianUs\":{med:.2},\"p90Us\":{:.2},\"msps\":{:.2}}}",
+        times[times.len() * 9 / 10],
+        n as f64 / med
+    );
 }
