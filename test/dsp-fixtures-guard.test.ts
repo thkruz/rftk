@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { findStaleArtifacts, fixtureArtifacts, newestMtime } from '../scripts/dsp-stale-guard.ts';
+import { findStaleArtifacts, fixtureArtifacts, newestMtime } from '../scripts/dsp-stale-guard.js';
 
 const scratch = 'D:/code/tmp/rftk-audit/mutcov';
 mkdirSync(scratch, { recursive: true });
