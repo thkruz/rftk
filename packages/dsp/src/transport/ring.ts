@@ -102,6 +102,15 @@ class RingBase {
 }
 
 export class RingProducer extends RingBase {
+  /** True when a `write` would be accepted right now (space, and not aborted or closed). Never counts anything. */
+  hasSpace(): boolean {
+    const w = Atomics.load(this.h, W);
+    const r = Atomics.load(this.h, R);
+    return !this.aborted && Atomics.load(this.h, CLOSED) !== 1 && ((w - r) >>> 0) < this.slots;
+  }
+  get closedOrAborted(): boolean {
+    return this.aborted || Atomics.load(this.h, CLOSED) === 1;
+  }
   /**
    * Copies `bytes` into the next slot. Returns false (and counts the frame and its samples as input loss, once) when the ring
    * is full or aborted/closed. Oversize frames throw: that is a caller bug, not loss.

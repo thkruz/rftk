@@ -7,6 +7,8 @@ export class TransferPool {
   private free: ArrayBuffer[] = [];
   private outstanding = new Map<number, { samples: number }>();
   private nextId = 1;
+  /** Pausable producers parked until a buffer comes back (FIFO). Parking is not loss and is never counted. */
+  private waiters: Array<{ samples: number; resolve: (s: { id: number; buf: ArrayBuffer } | null) => void; off: () => void }> = [];
   lostFrames = 0;
   lostSamples = 0n;
   /** Frames whose buffer was never returned (worker restarted or died); counted when `reset` runs, not before. */
@@ -36,10 +38,47 @@ export class TransferPool {
     this.outstanding.set(id, { samples });
     return { id, buf };
   }
+  /**
+   * Backpressure path for a source that can pause (a file): takes a buffer, or waits for one to come back. Never counts loss.
+   * Resolves null, with nothing taken, when `signal` aborts or the pool is reset (worker gone) while it waits.
+   */
+  acquireWait(samples: number, signal?: AbortSignal): Promise<{ id: number; buf: ArrayBuffer } | null> {
+    if (signal?.aborted) return Promise.resolve(null);
+    if (this.free.length > 0 && this.waiters.length === 0) return Promise.resolve(this.take(samples));
+    return new Promise((resolve) => {
+      const onAbort = () => {
+        this.waiters = this.waiters.filter((x) => x !== w);
+        off();
+        resolve(null);
+      };
+      const off = () => signal?.removeEventListener('abort', onAbort);
+      const w = { samples, resolve, off };
+      signal?.addEventListener('abort', onAbort, { once: true });
+      this.waiters.push(w);
+    });
+  }
+  /** Releases every parked producer with null (stop, abort or worker gone). Nothing is counted. */
+  cancelWaiters(): void {
+    for (const w of this.waiters.splice(0)) {
+      w.off();
+      w.resolve(null);
+    }
+  }
+  private take(samples: number): { id: number; buf: ArrayBuffer } {
+    const buf = this.free.pop()!;
+    const id = this.nextId++;
+    this.outstanding.set(id, { samples });
+    return { id, buf };
+  }
   /** A buffer came back from the Worker. Unknown or duplicate ids are ignored (they must not inflate the pool). */
   release(id: number, buf: ArrayBuffer): boolean {
     if (!this.outstanding.delete(id) || buf.byteLength !== this.bufferBytes || this.free.length >= this.count) return false;
     this.free.push(buf);
+    const w = this.waiters.shift();
+    if (w) {
+      w.off();
+      w.resolve(this.take(w.samples));
+    }
     return true;
   }
   /** Worker gone: buffers still out are lost along with their frames. Counts them once and refills the pool. */
@@ -50,6 +89,7 @@ export class TransferPool {
     this.strandedFrames += frames;
     this.strandedSamples += samples;
     this.outstanding.clear();
+    this.cancelWaiters();
     this.free = [];
     for (let i = 0; i < this.count; i++) this.free.push(new ArrayBuffer(this.bufferBytes));
     return { frames, samples };
