@@ -2,6 +2,7 @@
 // Runs every built production backend (ts, wasm, wasm-simd, native addon) over the reference fixtures, writes one result JSON per
 // backend and checks it with the pinned-python check.py twice: default tolerances and --tight. Metrics the kernels do not cover are
 // reported as missing by design (see examples/dsp/fixture-results.ts); the third run, --tight --require-all, counts them as failures.
+// --rebuild rebuilds the wasm and addon artifacts first; a stale or missing artifact otherwise exits 2 without scoring.
 // Needs RFTK_PY (path to python with numpy) only for the check step; without it the JSON files are still written.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,12 +12,31 @@ import { registerNative } from '../packages/dsp/src/backends/native.js';
 import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
 import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
 import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
+import { findStaleArtifacts, fixtureArtifacts } from './dsp-stale-guard.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fx = `${root}research/dsp-engine/reference/fixtures`;
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : `${root}reports/dsp`;
 const py = process.env.RFTK_PY;
 mkdirSync(outDir, { recursive: true });
+
+// Stale-artifact guard: --rebuild rebuilds the wasm and addon first; otherwise a missing or older-than-source artifact is fatal.
+// Nothing is scored from a stale build (exit 2), so missing metrics can never show up as a score.
+if (process.argv.includes('--rebuild')) {
+  for (const s of ['packages/dsp-wasm/scripts/build.mjs', 'packages/dsp-node/scripts/build.mjs']) {
+    const r = spawnSync(process.execPath, [`${root}${s}`], { cwd: root, stdio: 'inherit' });
+    if (r.status !== 0) {
+      console.error(`fixtures:dsp: rebuild failed (${s})`);
+      process.exit(2);
+    }
+  }
+}
+const stale = findStaleArtifacts(fixtureArtifacts(process.env.RFTK_GUARD_ROOT ?? root)); // env override: guard test only
+if (stale.length) {
+  console.error('fixtures:dsp: refusing to score stale or missing artifacts, no result files written:');
+  for (const p of stale) console.error(`  ${p}`);
+  process.exit(2);
+}
 const manifest = JSON.parse(readFileSync(`${fx}/manifest.json`, 'utf8'));
 
 const ready = ['ts'];

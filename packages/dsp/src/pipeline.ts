@@ -120,10 +120,10 @@ export class Pipeline {
   /** Segment log: one record per reset, in order. */
   get segments(): readonly SegmentRecord[] {
     if (!this.engine) return this.segLog;
-    let k = 0;
-    return this.engine.segments().map((w): SegmentRecord => {
+    // engineEvents holds one entry per boundary (segment k+1), including boundaries inferred without any event.
+    return this.engine.segments().map((w, i): SegmentRecord => {
       const { eventKinds, ...rest } = w;
-      return { ...rest, events: eventKinds.length > 0 ? (this.engineEvents[k++] ?? []) : [] };
+      return { ...rest, events: eventKinds.length > 0 ? (this.engineEvents[i - 1] ?? []) : [] };
     });
   }
   /** Set once an 'end' event has been processed. */
