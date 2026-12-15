@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { DspError, type GraphSpec, type IqFrame } from '@rftk/dsp-types';
-import { MemorySource, compileReceiver, type Source } from '../src/index.js';
+import { describe, expect, it } from 'vitest';
 import { buildGraph, compareSpectra, flatSpectra, loadExpect, loadRawCs16 } from '../../../examples/dsp/demo-lib.js';
+import { compileReceiver, MemorySource, type Source } from '../src/index.js';
 import { tamper } from './api-helpers.js';
 
 const e = loadExpect();
@@ -71,7 +71,11 @@ describe('compile', () => {
   });
   it('rejects a source whose stream does not match the compiled receiver', () => {
     const rx = compileReceiver(graph, info);
-    const other = new MemorySource(Int8Array.from([1, 2, 3, 4]), { format: 'cs8', sampleRateHz: e.graph.sampleRateHz, centerFrequencyHz: null });
+    const other = new MemorySource(Int8Array.from([1, 2, 3, 4]), {
+      format: 'cs8',
+      sampleRateHz: e.graph.sampleRateHz,
+      centerFrequencyHz: null,
+    });
     expect(code(() => rx.start(other))).toBe('ReconfigurationRequired');
     const rate = new MemorySource(raw, { ...info, sampleRateHz: 96000 });
     expect(code(() => rx.start(rate))).toBe('ReconfigurationRequired');
@@ -120,7 +124,7 @@ describe('lifecycle', () => {
   it('stop() ends a started-but-never-iterated run without reading the source', async () => {
     const rx = compileReceiver(graph, info);
     let opened = 0;
-    const src: Source = { ...mem(), info, identity: { adapter: 'probe' }, frames: () => ((opened++, mem().frames())) };
+    const src: Source = { ...mem(), info, identity: { adapter: 'probe' }, frames: () => (opened++, mem().frames()) };
     const h = rx.start(src);
     const r = await h.stop();
     expect(r.status).toBe('stopped');
@@ -203,8 +207,10 @@ describe('lifecycle', () => {
     const rx = compileReceiver(graph, info);
     const h = rx.start(mem());
     await h.collect();
-    expect(await asyncCode(async () => {
-      for await (const _ of h) void _;
-    })).toBe('ReconfigurationRequired');
+    expect(
+      await asyncCode(async () => {
+        for await (const _ of h) void _;
+      }),
+    ).toBe('ReconfigurationRequired');
   });
 });

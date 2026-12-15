@@ -2,14 +2,31 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { ABI_VERSION, type BackendCapabilities, DspError, type DspErrorCode, type IqFormat } from '@rftk/dsp-types';
-import { decodeCounters, decodeEnd, decodeSegment, encodeEvents, SEGMENT_WORDS, wordsOf, type WireCounters, type WireSegment } from '@rftk/dsp-wasm';
 import type { EndReport, StreamEvent } from '@rftk/dsp-types';
+import { ABI_VERSION, type BackendCapabilities, DspError, type DspErrorCode, type IqFormat } from '@rftk/dsp-types';
 import type { ConformanceBackend, ConformancePipeline, WasmPipelineConfig, WasmSpectrum } from '@rftk/dsp-wasm';
+import {
+  decodeCounters,
+  decodeEnd,
+  decodeSegment,
+  encodeEvents,
+  SEGMENT_WORDS,
+  type WireCounters,
+  type WireSegment,
+  wordsOf,
+} from '@rftk/dsp-wasm';
 
 export const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
-interface RawSpectrum { segment: bigint; firstSample: bigint; lastSample: bigint; framesAveraged: number; warmup: boolean; centerFrequencyHz: number | null; dbfs: Float32Array }
+interface RawSpectrum {
+  segment: bigint;
+  firstSample: bigint;
+  lastSample: bigint;
+  framesAveraged: number;
+  warmup: boolean;
+  centerFrequencyHz: number | null;
+  dbfs: Float32Array;
+}
 interface RawPipeline {
   process(data: Uint8Array, start: bigint): number;
   processAsync(data: Uint8Array, start: bigint): Promise<number>;
@@ -33,7 +50,17 @@ interface RawAddon {
   measure(kind: number, iq: Float32Array, params: Float64Array): Float64Array;
 }
 
-const CODES: DspErrorCode[] = ['ReconfigurationRequired', 'SourceFailed', 'InvalidParameter', 'UnsupportedFormat', 'ResourceLimitExceeded', 'MalformedFrame', 'BackendIncompatible', 'Disposed', 'InternalError'];
+const CODES: DspErrorCode[] = [
+  'ReconfigurationRequired',
+  'SourceFailed',
+  'InvalidParameter',
+  'UnsupportedFormat',
+  'ResourceLimitExceeded',
+  'MalformedFrame',
+  'BackendIncompatible',
+  'Disposed',
+  'InternalError',
+];
 /** Rust errors arrive as `Code: message`; map them back to DspError so callers see the same codes as with the other backends. */
 function mapError(e: unknown): never {
   const msg = e instanceof Error ? e.message : String(e);
@@ -91,7 +118,15 @@ export class NativePipelineHandle implements ConformancePipeline {
     return decodeEnd(wordsOf(guard(() => this.p.endReport())));
   }
   drain(): WasmSpectrum[] {
-    return this.p.drain().map((f) => ({ segment: f.segment, firstSample: f.firstSample, lastSample: f.lastSample, framesAveraged: f.framesAveraged, warmup: f.warmup, centerFrequencyHz: f.centerFrequencyHz, dbfs: f.dbfs }));
+    return this.p.drain().map((f) => ({
+      segment: f.segment,
+      firstSample: f.firstSample,
+      lastSample: f.lastSample,
+      framesAveraged: f.framesAveraged,
+      warmup: f.warmup,
+      centerFrequencyHz: f.centerFrequencyHz,
+      dbfs: f.dbfs,
+    }));
   }
   decimated(): Float32Array {
     return this.p.decimated();
@@ -109,8 +144,20 @@ export class NativeBackend implements ConformanceBackend {
   readonly simd = false;
   readonly targetLabel = `native ${process.platform}-${process.arch}`;
   readonly capabilities: BackendCapabilities;
-  constructor(private readonly addon: RawAddon, readonly buildInfo: string, readonly sha256: string) {
-    this.capabilities = { id: 'native', abi: addon.abi(), fftBackend: 'rustfft', fftVersion: '6.4.1', fftSizes: 'any', maxFftSize: 1 << 20, precision: { nco: 'f64', fir: 'f32', firHigh: 'f64', fft: 'f32', accumulator: 'f64' } };
+  constructor(
+    private readonly addon: RawAddon,
+    readonly buildInfo: string,
+    readonly sha256: string,
+  ) {
+    this.capabilities = {
+      id: 'native',
+      abi: addon.abi(),
+      fftBackend: 'rustfft',
+      fftVersion: '6.4.1',
+      fftSizes: 'any',
+      maxFftSize: 1 << 20,
+      precision: { nco: 'f64', fir: 'f32', firHigh: 'f64', fft: 'f32', accumulator: 'f64' },
+    };
   }
   convert(format: IqFormat, wire: Uint8Array): Float32Array {
     return guard(() => this.addon.convert(format, wire));
@@ -122,11 +169,25 @@ export class NativeBackend implements ConformanceBackend {
     return guard(() => this.addon.measure(kind, iq, params));
   }
   createPipeline(cfg: WasmPipelineConfig): NativePipelineHandle {
-    return guard(() => new NativePipelineHandle(new this.addon.NativePipeline({
-      format: cfg.format, sampleRateHz: cfg.sampleRateHz, mixHz: cfg.mixHz, mixPhaseCycles: cfg.mixPhaseCycles ?? 0, taps: Array.from(cfg.taps),
-      decimation: cfg.decimation, highPrecisionFir: !!cfg.highPrecisionFir, fftSize: cfg.fftSize, window: cfg.window, averages: cfg.averages,
-      blockSamples: cfg.blockSamples ?? 4096, captureDecimated: !!cfg.captureDecimated,
-    })));
+    return guard(
+      () =>
+        new NativePipelineHandle(
+          new this.addon.NativePipeline({
+            format: cfg.format,
+            sampleRateHz: cfg.sampleRateHz,
+            mixHz: cfg.mixHz,
+            mixPhaseCycles: cfg.mixPhaseCycles ?? 0,
+            taps: Array.from(cfg.taps),
+            decimation: cfg.decimation,
+            highPrecisionFir: !!cfg.highPrecisionFir,
+            fftSize: cfg.fftSize,
+            window: cfg.window,
+            averages: cfg.averages,
+            blockSamples: cfg.blockSamples ?? 4096,
+            captureDecimated: !!cfg.captureDecimated,
+          }),
+        ),
+    );
   }
 }
 
@@ -139,7 +200,10 @@ export function loadNativeBackend(dir = distDir): NativeBackend {
   try {
     manifest = JSON.parse(readFileSync(`${dir}manifest.json`, 'utf8'));
   } catch (e) {
-    throw new DspError('BackendUnavailable', `native addon is not built (${(e as Error).message}); run 'pnpm --dir packages/dsp-node build:node'`);
+    throw new DspError(
+      'BackendUnavailable',
+      `native addon is not built (${(e as Error).message}); run 'pnpm --dir packages/dsp-node build:node'`,
+    );
   }
   const path = `${dir}${manifest.file}`;
   const sha = createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -150,6 +214,7 @@ export function loadNativeBackend(dir = distDir): NativeBackend {
   } catch (e) {
     throw new DspError('BackendUnavailable', `native addon failed to load: ${(e as Error).message}`);
   }
-  if (addon.abi() !== ABI_VERSION) throw new DspError('BackendIncompatible', `native addon has ABI ${addon.abi()}, host requires ${ABI_VERSION}`);
+  if (addon.abi() !== ABI_VERSION)
+    throw new DspError('BackendIncompatible', `native addon has ABI ${addon.abi()}, host requires ${ABI_VERSION}`);
   return new NativeBackend(addon, addon.buildInfo(), sha);
 }

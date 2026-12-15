@@ -1,30 +1,38 @@
+import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
 import {
   ABI_VERSION,
+  type BackendId,
   DspError,
-  RUN_SCHEMA,
   type EndReport,
   type Hz,
   type IqFrame,
+  RUN_SCHEMA,
+  type RunManifest,
   type SegmentReason,
   type SegmentRecord,
-  type StreamEvent,
-  type RunManifest,
   type SpectrumFrame,
+  type StreamEvent,
 } from '@rftk/dsp-types';
-import { type BackendId } from '@rftk/dsp-types';
-import type { WireCounters, WireSegment, WasmPipelineConfig } from '@rftk/dsp-wasm';
+import type { WasmPipelineConfig, WireCounters, WireSegment } from '@rftk/dsp-wasm';
 import { selectBackend } from './backend.js';
 import { registeredBackend } from './backends/registry.js';
 import { getWasmBackend } from './backends/wasm.js';
 import { type CompiledPlan, compileGraph } from './compile.js';
 import { validateFrame } from './frame.js';
-import { Fir, Nco, Spectrum, convertIq, enbwBins, windowCoefficients } from './kernels.js';
-import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
+import { convertIq, enbwBins, Fir, Nco, Spectrum, windowCoefficients } from './kernels.js';
 
 /** What a non-TS backend (a WASM instance or the napi addon) offers a `Pipeline`: the same kernels behind one handle. */
 export interface BackendEngine {
   push(wire: Uint8Array, startSample: bigint, events?: readonly StreamEvent[]): unknown;
-  drain(): Array<{ segment: bigint; firstSample: bigint; lastSample: bigint; framesAveraged: number; warmup?: boolean; centerFrequencyHz?: number | null; dbfs: Float32Array }>;
+  drain(): Array<{
+    segment: bigint;
+    firstSample: bigint;
+    lastSample: bigint;
+    framesAveraged: number;
+    warmup?: boolean;
+    centerFrequencyHz?: number | null;
+    dbfs: Float32Array;
+  }>;
   decimated(): Float32Array;
   setCenterFrequencyHz(hz: number | null): void;
   segments(): WireSegment[];
@@ -34,7 +42,9 @@ export interface BackendEngine {
   dispose(): void;
 }
 /** A registered backend implementation that can create engines (WasmBackend and NativeBackend both do). */
-export interface EngineFactory { createPipeline(cfg: WasmPipelineConfig): BackendEngine }
+export interface EngineFactory {
+  createPipeline(cfg: WasmPipelineConfig): BackendEngine;
+}
 
 export interface PipelineOptions {
   backend?: 'auto' | BackendId | BackendId[];
@@ -90,12 +100,24 @@ export class Pipeline {
     this.plan = compileGraph(spec, info, { fftSizes: this.selection.capabilities.fftSizes });
     const p = this.plan;
     if (id !== 'ts') {
-      const factory: EngineFactory | undefined = id === 'wasm' || id === 'wasm-simd' ? getWasmBackend(id) : (registeredBackend(id)?.impl as EngineFactory | undefined);
-      if (!factory || typeof factory.createPipeline !== 'function') throw new DspError('BackendUnavailable', `backend '${id}' is registered without an engine factory`);
+      const factory: EngineFactory | undefined =
+        id === 'wasm' || id === 'wasm-simd' ? getWasmBackend(id) : (registeredBackend(id)?.impl as EngineFactory | undefined);
+      if (!factory || typeof factory.createPipeline !== 'function')
+        throw new DspError('BackendUnavailable', `backend '${id}' is registered without an engine factory`);
       this.engine = factory.createPipeline({
-        format: info.format, sampleRateHz: info.sampleRateHz, mixHz: p.mixHz, mixPhaseCycles: p.mixPhaseCycles, taps: p.taps, decimation: p.decimation,
-        highPrecisionFir: p.highPrecisionFir, fftSize: p.fftSize, window: p.window, averages: p.averages, blockSamples: p.blockSamples,
-        captureDecimated: !!options.captureDecimated, maxFrameBytes: 32 << 20,
+        format: info.format,
+        sampleRateHz: info.sampleRateHz,
+        mixHz: p.mixHz,
+        mixPhaseCycles: p.mixPhaseCycles,
+        taps: p.taps,
+        decimation: p.decimation,
+        highPrecisionFir: p.highPrecisionFir,
+        fftSize: p.fftSize,
+        window: p.window,
+        averages: p.averages,
+        blockSamples: p.blockSamples,
+        captureDecimated: !!options.captureDecimated,
+        maxFrameBytes: 32 << 20,
       });
       this.engine.setCenterFrequencyHz(info.centerFrequencyHz);
     }
@@ -215,12 +237,23 @@ export class Pipeline {
           const warmup = first < seg.firstValidOutputSample;
           if (!warmup && seg.firstValidSpectrumSample === null) seg.firstValidSpectrumSample = first;
           out.push({
-            kind: 'spectrum', blockId: p.spectrumBlockId, segment: this.segment,
-            firstSample: first, lastSample: seg.firstOutputSample + s.lastIndex * D,
-            sampleRateHz: p.outputRateHz, binCount: p.fftSize, binWidthHz: this.binWidthHz, enbwBins: this.enbw, window: p.window,
-            dbfs: s.dbfs, framesAveraged: s.framesAveraged, contiguous: this.lastContiguous,
-            validity: { coherent: true, segment: this.segment }, calibration: { state: 'uncalibrated' },
-            warmup, centerFrequencyHz: this.centre,
+            kind: 'spectrum',
+            blockId: p.spectrumBlockId,
+            segment: this.segment,
+            firstSample: first,
+            lastSample: seg.firstOutputSample + s.lastIndex * D,
+            sampleRateHz: p.outputRateHz,
+            binCount: p.fftSize,
+            binWidthHz: this.binWidthHz,
+            enbwBins: this.enbw,
+            window: p.window,
+            dbfs: s.dbfs,
+            framesAveraged: s.framesAveraged,
+            contiguous: this.lastContiguous,
+            validity: { coherent: true, segment: this.segment },
+            calibration: { state: 'uncalibrated' },
+            warmup,
+            centerFrequencyHz: this.centre,
           });
         });
         this.decIndex += BigInt(m);
@@ -248,14 +281,27 @@ export class Pipeline {
         this.engineEvents.push([...events]);
       }
       const p = this.plan;
-      return engine.drain().map((s): SpectrumFrame => ({
-        kind: 'spectrum', blockId: p.spectrumBlockId, segment: Number(s.segment),
-        firstSample: s.firstSample, lastSample: s.lastSample,
-        sampleRateHz: p.outputRateHz, binCount: p.fftSize, binWidthHz: this.binWidthHz, enbwBins: this.enbw, window: p.window,
-        dbfs: s.dbfs, framesAveraged: s.framesAveraged, contiguous: !boundary,
-        validity: { coherent: true, segment: Number(s.segment) }, calibration: { state: 'uncalibrated' },
-        warmup: s.warmup ?? false, centerFrequencyHz: s.centerFrequencyHz ?? null,
-      }));
+      return engine.drain().map(
+        (s): SpectrumFrame => ({
+          kind: 'spectrum',
+          blockId: p.spectrumBlockId,
+          segment: Number(s.segment),
+          firstSample: s.firstSample,
+          lastSample: s.lastSample,
+          sampleRateHz: p.outputRateHz,
+          binCount: p.fftSize,
+          binWidthHz: this.binWidthHz,
+          enbwBins: this.enbw,
+          window: p.window,
+          dbfs: s.dbfs,
+          framesAveraged: s.framesAveraged,
+          contiguous: !boundary,
+          validity: { coherent: true, segment: Number(s.segment) },
+          calibration: { state: 'uncalibrated' },
+          warmup: s.warmup ?? false,
+          centerFrequencyHz: s.centerFrequencyHz ?? null,
+        }),
+      );
     } finally {
       frame?.release?.();
     }
@@ -271,12 +317,21 @@ export class Pipeline {
     const pendDec = BigInt(pend.fftFrames * this.plan.fftSize + pend.windowSamples);
     const firstInput = seg.firstOutputSample + (this.decIndex - pendDec) * D;
     return {
-      spectra: open ? 1 : 0, fftFrames: pend.fftFrames, windowSamples: pend.windowSamples,
+      spectra: open ? 1 : 0,
+      fftFrames: pend.fftFrames,
+      windowSamples: pend.windowSamples,
       inputSamples: open && this.expectedNext !== null ? this.expectedNext - firstInput : 0n,
     };
   }
 
-  private openSegment(reason: SegmentReason, events: readonly StreamEvent[], start: bigint, reanchor: boolean, centre: Hz | null, d: SegmentRecord['discarded']): void {
+  private openSegment(
+    reason: SegmentReason,
+    events: readonly StreamEvent[],
+    start: bigint,
+    reanchor: boolean,
+    centre: Hz | null,
+    d: SegmentRecord['discarded'],
+  ): void {
     const p = this.plan;
     const D = BigInt(p.decimation);
     if (reason !== 'start') this.segment++;
@@ -294,15 +349,28 @@ export class Pipeline {
     const warm = start + BigInt(p.taps.length - 1);
     const firstValid = warm <= firstOut ? firstOut : firstOut + ((warm - firstOut + D - 1n) / D) * D;
     this.segLog.push({
-      segment: this.segment, reason, events: [...events], startSample: start, ncoAnchor: reanchor ? 'phase0' : 'index',
-      centerFrequencyHz: centre, firstOutputSample: firstOut, firstValidOutputSample: firstValid, firstValidSpectrumSample: null, discarded: d,
+      segment: this.segment,
+      reason,
+      events: [...events],
+      startSample: start,
+      ncoAnchor: reanchor ? 'phase0' : 'index',
+      centerFrequencyHz: centre,
+      firstOutputSample: firstOut,
+      firstValidOutputSample: firstValid,
+      firstValidSpectrumSample: null,
+      discarded: d,
     });
   }
 
   /** End of stream: an unfinished spectrum is discarded (policy 'discard'), counted, never zero-padded. */
   private finish(): SpectrumFrame[] {
     const d = this.discardPending();
-    this.ended = { policy: 'discard', discardedFftFrames: d.fftFrames, discardedWindowSamples: d.windowSamples, discardedInputSamples: d.inputSamples };
+    this.ended = {
+      policy: 'discard',
+      discardedFftFrames: d.fftFrames,
+      discardedWindowSamples: d.windowSamples,
+      discardedInputSamples: d.inputSamples,
+    };
     return [];
   }
 
@@ -319,18 +387,33 @@ export class Pipeline {
       graphSha256: this.plan.graphSha256,
       apiLevel: ABI_VERSION,
       backend: {
-        id: c.id, abi: c.abi, fftBackend: c.fftBackend, ...(c.fftVersion ? { fftVersion: c.fftVersion } : {}), precision: c.precision,
+        id: c.id,
+        abi: c.abi,
+        fftBackend: c.fftBackend,
+        ...(c.fftVersion ? { fftVersion: c.fftVersion } : {}),
+        precision: c.precision,
         selection: { requested: this.selection.requested, reason: this.selection.reason },
       },
       source: {
-        ...(this.info.label !== undefined ? { label: this.info.label } : {}), format: this.info.format, sampleRateHz: this.info.sampleRateHz,
-        centerFrequencyHz: this.info.centerFrequencyHz, ...(this.options.inputSha256 ? { inputSha256: this.options.inputSha256 } : {}),
+        ...(this.info.label !== undefined ? { label: this.info.label } : {}),
+        format: this.info.format,
+        sampleRateHz: this.info.sampleRateHz,
+        centerFrequencyHz: this.info.centerFrequencyHz,
+        ...(this.options.inputSha256 ? { inputSha256: this.options.inputSha256 } : {}),
       },
       calibration: { state: 'uncalibrated' },
-      counters: this.engine ? this.engine.counters() : {
-        framesProcessed: this.frames, samplesProcessed: this.samples, firstSample: this.firstSample, nextSample: this.expectedNext,
-        discontinuities: this.discontinuities, lostSamplesKnown: this.lostKnown, unknownLossEvents: this.unknownLoss, spectraEmitted: this.emitted,
-      },
+      counters: this.engine
+        ? this.engine.counters()
+        : {
+            framesProcessed: this.frames,
+            samplesProcessed: this.samples,
+            firstSample: this.firstSample,
+            nextSample: this.expectedNext,
+            discontinuities: this.discontinuities,
+            lostSamplesKnown: this.lostKnown,
+            unknownLossEvents: this.unknownLoss,
+            spectraEmitted: this.emitted,
+          },
     };
   }
 }

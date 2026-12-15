@@ -1,12 +1,16 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
 import { Pipeline } from '@rftk/dsp';
+import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
+import { describe, expect, it } from 'vitest';
 import { createSigmfSource, createSigmfSourceFromParts, parseDatetimeNs, parseSigmf } from '../src/index.js';
 import { code, collector, cu8Ramp, drain } from './util.js';
 
-const meta = (g: Record<string, unknown> = {}, captures: unknown[] = [{ 'core:sample_start': 0 }], extra: Record<string, unknown> = {}) => ({
+const meta = (
+  g: Record<string, unknown> = {},
+  captures: unknown[] = [{ 'core:sample_start': 0 }],
+  extra: Record<string, unknown> = {},
+) => ({
   global: { 'core:datatype': 'cu8', 'core:version': '1.2.6', 'core:sample_rate': 1000, ...g },
   captures,
   annotations: [],
@@ -41,7 +45,10 @@ describe('SigMF reader: positions, clocks and absent fields', () => {
 
   it('keeps capture time, stream index and host arrival apart: origin is the datetime minus the index time', async () => {
     // sample_start 4 at 1000 Hz: index 4 is 4 ms after index 0, so index 0 is T0 - 4 ms.
-    const s = open(meta({}, [{ 'core:sample_start': 4, 'core:datetime': '2026-01-01T00:00:00.000000000Z', 'core:frequency': 100e6 }]), cu8Ramp(10));
+    const s = open(
+      meta({}, [{ 'core:sample_start': 4, 'core:datetime': '2026-01-01T00:00:00.000000000Z', 'core:frequency': 100e6 }]),
+      cu8Ramp(10),
+    );
     expect(s.info.originNs).toBe(T0 - 4_000_000n);
     expect(s.info.centerFrequencyHz).toBe(100e6);
     expect(s.segments[0]!.datetimeNs).toBe(T0);
@@ -53,22 +60,36 @@ describe('SigMF reader: positions, clocks and absent fields', () => {
     expect(parseDatetimeNs('2026-01-01T00:00:00Z')).toBe(T0);
     expect(parseDatetimeNs('2026-01-01T00:00:00.123456789Z')).toBe(T0 + 123456789n);
     expect(parseDatetimeNs('2026-01-01T00:00:00.5Z')).toBe(T0 + 500_000_000n);
-    for (const b of ['2026-01-01T00:00:00', '2026-01-01T00:00:00+01:00', '2026-13-01T00:00:00Z', '2026-02-30T00:00:00Z', '2026-01-01T24:00:00Z', '2026-01-01T00:00:00.1234567891Z', 'yesterday'])
+    for (const b of [
+      '2026-01-01T00:00:00',
+      '2026-01-01T00:00:00+01:00',
+      '2026-13-01T00:00:00Z',
+      '2026-02-30T00:00:00Z',
+      '2026-01-01T24:00:00Z',
+      '2026-01-01T00:00:00.1234567891Z',
+      'yesterday',
+    ])
       expect(() => parseDatetimeNs(b), b).toThrow(/core:datetime/);
   });
 
   it('flags a datetime that disagrees with the sample-index step, without changing loss', () => {
-    const d = parseSigmf(meta({}, [
-      { 'core:sample_start': 0, 'core:datetime': '2026-01-01T00:00:00Z' },
-      { 'core:sample_start': 10, 'core:datetime': '2026-01-01T00:00:00.050Z' }, // index says 10 ms; datetime says 50 ms
-    ]));
+    const d = parseSigmf(
+      meta({}, [
+        { 'core:sample_start': 0, 'core:datetime': '2026-01-01T00:00:00Z' },
+        { 'core:sample_start': 10, 'core:datetime': '2026-01-01T00:00:00.050Z' }, // index says 10 ms; datetime says 50 ms
+      ]),
+    );
     expect(d.info.provenance.clockMismatchNs).toEqual([{ segment: 1, ns: 40_000_000n }]);
     expect(d.segments[1]!.lostBefore).toBe(0n);
   });
 });
 
 describe('SigMF reader: several captures', () => {
-  const two = (a: Record<string, unknown>, b: Record<string, unknown>) => meta({}, [{ 'core:sample_start': 0, ...a }, { 'core:sample_start': 5, ...b }]);
+  const two = (a: Record<string, unknown>, b: Record<string, unknown>) =>
+    meta({}, [
+      { 'core:sample_start': 0, ...a },
+      { 'core:sample_start': 5, ...b },
+    ]);
 
   it('unchanged tuning: a metadata boundary alone is not a retune and not a discontinuity', async () => {
     const s = open(two({ 'core:frequency': 100e6 }, { 'core:frequency': 100e6 }), cu8Ramp(10));
@@ -79,9 +100,18 @@ describe('SigMF reader: several captures', () => {
     const info: IqStreamInfo = { format: 'cu8', sampleRateHz: 1000, centerFrequencyHz: 100e6 };
     const spec: GraphSpec = {
       schema: 'rftk-dsp-graph/1',
-      blocks: [{ id: 'cv', kind: 'convert' }, { id: 'mix', kind: 'nco-mix', freqHz: 0 }, { id: 'lp', kind: 'fir', taps: [1], decimation: 1 },
-        { id: 'sp', kind: 'spectrum', size: 4, window: 'rect', averaging: { mode: 'none' }, detector: 'power-average' }],
-      edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }], outputs: ['sp'],
+      blocks: [
+        { id: 'cv', kind: 'convert' },
+        { id: 'mix', kind: 'nco-mix', freqHz: 0 },
+        { id: 'lp', kind: 'fir', taps: [1], decimation: 1 },
+        { id: 'sp', kind: 'spectrum', size: 4, window: 'rect', averaging: { mode: 'none' }, detector: 'power-average' },
+      ],
+      edges: [
+        { from: 'cv.out', to: 'mix.in' },
+        { from: 'mix.out', to: 'lp.in' },
+        { from: 'lp.out', to: 'sp.in' },
+      ],
+      outputs: ['sp'],
     };
     const p = new Pipeline(spec, info, { backend: 'ts' });
     const spectra = c.frames.flatMap((f) => p.push(f));
@@ -110,27 +140,46 @@ describe('SigMF reader: several captures', () => {
   });
 
   it('a global_index jump is a known file-gap loss; with a retune both are kept in order', async () => {
-    const m = meta({}, [{ 'core:sample_start': 0, 'core:frequency': 1 }, { 'core:sample_start': 5, 'core:global_index': 505, 'core:frequency': 2 }]);
+    const m = meta({}, [
+      { 'core:sample_start': 0, 'core:frequency': 1 },
+      { 'core:sample_start': 5, 'core:global_index': 505, 'core:frequency': 2 },
+    ]);
     const c = await drain(open(m, cu8Ramp(10)));
     const second = c.frames[1]!;
     expect(second.startSample).toBe(505n);
-    expect(second.events).toEqual([{ kind: 'loss', count: 'known', lostSamples: 500n, cause: 'file-gap' }, { kind: 'retune', centerFrequencyHz: 2 }]);
+    expect(second.events).toEqual([
+      { kind: 'loss', count: 'known', lostSamples: 500n, cause: 'file-gap' },
+      { kind: 'retune', centerFrequencyHz: 2 },
+    ]);
     const s = open(m, cu8Ramp(10));
     await drain(s);
     expect(s.stats.samplesLost).toBe(500n);
   });
 
   it('a global_index that goes backwards is invalid', () => {
-    expect(() => parseSigmf(meta({}, [{ 'core:sample_start': 0, 'core:global_index': 100 }, { 'core:sample_start': 5, 'core:global_index': 102 }]))).toThrow(/backwards/);
+    expect(() =>
+      parseSigmf(
+        meta({}, [
+          { 'core:sample_start': 0, 'core:global_index': 100 },
+          { 'core:sample_start': 5, 'core:global_index': 102 },
+        ]),
+      ),
+    ).toThrow(/backwards/);
   });
 
   it('seek into a later capture and backward; a seek into a lost gap is refused', async () => {
-    const m = meta({}, [{ 'core:sample_start': 0, 'core:frequency': 1 }, { 'core:sample_start': 5, 'core:global_index': 505, 'core:frequency': 2 }]);
+    const m = meta({}, [
+      { 'core:sample_start': 0, 'core:frequency': 1 },
+      { 'core:sample_start': 5, 'core:global_index': 505, 'core:frequency': 2 },
+    ]);
     const s = open(m, cu8Ramp(10), { frameSamples: 3 });
     await s.seek!(507n);
     const c = await drain(s);
     expect(c.frames[0]!.startSample).toBe(507n);
-    expect(c.frames[0]!.events).toEqual([{ kind: 'seek', toSample: 507n, indexAuthoritative: true }, { kind: 'retune', centerFrequencyHz: 2 }]);
+    expect(c.frames[0]!.events).toEqual([
+      { kind: 'seek', toSample: 507n, indexAuthoritative: true },
+      { kind: 'retune', centerFrequencyHz: 2 },
+    ]);
     const bad = open(m, cu8Ramp(10));
     await bad.seek!(300n);
     expect((await drain(bad)).error?.code).toBe('InvalidParameter');
@@ -146,7 +195,9 @@ describe('SigMF reader: rejected input', () => {
     expect(() => parseSigmf(need({ 'core:version': '1.2.6' }))).toThrow(/core:datatype/);
     expect(() => parseSigmf(need({ 'core:version': '1.2.6', 'core:datatype': 'cu8' }))).toThrow(/sample_rate/);
     expect(() => parseSigmf(meta({}, [{ 'core:frequency': 1 }]))).toThrow(/sample_start/);
-    expect(parseSigmf(need({ 'core:version': '1.2.6', 'core:datatype': 'cu8' }), { overrides: { sampleRateHz: 2e6 } }).sampleRateHz).toBe(2e6);
+    expect(parseSigmf(need({ 'core:version': '1.2.6', 'core:datatype': 'cu8' }), { overrides: { sampleRateHz: 2e6 } }).sampleRateHz).toBe(
+      2e6,
+    );
   });
   it('invalid metadata', () => {
     const t = (m: unknown, re: RegExp, o = {}) => expect(() => parseSigmf(m, o)).toThrow(re);
@@ -168,13 +219,27 @@ describe('SigMF reader: rejected input', () => {
   it('unsupported formats carry UnsupportedFormat', () => {
     const c = (g: Record<string, unknown>) => code(() => parseSigmf(meta(g)));
     return Promise.all([
-      c({ 'core:version': '2.0.0' }), c({ 'core:datatype': 'rf32_le' }), c({ 'core:datatype': 'cf64_le' }), c({ 'core:datatype': 'ci32_le' }),
-      c({ 'core:datatype': 'cu16_le' }), c({ 'core:datatype': 'cf32_be' }), c({ 'core:datatype': 'cu32_le' }), c({ 'core:num_channels': 2 }),
-      c({ 'core:dataset': 'x.bin' }), c({ 'core:header_bytes': 4 }), c({ 'core:extensions': [{ name: 'x', version: '1', optional: false }] }),
+      c({ 'core:version': '2.0.0' }),
+      c({ 'core:datatype': 'rf32_le' }),
+      c({ 'core:datatype': 'cf64_le' }),
+      c({ 'core:datatype': 'ci32_le' }),
+      c({ 'core:datatype': 'cu16_le' }),
+      c({ 'core:datatype': 'cf32_be' }),
+      c({ 'core:datatype': 'cu32_le' }),
+      c({ 'core:num_channels': 2 }),
+      c({ 'core:dataset': 'x.bin' }),
+      c({ 'core:header_bytes': 4 }),
+      c({ 'core:extensions': [{ name: 'x', version: '1', optional: false }] }),
     ]).then((r) => expect(r).toEqual(Array(11).fill('UnsupportedFormat')));
   });
   it('maps the four readable datatypes and keeps optional extensions in the provenance', () => {
-    for (const [dt, f] of [['cf32_le', 'cf32'], ['ci16_le', 'cs16'], ['ci8', 'cs8'], ['cu8', 'cu8']] as const) expect(parseSigmf(meta({ 'core:datatype': dt })).format).toBe(f);
+    for (const [dt, f] of [
+      ['cf32_le', 'cf32'],
+      ['ci16_le', 'cs16'],
+      ['ci8', 'cs8'],
+      ['cu8', 'cu8'],
+    ] as const)
+      expect(parseSigmf(meta({ 'core:datatype': dt })).format).toBe(f);
     const d = parseSigmf(meta({ 'core:extensions': [{ name: 'x', version: '1', optional: true }], 'core:hw': 'rig' }));
     expect(d.info.provenance.extensions?.length).toBe(1);
     expect(d.info.provenance.meta).toEqual({ 'core:hw': 'rig' });
@@ -191,14 +256,20 @@ describe('SigMF reader: rejected input', () => {
     expect(t.stats.truncatedBytes).toBe(1n);
   });
   it('captures past the end of the data are invalid; metadata_only has no samples to read', async () => {
-    expect(await code(() => open(meta({}, [{ 'core:sample_start': 0 }, { 'core:sample_start': 50 }]), cu8Ramp(10)).start(collector()))).toBe('InvalidParameter');
+    expect(
+      await code(() => open(meta({}, [{ 'core:sample_start': 0 }, { 'core:sample_start': 50 }]), cu8Ramp(10)).start(collector())),
+    ).toBe('InvalidParameter');
     expect(await code(() => open(meta({ 'core:metadata_only': true }), cu8Ramp(10)).start(collector()))).toBe('UnsupportedOperation');
   });
   it('verifies core:sha512 on request', async () => {
     const bytes = cu8Ramp(8);
     const h = createHash('sha512').update(bytes).digest('hex');
     expect((await drain(open(meta({ 'core:sha512': h }), bytes, { verifySha512: true }))).error).toBeNull();
-    expect(await code(() => open(meta({ 'core:sha512': h.replace(/^./, h[0] === '0' ? '1' : '0') }), bytes, { verifySha512: true }).start(collector()))).toBe('SourceFailed');
+    expect(
+      await code(() =>
+        open(meta({ 'core:sha512': h.replace(/^./, h[0] === '0' ? '1' : '0') }), bytes, { verifySha512: true }).start(collector()),
+      ),
+    ).toBe('SourceFailed');
     expect(await code(() => open(meta(), bytes, { verifySha512: true }).start(collector()))).toBe('InvalidParameter');
   });
 });
@@ -208,7 +279,10 @@ describe('SigMF reader: files on disk', () => {
     const dir = 'D:/code/tmp/rftk-audit/ovn-src/sigmf-disk';
     mkdirSync(dir, { recursive: true });
     try {
-      writeFileSync(`${dir}/cap.sigmf-meta`, JSON.stringify(meta({ 'core:datatype': 'ci8' }, [{ 'core:sample_start': 0, 'core:frequency': 433.92e6 }])));
+      writeFileSync(
+        `${dir}/cap.sigmf-meta`,
+        JSON.stringify(meta({ 'core:datatype': 'ci8' }, [{ 'core:sample_start': 0, 'core:frequency': 433.92e6 }])),
+      );
       writeFileSync(`${dir}/cap.sigmf-data`, Uint8Array.from([0x80, 0x7f, 0x00, 0x01]));
       const s = await createSigmfSource(`${dir}/cap.sigmf-meta`);
       const c = await drain(s);

@@ -1,12 +1,22 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { runConformance } from '@rftk/dsp-wasm';
 import { describe, expect, it } from 'vitest';
-import { compareToReference, runConformance } from '@rftk/dsp-wasm';
 import { loadNativeBackend } from '../src/index.js';
 
 const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('../../../conformance/dsp/phase1-cases.json', import.meta.url)), 'utf8'));
 const be = loadNativeBackend();
-const cfg = { format: 'cu8' as const, sampleRateHz: 1e6, mixHz: 0, taps: [1], decimation: 1, fftSize: 64, window: 'hann' as const, averages: 1, maxFrameBytes: 1 << 20 };
+const cfg = {
+  format: 'cu8' as const,
+  sampleRateHz: 1e6,
+  mixHz: 0,
+  taps: [1],
+  decimation: 1,
+  fftSize: 64,
+  window: 'hann' as const,
+  averages: 1,
+  maxFrameBytes: 1 << 20,
+};
 
 describe('native addon', () => {
   it('runs the shared conformance cases and reports the same check IDs as the Rust binary', () => {

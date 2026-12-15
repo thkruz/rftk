@@ -2,7 +2,10 @@ import { DspError } from '@rftk/dsp-types';
 import { WasmBackend, type WasmVariant } from '@rftk/dsp-wasm';
 import { registerBackend, registeredBackend } from './registry.js';
 
-export interface WasmSource { bytes: Uint8Array; expectedSha256?: string }
+export interface WasmSource {
+  bytes: Uint8Array;
+  expectedSha256?: string;
+}
 
 /**
  * Loads one WASM variant and registers it with backend selection. A load failure registers the variant as unavailable with the
@@ -23,6 +26,7 @@ export async function loadWasmBackend(variant: WasmVariant, src: WasmSource, opt
 /** The loaded implementation behind a wasm id, or a thrown BackendUnavailable that carries the recorded reason. */
 export function getWasmBackend(variant: WasmVariant): WasmBackend {
   const r = registeredBackend(variant);
-  if (!r?.available || !(r.impl instanceof WasmBackend)) throw new DspError('BackendUnavailable', `backend '${variant}' is not loaded: ${r?.reason ?? 'call loadWasmBackend first'}`);
+  if (!r?.available || !(r.impl instanceof WasmBackend))
+    throw new DspError('BackendUnavailable', `backend '${variant}' is not loaded: ${r?.reason ?? 'call loadWasmBackend first'}`);
   return r.impl;
 }

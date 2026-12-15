@@ -5,9 +5,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
-import { DspError, parseJson, type GraphSpec, type IqFrame, type IqStreamInfo, type StreamEvent } from '@rftk/dsp-types';
 import { Pipeline } from '@rftk/dsp';
+import { type DspError, type GraphSpec, type IqFrame, type IqStreamInfo, parseJson, type StreamEvent } from '@rftk/dsp-types';
+import { describe, expect, it } from 'vitest';
 
 type Big = bigint | number;
 interface Case {
@@ -18,16 +18,33 @@ interface Case {
   end: { fftFrames: number; windowSamples: number; inputSamples: Big } | null;
   frames: Array<{ start: Big; count: number; events: Array<Record<string, unknown>>; data: number[] }>;
   segments: Array<{
-    segment: number; startSample: Big; ncoAnchor: string; centre: number | null; firstOutputSample: Big; firstValidOutputSample: Big;
-    firstValidSpectrumSample: Big | null; discarded: { spectra: number; fftFrames: number; windowSamples: number; inputSamples: Big }; eventKinds: string[];
+    segment: number;
+    startSample: Big;
+    ncoAnchor: string;
+    centre: number | null;
+    firstOutputSample: Big;
+    firstValidOutputSample: Big;
+    firstValidSpectrumSample: Big | null;
+    discarded: { spectra: number; fftFrames: number; windowSamples: number; inputSamples: Big };
+    eventKinds: string[];
   }>;
   spectra: Array<{ segment: number; first: Big; last: Big; warmup: boolean; centre: number | null; power: number[] }>;
   decimated: Array<[number, number]>;
   counters: Record<string, Big | null>;
 }
-const file = parseJson<{ graph: { format: 'cs16'; sampleRateHz: number; centerFrequencyHz: number; mixHz: number; phaseRad: number; taps: number[]; decimation: number; fftSize: number }; cases: Case[] }>(
-  readFileSync(fileURLToPath(new URL('../../../conformance/dsp/discontinuity-cases.json', import.meta.url)), 'utf8'),
-);
+const file = parseJson<{
+  graph: {
+    format: 'cs16';
+    sampleRateHz: number;
+    centerFrequencyHz: number;
+    mixHz: number;
+    phaseRad: number;
+    taps: number[];
+    decimation: number;
+    fftSize: number;
+  };
+  cases: Case[];
+}>(readFileSync(fileURLToPath(new URL('../../../conformance/dsp/discontinuity-cases.json', import.meta.url)), 'utf8'));
 const g = file.graph;
 const B = (v: Big | null | undefined): bigint => BigInt(v as Big);
 
@@ -40,19 +57,27 @@ const spec = (avg: number, window: 'hann' | 'rect'): GraphSpec => ({
     { id: 'lp', kind: 'fir', taps: g.taps, decimation: g.decimation, precision: 'high' },
     { id: 'sp', kind: 'spectrum', size: g.fftSize, window, averaging: { mode: 'linear', frames: avg }, detector: 'power-average' },
   ],
-  edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+  edges: [
+    { from: 'cv.out', to: 'mix.in' },
+    { from: 'mix.out', to: 'lp.in' },
+    { from: 'lp.out', to: 'sp.in' },
+  ],
   outputs: ['sp'],
 });
 
 const toEvent = (e: Record<string, unknown>): StreamEvent => {
-  if (e.kind === 'loss' && e.count === 'known') return { kind: 'loss', count: 'known', lostSamples: B(e.lostSamples as Big), cause: e.cause as 'file-gap' };
+  if (e.kind === 'loss' && e.count === 'known')
+    return { kind: 'loss', count: 'known', lostSamples: B(e.lostSamples as Big), cause: e.cause as 'file-gap' };
   if (e.kind === 'loss') return { kind: 'loss', count: 'unknown', cause: e.cause as 'usb-drop' };
   if (e.kind === 'seek') return { kind: 'seek', toSample: B(e.toSample as Big), indexAuthoritative: e.indexAuthoritative as boolean };
   if (e.kind === 'retune') return { kind: 'retune', centerFrequencyHz: e.centerFrequencyHz as number | null };
   return e as unknown as StreamEvent;
 };
 const frameOf = (f: Case['frames'][number]): IqFrame => ({
-  data: Int16Array.from(f.data), count: f.count, startSample: B(f.start), ...(f.events.length ? { events: f.events.map(toEvent) } : {}),
+  data: Int16Array.from(f.data),
+  count: f.count,
+  startSample: B(f.start),
+  ...(f.events.length ? { events: f.events.map(toEvent) } : {}),
 });
 const endFrame = (at: bigint): IqFrame => ({ data: new Int16Array(0), count: 0, startSample: at, events: [{ kind: 'end' }] });
 
@@ -67,7 +92,9 @@ describe('discontinuity matrix against the Python model', () => {
   it('the case file has both the small and the beyond-2^53 variants', () => {
     expect(file.cases.length).toBe(38);
     expect(file.cases.some((c) => B(c.frames[0]!.start) > 2n ** 60n)).toBe(true);
-    expect(file.cases.some((c) => c.frames.some((f) => f.events.some((e) => e.kind === 'loss' && B(e.lostSamples as Big) > 2n ** 53n)))).toBe(true);
+    expect(
+      file.cases.some((c) => c.frames.some((f) => f.events.some((e) => e.kind === 'loss' && B(e.lostSamples as Big) > 2n ** 53n))),
+    ).toBe(true);
   });
 
   for (const c of file.cases) {
@@ -154,7 +181,10 @@ describe('discontinuity matrix against the Python model', () => {
 // ---- hand-derived cases ------------------------------------------------------------------------------------------------
 const small = spec(1, 'rect');
 const mkFrame = (n: number, start: bigint, events?: StreamEvent[]): IqFrame => ({
-  data: new Int16Array(2 * n).fill(1000), count: n, startSample: start, ...(events ? { events } : {}),
+  data: new Int16Array(2 * n).fill(1000),
+  count: n,
+  startSample: start,
+  ...(events ? { events } : {}),
 });
 
 describe('named hand-derived matrix rows', () => {
@@ -189,7 +219,9 @@ describe('named hand-derived matrix rows', () => {
   it('a known loss count that disagrees with the index is rejected rather than silently advancing the NCO', () => {
     const p = new Pipeline(small, info, { backend: 'ts' });
     p.push(mkFrame(10, 0n));
-    expect(() => p.push(mkFrame(10, 30n, [{ kind: 'loss', count: 'known', lostSamples: 5n, cause: 'file-gap' }]))).toThrow(/known loss count/);
+    expect(() => p.push(mkFrame(10, 30n, [{ kind: 'loss', count: 'known', lostSamples: 5n, cause: 'file-gap' }]))).toThrow(
+      /known loss count/,
+    );
   });
 
   it('rate change requires reconfiguration, leaves buffered state alone and the old pipeline keeps the old rate', () => {
@@ -214,7 +246,12 @@ describe('named hand-derived matrix rows', () => {
     const p = new Pipeline(spec(2, 'rect'), info, { backend: 'ts' });
     // 8-point FFT, decimation 3, average of 2: a spectrum needs 48 input samples. 30 before the boundary, 60 after.
     const before = p.push(mkFrame(30, 0n));
-    const after = p.push(mkFrame(60, 40n, [{ kind: 'loss', count: 'known', lostSamples: 10n, cause: 'overrun' }, { kind: 'retune', centerFrequencyHz: 101e6 }]));
+    const after = p.push(
+      mkFrame(60, 40n, [
+        { kind: 'loss', count: 'known', lostSamples: 10n, cause: 'overrun' },
+        { kind: 'retune', centerFrequencyHz: 101e6 },
+      ]),
+    );
     expect(before).toEqual([]);
     expect(p.segments.length).toBe(2);
     expect(p.segments[1]!.events.map((e) => e.kind)).toEqual(['loss', 'retune']);

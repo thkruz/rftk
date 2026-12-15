@@ -39,7 +39,12 @@ export async function* framesFromCuts(
     const nextCut = ci < sorted.length ? (sorted[ci] as Cut).at : total;
     const n = Math.min(frameSamples, nextCut - i, total - i);
     if (signal?.aborted) return;
-    const frame: IqFrame = { data: data.subarray(2 * i, 2 * (i + n)), count: n, startSample: stream, ...(pending.length ? { events: pending } : {}) };
+    const frame: IqFrame = {
+      data: data.subarray(2 * i, 2 * (i + n)),
+      count: n,
+      startSample: stream,
+      ...(pending.length ? { events: pending } : {}),
+    };
     pending = [];
     await Promise.resolve();
     if (signal?.aborted) return;
@@ -85,7 +90,8 @@ export class MemorySource implements Source {
     this.identity = { adapter: 'memory', ...options.identity };
     this.frameSamples = options.frameSamples ?? 1000;
     this.startSample = options.startSample ?? 0n;
-    if (!Number.isInteger(this.frameSamples) || this.frameSamples < 1) throw new DspError('InvalidParameter', 'frameSamples must be an integer >= 1');
+    if (!Number.isInteger(this.frameSamples) || this.frameSamples < 1)
+      throw new DspError('InvalidParameter', 'frameSamples must be an integer >= 1');
     if (data.length % 2 !== 0) throw new DspError('MalformedFrame', 'data length must be even (interleaved I,Q)');
     const total = data.length / 2;
     const gaps = [...(options.gaps ?? [])].sort((a, b) => a.atSample - b.atSample);
@@ -93,8 +99,17 @@ export class MemorySource implements Source {
     const pieces: IqData[] = [];
     let kept = 0;
     for (const g of gaps) {
-      if (!Number.isInteger(g.atSample) || !Number.isInteger(g.dropSamples) || g.dropSamples < 1 || g.atSample < prevEnd || g.atSample + g.dropSamples >= total)
-        throw new DspError('InvalidParameter', `gap at ${g.atSample} dropping ${g.dropSamples} is outside the recording or overlaps another gap`);
+      if (
+        !Number.isInteger(g.atSample) ||
+        !Number.isInteger(g.dropSamples) ||
+        g.dropSamples < 1 ||
+        g.atSample < prevEnd ||
+        g.atSample + g.dropSamples >= total
+      )
+        throw new DspError(
+          'InvalidParameter',
+          `gap at ${g.atSample} dropping ${g.dropSamples} is outside the recording or overlaps another gap`,
+        );
       pieces.push(data.subarray(2 * prevEnd, 2 * g.atSample));
       kept += g.atSample - prevEnd;
       const drop = BigInt(g.dropSamples);
@@ -102,7 +117,12 @@ export class MemorySource implements Source {
       this.cuts.push({
         at: kept,
         skip: g.announce === 'unknown' ? 0n : drop,
-        events: g.announce === 'known' ? [{ kind: 'loss', count: 'known', lostSamples: drop, cause }] : g.announce === 'unknown' ? [{ kind: 'loss', count: 'unknown', cause }] : [],
+        events:
+          g.announce === 'known'
+            ? [{ kind: 'loss', count: 'known', lostSamples: drop, cause }]
+            : g.announce === 'unknown'
+              ? [{ kind: 'loss', count: 'unknown', cause }]
+              : [],
       });
       prevEnd = g.atSample + g.dropSamples;
     }

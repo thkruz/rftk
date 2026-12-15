@@ -21,7 +21,8 @@ type EstimatingImpl = { estimateTones(iq: Float32Array, count: number): Float64A
 
 /** Runs the estimator on `backend` over interleaved full-scale f32 IQ. WASM and native run the Rust implementation. */
 export function measureToneFrequencies(backend: BackendId, iq: Float32Array, count: number, sampleRateHz: number): ToneMeasurement {
-  if (!(sampleRateHz > 0) || !Number.isFinite(sampleRateHz)) throw new DspError('InvalidParameter', 'sampleRateHz must be positive and finite');
+  if (!(sampleRateHz > 0) || !Number.isFinite(sampleRateHz))
+    throw new DspError('InvalidParameter', 'sampleRateHz must be positive and finite');
   let est: ToneEstimate;
   if (backend === 'ts') est = estimateTones(iq, count);
   else {

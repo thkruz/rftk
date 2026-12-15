@@ -1,4 +1,4 @@
-import { DspError, IQ_FORMATS, type Hz, type IqData, type IqFormat, type StreamEvent } from '@rftk/dsp-types';
+import { DspError, type Hz, IQ_FORMATS, type IqData, type IqFormat, type StreamEvent } from '@rftk/dsp-types';
 import { allocate, encodeComponent } from './format.js';
 import { type Plan, type Run, RunSource } from './pump.js';
 import { checkCentre, checkRate } from './raw.js';
@@ -75,7 +75,8 @@ class SyntheticSource extends RunSource {
   }
   /** A parameter change: relabels the RF centre from the next frame; no sample value changes. */
   async retune(centerFrequencyHz: Hz): Promise<void> {
-    if (typeof centerFrequencyHz !== 'number' || !Number.isFinite(centerFrequencyHz)) throw new DspError('InvalidParameter', 'retune needs a finite frequency');
+    if (typeof centerFrequencyHz !== 'number' || !Number.isFinite(centerFrequencyHz))
+      throw new DspError('InvalidParameter', 'retune needs a finite frequency');
     this.centreNow = centerFrequencyHz;
     this.queueEvent({ kind: 'retune', centerFrequencyHz });
   }
@@ -89,25 +90,29 @@ export function createSyntheticSource(spec: SyntheticSpec, opts: { realtime?: bo
   if (!IQ_FORMATS.includes(format)) throw new DspError('UnsupportedFormat', `unsupported format ${String(format)}`);
   const fs = checkRate(spec.sampleRateHz);
   const centre = checkCentre(spec.centerFrequencyHz);
-  if (typeof spec.seed !== 'number' || !Number.isInteger(spec.seed)) throw new DspError('InvalidParameter', 'seed is mandatory and must be an integer');
+  if (typeof spec.seed !== 'number' || !Number.isInteger(spec.seed))
+    throw new DspError('InvalidParameter', 'seed is mandatory and must be an integer');
   const seed = spec.seed | 0;
   const start = spec.startSample ?? 0n;
   if (start < 0n || start >= 1n << 64n) throw new DspError('InvalidParameter', 'startSample outside the u64 range');
-  if (spec.totalSamples !== undefined && (spec.totalSamples < 1n || spec.totalSamples > BigInt(Number.MAX_SAFE_INTEGER))) throw new DspError('InvalidParameter', 'totalSamples must be 1 to 2^53-1');
+  if (spec.totalSamples !== undefined && (spec.totalSamples < 1n || spec.totalSamples > BigInt(Number.MAX_SAFE_INTEGER)))
+    throw new DspError('InvalidParameter', 'totalSamples must be 1 to 2^53-1');
 
   const tones: Array<{ amp: number; step: number; phase0: number }> = [];
   let sigma = 0;
   const imp: Array<(re: number, im: number, n: bigint) => [number, number]> = [];
   for (const c of spec.components) {
     if (c.type === 'tone') {
-      if (!Number.isFinite(c.freqHz) || !Number.isFinite(c.amplitude)) throw new DspError('InvalidParameter', 'tone needs finite freqHz and amplitude');
+      if (!Number.isFinite(c.freqHz) || !Number.isFinite(c.amplitude))
+        throw new DspError('InvalidParameter', 'tone needs finite freqHz and amplitude');
       tones.push({ amp: c.amplitude, step: c.freqHz / fs, phase0: (c.phaseRad ?? 0) / (2 * Math.PI) });
     } else if (c.type === 'noise') {
       if (!(c.sigma >= 0) || !Number.isFinite(c.sigma)) throw new DspError('InvalidParameter', 'noise sigma must be finite and >= 0');
       sigma = Math.sqrt(sigma * sigma + c.sigma * c.sigma);
     } else if (c.type === 'impairment') {
       if (c.kind === 'dc-offset') imp.push((re, im) => [re + c.i, im + c.q]);
-      else if (c.kind === 'clip') imp.push((re, im) => [Math.max(-c.level, Math.min(c.level, re)), Math.max(-c.level, Math.min(c.level, im))]);
+      else if (c.kind === 'clip')
+        imp.push((re, im) => [Math.max(-c.level, Math.min(c.level, re)), Math.max(-c.level, Math.min(c.level, im))]);
       else if (c.kind === 'cfo') {
         const step = c.hz / fs;
         imp.push((re, im, n) => {
@@ -117,16 +122,22 @@ export function createSyntheticSource(spec: SyntheticSpec, opts: { realtime?: bo
           return [re * cs - im * sn, re * sn + im * cs];
         });
       } else throw new DspError('UnsupportedOperation', `impairment '${String((c as { kind: unknown }).kind)}' is not implemented`);
-    } else throw new DspError('UnsupportedOperation', `component type '${String((c as { type: unknown }).type)}' is not implemented (tone, noise, impairment dc-offset|clip|cfo only)`);
+    } else
+      throw new DspError(
+        'UnsupportedOperation',
+        `component type '${String((c as { type: unknown }).type)}' is not implemented (tone, noise, impairment dc-offset|clip|cfo only)`,
+      );
   }
 
   const gaps = [...(spec.injectGaps ?? [])].sort((a, b) => (a.atSample < b.atSample ? -1 : a.atSample > b.atSample ? 1 : 0));
   for (let i = 0; i < gaps.length; i++) {
     const g = gaps[i]!;
-    if (g.lostSamples < 1n || g.atSample < start) throw new DspError('InvalidParameter', 'gap needs lostSamples >= 1 and atSample >= startSample');
+    if (g.lostSamples < 1n || g.atSample < start)
+      throw new DspError('InvalidParameter', 'gap needs lostSamples >= 1 and atSample >= startSample');
     if (g.fill !== 'remove' && g.fill !== 'zero') throw new DspError('InvalidParameter', "gap fill must be 'remove' or 'zero'");
     const prev = gaps[i - 1];
-    if (prev && g.atSample < prev.atSample + prev.lostSamples + (prev.fill === 'remove' || g.fill === 'remove' ? 1n : 0n)) throw new DspError('InvalidParameter', 'gaps overlap or touch');
+    if (prev && g.atSample < prev.atSample + prev.lostSamples + (prev.fill === 'remove' || g.fill === 'remove' ? 1n : 0n))
+      throw new DspError('InvalidParameter', 'gaps overlap or touch');
   }
   const zeros = gaps.filter((g) => g.fill === 'zero');
   const removes = gaps.filter((g) => g.fill === 'remove');
@@ -138,7 +149,8 @@ export function createSyntheticSource(spec: SyntheticSpec, opts: { realtime?: bo
     let before: StreamEvent[] = [];
     for (const g of removes) {
       const len = g.atSample - cursor;
-      if (len < 1n || len >= remaining) throw new DspError('InvalidParameter', 'a removed gap must fall inside the delivered samples and not at a run start');
+      if (len < 1n || len >= remaining)
+        throw new DspError('InvalidParameter', 'a removed gap must fall inside the delivered samples and not at a run start');
       runs.push({ firstIndex: cursor, dataPos: 0, count: Number(len), centre, before });
       remaining -= len;
       cursor = g.atSample + g.lostSamples;
@@ -174,13 +186,21 @@ export function createSyntheticSource(spec: SyntheticSpec, opts: { realtime?: bo
   };
 
   const info: SourceInfo = {
-    format, sampleRateHz: fs, centerFrequencyHz: centre, centerFrequencyKnown: centre !== null,
+    format,
+    sampleRateHz: fs,
+    centerFrequencyHz: centre,
+    centerFrequencyKnown: centre !== null,
     ...(spec.originNs !== undefined ? { originNs: spec.originNs } : {}),
     calibration: { state: 'uncalibrated' },
     capabilities: { live: false, seekable: true, retunable: true, finite: spec.totalSamples !== undefined, exactLossCounts: true },
     provenance: { kind: 'synthetic' },
   };
-  return new SyntheticSource(
-    { info, format, frameSamples: opts.frameSamples ?? 4096, ...(opts.realtime ? { realtimeHz: fs } : {}), plan: async () => planRuns(), produce },
-  );
+  return new SyntheticSource({
+    info,
+    format,
+    frameSamples: opts.frameSamples ?? 4096,
+    ...(opts.realtime ? { realtimeHz: fs } : {}),
+    plan: async () => planRuns(),
+    produce,
+  });
 }

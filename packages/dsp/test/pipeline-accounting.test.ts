@@ -2,10 +2,10 @@
 // arithmetic of API.md 2.4 (decimation grid, FIR warm-up, window fill), not read from the pipeline. The same scenario runs on
 // the TS backend and on both WASM builds, which must agree sample for sample.
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import type { BackendId, GraphSpec, IqFrame, IqStreamInfo, StreamEvent } from '@rftk/dsp-types';
-import { Pipeline, loadWasmBackend } from '../src/index.js';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { distDir, readManifest } from '../../dsp-wasm/src/node.js';
+import { loadWasmBackend, Pipeline } from '../src/index.js';
 
 const live: Pipeline[] = [];
 const mk = (...a: ConstructorParameters<typeof Pipeline>): Pipeline => {
@@ -30,9 +30,20 @@ const graph = (o: { mix?: number; taps: number[]; dec: number; size: number; fra
     { id: 'cv', kind: 'convert' },
     { id: 'mix', kind: 'nco-mix', freqHz: o.mix ?? 0 },
     { id: 'lp', kind: 'fir', taps: o.taps, decimation: o.dec },
-    { id: 'sp', kind: 'spectrum', size: o.size, window: 'rect', averaging: o.frames ? { mode: 'linear', frames: o.frames } : { mode: 'none' }, detector: 'power-average' },
+    {
+      id: 'sp',
+      kind: 'spectrum',
+      size: o.size,
+      window: 'rect',
+      averaging: o.frames ? { mode: 'linear', frames: o.frames } : { mode: 'none' },
+      detector: 'power-average',
+    },
   ],
-  edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+  edges: [
+    { from: 'cv.out', to: 'mix.in' },
+    { from: 'mix.out', to: 'lp.in' },
+    { from: 'lp.out', to: 'sp.in' },
+  ],
   outputs: ['sp'],
   ...(o.block ? { options: { blockSamples: o.block } } : {}),
 });
@@ -45,8 +56,20 @@ const endFrame = (start: bigint): IqFrame => ({ data: new Float32Array(0), count
 const loss = (n: bigint): StreamEvent => ({ kind: 'loss', count: 'known', lostSamples: n, cause: 'file-gap' });
 const unknownLoss: StreamEvent = { kind: 'loss', count: 'unknown', cause: 'usb-drop' };
 const gain: StreamEvent = { kind: 'gain-change', hardware: { gainDb: 10 } };
-const snap = (s: { segment: number; firstSample: bigint; lastSample: bigint; warmup: boolean; contiguous: boolean; centerFrequencyHz: number | null }) => ({
-  segment: s.segment, first: s.firstSample, last: s.lastSample, warmup: s.warmup, contiguous: s.contiguous, centre: s.centerFrequencyHz,
+const snap = (s: {
+  segment: number;
+  firstSample: bigint;
+  lastSample: bigint;
+  warmup: boolean;
+  contiguous: boolean;
+  centerFrequencyHz: number | null;
+}) => ({
+  segment: s.segment,
+  first: s.firstSample,
+  last: s.lastSample,
+  warmup: s.warmup,
+  contiguous: s.contiguous,
+  centre: s.centerFrequencyHz,
 });
 const code = (fn: () => unknown): { code: string; message: string } | null => {
   try {
@@ -67,68 +90,136 @@ describe.each(BACKENDS)('segment and counter accounting on %s', (backend) => {
     // F1: first segment. Outputs at inputs 0,2,4,6,8 = decimated 0..4; window 0..3 completes: samples 0..6, inside warm-up (valid from 2).
     const s1 = p.push(ones(10, 0n));
     expect(s1.map(snap)).toEqual([{ segment: 0, first: 0n, last: 6n, warmup: true, contiguous: true, centre: 1000 }]);
-    expect(s1[0]).toMatchObject({ kind: 'spectrum', binCount: 4, sampleRateHz: 24000, binWidthHz: 6000, enbwBins: 1, window: 'rect', framesAveraged: 1, calibration: { state: 'uncalibrated' }, validity: { coherent: true, segment: 0 } });
+    expect(s1[0]).toMatchObject({
+      kind: 'spectrum',
+      binCount: 4,
+      sampleRateHz: 24000,
+      binWidthHz: 6000,
+      enbwBins: 1,
+      window: 'rect',
+      framesAveraged: 1,
+      calibration: { state: 'uncalibrated' },
+      validity: { coherent: true, segment: 0 },
+    });
     expect(s1[0]?.dbfs.length).toBe(4);
     // F2: contiguous. Decimated 5..9; window 4..7 completes: samples 8..14, past warm-up.
     expect(p.push(ones(10, 10n)).map(snap)).toEqual([{ segment: 0, first: 8n, last: 14n, warmup: false, contiguous: true, centre: 1000 }]);
     expect(p.segments).toHaveLength(1);
     expect(p.segments[0]).toEqual({
-      segment: 0, reason: 'start', events: [], startSample: 0n, ncoAnchor: 'phase0', centerFrequencyHz: 1000,
-      firstOutputSample: 0n, firstValidOutputSample: 2n, firstValidSpectrumSample: 8n,
+      segment: 0,
+      reason: 'start',
+      events: [],
+      startSample: 0n,
+      ncoAnchor: 'phase0',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 0n,
+      firstValidOutputSample: 2n,
+      firstValidSpectrumSample: 8n,
       discarded: { spectra: 0, fftFrames: 0, windowSamples: 0, inputSamples: 0n },
     });
     // F3: gain change. Two window samples (decimated 8, 9) are open: first input of that window is 0 + (10-2)*2 = 16, expected next is 20.
     expect(p.push(ones(4, 20n, [gain]))).toEqual([]);
     expect(p.segments[1]).toEqual({
-      segment: 1, reason: 'gain-change', events: [gain], startSample: 20n, ncoAnchor: 'index', centerFrequencyHz: 1000,
-      firstOutputSample: 20n, firstValidOutputSample: 22n, firstValidSpectrumSample: null,
+      segment: 1,
+      reason: 'gain-change',
+      events: [gain],
+      startSample: 20n,
+      ncoAnchor: 'index',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 20n,
+      firstValidOutputSample: 22n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 2, inputSamples: 4n },
     });
     // F4: expected 24, got 30 with no event: an inferred unknown loss that re-anchors.
     expect(p.push(ones(6, 30n))).toEqual([]);
     expect(p.segments[2]).toEqual({
-      segment: 2, reason: 'unknown-loss', events: [], startSample: 30n, ncoAnchor: 'phase0', centerFrequencyHz: 1000,
-      firstOutputSample: 30n, firstValidOutputSample: 32n, firstValidSpectrumSample: null,
+      segment: 2,
+      reason: 'unknown-loss',
+      events: [],
+      startSample: 30n,
+      ncoAnchor: 'phase0',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 30n,
+      firstValidOutputSample: 32n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 2, inputSamples: 4n },
     });
     // F5: expected 36, known loss of 4 starts at 40; the anchor stays at 30. Three window samples were open (inputs 30..35: first input 30).
     expect(p.push(ones(5, 40n, [loss(4n)]))).toEqual([]);
     expect(p.segments[3]).toEqual({
-      segment: 3, reason: 'known-loss', events: [loss(4n)], startSample: 40n, ncoAnchor: 'index', centerFrequencyHz: 1000,
-      firstOutputSample: 40n, firstValidOutputSample: 42n, firstValidSpectrumSample: null,
+      segment: 3,
+      reason: 'known-loss',
+      events: [loss(4n)],
+      startSample: 40n,
+      ncoAnchor: 'index',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 40n,
+      firstValidOutputSample: 42n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 3, inputSamples: 6n },
     });
     // F6: authoritative seek to 47. 47 - anchor 30 = 17 is odd, so the next grid index is 48; warm = 47 + 2 = 49 > 48, so valid from 48 + 2 = 50.
     const seek47: StreamEvent = { kind: 'seek', toSample: 47n, indexAuthoritative: true };
     expect(p.push(ones(6, 47n, [seek47]))).toEqual([]);
     expect(p.segments[4]).toEqual({
-      segment: 4, reason: 'seek', events: [seek47], startSample: 47n, ncoAnchor: 'index', centerFrequencyHz: 1000,
-      firstOutputSample: 48n, firstValidOutputSample: 50n, firstValidSpectrumSample: null,
+      segment: 4,
+      reason: 'seek',
+      events: [seek47],
+      startSample: 47n,
+      ncoAnchor: 'index',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 48n,
+      firstValidOutputSample: 50n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 3, inputSamples: 5n },
     });
     // F7: a seek that is not authoritative re-anchors. Outputs at 53,55,57,59 fill exactly one window, still inside warm-up (valid from 55);
     // this is the first frame after a boundary, so contiguous is false.
     const seek53: StreamEvent = { kind: 'seek', toSample: 53n, indexAuthoritative: false };
-    expect(p.push(ones(7, 53n, [seek53])).map(snap)).toEqual([{ segment: 5, first: 53n, last: 59n, warmup: true, contiguous: false, centre: 1000 }]);
+    expect(p.push(ones(7, 53n, [seek53])).map(snap)).toEqual([
+      { segment: 5, first: 53n, last: 59n, warmup: true, contiguous: false, centre: 1000 },
+    ]);
     expect(p.segments[5]).toEqual({
-      segment: 5, reason: 'seek', events: [seek53], startSample: 53n, ncoAnchor: 'phase0', centerFrequencyHz: 1000,
-      firstOutputSample: 53n, firstValidOutputSample: 55n, firstValidSpectrumSample: null,
+      segment: 5,
+      reason: 'seek',
+      events: [seek53],
+      startSample: 53n,
+      ncoAnchor: 'phase0',
+      centerFrequencyHz: 1000,
+      firstOutputSample: 53n,
+      firstValidOutputSample: 55n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 3, inputSamples: 5n },
     });
     // F8: retune. The previous window was empty (F7 completed it), so nothing is discarded.
     const retune: StreamEvent = { kind: 'retune', centerFrequencyHz: 2000 };
     expect(p.push(ones(3, 60n, [retune]))).toEqual([]);
     expect(p.segments[6]).toEqual({
-      segment: 6, reason: 'retune', events: [retune], startSample: 60n, ncoAnchor: 'phase0', centerFrequencyHz: 2000,
-      firstOutputSample: 60n, firstValidOutputSample: 62n, firstValidSpectrumSample: null,
+      segment: 6,
+      reason: 'retune',
+      events: [retune],
+      startSample: 60n,
+      ncoAnchor: 'phase0',
+      centerFrequencyHz: 2000,
+      firstOutputSample: 60n,
+      firstValidOutputSample: 62n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 0, fftFrames: 0, windowSamples: 0, inputSamples: 0n },
     });
     // F9: gain-change and a known loss of 7 share a boundary: the stronger reason (known-loss) wins whatever the order.
     const loss7 = loss(7n);
     expect(p.push(ones(4, 70n, [gain, loss7]))).toEqual([]);
     expect(p.segments[7]).toEqual({
-      segment: 7, reason: 'known-loss', events: [gain, loss7], startSample: 70n, ncoAnchor: 'index', centerFrequencyHz: 2000,
-      firstOutputSample: 70n, firstValidOutputSample: 72n, firstValidSpectrumSample: null,
+      segment: 7,
+      reason: 'known-loss',
+      events: [gain, loss7],
+      startSample: 70n,
+      ncoAnchor: 'index',
+      centerFrequencyHz: 2000,
+      firstOutputSample: 70n,
+      firstValidOutputSample: 72n,
+      firstValidSpectrumSample: null,
       discarded: { spectra: 1, fftFrames: 0, windowSamples: 2, inputSamples: 3n },
     });
     // F10: contiguous again; decimated 2..4 at inputs 74,76,78 complete the window 0..3 (samples 70..76), warm-up, centre 2000 after the retune.
@@ -139,10 +230,25 @@ describe.each(BACKENDS)('segment and counter accounting on %s', (backend) => {
     expect(p.endReport).toEqual({ policy: 'discard', discardedFftFrames: 0, discardedWindowSamples: 1, discardedInputSamples: 2n });
     const m = p.manifest();
     expect(m.counters).toEqual({
-      framesProcessed: 10n, samplesProcessed: 61n, firstSample: 0n, nextSample: 80n,
-      discontinuities: 7n, lostSamplesKnown: 11n, unknownLossEvents: 1n, spectraEmitted: 4n,
+      framesProcessed: 10n,
+      samplesProcessed: 61n,
+      firstSample: 0n,
+      nextSample: 80n,
+      discontinuities: 7n,
+      lostSamplesKnown: 11n,
+      unknownLossEvents: 1n,
+      spectraEmitted: 4n,
     });
-    expect(p.segments.map((s) => s.reason)).toEqual(['start', 'gain-change', 'unknown-loss', 'known-loss', 'seek', 'seek', 'retune', 'known-loss']);
+    expect(p.segments.map((s) => s.reason)).toEqual([
+      'start',
+      'gain-change',
+      'unknown-loss',
+      'known-loss',
+      'seek',
+      'seek',
+      'retune',
+      'known-loss',
+    ]);
     expect(p.segments.map((s) => s.segment)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(p.segments[0]?.firstValidSpectrumSample).toBe(8n);
     // a frame after the end event is refused
@@ -188,7 +294,14 @@ describe.each(BACKENDS)('segment and counter accounting on %s', (backend) => {
     expect(p.manifest().counters.unknownLossEvents).toBe(3n);
     // a backward jump with no seek is an unknown loss too
     p.push(ones(4, 3n));
-    expect(p.manifest().counters).toMatchObject({ unknownLossEvents: 4n, discontinuities: 4n, nextSample: 7n, firstSample: 0n, framesProcessed: 5n, samplesProcessed: 20n });
+    expect(p.manifest().counters).toMatchObject({
+      unknownLossEvents: 4n,
+      discontinuities: 4n,
+      nextSample: 7n,
+      firstSample: 0n,
+      framesProcessed: 5n,
+      samplesProcessed: 20n,
+    });
   });
 
   it('the first frame may carry loss or retune events without being a boundary', () => {
@@ -203,8 +316,12 @@ describe.each(BACKENDS)('segment and counter accounting on %s', (backend) => {
     const p = mk(Y, yInfo, { backend: backend as BackendId });
     p.push(ones(4, 0n));
     expect(code(() => p.push(ones(4, 8n, [loss(3n)])))).toMatchObject({ code: 'MalformedFrame' });
-    expect(code(() => p.push(ones(4, 8n, [{ kind: 'seek', toSample: 9n, indexAuthoritative: true }])))).toMatchObject({ code: 'MalformedFrame' });
-    expect(code(() => p.push(ones(4, 4n, [{ kind: 'rate-change', sampleRateHz: 96000 }])))).toMatchObject({ code: 'ReconfigurationRequired' });
+    expect(code(() => p.push(ones(4, 8n, [{ kind: 'seek', toSample: 9n, indexAuthoritative: true }])))).toMatchObject({
+      code: 'MalformedFrame',
+    });
+    expect(code(() => p.push(ones(4, 4n, [{ kind: 'rate-change', sampleRateHz: 96000 }])))).toMatchObject({
+      code: 'ReconfigurationRequired',
+    });
     // a refused frame did not move the stream
     expect(p.manifest().counters).toMatchObject({ framesProcessed: 1n, nextSample: 4n, discontinuities: 0n });
   });
@@ -218,13 +335,17 @@ describe.each(BACKENDS)('segment and counter accounting on %s', (backend) => {
     // an empty frame with two events is not the end marker either
     const q = mk(Y, yInfo, { backend: backend as BackendId });
     q.push(ones(4, 0n));
-    expect(code(() => q.push({ data: new Float32Array(0), count: 0, startSample: 4n, events: [{ kind: 'end' }, gain] }))).toMatchObject({ code: 'MalformedFrame' });
+    expect(code(() => q.push({ data: new Float32Array(0), count: 0, startSample: 4n, events: [{ kind: 'end' }, gain] }))).toMatchObject({
+      code: 'MalformedFrame',
+    });
     expect(q.endReport).toBeNull();
     expect(q.manifest().counters.framesProcessed).toBe(1n);
     // an empty frame with a single non-end event is no marker
     const r = mk(Y, yInfo, { backend: backend as BackendId });
     r.push(ones(4, 0n));
-    expect(code(() => r.push({ data: new Float32Array(0), count: 0, startSample: 4n, events: [gain] }))).toMatchObject({ code: 'MalformedFrame' });
+    expect(code(() => r.push({ data: new Float32Array(0), count: 0, startSample: 4n, events: [gain] }))).toMatchObject({
+      code: 'MalformedFrame',
+    });
     expect(r.endReport).toBeNull();
   });
 

@@ -51,6 +51,7 @@ export type FromWorker =
 /** The part of Worker / worker_threads.Worker the client uses. */
 export interface WorkerLike {
   postMessage(msg: unknown, transfer?: Transferable[]): void;
+  // biome-ignore lint/suspicious/noConfusingVoidType: public interface return type; undefined would reject existing void implementers
   terminate(): void | Promise<unknown>;
   onmessage: ((ev: { data: FromWorker }) => void) | null;
   onerror: ((ev: unknown) => void) | null;

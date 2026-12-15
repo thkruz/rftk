@@ -46,11 +46,13 @@ export function parseGraph(json: string): GraphSpec {
   const g = v as Record<string, unknown>;
   if (g.schema !== GRAPH_SCHEMA) throw new DspError('InvalidGraph', `unsupported graph schema ${String(g.schema)}; need ${GRAPH_SCHEMA}`);
   for (const k of Object.keys(g)) if (!TOP.has(k)) throw new DspError('InvalidGraph', `unknown graph field '${k}'`);
-  if (!Array.isArray(g.blocks) || !Array.isArray(g.edges) || !Array.isArray(g.outputs)) throw new DspError('InvalidGraph', 'blocks, edges and outputs must be arrays');
+  if (!Array.isArray(g.blocks) || !Array.isArray(g.edges) || !Array.isArray(g.outputs))
+    throw new DspError('InvalidGraph', 'blocks, edges and outputs must be arrays');
   for (const b of g.blocks as Array<Record<string, unknown>>) {
     const allowed = BLOCK_FIELDS[String(b?.kind)];
     if (!allowed) throw new DspError('InvalidGraph', `unsupported block kind '${String(b?.kind)}'`, String(b?.id));
-    for (const k of Object.keys(b)) if (!allowed.includes(k)) throw new DspError('InvalidGraph', `unknown field '${k}' on ${String(b.kind)} block`, String(b.id));
+    for (const k of Object.keys(b))
+      if (!allowed.includes(k)) throw new DspError('InvalidGraph', `unknown field '${k}' on ${String(b.kind)} block`, String(b.id));
   }
   return g as unknown as GraphSpec;
 }

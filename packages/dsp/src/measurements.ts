@@ -160,7 +160,13 @@ export function am(iq: Float32Array): AmMeasurement {
   const c = amp(fc);
   const u = amp(fc + fm);
   const l = amp(fc - fm);
-  return { carrierCps: fc, carrierDbfs: db20(c), modIndex: (2 * Math.hypot(ar, ai)) / mean, modFreqCps: fm, sidebandDbc: db20((u + l) / 2 / c) };
+  return {
+    carrierCps: fc,
+    carrierDbfs: db20(c),
+    modIndex: (2 * Math.hypot(ar, ai)) / mean,
+    modFreqCps: fm,
+    sidebandDbc: db20((u + l) / 2 / c),
+  };
 }
 
 /** Phase increments of consecutive samples, in cycles per sample (each in [-0.5, 0.5]). */
@@ -210,14 +216,33 @@ export function fm(iq: Float32Array): FmMeasurement {
 /** Least-squares fit of offset + a cos + b sin at frequency f (cycles per sample): [offset, amplitude]. Unbiased for non-integer periods. */
 function fitSinusoid(x: ArrayLike<number>, f: number): [number, number] {
   const n = x.length;
-  let c = 0, s = 0, cc = 0, ss = 0, cs = 0, x0 = 0, xc = 0, xs = 0;
+  let c = 0,
+    s = 0,
+    cc = 0,
+    ss = 0,
+    cs = 0,
+    x0 = 0,
+    xc = 0,
+    xs = 0;
   for (let i = 0; i < n; i++) {
     const ph = 2 * Math.PI * f * i;
-    const ci = Math.cos(ph), si = Math.sin(ph), xi = x[i] as number;
-    c += ci; s += si; cc += ci * ci; ss += si * si; cs += ci * si;
-    x0 += xi; xc += xi * ci; xs += xi * si;
+    const ci = Math.cos(ph),
+      si = Math.sin(ph),
+      xi = x[i] as number;
+    c += ci;
+    s += si;
+    cc += ci * ci;
+    ss += si * si;
+    cs += ci * si;
+    x0 += xi;
+    xc += xi * ci;
+    xs += xi * si;
   }
-  const a = [[n, c, s], [c, cc, cs], [s, cs, ss]];
+  const a = [
+    [n, c, s],
+    [c, cc, cs],
+    [s, cs, ss],
+  ];
   const b = [x0, xc, xs];
   const sol = solve3(a, b);
   return [sol[0] as number, Math.hypot(sol[1] as number, sol[2] as number)];

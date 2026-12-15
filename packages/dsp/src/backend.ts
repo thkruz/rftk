@@ -28,7 +28,12 @@ export function detectBackends(): BackendProbe[] {
   const probe = (id: BackendId, hint: string): BackendProbe => {
     const r = registeredBackend(id);
     if (!r) return { id, available: false, reason: hint };
-    return { id, available: r.available, ...(r.reason ? { reason: r.reason } : {}), ...(r.capabilities ? { capabilities: r.capabilities } : {}) };
+    return {
+      id,
+      available: r.available,
+      ...(r.reason ? { reason: r.reason } : {}),
+      ...(r.capabilities ? { capabilities: r.capabilities } : {}),
+    };
   };
   return [
     probe('native', 'no native addon registered'),
@@ -53,7 +58,10 @@ export interface BackendSelection {
  * A forced backend either is the one returned or throws; there is no silent fallback. 'auto' walks native, wasm-simd, wasm, ts
  * and records why each earlier candidate was skipped, so TS fallback can never be mistaken for WASM or native evidence.
  */
-export function selectBackend(request: 'auto' | BackendId | BackendId[] = 'auto', probes: BackendProbe[] = detectBackends()): BackendSelection {
+export function selectBackend(
+  request: 'auto' | BackendId | BackendId[] = 'auto',
+  probes: BackendProbe[] = detectBackends(),
+): BackendSelection {
   const order = request === 'auto' ? AUTO_ORDER : Array.isArray(request) ? request : [request];
   const notes: string[] = [];
   for (const id of order) {
@@ -61,9 +69,14 @@ export function selectBackend(request: 'auto' | BackendId | BackendId[] = 'auto'
     if (p?.available && p.capabilities) {
       assertAbi(p.capabilities);
       const forced = typeof request === 'string' && request !== 'auto';
-      return { capabilities: p.capabilities, requested: Array.isArray(request) ? request.join(',') : request, reason: forced ? 'forced' : notes.length ? `fallback: ${notes.join('; ')}` : 'first available' };
+      return {
+        capabilities: p.capabilities,
+        requested: Array.isArray(request) ? request.join(',') : request,
+        reason: forced ? 'forced' : notes.length ? `fallback: ${notes.join('; ')}` : 'first available',
+      };
     }
-    if (typeof request === 'string' && request !== 'auto') throw new DspError('BackendUnavailable', `backend '${id}' is unavailable: ${p?.reason ?? 'unknown backend'}`);
+    if (typeof request === 'string' && request !== 'auto')
+      throw new DspError('BackendUnavailable', `backend '${id}' is unavailable: ${p?.reason ?? 'unknown backend'}`);
     notes.push(`${id} unavailable (${p?.reason ?? 'unknown backend'})`);
   }
   throw new DspError('BackendUnavailable', `no requested backend is available: ${notes.join('; ')}`);

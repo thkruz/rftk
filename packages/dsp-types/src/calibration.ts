@@ -29,7 +29,8 @@ export type CalibrationInfo =
   | { state: 'nominal'; note: string }
   | { state: 'calibrated'; offsetDb: number; provenance: CalibrationProvenance; validity: CalibrationValidity };
 
-export type CalibrationOutOfValidityReason = 'center-frequency' | 'center-unknown' | 'sample-rate' | 'gain-changed' | 'hardware-unknown' | 'expired';
+export type CalibrationOutOfValidityReason =
+  'center-frequency' | 'center-unknown' | 'sample-rate' | 'gain-changed' | 'hardware-unknown' | 'expired';
 
 /** Carried on every output. dBm exists on an output only when the state is `applied`. */
 export type CalibrationStatus =

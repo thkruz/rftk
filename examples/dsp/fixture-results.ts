@@ -15,13 +15,20 @@
  */
 import { readFileSync } from 'node:fs';
 import type { GraphSpec, IqData, IqFormat, WindowName } from '@rftk/dsp-types';
+import { registeredBackend } from '../../packages/dsp/src/backends/registry.js';
+import { getWasmBackend } from '../../packages/dsp/src/backends/wasm.js';
 import { Pipeline } from '../../packages/dsp/src/index.js';
 import { convertIq } from '../../packages/dsp/src/kernels.js';
-import { getWasmBackend } from '../../packages/dsp/src/backends/wasm.js';
+import {
+  measureAm,
+  measureDigital,
+  measureFm,
+  measureJumps,
+  measureQpskCarrier,
+  measureTonePhase,
+} from '../../packages/dsp/src/measure-signal.js';
 import { measureToneFrequencies } from '../../packages/dsp/src/measure-tones.js';
-import { measureAm, measureDigital, measureFm, measureJumps, measureQpskCarrier, measureTonePhase } from '../../packages/dsp/src/measure-signal.js';
 import type { DigitalConfig } from '../../packages/dsp/src/measurements.js';
-import { registeredBackend } from '../../packages/dsp/src/backends/registry.js';
 
 type Backend = 'ts' | 'wasm' | 'wasm-simd' | 'native';
 type Meta = Record<string, unknown>;
@@ -42,7 +49,9 @@ function engineConvert(backend: Backend, fmt: IqFormat, data: IqData): Float32Ar
     convertIq(fmt, data, out);
     return out;
   }
-  const impl = (backend === 'native' ? registeredBackend('native')?.impl : getWasmBackend(backend)) as { convert(f: IqFormat, w: Uint8Array): Float32Array } | undefined;
+  const impl = (backend === 'native' ? registeredBackend('native')?.impl : getWasmBackend(backend)) as
+    | { convert(f: IqFormat, w: Uint8Array): Float32Array }
+    | undefined;
   if (!impl) throw new Error(`backend ${backend} is not loaded`);
   return impl.convert(fmt, new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
 }
@@ -57,7 +66,11 @@ function spectrumOf(backend: Backend, fmt: IqFormat, data: IqData, fs: number, w
       { id: 'lp', kind: 'fir', taps: [1], decimation: 1, precision: 'high' },
       { id: 'sp', kind: 'spectrum', size: n, window, averaging: { mode: 'linear', frames: 1 }, detector: 'power-average' },
     ],
-    edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+    edges: [
+      { from: 'cv.out', to: 'mix.in' },
+      { from: 'mix.out', to: 'lp.in' },
+      { from: 'lp.out', to: 'sp.in' },
+    ],
     outputs: ['sp'],
   };
   const pipe = new Pipeline(spec, { format: fmt, sampleRateHz: fs, centerFrequencyHz: null }, { backend });
@@ -152,11 +165,20 @@ export const RECEIVER_META = [
 /** A copy of `meta` holding only the `RECEIVER_META` fields. Reads only those keys, so a trap on any other key is never hit. */
 export function receiverMeta(meta: Meta): Meta {
   const out: Meta = {};
-  for (const k of RECEIVER_META) if ((meta as Record<string, unknown>)[k] !== undefined) (out as Record<string, unknown>)[k] = (meta as Record<string, unknown>)[k];
+  for (const k of RECEIVER_META)
+    if ((meta as Record<string, unknown>)[k] !== undefined) (out as Record<string, unknown>)[k] = (meta as Record<string, unknown>)[k];
   return out;
 }
 
-export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, fullMeta: Meta, fs: number, symbolsPath?: string): Metrics {
+export function metricsFor(
+  backend: Backend,
+  name: string,
+  fmt: IqFormat,
+  path: string,
+  fullMeta: Meta,
+  fs: number,
+  symbolsPath?: string,
+): Metrics {
   const meta = receiverMeta(fullMeta);
   const raw = readIq(path, fmt);
   const iq = engineConvert(backend, fmt, raw);
@@ -212,7 +234,8 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
     toneFmt = 'cf32';
   }
   const tones = (meta.tones as unknown[] | undefined)?.length ?? (name.startsWith('ws_') ? 2 : 1);
-  const wantsTones = ['tone_single', 'tone_multi', 'am', 'dc_offset', 'tone_cfo_phase'].includes(name) || name.startsWith('ws_') || name.startsWith('iq_');
+  const wantsTones =
+    ['tone_single', 'tone_multi', 'am', 'dc_offset', 'tone_cfo_phase'].includes(name) || name.startsWith('ws_') || name.startsWith('iq_');
   if (wantsTones) {
     const hann = spectrumOf(backend, toneFmt, toneData, fs, 'blackman-harris-4');
     if (name.startsWith('iq_')) {
@@ -241,8 +264,12 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
       for (const x of l) for (const k of x.bins) for (let d = -8; d <= 8; d++) near[(k + d + hann.p.length) % hann.p.length] = 1;
       let ns = 0;
       let nc = 0;
-      for (let k = 0; k < hann.p.length; k++) if (!near[k]) { ns += hann.p[k]!; nc++; }
-      const noise = (ns / nc) * hann.p.length / hann.enbw;
+      for (let k = 0; k < hann.p.length; k++)
+        if (!near[k]) {
+          ns += hann.p[k]!;
+          nc++;
+        }
+      const noise = ((ns / nc) * hann.p.length) / hann.enbw;
       m.snr_db = dbf(l.reduce((a, b) => a + b.power, 0)) - dbf(noise);
     }
   }
@@ -252,7 +279,10 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
 
 /** What a receiver is told about a digital fixture: constellation, pulse, timing (and the transmitted bits for the data-aided metrics). */
 function digitalConfig(meta: Meta, bits: Uint8Array): DigitalConfig {
-  const lv = (meta.constellation as { levels_per_axis?: [number, number[]][] } | undefined)?.levels_per_axis ?? [[1, [0]], [-1, [1]]];
+  const lv = (meta.constellation as { levels_per_axis?: [number, number[]][] } | undefined)?.levels_per_axis ?? [
+    [1, [0]],
+    [-1, [1]],
+  ];
   return {
     bitsPerSymbol: (meta.bits_per_symbol as number | undefined) ?? 2,
     levels: lv.map(([amp, b]) => ({ amp, label: b.reduce((a, x) => a * 2 + x, 0) })),
@@ -266,7 +296,14 @@ function digitalConfig(meta: Meta, bits: Uint8Array): DigitalConfig {
 }
 
 /** Metrics of the measurement kernels (packages/dsp/src/measurements.ts, or the Rust twin on wasm and native). Expectations are never read. */
-function measureMetrics(backend: Backend, name: string, iq: Float32Array, meta: Meta, fs: number, symbolsPath: string | undefined): Metrics {
+function measureMetrics(
+  backend: Backend,
+  name: string,
+  iq: Float32Array,
+  meta: Meta,
+  fs: number,
+  symbolsPath: string | undefined,
+): Metrics {
   const m: Metrics = {};
   if (name === 'tone_cfo_phase') m.initial_phase_rad = measureTonePhase(backend, iq).phaseRad;
   else if (name === 'am') {
@@ -315,7 +352,11 @@ export interface FixtureManifest {
 }
 
 /** Builds the full result document for one backend. `ids` lists every fixture file the manifest expects metrics for. */
-export function emitResults(backend: Backend, dataDir: string, manifest: FixtureManifest): { doc: Record<string, unknown>; errors: string[] } {
+export function emitResults(
+  backend: Backend,
+  dataDir: string,
+  manifest: FixtureManifest,
+): { doc: Record<string, unknown>; errors: string[] } {
   const results: Record<string, Metrics> = {};
   const errors: string[] = [];
   for (const [name, fx] of Object.entries(manifest.fixtures)) {
@@ -323,11 +364,27 @@ export function emitResults(backend: Backend, dataDir: string, manifest: Fixture
       const id = `${name}.${fmt}`;
       try {
         const sym = fx.extra_files?.symbols?.file;
-        results[id] = metricsFor(backend, name, fmt, `${dataDir}/${id}`, fx.meta, manifest.sample_rate_hz, sym ? `${dataDir}/../${sym}` : undefined);
+        results[id] = metricsFor(
+          backend,
+          name,
+          fmt,
+          `${dataDir}/${id}`,
+          fx.meta,
+          manifest.sample_rate_hz,
+          sym ? `${dataDir}/../${sym}` : undefined,
+        );
       } catch (e) {
         errors.push(`${id}: ${(e as Error).message}`);
       }
     }
   }
-  return { doc: { schema: 'rftk-dsp-ref-result/1', backend: `rftk-${backend}`, estimators: { tone_freqs_hz: useCentroid() ? 'centroid' : 'joint-ml' }, results }, errors };
+  return {
+    doc: {
+      schema: 'rftk-dsp-ref-result/1',
+      backend: `rftk-${backend}`,
+      estimators: { tone_freqs_hz: useCentroid() ? 'centroid' : 'joint-ml' },
+      results,
+    },
+    errors,
+  };
 }

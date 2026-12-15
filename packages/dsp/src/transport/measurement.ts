@@ -30,7 +30,11 @@ export class MeasurementWindow {
   private closed = false;
   private lastSeq: number | null = null;
   private firstSegment: bigint | null = null;
-  constructor(private readonly lostAtOpen: number, private readonly lostNow: () => number, private readonly generationAtOpen: number) {}
+  constructor(
+    private readonly lostAtOpen: number,
+    private readonly lostNow: () => number,
+    private readonly generationAtOpen: number,
+  ) {}
 
   /** Called by the client for every delivered frame, before any display decision. */
   observe(f: MeasuredFrame): void {
@@ -55,7 +59,13 @@ export class MeasurementWindow {
     this.closed = true;
     const lost = this.lostNow() - this.lostAtOpen;
     if (lost > 0) this.reasons.add('input-loss');
-    return { valid: this.reasons.size === 0, reasons: [...this.reasons], frames: this.frames, missingOutputs: this.missingOutputs, inputLostFrames: lost };
+    return {
+      valid: this.reasons.size === 0,
+      reasons: [...this.reasons],
+      frames: this.frames,
+      missingOutputs: this.missingOutputs,
+      inputLostFrames: lost,
+    };
   }
 }
 

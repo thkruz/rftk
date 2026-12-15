@@ -17,7 +17,13 @@ copyFileSync(`${root}conformance/dsp/phase1-cases.json`, `${dist}phase1-cases.js
 copyFileSync(`${here}index.html`, `${dist}index.html`);
 await esbuild.build({
   entryPoints: { page: `${here}page.ts`, worker: `${here}worker.ts`, 'conf-worker': `${here}conf-worker.ts` },
-  outdir: dist, bundle: true, format: 'esm', target: 'es2022', platform: 'browser', sourcemap: false, logLevel: 'warning',
+  outdir: dist,
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  platform: 'browser',
+  sourcemap: false,
+  logLevel: 'warning',
   alias: { '@rftk/dsp-types': `${root}packages/dsp-types/src/index.ts`, '@rftk/dsp-wasm': `${root}packages/dsp-wasm/src/index.ts` },
 });
 console.log('built', dist);

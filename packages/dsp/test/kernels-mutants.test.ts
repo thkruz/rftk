@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Nco, convertIq, enbwBins, exactPhase, isPow2, windowCoefficients } from '../src/kernels.js';
+import { convertIq, enbwBins, exactPhase, isPow2, Nco, windowCoefficients } from '../src/kernels.js';
 
 // Expected values below are closed forms or exact rational arithmetic worked out by hand, not outputs of the code under test.
 describe('kernel mutation dispositions', () => {

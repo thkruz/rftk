@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { DspError } from '@rftk/dsp-types';
-import { MemorySource, compileReceiver } from '../src/index.js';
+import { describe, expect, it } from 'vitest';
 import { buildGraph, loadExpect, loadRawCs16 } from '../../../examples/dsp/demo-lib.js';
+import { compileReceiver, MemorySource } from '../src/index.js';
 
 const e = loadExpect();
 const graph = buildGraph(e);
@@ -44,14 +44,27 @@ describe('backend selection and provenance', () => {
     const o = outputs[0] as (typeof outputs)[0];
     expect(o.provenance).toBe(result.provenance);
     expect(o.provenance.backend.id).toBe('ts');
-    expect(o.provenance.precision).toEqual({ nco: 'f64', fir: 'f32', firHigh: 'f64', fft: 'f32', accumulator: 'f64', firFilter: 'standard' });
+    expect(o.provenance.precision).toEqual({
+      nco: 'f64',
+      fir: 'f32',
+      firHigh: 'f64',
+      fft: 'f32',
+      accumulator: 'f64',
+      firFilter: 'standard',
+    });
     expect(o.provenance.fft.implementation).toBe('ts-radix2');
     expect(o.provenance.build).toMatchObject({ package: '@rftk/dsp', implementation: 'ts-reference', abi: 1 });
     expect(o.provenance.inputSha256).toBe(e.recording.sha256); // hashlib, not rftk
     expect(o.provenance.graphSha256).toBe(rx.graphSha256);
     expect(o.provenance.transport).toBe('in-process');
     expect(typeof o.counters.samplesIn).toBe('bigint');
-    expect(o.validity).toMatchObject({ coherent: true, segment: 0, spansDiscontinuity: false, firstInSegment: true, afterDiscontinuity: null });
+    expect(o.validity).toMatchObject({
+      coherent: true,
+      segment: 0,
+      spansDiscontinuity: false,
+      firstInSegment: true,
+      afterDiscontinuity: null,
+    });
     expect(o.counters.spectraEmitted).toBe(1n);
     expect((outputs[2] as typeof o).counters.spectraEmitted).toBe(3n);
   });

@@ -55,7 +55,12 @@ export interface Provenance {
   readonly inputSha256: string | null;
   readonly graphSha256: string;
   readonly transport: 'in-process';
-  readonly source: { readonly identity: SourceIdentity; readonly format: IqStreamInfo['format']; readonly sampleRateHz: Hz; readonly label?: string };
+  readonly source: {
+    readonly identity: SourceIdentity;
+    readonly format: IqStreamInfo['format'];
+    readonly sampleRateHz: Hz;
+    readonly label?: string;
+  };
 }
 
 export interface ReceiverCounters {
@@ -203,7 +208,10 @@ export class Receiver {
     if (this._state === 'disposed') throw new DspError('Disposed', 'receiver is disposed');
     if (this.current) throw new DspError('ReconfigurationRequired', 'a run is already active; stop it first');
     if (!sameInfo(source.info, this.info))
-      throw new DspError('ReconfigurationRequired', `source is ${source.info.format} at ${source.info.sampleRateHz} Hz but the receiver was compiled for ${this.info.format} at ${this.info.sampleRateHz} Hz`);
+      throw new DspError(
+        'ReconfigurationRequired',
+        `source is ${source.info.format} at ${source.info.sampleRateHz} Hz but the receiver was compiled for ${this.info.format} at ${this.info.sampleRateHz} Hz`,
+      );
     const core = new RunCore(++this.runs, this, source, opts.signal, this.options, this.calibration, this.now, () => {
       this.current = null;
       if (this._state === 'running') this._state = 'stopped';
@@ -267,7 +275,6 @@ class RunCore {
   private segFirstOut: bigint | null = null;
   private segEmitted = 0n;
   private nextStream: bigint | null = null;
-  private lastDisc = 0n;
   private readonly records: DiscontinuityRecord[] = [];
   private sequence = 0n;
   private readonly D: bigint;
@@ -285,7 +292,11 @@ class RunCore {
     private readonly now: () => Date,
     private readonly release: () => void,
   ) {
-    this.info = { ...rx.info, centerFrequencyHz: source.info.centerFrequencyHz, ...(source.info.label !== undefined ? { label: source.info.label } : {}) };
+    this.info = {
+      ...rx.info,
+      centerFrequencyHz: source.info.centerFrequencyHz,
+      ...(source.info.label !== undefined ? { label: source.info.label } : {}),
+    };
     this.pipeline = new Pipeline(rx.graph, this.info, {
       ...(options.backend === undefined ? {} : { backend: options.backend }),
       ...(source.inputSha256 ? { inputSha256: source.inputSha256 } : {}),
@@ -312,7 +323,12 @@ class RunCore {
       inputSha256: source.inputSha256 ?? null,
       graphSha256: plan.graphSha256,
       transport: 'in-process',
-      source: { identity: source.identity, format: this.info.format, sampleRateHz: this.info.sampleRateHz, ...(this.info.label !== undefined ? { label: this.info.label } : {}) },
+      source: {
+        identity: source.identity,
+        format: this.info.format,
+        sampleRateHz: this.info.sampleRateHz,
+        ...(this.info.label !== undefined ? { label: this.info.label } : {}),
+      },
     };
     this.resultPromise = new Promise((res) => {
       this.resolveResult = res;
@@ -321,17 +337,16 @@ class RunCore {
       if (userSignal.aborted) this.abort(true);
       else userSignal.addEventListener('abort', () => this.abort(true), { once: true });
     }
-    const self = this;
     this.handle = {
       runId,
       result: this.resultPromise,
-      stop: () => self.stop(),
+      stop: () => this.stop(),
       collect: async () => {
         const outputs: ReceiverOutput[] = [];
-        for await (const o of self.handle) outputs.push(o);
-        return { outputs, result: await self.resultPromise };
+        for await (const o of this.handle) outputs.push(o);
+        return { outputs, result: await this.resultPromise };
       },
-      [Symbol.asyncIterator]: () => self.iterate(),
+      [Symbol.asyncIterator]: () => this.iterate(),
     };
   }
 
@@ -385,13 +400,19 @@ class RunCore {
   }
 
   private calibrationNow(): CalibrationStatus {
-    return evaluateCalibration(this.calibration, { centerFrequencyHz: this.center, sampleRateHz: this.info.sampleRateHz, hardware: this.hardware, now: this.now() });
+    return evaluateCalibration(this.calibration, {
+      centerFrequencyHz: this.center,
+      sampleRateHz: this.info.sampleRateHz,
+      hardware: this.hardware,
+      now: this.now(),
+    });
   }
 
   private finish(): void {
     if (this.ended) return;
     this.ended = true;
-    if (this.stopCtl.signal.aborted && this.status !== 'failed' && this.status !== 'completed') this.status = this.userAborted ? 'aborted' : 'stopped';
+    if (this.stopCtl.signal.aborted && this.status !== 'failed' && this.status !== 'completed')
+      this.status = this.userAborted ? 'aborted' : 'stopped';
     // Read counters and the manifest before dispose: an engine-backed pipeline cannot be queried afterwards.
     this.final = {
       runId: this.runId,
@@ -432,7 +453,19 @@ class RunCore {
       }
     }
     const jump = this.nextStream !== null && frame.startSample !== this.nextStream;
-    const cause: DiscontinuityCause | null = hasKnown ? 'known-loss' : hasUnknown ? 'unknown-loss' : seek ? 'seek' : gain ? 'gain-change' : retune ? 'retune' : jump ? 'inferred-gap' : null;
+    const cause: DiscontinuityCause | null = hasKnown
+      ? 'known-loss'
+      : hasUnknown
+        ? 'unknown-loss'
+        : seek
+          ? 'seek'
+          : gain
+            ? 'gain-change'
+            : retune
+              ? 'retune'
+              : jump
+                ? 'inferred-gap'
+                : null;
     return { cause, lost: hasKnown ? known : null, applied: events };
   }
 
@@ -495,7 +528,8 @@ class RunCore {
         this.segInput += count;
         this.nextStream = frame.startSample + count;
         for (const s of out) {
-          if (s.segment !== this.segment || s.firstSample < this.segStart) throw new DspError('InternalError', 'a spectrum spans a discontinuity');
+          if (s.segment !== this.segment || s.firstSample < this.segStart)
+            throw new DspError('InternalError', 'a spectrum spans a discontinuity');
           this.segEmitted++;
           this.emitted++;
           this.samplesOut += this.winSamples;
@@ -541,7 +575,13 @@ class RunCore {
       centerFrequencyHz: this.center,
       provenance: this.provenance,
       counters: this.counters(),
-      validity: { coherent: true as const, segment: s.segment, spansDiscontinuity: false as const, firstInSegment: first, afterDiscontinuity: after },
+      validity: {
+        coherent: true as const,
+        segment: s.segment,
+        spansDiscontinuity: false as const,
+        firstInSegment: first,
+        afterDiscontinuity: after,
+      },
     };
     if (cal.state === 'applied') {
       const dbm = new Float64Array(s.dbfs.length);

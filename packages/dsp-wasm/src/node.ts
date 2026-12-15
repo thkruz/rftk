@@ -4,13 +4,19 @@ import { DspError } from '@rftk/dsp-types';
 import { WasmBackend, type WasmVariant } from './runtime.js';
 
 export const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
-interface Manifest { builtWith: string; artifacts: Record<WasmVariant, { file: string; bytes: number; sha256: string }> }
+interface Manifest {
+  builtWith: string;
+  artifacts: Record<WasmVariant, { file: string; bytes: number; sha256: string }>;
+}
 
 export function readManifest(dir = distDir): Manifest {
   try {
     return JSON.parse(readFileSync(`${dir}manifest.json`, 'utf8')) as Manifest;
   } catch (e) {
-    throw new DspError('BackendUnavailable', `WASM artifacts are not built (${(e as Error).message}); run 'pnpm --dir packages/dsp-wasm build:wasm'`);
+    throw new DspError(
+      'BackendUnavailable',
+      `WASM artifacts are not built (${(e as Error).message}); run 'pnpm --dir packages/dsp-wasm build:wasm'`,
+    );
   }
 }
 

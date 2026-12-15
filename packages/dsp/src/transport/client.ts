@@ -2,7 +2,7 @@ import { DspError } from '@rftk/dsp-types';
 import { DisplaySink, type MeasuredFrame, MeasurementWindow } from './measurement.js';
 import { TransferPool } from './pool.js';
 import type { FromWorker, PipelineInit, SpectrumMsg, TransportMode, WasmVariantId, WorkerInit, WorkerLike } from './protocol.js';
-import { RingProducer, createRingBuffer } from './ring.js';
+import { createRingBuffer, RingProducer } from './ring.js';
 
 const BYTES_PER_SAMPLE = { cf32: 8, cs16: 4, cs8: 2, cu8: 2 } as const;
 
@@ -68,7 +68,11 @@ export class DspWorkerClient {
   workerError: string | null = null;
 
   constructor(private readonly o: ClientOptions) {
-    if (o.mode === 'sab' && typeof SharedArrayBuffer === 'undefined') throw new DspError('BackendUnavailable', 'SharedArrayBuffer is not available (page is not cross-origin isolated); use mode "transfer"');
+    if (o.mode === 'sab' && typeof SharedArrayBuffer === 'undefined')
+      throw new DspError(
+        'BackendUnavailable',
+        'SharedArrayBuffer is not available (page is not cross-origin isolated); use mode "transfer"',
+      );
     this.bps = BYTES_PER_SAMPLE[o.pipeline.format];
   }
 
@@ -86,7 +90,11 @@ export class DspWorkerClient {
     const frameBytes = this.o.pipeline.maxFrameBytes;
     let ring: SharedArrayBuffer | undefined;
     if (this.o.mode === 'sab') {
-      ring = createRingBuffer({ slots, slotBytes: frameBytes, ...(this.o.ringStartSeq !== undefined ? { startSeq: this.o.ringStartSeq } : {}) });
+      ring = createRingBuffer({
+        slots,
+        slotBytes: frameBytes,
+        ...(this.o.ringStartSeq !== undefined ? { startSeq: this.o.ringStartSeq } : {}),
+      });
       this.ring = new RingProducer(ring);
     } else this.pool = new TransferPool(slots, frameBytes);
     const w = this.o.createWorker();
@@ -110,7 +118,15 @@ export class DspWorkerClient {
       };
     });
     const bytes = this.o.wasmBytes.slice().buffer as ArrayBuffer;
-    const init: WorkerInit = { mode: this.o.mode, variant: this.o.variant, wasmBytes: bytes, pipeline: this.o.pipeline, ...(this.o.expectedSha256 ? { expectedSha256: this.o.expectedSha256 } : {}), ...(ring ? { ring } : {}), ...(this.o.debug ? { debug: this.o.debug } : {}) };
+    const init: WorkerInit = {
+      mode: this.o.mode,
+      variant: this.o.variant,
+      wasmBytes: bytes,
+      pipeline: this.o.pipeline,
+      ...(this.o.expectedSha256 ? { expectedSha256: this.o.expectedSha256 } : {}),
+      ...(ring ? { ring } : {}),
+      ...(this.o.debug ? { debug: this.o.debug } : {}),
+    };
     w.postMessage({ type: 'init', init }, [bytes]);
     this.readyInfo = await ready;
     // After ready, route every message, including later errors.
@@ -151,7 +167,15 @@ export class DspWorkerClient {
     }
     this.lastOutSeq = m.outSeq;
     this.outputsReceived++;
-    const f: MeasuredFrame = { generation: this.generation, outSeq: m.outSeq, segment: BigInt(m.segment), first: BigInt(m.first), last: BigInt(m.last), framesAveraged: m.framesAveraged, dbfs: new Float32Array(m.dbfs) };
+    const f: MeasuredFrame = {
+      generation: this.generation,
+      outSeq: m.outSeq,
+      segment: BigInt(m.segment),
+      first: BigInt(m.first),
+      last: BigInt(m.last),
+      framesAveraged: m.framesAveraged,
+      dbfs: new Float32Array(m.dbfs),
+    };
     for (const w of this.windows) w.observe(f);
     this.display.offer(f);
   }
@@ -159,15 +183,19 @@ export class DspWorkerClient {
   /** Hands one wire frame to the DSP. Returns whether it was accepted; a refusal has already been counted as input loss. */
   push(bytes: Uint8Array, startSample: bigint): boolean {
     if (!this.worker) throw new DspError('Disposed', 'client is not running');
-    if (bytes.length === 0 || bytes.length % this.bps !== 0) throw new DspError('MalformedFrame', `${bytes.length} bytes is not a whole number of ${this.bps}-byte samples`);
-    if (bytes.length > this.o.pipeline.maxFrameBytes) throw new DspError('ResourceLimitExceeded', `frame of ${bytes.length} bytes exceeds ${this.o.pipeline.maxFrameBytes}`);
+    if (bytes.length === 0 || bytes.length % this.bps !== 0)
+      throw new DspError('MalformedFrame', `${bytes.length} bytes is not a whole number of ${this.bps}-byte samples`);
+    if (bytes.length > this.o.pipeline.maxFrameBytes)
+      throw new DspError('ResourceLimitExceeded', `frame of ${bytes.length} bytes exceeds ${this.o.pipeline.maxFrameBytes}`);
     const samples = bytes.length / this.bps;
     this.pushed++;
     if (this.ring) return this.ring.write(bytes, startSample, samples);
     const slot = this.pool!.acquire(samples);
     if (!slot) return false;
     new Uint8Array(slot.buf).set(bytes);
-    this.worker.postMessage({ type: 'iq', id: slot.id, buf: slot.buf, bytes: bytes.length, start: startSample.toString(), samples }, [slot.buf]);
+    this.worker.postMessage({ type: 'iq', id: slot.id, buf: slot.buf, bytes: bytes.length, start: startSample.toString(), samples }, [
+      slot.buf,
+    ]);
     return true;
   }
 
@@ -180,8 +208,10 @@ export class DspWorkerClient {
   async pushWait(bytes: Uint8Array, startSample: bigint, signal?: AbortSignal): Promise<boolean> {
     const w = this.worker;
     if (!w) throw new DspError('Disposed', 'client is not running');
-    if (bytes.length === 0 || bytes.length % this.bps !== 0) throw new DspError('MalformedFrame', `${bytes.length} bytes is not a whole number of ${this.bps}-byte samples`);
-    if (bytes.length > this.o.pipeline.maxFrameBytes) throw new DspError('ResourceLimitExceeded', `frame of ${bytes.length} bytes exceeds ${this.o.pipeline.maxFrameBytes}`);
+    if (bytes.length === 0 || bytes.length % this.bps !== 0)
+      throw new DspError('MalformedFrame', `${bytes.length} bytes is not a whole number of ${this.bps}-byte samples`);
+    if (bytes.length > this.o.pipeline.maxFrameBytes)
+      throw new DspError('ResourceLimitExceeded', `frame of ${bytes.length} bytes exceeds ${this.o.pipeline.maxFrameBytes}`);
     const samples = bytes.length / this.bps;
     const ring = this.ring;
     if (ring) {
@@ -222,7 +252,20 @@ export class DspWorkerClient {
     const lostFrames = this.closedLostFrames + (r ? r.lostFrames : this.pool ? this.pool.lostFrames : 0);
     const lostSamples = this.closedLostSamples + (r ? r.lostSamples : this.pool ? this.pool.lostSamples : 0n);
     const accepted = this.closedAccepted + (r ? r.accepted : this.pool ? this.pushed - this.pushedAtGenStart - this.pool.lostFrames : 0);
-    return { mode: this.o.mode, generation: this.generation, pushed: this.pushed, accepted, inputLostFrames: lostFrames, inputLostSamples: lostSamples, strandedFrames: this.stranded, processedFrames: this.processedFrames, outputsReceived: this.outputsReceived, outputGaps: this.outputGaps, displayDropped: this.display.displayDropped, generations: this.generationsStarted };
+    return {
+      mode: this.o.mode,
+      generation: this.generation,
+      pushed: this.pushed,
+      accepted,
+      inputLostFrames: lostFrames,
+      inputLostSamples: lostSamples,
+      strandedFrames: this.stranded,
+      processedFrames: this.processedFrames,
+      outputsReceived: this.outputsReceived,
+      outputGaps: this.outputGaps,
+      displayDropped: this.display.displayDropped,
+      generations: this.generationsStarted,
+    };
   }
   private pushedAtGenStart = 0;
 

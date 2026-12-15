@@ -1,6 +1,19 @@
+import { ABI_VERSION, DspError, type GraphSpec, type IqFrame, type IqStreamInfo, parseJson, stringifyJson } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
-import { ABI_VERSION, DspError, parseJson, stringifyJson, type GraphSpec, type IqFrame, type IqStreamInfo } from '@rftk/dsp-types';
-import { Fft, Pipeline, assertAbi, canonicalJson, compileGraph, detectBackends, graphHash, parseGraph, selectBackend, serializeGraph, sha256Text, TS_CAPABILITIES } from '../src/index.js';
+import {
+  assertAbi,
+  canonicalJson,
+  compileGraph,
+  detectBackends,
+  Fft,
+  graphHash,
+  Pipeline,
+  parseGraph,
+  selectBackend,
+  serializeGraph,
+  sha256Text,
+  TS_CAPABILITIES,
+} from '../src/index.js';
 
 const info: IqStreamInfo = { format: 'cs8', sampleRateHz: 48000, centerFrequencyHz: null };
 const spec = (over: Partial<{ size: number; mix: number; taps: number[]; dec: number }> = {}): GraphSpec => ({
@@ -9,9 +22,20 @@ const spec = (over: Partial<{ size: number; mix: number; taps: number[]; dec: nu
     { id: 'cv', kind: 'convert' },
     { id: 'mix', kind: 'nco-mix', freqHz: over.mix ?? 0 },
     { id: 'lp', kind: 'fir', taps: over.taps ?? [0.25, 0.5, 0.25], decimation: over.dec ?? 2 },
-    { id: 'sp', kind: 'spectrum', size: over.size ?? 16, window: 'hann', averaging: { mode: 'linear', frames: 1 }, detector: 'power-average' },
+    {
+      id: 'sp',
+      kind: 'spectrum',
+      size: over.size ?? 16,
+      window: 'hann',
+      averaging: { mode: 'linear', frames: 1 },
+      detector: 'power-average',
+    },
   ],
-  edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+  edges: [
+    { from: 'cv.out', to: 'mix.in' },
+    { from: 'mix.out', to: 'lp.in' },
+    { from: 'lp.out', to: 'sp.in' },
+  ],
   outputs: ['sp'],
 });
 const code = (fn: () => unknown): string => {
@@ -23,7 +47,12 @@ const code = (fn: () => unknown): string => {
   }
   return 'no error';
 };
-const frame = (n: number, start: bigint, extra: Partial<IqFrame> = {}): IqFrame => ({ data: new Int8Array(2 * n).fill(64), count: n, startSample: start, ...extra });
+const frame = (n: number, start: bigint, extra: Partial<IqFrame> = {}): IqFrame => ({
+  data: new Int8Array(2 * n).fill(64),
+  count: n,
+  startSample: start,
+  ...extra,
+});
 
 describe('graph contract', () => {
   it('rejects bad graph version, unknown kinds and unknown fields', () => {
@@ -45,7 +74,8 @@ describe('graph contract', () => {
   });
   it('rejects unsupported formats, invalid rates and parameters', () => {
     expect(code(() => compileGraph(spec(), { ...info, format: 'cf64' as never }))).toBe('UnsupportedFormat');
-    for (const r of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) expect(code(() => compileGraph(spec(), { ...info, sampleRateHz: r }))).toBe('InvalidParameter');
+    for (const r of [0, -1, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(code(() => compileGraph(spec(), { ...info, sampleRateHz: r }))).toBe('InvalidParameter');
     expect(code(() => compileGraph(spec(), { ...info, sampleRateHz: 1e12 }))).toBe('ResourceLimitExceeded');
     expect(code(() => compileGraph(spec({ mix: 24001 }), info))).toBe('InvalidParameter');
     expect(code(() => compileGraph(spec({ taps: [] }), info))).toBe('InvalidParameter');

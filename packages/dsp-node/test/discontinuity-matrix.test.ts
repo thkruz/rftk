@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { registerNative } from '../../dsp/src/backends/native.js';
 import { runMatrix } from '../../../examples/dsp/discontinuity-matrix.js';
+import { registerNative } from '../../dsp/src/backends/native.js';
 import { loadNativeBackend } from '../src/index.js';
 
 it('discontinuity matrix through Pipeline on the napi addon: every check passes, none missing', () => {

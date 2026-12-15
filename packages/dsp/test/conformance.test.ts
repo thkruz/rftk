@@ -3,9 +3,9 @@
  * Expectations come from conformance/dsp/generate.py (numpy float64 + mpmath); nothing is derived from rftk output.
  */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
 import type { GraphSpec, IqFormat, IqFrame } from '@rftk/dsp-types';
-import { Pipeline, convertIq } from '../src/index.js';
+import { describe, expect, it } from 'vitest';
+import { convertIq, Pipeline } from '../src/index.js';
 
 const fx = JSON.parse(readFileSync(new URL('../../../conformance/dsp/phase1-cases.json', import.meta.url), 'utf8'));
 const P = fx.params;
@@ -19,7 +19,13 @@ const f64s = (hex: string) => {
 const wire = (fmt: IqFormat, hex: string) => {
   const b = bytes(hex);
   const ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
-  return fmt === 'cf32' ? new Float32Array(ab) : fmt === 'cs16' ? new Int16Array(ab) : fmt === 'cs8' ? new Int8Array(ab) : new Uint8Array(ab);
+  return fmt === 'cf32'
+    ? new Float32Array(ab)
+    : fmt === 'cs16'
+      ? new Int16Array(ab)
+      : fmt === 'cs8'
+        ? new Int8Array(ab)
+        : new Uint8Array(ab);
 };
 
 function graph(c: { mixHz: number; window: string }): GraphSpec {
@@ -29,9 +35,20 @@ function graph(c: { mixHz: number; window: string }): GraphSpec {
       { id: 'cv', kind: 'convert' },
       { id: 'mix', kind: 'nco-mix', freqHz: c.mixHz },
       { id: 'lp', kind: 'fir', taps: P.taps, decimation: P.decimation },
-      { id: 'sp', kind: 'spectrum', size: P.fftSize, window: c.window as 'hann', averaging: { mode: 'linear', frames: P.averages }, detector: 'power-average' },
+      {
+        id: 'sp',
+        kind: 'spectrum',
+        size: P.fftSize,
+        window: c.window as 'hann',
+        averaging: { mode: 'linear', frames: P.averages },
+        detector: 'power-average',
+      },
     ],
-    edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+    edges: [
+      { from: 'cv.out', to: 'mix.in' },
+      { from: 'mix.out', to: 'lp.in' },
+      { from: 'lp.out', to: 'sp.in' },
+    ],
     outputs: ['sp'],
   };
 }
@@ -39,7 +56,11 @@ function graph(c: { mixHz: number; window: string }): GraphSpec {
 function runPlan(c: any, plan: number[]) {
   const fmt = c.format as IqFormat;
   const data = wire(fmt, c.inputHex);
-  const pipe = new Pipeline(graph(c), { format: fmt, sampleRateHz: P.sampleRateHz, centerFrequencyHz: null }, { backend: 'ts', captureDecimated: true });
+  const pipe = new Pipeline(
+    graph(c),
+    { format: fmt, sampleRateHz: P.sampleRateHz, centerFrequencyHz: null },
+    { backend: 'ts', captureDecimated: true },
+  );
   let off = 0;
   let start = BigInt(c.startSample);
   const outs = [];
@@ -53,7 +74,10 @@ function runPlan(c: any, plan: number[]) {
 }
 
 describe('conversion tables (rails, zero/midpoint, clipping, every 8-bit code)', () => {
-  for (const [name, tables] of [['formats', fx.formats], ['allCodes', fx.allCodes]] as const) {
+  for (const [name, tables] of [
+    ['formats', fx.formats],
+    ['allCodes', fx.allCodes],
+  ] as const) {
     for (const fmt of Object.keys(tables) as IqFormat[]) {
       it(`${name} ${fmt} decodes exactly to the independent expectation`, () => {
         const t = tables[fmt];
@@ -86,6 +110,7 @@ describe('conversion to spectrum, ts backend vs numpy', () => {
     const runs: Record<string, ReturnType<typeof runPlan>> = {};
     for (const pname of ['single', 'irregular', 'small']) {
       describe(`${c.id} [${pname}]`, () => {
+        // biome-ignore lint/suspicious/noAssignInExpressions: lazy memoisation of the shared run; rewriting would change test structure
         const r = (runs[pname] ??= runPlan(c, fx.chunkPlans[pname]));
         const o = r.outs[0]!;
         it('emits exactly one spectrum frame with the right counts and sample range', () => {
@@ -131,6 +156,7 @@ describe('conversion to spectrum, ts backend vs numpy', () => {
         }
         if (pname !== 'single') {
           it('is bit-identical to the single-block run (chunk invariance)', () => {
+            // biome-ignore lint/suspicious/noAssignInExpressions: lazy memoisation of the shared run; rewriting would change test structure
             const s = (runs.single ??= runPlan(c, fx.chunkPlans.single));
             expect(Array.from(r.dec, (v) => Math.fround(v))).toEqual(Array.from(s.dec));
             expect(Array.from(o.dbfs)).toEqual(Array.from(s.outs[0]!.dbfs));
@@ -149,11 +175,17 @@ describe('high-precision FIR (f64 accumulation)', () => {
     const g = graph(c);
     (g.blocks[2] as { precision?: string }).precision = 'high';
     const data = wire(c.format, c.inputHex) as Float32Array;
-    const pipe = new Pipeline(g, { format: c.format, sampleRateHz: P.sampleRateHz, centerFrequencyHz: null }, { backend: 'ts', captureDecimated: true });
+    const pipe = new Pipeline(
+      g,
+      { format: c.format, sampleRateHz: P.sampleRateHz, centerFrequencyHz: null },
+      { backend: 'ts', captureDecimated: true },
+    );
     pipe.push({ data, count: data.length / 2, startSample: BigInt(c.startSample) });
     const exp = f64s(c.expect.decimatedF64Hex);
     let max = 0;
-    pipe.decimated.forEach((v, i) => (max = Math.max(max, Math.abs(v - (exp[i] as number)))));
+    pipe.decimated.forEach((v, i) => {
+      max = Math.max(max, Math.abs(v - (exp[i] as number)));
+    });
     expect(max).toBeLessThanOrEqual(1e-7);
   });
 });

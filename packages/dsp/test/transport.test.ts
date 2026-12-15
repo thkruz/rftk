@@ -1,8 +1,8 @@
 import { Worker } from 'node:worker_threads';
 import { describe, expect, it } from 'vitest';
-import { DisplaySink, MeasurementWindow, type MeasuredFrame } from '../src/transport/measurement.js';
+import { DisplaySink, type MeasuredFrame, MeasurementWindow } from '../src/transport/measurement.js';
 import { TransferPool } from '../src/transport/pool.js';
-import { RingConsumer, RingProducer, createRingBuffer } from '../src/transport/ring.js';
+import { createRingBuffer, RingConsumer, RingProducer } from '../src/transport/ring.js';
 
 const frame = (n: number, v: number) => new Uint8Array(n).fill(v);
 
@@ -133,15 +133,27 @@ describe('transfer pool', () => {
 });
 
 describe('measurement windows and the display sink', () => {
-  const mf = (outSeq: number, segment = 0n, generation = 0): MeasuredFrame => ({ generation, outSeq, segment, first: 0n, last: 0n, framesAveraged: 1, dbfs: new Float32Array(1) });
+  const mf = (outSeq: number, segment = 0n, generation = 0): MeasuredFrame => ({
+    generation,
+    outSeq,
+    segment,
+    first: 0n,
+    last: 0n,
+    framesAveraged: 1,
+    dbfs: new Float32Array(1),
+  });
   it('is valid with contiguous frames, invalid on an output gap, loss, restart or discontinuity', () => {
     let lost = 0;
     const ok = new MeasurementWindow(0, () => lost, 0);
-    [0, 1, 2].forEach((i) => ok.observe(mf(i)));
+    [0, 1, 2].forEach((i) => {
+      ok.observe(mf(i));
+    });
     expect(ok.finish()).toMatchObject({ valid: true, reasons: [] });
 
     const gap = new MeasurementWindow(0, () => lost, 0);
-    [0, 1, 4].forEach((i) => gap.observe(mf(i)));
+    [0, 1, 4].forEach((i) => {
+      gap.observe(mf(i));
+    });
     expect(gap.finish()).toMatchObject({ valid: false, reasons: ['output-gap'], missingOutputs: 2 });
 
     const loss = new MeasurementWindow(0, () => lost, 0);
@@ -168,7 +180,9 @@ describe('measurement windows and the display sink', () => {
     sink.offer(4);
     expect([sink.displayDropped, sink.delivered]).toEqual([2, 1]);
     const w = new MeasurementWindow(0, () => 0, 0);
-    [0, 1, 2].forEach((i) => w.observe(mf(i)));
+    [0, 1, 2].forEach((i) => {
+      w.observe(mf(i));
+    });
     expect(w.finish().valid).toBe(true);
   });
 });

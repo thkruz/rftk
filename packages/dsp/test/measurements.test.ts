@@ -35,10 +35,14 @@ describe('measurement kernels against independent synthetic vectors', () => {
           if (key === 'indices') expect(Array.from(out.subarray(1, 1 + n))).toEqual(want);
           else {
             expect(n).toBe(want.length);
-            want.forEach((w, i) => expect(Math.abs((out[1 + n + i] as number) - w)).toBeLessThanOrEqual(tol));
+            want.forEach((w, i) => {
+              expect(Math.abs((out[1 + n + i] as number) - w)).toBeLessThanOrEqual(tol);
+            });
           }
         } else if (key === 'lines_dbfs') {
-          (truth as number[]).forEach((w, i) => expect(Math.abs((out[4 + i] as number) - w)).toBeLessThanOrEqual(tol));
+          (truth as number[]).forEach((w, i) => {
+            expect(Math.abs((out[4 + i] as number) - w)).toBeLessThanOrEqual(tol);
+          });
         } else {
           const slot = (SLOTS[v.kind] as Record<string, number>)[key] as number;
           expect(slot, key).toBeDefined();

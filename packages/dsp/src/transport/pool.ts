@@ -15,9 +15,13 @@ export class TransferPool {
   strandedFrames = 0;
   strandedSamples = 0n;
 
-  constructor(readonly count: number, readonly bufferBytes: number) {
+  constructor(
+    readonly count: number,
+    readonly bufferBytes: number,
+  ) {
     if (!Number.isInteger(count) || count < 1 || count > 4096) throw new RangeError('pool size must be 1..4096');
-    if (!Number.isInteger(bufferBytes) || bufferBytes < 16 || bufferBytes > 64 << 20) throw new RangeError('bufferBytes must be 16..64 MiB');
+    if (!Number.isInteger(bufferBytes) || bufferBytes < 16 || bufferBytes > 64 << 20)
+      throw new RangeError('bufferBytes must be 16..64 MiB');
     for (let i = 0; i < count; i++) this.free.push(new ArrayBuffer(bufferBytes));
   }
   get available(): number {
