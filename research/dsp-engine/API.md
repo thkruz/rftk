@@ -727,7 +727,7 @@ matrices), configurable up to the memory budget. All memory is allocated before 
 
 A pool of N `ArrayBuffer`s circulates by credit: the Worker owns the pool, posts a `credit` message per free buffer, the
 source fills one and `postMessage(buf, [buf])`s it back as a block, the Worker returns the buffer when processed. With no
-free credit a live source drops and counts, a file source waits. Outputs use the same scheme in the other direction. Handoff is zero-copy by design and costs a message per block.
+free credit a live source drops and counts, a file source waits (`DspWorkerClient.pushWait`: parks until a buffer or slot is free, never counts loss, releases with `false` on abort or stop; `push` is the live path). Outputs use the same scheme in the other direction. Handoff is zero-copy by design and costs a message per block.
 `engine.info.transport` reports `'sab'` or `'transfer'`; detection is `typeof SharedArrayBuffer !== 'undefined' && crossOriginIsolated === true` (browser) or Node.
 
 Q8 decision: shared memory is the primary transport and the benchmark numbers in `comparison.md` are SAB numbers. The transferable path is supported (it passes the same conformance matrix, section 7.2, as a transport column), and

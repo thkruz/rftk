@@ -58,8 +58,9 @@ const scenarios: Record<string, Scenario> = {
     const info = await c.start();
     t.check('ready reports the requested variant and simd flag', info.variant === variant && info.simd === (variant === 'wasm-simd'), info);
     const win = c.beginMeasurement();
+    // A pausable (file-like) source: waits for a free slot or buffer, so no machine load can make it lose a frame.
     for (let i = 0; i < 40; i++) {
-      c.push(toneFrame(i), BigInt(i * SAMPLES));
+      if (!(await c.pushWait(toneFrame(i), BigInt(i * SAMPLES)))) throw new Error('pushWait refused a frame');
       if (i % 4 === 3) await sleep(10);
     }
     await c.stop();
@@ -100,7 +101,7 @@ const scenarios: Record<string, Scenario> = {
     let read = 0;
     const reader = setInterval(() => { if (c.display.take()) read++; }, 120);
     for (let i = 0; i < 60; i++) {
-      c.push(toneFrame(i), BigInt(i * SAMPLES));
+      if (!(await c.pushWait(toneFrame(i), BigInt(i * SAMPLES)))) throw new Error('pushWait refused a frame');
       await sleep(8);
     }
     await c.stop();
@@ -118,7 +119,7 @@ const scenarios: Record<string, Scenario> = {
     const c = await makeClient(mode, variant, { slots: 4, ringStartSeq: -20 });
     await c.start();
     for (let i = 0; i < 200; i++) {
-      c.push(toneFrame(i), BigInt(i * SAMPLES));
+      if (!(await c.pushWait(toneFrame(i), BigInt(i * SAMPLES)))) throw new Error('pushWait refused a frame');
       await sleep(3);
     }
     await c.stop();

@@ -171,6 +171,37 @@ export class DspWorkerClient {
     return true;
   }
 
+  /**
+   * Backpressure push for a source that can pause (a file source): waits for a free slot or buffer instead of dropping, so
+   * nothing is lost and nothing is counted as loss. Resolves true once the frame is accepted. Resolves false, with the frame
+   * not accepted and not counted (the caller still holds it), when `signal` aborts or the client stops, aborts or restarts
+   * while it waits. A live source uses `push`, which refuses and counts instead. Single producer: do not overlap calls on a ring.
+   */
+  async pushWait(bytes: Uint8Array, startSample: bigint, signal?: AbortSignal): Promise<boolean> {
+    const w = this.worker;
+    if (!w) throw new DspError('Disposed', 'client is not running');
+    if (bytes.length === 0 || bytes.length % this.bps !== 0) throw new DspError('MalformedFrame', `${bytes.length} bytes is not a whole number of ${this.bps}-byte samples`);
+    if (bytes.length > this.o.pipeline.maxFrameBytes) throw new DspError('ResourceLimitExceeded', `frame of ${bytes.length} bytes exceeds ${this.o.pipeline.maxFrameBytes}`);
+    const samples = bytes.length / this.bps;
+    const ring = this.ring;
+    if (ring) {
+      while (!ring.hasSpace()) {
+        if (signal?.aborted || ring.closedOrAborted || this.worker !== w) return false;
+        await new Promise((r) => setTimeout(r, 1));
+      }
+      if (signal?.aborted || this.worker !== w) return false;
+      this.pushed++;
+      return ring.write(bytes, startSample, samples);
+    }
+    const slot = await this.pool!.acquireWait(samples, signal);
+    if (!slot) return false;
+    if (this.worker !== w) return false;
+    this.pushed++;
+    new Uint8Array(slot.buf).set(bytes);
+    w.postMessage({ type: 'iq', id: slot.id, buf: slot.buf, bytes: bytes.length, start: startSample.toString(), samples }, [slot.buf]);
+    return true;
+  }
+
   private lostTotal(): number {
     return this.closedLostFrames + (this.ring ? this.ring.stats().lostFrames : this.pool ? this.pool.lostFrames : 0);
   }
@@ -235,6 +266,7 @@ export class DspWorkerClient {
     const w = this.worker;
     if (!w) return;
     this.ring?.close();
+    this.pool?.cancelWaiters();
     if (!this.ring) w.postMessage({ type: 'stop' });
     await this.waitStopped(timeoutMs);
     this.teardown(w);
@@ -245,6 +277,7 @@ export class DspWorkerClient {
     const w = this.worker;
     if (!w) return 'stop';
     this.ring?.abort();
+    this.pool?.cancelWaiters();
     if (!this.ring) w.postMessage({ type: 'abort' });
     const ok = await this.waitStopped(timeoutMs);
     const reason = ok ? this.stoppedMsg!.reason : 'timeout';
