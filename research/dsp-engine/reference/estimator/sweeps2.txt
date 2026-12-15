@@ -1,0 +1,20 @@
+== S5_close_equal_snr40
+0.5 {"centroid": [1177.650269, 462.804881], "seq-newton": [0.309318, 0.956284], "joint-ml": [0.000262, 0.000249]}
+0.75 {"centroid": [1187.907818, 534.853539], "seq-newton": [0.618969, 0.812422], "joint-ml": [0.000141, 0.000159]}
+1.0 {"centroid": [1014.235056, 581.035691], "seq-newton": [0.626707, 0.657172], "joint-ml": [9.8e-05, 0.000109]}
+1.25 {"centroid": [772.313387, 712.634798], "seq-newton": [0.643452, 0.600173], "joint-ml": [7.4e-05, 7.5e-05]}
+1.5 {"centroid": [1524.770575, 534.691869], "seq-newton": [0.557641, 0.612817], "joint-ml": [7.2e-05, 7e-05]}
+2.0 {"centroid": [1431.463323, 618.826462], "seq-newton": [0.570851, 0.415313], "joint-ml": [5.4e-05, 7.7e-05]}
+== S6_unmodelled_interferer_rms_bins
+dr20_sep3 {"centroid": 0.0425, "seq-newton": 0.00504, "joint-ml": 0.00681}
+dr20_sep8 {"centroid": 1.73e-05, "seq-newton": 1.12e-05, "joint-ml": 0.00301}
+dr20_sep32 {"centroid": 2.41e-05, "seq-newton": 1.42e-05, "joint-ml": 0.000677}
+dr20_sep200 {"centroid": 2.71e-05, "seq-newton": 1.68e-05, "joint-ml": 0.000124}
+dr40_sep3 {"centroid": 0.00346, "seq-newton": 0.000566, "joint-ml": 0.000764}
+dr40_sep8 {"centroid": 1.89e-05, "seq-newton": 1.16e-05, "joint-ml": 0.000273}
+dr40_sep32 {"centroid": 2.18e-05, "seq-newton": 1.43e-05, "joint-ml": 7.14e-05}
+dr40_sep200 {"centroid": 1.96e-05, "seq-newton": 1.23e-05, "joint-ml": 1.01e-05}
+dr60_sep3 {"centroid": 0.000323, "seq-newton": 5.53e-05, "joint-ml": 7.08e-05}
+dr60_sep8 {"centroid": 2.21e-05, "seq-newton": 1.57e-05, "joint-ml": 3.02e-05}
+dr60_sep32 {"centroid": 2.56e-05, "seq-newton": 1.72e-05, "joint-ml": 1.07e-05}
+dr60_sep200 {"centroid": 1.71e-05, "seq-newton": 1.16e-05, "joint-ml": 6.31e-06}

@@ -95,12 +95,12 @@ tone_single.cs8          tone_powers_dbfs                   ok      worst error 
 tone_single.cu8          snr_db                             ok      worst error 0.05 of tol
 tone_single.cu8          tone_freqs_hz                      ok      worst error 0.00 of tol
 tone_single.cu8          tone_powers_dbfs                   ok      worst error 0.00 of tol
-ws_sep128_dr80.cf32      tone_freqs_hz                      ok      worst error 0.00 of tol
+ws_sep128_dr80.cf32      tone_freqs_hz                      ok      worst error 0.01 of tol
 ws_sep128_dr80.cf32      tone_powers_dbfs                   ok      worst error 0.01 of tol
 ws_sep32_dr60.cf32       tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep32_dr60.cf32       tone_powers_dbfs                   ok      worst error 0.00 of tol
-ws_sep512_dr90.cf32      tone_freqs_hz                      ok      worst error 0.03 of tol
+ws_sep512_dr90.cf32      tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep512_dr90.cf32      tone_powers_dbfs                   ok      worst error 0.01 of tol
-ws_sep8_dr40.cf32        tone_freqs_hz                      ok      worst error 0.68 of tol
+ws_sep8_dr40.cf32        tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep8_dr40.cf32        tone_powers_dbfs                   ok      worst error 0.12 of tol
 backend=rftk-wasm-simd checked=105 fail=0 missing=35

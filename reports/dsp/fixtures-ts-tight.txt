@@ -78,29 +78,29 @@ qpsk_cfo_phase.cf32      phase_offset_mod_quarter_turn_rad  MISSING
 tone_cfo_phase.cf32      freq_offset_hz                     ok      worst error 0.32 of tol
 tone_cfo_phase.cf32      initial_phase_rad                  MISSING 
 tone_multi.cf32          snr_db                             ok      worst error 0.15 of tol
-tone_multi.cf32          tone_freqs_hz                      FAIL    got 93765.6263 expected 93765.625 tol 0.000952 (err 0.00131)
+tone_multi.cf32          tone_freqs_hz                      ok      worst error 0.29 of tol
 tone_multi.cf32          tone_powers_dbfs                   ok      worst error 0.00 of tol
 tone_multi.cs16          snr_db                             ok      worst error 0.15 of tol
-tone_multi.cs16          tone_freqs_hz                      FAIL    got 93765.6263 expected 93765.625 tol 0.000952 (err 0.00131)
+tone_multi.cs16          tone_freqs_hz                      ok      worst error 0.29 of tol
 tone_multi.cs16          tone_powers_dbfs                   ok      worst error 0.00 of tol
 tone_single.cf32         snr_db                             ok      worst error 0.04 of tol
-tone_single.cf32         tone_freqs_hz                      ok      worst error 0.60 of tol
+tone_single.cf32         tone_freqs_hz                      ok      worst error 0.07 of tol
 tone_single.cf32         tone_powers_dbfs                   ok      worst error 0.01 of tol
 tone_single.cs16         snr_db                             ok      worst error 0.04 of tol
-tone_single.cs16         tone_freqs_hz                      ok      worst error 0.60 of tol
+tone_single.cs16         tone_freqs_hz                      ok      worst error 0.07 of tol
 tone_single.cs16         tone_powers_dbfs                   ok      worst error 0.01 of tol
 tone_single.cs8          snr_db                             ok      worst error 0.08 of tol
-tone_single.cs8          tone_freqs_hz                      ok      worst error 0.42 of tol
+tone_single.cs8          tone_freqs_hz                      ok      worst error 0.05 of tol
 tone_single.cs8          tone_powers_dbfs                   ok      worst error 0.00 of tol
 tone_single.cu8          snr_db                             ok      worst error 0.05 of tol
-tone_single.cu8          tone_freqs_hz                      ok      worst error 0.55 of tol
+tone_single.cu8          tone_freqs_hz                      ok      worst error 0.00 of tol
 tone_single.cu8          tone_powers_dbfs                   ok      worst error 0.00 of tol
-ws_sep128_dr80.cf32      tone_freqs_hz                      ok      worst error 0.02 of tol
+ws_sep128_dr80.cf32      tone_freqs_hz                      ok      worst error 0.06 of tol
 ws_sep128_dr80.cf32      tone_powers_dbfs                   ok      worst error 0.01 of tol
-ws_sep32_dr60.cf32       tone_freqs_hz                      ok      worst error 0.02 of tol
+ws_sep32_dr60.cf32       tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep32_dr60.cf32       tone_powers_dbfs                   ok      worst error 0.00 of tol
-ws_sep512_dr90.cf32      tone_freqs_hz                      ok      worst error 0.10 of tol
+ws_sep512_dr90.cf32      tone_freqs_hz                      ok      worst error 0.01 of tol
 ws_sep512_dr90.cf32      tone_powers_dbfs                   ok      worst error 0.01 of tol
-ws_sep8_dr40.cf32        tone_freqs_hz                      FAIL    got 312761.115 expected 312761.562 tol 0.0659 (err 0.447)
+ws_sep8_dr40.cf32        tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep8_dr40.cf32        tone_powers_dbfs                   ok      worst error 0.12 of tol
-backend=rftk-ts checked=105 fail=3 missing=35
+backend=rftk-ts checked=105 fail=0 missing=35

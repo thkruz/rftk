@@ -1,0 +1,35 @@
+== S1_offset_snr40 (rms error in bins; last row crb)
+ 0.00 | centroid: 2.19e-04 | parabolic: 1.68e-04 | seq-newton: 1.40e-04 | joint-ml: 6.34e-05 | crb  6.09e-05
+ 0.10 | centroid: 2.15e-04 | parabolic: 1.70e-04 | seq-newton: 1.46e-04 | joint-ml: 5.90e-05 | crb  6.09e-05
+ 0.20 | centroid: 1.85e-04 | parabolic: 1.45e-04 | seq-newton: 1.28e-04 | joint-ml: 6.00e-05 | crb  6.09e-05
+ 0.30 | centroid: 1.69e-04 | parabolic: 1.28e-04 | seq-newton: 1.15e-04 | joint-ml: 6.57e-05 | crb  6.09e-05
+ 0.40 | centroid: 2.03e-04 | parabolic: 1.52e-04 | seq-newton: 1.40e-04 | joint-ml: 6.26e-05 | crb  6.09e-05
+ 0.50 | centroid: 2.01e-04 | parabolic: 1.43e-04 | seq-newton: 1.38e-04 | joint-ml: 6.30e-05 | crb  6.09e-05
+== S2_dr_sep8 (rms error in bins; last row crb)
+    0 | centroid: 2.33e-07  2.08e-06 | parabolic: 3.06e-05  2.63e-05 | seq-newton: 5.80e-05  2.78e-05 | joint-ml: 3.22e-08  5.32e-08 | crb  3.85e-08  3.85e-08
+   10 | centroid: 1.33e-07  1.59e-05 | parabolic: 8.48e-06  7.32e-05 | seq-newton: 1.79e-05  3.25e-07 | joint-ml: 3.91e-08  1.14e-07 | crb  3.85e-08  1.22e-07
+   20 | centroid: 1.26e-07  1.47e-04 | parabolic: 2.97e-06  2.54e-04 | seq-newton: 6.23e-06  5.18e-07 | joint-ml: 4.01e-08  2.97e-07 | crb  3.85e-08  3.85e-07
+   30 | centroid: 1.93e-07  1.46e-03 | parabolic: 9.42e-07  8.23e-04 | seq-newton: 1.99e-06  2.44e-06 | joint-ml: 3.22e-08  7.36e-07 | crb  3.85e-08  1.22e-06
+   40 | centroid: 1.29e-07  1.44e-02 | parabolic: 2.48e-07  1.93e-03 | seq-newton: 4.83e-07  7.91e-06 | joint-ml: 4.45e-08  2.56e-06 | crb  3.85e-08  3.85e-06
+   50 | centroid: 1.44e-07  1.40e-01 | parabolic: 1.18e-07  8.74e-03 | seq-newton: 2.00e-07  3.59e-05 | joint-ml: 2.65e-08  1.33e-05 | crb  3.85e-08  1.22e-05
+   60 | centroid: 1.16e-07  1.08e+00 | parabolic: 1.06e-07  3.27e-02 | seq-newton: 1.28e-07  6.55e-05 | joint-ml: 2.25e-08  4.02e-05 | crb  3.85e-08  3.85e-05
+== S3_sep_dr40 (rms error in bins; last row crb)
+  1.5 | centroid: 6.80e-03  2.14e+00 | parabolic: 5.21e-03  5.55e+00 | seq-newton: 4.80e-03  3.98e-01 | joint-ml: 5.13e-08  5.20e-06 | crb  3.85e-08  3.85e-06
+    2 | centroid: 3.25e+00  1.72e+00 | parabolic: 3.14e+00  4.58e+00 | seq-newton: 2.96e-03  1.78e-01 | joint-ml: 3.51e-08  3.75e-06 | crb  3.85e-08  3.85e-06
+    3 | centroid: 3.23e+00  1.51e+00 | parabolic: 3.14e+00  3.93e+00 | seq-newton: 4.58e-04  7.89e-03 | joint-ml: 2.56e-08  3.60e-06 | crb  3.85e-08  3.85e-06
+    4 | centroid: 7.68e-04  1.74e-01 | parabolic: 2.97e-05  2.13e+00 | seq-newton: 2.37e-06  6.43e-06 | joint-ml: 4.12e-08  3.12e-06 | crb  3.85e-08  3.85e-06
+    6 | centroid: 4.55e-06  9.57e-03 | parabolic: 1.70e-07  1.30e-01 | seq-newton: 5.80e-07  6.42e-06 | joint-ml: 3.27e-08  3.23e-06 | crb  3.85e-08  3.85e-06
+    8 | centroid: 1.16e-07  1.43e-02 | parabolic: 3.43e-07  2.35e-03 | seq-newton: 6.36e-07  9.05e-06 | joint-ml: 4.39e-08  4.24e-06 | crb  3.85e-08  3.85e-06
+   16 | centroid: 1.31e-07  1.37e-05 | parabolic: 8.86e-08  2.54e-04 | seq-newton: 8.63e-08  9.45e-06 | joint-ml: 2.54e-08  3.18e-06 | crb  3.85e-08  3.85e-06
+   32 | centroid: 1.42e-07  1.65e-05 | parabolic: 9.73e-08  1.12e-04 | seq-newton: 9.07e-08  9.73e-06 | joint-ml: 3.28e-08  3.96e-06 | crb  3.85e-08  3.85e-06
+  128 | centroid: 1.04e-07  1.28e-05 | parabolic: 8.54e-08  5.71e-05 | seq-newton: 8.50e-08  8.71e-06 | joint-ml: 4.13e-08  3.96e-06 | crb  3.85e-08  3.85e-06
+== S4_snr (rms error in bins; last row crb)
+  -10 | centroid: 7.04e-02 | parabolic: 5.38e-02 | seq-newton: 4.59e-02 | joint-ml: 1.84e-02 | crb  1.93e-02
+   -5 | centroid: 3.47e-02 | parabolic: 2.62e-02 | seq-newton: 2.29e-02 | joint-ml: 9.22e-03 | crb  1.08e-02
+    0 | centroid: 2.17e-02 | parabolic: 1.62e-02 | seq-newton: 1.45e-02 | joint-ml: 5.99e-03 | crb  6.09e-03
+    5 | centroid: 1.18e-02 | parabolic: 9.04e-03 | seq-newton: 7.78e-03 | joint-ml: 3.97e-03 | crb  3.43e-03
+   10 | centroid: 5.79e-03 | parabolic: 4.28e-03 | seq-newton: 3.74e-03 | joint-ml: 1.93e-03 | crb  1.93e-03
+   20 | centroid: 2.09e-03 | parabolic: 1.62e-03 | seq-newton: 1.43e-03 | joint-ml: 6.79e-04 | crb  6.09e-04
+   30 | centroid: 5.81e-04 | parabolic: 4.36e-04 | seq-newton: 3.92e-04 | joint-ml: 1.99e-04 | crb  1.93e-04
+   40 | centroid: 1.96e-04 | parabolic: 1.39e-04 | seq-newton: 1.22e-04 | joint-ml: 5.05e-05 | crb  6.09e-05
+   60 | centroid: 2.08e-05 | parabolic: 1.57e-05 | seq-newton: 1.35e-05 | joint-ml: 6.73e-06 | crb  6.09e-06
