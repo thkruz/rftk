@@ -13,6 +13,9 @@ Files (all under `fixtures/`):
 | `validate.py` | regenerates everything twice, checks byte identity and SHA-256 against `manifest.json` and the committed `data/` |
 | `check.py` | consumer harness: checks a backend's result JSON against the expectations |
 | `numpy_backend.py` | plain NumPy implementation of the interface; proves fixtures and expectations agree, and is a worked example |
+| `deterministic-ber.json` | exact `bit_errors` of the NumPy receiver on the stored IQ files; `check.py` always requires an exact match (see below) |
+| `deterministic_ber.py` | builds (`--write`) or verifies that file |
+| `test_deterministic.py` | mutation proof: constant-zero `bit_errors` or `ber` fails the deterministic check |
 | `manifest.json` | seed, generator version, per-file SHA-256, parameters, expectations with tolerances |
 | `data/` | the committed records (about 15 MB) |
 
@@ -23,6 +26,7 @@ the versions. Run with `python -I`.
 python -I validate.py                       # determinism + hash check, exit 0 = pass
 python -I numpy_backend.py out.json         # sanity backend
 python -I check.py out.json [--tight] [--require-all] [-q]
+python -I test_deterministic.py             # mutation proof for the exact BER check
 python -I generate.py --out D --n 1048576   # long record, multiple of 65536 samples, deterministic
 ```
 
@@ -477,3 +481,10 @@ Expected values (format cf32):
 | tone_freqs_hz | [312512, 312762] | [0.625003, 0.659548] | exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias |
 | tone_powers_dbfs | [-6.0206, -46.0206] | [0.100001, 0.119302] | 10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound |
 
+
+## Deterministic BER check
+
+Besides the analytical `ber` and `bit_errors` expectations (wide binomial windows), `check.py` always compares against
+`deterministic-ber.json`: `bit_errors` must equal the NumPy receiver's integer count on the exact stored IQ file (bpsk.cf32, qpsk.cf32,
+qpsk.cu8, qam16.cf32), and `ber` must equal `bit_errors / n_bits` within 1e-15 relative (n_bits is the fixture's `.symbols` length, 32000 for
+qam16). Results appear on a separate `deterministic:` line and in the exit status. See `../MISSING-METRICS.md`.

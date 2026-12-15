@@ -104,3 +104,12 @@ ws_sep512_dr90.cf32      tone_powers_dbfs                   ok      worst error 
 ws_sep8_dr40.cf32        tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep8_dr40.cf32        tone_powers_dbfs                   ok      worst error 0.12 of tol
 backend=rftk-ts checked=105 fail=0 missing=0
+det:bpsk.cf32            bit_errors                         ok      got 72 reference 72
+det:bpsk.cf32            ber                                ok      got 0.009 reference 0.009 (= 72 / 8000)
+det:qam16.cf32           bit_errors                         ok      got 39 reference 39
+det:qam16.cf32           ber                                ok      got 0.00121875 reference 0.00121875 (= 39 / 32000)
+det:qpsk.cf32            bit_errors                         ok      got 111 reference 111
+det:qpsk.cf32            ber                                ok      got 0.0069375 reference 0.0069375 (= 111 / 16000)
+det:qpsk.cu8             bit_errors                         ok      got 111 reference 111
+det:qpsk.cu8             ber                                ok      got 0.0069375 reference 0.0069375 (= 111 / 16000)
+deterministic: n=8 failed=0

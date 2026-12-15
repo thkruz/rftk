@@ -14,6 +14,7 @@ Interface every backend implements (API-agnostic; this is not the production API
         "results": {"tone_single.cf32": {"tone_freqs_hz": [..], "snr_db": 40.1, ...}, ...}}
      Scalars are numbers; list metrics are lists in the order the expectation uses. Metrics not reported are
      "missing" (a failure only with --require-all). Values must be finite numbers.
+Also always checks the exact BER reference deterministic-ber.json (bit_errors integer match, ber = bit_errors / n_bits to 1e-15 relative), reported on its own "deterministic:" line.
 Exit status 0 when no metric fails. Metric definitions are in ../README.md.
 """
 import argparse
@@ -101,6 +102,35 @@ def check(man, results, require_all=False, tight=False, only=None):
     return rows, fails, missing, unknown
 
 
+DET_REL = 1e-15  # ber == bit_errors / n_bits to 1e-15 relative (about 4.5 ULP of float64); a zero count requires exactly 0
+
+
+def load_deterministic(path):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def check_deterministic(det, results, only=None):
+    """Exact reference checks against deterministic-ber.json (independent NumPy receiver on the stored IQ files).
+    Always run, reported apart from the analytical checks. Returns (rows, fails). A missing value is a failure."""
+    rows, fails = [], 0
+    for fid, ref in det["fixtures"].items():
+        if only and fid.split(".")[0] not in only:
+            continue
+        res = results.get(fid) or {}
+        be, ber = res.get("bit_errors"), res.get("ber")
+        ok = (isinstance(be, (int, float)) and not isinstance(be, bool) and math.isfinite(be)
+              and float(be).is_integer() and int(be) == ref["bit_errors"])
+        rows.append((fid, "bit_errors", "ok" if ok else "FAIL", "got %r reference %d" % (be, ref["bit_errors"])))
+        fails += not ok
+        want = ref["bit_errors"] / ref["n_bits"]
+        ok = (isinstance(ber, (int, float)) and not isinstance(ber, bool) and math.isfinite(ber)
+              and abs(ber - want) <= DET_REL * want)
+        rows.append((fid, "ber", "ok" if ok else "FAIL", "got %r reference %r (= %d / %d)" % (ber, want, ref["bit_errors"], ref["n_bits"])))
+        fails += not ok
+    return rows, fails
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("result", nargs="?")
@@ -108,6 +138,8 @@ def main():
     ap.add_argument("--require-all", action="store_true")
     ap.add_argument("--tight", action="store_true", help="use tol_tight (5 sigma CRB) where defined")
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--deterministic", default=os.path.join(HERE, "deterministic-ber.json"),
+                    help="exact BER reference file; always checked")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("-q", "--quiet", action="store_true", help="print failures and the summary only")
@@ -125,7 +157,17 @@ def main():
         rows, fails, _, _ = check(man, results, require_all=True)
         rows2, fails2, _, _ = check(man, bad)
         print("selftest: exact expectations -> %d failures (want 0); perturbed first fixture -> %d failures (want > 0)" % (fails, fails2))
-        return 0 if fails == 0 and fails2 > 0 else 1
+        det = load_deterministic(a.deterministic)
+        good = {f: {"bit_errors": r["bit_errors"], "ber": r["bit_errors"] / r["n_bits"]} for f, r in det["fixtures"].items()}
+        dfails = check_deterministic(det, good)[1]
+        mut = 0
+        for f in good:
+            for m in ("bit_errors", "ber"):
+                bad = {k: dict(v) for k, v in good.items()}
+                bad[f][m] = 0
+                mut += check_deterministic(det, bad)[1] == 0
+        print("selftest deterministic: reference -> %d failures (want 0); constant-zero mutations not caught: %d (want 0)" % (dfails, mut))
+        return 0 if fails == 0 and fails2 > 0 and dfails == 0 and mut == 0 else 1
     if not a.result:
         ap.error("RESULT.json required")
     with open(a.result) as fh:
@@ -140,7 +182,12 @@ def main():
     for u in unknown:
         print("note: result for unknown fixture id %s ignored" % u)
     print("backend=%s checked=%d fail=%d missing=%d" % (doc.get("backend"), len(rows), fails, missing))
-    return 1 if fails else 0
+    drows, dfails = check_deterministic(load_deterministic(a.deterministic), doc["results"], a.only)
+    for r in drows:
+        if not a.quiet or r[2] != "ok":
+            print("%-24s %-34s %-7s %s" % ("det:" + r[0], r[1], r[2], r[3]))
+    print("deterministic: n=%d failed=%d" % (len(drows), dfails))
+    return 1 if fails or dfails else 0
 
 
 if __name__ == "__main__":
