@@ -17,7 +17,7 @@ pnpm test:dsp && pnpm test:dsp-wasm && pnpm test:dsp-node && pnpm test:dsp-brows
 
 How to use it is in `examples/dsp/README.md`. The source-swap example is `examples/dsp/swap-sources.ts`.
 
-**Main limitation:** fixture conformance is partial. Of the 105 metrics that have a tolerance, 35 have no kernel yet. The `tone_freqs_hz` centroid estimator fails 3 tight limits on the four fixture-tested backends (ts, wasm, wasm-simd, addon); native Rust has not run the reference fixtures yet. No tolerance was loosened.
+**Main limitation:** fixture conformance is partial. Of the 105 metrics that have a tolerance, 35 have no kernel yet. `tone_freqs_hz` uses the joint-ml estimator on all five backends (ts, wasm, wasm-simd, addon, native Rust binary); the old centroid fails 3 tight limits on every one of them (`RFTK_FREQ_ESTIMATOR=centroid`). No tolerance was loosened.
 
 ## Branch and commits
 
@@ -47,13 +47,13 @@ The fixture suite has 105 metrics that carry a tolerance. The discontinuity matr
 
 | Backend and transport | Artifact | Tight fixtures (passed / failed / missing of 105) | Discontinuity matrix | Verified workloads | Main blocker |
 |---|---|---|---|---|---|
-| TS, in-process | `@rftk/dsp` at `aec8c25` | 67 / 3 / 35 | 123 / 0 / 0 | phase 1 cases, demo, matrix | Centroid estimator, 35 metrics with no kernel |
-| WASM scalar, Node and Brave 159 Worker | `packages/dsp-wasm/dist`; hashes in `ovn-wasm-result.md` | 67 / 3 / 35 | 123 / 0 / 0 | the same, plus transport 34/34 (SAB and transfer, with and without isolation) | Same |
-| WASM SIMD, same transports | same | 67 / 3 / 35 | 123 / 0 / 0 | the same; v128 use was not confirmed by disassembly | Same |
-| Native Rust binary | `rftk-conformance` | not run (no fixture runner) | 123 / 0 / 0, plus phase-1 193/193 | phase 1, matrix | Add the fixture runner |
-| Node addon (napi, win32-x64 only) | `packages/dsp-node` | 67 / 3 / 35 | 123 / 0 / 0 | the same | Other platforms not built |
+| TS, in-process | `@rftk/dsp` at `aec8c25` | 70 / 0 / 35 | 123 / 0 / 0 | phase 1 cases, demo, matrix | 35 metrics with no kernel |
+| WASM scalar, Node and Brave 159 Worker | `packages/dsp-wasm/dist`; hashes in `ovn-wasm-result.md` | 70 / 0 / 35 | 123 / 0 / 0 | the same, plus transport 34/34 (SAB and transfer, with and without isolation) | Same |
+| WASM SIMD, same transports | same | 70 / 0 / 35 | 123 / 0 / 0 | the same; v128 use was not confirmed by disassembly | Same |
+| Native Rust binary | `rftk-conformance` | 70 / 0 / 35 | 123 / 0 / 0, plus phase-1 193/193 | phase 1, matrix, fixtures (`rftk-fixtures`) | Same |
+| Node addon (napi, win32-x64 only) | `packages/dsp-node` | 70 / 0 / 35 | 123 / 0 / 0 | the same | Other platforms not built |
 
-With the default tolerances, every backend scores 70 / 0 / 35. With `--tight --require-all` each of those four backends fails 38 metrics: the same 3 tight failures plus the 35 missing ones. The fixture baseline was reproduced in the pinned venv. Logs are in `ovn-int-result.md`.
+All five backends score 70 / 0 / 35 in all three `check.py` modes (default, `--tight`, `--tight --require-all`), measured 2026-12-15. With `RFTK_FREQ_ESTIMATOR=centroid` every backend scores 70 / 0 / 35 by default and 67 / 3 / 35 with `--tight` and `--tight --require-all`. The 35 missing metrics have no kernel. Logs are in `ovn-int-result.md`.
 
 ## Performance
 

@@ -70,17 +70,18 @@ Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` i
 
 ## Fixture metric coverage (reference fixtures, 105 checkable rows)
 
-Per production backend (`ts`, `wasm`, `wasm-simd`, `native`, `bin` all give the same counts; `bin` is the `rftk-fixtures` binary, its own Rust measurement code, same counts):
+Per production backend (`ts`, `wasm`, `wasm-simd`, `native`, `native-binary` all give the same counts; `native-binary` is the `rftk-fixtures` binary, its own Rust measurement code, using the same joint-ml `tone_freqs_hz` estimator):
 
 | Run | Passed | Failed | Missing | Total |
 |---|---|---|---|---|
 | default tolerance | 70 | 0 | 35 | 105 |
-| `--tight` | 67 | 3 | 35 | 105 |
-| `--tight --require-all` (missing count as failed) | 67 | 3 | 35 | 105 |
+| `--tight` | 70 | 0 | 35 | 105 |
+| `--tight --require-all` (missing count as failed) | 70 | 0 | 35 | 105 |
+| centroid baseline (`RFTK_FREQ_ESTIMATOR=centroid`), `--tight` and `--tight --require-all` | 67 | 3 | 35 | 105 |
 
 Intended set (reported): convert metrics, total, band and mean-PSD power, tone frequencies and powers, SNR, carrier line, IQ image
 metrics, tone frequency offset and tone power after DC removal. Not covered by any kernel (reported missing on purpose): symbol
 error metrics (ber, bit_errors, evm_rms, n_symbols, symbol_rate_hz), discontinuity and phase-jump detection, AM modulation index and
-sidebands, FM deviation and Bessel lines, tone initial phase, QPSK carrier phase, leakage ratio. The three tight failures are
-estimator limits, not backend differences: `tone_freqs_hz` centroid error 0.0013 Hz against 0.00095 Hz on `tone_multi` (cf32, cs16)
+sidebands, FM deviation and Bessel lines, tone initial phase, QPSK carrier phase, leakage ratio. The three tight failures of the centroid baseline are
+estimator limits, not backend differences, and joint-ml clears them: `tone_freqs_hz` centroid error 0.0013 Hz against 0.00095 Hz on `tone_multi` (cf32, cs16)
 and 0.45 Hz against 0.066 Hz on the weak tone of `ws_sep8_dr40`.

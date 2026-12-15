@@ -3,8 +3,9 @@
 //! manifest's fixture list, sample rate and `meta` (band edges, tone count) are used as inputs.
 //!
 //! Every measurement below is written in Rust against the kernels (`convert`, `Spectrum`, `RustFft`, `Window`). No TypeScript or
-//! NumPy output is read or copied. The line estimator is the same documented algorithm as the other backends (peaks by repeated
-//! maximum, centroid over the +-4 bin main lobe); its limits are not touched here.
+//! NumPy output is read or copied. The line integration (peaks by repeated maximum, power over the
+//! +-4 bin main lobe) is the same documented algorithm as the other backends. `tone_freqs_hz` comes from the joint-ml estimator
+//! (`crate::estimator`), as in the TypeScript emitter; `RFTK_FREQ_ESTIMATOR=centroid` restores the old centroid baseline.
 //!
 //! Intended metric set (everything else is missing on purpose, because no kernel computes it):
 //!   convert   dc_i, dc_q, clip_fraction, peak_component, zero_runs, n_zero_runs
@@ -12,6 +13,7 @@
 //!             carrier_freq_hz, carrier_power_dbfs, freq_offset_hz, tone_power_dbfs, signal_power_dbfs, image_power_dbfs,
 //!             image_freq_hz, image_rejection_db (blackman-harris-4, +-4 bin main lobe divided by the ENBW)
 use crate::convert::convert;
+use crate::estimator::{estimate_tones, ESTIMATOR_NAME};
 use crate::fft::RustFft;
 use crate::format::Format;
 use crate::spectrum::{enbw_bins, Spectrum};
@@ -128,7 +130,7 @@ fn arr(v: impl IntoIterator<Item = f64>) -> Value {
 }
 
 /// Metrics for one fixture file. `meta` is the manifest's `meta` object for the fixture.
-pub fn metrics_for(name: &str, fmt: Format, bytes: &[u8], meta: &Value, fs: f64) -> Result<Map<String, Value>, String> {
+pub fn metrics_for(name: &str, fmt: Format, bytes: &[u8], meta: &Value, fs: f64, centroid: bool) -> Result<Map<String, Value>, String> {
     let n = fmt.sample_count(bytes.len()).map_err(|e| e.to_string())?;
     let mut iq = vec![0f32; 2 * n];
     convert(fmt, bytes, &mut iq);
@@ -220,7 +222,12 @@ pub fn metrics_for(name: &str, fmt: Format, bytes: &[u8], meta: &Value, fs: f64)
             m.insert("freq_offset_hz".into(), json!(lines(&bh, fs, 1)[0].f));
         } else {
             let l = lines(&bh, fs, tones);
-            m.insert("tone_freqs_hz".into(), arr(l.iter().map(|x| x.f)));
+            if centroid {
+                m.insert("tone_freqs_hz".into(), arr(l.iter().map(|x| x.f)));
+            } else {
+                let est = estimate_tones(&iq, tones).map_err(|e| format!("estimator: {e}"))?;
+                m.insert("tone_freqs_hz".into(), arr(est.freqs_cycles_per_sample.iter().map(|f| f * fs)));
+            }
             m.insert("tone_powers_dbfs".into(), arr(l.iter().map(|x| dbf(x.power))));
             // Noise per bin from bins more than 8 away from any line, scaled to the whole band: sigma^2 = mean(P) * N / ENBW.
             let len = bh.p.len();
@@ -249,6 +256,7 @@ pub fn metrics_for(name: &str, fmt: Format, bytes: &[u8], meta: &Value, fs: f64)
 /// Builds the whole result document. Returns the document and any per-fixture errors.
 pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
     let fs = manifest["sample_rate_hz"].as_f64().expect("sample_rate_hz");
+    let centroid = std::env::var("RFTK_FREQ_ESTIMATOR").is_ok_and(|v| v == "centroid");
     let mut results = Map::new();
     let mut errors = Vec::new();
     for (name, fx) in manifest["fixtures"].as_object().expect("fixtures") {
@@ -257,7 +265,7 @@ pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
             let r = Format::parse(fmt_name)
                 .map_err(|e| e.to_string())
                 .and_then(|fmt| std::fs::read(data_dir.join(&id)).map_err(|e| e.to_string()).map(|b| (fmt, b)))
-                .and_then(|(fmt, b)| metrics_for(name, fmt, &b, &fx["meta"], fs));
+                .and_then(|(fmt, b)| metrics_for(name, fmt, &b, &fx["meta"], fs, centroid));
             match r {
                 Ok(m) => {
                     results.insert(id, Value::Object(m));
@@ -267,7 +275,12 @@ pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
         }
     }
     (
-        json!({"schema": "rftk-dsp-ref-result/1", "backend": "rftk-native-binary", "results": results}),
+        json!({
+            "schema": "rftk-dsp-ref-result/1",
+            "backend": "rftk-native-binary",
+            "estimators": {"tone_freqs_hz": if centroid { "centroid" } else { ESTIMATOR_NAME }},
+            "results": results
+        }),
         errors,
     )
 }
