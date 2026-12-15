@@ -14,12 +14,12 @@ Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` i
 | Export | Backends | Evidence | Status |
 |---|---|---|---|
 | `convertIq` | ts (wasm, native: `convert` on the backend object) | fixture metrics dc_i, dc_q, clip_fraction, peak_component, zero_runs on all four backends (`reports/dsp/fixtures-*.json`); `test/fixtures.test.ts` | Experimental |
-| `exactPhase`, `Nco` | ts, bin, wasm, native (through `Pipeline`) | phase1 fixture, discontinuity matrix 123 checks incl. beyond 2^53 index, orientation check (`examples/dsp/independent-checks.ts`) | Experimental |
+| `exactPhase`, `Nco` | ts, bin, wasm, native (through `Pipeline`) | phase1 fixture, discontinuity matrix 163 checks incl. beyond 2^53 index, orientation check (`examples/dsp/independent-checks.ts`) | Experimental |
 | `Fir` | ts, bin, wasm, native | impulse response, passband and stopband gain against a direct DFT of the taps (independent checks), phase1 fixture | Experimental |
 | `windowCoefficients`, `enbwBins` | ts | phase1 fixture, fixture tone estimators use the ENBW (BH4 window) | Experimental |
 | `Fft`, `isPow2` | ts (rustfft in bin, wasm, native) | Parseval check on all four backends, non-power-of-two rejection on ts | Experimental |
 | `Spectrum` | ts, bin, wasm, native | phase1 fixture, demo recording, fixture metrics (band and total power, tones) | Experimental |
-| `Pipeline` | ts, wasm, wasm-simd, native | discontinuity matrix 123/123 on each backend (`reports/dsp/discontinuity-*.json`), receiver on wasm with a recorded gap (`packages/dsp-wasm/test/receiver-gap.test.ts`) | Experimental |
+| `Pipeline` | ts, wasm, wasm-simd, native | discontinuity matrix 163/163 on each backend (`reports/dsp/discontinuity-*.json`), receiver on wasm with a recorded gap (`packages/dsp-wasm/test/receiver-gap.test.ts`) | Experimental |
 | `compileGraph`, `memoryEstimate` | ts (plan is shared by every backend) | `test/compile.test.ts` and the graph validation tests | Experimental |
 | `validateFrame` | ts (also applied before every engine push) | frame tests, malformed-frame cases in the matrix | Experimental |
 | `canonicalJson`, `serializeGraph`, `graphHash`, `parseGraph` | ts | graph tests, provenance hash in the demo | Experimental |
@@ -48,7 +48,7 @@ Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` i
 
 | Export | Backends | Evidence | Status |
 |---|---|---|---|
-| `WasmBackend`, `WasmPipeline`, `engineSupportsSimd` | wasm, wasm-simd | conformance 193/193 per variant (node and Brave Worker), matrix 123/123, property checks | Experimental |
+| `WasmBackend`, `WasmPipeline`, `engineSupportsSimd` | wasm, wasm-simd | conformance 193/193 per variant (node and Brave Worker), matrix 163/163, property checks | Experimental |
 | `loadWasmNode`, `readManifest`, `distDir` | wasm, wasm-simd | build manifest hashes checked at load | Experimental |
 | `checkId`, `runConformance`, `compareToReference` | wasm, wasm-simd | used by the browser run (`reports/dsp-browser/`) | Experimental |
 | `encodeEvents`, `decodeSegment`, `decodeCounters`, `decodeEnd`, `wordsOf`, `bitsToF64`, word-size constants | wasm, wasm-simd | round trip tested through the matrix (every event kind, segment, counters, end report); Rust twin `crates/rftk-dsp/src/wire.rs` has 2 unit tests | Experimental |
@@ -57,20 +57,20 @@ Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` i
 
 | Export | Backends | Evidence | Status |
 |---|---|---|---|
-| `loadNativeBackend`, `NativeBackend`, `NativePipelineHandle` | native | conformance 193/193, matrix 123/123, property checks, fixtures, demo | Experimental |
+| `loadNativeBackend`, `NativeBackend`, `NativePipelineHandle` | native | conformance 193/193, matrix 163/163, property checks, fixtures, demo | Experimental |
 | `distDir` | native | addon load test | Experimental |
 
 ## Rust crates
 
 | Crate | Surface | Evidence | Status |
 |---|---|---|---|
-| `crates/rftk-dsp` | convert, nco, fir, fft, window, pipeline, events, wire | `cargo test --release` (11 tests), `rftk-conformance` 193/193 and 123/123 matrix, clippy `-D warnings` clean | Experimental |
+| `crates/rftk-dsp` | convert, nco, fir, fft, window, pipeline, events, wire | `cargo test --release` (11 tests), `rftk-conformance` 193/193 and 163/163 matrix, `rftk-fixtures` native fixture runner, clippy `-D warnings` clean | Experimental |
 | `crates/rftk-dsp-wasm` | `rfw_*` C ABI | built by `packages/dsp-wasm/scripts/build.mjs`, loaded by the TS runtime | Experimental |
 | `crates/rftk-dsp-node` | napi addon | built by `packages/dsp-node/scripts/build.mjs` | Experimental |
 
 ## Fixture metric coverage (reference fixtures, 105 checkable rows)
 
-Per production backend (`ts`, `wasm`, `wasm-simd`, `native` all give the same counts; `bin` has no fixture runner):
+Per production backend (`ts`, `wasm`, `wasm-simd`, `native`, `bin` all give the same counts; `bin` is the `rftk-fixtures` binary, its own Rust measurement code, same counts):
 
 | Run | Passed | Failed | Missing | Total |
 |---|---|---|---|---|

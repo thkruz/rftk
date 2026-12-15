@@ -25,6 +25,11 @@ name = "rftk-conformance"
 path = "src/bin/rftk-conformance.rs"
 required-features = ["conformance"]
 
+[[bin]]
+name = "rftk-fixtures"
+path = "src/bin/rftk-fixtures.rs"
+required-features = ["conformance"]
+
 [profile.release]
 opt-level = 3
 lto = true

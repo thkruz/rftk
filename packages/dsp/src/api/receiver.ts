@@ -355,7 +355,7 @@ class RunCore {
   }
 
   /**
-   * Decimated outputs of the current segment, counted on the grid R1 keeps (absolute index modulo M from the NCO anchor), not as
+   * Decimated outputs of the current segment, counted on the grid R1 keeps ((index - anchor) modulo M, anchor as in API.md 2.4), not as
    * ceil(input / M): a segment that starts off the grid skips its first samples. `segFirstOut` is read from the pipeline when
    * the segment opens, so this works after the pipeline is disposed.
    */

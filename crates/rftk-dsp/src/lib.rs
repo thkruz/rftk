@@ -23,6 +23,8 @@ pub mod wire;
 pub mod conformance;
 #[cfg(feature = "conformance")]
 pub mod discontinuity;
+#[cfg(feature = "conformance")]
+pub mod fixtures;
 
 /// Binary interface version shared with `@rftk/dsp-types` (`ABI_VERSION`). A host that loaded a build with a different
 /// value must refuse to run it (`DspError::AbiMismatch`).

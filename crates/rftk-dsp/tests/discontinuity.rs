@@ -14,8 +14,8 @@ fn discontinuity_matrix() {
         .collect();
     assert!(failures.is_empty(), "{failures:#?}");
     assert_eq!(r.missing(), 0);
-    assert_eq!(r.expected.len(), 123);
-    assert_eq!(r.passed(), 123);
+    assert_eq!(r.expected.len(), 163);
+    assert_eq!(r.passed(), 163);
 }
 
 #[test]

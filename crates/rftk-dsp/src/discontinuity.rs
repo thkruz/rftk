@@ -472,7 +472,7 @@ pub fn run(json: &str) -> Report {
     add(
         "cases",
         N_FILE,
-        if cases.len() == 28 && beyond && huge {
+        if cases.len() == 38 && beyond && huge {
             Ok(())
         } else {
             Err(format!("{} cases, beyond-2^60 {beyond}, huge loss {huge}", cases.len()))
