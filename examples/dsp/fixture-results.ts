@@ -132,7 +132,32 @@ export const useCentroid = (): boolean => process.env.RFTK_FREQ_ESTIMATOR === 'c
 
 const total = (p: Float64Array) => p.reduce((a, b) => a + b, 0);
 
-export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, meta: Meta, fs: number, symbolsPath?: string): Metrics {
+/**
+ * The only fixture `meta` fields an emitter may read: what a receiver is told (band edges and tone count of the analysis setup,
+ * constellation, bits per symbol, pulse taps, samples per symbol, matched-filter timing offset, transmit gain). Everything else in
+ * `meta` (symbol count, offsets, noise variance, modulation indices, steps, drops, ...) is an answer or close to one and is stripped.
+ * The sample rate comes from the manifest; the transmitted bits come from the declared test-pattern file.
+ */
+export const RECEIVER_META = [
+  'bands_bins',
+  'tones',
+  'bits_per_symbol',
+  'constellation',
+  'samples_per_symbol',
+  'rrc_taps',
+  'first_symbol_index_after_matched_filter',
+  'tx_gain_g',
+] as const;
+
+/** A copy of `meta` holding only the `RECEIVER_META` fields. Reads only those keys, so a trap on any other key is never hit. */
+export function receiverMeta(meta: Meta): Meta {
+  const out: Meta = {};
+  for (const k of RECEIVER_META) if ((meta as Record<string, unknown>)[k] !== undefined) (out as Record<string, unknown>)[k] = (meta as Record<string, unknown>)[k];
+  return out;
+}
+
+export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, fullMeta: Meta, fs: number, symbolsPath?: string): Metrics {
+  const meta = receiverMeta(fullMeta);
   const raw = readIq(path, fmt);
   const iq = engineConvert(backend, fmt, raw);
   const n = iq.length / 2;
@@ -226,17 +251,17 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
 }
 
 /** What a receiver is told about a digital fixture: constellation, pulse, timing (and the transmitted bits for the data-aided metrics). */
-function digitalConfig(meta: Meta, bits: Uint8Array | undefined): DigitalConfig {
+function digitalConfig(meta: Meta, bits: Uint8Array): DigitalConfig {
   const lv = (meta.constellation as { levels_per_axis?: [number, number[]][] } | undefined)?.levels_per_axis ?? [[1, [0]], [-1, [1]]];
   return {
     bitsPerSymbol: (meta.bits_per_symbol as number | undefined) ?? 2,
     levels: lv.map(([amp, b]) => ({ amp, label: b.reduce((a, x) => a * 2 + x, 0) })),
     samplesPerSymbol: meta.samples_per_symbol as number,
     firstSymbolIndex: meta.first_symbol_index_after_matched_filter as number,
-    nSymbols: meta.n_symbols as number,
+    nSymbols: bits.length / ((meta.bits_per_symbol as number | undefined) ?? 2), // length of the known test pattern, not a meta field
     txGain: (meta.tx_gain_g as number | undefined) ?? 1,
     taps: meta.rrc_taps as number[],
-    ...(bits ? { bits } : {}),
+    bits,
   };
 }
 
@@ -269,7 +294,8 @@ function measureMetrics(backend: Backend, name: string, iq: Float32Array, meta: 
     m.bit_errors = d.bitErrors;
     m.ber = d.ber;
   } else if (name === 'qpsk_cfo_phase') {
-    const q = measureQpskCarrier(backend, iq, digitalConfig(meta, undefined));
+    if (!symbolsPath) throw new Error('transmitted bits file missing');
+    const q = measureQpskCarrier(backend, iq, digitalConfig(meta, Uint8Array.from(readFileSync(symbolsPath))));
     m.freq_offset_hz = q.freqCps * fs;
     m.phase_offset_mod_quarter_turn_rad = q.phaseOffsetRad;
   }

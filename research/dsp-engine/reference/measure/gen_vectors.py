@@ -171,8 +171,10 @@ for cid, mod, nsym, s2, seed, flips in [
     isi = 2 * sum((ac[c0 + m * sps] / ac[c0]) ** 2 for m in range(1, 9) if c0 + m * sps < len(ac))
     evm = math.sqrt(s2 / gain ** 2 + isi + wrong)  # wrong: power of the deliberately wrong reference symbols
     sevm = evm / (2 * math.sqrt(nsym))
+    # n_symbols is the length of the known test pattern (bits given / bits per symbol), a declared echo, not read back from the
+    # nsym parameter; the kernel rejects a pattern that does not match the symbols the record holds.
     add(cid, 5, rx, params + [int(b) for b in given],
-        {"symbol_rate_cps": [1 / sps, 0.002 / sps], "n_symbols": [nsym, 0], "evm_rms": [evm, 5 * sevm + 0.01],
+        {"symbol_rate_cps": [1 / sps, 0.002 / sps], "n_symbols": [len(given) // {"bpsk": 1, "qpsk": 2, "qam16": 4}[mod], 0], "evm_rms": [evm, 5 * sevm + 0.01],
          "bit_errors": [flips, 0], "ber": [flips / len(true_bits), 0]},
         f"{mod}, {nsym} symbols, noise variance {s2}; the receiver is given {flips} deliberately wrong bits, so bit_errors is exact")
 

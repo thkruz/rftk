@@ -75,10 +75,10 @@ Per production backend (`ts`, `wasm`, `wasm-simd`, `native`, `native-binary` all
 
 | Run | Passed | Failed | Missing | Total |
 |---|---|---|---|---|
-| default tolerance | 70 | 0 | 35 | 105 |
-| `--tight` | 70 | 0 | 35 | 105 |
-| `--tight --require-all` (missing count as failed) | 70 | 0 | 35 | 105 |
-| centroid baseline (`RFTK_FREQ_ESTIMATOR=centroid`), `--tight` and `--tight --require-all` | 67 | 3 | 35 | 105 |
+| default tolerance | 105 | 0 | 0 | 105 |
+| `--tight` | 105 | 0 | 0 | 105 |
+| `--tight --require-all` (missing count as failed) | 105 | 0 | 0 | 105 |
+| centroid baseline (`RFTK_FREQ_ESTIMATOR=centroid`), measured before the 35 kernels, `--tight` and `--tight --require-all` | 67 | 3 | 35 | 105 |
 
 Intended set (reported): convert metrics, total, band and mean-PSD power, tone frequencies and powers, SNR, carrier line, IQ image
 metrics, tone frequency offset and tone power after DC removal. Not covered by any kernel (reported missing on purpose): symbol
@@ -86,3 +86,12 @@ error metrics (ber, bit_errors, evm_rms, n_symbols, symbol_rate_hz), discontinui
 sidebands, FM deviation and Bessel lines, tone initial phase, QPSK carrier phase, leakage ratio. The three tight failures of the centroid baseline are
 estimator limits, not backend differences, and joint-ml clears them: `tone_freqs_hz` centroid error 0.0013 Hz against 0.00095 Hz on `tone_multi` (cf32, cs16)
 and 0.45 Hz against 0.066 Hz on the weak tone of `ws_sep8_dr40`.
+
+### Independence of the 105 passes
+
+- **Two implementations, not five.** `wasm`, `wasm-simd`, the napi addon and the native binary all run the same Rust `measure.rs`; only `ts`
+  runs `packages/dsp/src/measurements.ts`. The two were written together, so agreement between backends is not independent evidence.
+- **Counts.** 70 earlier metrics plus 31 of the 35 new ones are measured from the samples. The 4 `n_symbols` rows are a declared echo of the
+  known test-pattern length (`MISSING-METRICS.md`), no longer a copy of `meta.n_symbols`. Emitters receive only the `RECEIVER_META` allowlist (tests in TS and Rust).
+- **vacuous-tolerance:** `qam16.cf32` `ber` and `bit_errors` have a tolerance above the expected value, so a constant 0 passes. Reference-data question for Ted; not edited.
+- **Weak checks:** `symbol_rate_hz` equals `fs / samples_per_symbol`; bpsk and qpsk BER windows are wide; `ber` and `fm_beta` are derived from other metrics. Details in `MISSING-METRICS.md`.

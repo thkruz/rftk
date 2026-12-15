@@ -53,6 +53,8 @@ The fixture suite has 105 metrics that carry a tolerance. The discontinuity matr
 | Native Rust binary | `rftk-conformance` | 105 / 0 / 0 | 123 / 0 / 0, plus phase-1 193/193 | phase 1, matrix, fixtures (`rftk-fixtures`) | Same |
 | Node addon (napi, win32-x64 only) | `packages/dsp-node` | 105 / 0 / 0 | 123 / 0 / 0 | the same | Other platforms not built |
 
+Independence: the five backends are two implementations. `wasm`, `wasm-simd`, the addon and the native binary all run `measure.rs`; only `ts` runs `measurements.ts`. Five backends agreeing is not five independent confirmations. See `COVERAGE.md` and `MISSING-METRICS.md` for the declared `n_symbols` echo and the vacuous qam16 BER tolerances.
+
 All five backends score 105 / 0 / 0 in all three `check.py` modes (default, `--tight`, `--tight --require-all`), measured 2026-12-15. With `RFTK_FREQ_ESTIMATOR=centroid` the earlier measurement was 70 / 0 / 35 (before the 35 kernels) by default and 67 / 3 / 35 with `--tight` and `--tight --require-all`. Logs are in `ovn-int-result.md`.
 
 ## Performance

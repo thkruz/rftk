@@ -258,8 +258,36 @@ fn meta_f64(meta: &Value, key: &str) -> Result<f64, String> {
     meta.get(key).and_then(Value::as_f64).ok_or_else(|| format!("meta.{key} missing"))
 }
 
+/// The only fixture `meta` fields an emitter may read: what a receiver is told (band edges and tone count of the analysis setup,
+/// constellation, bits per symbol, pulse taps, samples per symbol, matched-filter timing offset, transmit gain). Everything else in
+/// `meta` (symbol count, offsets, noise variance, modulation indices, steps, drops, ...) is an answer or close to one and is stripped.
+/// The sample rate comes from the manifest, not from `meta`. The transmitted bits come from the declared test-pattern file.
+pub const RECEIVER_META: &[&str] = &[
+    "bands_bins",
+    "tones",
+    "bits_per_symbol",
+    "constellation",
+    "samples_per_symbol",
+    "rrc_taps",
+    "first_symbol_index_after_matched_filter",
+    "tx_gain_g",
+];
+
+/// A copy of `meta` holding only the `RECEIVER_META` fields.
+pub fn receiver_meta(meta: &Value) -> Value {
+    let mut out = Map::new();
+    for k in RECEIVER_META {
+        if let Some(v) = meta.get(*k) {
+            out.insert((*k).to_string(), v.clone());
+        }
+    }
+    Value::Object(out)
+}
+
 /// What a receiver is told about a digital fixture: constellation, pulse, timing and the transmitted bits (data-aided metrics).
+/// The symbol count is the length of the known test pattern (`bits.len() / bits_per_symbol`), not a `meta` field.
 fn digital_config(meta: &Value, bits: Vec<u8>) -> Result<DigitalConfig, String> {
+    let bps = meta.get("bits_per_symbol").and_then(Value::as_u64).unwrap_or(2) as usize;
     let levels = match meta.pointer("/constellation/levels_per_axis").and_then(Value::as_array) {
         Some(l) => l
             .iter()
@@ -283,15 +311,19 @@ fn digital_config(meta: &Value, bits: Vec<u8>) -> Result<DigitalConfig, String> 
         .filter_map(Value::as_f64)
         .collect();
     Ok(DigitalConfig {
-        bits_per_symbol: meta.get("bits_per_symbol").and_then(Value::as_u64).unwrap_or(2) as usize,
+        bits_per_symbol: bps,
         levels,
         samples_per_symbol: meta_f64(meta, "samples_per_symbol")? as usize,
         first_symbol_index: meta_f64(meta, "first_symbol_index_after_matched_filter")? as usize,
-        n_symbols: meta_f64(meta, "n_symbols")? as usize,
+        n_symbols: bits.len() / bps,
         tx_gain: meta.get("tx_gain_g").and_then(Value::as_f64).unwrap_or(1.0),
         taps,
         bits,
     })
+}
+
+fn read_bits(symbols_path: Option<&Path>) -> Result<Vec<u8>, String> {
+    std::fs::read(symbols_path.ok_or("symbols file missing")?).map_err(|x| x.to_string())
 }
 
 /// Metrics of the measurement kernels (`crate::measure`): tone phase, AM, FM, discontinuities, digital receiver, QPSK carrier.
@@ -300,8 +332,8 @@ fn measure_metrics(
     name: &str,
     fmt: Format,
     bytes: &[u8],
-    fx: &Value,
-    data_dir: &Path,
+    meta: &Value,
+    symbols_path: Option<&Path>,
     fs: f64,
     m: &mut Map<String, Value>,
 ) -> Result<(), String> {
@@ -334,9 +366,8 @@ fn measure_metrics(
             m.insert("phase_jump_rad".into(), arr(j.iter().map(|x| x.1)));
         }
         "bpsk" | "qpsk" | "qam16" => {
-            let rel = fx["extra_files"]["symbols"]["file"].as_str().ok_or("symbols file missing")?;
-            let bits = std::fs::read(data_dir.join("..").join(rel)).map_err(|x| x.to_string())?;
-            let r = measure::digital(&iq, &digital_config(&fx["meta"], bits)?).map_err(e)?;
+            let bits = read_bits(symbols_path)?;
+            let r = measure::digital(&iq, &digital_config(meta, bits)?).map_err(e)?;
             m.insert("symbol_rate_hz".into(), json!(r[0] * fs));
             m.insert("n_symbols".into(), json!(r[1]));
             m.insert("evm_rms".into(), json!(r[2]));
@@ -344,7 +375,8 @@ fn measure_metrics(
             m.insert("ber".into(), json!(r[4]));
         }
         "qpsk_cfo_phase" => {
-            let r = measure::qpsk_carrier(&iq, &digital_config(&fx["meta"], Vec::new())?).map_err(e)?;
+            let bits = read_bits(symbols_path)?;
+            let r = measure::qpsk_carrier(&iq, &digital_config(meta, bits)?).map_err(e)?;
             m.insert("freq_offset_hz".into(), json!(r[0] * fs));
             m.insert("phase_offset_mod_quarter_turn_rad".into(), json!(r[1]));
         }
@@ -366,8 +398,12 @@ pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
                 .map_err(|e| e.to_string())
                 .and_then(|fmt| std::fs::read(data_dir.join(&id)).map_err(|e| e.to_string()).map(|b| (fmt, b)))
                 .and_then(|(fmt, b)| {
-                    let mut m = metrics_for(name, fmt, &b, &fx["meta"], fs, centroid)?;
-                    measure_metrics(name, fmt, &b, fx, data_dir, fs, &mut m)?;
+                    let meta = receiver_meta(&fx["meta"]);
+                    let sym = fx["extra_files"]["symbols"]["file"]
+                        .as_str()
+                        .map(|rel| data_dir.join("..").join(rel));
+                    let mut m = metrics_for(name, fmt, &b, &meta, fs, centroid)?;
+                    measure_metrics(name, fmt, &b, &meta, sym.as_deref(), fs, &mut m)?;
                     Ok(m)
                 });
             match r {
