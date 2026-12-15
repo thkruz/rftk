@@ -142,3 +142,18 @@ describe('conversion to spectrum, ts backend vs numpy', () => {
     }
   }
 });
+
+describe('high-precision FIR (f64 accumulation)', () => {
+  it('matches numpy to f32 output rounding on the first case', () => {
+    const c = fx.cases[0];
+    const g = graph(c);
+    (g.blocks[2] as { precision?: string }).precision = 'high';
+    const data = wire(c.format, c.inputHex) as Float32Array;
+    const pipe = new Pipeline(g, { format: c.format, sampleRateHz: P.sampleRateHz, centerFrequencyHz: null }, { backend: 'ts', captureDecimated: true });
+    pipe.push({ data, count: data.length / 2, startSample: BigInt(c.startSample) });
+    const exp = f64s(c.expect.decimatedF64Hex);
+    let max = 0;
+    pipe.decimated.forEach((v, i) => (max = Math.max(max, Math.abs(v - (exp[i] as number)))));
+    expect(max).toBeLessThanOrEqual(1e-7);
+  });
+});
