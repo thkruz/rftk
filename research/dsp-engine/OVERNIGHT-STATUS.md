@@ -4,7 +4,7 @@ Branch `dsp/production-integration`. Worktree `D:/code/kruczek-labs/01-aerospace
 
 ## Milestone 3: phase 1 exit met (native Rust and TypeScript both pass the same case)
 - Tested SHA: see the result file `D:/code/tmp/rftk-audit/ovn-p1-result.md` (it names the final commit).
-- Rust: `rftk-conformance` 193/193 checks; `cargo test --release` 9 tests (1 fixture run, 1 high-precision FIR, 6 contract, 1 gap).
+- Rust: `rftk-conformance` 193/193 checks; `cargo test --release` 8 tests (1 fixture run, 1 high-precision FIR, 6 contract incl. gap).
 - TS: `@rftk/dsp` 107 tests (90 fixture, 16 contract, 1 high-precision FIR), `@rftk/dsp-types` 2 tests.
 - Root `pnpm run ci` exit 0 (log `D:/code/tmp/rftk-audit/ovn-p1/ci.log`); pack contents unchanged (10 files, no new runtime deps: `ovn-p1/pack-contents.txt`).
 - Mutation sanity: flipping the NCO sign fails 18 Rust checks and 9 TS tests, so the fixture discriminates sign.
