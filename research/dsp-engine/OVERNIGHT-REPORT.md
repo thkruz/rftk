@@ -17,7 +17,7 @@ pnpm test:dsp && pnpm test:dsp-wasm && pnpm test:dsp-node && pnpm test:dsp-brows
 
 How to use it is in `examples/dsp/README.md`. The source-swap example is `examples/dsp/swap-sources.ts`.
 
-**Main limitation:** fixture conformance is partial. Of the 105 metrics that have a tolerance, 35 have no kernel yet. The `tone_freqs_hz` centroid estimator fails 3 tight limits on every backend. No tolerance was loosened.
+**Main limitation:** fixture conformance is partial. Of the 105 metrics that have a tolerance, 35 have no kernel yet. The `tone_freqs_hz` centroid estimator fails 3 tight limits on the four fixture-tested backends (ts, wasm, wasm-simd, addon); native Rust has not run the reference fixtures yet. No tolerance was loosened.
 
 ## Branch and commits
 
@@ -53,7 +53,7 @@ The fixture suite has 105 metrics that carry a tolerance. The discontinuity matr
 | Native Rust binary | `rftk-conformance` | not run (no fixture runner) | 123 / 0 / 0, plus phase-1 193/193 | phase 1, matrix | Add the fixture runner |
 | Node addon (napi, win32-x64 only) | `packages/dsp-node` | 67 / 3 / 35 | 123 / 0 / 0 | the same | Other platforms not built |
 
-With the default tolerances, every backend scores 70 / 0 / 35. With `--tight --require-all` every backend fails 38 metrics: the same 3 tight failures plus the 35 missing ones. The fixture baseline was reproduced in the pinned venv. Logs are in `ovn-int-result.md`.
+With the default tolerances, every backend scores 70 / 0 / 35. With `--tight --require-all` each of those four backends fails 38 metrics: the same 3 tight failures plus the 35 missing ones. The fixture baseline was reproduced in the pinned venv. Logs are in `ovn-int-result.md`.
 
 ## Performance
 
@@ -133,3 +133,11 @@ Both rows are promoted to Verified for implementation correctness only, against 
 1. Add a fixture runner to `rftk-conformance` so native Rust emits its own fixture result JSON.
 2. Close the 35 missing metrics, starting with the kernels that already exist.
 3. Repeat the idle performance protocol with repeats, and add first-sample latency and Worker transport throughput.
+
+## Ted's decisions (2026-12-15)
+
+1. Dish rows: keep Verified, scoped to implementation correctness; publish physical model validity (unvalidated against measurements) as a separate property in the accuracy report.
+2. Known-gap fixture: accepted. Clarify in API.md that the decimation grid is `(index - anchor) % M`, not absolute index modulo M; keep regressions for known and unknown loss, nonaligned starts and gaps not a multiple of M.
+3. Frequency estimator: improve it in the production measurement API; keep every fixture, tolerance and baseline. If a limit proves unattainable, document the limitation and its conditions.
+
+Next milestone: 105/105 tight reference metrics on all five backends, zero missing or skipped, no relaxed tolerances. Multichannel stays Experimental until measured.
