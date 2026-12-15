@@ -9,3 +9,5 @@ export * from './api/index.js';
 export * from './backends/registry.js';
 export * from './backends/wasm.js';
 export * from './backends/native.js';
+export * from './estimator.js';
+export * from './measure-tones.js';
