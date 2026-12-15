@@ -14,7 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@rftk/dsp-types": "workspace:*"
+    "@rftk/dsp-types": "workspace:*",
+    "@rftk/dsp-wasm": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

@@ -5,3 +5,6 @@ export * from './graph.js';
 export * from './kernels.js';
 export * from './pipeline.js';
 export { sha256Hex, sha256Text } from './sha256.js';
+export * from './backends/registry.js';
+export * from './backends/wasm.js';
+export * from './backends/native.js';

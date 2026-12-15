@@ -24,3 +24,11 @@ None for phase 1. Not done (later phases): WASM, napi addon, SigMF/file reader, 
 
 ## Next command
 `pnpm conformance:dsp` (needs RUSTUP_HOME=D:\rust\rustup, CARGO_HOME=D:\rust\cargo and cargo on PATH).
+
+## ovn-wasm (branch dsp/ovn-wasm): WASM, Worker transport, napi addon (phase 3)
+- WASM: `crates/rftk-dsp-wasm` (raw `rfw_*` C ABI, no wasm-bindgen; registry-checked offsets and lengths, 16-byte aligned, caps 256 MiB / 128 MiB / 64 handles; `panic=abort`). Scalar and SIMD (`+simd128`) builds from the same `rftk-dsp` crate. `packages/dsp-wasm` loader checks sha256, engine SIMD support, no imports, exports, ABI and the simd flag before use. Build: `node packages/dsp-wasm/scripts/build.mjs` (dist/ git-ignored).
+- Conformance: TS port of the Rust runner with identical check IDs; `phase1-cases.json` gives 193 passed / 0 failed / 0 missing / 193 total for wasm and wasm-simd, in Node and in a headless Brave dedicated Worker (isolated and non-isolated pages). `@rftk/dsp` `detectBackends()` now reads a registry; forced wasm that cannot load throws.
+- Transport (`packages/dsp/src/transport`): SharedArrayBuffer SPSC ring (drop-newest, loss counted by the producer) and a pooled transferable fallback; 9 scenarios x 34 checks per combination in Brave (overflow, slow consumer, slot wrap, abort during wait, restart, crash, missing output, bad wasm). Input loss exactly once, apart from display drops. `pnpm test:dsp-browser`.
+- napi addon (experimental): `crates/rftk-dsp-node` builds (napi 3, needed `FftBackend: Send`, additive change in `rftk-dsp`); 193/193 conformance in Node; sync and thread-pool `processAsync`. `pnpm test:dsp-node`.
+- Decisions: raw C ABI over wasm-bindgen; serde excluded from wasm; no pnpm workspace file (aliases); puppeteer-core only inside `examples/dsp-browser`; `pipeline.ts` still throws for non-ts backends, wasm use goes through `getWasmBackend`.
+- Root `pnpm run ci` exit 0. Result and hashes: `D:/code/tmp/rftk-audit/ovn-wasm-result.md`.
