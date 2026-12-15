@@ -38,6 +38,7 @@
     "conformance:dsp": "node scripts/dsp-conformance.mjs",
     "discontinuity:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-discontinuity.mjs",
     "fixtures:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-fixtures.mjs",
+    "perf:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-perf.mjs",
     "demo:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-demo.mjs",
     "mutation": "stryker run",
     "mutation:pr": "node research/mutation/changed.mjs",

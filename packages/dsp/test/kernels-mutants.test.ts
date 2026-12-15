@@ -3,13 +3,13 @@ import { Nco, convertIq, enbwBins, exactPhase, isPow2, windowCoefficients } from
 
 // Expected values below are closed forms or exact rational arithmetic worked out by hand, not outputs of the code under test.
 describe('kernel mutation dispositions', () => {
-  it('enbwBins of known windows: rect 1, hann 1.5, blackman-harris 4-term 2.0044 (closed form)', () => {
+  it('enbwBins of known windows: rect 1, hann 1.5, blackman-harris-4 2.0044 (closed form)', () => {
     expect(enbwBins(windowCoefficients('rect', 64))).toBeCloseTo(1, 12);
     expect(enbwBins(windowCoefficients('hann', 64))).toBeCloseTo(1.5, 12);
     // N * sum(w^2) / sum(w)^2 = (a0^2 + (a1^2 + a2^2 + a3^2)/2) / a0^2 for a cosine-sum window
-    const a = [0.35875, 0.48829, 0.14128, 0.01168];
+    const a = [0.35875, 0.48829, 0.14128, 0.01168] as [number, number, number, number];
     const expected = (a[0] ** 2 + (a[1] ** 2 + a[2] ** 2 + a[3] ** 2) / 2) / a[0] ** 2;
-    expect(enbwBins(windowCoefficients('blackman-harris', 64) as Float64Array)).toBeCloseTo(expected, 12);
+    expect(enbwBins(windowCoefficients('blackman-harris-4', 64))).toBeCloseTo(expected, 12);
   });
 
   it('isPow2 boundaries', () => {
