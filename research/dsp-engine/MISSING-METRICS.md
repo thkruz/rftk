@@ -56,3 +56,21 @@ Total 1 + 3 + 5 + 4 + 20 + 2 = 35.
   which is why the allowlist strips `noise_var` and `isi_power`.
 - `ber` (4) is `bit_errors / bits` and `fm_beta` (1) is `deviation / modulating frequency`: 5 of the 35 passes are arithmetic on another metric, not separate measurements.
 - Earned on independent evidence: 31 of 35 (not `n_symbols`), or 29 of 35 if the qam16 `ber` and `bit_errors` pair is discounted.
+## Deterministic BER reference (exact checks)
+
+The manifest `ber` and `bit_errors` expectations are analytical (erfc) with 5-sigma binomial tolerances. For qam16.cf32 the
+tolerance (0.00114 +- 0.00136, 36.35 +- 43.6) is wider than the value, so a constant 0 passes them, and the BPSK and QPSK
+windows are wide too. Those entries, tolerances and derivations are unchanged. A second, separate check is always run:
+
+- `reference/fixtures/deterministic-ber.json` holds the exact `bit_errors` of the independent NumPy receiver
+  (`numpy_backend.digital_metrics`) on the exact stored IQ files, with the IQ and symbols SHA-256, the script and receiver SHA-256,
+  numpy 2.2.6 / scipy 1.15.1 and the command. Built by `deterministic_ber.py --write`; `deterministic_ber.py` without flags
+  re-derives the counts and compares.
+- References: bpsk.cf32 72 of 8000 bits, qpsk.cf32 111 of 16000, qpsk.cu8 111 of 16000, qam16.cf32 39 of 32000. Each fixture's own bit
+  count (length of its `.symbols` file) is used.
+- `check.py` requires `bit_errors` to be an integer equal to the reference and `ber` to equal `bit_errors / n_bits` within 1e-15
+  relative (about 4.5 ULP of float64; a zero count would need exactly 0). A missing value fails. Output is a separate
+  `deterministic: n=.. failed=..` line; `pnpm fixtures:dsp` prints it as `deterministic` and exits 1 if it fails.
+- Mutation proof: `reference/fixtures/test_deterministic.py` (run by `packages/dsp/test/deterministic-ber.test.ts` when `RFTK_PY` is set,
+  and by `check.py --selftest`) sets `bit_errors` to 0 and `ber` to 0 separately for every reference fixture and requires that exactly
+  that metric fails.

@@ -82,10 +82,17 @@ for (const backend of ready) {
         ? { passed: rows - failedOnly - +m[3], failed: failedOnly, missing: +m[3], total: rows }
         : { error: `${r.stdout}${r.stderr}`.slice(-300) };
       writeFileSync(`${outDir}/fixtures-${backend}-${label}.txt`, `${r.stdout}${r.stderr}`);
+      if (label === 'tight') {
+        // Exact BER reference (deterministic-ber.json), reported apart from the analytical checks.
+        const d = /deterministic: n=(\d+) failed=(\d+)/.exec(`${r.stdout}${r.stderr}`);
+        row.deterministic = d ? { total: +d[1], failed: +d[2] } : { error: 'no deterministic line from check.py' };
+      }
     }
-    if (row.tight?.failed) bad++;
+    if (row.tight?.failed || row.deterministic?.failed || row.deterministic?.error) bad++;
   }
-  console.log(`  ${backend}: ${JSON.stringify({ normal: row.normal, tight: row.tight, tightRequireAll: row['tight-require-all'] })}`);
+  console.log(
+    `  ${backend}: ${JSON.stringify({ normal: row.normal, tight: row.tight, tightRequireAll: row['tight-require-all'], deterministic: row.deterministic })}`,
+  );
   summary.push(row);
 }
 writeFileSync(
