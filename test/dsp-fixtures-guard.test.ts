@@ -23,8 +23,15 @@ const put = (p: string, secondsSinceEpoch: number): void => {
 /** Lays out a fake repo: sources at time `src`, built outputs at time `built`. */
 function fakeRepo(src: number, built: number, skip: string[] = []): string {
   const r = `${tmp()}/`;
-  for (const f of ['crates/rftk-dsp/src/lib.rs', 'crates/rftk-dsp-wasm/src/lib.rs', 'crates/rftk-dsp-node/src/lib.rs']) put(`${r}${f}`, src);
-  for (const f of ['packages/dsp-wasm/dist/manifest.json', 'packages/dsp-wasm/dist/rftk-dsp.wasm', 'packages/dsp-wasm/dist/rftk-dsp-simd.wasm', 'packages/dsp-node/dist/manifest.json', 'packages/dsp-node/dist/rftk-dsp.node']) {
+  for (const f of ['crates/rftk-dsp/src/lib.rs', 'crates/rftk-dsp-wasm/src/lib.rs', 'crates/rftk-dsp-node/src/lib.rs'])
+    put(`${r}${f}`, src);
+  for (const f of [
+    'packages/dsp-wasm/dist/manifest.json',
+    'packages/dsp-wasm/dist/rftk-dsp.wasm',
+    'packages/dsp-wasm/dist/rftk-dsp-simd.wasm',
+    'packages/dsp-node/dist/manifest.json',
+    'packages/dsp-node/dist/rftk-dsp.node',
+  ]) {
     if (!skip.includes(f)) put(`${r}${f}`, built);
   }
   return r;

@@ -44,7 +44,9 @@ export function findStaleArtifacts(artifacts: Artifact[]): string[] {
     const built = Math.min(...a.files.map((f) => statSync(f).mtimeMs));
     const src = newestMtime(a.sources);
     if (src > built) {
-      problems.push(`${a.name}: stale, built ${new Date(built).toISOString()} but sources changed ${new Date(src).toISOString()}; run: ${a.rebuild}`);
+      problems.push(
+        `${a.name}: stale, built ${new Date(built).toISOString()} but sources changed ${new Date(src).toISOString()}; run: ${a.rebuild}`,
+      );
     }
   }
   return problems;
@@ -56,14 +58,23 @@ export function fixtureArtifacts(root: string): Artifact[] {
   return [
     {
       name: 'wasm and wasm-simd',
-      files: [`${root}packages/dsp-wasm/dist/manifest.json`, `${root}packages/dsp-wasm/dist/rftk-dsp.wasm`, `${root}packages/dsp-wasm/dist/rftk-dsp-simd.wasm`],
+      files: [
+        `${root}packages/dsp-wasm/dist/manifest.json`,
+        `${root}packages/dsp-wasm/dist/rftk-dsp.wasm`,
+        `${root}packages/dsp-wasm/dist/rftk-dsp-simd.wasm`,
+      ],
       sources: [...core, `${root}crates/rftk-dsp-wasm/src`, `${root}crates/rftk-dsp-wasm/Cargo.toml`],
       rebuild: 'node packages/dsp-wasm/scripts/build.mjs (or pnpm fixtures:dsp --rebuild)',
     },
     {
       name: 'native addon',
       files: [`${root}packages/dsp-node/dist/manifest.json`, `${root}packages/dsp-node/dist/rftk-dsp.node`],
-      sources: [...core, `${root}crates/rftk-dsp-node/src`, `${root}crates/rftk-dsp-node/Cargo.toml`, `${root}crates/rftk-dsp-node/build.rs`],
+      sources: [
+        ...core,
+        `${root}crates/rftk-dsp-node/src`,
+        `${root}crates/rftk-dsp-node/Cargo.toml`,
+        `${root}crates/rftk-dsp-node/build.rs`,
+      ],
       rebuild: 'node packages/dsp-node/scripts/build.mjs (or pnpm fixtures:dsp --rebuild)',
     },
   ];

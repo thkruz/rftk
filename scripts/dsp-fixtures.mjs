@@ -7,12 +7,12 @@
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { findStaleArtifacts, fixtureArtifacts } from './dsp-stale-guard.js';
 import { emitResults } from '../examples/dsp/fixture-results.js';
 import { registerNative } from '../packages/dsp/src/backends/native.js';
 import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
 import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
 import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
+import { findStaleArtifacts, fixtureArtifacts } from './dsp-stale-guard.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fx = `${root}research/dsp-engine/reference/fixtures`;
