@@ -48,7 +48,46 @@ fn native_fixture_results_match_manifest_expectations() {
     assert!(bad.is_empty(), "outside default tolerance: {bad:?}");
     assert_eq!(
         (checked, missing),
-        (70, 35),
-        "70 present metrics within tolerance, 35 with no kernel"
+        (105, 0),
+        "all 105 toleranced metrics present and within tolerance"
     );
+}
+
+/// No meta field outside `RECEIVER_META` may reach a measurement: replace every other field with a poison value and the results must
+/// not change. Also fails if the allowlist output carries a key that is not listed, or if the list names an answer field.
+#[test]
+fn only_allowlisted_meta_reaches_the_measurements() {
+    use rftk_dsp::fixtures::{receiver_meta, RECEIVER_META};
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../research/dsp-engine/reference/fixtures");
+    let manifest: Value = serde_json::from_str(&std::fs::read_to_string(dir.join("manifest.json")).unwrap()).unwrap();
+    let mut poisoned = manifest.clone();
+    let mut poisoned_fields = 0;
+    for (_, fx) in poisoned["fixtures"].as_object_mut().unwrap() {
+        let meta = fx["meta"].as_object_mut().unwrap();
+        for (k, v) in meta.iter_mut() {
+            if !RECEIVER_META.contains(&k.as_str()) {
+                *v = Value::String("POISON".into());
+                poisoned_fields += 1;
+            }
+        }
+        for k in receiver_meta(&fx["meta"]).as_object().unwrap().keys() {
+            assert!(RECEIVER_META.contains(&k.as_str()), "{k} leaked through receiver_meta");
+        }
+    }
+    assert!(poisoned_fields > 100, "poison did not cover the answer fields ({poisoned_fields})");
+    for answer in [
+        "n_symbols",
+        "symbol_rate_hz",
+        "noise_var",
+        "freq_offset_hz",
+        "initial_phase_rad",
+        "mod_index",
+        "isi_power",
+    ] {
+        assert!(!RECEIVER_META.contains(&answer), "{answer} must not be allowlisted");
+    }
+    let (a, ea) = emit_results(&manifest, &dir.join("data"));
+    let (b, eb) = emit_results(&poisoned, &dir.join("data"));
+    assert!(ea.is_empty() && eb.is_empty(), "{ea:?} {eb:?}");
+    assert_eq!(a["results"], b["results"], "a non-allowlisted meta field changed a measurement");
 }

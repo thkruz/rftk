@@ -34,7 +34,7 @@ const TWO_PI = 2 * Math.PI;
 const GN_MAX_ITER = 20;
 const GN_STEP_BINS = 1e-12;
 
-function bh4(n: number): Float64Array {
+export function bh4(n: number): Float64Array {
   const w = new Float64Array(n);
   for (let k = 0; k < n; k++) {
     const t = (TWO_PI * k) / n;
@@ -44,7 +44,7 @@ function bh4(n: number): Float64Array {
 }
 
 /** In-place radix-2 FFT in f64 (forward, unnormalised). */
-function fft64(re: Float64Array, im: Float64Array): void {
+export function fft64(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
     let bit = n >> 1;

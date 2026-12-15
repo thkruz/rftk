@@ -1,13 +1,13 @@
-am.cf32                  am_mod_freq_hz                     MISSING 
-am.cf32                  am_mod_index                       MISSING 
+am.cf32                  am_mod_freq_hz                     ok      worst error 0.00 of tol
+am.cf32                  am_mod_index                       ok      worst error 0.00 of tol
 am.cf32                  carrier_freq_hz                    ok      worst error 0.16 of tol
 am.cf32                  carrier_power_dbfs                 ok      worst error 0.00 of tol
-am.cf32                  sideband_dbc                       MISSING 
-bpsk.cf32                ber                                MISSING 
-bpsk.cf32                bit_errors                         MISSING 
-bpsk.cf32                evm_rms                            MISSING 
-bpsk.cf32                n_symbols                          MISSING 
-bpsk.cf32                symbol_rate_hz                     MISSING 
+am.cf32                  sideband_dbc                       ok      worst error 0.00 of tol
+bpsk.cf32                ber                                ok      worst error 0.03 of tol
+bpsk.cf32                bit_errors                         ok      worst error 0.03 of tol
+bpsk.cf32                evm_rms                            ok      worst error 0.12 of tol
+bpsk.cf32                n_symbols                          ok      worst error 0.00 of tol
+bpsk.cf32                symbol_rate_hz                     ok      worst error 0.00 of tol
 clip_noise.cf32          clip_fraction                      ok      worst error 0.25 of tol
 clip_noise.cf32          peak_component                     ok      worst error 0.00 of tol
 clip_tone.cf32           clip_fraction                      ok      worst error 0.92 of tol
@@ -20,17 +20,17 @@ dc_offset.cf32           tone_power_dbfs                    ok      worst error 
 dc_offset.cs8            dc_i                               ok      worst error 0.13 of tol
 dc_offset.cs8            dc_q                               ok      worst error 0.42 of tol
 dc_offset.cs8            tone_power_dbfs                    ok      worst error 0.01 of tol
-drop_removed.cf32        discontinuity_indices              MISSING 
-drop_removed.cf32        phase_jump_rad                     MISSING 
+drop_removed.cf32        discontinuity_indices              ok      worst error 0.00 of tol
+drop_removed.cf32        phase_jump_rad                     ok      worst error 0.22 of tol
 drop_zerofill.cf32       n_zero_runs                        ok      worst error 0.00 of tol
 drop_zerofill.cf32       zero_runs                          ok      worst error 0.00 of tol
 drop_zerofill.cs16       n_zero_runs                        ok      worst error 0.00 of tol
 drop_zerofill.cs16       zero_runs                          ok      worst error 0.00 of tol
-fm.cf32                  bessel_lines_dbfs_k_minus5_to_5    MISSING 
-fm.cf32                  carrier_freq_hz                    MISSING 
-fm.cf32                  fm_beta                            MISSING 
-fm.cf32                  fm_mod_freq_hz                     MISSING 
-fm.cf32                  fm_peak_deviation_hz               MISSING 
+fm.cf32                  bessel_lines_dbfs_k_minus5_to_5    ok      worst error 0.01 of tol
+fm.cf32                  carrier_freq_hz                    ok      worst error 0.02 of tol
+fm.cf32                  fm_beta                            ok      worst error 0.00 of tol
+fm.cf32                  fm_mod_freq_hz                     ok      worst error 0.00 of tol
+fm.cf32                  fm_peak_deviation_hz               ok      worst error 0.00 of tol
 iq_g100_p5.cf32          image_freq_hz                      ok      worst error 0.00 of tol
 iq_g100_p5.cf32          image_power_dbfs                   ok      worst error 0.00 of tol
 iq_g100_p5.cf32          image_rejection_db                 ok      worst error 0.00 of tol
@@ -56,27 +56,27 @@ noise_white.cs8          total_power_dbfs                   ok      worst error 
 noise_white.cu8          band_power_dbfs                    ok      worst error 0.16 of tol
 noise_white.cu8          mean_psd_dbfs_hz                   ok      worst error 0.07 of tol
 noise_white.cu8          total_power_dbfs                   ok      worst error 0.07 of tol
-phase_step.cf32          discontinuity_indices              MISSING 
-phase_step.cf32          phase_jump_rad                     MISSING 
-qam16.cf32               ber                                MISSING 
-qam16.cf32               bit_errors                         MISSING 
-qam16.cf32               evm_rms                            MISSING 
-qam16.cf32               n_symbols                          MISSING 
-qam16.cf32               symbol_rate_hz                     MISSING 
-qpsk.cf32                ber                                MISSING 
-qpsk.cf32                bit_errors                         MISSING 
-qpsk.cf32                evm_rms                            MISSING 
-qpsk.cf32                n_symbols                          MISSING 
-qpsk.cf32                symbol_rate_hz                     MISSING 
-qpsk.cu8                 ber                                MISSING 
-qpsk.cu8                 bit_errors                         MISSING 
-qpsk.cu8                 evm_rms                            MISSING 
-qpsk.cu8                 n_symbols                          MISSING 
-qpsk.cu8                 symbol_rate_hz                     MISSING 
-qpsk_cfo_phase.cf32      freq_offset_hz                     MISSING 
-qpsk_cfo_phase.cf32      phase_offset_mod_quarter_turn_rad  MISSING 
+phase_step.cf32          discontinuity_indices              ok      worst error 0.00 of tol
+phase_step.cf32          phase_jump_rad                     ok      worst error 0.19 of tol
+qam16.cf32               ber                                ok      worst error 0.06 of tol
+qam16.cf32               bit_errors                         ok      worst error 0.06 of tol
+qam16.cf32               evm_rms                            ok      worst error 0.26 of tol
+qam16.cf32               n_symbols                          ok      worst error 0.00 of tol
+qam16.cf32               symbol_rate_hz                     ok      worst error 0.01 of tol
+qpsk.cf32                ber                                ok      worst error 0.16 of tol
+qpsk.cf32                bit_errors                         ok      worst error 0.16 of tol
+qpsk.cf32                evm_rms                            ok      worst error 0.10 of tol
+qpsk.cf32                n_symbols                          ok      worst error 0.00 of tol
+qpsk.cf32                symbol_rate_hz                     ok      worst error 0.00 of tol
+qpsk.cu8                 ber                                ok      worst error 0.15 of tol
+qpsk.cu8                 bit_errors                         ok      worst error 0.15 of tol
+qpsk.cu8                 evm_rms                            ok      worst error 0.10 of tol
+qpsk.cu8                 n_symbols                          ok      worst error 0.00 of tol
+qpsk.cu8                 symbol_rate_hz                     ok      worst error 0.00 of tol
+qpsk_cfo_phase.cf32      freq_offset_hz                     ok      worst error 0.00 of tol
+qpsk_cfo_phase.cf32      phase_offset_mod_quarter_turn_rad  ok      worst error 0.02 of tol
 tone_cfo_phase.cf32      freq_offset_hz                     ok      worst error 0.32 of tol
-tone_cfo_phase.cf32      initial_phase_rad                  MISSING 
+tone_cfo_phase.cf32      initial_phase_rad                  ok      worst error 0.03 of tol
 tone_multi.cf32          snr_db                             ok      worst error 0.15 of tol
 tone_multi.cf32          tone_freqs_hz                      ok      worst error 0.29 of tol
 tone_multi.cf32          tone_powers_dbfs                   ok      worst error 0.00 of tol
@@ -103,4 +103,4 @@ ws_sep512_dr90.cf32      tone_freqs_hz                      ok      worst error 
 ws_sep512_dr90.cf32      tone_powers_dbfs                   ok      worst error 0.01 of tol
 ws_sep8_dr40.cf32        tone_freqs_hz                      ok      worst error 0.00 of tol
 ws_sep8_dr40.cf32        tone_powers_dbfs                   ok      worst error 0.12 of tol
-backend=rftk-wasm checked=105 fail=35 missing=35
+backend=rftk-wasm checked=105 fail=0 missing=0

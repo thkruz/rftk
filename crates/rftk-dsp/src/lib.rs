@@ -13,6 +13,7 @@ pub mod events;
 pub mod fft;
 pub mod fir;
 pub mod format;
+pub mod measure;
 pub mod nco;
 pub mod pipeline;
 pub mod plan;

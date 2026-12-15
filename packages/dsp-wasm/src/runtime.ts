@@ -57,6 +57,8 @@ interface Exports {
   rfw_convert(fmt: number, src: number, n: number, dst: number, cap: number): number;
   /** Optional: absent in artifacts built before the estimator existed. */
   rfw_estimate_tones?(src: number, n: number, count: number, dst: number, cap: number): number;
+  /** Optional: absent in artifacts built before the measurement kernels existed. */
+  rfw_measure?(kind: number, src: number, n: number, par: number, npar: number, dst: number, cap: number): number;
 }
 const REQUIRED: (keyof Exports)[] = ['memory', 'rfw_abi', 'rfw_capabilities', 'rfw_limit', 'rfw_check_abi', 'rfw_alloc', 'rfw_free', 'rfw_last_error', 'rfw_build_info', 'rfw_pipeline_new', 'rfw_pipeline_free', 'rfw_process', 'rfw_push', 'rfw_set_center', 'rfw_segment_count', 'rfw_segment_get', 'rfw_counters', 'rfw_end_report', 'rfw_out_count', 'rfw_out_pop', 'rfw_captured_len', 'rfw_captured_copy', 'rfw_nco_phase', 'rfw_convert'];
 
@@ -240,6 +242,29 @@ export class WasmBackend {
       return new Float64Array(this.x.memory.buffer.slice(dst, dst + need * 8));
     } finally {
       this.free(src);
+      if (dst) this.free(dst);
+    }
+  }
+
+  /** Signal measurement computed inside the module: see crates/rftk-dsp/src/measure.rs for kinds and result layouts. */
+  measure(kind: number, iq: Float32Array, params: Float64Array): Float64Array {
+    const fn = this.x.rfw_measure;
+    if (!fn) throw new DspError('UnsupportedOperation', 'this wasm artifact has no measurement kernels');
+    const cap = 2049;
+    const n = iq.length / 2;
+    const src = this.alloc(Math.max(8, iq.length * 4));
+    let par = 0;
+    let dst = 0;
+    try {
+      par = this.alloc(Math.max(8, params.length * 8));
+      dst = this.alloc(cap * 8);
+      new Float32Array(this.x.memory.buffer, src, iq.length).set(iq);
+      new Float64Array(this.x.memory.buffer, par, params.length).set(params);
+      const count = this.ok(this.call(() => fn.call(this.x, kind, src, n, par, params.length, dst, cap)), 'measure');
+      return new Float64Array(this.x.memory.buffer.slice(dst, dst + count * 8));
+    } finally {
+      this.free(src);
+      if (par) this.free(par);
       if (dst) this.free(dst);
     }
   }

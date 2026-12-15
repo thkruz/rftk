@@ -8,8 +8,10 @@
  *   spectrum    total_power_dbfs, band_power_dbfs, mean_psd_dbfs_hz (rect window), tone_freqs_hz, tone_powers_dbfs, snr_db,
  *               carrier_freq_hz, carrier_power_dbfs, freq_offset_hz, tone_power_dbfs, signal_power_dbfs, image_power_dbfs,
  *               image_freq_hz, image_rejection_db (4-term Blackman-Harris, line power integrated over the +-4 bin main lobe and divided by the ENBW)
- * Not covered: ber, bit_errors, evm_rms, n_symbols, symbol_rate_hz, phase and discontinuity metrics, FM and AM modulation
- * metrics, initial_phase_rad, phase_offset_mod_quarter_turn_rad, leakage_amp_ratio_at_weak_tone, bessel lines, carson bandwidth.
+ *   measure     initial_phase_rad, am_mod_index, am_mod_freq_hz, sideband_dbc, fm carrier/modulation/beta/bessel lines,
+ *               discontinuity_indices, phase_jump_rad, symbol_rate_hz, n_symbols, evm_rms, ber, bit_errors, qpsk freq_offset_hz and
+ *               phase_offset_mod_quarter_turn_rad (packages/dsp/src/measurements.ts; wasm and native run the Rust twin)
+ * Not covered (informational, no tolerance): leakage_amp_ratio_at_weak_tone, carson_bandwidth_hz.
  */
 import { readFileSync } from 'node:fs';
 import type { GraphSpec, IqData, IqFormat, WindowName } from '@rftk/dsp-types';
@@ -17,6 +19,8 @@ import { Pipeline } from '../../packages/dsp/src/index.js';
 import { convertIq } from '../../packages/dsp/src/kernels.js';
 import { getWasmBackend } from '../../packages/dsp/src/backends/wasm.js';
 import { measureToneFrequencies } from '../../packages/dsp/src/measure-tones.js';
+import { measureAm, measureDigital, measureFm, measureJumps, measureQpskCarrier, measureTonePhase } from '../../packages/dsp/src/measure-signal.js';
+import type { DigitalConfig } from '../../packages/dsp/src/measurements.js';
 import { registeredBackend } from '../../packages/dsp/src/backends/registry.js';
 
 type Backend = 'ts' | 'wasm' | 'wasm-simd' | 'native';
@@ -128,7 +132,32 @@ export const useCentroid = (): boolean => process.env.RFTK_FREQ_ESTIMATOR === 'c
 
 const total = (p: Float64Array) => p.reduce((a, b) => a + b, 0);
 
-export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, meta: Meta, fs: number): Metrics {
+/**
+ * The only fixture `meta` fields an emitter may read: what a receiver is told (band edges and tone count of the analysis setup,
+ * constellation, bits per symbol, pulse taps, samples per symbol, matched-filter timing offset, transmit gain). Everything else in
+ * `meta` (symbol count, offsets, noise variance, modulation indices, steps, drops, ...) is an answer or close to one and is stripped.
+ * The sample rate comes from the manifest; the transmitted bits come from the declared test-pattern file.
+ */
+export const RECEIVER_META = [
+  'bands_bins',
+  'tones',
+  'bits_per_symbol',
+  'constellation',
+  'samples_per_symbol',
+  'rrc_taps',
+  'first_symbol_index_after_matched_filter',
+  'tx_gain_g',
+] as const;
+
+/** A copy of `meta` holding only the `RECEIVER_META` fields. Reads only those keys, so a trap on any other key is never hit. */
+export function receiverMeta(meta: Meta): Meta {
+  const out: Meta = {};
+  for (const k of RECEIVER_META) if ((meta as Record<string, unknown>)[k] !== undefined) (out as Record<string, unknown>)[k] = (meta as Record<string, unknown>)[k];
+  return out;
+}
+
+export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: string, fullMeta: Meta, fs: number, symbolsPath?: string): Metrics {
+  const meta = receiverMeta(fullMeta);
   const raw = readIq(path, fmt);
   const iq = engineConvert(backend, fmt, raw);
   const n = iq.length / 2;
@@ -217,6 +246,59 @@ export function metricsFor(backend: Backend, name: string, fmt: IqFormat, path: 
       m.snr_db = dbf(l.reduce((a, b) => a + b.power, 0)) - dbf(noise);
     }
   }
+  Object.assign(m, measureMetrics(backend, name, iq, meta, fs, symbolsPath));
+  return m;
+}
+
+/** What a receiver is told about a digital fixture: constellation, pulse, timing (and the transmitted bits for the data-aided metrics). */
+function digitalConfig(meta: Meta, bits: Uint8Array): DigitalConfig {
+  const lv = (meta.constellation as { levels_per_axis?: [number, number[]][] } | undefined)?.levels_per_axis ?? [[1, [0]], [-1, [1]]];
+  return {
+    bitsPerSymbol: (meta.bits_per_symbol as number | undefined) ?? 2,
+    levels: lv.map(([amp, b]) => ({ amp, label: b.reduce((a, x) => a * 2 + x, 0) })),
+    samplesPerSymbol: meta.samples_per_symbol as number,
+    firstSymbolIndex: meta.first_symbol_index_after_matched_filter as number,
+    nSymbols: bits.length / ((meta.bits_per_symbol as number | undefined) ?? 2), // length of the known test pattern, not a meta field
+    txGain: (meta.tx_gain_g as number | undefined) ?? 1,
+    taps: meta.rrc_taps as number[],
+    bits,
+  };
+}
+
+/** Metrics of the measurement kernels (packages/dsp/src/measurements.ts, or the Rust twin on wasm and native). Expectations are never read. */
+function measureMetrics(backend: Backend, name: string, iq: Float32Array, meta: Meta, fs: number, symbolsPath: string | undefined): Metrics {
+  const m: Metrics = {};
+  if (name === 'tone_cfo_phase') m.initial_phase_rad = measureTonePhase(backend, iq).phaseRad;
+  else if (name === 'am') {
+    const a = measureAm(backend, iq);
+    m.am_mod_index = a.modIndex;
+    m.am_mod_freq_hz = a.modFreqCps * fs;
+    m.sideband_dbc = a.sidebandDbc;
+  } else if (name === 'fm') {
+    const f = measureFm(backend, iq);
+    m.carrier_freq_hz = f.carrierCps * fs;
+    m.fm_mod_freq_hz = f.modFreqCps * fs;
+    m.fm_peak_deviation_hz = f.peakDeviationCps * fs;
+    m.fm_beta = f.beta;
+    m.bessel_lines_dbfs_k_minus5_to_5 = f.linesDbfs;
+  } else if (name === 'phase_step' || name === 'drop_removed') {
+    const j = measureJumps(backend, iq);
+    m.discontinuity_indices = j.map((e) => e.index);
+    m.phase_jump_rad = j.map((e) => e.stepRad);
+  } else if (name === 'bpsk' || name === 'qpsk' || name === 'qam16') {
+    if (!symbolsPath) throw new Error('transmitted bits file missing');
+    const d = measureDigital(backend, iq, digitalConfig(meta, Uint8Array.from(readFileSync(symbolsPath))));
+    m.symbol_rate_hz = d.symbolRateCps * fs;
+    m.n_symbols = d.nSymbols;
+    m.evm_rms = d.evmRms;
+    m.bit_errors = d.bitErrors;
+    m.ber = d.ber;
+  } else if (name === 'qpsk_cfo_phase') {
+    if (!symbolsPath) throw new Error('transmitted bits file missing');
+    const q = measureQpskCarrier(backend, iq, digitalConfig(meta, Uint8Array.from(readFileSync(symbolsPath))));
+    m.freq_offset_hz = q.freqCps * fs;
+    m.phase_offset_mod_quarter_turn_rad = q.phaseOffsetRad;
+  }
   return m;
 }
 
@@ -229,7 +311,7 @@ function sumBins(p: Float64Array, lo: number, hi: number): number {
 
 export interface FixtureManifest {
   sample_rate_hz: number;
-  fixtures: Record<string, { meta: Meta; expect: Record<string, Record<string, unknown>> }>;
+  fixtures: Record<string, { meta: Meta; expect: Record<string, Record<string, unknown>>; extra_files?: Record<string, { file: string }> }>;
 }
 
 /** Builds the full result document for one backend. `ids` lists every fixture file the manifest expects metrics for. */
@@ -240,7 +322,8 @@ export function emitResults(backend: Backend, dataDir: string, manifest: Fixture
     for (const fmt of Object.keys(fx.expect) as IqFormat[]) {
       const id = `${name}.${fmt}`;
       try {
-        results[id] = metricsFor(backend, name, fmt, `${dataDir}/${id}`, fx.meta, manifest.sample_rate_hz);
+        const sym = fx.extra_files?.symbols?.file;
+        results[id] = metricsFor(backend, name, fmt, `${dataDir}/${id}`, fx.meta, manifest.sample_rate_hz, sym ? `${dataDir}/../${sym}` : undefined);
       } catch (e) {
         errors.push(`${id}: ${(e as Error).message}`);
       }
