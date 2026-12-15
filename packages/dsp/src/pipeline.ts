@@ -2,7 +2,12 @@ import {
   ABI_VERSION,
   DspError,
   RUN_SCHEMA,
+  type EndReport,
+  type Hz,
   type IqFrame,
+  type SegmentReason,
+  type SegmentRecord,
+  type StreamEvent,
   type RunManifest,
   type SpectrumFrame,
 } from '@rftk/dsp-types';
@@ -40,7 +45,6 @@ export class Pipeline {
   private disposed = false;
   private expectedNext: bigint | null = null;
   private segment = 0;
-  private segmentStart = 0n;
   private decIndex = 0n;
   private frames = 0n;
   private samples = 0n;
@@ -50,6 +54,10 @@ export class Pipeline {
   private unknownLoss = 0n;
   private emitted = 0n;
   private lastContiguous = true;
+  private anchor = 0n;
+  private centre: Hz | null;
+  private ended: EndReport | null = null;
+  private readonly segLog: SegmentRecord[] = [];
 
   constructor(
     spec: GraphSpec,
@@ -68,6 +76,7 @@ export class Pipeline {
     this.binWidthHz = p.outputRateHz / p.fftSize;
     this.enbw = enbwBins(windowCoefficients(p.window, p.fftSize));
     this.captured = options.captureDecimated ? [] : null;
+    this.centre = info.centerFrequencyHz;
   }
 
   get ncoPhaseCycles(): number {
@@ -77,43 +86,78 @@ export class Pipeline {
     return Float32Array.from(this.captured ?? []);
   }
 
-  private resetState(): void {
-    this.nco.reset();
-    this.fir.reset();
-    this.spectrum.reset();
-    this.decIndex = 0n;
+  /** Segment log: one record per reset, in order. */
+  get segments(): readonly SegmentRecord[] {
+    return this.segLog;
+  }
+  /** Set once an 'end' event has been processed. */
+  get endReport(): EndReport | null {
+    return this.ended;
   }
 
   /** Feeds one frame; returns the spectrum frames completed by it. Never returns a frame that spans a discontinuity. */
   push(frame: IqFrame): SpectrumFrame[] {
     try {
       if (this.disposed) throw new DspError('Disposed', 'pipeline is disposed');
-      const count = validateFrame(this.info.format, frame);
-      let disc = false;
-      for (const e of frame.events ?? []) {
+      if (this.ended) throw new DspError('SourceFailed', 'frame after the end event');
+      const events = frame.events ?? [];
+      const endOnly = events.length === 1 && events[0]?.kind === 'end' && frame.data?.length === 0 && frame.count === 0;
+      const count = endOnly ? 0 : validateFrame(this.info.format, frame);
+      let reanchor = false;
+      let reason = null as SegmentReason | null;
+      let lostNow = 0n;
+      let unknownNow = 0n;
+      let centre = this.centre;
+      const want = (r: SegmentReason): void => {
+        const rank: SegmentReason[] = ['gain-change', 'known-loss', 'seek', 'retune', 'unknown-loss'];
+        if (reason === null || rank.indexOf(r) > rank.indexOf(reason)) reason = r;
+      };
+      for (const e of events) {
         if (e.kind === 'rate-change') throw new DspError('ReconfigurationRequired', 'sample rate changed; compile a new pipeline');
         if (e.kind === 'end') continue;
-        disc = true;
         if (e.kind === 'loss') {
-          if (e.count === 'known') this.lostKnown += e.lostSamples;
-          else this.unknownLoss += 1n;
+          if (e.count === 'known') {
+            if (this.expectedNext !== null && frame.startSample - this.expectedNext !== e.lostSamples)
+              throw new DspError('MalformedFrame', 'known loss count disagrees with the frame start index');
+            lostNow += e.lostSamples;
+            want('known-loss');
+          } else {
+            unknownNow += 1n;
+            reanchor = true;
+            want('unknown-loss');
+          }
+        } else if (e.kind === 'seek') {
+          if (e.toSample !== frame.startSample) throw new DspError('MalformedFrame', 'seek toSample must equal the frame startSample');
+          if (!e.indexAuthoritative) reanchor = true;
+          want('seek');
+        } else if (e.kind === 'retune') {
+          reanchor = true;
+          centre = e.centerFrequencyHz;
+          want('retune');
+        } else {
+          want('gain-change');
         }
       }
-      if (this.expectedNext !== null && frame.startSample !== this.expectedNext) {
-        if (!disc) this.unknownLoss += 1n; // inferred: nobody explained the jump (API.md 2.4)
-        disc = true;
+      if (endOnly) return this.finish();
+      const explained = reason !== null;
+      if (this.expectedNext !== null && frame.startSample !== this.expectedNext && !explained) {
+        unknownNow += 1n; // inferred: nobody explained the jump (API.md 2.4); also a backward jump without a seek
+        reanchor = true;
+        want('unknown-loss');
       }
+      const boundary = this.expectedNext !== null && reason !== null;
       if (this.expectedNext === null) {
-        this.segmentStart = frame.startSample;
+        this.openSegment('start', [], frame.startSample, true, centre, { spectra: 0, fftFrames: 0, windowSamples: 0, inputSamples: 0n });
         this.firstSample = frame.startSample;
-        disc = false;
-      } else if (disc) {
-        this.resetState();
-        this.segment++;
-        this.segmentStart = frame.startSample;
+      } else if (boundary) {
+        const d = this.discardPending();
+        this.lostKnown += lostNow;
+        this.unknownLoss += unknownNow;
+        this.centre = centre;
         this.discontinuities++;
+        this.openSegment(reason as SegmentReason, events, frame.startSample, reanchor, centre, d);
       }
-      this.lastContiguous = !disc;
+      this.lastContiguous = !boundary;
       this.expectedNext = frame.startSample + BigInt(count);
       this.frames++;
       this.samples += BigInt(count);
@@ -129,12 +173,17 @@ export class Pipeline {
         if (this.captured) for (let i = 0; i < 2 * m; i++) this.captured.push(this.decBuf[i] as number);
         this.spectrum.push(this.decBuf, m, this.decIndex, (s) => {
           this.emitted++;
+          const seg = this.segLog[this.segLog.length - 1] as SegmentRecord;
+          const first = seg.firstOutputSample + s.firstIndex * D;
+          const warmup = first < seg.firstValidOutputSample;
+          if (!warmup && seg.firstValidSpectrumSample === null) seg.firstValidSpectrumSample = first;
           out.push({
             kind: 'spectrum', blockId: p.spectrumBlockId, segment: this.segment,
-            firstSample: this.segmentStart + s.firstIndex * D, lastSample: this.segmentStart + s.lastIndex * D,
+            firstSample: first, lastSample: seg.firstOutputSample + s.lastIndex * D,
             sampleRateHz: p.outputRateHz, binCount: p.fftSize, binWidthHz: this.binWidthHz, enbwBins: this.enbw, window: p.window,
             dbfs: s.dbfs, framesAveraged: s.framesAveraged, contiguous: this.lastContiguous,
             validity: { coherent: true, segment: this.segment }, calibration: { state: 'uncalibrated' },
+            warmup, centerFrequencyHz: this.centre,
           });
         });
         this.decIndex += BigInt(m);
@@ -144,6 +193,51 @@ export class Pipeline {
     } finally {
       frame?.release?.();
     }
+  }
+
+  /** What a reset throws away right now. */
+  private discardPending(): SegmentRecord['discarded'] {
+    const pend = this.spectrum.pending();
+    const seg = this.segLog[this.segLog.length - 1] as SegmentRecord;
+    const open = pend.fftFrames > 0 || pend.windowSamples > 0;
+    const D = BigInt(this.plan.decimation);
+    // The unfinished average started at the decimated index decIndex - (frames * N + fill).
+    const pendDec = BigInt(pend.fftFrames * this.plan.fftSize + pend.windowSamples);
+    const firstInput = seg.firstOutputSample + (this.decIndex - pendDec) * D;
+    return {
+      spectra: open ? 1 : 0, fftFrames: pend.fftFrames, windowSamples: pend.windowSamples,
+      inputSamples: open && this.expectedNext !== null ? this.expectedNext - firstInput : 0n,
+    };
+  }
+
+  private openSegment(reason: SegmentReason, events: readonly StreamEvent[], start: bigint, reanchor: boolean, centre: Hz | null, d: SegmentRecord['discarded']): void {
+    const p = this.plan;
+    const D = BigInt(p.decimation);
+    if (reason !== 'start') this.segment++;
+    if (reanchor) this.anchor = start;
+    // R2: phase0 at the segment's first sample when re-anchored, else the exact function of the distance from the anchor.
+    if (reanchor) this.nco.reset();
+    else this.nco.setOffset(start - this.anchor);
+    // R1: decimation phase 0 at the anchor, so the first output of this segment is the next grid index at or after start.
+    const sinceAnchor = start - this.anchor;
+    const until = Number((((D - (sinceAnchor % D)) % D) + D) % D);
+    this.fir.reset(until);
+    this.spectrum.reset();
+    this.decIndex = 0n;
+    const firstOut = start + BigInt(until);
+    const warm = start + BigInt(p.taps.length - 1);
+    const firstValid = warm <= firstOut ? firstOut : firstOut + ((warm - firstOut + D - 1n) / D) * D;
+    this.segLog.push({
+      segment: this.segment, reason, events: [...events], startSample: start, ncoAnchor: reanchor ? 'phase0' : 'index',
+      centerFrequencyHz: centre, firstOutputSample: firstOut, firstValidOutputSample: firstValid, firstValidSpectrumSample: null, discarded: d,
+    });
+  }
+
+  /** End of stream: an unfinished spectrum is discarded (policy 'discard'), counted, never zero-padded. */
+  private finish(): SpectrumFrame[] {
+    const d = this.discardPending();
+    this.ended = { policy: 'discard', discardedFftFrames: d.fftFrames, discardedWindowSamples: d.windowSamples, discardedInputSamples: d.inputSamples };
+    return [];
   }
 
   dispose(): void {

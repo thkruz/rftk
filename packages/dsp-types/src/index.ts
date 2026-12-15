@@ -139,6 +139,42 @@ export interface SpectrumFrame {
   readonly contiguous: boolean;
   readonly validity: { coherent: true; segment: number };
   readonly calibration: { state: 'uncalibrated' };
+  /** True when any decimated sample in this spectrum was produced while the FIR still held zero history from a reset. */
+  readonly warmup?: boolean;
+  /** RF centre of the segment this spectrum belongs to; null = unknown. Spectra of different centres are never combined. */
+  readonly centerFrequencyHz?: Hz | null;
+}
+
+/** Why a segment began (a subset of the API 2.4 Validity.reason, plus 'unexplained-gap' for an inferred unknown loss). */
+export type SegmentReason = 'start' | 'known-loss' | 'unknown-loss' | 'seek' | 'retune' | 'gain-change';
+
+/** One processing segment: a run of samples between two resets. Everything a consumer needs to find the first valid output. */
+export interface SegmentRecord {
+  readonly segment: number;
+  readonly reason: SegmentReason;
+  /** Every event at the opening boundary, in order (several can share one boundary; the reset happens once). */
+  readonly events: readonly StreamEvent[];
+  readonly startSample: bigint;
+  /** 'phase0': NCO re-anchored at the first sample. 'index': phase is the exact function of the stream index (R2). */
+  readonly ncoAnchor: 'phase0' | 'index';
+  readonly centerFrequencyHz: Hz | null;
+  /** Input index of the first decimated output of this segment (decimation grid resynchronised). */
+  readonly firstOutputSample: bigint;
+  /** Input index of the first output computed from a full FIR history (no zero-history warmup). */
+  readonly firstValidOutputSample: bigint;
+  /** firstSample of the first non-warmup spectrum; null until one is emitted. */
+  firstValidSpectrumSample: bigint | null;
+  /** What the opening boundary threw away from the previous segment. */
+  readonly discarded: { spectra: number; fftFrames: number; windowSamples: number; inputSamples: bigint };
+}
+
+/** Result of the end-of-stream event: the declared partial-frame policy is 'discard' (nothing is invented or zero-padded). */
+export interface EndReport {
+  readonly policy: 'discard';
+  readonly discardedFftFrames: number;
+  readonly discardedWindowSamples: number;
+  /** Input samples whose only possible use was the unfinished spectrum. */
+  readonly discardedInputSamples: bigint;
 }
 
 // ---- errors ----------------------------------------------------------------------------------------------------------
