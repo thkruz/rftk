@@ -5,12 +5,12 @@ use crate::format::Format;
 pub fn convert(format: Format, src: &[u8], dst: &mut [f32]) {
     match format {
         Format::Cf32 => {
-            for (d, c) in dst.iter_mut().zip(src.chunks_exact(4)) {
+            for (d, c) in dst.iter_mut().zip(src.as_chunks::<4>().0.iter()) {
                 *d = f32::from_le_bytes([c[0], c[1], c[2], c[3]]);
             }
         }
         Format::Cs16 => {
-            for (d, c) in dst.iter_mut().zip(src.chunks_exact(2)) {
+            for (d, c) in dst.iter_mut().zip(src.as_chunks::<2>().0.iter()) {
                 *d = i16::from_le_bytes([c[0], c[1]]) as f32 / 32768.0;
             }
         }

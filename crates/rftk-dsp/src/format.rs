@@ -37,7 +37,7 @@ impl Format {
         if byte_len == 0 {
             return Err(DspError::MalformedFrame("empty frame".into()));
         }
-        if byte_len % b != 0 {
+        if !byte_len.is_multiple_of(b) {
             return Err(DspError::MalformedFrame(format!(
                 "{byte_len} bytes is not a whole number of {b}-byte IQ pairs"
             )));

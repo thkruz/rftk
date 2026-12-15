@@ -26,6 +26,33 @@ export function convertIq(format: IqFormat, data: IqData, out: Float32Array): vo
   }
 }
 
+/** A finite double as [mantissa, exponent] with value = mantissa * 2^exponent exactly. */
+function decompose(x: number): [bigint, number] {
+  if (x === 0) return [0n, 0];
+  const dv = new DataView(new ArrayBuffer(8));
+  dv.setFloat64(0, x);
+  const hi = dv.getUint32(0);
+  const lo = dv.getUint32(4);
+  const sign = hi >>> 31 ? -1n : 1n;
+  const e = (hi >>> 20) & 0x7ff;
+  const frac = (BigInt(hi & 0xfffff) << 32n) | BigInt(lo);
+  return e === 0 ? [sign * frac, -1074] : [sign * (frac | (1n << 52n)), e - 1075];
+}
+
+/** frac(phase0 + step * offset) with no rounding until the final conversion to a double in [0,1). */
+export function exactPhase(phase0: number, step: number, offset: bigint): number {
+  const [m0, e0] = decompose(phase0);
+  const [m1, e1] = decompose(step);
+  const s = Math.max(0, -e0, -e1);
+  const one = 1n << BigInt(s);
+  const a = m0 * (1n << BigInt(e0 + s));
+  const b = m1 * (1n << BigInt(e1 + s)) * offset;
+  let r = (a + b) % one;
+  if (r < 0n) r += one;
+  const v = Number(r) / 2 ** s;
+  return v >= 1 ? 0 : v;
+}
+
 /** y[n] = x[n] exp(+j 2 pi f n): f64 phase in cycles, wrapped to [0,1). To move +F Hz to DC use -F. */
 export class Nco {
   private phase: number;
@@ -37,6 +64,14 @@ export class Nco {
   }
   reset(): void {
     this.phase = this.phase0 - Math.floor(this.phase0);
+  }
+  /**
+   * Index-anchored phase: sets the phase to frac(phase0 + step * offset) in exact integer-rational arithmetic, where
+   * `offset` is the sample distance from the phase reference (may be negative, may exceed 2^53). The result is what an
+   * uninterrupted run would hold at that sample, free of the n*2^-53 accumulation drift.
+   */
+  setOffset(offset: bigint): void {
+    this.phase = exactPhase(this.phase0, this.step, offset);
   }
   get phaseCycles(): number {
     return this.phase;
@@ -74,9 +109,10 @@ export class Fir {
     this.histLen = taps.length - 1;
     this.work = new Float32Array(2 * (this.histLen + maxBlock));
   }
-  reset(): void {
+  /** Zeroes the history. `untilNext` is the index in the next input block of the first output (decimation resync). */
+  reset(untilNext = 0): void {
     this.work.fill(0, 0, 2 * this.histLen);
-    this.untilNext = 0;
+    this.untilNext = untilNext;
   }
   process(input: Float32Array, n: number, out: Float32Array): number {
     const hl = this.histLen;
@@ -241,6 +277,10 @@ export class Spectrum {
     this.fill = 0;
     this.frames = 0;
     this.acc.fill(0);
+  }
+  /** Unfinished work that a reset would discard: complete FFT frames accumulated toward an average, and samples of the open window. */
+  pending(): { fftFrames: number; windowSamples: number } {
+    return { fftFrames: this.frames, windowSamples: this.fill };
   }
   /** `firstIndex` is the decimated index of data's first sample. */
   push(data: Float32Array, count: number, firstIndex: bigint, emit: (o: SpectrumOut) => void): void {

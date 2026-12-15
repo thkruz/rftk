@@ -12,6 +12,23 @@ fn main() {
     let path = args.get(1).expect("usage: rftk-conformance <fixture.json> [--out result.json]");
     let out = args.iter().position(|a| a == "--out").and_then(|i| args.get(i + 1));
     let json = std::fs::read_to_string(path).expect("read fixture");
+    if json.contains("\"schema\": \"rftk-dsp-discontinuity/1\"") || json.contains("\"schema\":\"rftk-dsp-discontinuity/1\"") {
+        let r = rftk_dsp::discontinuity::run(&json);
+        for c in r.checks.iter().filter(|c| !c.pass) {
+            eprintln!("FAIL {} :: {}: {}", c.case, c.name, c.detail);
+        }
+        println!(
+            "rftk-dsp native discontinuity: passed {}, failed {}, missing {}, total {}",
+            r.passed(),
+            r.failed(),
+            r.missing(),
+            r.expected.len()
+        );
+        if r.failed() > 0 || r.missing() > 0 {
+            std::process::exit(1);
+        }
+        return;
+    }
     let checks = run(&json);
     let failed = checks.iter().filter(|c| !c.pass).count();
     for c in checks.iter().filter(|c| !c.pass) {
