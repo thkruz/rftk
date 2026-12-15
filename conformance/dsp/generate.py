@@ -183,11 +183,11 @@ sig = tone(km, 0.4, NIN, -0.7) + tone(15000.0, 0.3, NIN, 2.0)
 add_case("neg_pass_pos_reject_cs16", "cs16", 0.0, "blackman-harris-4", sig,
          "tone -2625 Hz (bin 200, amp .4) passes; tone +15000 Hz is rejected", analytic(km, 0.4, "blackman-harris-4", True))
 
-# 3. not bin-centred (bin 40.5); cs8; hann
-koff = 40.5 * BIN_HZ
+# 3. not bin-centred (bin 40.3); cs8; hann
+koff = 40.3 * BIN_HZ
 sig = tone(koff, 0.5, NIN, 0.9)
 add_case("offbin_cs8", "cs8", 0.0, "hann", sig,
-         "tone at bin 40.5 (scalloping): peak sits on bin 40 or 41, no closed-form level asserted", analytic(koff, 0.5, "hann", False))
+         "tone at bin 40.3 (scalloping): peak sits on bin 40, level reads below amp*gain, no closed-form level asserted", analytic(koff, 0.5, "hann", False))
 
 # 4. noise; cu8; hann
 sig = 0.2 * (rng.standard_normal(NIN) + 1j * rng.standard_normal(NIN))
