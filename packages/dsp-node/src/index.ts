@@ -3,14 +3,22 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { ABI_VERSION, type BackendCapabilities, DspError, type DspErrorCode, type IqFormat } from '@rftk/dsp-types';
+import { decodeCounters, decodeEnd, decodeSegment, encodeEvents, SEGMENT_WORDS, wordsOf, type WireCounters, type WireSegment } from '@rftk/dsp-wasm';
+import type { EndReport, StreamEvent } from '@rftk/dsp-types';
 import type { ConformanceBackend, ConformancePipeline, WasmPipelineConfig, WasmSpectrum } from '@rftk/dsp-wasm';
 
 export const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 
-interface RawSpectrum { segment: bigint; firstSample: bigint; lastSample: bigint; framesAveraged: number; dbfs: Float32Array }
+interface RawSpectrum { segment: bigint; firstSample: bigint; lastSample: bigint; framesAveraged: number; warmup: boolean; centerFrequencyHz: number | null; dbfs: Float32Array }
 interface RawPipeline {
   process(data: Uint8Array, start: bigint): number;
   processAsync(data: Uint8Array, start: bigint): Promise<number>;
+  push(data: Uint8Array, start: bigint, events: Uint8Array): number;
+  pushAsync(data: Uint8Array, start: bigint, events: Uint8Array): Promise<number>;
+  setCenterFrequencyHz(hz: number | null): void;
+  segments(): Uint8Array;
+  counters(): Uint8Array;
+  endReport(): Uint8Array;
   drain(): RawSpectrum[];
   decimated(): Float32Array;
   readonly ncoPhaseCycles: number;
@@ -23,7 +31,7 @@ interface RawAddon {
   convert(format: string, data: Uint8Array): Float32Array;
 }
 
-const CODES: DspErrorCode[] = ['InvalidParameter', 'UnsupportedFormat', 'ResourceLimitExceeded', 'MalformedFrame', 'BackendIncompatible', 'Disposed', 'InternalError'];
+const CODES: DspErrorCode[] = ['ReconfigurationRequired', 'SourceFailed', 'InvalidParameter', 'UnsupportedFormat', 'ResourceLimitExceeded', 'MalformedFrame', 'BackendIncompatible', 'Disposed', 'InternalError'];
 /** Rust errors arrive as `Code: message`; map them back to DspError so callers see the same codes as with the other backends. */
 function mapError(e: unknown): never {
   const msg = e instanceof Error ? e.message : String(e);
@@ -52,8 +60,36 @@ export class NativePipelineHandle implements ConformancePipeline {
       return mapError(e);
     }
   }
+  /** Frame plus the stream events before it (same semantics as the TS pipeline `push`); runs on the calling thread. */
+  push(wire: Uint8Array, startSample: bigint, events: readonly StreamEvent[] = []): number {
+    const ev = encodeEvents(events);
+    return guard(() => this.p.push(wire, startSample, new Uint8Array(ev.buffer, ev.byteOffset, ev.byteLength)));
+  }
+  async pushAsync(wire: Uint8Array, startSample: bigint, events: readonly StreamEvent[] = []): Promise<number> {
+    const ev = encodeEvents(events);
+    try {
+      return await this.p.pushAsync(wire, startSample, new Uint8Array(ev.buffer, ev.byteOffset, ev.byteLength));
+    } catch (e) {
+      return mapError(e);
+    }
+  }
+  setCenterFrequencyHz(hz: number | null): void {
+    guard(() => this.p.setCenterFrequencyHz(hz));
+  }
+  segments(): WireSegment[] {
+    const w = wordsOf(guard(() => this.p.segments()));
+    const out: WireSegment[] = [];
+    for (let i = 0; i + SEGMENT_WORDS <= w.length; i += SEGMENT_WORDS) out.push(decodeSegment(w, i));
+    return out;
+  }
+  counters(): WireCounters {
+    return decodeCounters(wordsOf(guard(() => this.p.counters())));
+  }
+  endReport(): EndReport | null {
+    return decodeEnd(wordsOf(guard(() => this.p.endReport())));
+  }
   drain(): WasmSpectrum[] {
-    return this.p.drain().map((f) => ({ segment: f.segment, firstSample: f.firstSample, lastSample: f.lastSample, framesAveraged: f.framesAveraged, dbfs: f.dbfs }));
+    return this.p.drain().map((f) => ({ segment: f.segment, firstSample: f.firstSample, lastSample: f.lastSample, framesAveraged: f.framesAveraged, warmup: f.warmup, centerFrequencyHz: f.centerFrequencyHz, dbfs: f.dbfs }));
   }
   decimated(): Float32Array {
     return this.p.decimated();

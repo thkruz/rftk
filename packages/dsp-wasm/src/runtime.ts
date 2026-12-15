@@ -1,4 +1,5 @@
-import { ABI_VERSION, type BackendCapabilities, type BackendId, DspError, type DspErrorCode, type IqFormat } from '@rftk/dsp-types';
+import { COUNTER_WORDS, END_WORDS, SEGMENT_WORDS, SPECTRUM_META_WORDS, bitsToF64, decodeCounters, decodeEnd, decodeSegment, encodeEvents, wordsOf, type WireCounters, type WireSegment } from './wire.js';
+import { ABI_VERSION, type BackendCapabilities, type BackendId, DspError, type DspErrorCode, type EndReport, type IqFormat, type StreamEvent } from '@rftk/dsp-types';
 
 /**
  * Checked wrapper over the `rftk-dsp-wasm` exports. Offsets into WASM memory are private to this file: callers pass typed arrays
@@ -6,6 +7,7 @@ import { ABI_VERSION, type BackendCapabilities, type BackendId, DspError, type D
  * its own registry of allocations (crates/rftk-dsp-wasm/src/lib.rs).
  */
 
+const MAX_EVENT_BYTES = 64 * 32;
 export type WasmVariant = 'wasm' | 'wasm-simd';
 
 const FORMAT_CODE: Record<IqFormat, number> = { cf32: 0, cs16: 1, cs8: 2, cu8: 3 };
@@ -15,6 +17,7 @@ const COMPONENT_BYTES: Record<IqFormat, number> = { cf32: 4, cs16: 2, cs8: 1, cu
 const ERROR_CODES: Record<number, DspErrorCode> = {
   [-1]: 'InvalidParameter', [-2]: 'ResourceLimitExceeded', [-3]: 'ResourceLimitExceeded', [-4]: 'Disposed',
   [-5]: 'UnsupportedFormat', [-6]: 'ResourceLimitExceeded', [-7]: 'MalformedFrame', [-8]: 'BackendIncompatible',
+  [-9]: 'ReconfigurationRequired', [-10]: 'SourceFailed',
 };
 
 /** Smallest valid module that uses a v128 type: validates only when the engine supports WASM SIMD. */
@@ -40,6 +43,12 @@ interface Exports {
   rfw_pipeline_new(cfg: number, taps: number, n: number): number;
   rfw_pipeline_free(h: number): number;
   rfw_process(h: number, p: number, n: number, start: bigint): number;
+  rfw_push(h: number, p: number, n: number, start: bigint, ev: number, evLen: number): number;
+  rfw_set_center(h: number, has: number, hz: number): number;
+  rfw_segment_count(h: number): number;
+  rfw_segment_get(h: number, idx: number, dst: number): number;
+  rfw_counters(h: number, dst: number): number;
+  rfw_end_report(h: number, dst: number): number;
   rfw_out_count(h: number): number;
   rfw_out_pop(h: number, dst: number, cap: number, meta: number): number;
   rfw_captured_len(h: number): number;
@@ -47,7 +56,7 @@ interface Exports {
   rfw_nco_phase(h: number): number;
   rfw_convert(fmt: number, src: number, n: number, dst: number, cap: number): number;
 }
-const REQUIRED: (keyof Exports)[] = ['memory', 'rfw_abi', 'rfw_capabilities', 'rfw_limit', 'rfw_check_abi', 'rfw_alloc', 'rfw_free', 'rfw_last_error', 'rfw_build_info', 'rfw_pipeline_new', 'rfw_pipeline_free', 'rfw_process', 'rfw_out_count', 'rfw_out_pop', 'rfw_captured_len', 'rfw_captured_copy', 'rfw_nco_phase', 'rfw_convert'];
+const REQUIRED: (keyof Exports)[] = ['memory', 'rfw_abi', 'rfw_capabilities', 'rfw_limit', 'rfw_check_abi', 'rfw_alloc', 'rfw_free', 'rfw_last_error', 'rfw_build_info', 'rfw_pipeline_new', 'rfw_pipeline_free', 'rfw_process', 'rfw_push', 'rfw_set_center', 'rfw_segment_count', 'rfw_segment_get', 'rfw_counters', 'rfw_end_report', 'rfw_out_count', 'rfw_out_pop', 'rfw_captured_len', 'rfw_captured_copy', 'rfw_nco_phase', 'rfw_convert'];
 
 export interface WasmPipelineConfig {
   format: IqFormat;
@@ -71,6 +80,8 @@ export interface WasmSpectrum {
   firstSample: bigint;
   lastSample: bigint;
   framesAveraged: number;
+  warmup?: boolean;
+  centerFrequencyHz?: number | null;
   dbfs: Float32Array;
 }
 
@@ -227,6 +238,8 @@ export class WasmPipeline {
   private readonly outP: number;
   private readonly outCap: number;
   private readonly metaP: number;
+  private readonly evP: number;
+  private readonly auxP: number;
   private readonly bps: number;
   private captureOn: boolean;
 
@@ -249,7 +262,9 @@ export class WasmPipeline {
       const tapsP = take(Math.max(8, cfg.taps.length * 8));
       this.inP = take(this.inCap);
       this.outP = take(this.outCap * 4);
-      this.metaP = take(5 * 8);
+      this.metaP = take(SPECTRUM_META_WORDS * 8);
+      this.evP = take(MAX_EVENT_BYTES);
+      this.auxP = take(SEGMENT_WORDS * 8);
       const c = new Float64Array(be.ex.memory.buffer, cfgP, 11);
       c.set([FORMAT_CODE[cfg.format], cfg.sampleRateHz, cfg.mixHz, cfg.mixPhaseCycles ?? 0, cfg.decimation, cfg.highPrecisionFir ? 1 : 0, fftSize, WINDOW_CODE[cfg.window], cfg.averages, cfg.blockSamples ?? 4096, this.captureOn ? 1 : 0]);
       new Float64Array(be.ex.memory.buffer, tapsP, cfg.taps.length).set(Array.from(cfg.taps));
@@ -273,6 +288,46 @@ export class WasmPipeline {
     return be.status(be.guard(() => be.ex.rfw_process(this.h, this.inP, wire.length, startSample)), 'process');
   }
 
+  /**
+   * Feeds one frame with the stream events that happened immediately before it. An end-of-stream frame has an empty `wire`
+   * and exactly one `end` event. Returns the spectrum frames now waiting.
+   */
+  push(wire: Uint8Array, startSample: bigint, events: readonly StreamEvent[] = []): number {
+    if (!this.h) throw new DspError('Disposed', 'pipeline is disposed');
+    const endOnly = wire.length === 0 && events.length === 1 && events[0]!.kind === 'end';
+    if (!endOnly && (wire.length === 0 || wire.length % this.bps !== 0)) throw new DspError('MalformedFrame', `${wire.length} bytes is not a whole number of ${this.bps}-byte IQ pairs`);
+    if (wire.length > this.inCap) throw new DspError('ResourceLimitExceeded', `frame of ${wire.length} bytes exceeds the pipeline limit ${this.inCap}`);
+    if (startSample < 0n || startSample > 0xffff_ffff_ffff_ffffn) throw new DspError('MalformedFrame', 'start sample outside u64');
+    const ev = encodeEvents(events);
+    const be = this.be;
+    be.bytes(this.inP, wire.length).set(wire);
+    be.bytes(this.evP, ev.byteLength).set(new Uint8Array(ev.buffer, ev.byteOffset, ev.byteLength));
+    return be.status(be.guard(() => be.ex.rfw_push(this.h, this.inP, wire.length, startSample, this.evP, ev.byteLength)), 'push');
+  }
+
+  private words(n: number, read: (dst: number) => number, what: string): BigUint64Array | null {
+    const be = this.be;
+    const rc = be.status(be.guard(() => read(this.auxP)), what);
+    return rc === 0 ? null : wordsOf(new Uint8Array(be.ex.memory.buffer.slice(this.auxP, this.auxP + n * 8)));
+  }
+  /** Sets the RF centre before the first frame; null = unknown. */
+  setCenterFrequencyHz(hz: number | null): void {
+    this.be.status(this.be.guard(() => this.be.ex.rfw_set_center(this.h, hz === null ? 0 : 1, hz ?? 0)), 'set centre');
+  }
+  segments(): WireSegment[] {
+    const be = this.be;
+    const n = be.status(be.guard(() => be.ex.rfw_segment_count(this.h)), 'segment count');
+    const out: WireSegment[] = [];
+    for (let i = 0; i < n; i++) out.push(decodeSegment(this.words(SEGMENT_WORDS, (d) => be.ex.rfw_segment_get(this.h, i, d), 'segment')!));
+    return out;
+  }
+  counters(): WireCounters {
+    return decodeCounters(this.words(COUNTER_WORDS, (d) => this.be.ex.rfw_counters(this.h, d), 'counters')!);
+  }
+  endReport(): EndReport | null {
+    return decodeEnd(this.words(END_WORDS, (d) => this.be.ex.rfw_end_report(this.h, d), 'end report')!);
+  }
+
   pending(): number {
     return this.be.status(this.be.guard(() => this.be.ex.rfw_out_count(this.h)), 'pending');
   }
@@ -282,12 +337,14 @@ export class WasmPipeline {
     const be = this.be;
     const n = be.status(be.guard(() => be.ex.rfw_out_pop(this.h, this.outP, this.outCap, this.metaP)), 'pop');
     if (n === 0) return null;
-    const m = new BigUint64Array(be.ex.memory.buffer.slice(this.metaP, this.metaP + 40));
+    const m = new BigUint64Array(be.ex.memory.buffer.slice(this.metaP, this.metaP + SPECTRUM_META_WORDS * 8));
     return {
       segment: m[0]!,
       firstSample: m[1]!,
       lastSample: m[2]!,
       framesAveraged: Number(m[3]!),
+      warmup: m[5] === 1n,
+      centerFrequencyHz: m[6] === 1n ? bitsToF64(m[7]!) : null,
       dbfs: new Float32Array(be.ex.memory.buffer.slice(this.outP, this.outP + n * 4)),
     };
   }
@@ -321,6 +378,6 @@ export class WasmPipeline {
     this.h = 0;
     const be = this.be;
     be.guard(() => be.ex.rfw_pipeline_free(h));
-    for (const p of [this.inP, this.outP, this.metaP]) be.free(p);
+    for (const p of [this.inP, this.outP, this.metaP, this.evP, this.auxP]) be.free(p);
   }
 }

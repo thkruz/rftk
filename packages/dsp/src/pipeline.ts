@@ -12,11 +12,29 @@ import {
   type SpectrumFrame,
 } from '@rftk/dsp-types';
 import { type BackendId } from '@rftk/dsp-types';
+import type { WireCounters, WireSegment, WasmPipelineConfig } from '@rftk/dsp-wasm';
 import { selectBackend } from './backend.js';
+import { registeredBackend } from './backends/registry.js';
+import { getWasmBackend } from './backends/wasm.js';
 import { type CompiledPlan, compileGraph } from './compile.js';
 import { validateFrame } from './frame.js';
 import { Fir, Nco, Spectrum, convertIq, enbwBins, windowCoefficients } from './kernels.js';
 import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
+
+/** What a non-TS backend (a WASM instance or the napi addon) offers a `Pipeline`: the same kernels behind one handle. */
+export interface BackendEngine {
+  push(wire: Uint8Array, startSample: bigint, events?: readonly StreamEvent[]): unknown;
+  drain(): Array<{ segment: bigint; firstSample: bigint; lastSample: bigint; framesAveraged: number; warmup?: boolean; centerFrequencyHz?: number | null; dbfs: Float32Array }>;
+  decimated(): Float32Array;
+  setCenterFrequencyHz(hz: number | null): void;
+  segments(): WireSegment[];
+  counters(): WireCounters;
+  endReport(): EndReport | null;
+  readonly ncoPhaseCycles: number;
+  dispose(): void;
+}
+/** A registered backend implementation that can create engines (WasmBackend and NativeBackend both do). */
+export interface EngineFactory { createPipeline(cfg: WasmPipelineConfig): BackendEngine }
 
 export interface PipelineOptions {
   backend?: 'auto' | BackendId | BackendId[];
@@ -43,6 +61,9 @@ export class Pipeline {
   private readonly enbw: number;
   private readonly captured: number[] | null;
   private disposed = false;
+  private readonly engine: BackendEngine | null = null;
+  private readonly engineEvents: StreamEvent[][] = [];
+  private engineDiscontinuities = 0n;
   private expectedNext: bigint | null = null;
   private segment = 0;
   private decIndex = 0n;
@@ -65,9 +86,19 @@ export class Pipeline {
     private readonly options: PipelineOptions = {},
   ) {
     this.selection = selectBackend(options.backend ?? 'auto');
-    if (this.selection.capabilities.id !== 'ts') throw new DspError('BackendUnavailable', `backend '${this.selection.capabilities.id}' has no implementation in @rftk/dsp phase 1`);
+    const id = this.selection.capabilities.id;
     this.plan = compileGraph(spec, info, { fftSizes: this.selection.capabilities.fftSizes });
     const p = this.plan;
+    if (id !== 'ts') {
+      const factory: EngineFactory | undefined = id === 'wasm' || id === 'wasm-simd' ? getWasmBackend(id) : (registeredBackend(id)?.impl as EngineFactory | undefined);
+      if (!factory || typeof factory.createPipeline !== 'function') throw new DspError('BackendUnavailable', `backend '${id}' is registered without an engine factory`);
+      this.engine = factory.createPipeline({
+        format: info.format, sampleRateHz: info.sampleRateHz, mixHz: p.mixHz, mixPhaseCycles: p.mixPhaseCycles, taps: p.taps, decimation: p.decimation,
+        highPrecisionFir: p.highPrecisionFir, fftSize: p.fftSize, window: p.window, averages: p.averages, blockSamples: p.blockSamples,
+        captureDecimated: !!options.captureDecimated, maxFrameBytes: 32 << 20,
+      });
+      this.engine.setCenterFrequencyHz(info.centerFrequencyHz);
+    }
     this.scratch = new Float32Array(2 * p.blockSamples);
     this.decBuf = new Float32Array(2 * (Math.floor(p.blockSamples / p.decimation) + 1));
     this.nco = new Nco(p.mixHz / info.sampleRateHz, p.mixPhaseCycles);
@@ -80,23 +111,29 @@ export class Pipeline {
   }
 
   get ncoPhaseCycles(): number {
-    return this.nco.phaseCycles;
+    return this.engine ? this.engine.ncoPhaseCycles : this.nco.phaseCycles;
   }
   get decimated(): Float32Array {
-    return Float32Array.from(this.captured ?? []);
+    return this.engine ? this.engine.decimated() : Float32Array.from(this.captured ?? []);
   }
 
   /** Segment log: one record per reset, in order. */
   get segments(): readonly SegmentRecord[] {
-    return this.segLog;
+    if (!this.engine) return this.segLog;
+    let k = 0;
+    return this.engine.segments().map((w): SegmentRecord => {
+      const { eventKinds, ...rest } = w;
+      return { ...rest, events: eventKinds.length > 0 ? (this.engineEvents[k++] ?? []) : [] };
+    });
   }
   /** Set once an 'end' event has been processed. */
   get endReport(): EndReport | null {
-    return this.ended;
+    return this.engine ? this.engine.endReport() : this.ended;
   }
 
   /** Feeds one frame; returns the spectrum frames completed by it. Never returns a frame that spans a discontinuity. */
   push(frame: IqFrame): SpectrumFrame[] {
+    if (this.engine) return this.pushEngine(this.engine, frame);
     try {
       if (this.disposed) throw new DspError('Disposed', 'pipeline is disposed');
       if (this.ended) throw new DspError('SourceFailed', 'frame after the end event');
@@ -195,6 +232,35 @@ export class Pipeline {
     }
   }
 
+  /** The same contract as the TS path, with the kernels running in the WASM module or the addon. */
+  private pushEngine(engine: BackendEngine, frame: IqFrame): SpectrumFrame[] {
+    try {
+      if (this.disposed) throw new DspError('Disposed', 'pipeline is disposed');
+      const events = frame.events ?? [];
+      const endOnly = events.length === 1 && events[0]?.kind === 'end' && frame.data?.length === 0 && frame.count === 0;
+      if (!endOnly) validateFrame(this.info.format, frame);
+      const wire = endOnly ? new Uint8Array(0) : new Uint8Array(frame.data.buffer, frame.data.byteOffset, frame.data.byteLength);
+      engine.push(wire, frame.startSample, events);
+      const c = engine.counters();
+      const boundary = c.discontinuities > this.engineDiscontinuities;
+      if (boundary) {
+        this.engineDiscontinuities = c.discontinuities;
+        this.engineEvents.push([...events]);
+      }
+      const p = this.plan;
+      return engine.drain().map((s): SpectrumFrame => ({
+        kind: 'spectrum', blockId: p.spectrumBlockId, segment: Number(s.segment),
+        firstSample: s.firstSample, lastSample: s.lastSample,
+        sampleRateHz: p.outputRateHz, binCount: p.fftSize, binWidthHz: this.binWidthHz, enbwBins: this.enbw, window: p.window,
+        dbfs: s.dbfs, framesAveraged: s.framesAveraged, contiguous: !boundary,
+        validity: { coherent: true, segment: Number(s.segment) }, calibration: { state: 'uncalibrated' },
+        warmup: s.warmup ?? false, centerFrequencyHz: s.centerFrequencyHz ?? null,
+      }));
+    } finally {
+      frame?.release?.();
+    }
+  }
+
   /** What a reset throws away right now. */
   private discardPending(): SegmentRecord['discarded'] {
     const pend = this.spectrum.pending();
@@ -241,6 +307,7 @@ export class Pipeline {
   }
 
   dispose(): void {
+    if (!this.disposed) this.engine?.dispose();
     this.disposed = true;
   }
 
@@ -260,7 +327,7 @@ export class Pipeline {
         centerFrequencyHz: this.info.centerFrequencyHz, ...(this.options.inputSha256 ? { inputSha256: this.options.inputSha256 } : {}),
       },
       calibration: { state: 'uncalibrated' },
-      counters: {
+      counters: this.engine ? this.engine.counters() : {
         framesProcessed: this.frames, samplesProcessed: this.samples, firstSample: this.firstSample, nextSample: this.expectedNext,
         discontinuities: this.discontinuities, lostSamplesKnown: this.lostKnown, unknownLossEvents: this.unknownLoss, spectraEmitted: this.emitted,
       },

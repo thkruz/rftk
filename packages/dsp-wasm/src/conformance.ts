@@ -1,4 +1,5 @@
-import type { IqFormat } from '@rftk/dsp-types';
+import type { EndReport, IqFormat, StreamEvent } from '@rftk/dsp-types';
+import type { WireCounters, WireSegment } from './wire.js';
 import type { WasmPipelineConfig, WasmSpectrum } from './runtime.js';
 
 /**
@@ -7,6 +8,12 @@ import type { WasmPipelineConfig, WasmSpectrum } from './runtime.js';
  */
 export interface ConformancePipeline {
   process(wire: Uint8Array, startSample: bigint): unknown;
+  /** Frame plus the stream events before it; the discontinuity matrix needs this on every backend. */
+  push(wire: Uint8Array, startSample: bigint, events?: readonly StreamEvent[]): unknown;
+  setCenterFrequencyHz(hz: number | null): void;
+  segments(): WireSegment[];
+  counters(): WireCounters;
+  endReport(): EndReport | null;
   drain(): WasmSpectrum[];
   decimated(): Float32Array;
   readonly ncoPhaseCycles: number;
