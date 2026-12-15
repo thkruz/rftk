@@ -26,7 +26,7 @@ fn hex(s: &str) -> Vec<u8> {
     b.chunks(2).map(|p| v(p[0]) << 4 | v(p[1])).collect()
 }
 fn f64s(bytes: &[u8]) -> Vec<f64> {
-    bytes.chunks_exact(8).map(|c| f64::from_le_bytes(c.try_into().unwrap())).collect()
+    bytes.as_chunks::<8>().0.iter().map(|c| f64::from_le_bytes(*c)).collect()
 }
 fn num(v: &Value) -> f64 {
     v.as_f64().expect("number")

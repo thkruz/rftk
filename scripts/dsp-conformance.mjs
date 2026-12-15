@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fixture = `${root}conformance/dsp/phase1-cases.json`;
+const discontinuity = `${root}conformance/dsp/discontinuity-cases.json`;
 const run = (cmd, args, cwd = root) => {
   console.log(`> ${cmd} ${args.join(' ')}`);
   const r = spawnSync(cmd, args, { cwd, stdio: 'inherit', shell: process.platform === 'win32' && !/\.exe$/i.test(cmd) });
@@ -23,6 +24,7 @@ if (process.argv.includes('--regenerate')) {
   failed += run(py, ['-I', 'conformance/dsp/discontinuity.py']);
 }
 failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', fixture], `${root}crates/rftk-dsp`);
+failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', discontinuity], `${root}crates/rftk-dsp`);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp-types']);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp']);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/iq-sources']);

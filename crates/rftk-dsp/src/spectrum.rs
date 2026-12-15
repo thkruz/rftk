@@ -9,6 +9,10 @@ pub struct SpectrumFrame {
     pub first_sample: u64,
     pub last_sample: u64,
     pub frames_averaged: u32,
+    /// Some decimated sample in this spectrum came from a FIR that still held zero history after a reset.
+    pub warmup: bool,
+    /// RF centre of the segment this spectrum belongs to; `None` = unknown.
+    pub center_frequency_hz: Option<f64>,
     /// dBFS per bin in FFT order (DC at 0).
     pub dbfs: Vec<f32>,
 }
@@ -57,6 +61,10 @@ impl Spectrum {
     }
     pub fn fft_name(&self) -> (&'static str, &'static str) {
         (self.fft.name(), self.fft.version())
+    }
+    /// Work a reset would discard: (complete FFT frames accumulated toward an average, samples in the open window).
+    pub fn pending(&self) -> (u32, usize) {
+        (self.frames, self.fill)
     }
     /// Discards the partial frame and the partial average (a discontinuity; API.md 2.4 R1).
     pub fn reset(&mut self) {

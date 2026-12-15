@@ -7,7 +7,14 @@ pub enum DspError {
     UnsupportedFormat(String),
     ResourceLimitExceeded(String),
     MalformedFrame(String),
-    AbiMismatch { expected: u32, got: u32 },
+    /// A sample-rate change reached a pipeline compiled for another rate: build a new one.
+    ReconfigurationRequired(String),
+    /// A frame arrived after the end event.
+    SourceFailed(String),
+    AbiMismatch {
+        expected: u32,
+        got: u32,
+    },
 }
 
 impl DspError {
@@ -17,6 +24,8 @@ impl DspError {
             DspError::UnsupportedFormat(_) => "UnsupportedFormat",
             DspError::ResourceLimitExceeded(_) => "ResourceLimitExceeded",
             DspError::MalformedFrame(_) => "MalformedFrame",
+            DspError::ReconfigurationRequired(_) => "ReconfigurationRequired",
+            DspError::SourceFailed(_) => "SourceFailed",
             DspError::AbiMismatch { .. } => "BackendIncompatible",
         }
     }
@@ -28,6 +37,8 @@ impl fmt::Display for DspError {
             DspError::InvalidParameter(m)
             | DspError::UnsupportedFormat(m)
             | DspError::ResourceLimitExceeded(m)
+            | DspError::ReconfigurationRequired(m)
+            | DspError::SourceFailed(m)
             | DspError::MalformedFrame(m) => write!(f, "{}: {}", self.code(), m),
             DspError::AbiMismatch { expected, got } => write!(f, "BackendIncompatible: ABI {got} loaded, {expected} required"),
         }

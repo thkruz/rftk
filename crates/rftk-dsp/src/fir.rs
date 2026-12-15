@@ -28,8 +28,12 @@ impl Fir {
         }
     }
     pub fn reset(&mut self) {
+        self.reset_until(0);
+    }
+    /// Zeroes the history; `until_next` is the index in the next input block of the first output (decimation resync).
+    pub fn reset_until(&mut self, until_next: usize) {
         self.work[..2 * self.hist_len].fill(0.0);
-        self.until_next = 0;
+        self.until_next = until_next;
     }
     pub fn memory_bytes(taps: usize, max_block: usize) -> usize {
         taps * 12 + 4 * 2 * (taps - 1 + max_block)

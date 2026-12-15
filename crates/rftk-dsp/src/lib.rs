@@ -8,6 +8,7 @@
 //! for the output frame vectors it hands back and the optional decimated-IQ capture used by tests.
 pub mod convert;
 pub mod error;
+pub mod events;
 pub mod fft;
 pub mod fir;
 pub mod format;
@@ -19,6 +20,8 @@ pub mod window;
 
 #[cfg(feature = "conformance")]
 pub mod conformance;
+#[cfg(feature = "conformance")]
+pub mod discontinuity;
 
 /// Binary interface version shared with `@rftk/dsp-types` (`ABI_VERSION`). A host that loaded a build with a different
 /// value must refuse to run it (`DspError::AbiMismatch`).
