@@ -31,6 +31,8 @@
     "test": "vitest run",
     "report": "tsx scripts/accuracy-report.ts",
     "verify:pack": "node scripts/verify-pack.mjs",
+    "test:dsp": "pnpm exec vitest run --root packages/dsp-types && pnpm exec vitest run --root packages/dsp",
+    "conformance:dsp": "node scripts/dsp-conformance.mjs",
     "mutation": "stryker run",
     "mutation:pr": "node research/mutation/changed.mjs",
     "mutation:nightly": "stryker run --mutate \"src/**/*.ts\" --ignoreStatic && node research/mutation/summarize.mjs research/mutation/out/report.json --mode ignoreStatic --check",
