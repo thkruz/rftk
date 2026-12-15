@@ -3,21 +3,30 @@
 // built, one result JSON per backend (passed / failed / missing / total), and says why any backend did not run.
 // The Rust rftk-conformance binary is the sixth row ("native-binary"); it is the crate, not the napi addon.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
-import { registerNative } from '../packages/dsp/src/backends/native.js';
-import { readManifest, distDir } from '../packages/dsp-wasm/src/node.js';
-import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
 import { expectedIds, runMatrix } from '../examples/dsp/discontinuity-matrix.js';
-import { readFileSync } from 'node:fs';
+import { registerNative } from '../packages/dsp/src/backends/native.js';
+import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
+import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
+import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : `${root}reports/dsp`;
 mkdirSync(outDir, { recursive: true });
 const rows = [];
 const emit = (backend, r, extra = {}) => {
-  const doc = { schema: 'rftk-dsp-discontinuity-result/1', backend, ...extra, passed: r.passed, failed: r.failed, missing: r.missing, total: r.total, missingIds: r.missingIds, failures: r.checks.filter((c) => !c.pass) };
+  const doc = {
+    schema: 'rftk-dsp-discontinuity-result/1',
+    backend,
+    ...extra,
+    passed: r.passed,
+    failed: r.failed,
+    missing: r.missing,
+    total: r.total,
+    missingIds: r.missingIds,
+    failures: r.checks.filter((c) => !c.pass),
+  };
   writeFileSync(`${outDir}/discontinuity-${backend}.json`, JSON.stringify(doc, null, 1));
   rows.push([backend, r.passed, r.failed, r.missing, r.total]);
   console.log(`  ${backend}: ${r.passed} passed, ${r.failed} failed, ${r.missing} missing of ${r.total}`);
@@ -25,7 +34,23 @@ const emit = (backend, r, extra = {}) => {
 };
 const skip = (backend, reason) => {
   console.log(`  ${backend}: NOT RUN. Reason: ${reason}`);
-  writeFileSync(`${outDir}/discontinuity-${backend}.json`, JSON.stringify({ schema: 'rftk-dsp-discontinuity-result/1', backend, notRun: true, reason, passed: 0, failed: 0, missing: expectedIds().length, total: expectedIds().length }, null, 1));
+  writeFileSync(
+    `${outDir}/discontinuity-${backend}.json`,
+    JSON.stringify(
+      {
+        schema: 'rftk-dsp-discontinuity-result/1',
+        backend,
+        notRun: true,
+        reason,
+        passed: 0,
+        failed: 0,
+        missing: expectedIds().length,
+        total: expectedIds().length,
+      },
+      null,
+      1,
+    ),
+  );
   rows.push([backend, 0, 0, expectedIds().length, expectedIds().length, 'not run']);
 };
 
@@ -35,7 +60,11 @@ for (const variant of ['wasm', 'wasm-simd']) {
   try {
     const a = readManifest().artifacts[variant];
     if (!a) throw new Error(`manifest has no ${variant} artifact`);
-    await loadWasmBackend(variant, { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 }, { force: true });
+    await loadWasmBackend(
+      variant,
+      { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 },
+      { force: true },
+    );
     emit(variant, runMatrix(variant), { sha256: a.sha256 });
   } catch (e) {
     skip(variant, e.message);
@@ -48,7 +77,11 @@ try {
 } catch (e) {
   skip('native', e.message);
 }
-const cargo = spawnSync('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', `${root}conformance/dsp/discontinuity-cases.json`], { cwd: `${root}crates/rftk-dsp`, encoding: 'utf8', shell: process.platform === 'win32' });
+const cargo = spawnSync(
+  'cargo',
+  ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', `${root}conformance/dsp/discontinuity-cases.json`],
+  { cwd: `${root}crates/rftk-dsp`, encoding: 'utf8', shell: process.platform === 'win32' },
+);
 const text = `${cargo.stdout ?? ''}${cargo.stderr ?? ''}`;
 const m = /passed (\d+), failed (\d+), missing (\d+), total (\d+)/.exec(text);
 if (m) {

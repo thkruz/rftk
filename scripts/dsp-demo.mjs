@@ -5,17 +5,16 @@
 //   RFTK_DEMO_PERTURB=1   shifts every expected level by 1 dB to prove that a mismatch makes the command fail
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildGraph, CONFORMANCE_DIR, compareSpectra, flatSpectra, loadExpect, loadRawCs16, tonesOf } from '../examples/dsp/demo-lib.js';
+import { runMatrix } from '../examples/dsp/discontinuity-matrix.js';
+import { registerNative } from '../packages/dsp/src/backends/native.js';
+import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
 import { compileReceiver, MemorySource, syntheticToneSource } from '../packages/dsp/src/index.js';
 import { FixtureSource } from '../packages/dsp/src/sources/fixture.js';
-import { loadWasmBackend } from '../packages/dsp/src/backends/wasm.js';
-import { registerNative } from '../packages/dsp/src/backends/native.js';
-import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
 import { loadNativeBackend } from '../packages/dsp-node/src/index.js';
-import { runMatrix } from '../examples/dsp/discontinuity-matrix.js';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { distDir, readManifest } from '../packages/dsp-wasm/src/node.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const e = loadExpect();
@@ -172,7 +171,11 @@ for (const variant of ['wasm', 'wasm-simd']) {
   try {
     const a = readManifest().artifacts[variant];
     if (!a) throw new Error(`manifest has no ${variant} artifact`);
-    await loadWasmBackend(variant, { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 }, { force: true });
+    await loadWasmBackend(
+      variant,
+      { bytes: new Uint8Array(readFileSync(`${distDir}${a.file}`)), expectedSha256: a.sha256 },
+      { force: true },
+    );
   } catch (err) {
     notLoaded.set(variant, `${err.message} (build with: node packages/dsp-wasm/scripts/build.mjs)`);
   }
@@ -199,7 +202,20 @@ for (const id of ['ts', 'wasm-simd', 'wasm', 'native']) {
     const m = runMatrix(id);
     writeFileSync(
       `${outDir}/discontinuity-${id}.json`,
-      JSON.stringify({ schema: 'rftk-dsp-discontinuity-result/1', backend: id, passed: m.passed, failed: m.failed, missing: m.missing, total: m.total, missingIds: m.missingIds, failures: m.checks.filter((c) => !c.pass) }, null, 1),
+      JSON.stringify(
+        {
+          schema: 'rftk-dsp-discontinuity-result/1',
+          backend: id,
+          passed: m.passed,
+          failed: m.failed,
+          missing: m.missing,
+          total: m.total,
+          missingIds: m.missingIds,
+          failures: m.checks.filter((c) => !c.pass),
+        },
+        null,
+        1,
+      ),
     );
     console.log(`  ${id}: discontinuity matrix ${m.passed} passed, ${m.failed} failed, ${m.missing} missing of ${m.total}`);
     verdict(`backend ${id} discontinuity matrix`, m.failed === 0 && m.missing === 0 ? [] : [`${m.failed} failed, ${m.missing} missing`]);
