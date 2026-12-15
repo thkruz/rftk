@@ -20,6 +20,7 @@ Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` i
 | `Fft`, `isPow2` | ts (rustfft in bin, wasm, native) | Parseval check on all four backends, non-power-of-two rejection on ts | Experimental |
 | `Spectrum` | ts, bin, wasm, native | phase1 fixture, demo recording, fixture metrics (band and total power, tones) | Experimental |
 | `Pipeline` | ts, wasm, wasm-simd, native | discontinuity matrix 163/163 on each backend (`reports/dsp/discontinuity-*.json`), receiver on wasm with a recorded gap (`packages/dsp-wasm/test/receiver-gap.test.ts`) | Experimental |
+| `measureTonePhase`, `measureAm`, `measureFm`, `measureJumps`, `measureDigital`, `measureQpskCarrier`, `measureSignal`, `MEASURE_KIND` | ts, wasm, wasm-simd, native (addon), native binary (`rfw_measure`, napi `measure`, `rftk-fixtures`) | the 35 formerly missing fixture metrics, 105/105 tight on all five backends (`reports/dsp/fixtures-*.json`); independent synthetic vectors `packages/dsp/test/vectors/measure-vectors.json` (generator `reference/measure/gen_vectors.py`) run by `packages/dsp/test/measurements.test.ts` and `crates/rftk-dsp/tests/measure.rs` | Experimental |
 | `compileGraph`, `memoryEstimate` | ts (plan is shared by every backend) | `test/compile.test.ts` and the graph validation tests | Experimental |
 | `validateFrame` | ts (also applied before every engine push) | frame tests, malformed-frame cases in the matrix | Experimental |
 | `canonicalJson`, `serializeGraph`, `graphHash`, `parseGraph` | ts | graph tests, provenance hash in the demo | Experimental |
