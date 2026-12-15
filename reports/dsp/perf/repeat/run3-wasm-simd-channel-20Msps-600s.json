@@ -1,0 +1,30 @@
+{
+  "backend": "wasm-simd",
+  "mode": "channel",
+  "rateSps": 20000000,
+  "decimation": 417,
+  "blockSamples": 1000000,
+  "blockPeriodMs": 50,
+  "secondsRequested": 600,
+  "wallSeconds": 600.13,
+  "blocksProcessed": 11993,
+  "blocksLost": 7,
+  "lostSamples": 7000000,
+  "blocksLate": 1574,
+  "rtfMean": 0.8386,
+  "procMeanMs": 41.931,
+  "procP50Ms": 39.553,
+  "procP99Ms": 81.866,
+  "procMaxMs": 523.225,
+  "p99OverPeriod": 1.6373,
+  "spectra": 1753,
+  "peakRssMB": 142.9,
+  "rssGrowthMB": -1.1,
+  "node": "v24.22.1",
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+    "cores": 32,
+    "os": "win32 10.0.26300",
+    "node": "v24.22.1"
+  }
+}
