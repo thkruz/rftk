@@ -49,7 +49,8 @@ export function exactPhase(phase0: number, step: number, offset: bigint): number
   const b = m1 * (1n << BigInt(e1 + s)) * offset;
   let r = (a + b) % one;
   if (r < 0n) r += one;
-  const v = Number(r) / 2 ** s;
+  // Number(r) and 2 ** s overflow to Infinity for s > 1023 (subnormal steps): keep the top 60 bits instead.
+  const v = s > 1000 ? Number(r >> BigInt(s - 60)) / 2 ** 60 : Number(r) / 2 ** s;
   return v >= 1 ? 0 : v;
 }
 

@@ -1,0 +1,86 @@
+# DSP engine coverage inventory
+
+Every export of the experimental DSP packages, the backends that implement it, the evidence that exists and its status. All rows are
+**Experimental**: nothing here is Verified, because the validation matrix (`docs/validation/`) covers the analytical library only and
+no row below has reached its definition of Verified (independent expectations, tolerances derived from the method, mutation
+disposition recorded). "Evidence" names a test or a result file; paths are relative to the repository root. Generated on
+branch `dsp/production-integration`; numbers come from `reports/dsp/` and the logs named in `OVERNIGHT-STATUS.md`.
+
+Backends: `ts` (reference), `native` (napi addon `@rftk/dsp-node`, id `native` in the API), `wasm`, `wasm-simd` (raw C ABI),
+`bin` (the Rust `rftk-conformance` binary over the same crate, not an API backend).
+
+## `@rftk/dsp` (packages/dsp/src)
+
+| Export | Backends | Evidence | Status |
+|---|---|---|---|
+| `convertIq` | ts (wasm, native: `convert` on the backend object) | fixture metrics dc_i, dc_q, clip_fraction, peak_component, zero_runs on all four backends (`reports/dsp/fixtures-*.json`); `test/fixtures.test.ts` | Experimental |
+| `exactPhase`, `Nco` | ts, bin, wasm, native (through `Pipeline`) | phase1 fixture, discontinuity matrix 123 checks incl. beyond 2^53 index, orientation check (`examples/dsp/independent-checks.ts`) | Experimental |
+| `Fir` | ts, bin, wasm, native | impulse response, passband and stopband gain against a direct DFT of the taps (independent checks), phase1 fixture | Experimental |
+| `windowCoefficients`, `enbwBins` | ts | phase1 fixture, fixture tone estimators use the ENBW (BH4 window) | Experimental |
+| `Fft`, `isPow2` | ts (rustfft in bin, wasm, native) | Parseval check on all four backends, non-power-of-two rejection on ts | Experimental |
+| `Spectrum` | ts, bin, wasm, native | phase1 fixture, demo recording, fixture metrics (band and total power, tones) | Experimental |
+| `Pipeline` | ts, wasm, wasm-simd, native | discontinuity matrix 123/123 on each backend (`reports/dsp/discontinuity-*.json`), receiver on wasm with a recorded gap (`packages/dsp-wasm/test/receiver-gap.test.ts`) | Experimental |
+| `compileGraph`, `memoryEstimate` | ts (plan is shared by every backend) | `test/compile.test.ts` and the graph validation tests | Experimental |
+| `validateFrame` | ts (also applied before every engine push) | frame tests, malformed-frame cases in the matrix | Experimental |
+| `canonicalJson`, `serializeGraph`, `graphHash`, `parseGraph` | ts | graph tests, provenance hash in the demo | Experimental |
+| `sha256Hex`, `sha256Text` | ts | known-answer tests | Experimental |
+| `TS_CAPABILITIES`, `detectBackends`, `assertAbi`, `selectBackend` | ts, wasm, native | backend selection tests, demo prints the reason for each unavailable backend | Experimental |
+| `registerBackend`, `unregisterBackend`, `registeredBackend` | n/a | registry tests, used by `registerNative` | Experimental |
+| `loadWasmBackend`, `getWasmBackend` | wasm, wasm-simd | loader checks sha256, ABI, no imports, required exports; dsp-wasm tests | Experimental |
+| `registerNative` | native | `packages/dsp-node/test` | Experimental |
+| `compileReceiver`, `Receiver`, `RECEIVER_BUILD` | ts, wasm, wasm-simd, native | `test/api-*.test.ts` on ts; demo on all four (`pnpm demo:dsp`); wasm gap test | Experimental |
+| `validateCalibration`, `evaluateCalibration` | ts (no kernel) | `test/api-calibration.test.ts` | Experimental |
+| `MemorySource`, `syntheticToneSource`, `encodeIq`, `bytesOf`, `bytesPerComplex` | n/a (sources) | `test/api-sources.test.ts`, gap tests | Experimental |
+| `Source` (type only) | n/a | used by every test | Experimental |
+
+## `@rftk/iq-sources` (packages/iq-sources/src)
+
+| Export | Backends | Evidence | Status |
+|---|---|---|---|
+| `memorySource`, `blobSource`, `pathSource`, `toByteSource` | n/a | `test/sources.test.ts` | Experimental |
+| `BYTES_PER_COMPONENT`, `bytesPerSample`, `rint`, `allocate`, `encodeComponent`, `decodeBytes`, `encodeBytes` | n/a | format tests incl. rounding and rails | Experimental |
+| `RunSource` | n/a | pump tests (frame size independence, backpressure) | Experimental |
+| `checkRate`, `checkCentre`, `createFileSource` | n/a | raw file tests | Experimental |
+| `parseDatetimeNs`, `parseSigmf`, `SigmfSource`, `createSigmfSourceFromParts`, `createSigmfSource` | n/a | `test/sigmf.test.ts` | Experimental |
+| `framePhase`, `createSyntheticSource` | n/a | `test/discontinuity.test.ts`, synthetic tests | Experimental |
+
+## `@rftk/dsp-wasm` (packages/dsp-wasm/src)
+
+| Export | Backends | Evidence | Status |
+|---|---|---|---|
+| `WasmBackend`, `WasmPipeline`, `engineSupportsSimd` | wasm, wasm-simd | conformance 193/193 per variant (node and Brave Worker), matrix 123/123, property checks | Experimental |
+| `loadWasmNode`, `readManifest`, `distDir` | wasm, wasm-simd | build manifest hashes checked at load | Experimental |
+| `checkId`, `runConformance`, `compareToReference` | wasm, wasm-simd | used by the browser run (`reports/dsp-browser/`) | Experimental |
+| `encodeEvents`, `decodeSegment`, `decodeCounters`, `decodeEnd`, `wordsOf`, `bitsToF64`, word-size constants | wasm, wasm-simd | round trip tested through the matrix (every event kind, segment, counters, end report); Rust twin `crates/rftk-dsp/src/wire.rs` has 2 unit tests | Experimental |
+
+## `@rftk/dsp-node` (packages/dsp-node/src)
+
+| Export | Backends | Evidence | Status |
+|---|---|---|---|
+| `loadNativeBackend`, `NativeBackend`, `NativePipelineHandle` | native | conformance 193/193, matrix 123/123, property checks, fixtures, demo | Experimental |
+| `distDir` | native | addon load test | Experimental |
+
+## Rust crates
+
+| Crate | Surface | Evidence | Status |
+|---|---|---|---|
+| `crates/rftk-dsp` | convert, nco, fir, fft, window, pipeline, events, wire | `cargo test --release` (11 tests), `rftk-conformance` 193/193 and 123/123 matrix, clippy `-D warnings` clean | Experimental |
+| `crates/rftk-dsp-wasm` | `rfw_*` C ABI | built by `packages/dsp-wasm/scripts/build.mjs`, loaded by the TS runtime | Experimental |
+| `crates/rftk-dsp-node` | napi addon | built by `packages/dsp-node/scripts/build.mjs` | Experimental |
+
+## Fixture metric coverage (reference fixtures, 105 checkable rows)
+
+Per production backend (`ts`, `wasm`, `wasm-simd`, `native` all give the same counts; `bin` has no fixture runner):
+
+| Run | Passed | Failed | Missing | Total |
+|---|---|---|---|---|
+| default tolerance | 70 | 0 | 35 | 105 |
+| `--tight` | 67 | 3 | 35 | 105 |
+| `--tight --require-all` (missing count as failed) | 67 | 3 | 35 | 105 |
+
+Intended set (reported): convert metrics, total, band and mean-PSD power, tone frequencies and powers, SNR, carrier line, IQ image
+metrics, tone frequency offset and tone power after DC removal. Not covered by any kernel (reported missing on purpose): symbol
+error metrics (ber, bit_errors, evm_rms, n_symbols, symbol_rate_hz), discontinuity and phase-jump detection, AM modulation index and
+sidebands, FM deviation and Bessel lines, tone initial phase, QPSK carrier phase, leakage ratio. The three tight failures are
+estimator limits, not backend differences: `tone_freqs_hz` centroid error 0.0013 Hz against 0.00095 Hz on `tone_multi` (cf32, cs16)
+and 0.45 Hz against 0.066 Hz on the weak tone of `ws_sep8_dr40`.
