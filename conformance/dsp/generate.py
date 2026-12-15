@@ -231,3 +231,120 @@ print("wrote", out, out.stat().st_size, "bytes;", len(cases), "cases")
 for c in cases:
     e = c["expect"]
     print(c["id"], "peakBin", e["peakBin"], "peakDbfs %.3f" % e["peakDbfs"], e.get("analytic", {}).get("dbfs"))
+
+
+# ======================================================================================================================
+# Demo recording and expectations (used by `pnpm demo:dsp` and packages/dsp/test/api-*.test.ts).
+# Everything here is computed by this script from closed-form tones; no rftk output is read. The graph is the phase 1
+# graph (63-tap kaiser FIR, decimation 4, 256-point hann FFT, 8 linear averages) with the NCO at -6000 Hz.
+# ======================================================================================================================
+import hashlib
+
+HERE = pathlib.Path(__file__).parent
+DEMO_FMT, DEMO_MIX, DEMO_WIN = "cs16", -6000.0, "hann"
+DEMO_SEGMENTS = 3
+DEMO_N = NIN * DEMO_SEGMENTS                      # 24576 samples = 3 spectra with no gap
+DEMO_TONE_HZ = 6984.375                           # +984.375 Hz after the mixer = bin 21 exactly
+DEMO_TONE_AMP = 0.5
+DEMO_DECOY_HZ = 20000.0                           # +14000 Hz after the mixer: FIR stopband, aliases to +2000 Hz (bin 43) at 12 kHz
+DEMO_DECOY_AMP = 0.25
+DEMO_REJECT_BIN = 43
+GAP_AT, GAP_DROP = 12000, 777                     # deliberately not a multiple of the 4 x 256 FFT frame
+
+demo_sig = tone(DEMO_TONE_HZ, DEMO_TONE_AMP, DEMO_N, 0.3) + tone(DEMO_DECOY_HZ, DEMO_DECOY_AMP, DEMO_N, 1.1)
+demo_f = np.empty(2 * DEMO_N)
+demo_f[0::2] = demo_sig.real
+demo_f[1::2] = demo_sig.imag
+demo_raw = encode(DEMO_FMT, demo_f)               # int16, interleaved I,Q
+
+
+def spectra_of_segment(raw_seg, seg_start):
+    """Independent expectation for one contiguous segment: full float64 pipeline, then one averaged spectrum per AVG frames."""
+    _, dec, _, nfr, _ = pipeline(DEMO_FMT, raw_seg, DEMO_MIX, DEMO_WIN)
+    w = window(DEMO_WIN, NFFT)
+    sw = w.sum()
+    out = []
+    nwin = nfr // AVG
+    for j in range(nwin):
+        acc = np.zeros(NFFT)
+        for i in range(AVG):
+            f0 = (j * AVG + i) * NFFT
+            acc += np.abs(np.fft.fft(w * dec[f0:f0 + NFFT])) ** 2 / sw ** 2
+        db = 10 * np.log10(np.maximum(acc / AVG, FLOOR))
+        pk = int(np.argmax(db))
+        first = j * AVG * NFFT
+        out.append({
+            "peakBin": pk, "peakFreqHz": float((pk if pk < NFFT // 2 else pk - NFFT) * BIN_HZ), "peakDbfs": float(db[pk]),
+            "rejectBin": DEMO_REJECT_BIN, "rejectDbfs": float(db[DEMO_REJECT_BIN]),
+            "firstSample": str(seg_start + first * DEC), "lastSample": str(seg_start + (first + AVG * NFFT - 1) * DEC),
+            "dbfs": [float(v) for v in db],
+        })
+    consumed = nwin * AVG * NFFT
+    return {
+        "startSample": str(seg_start), "inputSamples": len(raw_seg) // 2, "decimatedSamples": len(dec),
+        "spectra": out, "unusedDecimatedSamples": len(dec) - consumed, "unusedFrames": -(-(len(dec) - consumed) // NFFT),
+    }
+
+
+def gap_expect(announce, drop):
+    """Segments for a recording with samples [GAP_AT, GAP_AT + drop) removed. A known or inferred loss jumps the stream index
+    by `drop`; an announced unknown loss carries on from the old index (the count is unknown, so the index is not advanced)."""
+    a = demo_raw[:2 * GAP_AT]
+    b = demo_raw[2 * (GAP_AT + drop):]
+    b_start = BASE + GAP_AT + (drop if announce != "unknown" else 0)
+    segs = [spectra_of_segment(a, BASE), spectra_of_segment(b, b_start)]
+    return {"announce": announce, "at": GAP_AT, "drop": drop, "segments": segs,
+            "spectraEmitted": sum(len(s["spectra"]) for s in segs),
+            "samplesIn": len(a) // 2 + len(b) // 2,
+            "samplesOut": sum(len(s["spectra"]) for s in segs) * AVG * NFFT,
+            "samplesDiscardedAtGap": segs[0]["unusedDecimatedSamples"], "framesDiscardedAtGap": segs[0]["unusedFrames"],
+            "tailSamples": segs[1]["unusedDecimatedSamples"], "tailFrames": segs[1]["unusedFrames"]}
+
+
+rec_path = HERE / "demo-recording.cs16"
+rec_path.write_bytes(demo_raw.astype("<i2").tobytes())
+gap_raw = np.concatenate([demo_raw[:2 * GAP_AT], demo_raw[2 * (GAP_AT + GAP_DROP):]])
+gap_path = HERE / "demo-recording-gap.cs16"
+gap_path.write_bytes(gap_raw.astype("<i2").tobytes())
+
+
+def sidecar(path, extra):
+    d = {"schema": "rftk-dsp-fixture/1", "format": DEMO_FMT, "sampleRateHz": FS, "centerFrequencyHz": None,
+         "startSample": str(BASE), "label": path.stem, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+         "generator": "conformance/dsp/generate.py"}
+    d.update(extra)
+    path.with_suffix(".json").write_text(json.dumps(d, indent=2) + "\n", encoding="utf-8")
+    return d
+
+
+sidecar(rec_path, {})
+sidecar(gap_path, {"gaps": [{"atSample": str(GAP_AT), "lostSamples": str(GAP_DROP), "cause": "file-gap"}]})
+
+clean = spectra_of_segment(demo_raw, BASE)
+expect_doc = {
+    "schema": "rftk-dsp-demo-expect/1", "generator": "conformance/dsp/generate.py",
+    "graph": {"mixHz": DEMO_MIX, "taps": taps, "decimation": DEC, "fftSize": NFFT, "averages": AVG, "window": DEMO_WIN,
+              "format": DEMO_FMT, "sampleRateHz": FS},
+    "tones": {"toneHz": DEMO_TONE_HZ, "toneAmp": DEMO_TONE_AMP, "tonePhaseRad": 0.3, "decoyHz": DEMO_DECOY_HZ,
+              "decoyAmp": DEMO_DECOY_AMP, "decoyPhaseRad": 1.1},
+    "recording": {"file": rec_path.name, "samples": DEMO_N, "startSample": str(BASE),
+                  "sha256": hashlib.sha256(rec_path.read_bytes()).hexdigest()},
+    "gapRecording": {"file": gap_path.name, "samples": len(gap_raw) // 2, "startSample": str(BASE),
+                     "sha256": hashlib.sha256(gap_path.read_bytes()).hexdigest()},
+    "tolerances": {"dbfsAbs": 0.05, "dbfsCompareAbove": -90.0, "peakDbfsAbs": 0.02, "syntheticLsb": 1},
+    "clean": {"segments": [clean], "spectraEmitted": len(clean["spectra"]), "samplesIn": DEMO_N,
+              "samplesOut": len(clean["spectra"]) * AVG * NFFT, "tailSamples": clean["unusedDecimatedSamples"]},
+    "gaps": {"known": gap_expect("known", GAP_DROP), "unknown": gap_expect("unknown", GAP_DROP),
+             "inferred": gap_expect("none", GAP_DROP)},
+}
+(HERE / "demo-expect.json").write_text(json.dumps(expect_doc, separators=(",", ":")) + "\n", encoding="utf-8")
+
+# Native-runner case: the first 8192 samples of the recording, in the phase 1 fixture schema (rftk-conformance reads it as is).
+cases.clear()
+add_case("demo_tone_cs16", DEMO_FMT, DEMO_MIX, DEMO_WIN, demo_sig[:NIN],
+         "demo recording, first 8192 samples: +6984.375 Hz tone (bin 21 after the -6000 Hz mixer), decoy at +20000 Hz",
+         analytic(DEMO_TONE_HZ + DEMO_MIX, DEMO_TONE_AMP, DEMO_WIN, True))
+demo_cases_doc = dict(doc)
+demo_cases_doc["cases"] = list(cases)
+(HERE / "demo-cases.json").write_text(json.dumps(demo_cases_doc, separators=(",", ":")) + "\n", encoding="utf-8")
+print("demo: clean", len(clean["spectra"]), "spectra; known gap", expect_doc["gaps"]["known"]["spectraEmitted"], "spectra; peak %.3f dBFS" % clean["spectra"][0]["peakDbfs"])

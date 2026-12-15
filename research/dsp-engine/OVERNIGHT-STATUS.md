@@ -24,3 +24,28 @@ None for phase 1. Not done (later phases): WASM, napi addon, SigMF/file reader, 
 
 ## Next command
 `pnpm conformance:dsp` (needs RUSTUP_HOME=D:\rust\rustup, CARGO_HOME=D:\rust\cargo and cargo on PATH).
+
+---
+
+# Overnight status: phase 2, executable API (branch `dsp/ovn-api`, based on 3233f4a)
+
+Owner: the ovn-api worker. Result file: `D:/code/tmp/rftk-audit/ovn-api-result.md`.
+
+## What now runs
+- `compileReceiver(graph, info, options)` then `start(source, { signal })`, `stop()`, `dispose()`, repeated start, AbortSignal. Fixed built-in blocks; unknown kinds and fields are `InvalidGraph`, unimplemented detectors and averaging modes `UnsupportedOperation` (`packages/dsp/src/api/receiver.ts`).
+- `Source` interface, `MemorySource` (with injectable gaps), `syntheticToneSource`, and `FixtureSource` (raw interleaved file plus sidecar JSON, hash-checked; import from `@rftk/dsp/fixture`, Node only).
+- Each output carries backend, precision, FFT implementation, build, input hash, graph hash, transport, counters and validity. Only `ts` runs; a forced `native`, `wasm` or `wasm-simd` throws `BackendUnavailable`; `auto` records why each better backend was skipped (`fallbackReason`).
+- Calibration: the application supplies a record, `dbm` exists only on an output whose status is `applied`, and unknown centre or unreported gain gives `out-of-validity`. Types added to `@rftk/dsp-types` (`calibration.ts`, additive).
+- Gaps: known loss, announced unknown loss, unreported jump and a recorded file gap each produce a `DiscontinuityRecord`, discard the spanning window, report the first valid output and never emit across the gap. Counters: samples in, out, discarded, frames discarded, tail.
+- `pnpm demo:dsp` (see `examples/dsp/README.md`). Expectations come from `conformance/dsp/generate.py` (extended; `phase1-cases.json` is unchanged).
+
+## Decisions (recorded, not asked)
+- The compiled receiver is bound to format and sample rate, not to a source; the centre frequency comes from the source at each start.
+- Any frame event (loss, seek, retune, gain-change) starts a new segment because the phase 1 pipeline resets on all of them.
+- A known loss advances the stream index; an announced unknown loss does not (the size is unknown); an unreported jump is reported as `jumpSamples`, never as a loss count.
+- The demo graph is the phase 1 graph (fft 256, 8 averages, decimation 4), so the Rust `rftk-conformance` binary can check the same recording through its existing fixture schema (`demo-cases.json`, first 8192 samples).
+- Calibration expiry uses an injectable clock; no timestamp is ever written to an output.
+- Typecheck of `packages/dsp` with its own tsconfig fails on `baseUrl` under the root TypeScript version (phase 1 file, not touched); checked with a scratch tsconfig instead.
+
+## Not done
+No WASM or napi backend through the API (other workers). The Rust crate is checked beside the API through its binary, not through `compileReceiver`. No mutation run on the new code.
