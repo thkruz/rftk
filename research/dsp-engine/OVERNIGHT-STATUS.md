@@ -24,3 +24,11 @@ None for phase 1. Not done (later phases): WASM, napi addon, SigMF/file reader, 
 
 ## Next command
 `pnpm conformance:dsp` (needs RUSTUP_HOME=D:\rust\rustup, CARGO_HOME=D:\rust\cargo and cargo on PATH).
+
+## Phase 4: sources and discontinuities (branch `dsp/ovn-src`, result `D:/code/tmp/rftk-audit/ovn-src-result.md`)
+- Commits on 3233f4a: eae82bc kernel fix (NCO index-anchored across known loss and authoritative seek, FIR decimation resync, partial-frame end policy, segment records), c1f1e9f `@rftk/iq-sources` (synthetic, raw file, SigMF 1.2.6), 55e851d discontinuity matrix.
+- Matrix: `conformance/dsp/discontinuity.py` (Fractions and numpy, never rftk output) writes `discontinuity-cases.json`: 14 scenarios x small and 2^60+5 base, 28 cases; TS test `packages/iq-sources/test/discontinuity.test.ts` also has hand-derived rows (backward seek, bad seek, bad known-loss count, rate change, retune plus overflow reset once).
+- Tests: dsp 110, dsp-types 2, iq-sources 163 (123 matrix, 19 SigMF, 21 synthetic and raw). Mutation checks: NCO re-anchor on known loss fails 10, zeroed decimation resync fails 38.
+- Decisions: first frame anchors the NCO segment-relative (keeps the phase 1 fixture and Rust valid); later known-loss and seek segments are index-anchored via exact BigInt rational phase. Exactness beyond 2^53 needs a dyadic step; a non-dyadic double step is not ideal-rational there.
+- Deviations: `createSigmfSource` returns a Promise (file reads); stream end is a zero-count frame with an `end` event; `IqSource`/`IqSink` types live in iq-sources, not dsp-types; synthetic supports tone, noise, dc-offset, clip, cfo only (am/fm/psk/qam, iq-imbalance throw UnsupportedOperation).
+- FINDING: the Rust crate resets the NCO to phase0 on every gap and cannot tell known from unknown loss (`process(bytes, start_sample)` has no event input). It now diverges from TS on known-gap phase. Fix needs an events or known-loss argument in the crate API; not mirrored here (crate owned elsewhere).
