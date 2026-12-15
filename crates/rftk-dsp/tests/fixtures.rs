@@ -48,7 +48,7 @@ fn native_fixture_results_match_manifest_expectations() {
     assert!(bad.is_empty(), "outside default tolerance: {bad:?}");
     assert_eq!(
         (checked, missing),
-        (70, 35),
-        "70 present metrics within tolerance, 35 with no kernel"
+        (105, 0),
+        "all 105 toleranced metrics present and within tolerance"
     );
 }

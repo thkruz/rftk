@@ -16,6 +16,7 @@ use crate::convert::convert;
 use crate::estimator::{estimate_tones, ESTIMATOR_NAME};
 use crate::fft::RustFft;
 use crate::format::Format;
+use crate::measure::{self, DigitalConfig};
 use crate::spectrum::{enbw_bins, Spectrum};
 use crate::window::Window;
 use serde_json::{json, Map, Value};
@@ -253,6 +254,105 @@ pub fn metrics_for(name: &str, fmt: Format, bytes: &[u8], meta: &Value, fs: f64,
     Ok(m)
 }
 
+fn meta_f64(meta: &Value, key: &str) -> Result<f64, String> {
+    meta.get(key).and_then(Value::as_f64).ok_or_else(|| format!("meta.{key} missing"))
+}
+
+/// What a receiver is told about a digital fixture: constellation, pulse, timing and the transmitted bits (data-aided metrics).
+fn digital_config(meta: &Value, bits: Vec<u8>) -> Result<DigitalConfig, String> {
+    let levels = match meta.pointer("/constellation/levels_per_axis").and_then(Value::as_array) {
+        Some(l) => l
+            .iter()
+            .map(|e| {
+                let amp = e[0].as_f64().ok_or("level amplitude")?;
+                let label = e[1]
+                    .as_array()
+                    .ok_or("level bits")?
+                    .iter()
+                    .fold(0u32, |a, b| (a << 1) | b.as_u64().unwrap_or(0) as u32);
+                Ok((amp, label))
+            })
+            .collect::<Result<Vec<_>, String>>()?,
+        // QPSK carrier fixtures carry no constellation: the carrier kernel only needs the pulse and timing.
+        None => vec![(1.0, 0), (-1.0, 1)],
+    };
+    let taps: Vec<f64> = meta["rrc_taps"]
+        .as_array()
+        .ok_or("meta.rrc_taps missing")?
+        .iter()
+        .filter_map(Value::as_f64)
+        .collect();
+    Ok(DigitalConfig {
+        bits_per_symbol: meta.get("bits_per_symbol").and_then(Value::as_u64).unwrap_or(2) as usize,
+        levels,
+        samples_per_symbol: meta_f64(meta, "samples_per_symbol")? as usize,
+        first_symbol_index: meta_f64(meta, "first_symbol_index_after_matched_filter")? as usize,
+        n_symbols: meta_f64(meta, "n_symbols")? as usize,
+        tx_gain: meta.get("tx_gain_g").and_then(Value::as_f64).unwrap_or(1.0),
+        taps,
+        bits,
+    })
+}
+
+/// Metrics of the measurement kernels (`crate::measure`): tone phase, AM, FM, discontinuities, digital receiver, QPSK carrier.
+/// The fixture's `meta` and the transmitted-bits file are the receiver's side information; expectations are never read.
+fn measure_metrics(
+    name: &str,
+    fmt: Format,
+    bytes: &[u8],
+    fx: &Value,
+    data_dir: &Path,
+    fs: f64,
+    m: &mut Map<String, Value>,
+) -> Result<(), String> {
+    let n = fmt.sample_count(bytes.len()).map_err(|e| e.to_string())?;
+    let mut iq = vec![0f32; 2 * n];
+    convert(fmt, bytes, &mut iq);
+    let e = |x: crate::error::DspError| format!("{name}: {x}");
+    match name {
+        "tone_cfo_phase" => {
+            let t = measure::tone_phase(&iq).map_err(e)?;
+            m.insert("initial_phase_rad".into(), json!(t[2]));
+        }
+        "am" => {
+            let a = measure::am(&iq).map_err(e)?;
+            m.insert("am_mod_index".into(), json!(a[2]));
+            m.insert("am_mod_freq_hz".into(), json!(a[3] * fs));
+            m.insert("sideband_dbc".into(), json!(a[4]));
+        }
+        "fm" => {
+            let f = measure::fm(&iq).map_err(e)?;
+            m.insert("carrier_freq_hz".into(), json!(f[0] * fs));
+            m.insert("fm_mod_freq_hz".into(), json!(f[1] * fs));
+            m.insert("fm_peak_deviation_hz".into(), json!(f[2] * fs));
+            m.insert("fm_beta".into(), json!(f[3]));
+            m.insert("bessel_lines_dbfs_k_minus5_to_5".into(), arr(f[4..].iter().copied()));
+        }
+        "phase_step" | "drop_removed" => {
+            let j = measure::jumps(&iq, 0.0).map_err(e)?;
+            m.insert("discontinuity_indices".into(), arr(j.iter().map(|x| x.0 as f64)));
+            m.insert("phase_jump_rad".into(), arr(j.iter().map(|x| x.1)));
+        }
+        "bpsk" | "qpsk" | "qam16" => {
+            let rel = fx["extra_files"]["symbols"]["file"].as_str().ok_or("symbols file missing")?;
+            let bits = std::fs::read(data_dir.join("..").join(rel)).map_err(|x| x.to_string())?;
+            let r = measure::digital(&iq, &digital_config(&fx["meta"], bits)?).map_err(e)?;
+            m.insert("symbol_rate_hz".into(), json!(r[0] * fs));
+            m.insert("n_symbols".into(), json!(r[1]));
+            m.insert("evm_rms".into(), json!(r[2]));
+            m.insert("bit_errors".into(), json!(r[3]));
+            m.insert("ber".into(), json!(r[4]));
+        }
+        "qpsk_cfo_phase" => {
+            let r = measure::qpsk_carrier(&iq, &digital_config(&fx["meta"], Vec::new())?).map_err(e)?;
+            m.insert("freq_offset_hz".into(), json!(r[0] * fs));
+            m.insert("phase_offset_mod_quarter_turn_rad".into(), json!(r[1]));
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 /// Builds the whole result document. Returns the document and any per-fixture errors.
 pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
     let fs = manifest["sample_rate_hz"].as_f64().expect("sample_rate_hz");
@@ -265,7 +365,11 @@ pub fn emit_results(manifest: &Value, data_dir: &Path) -> (Value, Vec<String>) {
             let r = Format::parse(fmt_name)
                 .map_err(|e| e.to_string())
                 .and_then(|fmt| std::fs::read(data_dir.join(&id)).map_err(|e| e.to_string()).map(|b| (fmt, b)))
-                .and_then(|(fmt, b)| metrics_for(name, fmt, &b, &fx["meta"], fs, centroid));
+                .and_then(|(fmt, b)| {
+                    let mut m = metrics_for(name, fmt, &b, &fx["meta"], fs, centroid)?;
+                    measure_metrics(name, fmt, &b, fx, data_dir, fs, &mut m)?;
+                    Ok(m)
+                });
             match r {
                 Ok(m) => {
                     results.insert(id, Value::Object(m));
