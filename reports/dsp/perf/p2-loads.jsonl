@@ -1,0 +1,17 @@
+{"label":"lat-ts","args":["--backend","ts","--rate","20e6","--latency","30","--out","reports/dsp/perf"],"loadBeforePct":100,"loadAfterPct":96.2,"loaded":true,"status":0,"waitedS":673}
+{"label":"lat-wasm","args":["--backend","wasm","--rate","20e6","--latency","30","--out","reports/dsp/perf"],"loadBeforePct":99,"loadAfterPct":91.8,"loaded":true,"status":0,"waitedS":110}
+{"label":"lat-wasm-simd","args":["--backend","wasm-simd","--rate","20e6","--latency","30","--out","reports/dsp/perf"],"loadBeforePct":99.9,"loadAfterPct":99.1,"loaded":true,"status":0,"waitedS":116}
+{"label":"lat-native","args":["--backend","native","--rate","20e6","--latency","30","--out","reports/dsp/perf"],"loadBeforePct":31.9,"loadAfterPct":36.8,"loaded":true,"status":0,"waitedS":84}
+{"label":"ts-bisect-80","args":["--backend","ts","--rate","80000000","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":33.8,"loadAfterPct":27.8,"loaded":true,"status":0,"waitedS":130}
+{"label":"ts-bisect-45","args":["--backend","ts","--rate","45000000","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":75.2,"loadAfterPct":64.9,"loaded":true,"status":0,"waitedS":130}
+{"label":"ts-bisect-27.5","args":["--backend","ts","--rate","27500000","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":47.8,"loadAfterPct":28.9,"loaded":true,"status":0,"waitedS":129}
+{"label":"ts-bisect-18.75","args":["--backend","ts","--rate","18750000","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":33.7,"loadAfterPct":31.3,"loaded":true,"status":0,"waitedS":128}
+{"label":"ts-bisect-14.375","args":["--backend","ts","--rate","14375000","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":25.7,"loadAfterPct":38.5,"loaded":true,"status":0,"waitedS":128}
+{"label":"ts-bisect-16.5625","args":["--backend","ts","--rate","16562500","--seconds","60","--out","reports/dsp/perf/ts-bisect"],"loadBeforePct":51.3,"loadAfterPct":21.6,"loaded":true,"status":0,"waitedS":128}
+{"label":"ts-confirm","args":["--backend","ts","--rate","14.375e6","--seconds","600","--out","reports/dsp/perf/ts-confirm"],"loadBeforePct":25.6,"loadAfterPct":81.9,"loaded":true,"status":0,"waitedS":668}
+{"label":"native-run1","args":["--backend","native","--rate","20e6","--seconds","600","--tag","run1-","--out","reports/dsp/perf/repeat"],"loadBeforePct":93.2,"loadAfterPct":100,"loaded":true,"status":0,"waitedS":681}
+{"label":"simd-run1","args":["--backend","wasm-simd","--rate","20e6","--seconds","600","--tag","run1-","--out","reports/dsp/perf/repeat"],"loadBeforePct":100,"loadAfterPct":28.9,"loaded":true,"status":0,"waitedS":695}
+{"label":"native-run2","args":["--backend","native","--rate","20e6","--seconds","600","--tag","run2-","--out","reports/dsp/perf/repeat"],"loadBeforePct":100,"loadAfterPct":100,"loaded":true,"status":0,"waitedS":727}
+{"label":"simd-run2","args":["--backend","wasm-simd","--rate","20e6","--seconds","600","--tag","run2-","--out","reports/dsp/perf/repeat"],"loadBeforePct":100,"loadAfterPct":100,"loaded":true,"status":0,"waitedS":699}
+{"label":"native-run3","args":["--backend","native","--rate","20e6","--seconds","600","--tag","run3-","--out","reports/dsp/perf/repeat"],"loadBeforePct":100,"loadAfterPct":99.6,"loaded":true,"status":0,"waitedS":692}
+{"label":"simd-run3","args":["--backend","wasm-simd","--rate","20e6","--seconds","600","--tag","run3-","--out","reports/dsp/perf/repeat"],"loadBeforePct":100,"loadAfterPct":99.8,"loaded":true,"status":0,"waitedS":671}

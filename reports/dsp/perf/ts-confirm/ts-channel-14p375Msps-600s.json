@@ -1,0 +1,30 @@
+{
+  "backend": "ts",
+  "mode": "channel",
+  "rateSps": 14375000,
+  "decimation": 299,
+  "blockSamples": 718750,
+  "blockPeriodMs": 50,
+  "secondsRequested": 600,
+  "wallSeconds": 600,
+  "blocksProcessed": 12000,
+  "blocksLost": 0,
+  "lostSamples": 0,
+  "blocksLate": 149,
+  "rtfMean": 0.5838,
+  "procMeanMs": 29.188,
+  "procP50Ms": 31.089,
+  "procP99Ms": 56.332,
+  "procMaxMs": 192.982,
+  "p99OverPeriod": 1.1266,
+  "spectra": 1760,
+  "peakRssMB": 119.6,
+  "rssGrowthMB": 13.3,
+  "node": "v24.22.1",
+  "machine": {
+    "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+    "cores": 32,
+    "os": "win32 10.0.26300",
+    "node": "v24.22.1"
+  }
+}
