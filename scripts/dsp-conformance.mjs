@@ -20,9 +20,11 @@ if (process.argv.includes('--regenerate')) {
     process.exit(2);
   }
   failed += run(py, ['-I', 'conformance/dsp/generate.py']);
+  failed += run(py, ['-I', 'conformance/dsp/discontinuity.py']);
 }
 failed += run('cargo', ['run', '--release', '-q', '--bin', 'rftk-conformance', '--', fixture], `${root}crates/rftk-dsp`);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp-types']);
 failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/dsp']);
+failed += run('pnpm', ['exec', 'vitest', 'run', '--root', 'packages/iq-sources']);
 console.log(failed === 0 ? 'DSP conformance: native Rust and TypeScript both pass' : 'DSP conformance: FAILED');
 process.exit(failed === 0 ? 0 : 1);
