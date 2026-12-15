@@ -2,8 +2,8 @@
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "noEmit": true,
-    "baseUrl": ".",
-    "paths": { "@rftk/dsp-types": ["../dsp-types/src/index.ts"], "@rftk/dsp": ["../dsp/src/index.ts"] }
+    "lib": ["ES2024", "DOM"],
+    "paths": { "@rftk/dsp-types": ["../dsp-types/src/index.ts"], "@rftk/dsp": ["../dsp/src/index.ts"], "@rftk/dsp-wasm": ["../dsp-wasm/src/index.ts"] }
   },
   "include": ["src", "test"]
 }

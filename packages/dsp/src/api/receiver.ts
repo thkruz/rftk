@@ -353,8 +353,22 @@ class RunCore {
     return this.resultPromise;
   }
 
+  /**
+   * Decimated outputs of the segment that holds `segInput` samples, counted on the grid R1 keeps (absolute index modulo M
+   * from the segment's NCO anchor), not as ceil(input / M): a segment that starts off the grid skips its first samples.
+   * `back` is 0 for the latest segment and 1 for the one before it.
+   */
+  private segDecimated(back: number): bigint {
+    const segs = this.pipeline.segments;
+    const rec = segs[segs.length - 1 - back];
+    if (!rec) return ceilDiv(this.segInput, this.D);
+    const end = rec.startSample + this.segInput;
+    const first = rec.firstOutputSample;
+    return end > first ? ceilDiv(end - first, this.D) : 0n;
+  }
+
   private counters(): ReceiverCounters {
-    const segDec = this.segInput === 0n ? 0n : ceilDiv(this.segInput, this.D);
+    const segDec = this.segInput === 0n ? 0n : this.segDecimated(0);
     const tail = segDec - this.segEmitted * this.winSamples;
     return {
       framesIn: this.framesIn,
@@ -452,7 +466,7 @@ class RunCore {
         const reset = this.pipeline.manifest().counters.discontinuities > countBefore && this.nextStream !== null;
         let rec: DiscontinuityRecord | null = null;
         if (reset) {
-          const segDec = ceilDiv(this.segInput, this.D);
+          const segDec = this.segDecimated(1);
           const dropped = segDec - this.segEmitted * this.winSamples;
           this.samplesDiscarded += dropped;
           this.framesDiscarded += ceilDiv(dropped, this.fft);
