@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { DspError } from '@rftk/dsp-types';
+import { describe, expect, it } from 'vitest';
 import { readManifest } from '../../dsp-wasm/src/node.js';
 import { detectBackends, getWasmBackend, loadWasmBackend, selectBackend, unregisterBackend } from '../src/index.js';
 
 const m = readManifest();
-const bytesOf = (v: 'wasm' | 'wasm-simd') => new Uint8Array(readFileSync(new URL(`../../dsp-wasm/dist/${m.artifacts[v].file}`, import.meta.url)));
+const bytesOf = (v: 'wasm' | 'wasm-simd') =>
+  new Uint8Array(readFileSync(new URL(`../../dsp-wasm/dist/${m.artifacts[v].file}`, import.meta.url)));
 
 describe('wasm backends in selection', () => {
   it('are unavailable until loaded, then selectable; a forced load that fails throws and records why', async () => {

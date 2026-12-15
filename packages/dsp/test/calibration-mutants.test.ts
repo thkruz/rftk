@@ -1,14 +1,22 @@
 // Calibration validation and validity evaluation: every rejection with its exact message, and every boundary of the validity window.
-import { describe, expect, it } from 'vitest';
+
 import type { CalibrationInfo } from '@rftk/dsp-types';
+import { describe, expect, it } from 'vitest';
 import { evaluateCalibration, validateCalibration } from '../src/index.js';
 
-const good = (): Extract<CalibrationInfo, { state: 'calibrated' }> => ({
-  state: 'calibrated',
-  offsetDb: -3,
-  provenance: { method: 'signal generator', referencePlane: 'antenna port', uncertaintyDb: 0.5, coverageFactor: 2, performedUtc: '2026-01-01T00:00:00Z' },
-  validity: { hardware: { gainDb: 10 }, centerFrequencyHz: { min: 100, max: 200 }, sampleRateHz: { min: 1000, max: 2000 } },
-} as never);
+const good = (): Extract<CalibrationInfo, { state: 'calibrated' }> =>
+  ({
+    state: 'calibrated',
+    offsetDb: -3,
+    provenance: {
+      method: 'signal generator',
+      referencePlane: 'antenna port',
+      uncertaintyDb: 0.5,
+      coverageFactor: 2,
+      performedUtc: '2026-01-01T00:00:00Z',
+    },
+    validity: { hardware: { gainDb: 10 }, centerFrequencyHz: { min: 100, max: 200 }, sampleRateHz: { min: 1000, max: 2000 } },
+  }) as never;
 const msg = (c: unknown): string => {
   try {
     validateCalibration(c as CalibrationInfo);
@@ -50,7 +58,8 @@ describe('validateCalibration', () => {
     expect(msg({ state: 'nominal' })).toBe('calibration: a nominal record needs a note');
     expect(msg({ state: 'nominal', note: '' })).toBe('calibration: a nominal record needs a note');
     expect(msg({ state: 'nominal', note: 3 })).toBe('calibration: a nominal record needs a note');
-    for (const v of [undefined, '1', Number.NaN, Number.POSITIVE_INFINITY]) expect(msg(mutated((c) => (c.offsetDb = v)))).toBe('calibration: offsetDb must be finite');
+    for (const v of [undefined, '1', Number.NaN, Number.POSITIVE_INFINITY])
+      expect(msg(mutated((c) => (c.offsetDb = v)))).toBe('calibration: offsetDb must be finite');
     const prov = 'calibration: provenance needs method and referencePlane';
     expect(msg(mutated((c) => delete c.provenance))).toBe(prov);
     expect(msg(mutated((c) => (c.provenance = null)))).toBe(prov);
@@ -59,8 +68,10 @@ describe('validateCalibration', () => {
     expect(msg(mutated((c) => (c.provenance.referencePlane = 1)))).toBe(prov);
     expect(msg(mutated((c) => (c.provenance.referencePlane = '')))).toBe(prov);
     const unc = 'calibration: provenance.uncertaintyDb must be finite and >= 0';
-    for (const v of [-0.1, Number.NaN, '1', undefined, Number.POSITIVE_INFINITY]) expect(msg(mutated((c) => (c.provenance.uncertaintyDb = v)))).toBe(unc);
-    for (const v of [1, 3, undefined, '2']) expect(msg(mutated((c) => (c.provenance.coverageFactor = v)))).toBe('calibration: provenance.coverageFactor must be 2');
+    for (const v of [-0.1, Number.NaN, '1', undefined, Number.POSITIVE_INFINITY])
+      expect(msg(mutated((c) => (c.provenance.uncertaintyDb = v)))).toBe(unc);
+    for (const v of [1, 3, undefined, '2'])
+      expect(msg(mutated((c) => (c.provenance.coverageFactor = v)))).toBe('calibration: provenance.coverageFactor must be 2');
     const perf = 'calibration: provenance.performedUtc must be an ISO date';
     for (const v of ['not a date', 5, undefined]) expect(msg(mutated((c) => (c.provenance.performedUtc = v)))).toBe(perf);
     expect(msg(mutated((c) => (c.provenance.expiresUtc = 'nope')))).toBe('calibration: provenance.expiresUtc must be an ISO date');
@@ -73,22 +84,40 @@ describe('validateCalibration', () => {
   it('rejects bad frequency and sample-rate ranges with the range name', () => {
     const f = 'calibration: validity.centerFrequencyHz needs finite min <= max';
     const s = 'calibration: validity.sampleRateHz needs finite min <= max';
-    for (const r of [undefined, null, { min: 2, max: 1 }, { min: Number.NaN, max: 1 }, { min: 1, max: Number.POSITIVE_INFINITY }, { min: '1', max: 2 }, { max: 2 }, { min: 1 }]) {
+    for (const r of [
+      undefined,
+      null,
+      { min: 2, max: 1 },
+      { min: Number.NaN, max: 1 },
+      { min: 1, max: Number.POSITIVE_INFINITY },
+      { min: '1', max: 2 },
+      { max: 2 },
+      { min: 1 },
+    ]) {
       expect(msg(mutated((c) => (c.validity.centerFrequencyHz = r)))).toBe(f);
       expect(msg(mutated((c) => (c.validity.sampleRateHz = r)))).toBe(r === undefined ? 'no error' : s);
     }
   });
 });
 
-const ctx = (o: Partial<{ centerFrequencyHz: number | null; sampleRateHz: number; hardware: Record<string, number> | undefined; now: Date }> = {}) => ({
-  centerFrequencyHz: 150, sampleRateHz: 1500, hardware: { gainDb: 10 }, now: new Date('2026-06-01T00:00:00Z'), ...o,
+const ctx = (
+  o: Partial<{ centerFrequencyHz: number | null; sampleRateHz: number; hardware: Record<string, number> | undefined; now: Date }> = {},
+) => ({
+  centerFrequencyHz: 150,
+  sampleRateHz: 1500,
+  hardware: { gainDb: 10 },
+  now: new Date('2026-06-01T00:00:00Z'),
+  ...o,
 });
 const state = (c: CalibrationInfo, o = {}) => evaluateCalibration(c, ctx(o) as never);
 
 describe('evaluateCalibration', () => {
   it('passes uncalibrated through and explains nominal as not converted', () => {
     expect(state({ state: 'uncalibrated' })).toEqual({ state: 'uncalibrated' });
-    expect(state({ state: 'nominal', note: 'datasheet' } as never)).toEqual({ state: 'uncalibrated', note: 'nominal figures only, not converted to dBm: datasheet' });
+    expect(state({ state: 'nominal', note: 'datasheet' } as never)).toEqual({
+      state: 'uncalibrated',
+      note: 'nominal figures only, not converted to dBm: datasheet',
+    });
   });
   it('applies inside the window, boundaries included', () => {
     const g = good();

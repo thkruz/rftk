@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { MemorySource, compileReceiver, type ReceiverOutput, type RunResult } from '../src/index.js';
+import {
+  buildGraph,
+  CONFORMANCE_DIR,
+  compareSpectra,
+  type ExpectedGap,
+  flatSpectra,
+  loadExpect,
+  loadRawCs16,
+} from '../../../examples/dsp/demo-lib.js';
+import { compileReceiver, MemorySource, type ReceiverOutput, type RunResult } from '../src/index.js';
 import { FixtureSource } from '../src/sources/fixture.js';
-import { CONFORMANCE_DIR, buildGraph, compareSpectra, flatSpectra, loadExpect, loadRawCs16, type ExpectedGap } from '../../../examples/dsp/demo-lib.js';
 
 const e = loadExpect();
 const graph = buildGraph(e);
@@ -58,12 +66,18 @@ function checkAgainst(want: ExpectedGap, outputs: ReceiverOutput[], result: RunR
 
 describe('gap behaviour through the API', () => {
   it('the recording without a gap has a spectrum that spans the point where the gap will be injected', () => {
-    const spanning = flatSpectra(e.clean.segments).filter((s) => BigInt(s.firstSample) <= BASE + BigInt(e.gaps.known.at) && BigInt(s.lastSample) >= BASE + BigInt(e.gaps.known.at));
+    const spanning = flatSpectra(e.clean.segments).filter(
+      (s) => BigInt(s.firstSample) <= BASE + BigInt(e.gaps.known.at) && BigInt(s.lastSample) >= BASE + BigInt(e.gaps.known.at),
+    );
     expect(spanning.length).toBe(1);
   });
   for (const s of scenarios) {
     it(`${s.name} loss in a memory source: flagged, spanning spectrum discarded, first valid output reported`, async () => {
-      const src = new MemorySource(raw, info, { startSample: BASE, frameSamples: 1000, gaps: [{ atSample: s.want.at, dropSamples: s.want.drop, announce: s.announce }] });
+      const src = new MemorySource(raw, info, {
+        startSample: BASE,
+        frameSamples: 1000,
+        gaps: [{ atSample: s.want.at, dropSamples: s.want.drop, announce: s.announce }],
+      });
       const { outputs, result } = await compileReceiver(graph, info).run(src);
       const cause = s.name === 'known' ? 'known-loss' : s.name === 'unknown' ? 'unknown-loss' : 'inferred-gap';
       checkAgainst(s.want, outputs, result, cause, s.name === 'known' ? BigInt(s.want.drop) : null);
@@ -76,14 +90,22 @@ describe('gap behaviour through the API', () => {
   }
   it('the jump is reported as a fact, not as a loss count, when nobody announced it', async () => {
     const e2 = e.gaps.inferred;
-    const src = new MemorySource(raw, info, { startSample: BASE, frameSamples: 1000, gaps: [{ atSample: e2.at, dropSamples: e2.drop, announce: 'none' }] });
+    const src = new MemorySource(raw, info, {
+      startSample: BASE,
+      frameSamples: 1000,
+      gaps: [{ atSample: e2.at, dropSamples: e2.drop, announce: 'none' }],
+    });
     const { result } = await compileReceiver(graph, info).run(src);
     expect(result.discontinuities[0]!.jumpSamples).toBe(BigInt(e2.drop));
     expect(result.discontinuities[0]!.lostSamples).toBeNull();
   });
   it('an announced loss of unknown size never gets a size', async () => {
     const e2 = e.gaps.unknown;
-    const src = new MemorySource(raw, info, { startSample: BASE, frameSamples: 1000, gaps: [{ atSample: e2.at, dropSamples: e2.drop, announce: 'unknown' }] });
+    const src = new MemorySource(raw, info, {
+      startSample: BASE,
+      frameSamples: 1000,
+      gaps: [{ atSample: e2.at, dropSamples: e2.drop, announce: 'unknown' }],
+    });
     const { result } = await compileReceiver(graph, info).run(src);
     expect(result.discontinuities[0]!.lostSamples).toBeNull();
     expect(result.counters.lostSamplesKnown).toBe(0n);
@@ -98,7 +120,11 @@ describe('gap behaviour through the API', () => {
   });
   it('frame size does not change what is discarded', async () => {
     for (const n of [1, 7, 333, 5000, 30000]) {
-      const src = new MemorySource(raw, info, { startSample: BASE, frameSamples: n, gaps: [{ atSample: e.gaps.known.at, dropSamples: e.gaps.known.drop, announce: 'known' }] });
+      const src = new MemorySource(raw, info, {
+        startSample: BASE,
+        frameSamples: n,
+        gaps: [{ atSample: e.gaps.known.at, dropSamples: e.gaps.known.drop, announce: 'known' }],
+      });
       const { outputs, result } = await compileReceiver(graph, info).run(src);
       expect(compareSpectra(outputs, flatSpectra(e.gaps.known.segments), e), `frame size ${n}`).toEqual([]);
       expect(result.counters.samplesDiscarded).toBe(BigInt(e.gaps.known.samplesDiscardedAtGap));

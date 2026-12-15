@@ -14,11 +14,21 @@ class GatedWorker implements WorkerLike {
   private processed = 0;
   postMessage(msg: any): void {
     queueMicrotask(() => {
-      if (msg.type === 'init') this.emit({ type: 'ready', abi: 1, variant: 'wasm-scalar', simd: false, buildInfo: '', sha256: '', isolated: false } as unknown as FromWorker);
+      if (msg.type === 'init')
+        this.emit({
+          type: 'ready',
+          abi: 1,
+          variant: 'wasm-scalar',
+          simd: false,
+          buildInfo: '',
+          sha256: '',
+          isolated: false,
+        } as unknown as FromWorker);
       else if (msg.type === 'iq') {
         this.received++;
         this.held.push({ id: msg.id, buf: msg.buf });
-      } else if (msg.type === 'stop' || msg.type === 'abort') this.emit({ type: 'stopped', reason: msg.type, processedFrames: this.processed, processedSamples: '0' });
+      } else if (msg.type === 'stop' || msg.type === 'abort')
+        this.emit({ type: 'stopped', reason: msg.type, processedFrames: this.processed, processedSamples: '0' });
     });
   }
   /** Finishes the oldest held frame: the buffer goes back to the client. */
@@ -37,12 +47,29 @@ class GatedWorker implements WorkerLike {
 }
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
-const pipeline = { format: 'cs8', sampleRateHz: 48000, mixHz: 0, taps: [1], decimation: 1, fftSize: 256, window: 'hann', averages: 2, maxFrameBytes: 2048 } as const;
+const pipeline = {
+  format: 'cs8',
+  sampleRateHz: 48000,
+  mixHz: 0,
+  taps: [1],
+  decimation: 1,
+  fftSize: 256,
+  window: 'hann',
+  averages: 2,
+  maxFrameBytes: 2048,
+} as const;
 const frame = () => new Uint8Array(2048);
 
 async function make(slots: number) {
   const w = new GatedWorker();
-  const c = new DspWorkerClient({ mode: 'transfer', variant: 'wasm-scalar', wasmBytes: new Uint8Array(4), pipeline: pipeline as any, createWorker: () => w, slots });
+  const c = new DspWorkerClient({
+    mode: 'transfer',
+    variant: 'wasm-scalar',
+    wasmBytes: new Uint8Array(4),
+    pipeline: pipeline as any,
+    createWorker: () => w,
+    slots,
+  });
   await c.start();
   return { c, w };
 }
@@ -81,7 +108,7 @@ describe('transfer transport: slow consumer', () => {
     expect(results).toEqual([true, true, false, false, false]);
     const s = c.stats();
     expect(s).toMatchObject({ pushed: 5, accepted: 2, inputLostFrames: 3 });
-    expect(s.inputLostSamples).toBe(3n * 2048n / 2n);
+    expect(s.inputLostSamples).toBe((3n * 2048n) / 2n);
     await tick();
     w.release(2);
     await tick();

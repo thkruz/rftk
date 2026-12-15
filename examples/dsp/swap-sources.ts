@@ -3,9 +3,9 @@
  * Run: pnpm exec tsx --tsconfig examples/dsp/tsconfig.json examples/dsp/swap-sources.ts
  * Exits non-zero if the serialised graphs differ or if either source disagrees with the Python expectation.
  */
-import { compileReceiver, syntheticToneSource, type Source } from '../../packages/dsp/src/index.js';
+import { compileReceiver, type Source, syntheticToneSource } from '../../packages/dsp/src/index.js';
 import { FixtureSource } from '../../packages/dsp/src/sources/fixture.js';
-import { CONFORMANCE_DIR, buildGraph, compareSpectra, flatSpectra, loadExpect, tonesOf } from './demo-lib.js';
+import { buildGraph, CONFORMANCE_DIR, compareSpectra, flatSpectra, loadExpect, tonesOf } from './demo-lib.js';
 
 const e = loadExpect();
 const graph = buildGraph(e); // built once, never edited below
@@ -14,7 +14,9 @@ async function runSource(label: string, source: Source): Promise<{ graphJson: st
   const rx = compileReceiver(graph, source.info);
   const { outputs, result } = await rx.run(source);
   const p = result.provenance;
-  console.log(`${label}: ${outputs.length} spectra on ${p.backend.id}, adapter ${p.source.identity.adapter}, graph ${p.graphSha256.slice(0, 12)}, input ${p.inputSha256?.slice(0, 12)}`);
+  console.log(
+    `${label}: ${outputs.length} spectra on ${p.backend.id}, adapter ${p.source.identity.adapter}, graph ${p.graphSha256.slice(0, 12)}, input ${p.inputSha256?.slice(0, 12)}`,
+  );
   return { graphJson: rx.graphJson, problems: compareSpectra(outputs, flatSpectra(e.clean.segments), e) };
 }
 

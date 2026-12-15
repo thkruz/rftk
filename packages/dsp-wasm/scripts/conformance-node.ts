@@ -13,8 +13,13 @@ for (const variant of ['wasm', 'wasm-simd'] as const) {
   const be = await loadWasmNode(variant);
   const r = runConformance(be, fixture);
   const cmp = compareToReference(r, native);
-  writeFileSync(`${outDir}/wasm-node-${variant}.json`, `${JSON.stringify({ ...r, runtime: `node ${process.version}`, comparison: cmp })}\n`);
-  console.log(`${variant} (node ${process.version}): passed ${cmp.passed} failed ${cmp.failed} missing ${cmp.missing} total ${cmp.total} extra ${cmp.extra} sha256 ${be.sha256}`);
+  writeFileSync(
+    `${outDir}/wasm-node-${variant}.json`,
+    `${JSON.stringify({ ...r, runtime: `node ${process.version}`, comparison: cmp })}\n`,
+  );
+  console.log(
+    `${variant} (node ${process.version}): passed ${cmp.passed} failed ${cmp.failed} missing ${cmp.missing} total ${cmp.total} extra ${cmp.extra} sha256 ${be.sha256}`,
+  );
   if (cmp.failed || cmp.missing || r.failed) bad++;
 }
 process.exit(bad ? 1 : 0);

@@ -7,7 +7,11 @@ import type { GraphSpec, IqFormat, WindowName } from '@rftk/dsp-types';
 import { Pipeline } from '../../packages/dsp/src/index.js';
 
 type Backend = 'ts' | 'wasm' | 'wasm-simd' | 'native';
-export interface Check { name: string; pass: boolean; detail: string }
+export interface Check {
+  name: string;
+  pass: boolean;
+  detail: string;
+}
 
 const FS = 48000;
 const graph = (taps: number[], decimation: number, size: number, window: WindowName, mixHz = 0): GraphSpec => ({
@@ -18,7 +22,11 @@ const graph = (taps: number[], decimation: number, size: number, window: WindowN
     { id: 'lp', kind: 'fir', taps, decimation, precision: 'high' },
     { id: 'sp', kind: 'spectrum', size, window, averaging: { mode: 'linear', frames: 1 }, detector: 'power-average' },
   ],
-  edges: [{ from: 'cv.out', to: 'mix.in' }, { from: 'mix.out', to: 'lp.in' }, { from: 'lp.out', to: 'sp.in' }],
+  edges: [
+    { from: 'cv.out', to: 'mix.in' },
+    { from: 'mix.out', to: 'lp.in' },
+    { from: 'lp.out', to: 'sp.in' },
+  ],
   outputs: ['sp'],
 });
 const info = (format: IqFormat) => ({ format, sampleRateHz: FS, centerFrequencyHz: null });
@@ -26,7 +34,7 @@ const info = (format: IqFormat) => ({ format, sampleRateHz: FS, centerFrequencyH
 function tone(n: number, cycles: number, amp: number, sign: 1 | -1): Float32Array {
   const x = new Float32Array(2 * n);
   for (let i = 0; i < n; i++) {
-    const ph = 2 * Math.PI * ((cycles * i) % n) / n;
+    const ph = (2 * Math.PI * ((cycles * i) % n)) / n;
     x[2 * i] = amp * Math.cos(ph);
     x[2 * i + 1] = sign * amp * Math.sin(ph);
   }
@@ -61,7 +69,11 @@ export function independentChecks(backend: Backend): Check[] {
     mean /= N;
     const sum = lin(run(backend, graph([1], 1, N, 'rect'), x).out[0]!.dbfs).reduce((a, b) => a + b, 0);
     const rel = Math.abs(sum - mean) / mean;
-    add('energy conservation: sum of rect-window bin powers equals the mean |x|^2 (Parseval)', rel < 1e-5, `sum ${sum}, mean ${mean}, relative error ${rel.toExponential(2)}`);
+    add(
+      'energy conservation: sum of rect-window bin powers equals the mean |x|^2 (Parseval)',
+      rel < 1e-5,
+      `sum ${sum}, mean ${mean}, relative error ${rel.toExponential(2)}`,
+    );
   }
 
   // 2. Impulse response: a unit impulse through an FIR with decimation 1 returns the taps.
@@ -95,7 +107,10 @@ export function independentChecks(backend: Backend): Check[] {
       });
       return Math.hypot(re, im);
     };
-    for (const [label, cyc] of [['passband', 40], ['stopband', 350]] as const) {
+    for (const [label, cyc] of [
+      ['passband', 40],
+      ['stopband', 350],
+    ] as const) {
       // A tone with exactly `cyc` cycles per 1024 samples; the line is measured on 1024 steady-state outputs (after the
       // 30-sample startup transient) by a direct DFT at that bin, so no spectrum window or leakage is involved.
       const n = 1024;
@@ -119,7 +134,11 @@ export function independentChecks(backend: Backend): Check[] {
       const amp = Math.hypot(re, im) / n;
       const want = 0.5 * gain(cyc);
       const dB = 20 * Math.log10(amp / want);
-      add(`${label} power: tone on bin ${cyc} is scaled by |H| from the direct DFT of the taps`, Math.abs(dB) < (label === 'passband' ? 0.01 : 1), `measured ${(20 * Math.log10(amp)).toFixed(3)} dBFS, expected ${(20 * Math.log10(want)).toFixed(3)} dBFS (difference ${dB.toFixed(4)} dB)`);
+      add(
+        `${label} power: tone on bin ${cyc} is scaled by |H| from the direct DFT of the taps`,
+        Math.abs(dB) < (label === 'passband' ? 0.01 : 1),
+        `measured ${(20 * Math.log10(amp)).toFixed(3)} dBFS, expected ${(20 * Math.log10(want)).toFixed(3)} dBFS (difference ${dB.toFixed(4)} dB)`,
+      );
     }
   }
 
@@ -131,7 +150,11 @@ export function independentChecks(backend: Backend): Check[] {
     const bin = sign === 1 ? cyc : N - cyc;
     let arg = 0;
     for (let k = 0; k < N; k++) if (p[k]! > p[arg]!) arg = k;
-    add(`IQ orientation: ${sign === 1 ? 'positive' : 'negative'} frequency tone lands on bin ${bin}`, arg === bin && Math.abs(10 * Math.log10(p[bin]!) - 10 * Math.log10(0.25)) < 0.01, `peak at ${arg}, level ${(10 * Math.log10(p[arg]!)).toFixed(3)} dBFS (want ${(10 * Math.log10(0.25)).toFixed(3)})`);
+    add(
+      `IQ orientation: ${sign === 1 ? 'positive' : 'negative'} frequency tone lands on bin ${bin}`,
+      arg === bin && Math.abs(10 * Math.log10(p[bin]!) - 10 * Math.log10(0.25)) < 0.01,
+      `peak at ${arg}, level ${(10 * Math.log10(p[arg]!)).toFixed(3)} dBFS (want ${(10 * Math.log10(0.25)).toFixed(3)})`,
+    );
   }
 
   // 5. The TS backend rejects non-power-of-two FFT sizes explicitly (other backends take any size).

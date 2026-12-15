@@ -48,7 +48,8 @@ export class RunSource implements IqSource {
   private centre: Hz | null;
 
   constructor(private readonly cfg: PumpConfig) {
-    if (!Number.isInteger(cfg.frameSamples) || cfg.frameSamples < 1) throw new DspError('InvalidParameter', 'frameSamples must be a positive integer');
+    if (!Number.isInteger(cfg.frameSamples) || cfg.frameSamples < 1)
+      throw new DspError('InvalidParameter', 'frameSamples must be a positive integer');
     this.centre = cfg.info.centerFrequencyHz;
     this.completed = new Promise<void>((r) => (this.resolveDone = r));
   }
@@ -157,7 +158,9 @@ export class RunSource implements IqSource {
       while (sent < n && !this.stopped) {
         const part = sent === 0 ? data : (data.subarray(2 * sent) as IqData);
         const frame: IqFrame = {
-          data: part, count: n - sent, startSample: start + BigInt(sent),
+          data: part,
+          count: n - sent,
+          startSample: start + BigInt(sent),
           ...(ev.length && sent === 0 ? { events: ev } : {}),
           ...(this.cfg.realtimeHz ? { arrivalNs: process.hrtime.bigint() } : {}),
         };

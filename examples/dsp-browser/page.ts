@@ -1,7 +1,9 @@
 import { DspWorkerClient } from '../../packages/dsp/src/transport/client.js';
 import type { PipelineInit, TransportMode, WasmVariantId } from '../../packages/dsp/src/transport/protocol.js';
 
-interface Manifest { artifacts: Record<WasmVariantId, { file: string; sha256: string; bytes: number }> }
+interface Manifest {
+  artifacts: Record<WasmVariantId, { file: string; sha256: string; bytes: number }>;
+}
 const get = async (u: string) => (await fetch(u)).arrayBuffer();
 
 async function loadWasm(variant: WasmVariantId) {
@@ -29,7 +31,17 @@ function conformanceInWorker(variant: WasmVariantId) {
 // ---- transport scenarios ------------------------------------------------------------------------------------------------
 const FFT = 256;
 const SAMPLES = 1024;
-const pipeline: PipelineInit = { format: 'cs8', sampleRateHz: 48000, mixHz: 0, taps: [1], decimation: 1, fftSize: FFT, window: 'hann', averages: 2, maxFrameBytes: SAMPLES * 2 };
+const pipeline: PipelineInit = {
+  format: 'cs8',
+  sampleRateHz: 48000,
+  mixHz: 0,
+  taps: [1],
+  decimation: 1,
+  fftSize: FFT,
+  window: 'hann',
+  averages: 2,
+  maxFrameBytes: SAMPLES * 2,
+};
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** cs8 tone at fs/8 (bin FFT/8), continuous phase across frames. */
@@ -44,13 +56,29 @@ function toneFrame(index: number): Uint8Array {
   return out;
 }
 
-async function makeClient(mode: TransportMode, variant: WasmVariantId, extra: { slots?: number; debug?: any; ringStartSeq?: number; wasm?: Uint8Array } = {}) {
+async function makeClient(
+  mode: TransportMode,
+  variant: WasmVariantId,
+  extra: { slots?: number; debug?: any; ringStartSeq?: number; wasm?: Uint8Array } = {},
+) {
   const { bytes, sha256 } = await loadWasm(variant);
-  return new DspWorkerClient({ mode, variant, wasmBytes: extra.wasm ?? bytes, ...(extra.wasm ? {} : { expectedSha256: sha256 }), pipeline, createWorker: () => new Worker('worker.js', { type: 'module' }) as any, ...(extra.slots ? { slots: extra.slots } : {}), ...(extra.debug ? { debug: extra.debug } : {}), ...(extra.ringStartSeq !== undefined ? { ringStartSeq: extra.ringStartSeq } : {}) });
+  return new DspWorkerClient({
+    mode,
+    variant,
+    wasmBytes: extra.wasm ?? bytes,
+    ...(extra.wasm ? {} : { expectedSha256: sha256 }),
+    pipeline,
+    createWorker: () => new Worker('worker.js', { type: 'module' }) as any,
+    ...(extra.slots ? { slots: extra.slots } : {}),
+    ...(extra.debug ? { debug: extra.debug } : {}),
+    ...(extra.ringStartSeq !== undefined ? { ringStartSeq: extra.ringStartSeq } : {}),
+  });
 }
 
 type Scenario = (mode: TransportMode, variant: WasmVariantId, t: T) => Promise<void>;
-interface T { check(name: string, pass: boolean, detail?: unknown): void }
+interface T {
+  check(name: string, pass: boolean, detail?: unknown): void;
+}
 
 const scenarios: Record<string, Scenario> = {
   async 'steady stream: nothing lost, spectrum correct'(mode, variant, t) {
@@ -71,7 +99,9 @@ const scenarios: Record<string, Scenario> = {
     t.check('no output gaps', s.outputGaps === 0, s);
     const f = r.frames[0]!;
     let pk = 0;
-    f.dbfs.forEach((v, i) => { if (v > f.dbfs[pk]!) pk = i; });
+    f.dbfs.forEach((v, i) => {
+      if (v > f.dbfs[pk]!) pk = i;
+    });
     t.check('tone peaks at bin 32', pk === FFT / 8, pk);
     t.check('measurement valid', r.valid, r);
   },
@@ -89,8 +119,16 @@ const scenarios: Record<string, Scenario> = {
     t.check('some frames were refused', s.inputLostFrames > 0 && accepted < N, { accepted, s });
     t.check('accepted + lost == pushed, exactly', s.accepted + s.inputLostFrames === N && accepted === s.accepted, s);
     t.check('processed == accepted (nothing counted twice or dropped silently)', s.processedFrames === s.accepted, s);
-    t.check('lost samples == lost frames x 1024', s.inputLostSamples === BigInt(s.inputLostFrames * SAMPLES), s.inputLostSamples.toString());
-    t.check('display drops are separate: not part of the input loss count', s.displayDropped >= 0 && s.inputLostFrames === N - s.processedFrames, s);
+    t.check(
+      'lost samples == lost frames x 1024',
+      s.inputLostSamples === BigInt(s.inputLostFrames * SAMPLES),
+      s.inputLostSamples.toString(),
+    );
+    t.check(
+      'display drops are separate: not part of the input loss count',
+      s.displayDropped >= 0 && s.inputLostFrames === N - s.processedFrames,
+      s,
+    );
     t.check('measurement invalidated by input loss', !r.valid && r.reasons.includes('input-loss'), r.reasons);
   },
 
@@ -99,7 +137,9 @@ const scenarios: Record<string, Scenario> = {
     await c.start();
     const win = c.beginMeasurement();
     let read = 0;
-    const reader = setInterval(() => { if (c.display.take()) read++; }, 120);
+    const reader = setInterval(() => {
+      if (c.display.take()) read++;
+    }, 120);
     for (let i = 0; i < 60; i++) {
       if (!(await c.pushWait(toneFrame(i), BigInt(i * SAMPLES)))) throw new Error('pushWait refused a frame');
       await sleep(8);
@@ -109,9 +149,16 @@ const scenarios: Record<string, Scenario> = {
     const r = c.endMeasurement(win);
     const s = c.stats();
     t.check('display dropped frames', s.displayDropped > 0, s);
-    t.check('display delivered + dropped + still pending == outputs', c.display.delivered + s.displayDropped + (c.display.take() ? 1 : 0) === s.outputsReceived, { delivered: c.display.delivered, s });
+    t.check(
+      'display delivered + dropped + still pending == outputs',
+      c.display.delivered + s.displayDropped + (c.display.take() ? 1 : 0) === s.outputsReceived,
+      { delivered: c.display.delivered, s },
+    );
     t.check('input loss is zero', s.inputLostFrames === 0 && s.inputLostSamples === 0n, s);
-    t.check('measurement valid despite display drops', r.valid && r.frames.length === s.outputsReceived, { valid: r.valid, n: r.frames.length });
+    t.check('measurement valid despite display drops', r.valid && r.frames.length === s.outputsReceived, {
+      valid: r.valid,
+      n: r.frames.length,
+    });
     void read;
   },
 
@@ -140,7 +187,11 @@ const scenarios: Record<string, Scenario> = {
     t.check('stopped promptly (well inside the 100 ms wait slice x 10)', ms < 1000, ms);
     t.check('3 frames processed, none lost', c.stats().processedFrames === 3 && c.stats().inputLostFrames === 0, c.stats());
     let threw = false;
-    try { c.push(toneFrame(0), 0n); } catch { threw = true; }
+    try {
+      c.push(toneFrame(0), 0n);
+    } catch {
+      threw = true;
+    }
     t.check('push after abort throws instead of queueing', threw);
   },
 
@@ -158,7 +209,11 @@ const scenarios: Record<string, Scenario> = {
     const s = c.stats();
     t.check('two generations', s.generations === 2 && s.generation === 2, s);
     t.check('pushed == processed + lost across the restart', s.pushed === 12 && s.processedFrames + s.inputLostFrames === 12, { s, mid });
-    t.check('frames stranded by the restart were counted, once, as input loss', s.strandedFrames > 0 && s.strandedFrames === s.inputLostFrames, s);
+    t.check(
+      'frames stranded by the restart were counted, once, as input loss',
+      s.strandedFrames > 0 && s.strandedFrames === s.inputLostFrames,
+      s,
+    );
     t.check('open measurement invalid with worker-restart', !r.valid && r.reasons.includes('worker-restart'), r.reasons);
     const win2 = c.beginMeasurement();
     t.check('a measurement opened after the restart starts clean', c.endMeasurement(win2).valid);
@@ -194,8 +249,15 @@ const scenarios: Record<string, Scenario> = {
     await c.stop();
     const r = c.endMeasurement(win);
     const s = c.stats();
-    t.check('gaps seen from output sequence numbers', s.outputGaps > 0 && r.missingOutputs > 0, { gaps: s.outputGaps, missing: r.missingOutputs });
-    t.check('measurement invalid because of output-gap, not input loss', !r.valid && r.reasons.includes('output-gap') && !r.reasons.includes('input-loss'), r.reasons);
+    t.check('gaps seen from output sequence numbers', s.outputGaps > 0 && r.missingOutputs > 0, {
+      gaps: s.outputGaps,
+      missing: r.missingOutputs,
+    });
+    t.check(
+      'measurement invalid because of output-gap, not input loss',
+      !r.valid && r.reasons.includes('output-gap') && !r.reasons.includes('input-loss'),
+      r.reasons,
+    );
     t.check('input loss stays zero', s.inputLostFrames === 0, s);
   },
 
@@ -204,15 +266,31 @@ const scenarios: Record<string, Scenario> = {
     const bad = bytes.slice(0, 200);
     const c = await makeClient(mode, variant, { wasm: bad });
     let err: any = null;
-    try { await c.start(); } catch (e) { err = e; }
-    t.check('start rejects with a DspError and nothing falls back', !!err && /BackendUnavailable|BackendIncompatible/.test(String(err.message)), String(err?.message));
+    try {
+      await c.start();
+    } catch (e) {
+      err = e;
+    }
+    t.check(
+      'start rejects with a DspError and nothing falls back',
+      !!err && /BackendUnavailable|BackendIncompatible/.test(String(err.message)),
+      String(err?.message),
+    );
   },
 };
 
 async function runTransport(mode: TransportMode, variant: WasmVariantId) {
   const out: { scenario: string; name: string; pass: boolean; detail: string }[] = [];
   for (const [scenario, fn] of Object.entries(scenarios)) {
-    const t: T = { check: (name, pass, detail) => out.push({ scenario, name, pass, detail: detail === undefined ? '' : JSON.stringify(detail, (_k, v) => (typeof v === 'bigint' ? `${v}n` : v)).slice(0, 400) }) };
+    const t: T = {
+      check: (name, pass, detail) =>
+        out.push({
+          scenario,
+          name,
+          pass,
+          detail: detail === undefined ? '' : JSON.stringify(detail, (_k, v) => (typeof v === 'bigint' ? `${v}n` : v)).slice(0, 400),
+        }),
+    };
     try {
       await fn(mode, variant, t);
     } catch (e) {
@@ -232,7 +310,11 @@ async function sabInNonIsolatedPage() {
 }
 
 (window as any).rftk = {
-  env: () => ({ crossOriginIsolated: self.crossOriginIsolated, sab: typeof SharedArrayBuffer !== 'undefined', userAgent: navigator.userAgent }),
+  env: () => ({
+    crossOriginIsolated: self.crossOriginIsolated,
+    sab: typeof SharedArrayBuffer !== 'undefined',
+    userAgent: navigator.userAgent,
+  }),
   conformanceInWorker,
   runTransport,
   sabInNonIsolatedPage,

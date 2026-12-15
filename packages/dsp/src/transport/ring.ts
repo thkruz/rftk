@@ -106,7 +106,7 @@ export class RingProducer extends RingBase {
   hasSpace(): boolean {
     const w = Atomics.load(this.h, W);
     const r = Atomics.load(this.h, R);
-    return !this.aborted && Atomics.load(this.h, CLOSED) !== 1 && ((w - r) >>> 0) < this.slots;
+    return !this.aborted && Atomics.load(this.h, CLOSED) !== 1 && (w - r) >>> 0 < this.slots;
   }
   get closedOrAborted(): boolean {
     return this.aborted || Atomics.load(this.h, CLOSED) === 1;
@@ -120,7 +120,7 @@ export class RingProducer extends RingBase {
     if (bytes.length === 0) throw new RangeError('empty frame');
     const w = Atomics.load(this.h, W);
     const r = Atomics.load(this.h, R);
-    if (this.aborted || Atomics.load(this.h, CLOSED) === 1 || ((w - r) >>> 0) >= this.slots) {
+    if (this.aborted || Atomics.load(this.h, CLOSED) === 1 || (w - r) >>> 0 >= this.slots) {
       Atomics.add(this.h, LOST_FRAMES, 1);
       Atomics.add(this.h64, L64_LOST_SAMPLES, BigInt(sampleCount));
       return false;
@@ -140,7 +140,11 @@ export class RingProducer extends RingBase {
   }
 }
 
-export interface RingFrame { bytes: Uint8Array; startSample: bigint; sampleCount: number }
+export interface RingFrame {
+  bytes: Uint8Array;
+  startSample: bigint;
+  sampleCount: number;
+}
 
 export class RingConsumer extends RingBase {
   /** Copies out the oldest frame, or null when empty. The copy is the caller's; the slot is free again on return. */

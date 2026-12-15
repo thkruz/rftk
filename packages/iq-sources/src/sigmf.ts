@@ -1,5 +1,5 @@
 /** SigMF v1.2.6 reader (reading only). The key-by-key mapping is API.md section 2.3, revision 2. */
-import { DspError, IQ_FORMATS, type Hz, type IqFormat, type StreamEvent } from '@rftk/dsp-types';
+import { DspError, type Hz, IQ_FORMATS, type IqFormat, type StreamEvent } from '@rftk/dsp-types';
 import { type ByteSource, toByteSource } from './bytes.js';
 import { bytesPerSample, decodeBytes } from './format.js';
 import { type Plan, type Run, RunSource } from './pump.js';
@@ -71,7 +71,8 @@ export function parseDatetimeNs(s: unknown): bigint {
   const [y, mo, d, h, mi, se] = [m[1], m[2], m[3], m[4], m[5], m[6]].map(Number) as [number, number, number, number, number, number];
   const ms = Date.UTC(y, mo - 1, d, h, mi, se);
   const dt = new Date(ms);
-  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || h > 23 || mi > 59 || se > 59) throw bad(`core:datetime '${s}' is not a valid date`);
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d || h > 23 || mi > 59 || se > 59)
+    throw bad(`core:datetime '${s}' is not a valid date`);
   return BigInt(ms) * 1_000_000n + BigInt((m[7] ?? '').padEnd(9, '0') || '0');
 }
 
@@ -96,11 +97,11 @@ export function parseSigmf(metaIn: unknown, opts: SigmfOptions = {}): SigmfDescr
     }
   }
   if (!isObj(meta)) throw bad('metadata must be a JSON object');
-  const g = meta['global'];
+  const g = meta.global;
   if (!isObj(g)) throw bad("required object 'global' is missing");
-  const caps = meta['captures'];
+  const caps = meta.captures;
   if (!Array.isArray(caps)) throw bad("required array 'captures' is missing");
-  const annotations = meta['annotations'] === undefined ? [] : meta['annotations'];
+  const annotations = meta.annotations === undefined ? [] : meta.annotations;
   if (!Array.isArray(annotations)) throw bad("'annotations' must be an array");
 
   const version = g['core:version'];
@@ -128,8 +129,8 @@ export function parseSigmf(metaIn: unknown, opts: SigmfOptions = {}): SigmfDescr
   if (exts !== undefined) {
     if (!Array.isArray(exts)) throw bad('core:extensions must be an array');
     for (const e of exts) {
-      if (!isObj(e) || typeof e['name'] !== 'string') throw bad('each extension needs a name');
-      if (e['optional'] === false) throw unsupported(`required extension '${e['name']}' is not supported`);
+      if (!isObj(e) || typeof e.name !== 'string') throw bad('each extension needs a name');
+      if (e.optional === false) throw unsupported(`required extension '${e.name}' is not supported`);
     }
   }
 
@@ -161,7 +162,8 @@ export function parseSigmf(metaIn: unknown, opts: SigmfOptions = {}): SigmfDescr
     if (!isCount(ss)) throw bad(`captures[${i}] needs an integer core:sample_start >= 0`);
     if (ss <= prevSs) throw bad(`captures[${i}] core:sample_start must ascend strictly`);
     const f = c['core:frequency'];
-    if (f !== undefined && (typeof f !== 'number' || !Number.isFinite(f))) throw bad(`captures[${i}] core:frequency must be a finite number`);
+    if (f !== undefined && (typeof f !== 'number' || !Number.isFinite(f)))
+      throw bad(`captures[${i}] core:frequency must be a finite number`);
     const gi = c['core:global_index'] === undefined ? ss : c['core:global_index'];
     if (!isCount(gi)) throw bad(`captures[${i}] core:global_index must be a non-negative integer`);
     let lost = 0n;
@@ -198,27 +200,45 @@ export function parseSigmf(metaIn: unknown, opts: SigmfOptions = {}): SigmfDescr
   }
 
   const metaStrings: Record<string, string> = {};
-  for (const k of ['core:hw', 'core:recorder', 'core:author', 'core:description', 'core:license']) if (typeof g[k] === 'string') metaStrings[k] = g[k] as string;
+  for (const k of ['core:hw', 'core:recorder', 'core:author', 'core:description', 'core:license'])
+    if (typeof g[k] === 'string') metaStrings[k] = g[k] as string;
   const first = segs[0]!;
   const prov: SourceProvenance = {
-    kind: 'sigmf', sigmfVersion: version, meta: metaStrings,
+    kind: 'sigmf',
+    sigmfVersion: version,
+    meta: metaStrings,
     ...(inferred ? { inferred: true } : {}),
     ...(mismatches.length ? { clockMismatchNs: mismatches } : {}),
     ...(Array.isArray(exts) && exts.length ? { extensions: exts } : {}),
   };
   const info: SourceInfo = {
-    format, sampleRateHz: rate, centerFrequencyHz: first.centerFrequencyHz, centerFrequencyKnown: first.centerFrequencyHz !== null,
+    format,
+    sampleRateHz: rate,
+    centerFrequencyHz: first.centerFrequencyHz,
+    centerFrequencyKnown: first.centerFrequencyHz !== null,
     ...(first.datetimeNs !== null ? { originNs: first.datetimeNs - nsOfSamples(first.startSample, rate) } : {}),
     label: 'sigmf',
     calibration: { state: 'uncalibrated' },
     capabilities: { live: false, seekable: true, retunable: false, finite: true, exactLossCounts: true },
     provenance: prov,
   };
-  return { format, sampleRateHz: rate, offset, segments: segs, info, sha512: typeof sha === 'string' ? sha.toLowerCase() : null, metadataOnly: g['core:metadata_only'] === true, annotations };
+  return {
+    format,
+    sampleRateHz: rate,
+    offset,
+    segments: segs,
+    info,
+    sha512: typeof sha === 'string' ? sha.toLowerCase() : null,
+    metadataOnly: g['core:metadata_only'] === true,
+    annotations,
+  };
 }
 
 export class SigmfSource extends RunSource {
-  constructor(cfg: ConstructorParameters<typeof RunSource>[0], readonly description: SigmfDescription) {
+  constructor(
+    cfg: ConstructorParameters<typeof RunSource>[0],
+    readonly description: SigmfDescription,
+  ) {
     super(cfg);
   }
   get segments(): readonly SigmfSegment[] {
@@ -231,7 +251,11 @@ export class SigmfSource extends RunSource {
 }
 
 /** In-memory or already-opened parts: metadata (text or object) plus dataset bytes. */
-export function createSigmfSourceFromParts(meta: unknown, data: string | URL | Blob | Uint8Array | ByteSource | undefined, opts: SigmfOptions = {}): SigmfSource {
+export function createSigmfSourceFromParts(
+  meta: unknown,
+  data: string | URL | Blob | Uint8Array | ByteSource | undefined,
+  opts: SigmfOptions = {},
+): SigmfSource {
   const d = parseSigmf(meta, opts);
   const bps = bytesPerSample(d.format);
   const reader = data === undefined ? null : toByteSource(data);
@@ -241,12 +265,17 @@ export function createSigmfSourceFromParts(meta: unknown, data: string | URL | B
     if (opts.verifySha512 === true) {
       if (d.sha512 === null) throw bad('verifySha512 asked but the metadata has no core:sha512');
       const got = await reader.sha512();
-      if (got !== d.sha512) throw new DspError('SourceFailed', `SigMF: dataset SHA-512 mismatch (metadata ${d.sha512.slice(0, 16)}..., file ${got.slice(0, 16)}...)`);
+      if (got !== d.sha512)
+        throw new DspError(
+          'SourceFailed',
+          `SigMF: dataset SHA-512 mismatch (metadata ${d.sha512.slice(0, 16)}..., file ${got.slice(0, 16)}...)`,
+        );
     }
     const size = await reader.size();
     const total = Math.floor(size / bps);
     const rem = size - total * bps;
-    if (rem !== 0 && opts.allowTruncated !== true) throw new DspError('SourceFailed', `SigMF: truncated IQ pair: ${rem} trailing byte(s) after ${total} whole samples`);
+    if (rem !== 0 && opts.allowTruncated !== true)
+      throw new DspError('SourceFailed', `SigMF: truncated IQ pair: ${rem} trailing byte(s) after ${total} whole samples`);
     const runs: Run[] = [];
     d.segments.forEach((s, i) => {
       const end = i + 1 < d.segments.length ? d.segments[i + 1]!.sampleStart : total;
@@ -264,7 +293,10 @@ export function createSigmfSourceFromParts(meta: unknown, data: string | URL | B
   };
   return new SigmfSource(
     {
-      info: d.info, format: d.format, frameSamples: opts.frameSamples ?? 4096, plan,
+      info: d.info,
+      format: d.format,
+      frameSamples: opts.frameSamples ?? 4096,
+      plan,
       async produce(run, off, n) {
         const bytes = await (reader as ByteSource).read((run.dataPos + off) * bps, n * bps);
         if (bytes.length !== n * bps) throw new DspError('SourceFailed', 'SigMF: dataset ended before the expected sample count');
@@ -279,7 +311,11 @@ export function createSigmfSourceFromParts(meta: unknown, data: string | URL | B
 }
 
 /** `createSigmfSource(meta, data?)`: reads the metadata first (async), so unlike API.md 2.3 this returns a Promise. */
-export async function createSigmfSource(meta: string | URL | Blob, data?: string | URL | Blob | Uint8Array | ByteSource, opts: SigmfOptions = {}): Promise<SigmfSource> {
+export async function createSigmfSource(
+  meta: string | URL | Blob,
+  data?: string | URL | Blob | Uint8Array | ByteSource,
+  opts: SigmfOptions = {},
+): Promise<SigmfSource> {
   let text: string;
   let dataIn = data;
   if (typeof meta === 'string' || meta instanceof URL) {

@@ -1,6 +1,6 @@
 import { WasmBackend, type WasmPipeline } from '@rftk/dsp-wasm';
-import { RingConsumer } from './ring.js';
 import type { FromWorker, ToWorker, WorkerInit } from './protocol.js';
+import { RingConsumer } from './ring.js';
 
 /** What a Worker global (or a worker_threads port wrapped by the caller) provides. */
 export interface WorkerPort {
@@ -30,7 +30,13 @@ export function runWorker(port: WorkerPort, isolated: boolean): void {
     stopped = true;
     pipe?.dispose();
     pipe = null;
-    port.postMessage({ type: 'stopped', reason, processedFrames, processedSamples: processedSamples.toString(), ...(message ? { message } : {}) });
+    port.postMessage({
+      type: 'stopped',
+      reason,
+      processedFrames,
+      processedSamples: processedSamples.toString(),
+      ...(message ? { message } : {}),
+    });
   };
 
   const handle = async (bytes: Uint8Array, start: bigint, samples: number) => {
@@ -43,7 +49,18 @@ export function runWorker(port: WorkerPort, isolated: boolean): void {
       const seq = outSeq++;
       const skip = init.debug?.skipOutputEvery;
       if (skip && (seq + 1) % skip === 0) continue; // fault injection: output produced but never delivered
-      port.postMessage({ type: 'spectrum', outSeq: seq, segment: f.segment.toString(), first: f.firstSample.toString(), last: f.lastSample.toString(), framesAveraged: f.framesAveraged, dbfs: f.dbfs.buffer as ArrayBuffer }, [f.dbfs.buffer]);
+      port.postMessage(
+        {
+          type: 'spectrum',
+          outSeq: seq,
+          segment: f.segment.toString(),
+          first: f.firstSample.toString(),
+          last: f.lastSample.toString(),
+          framesAveraged: f.framesAveraged,
+          dbfs: f.dbfs.buffer as ArrayBuffer,
+        },
+        [f.dbfs.buffer],
+      );
     }
     const crash = init.debug?.crashAfterFrames;
     if (crash && processedFrames >= crash) throw new Error('injected worker crash');
@@ -71,13 +88,25 @@ export function runWorker(port: WorkerPort, isolated: boolean): void {
       try {
         if (m.type === 'init') {
           init = m.init;
-          const be = await WasmBackend.load(init.variant, new Uint8Array(init.wasmBytes), init.expectedSha256 ? { expectedSha256: init.expectedSha256 } : {});
+          const be = await WasmBackend.load(
+            init.variant,
+            new Uint8Array(init.wasmBytes),
+            init.expectedSha256 ? { expectedSha256: init.expectedSha256 } : {},
+          );
           pipe = be.createPipeline({ ...init.pipeline, blockSamples: 4096 });
           if (init.mode === 'sab') {
             if (!init.ring) throw new Error("mode 'sab' needs a ring");
             ring = new RingConsumer(init.ring);
           }
-          port.postMessage({ type: 'ready', abi: be.capabilities.abi, variant: be.variant, simd: be.simd, buildInfo: be.buildInfo, sha256: be.sha256, isolated });
+          port.postMessage({
+            type: 'ready',
+            abi: be.capabilities.abi,
+            variant: be.variant,
+            simd: be.simd,
+            buildInfo: be.buildInfo,
+            sha256: be.sha256,
+            isolated,
+          });
           if (ring) void ringLoop().catch((e) => finish('error', String(e)));
         } else if (m.type === 'iq') {
           if (!pipe || !init) return;

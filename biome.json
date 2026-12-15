@@ -1,7 +1,40 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 140 },
-  "javascript": { "formatter": { "quoteStyle": "single" } },
-  "files": { "includes": ["src/**", "test/**", "validation/lib/**", "scripts/**", "!src/propagation/p676-13-tables.ts"] },
-  "linter": { "rules": { "recommended": true, "style": { "noNonNullAssertion": "off" } } }
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 140
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "files": {
+    "includes": [
+      "src/**",
+      "test/**",
+      "validation/lib/**",
+      "scripts/**",
+      "packages/*/src/**",
+      "packages/*/test/**",
+      "packages/*/scripts/**",
+      "packages/*/vitest.config.ts",
+      "examples/dsp/**/*.ts",
+      "examples/dsp-browser/*.ts",
+      "examples/dsp-browser/*.mjs",
+      "!src/propagation/p676-13-tables.ts",
+      "!**/dist",
+      "!**/pkg",
+      "!**/node_modules"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "recommended": true,
+      "style": {
+        "noNonNullAssertion": "off"
+      }
+    }
+  }
 }

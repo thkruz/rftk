@@ -1,7 +1,7 @@
+import { type CalibrationInfo, DspError, type IqFrame, type StreamEvent } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
-import { DspError, type CalibrationInfo, type IqFrame, type StreamEvent } from '@rftk/dsp-types';
-import { MemorySource, compileReceiver, type ReceiverOptions, type ReceiverOutput, type Source } from '../src/index.js';
 import { buildGraph, loadExpect, loadRawCs16 } from '../../../examples/dsp/demo-lib.js';
+import { compileReceiver, MemorySource, type ReceiverOptions, type ReceiverOutput, type Source } from '../src/index.js';
 import { tamper } from './api-helpers.js';
 
 const e = loadExpect();
@@ -9,7 +9,11 @@ const graph = buildGraph(e);
 const raw = loadRawCs16(e.recording.file);
 const BASE = BigInt(e.recording.startSample);
 const mk = (centerFrequencyHz: number | null, hardware?: Record<string, number>): Source =>
-  new MemorySource(raw, { format: 'cs16', sampleRateHz: e.graph.sampleRateHz, centerFrequencyHz }, { startSample: BASE, frameSamples: 1000, ...(hardware ? { identity: { hardware, device: 'test-sdr', serial: 'T1' } } : {}) });
+  new MemorySource(
+    raw,
+    { format: 'cs16', sampleRateHz: e.graph.sampleRateHz, centerFrequencyHz },
+    { startSample: BASE, frameSamples: 1000, ...(hardware ? { identity: { hardware, device: 'test-sdr', serial: 'T1' } } : {}) },
+  );
 const info = (c: number | null) => ({ format: 'cs16' as const, sampleRateHz: e.graph.sampleRateHz, centerFrequencyHz: c });
 const record = (over: Partial<Extract<CalibrationInfo, { state: 'calibrated' }>> = {}): CalibrationInfo => ({
   state: 'calibrated',
@@ -28,7 +32,9 @@ const record = (over: Partial<Extract<CalibrationInfo, { state: 'calibrated' }>>
   ...over,
 });
 const run = async (src: Source, cal?: CalibrationInfo, extra: Partial<ReceiverOptions> = {}) =>
-  compileReceiver(graph, src.info, { ...(cal ? { calibration: cal } : {}), now: () => new Date('2026-12-14T00:00:00Z'), ...extra }).run(src);
+  compileReceiver(graph, src.info, { ...(cal ? { calibration: cal } : {}), now: () => new Date('2026-12-14T00:00:00Z'), ...extra }).run(
+    src,
+  );
 
 /** Every property name reachable from the value. */
 function keys(v: unknown, out = new Set<string>(), seen = new Set<unknown>()): Set<string> {
@@ -41,7 +47,9 @@ function keys(v: unknown, out = new Set<string>(), seen = new Set<unknown>()): S
   return out;
 }
 const hasDbm = (o: unknown) => [...keys(o)].some((k) => /dbm/i.test(k));
-const states = (os: ReceiverOutput[]) => [...new Set(os.map((o) => (o.calibration.state === 'out-of-validity' ? `out:${o.calibration.reason}` : o.calibration.state)))];
+const states = (os: ReceiverOutput[]) => [
+  ...new Set(os.map((o) => (o.calibration.state === 'out-of-validity' ? `out:${o.calibration.reason}` : o.calibration.state))),
+];
 
 describe('calibration provenance', () => {
   it('no record: dBFS only, no dBm anywhere, centre stays unknown', async () => {
@@ -67,7 +75,14 @@ describe('calibration provenance', () => {
       ['centre outside', record(), mk(433e6, { gainDb: 20 }), 'out:center-frequency'],
       ['gain differs', record(), mk(150e6, { gainDb: 30 }), 'out:gain-changed'],
       ['gain not reported', record(), mk(150e6), 'out:hardware-unknown'],
-      ['expired', record({ provenance: { ...(record() as Extract<CalibrationInfo, { state: 'calibrated' }>).provenance, expiresUtc: '2026-12-01T00:00:00Z' } }), mk(150e6, { gainDb: 20 }), 'out:expired'],
+      [
+        'expired',
+        record({
+          provenance: { ...(record() as Extract<CalibrationInfo, { state: 'calibrated' }>).provenance, expiresUtc: '2026-12-01T00:00:00Z' },
+        }),
+        mk(150e6, { gainDb: 20 }),
+        'out:expired',
+      ],
     ];
     for (const [name, cal, src, state] of cases) {
       const { outputs, result } = await run(src, cal);
@@ -79,7 +94,9 @@ describe('calibration provenance', () => {
       expect(hasDbm(result), name).toBe(false);
     }
     // sample rate outside the record's range
-    const narrow = record({ validity: { centerFrequencyHz: { min: 100e6, max: 200e6 }, sampleRateHz: { min: 1, max: 1000 }, hardware: { gainDb: 20 } } });
+    const narrow = record({
+      validity: { centerFrequencyHz: { min: 100e6, max: 200e6 }, sampleRateHz: { min: 1, max: 1000 }, hardware: { gainDb: 20 } },
+    });
     const { outputs } = await run(mk(150e6, { gainDb: 20 }), narrow);
     expect(states(outputs)).toEqual(['out:sample-rate']);
   });
@@ -100,9 +117,12 @@ describe('calibration provenance', () => {
     expect(result.calibration.state).toBe('applied');
   });
   it('a gain-change event revokes the record from that point on; a retune to a covered centre keeps it', async () => {
-    const withEvent = (ev: StreamEvent, at: number) => tamper(mk(150e6, { gainDb: 20 }), (f: IqFrame, i) => (i === at ? { ...f, events: [ev] } : f));
+    const withEvent = (ev: StreamEvent, at: number) =>
+      tamper(mk(150e6, { gainDb: 20 }), (f: IqFrame, i) => (i === at ? { ...f, events: [ev] } : f));
     const gain = await run(withEvent({ kind: 'gain-change', hardware: { gainDb: 40 } }, 9), record());
-    expect(gain.outputs.map((o) => o.calibration.state)).toEqual(['applied', 'out-of-validity', 'out-of-validity'].slice(0, gain.outputs.length));
+    expect(gain.outputs.map((o) => o.calibration.state)).toEqual(
+      ['applied', 'out-of-validity', 'out-of-validity'].slice(0, gain.outputs.length),
+    );
     expect(gain.outputs.at(-1)!.calibration).toEqual({ state: 'out-of-validity', reason: 'gain-changed' });
     const retuneOut = await run(withEvent({ kind: 'retune', centerFrequencyHz: 433e6 }, 9), record());
     expect(retuneOut.outputs.at(-1)!.calibration).toEqual({ state: 'out-of-validity', reason: 'center-frequency' });
@@ -133,7 +153,11 @@ describe('calibration provenance', () => {
     expect(code(good)).toBe('none');
   });
   it('never invents RF centre, loss count, timestamp or uncertainty when the source gives none', async () => {
-    const f = new MemorySource(raw, info(null), { startSample: BASE, frameSamples: 1000, gaps: [{ atSample: 12000, dropSamples: 777, announce: 'unknown' }] });
+    const f = new MemorySource(raw, info(null), {
+      startSample: BASE,
+      frameSamples: 1000,
+      gaps: [{ atSample: 12000, dropSamples: 777, announce: 'unknown' }],
+    });
     const { outputs, result } = await run(f);
     for (const o of outputs) {
       expect(o.centerFrequencyHz).toBeNull();

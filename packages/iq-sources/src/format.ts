@@ -11,20 +11,28 @@ export function rint(x: number): number {
 
 export function allocate(format: IqFormat, samples: number): IqData {
   switch (format) {
-    case 'cf32': return new Float32Array(2 * samples);
-    case 'cs16': return new Int16Array(2 * samples);
-    case 'cs8': return new Int8Array(2 * samples);
-    case 'cu8': return new Uint8Array(2 * samples);
+    case 'cf32':
+      return new Float32Array(2 * samples);
+    case 'cs16':
+      return new Int16Array(2 * samples);
+    case 'cs8':
+      return new Int8Array(2 * samples);
+    case 'cu8':
+      return new Uint8Array(2 * samples);
   }
 }
 
 /** Encodes a full-scale float component: rint(128 x) clipped, rint(32768 x) clipped, rint(127.5 + 127.5 x) clipped. */
 export function encodeComponent(format: IqFormat, x: number): number {
   switch (format) {
-    case 'cf32': return x;
-    case 'cs16': return Math.min(32767, Math.max(-32768, rint(32768 * x)));
-    case 'cs8': return Math.min(127, Math.max(-128, rint(128 * x)));
-    case 'cu8': return Math.min(255, Math.max(0, rint(127.5 + 127.5 * x)));
+    case 'cf32':
+      return x;
+    case 'cs16':
+      return Math.min(32767, Math.max(-32768, rint(32768 * x)));
+    case 'cs8':
+      return Math.min(127, Math.max(-128, rint(128 * x)));
+    case 'cu8':
+      return Math.min(255, Math.max(0, rint(127.5 + 127.5 * x)));
   }
 }
 
@@ -35,10 +43,18 @@ export function decodeBytes(format: IqFormat, bytes: Uint8Array): IqData {
   const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const out = allocate(format, comps / 2);
   switch (format) {
-    case 'cf32': for (let i = 0; i < comps; i++) (out as Float32Array)[i] = dv.getFloat32(4 * i, true); break;
-    case 'cs16': for (let i = 0; i < comps; i++) (out as Int16Array)[i] = dv.getInt16(2 * i, true); break;
-    case 'cs8': for (let i = 0; i < comps; i++) (out as Int8Array)[i] = dv.getInt8(i); break;
-    case 'cu8': (out as Uint8Array).set(bytes); break;
+    case 'cf32':
+      for (let i = 0; i < comps; i++) (out as Float32Array)[i] = dv.getFloat32(4 * i, true);
+      break;
+    case 'cs16':
+      for (let i = 0; i < comps; i++) (out as Int16Array)[i] = dv.getInt16(2 * i, true);
+      break;
+    case 'cs8':
+      for (let i = 0; i < comps; i++) (out as Int8Array)[i] = dv.getInt8(i);
+      break;
+    case 'cu8':
+      (out as Uint8Array).set(bytes);
+      break;
   }
   return out;
 }

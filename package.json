@@ -27,7 +27,7 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "lint": "biome check src test validation/lib scripts",
+    "lint": "biome check src test validation/lib scripts packages examples",
     "test": "vitest run",
     "report": "tsx scripts/accuracy-report.ts",
     "verify:pack": "node scripts/verify-pack.mjs",

@@ -1,10 +1,18 @@
-import { mkdir, mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
 import { DspError, type IqFrame } from '@rftk/dsp-types';
-import { MemorySource, compileReceiver, sha256Hex, syntheticToneSource } from '../src/index.js';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  buildGraph,
+  CONFORMANCE_DIR,
+  compareSpectra,
+  flatSpectra,
+  loadExpect,
+  loadRawCs16,
+  tonesOf,
+} from '../../../examples/dsp/demo-lib.js';
+import { compileReceiver, MemorySource, syntheticToneSource } from '../src/index.js';
 import { FixtureSource, writeFixture } from '../src/sources/fixture.js';
-import { CONFORMANCE_DIR, buildGraph, compareSpectra, flatSpectra, loadExpect, loadRawCs16, tonesOf } from '../../../examples/dsp/demo-lib.js';
 
 const e = loadExpect();
 const graph = buildGraph(e);
@@ -28,7 +36,15 @@ const failCode = async (fn: () => Promise<unknown>): Promise<string> => {
   }
   return 'no error';
 };
-const synthetic = () => syntheticToneSource({ format: 'cs16', sampleRateHz: e.graph.sampleRateHz, samples: e.recording.samples, tones: tonesOf(e), startSample: BASE, frameSamples: 1000 });
+const synthetic = () =>
+  syntheticToneSource({
+    format: 'cs16',
+    sampleRateHz: e.graph.sampleRateHz,
+    samples: e.recording.samples,
+    tones: tonesOf(e),
+    startSample: BASE,
+    frameSamples: 1000,
+  });
 
 describe('sources', () => {
   it('the fixture reader reads the recorded file, checks its hash and reports what the sidecar says (centre unknown stays null)', async () => {
@@ -72,7 +88,11 @@ describe('sources', () => {
     })();
   });
   it('a memory source restarts from the beginning on every frames() call, with a stable hash', async () => {
-    const m = new MemorySource(Int8Array.from([1, 2, 3, 4, 5, 6]), { format: 'cs8', sampleRateHz: 1000, centerFrequencyHz: null }, { frameSamples: 2 });
+    const m = new MemorySource(
+      Int8Array.from([1, 2, 3, 4, 5, 6]),
+      { format: 'cs8', sampleRateHz: 1000, centerFrequencyHz: null },
+      { frameSamples: 2 },
+    );
     const run = async () => {
       const out: number[] = [];
       for await (const f of m.frames()) out.push(f.count, Number(f.startSample));
@@ -85,8 +105,12 @@ describe('sources', () => {
   it('rejects bad gap specs, a corrupt file, a wrong hash and a missing sidecar', async () => {
     const d = await mk();
     const info = { format: 'cs8' as const, sampleRateHz: 1000, centerFrequencyHz: null };
-    expect(() => new MemorySource(new Int8Array(20), info, { gaps: [{ atSample: 8, dropSamples: 5, announce: 'known' }] })).toThrow(/outside/);
-    expect(() => new MemorySource(new Int8Array(20), info, { gaps: [{ atSample: 0, dropSamples: 0, announce: 'known' }] })).toThrow(DspError);
+    expect(() => new MemorySource(new Int8Array(20), info, { gaps: [{ atSample: 8, dropSamples: 5, announce: 'known' }] })).toThrow(
+      /outside/,
+    );
+    expect(() => new MemorySource(new Int8Array(20), info, { gaps: [{ atSample: 0, dropSamples: 0, announce: 'known' }] })).toThrow(
+      DspError,
+    );
     const side = { format: 'cs16', sampleRateHz: 48000, centerFrequencyHz: null };
     await writeFile(join(d, 'odd.bin'), new Uint8Array(7));
     await writeFile(join(d, 'odd.json'), JSON.stringify({ schema: 'rftk-dsp-fixture/1', ...side }));
@@ -104,8 +128,14 @@ describe('sources', () => {
   });
   it('writeFixture then FixtureSource round-trips the bytes, the hash and the stream start', async () => {
     const d = await mk();
-    const data = Int16Array.from({ length: 200 }, (_, i) => (i * 37) % 2000 - 1000);
-    const side = await writeFixture(join(d, 'rt.cs16'), data, { format: 'cs16', sampleRateHz: 8000, centerFrequencyHz: 433.92e6, startSample: '4294967296', label: 'rt' });
+    const data = Int16Array.from({ length: 200 }, (_, i) => ((i * 37) % 2000) - 1000);
+    const side = await writeFixture(join(d, 'rt.cs16'), data, {
+      format: 'cs16',
+      sampleRateHz: 8000,
+      centerFrequencyHz: 433.92e6,
+      startSample: '4294967296',
+      label: 'rt',
+    });
     const f = await FixtureSource.open(join(d, 'rt.cs16'));
     expect(f.inputSha256).toBe(side.sha256);
     expect(f.info.centerFrequencyHz).toBe(433.92e6);

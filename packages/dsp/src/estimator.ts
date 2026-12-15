@@ -168,7 +168,16 @@ function newtonPeak(rr: Float64Array, ri: Float64Array, w: Float64Array, f0: num
 }
 
 /** Residual x - sum a_k exp(j 2 pi f_k (i - ref)); returns its energy. Tones with index reference `ref` (centred or zero). */
-function residual(xr: Float64Array, xi: Float64Array, f: Float64Array, ar: Float64Array, ai: Float64Array, ref: number, outR: Float64Array, outI: Float64Array): number {
+function residual(
+  xr: Float64Array,
+  xi: Float64Array,
+  f: Float64Array,
+  ar: Float64Array,
+  ai: Float64Array,
+  ref: number,
+  outR: Float64Array,
+  outI: Float64Array,
+): number {
   const n = xr.length;
   const k = f.length;
   let cost = 0;
@@ -196,7 +205,8 @@ function residual(xr: Float64Array, xi: Float64Array, f: Float64Array, ar: Float
  * The tones must be present in the data: an unmodelled tone near a modelled one biases the result (see ESTIMATOR.md).
  */
 export function estimateTones(iq: Float32Array, count: number): ToneEstimate {
-  if (!Number.isInteger(count) || count < 1 || count > MAX_TONES) throw new DspError('InvalidParameter', `tone count must be an integer in 1..${MAX_TONES}, got ${count}`);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_TONES)
+    throw new DspError('InvalidParameter', `tone count must be an integer in 1..${MAX_TONES}, got ${count}`);
   if (iq.length % 2 !== 0) throw new DspError('MalformedFrame', 'interleaved IQ must hold whole complex samples');
   const n = iq.length / 2;
   if (n < 16 * count) throw new DspError('InvalidParameter', `need at least ${16 * count} samples for ${count} tone(s), got ${n}`);
@@ -392,7 +402,8 @@ export function estimateTones(iq: Float32Array, count: number): ToneEstimate {
         break;
       }
     }
-    for (let q = 0; q < k; q++) if (!Number.isFinite(f[q] as number) || !Number.isFinite(ar[q] as number) || !Number.isFinite(ai[q] as number)) usable = false;
+    for (let q = 0; q < k; q++)
+      if (!Number.isFinite(f[q] as number) || !Number.isFinite(ar[q] as number) || !Number.isFinite(ai[q] as number)) usable = false;
   }
   if (!usable) {
     // joint stage failed numerically: return the coarse frequencies with least-squares-free zero amplitudes flagged unconverged
@@ -437,7 +448,8 @@ export function packEstimate(e: ToneEstimate): Float64Array {
 }
 
 export function unpackEstimate(w: Float64Array, count: number): ToneEstimate {
-  if (w.length !== 3 * count + 2) throw new DspError('MalformedFrame', `estimator result has ${w.length} values, expected ${3 * count + 2}`);
+  if (w.length !== 3 * count + 2)
+    throw new DspError('MalformedFrame', `estimator result has ${w.length} values, expected ${3 * count + 2}`);
   return {
     estimator: 'joint-ml',
     freqsCyclesPerSample: w.slice(0, count),

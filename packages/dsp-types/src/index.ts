@@ -179,9 +179,19 @@ export interface EndReport {
 
 // ---- errors ----------------------------------------------------------------------------------------------------------
 export type DspErrorCode =
-  | 'InvalidGraph' | 'InvalidParameter' | 'UnsupportedFormat' | 'UnsupportedOperation' | 'MalformedFrame'
-  | 'BackendUnavailable' | 'BackendIncompatible' | 'ResourceLimitExceeded' | 'ExperimentalConfiguration'
-  | 'ReconfigurationRequired' | 'SourceFailed' | 'Disposed' | 'InternalError';
+  | 'InvalidGraph'
+  | 'InvalidParameter'
+  | 'UnsupportedFormat'
+  | 'UnsupportedOperation'
+  | 'MalformedFrame'
+  | 'BackendUnavailable'
+  | 'BackendIncompatible'
+  | 'ResourceLimitExceeded'
+  | 'ExperimentalConfiguration'
+  | 'ReconfigurationRequired'
+  | 'SourceFailed'
+  | 'Disposed'
+  | 'InternalError';
 
 export class DspError extends Error {
   readonly code: DspErrorCode;
@@ -196,7 +206,9 @@ export class DspError extends Error {
 
 // ---- reversible bigint serialisation ---------------------------------------------------------------------------------
 /** A bigint is written as `{"$bigint":"<decimal>"}`: an object, so it cannot collide with any plain string value. */
-export interface TaggedBigint { $bigint: string }
+export interface TaggedBigint {
+  $bigint: string;
+}
 
 export function tagBigint(v: bigint): TaggedBigint {
   return { $bigint: v.toString(10) };

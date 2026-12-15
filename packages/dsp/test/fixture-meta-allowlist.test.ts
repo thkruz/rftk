@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { emitResults, RECEIVER_META, receiverMeta, type FixtureManifest } from '../../../examples/dsp/fixture-results.js';
+import { emitResults, type FixtureManifest, RECEIVER_META, receiverMeta } from '../../../examples/dsp/fixture-results.js';
 
 const dir = new URL('../../../research/dsp-engine/reference/fixtures/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('manifest.json', dir), 'utf8')) as FixtureManifest;
@@ -9,7 +9,17 @@ const allowed = new Set<string>(RECEIVER_META);
 
 describe('fixture emitter receives only receiver-side meta', () => {
   it('does not allowlist an answer field', () => {
-    for (const k of ['n_symbols', 'symbol_rate_hz', 'noise_var', 'freq_offset_hz', 'initial_phase_rad', 'mod_index', 'isi_power', 'steps', 'drops']) {
+    for (const k of [
+      'n_symbols',
+      'symbol_rate_hz',
+      'noise_var',
+      'freq_offset_hz',
+      'initial_phase_rad',
+      'mod_index',
+      'isi_power',
+      'steps',
+      'drops',
+    ]) {
       expect(allowed.has(k), k).toBe(false);
     }
   });

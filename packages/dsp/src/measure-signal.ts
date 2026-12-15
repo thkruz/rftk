@@ -35,12 +35,24 @@ export function measureTonePhase(backend: BackendId, iq: Float32Array): { freqCp
 
 export function measureAm(backend: BackendId, iq: Float32Array): AmMeasurement {
   const v = measureSignal(backend, MEASURE_KIND.am, iq);
-  return { carrierCps: v[0] as number, carrierDbfs: v[1] as number, modIndex: v[2] as number, modFreqCps: v[3] as number, sidebandDbc: v[4] as number };
+  return {
+    carrierCps: v[0] as number,
+    carrierDbfs: v[1] as number,
+    modIndex: v[2] as number,
+    modFreqCps: v[3] as number,
+    sidebandDbc: v[4] as number,
+  };
 }
 
 export function measureFm(backend: BackendId, iq: Float32Array): FmMeasurement {
   const v = measureSignal(backend, MEASURE_KIND.fm, iq);
-  return { carrierCps: v[0] as number, modFreqCps: v[1] as number, peakDeviationCps: v[2] as number, beta: v[3] as number, linesDbfs: Array.from(v.subarray(4, 15)) };
+  return {
+    carrierCps: v[0] as number,
+    modFreqCps: v[1] as number,
+    peakDeviationCps: v[2] as number,
+    beta: v[3] as number,
+    linesDbfs: Array.from(v.subarray(4, 15)),
+  };
 }
 
 export function measureJumps(backend: BackendId, iq: Float32Array, thresholdRad = 0): Jump[] {
@@ -51,7 +63,13 @@ export function measureJumps(backend: BackendId, iq: Float32Array, thresholdRad 
 
 export function measureDigital(backend: BackendId, iq: Float32Array, cfg: DigitalConfig): DigitalMeasurement {
   const v = measureSignal(backend, MEASURE_KIND.digital, iq, packDigitalConfig(cfg));
-  return { symbolRateCps: v[0] as number, nSymbols: v[1] as number, evmRms: v[2] as number, bitErrors: v[3] as number, ber: v[4] as number };
+  return {
+    symbolRateCps: v[0] as number,
+    nSymbols: v[1] as number,
+    evmRms: v[2] as number,
+    bitErrors: v[3] as number,
+    ber: v[4] as number,
+  };
 }
 
 export function measureQpskCarrier(backend: BackendId, iq: Float32Array, cfg: DigitalConfig): { freqCps: number; phaseOffsetRad: number } {

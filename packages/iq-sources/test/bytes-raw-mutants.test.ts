@@ -3,9 +3,18 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { afterAll, describe, expect, it } from 'vitest';
 import { DspError } from '@rftk/dsp-types';
-import { blobSource, checkCentre, checkRate, createFileSource, memorySource, pathSource, toByteSource, type ByteSource } from '../src/index.js';
+import { afterAll, describe, expect, it } from 'vitest';
+import {
+  type ByteSource,
+  blobSource,
+  checkCentre,
+  checkRate,
+  createFileSource,
+  memorySource,
+  pathSource,
+  toByteSource,
+} from '../src/index.js';
 import { code, collector, drain } from './util.js';
 
 const dir = 'D:/code/tmp/rftk-audit/mutcov/iq-bytes';
@@ -19,10 +28,13 @@ describe('byte sources', () => {
   const sources: Array<[string, () => ByteSource]> = [
     ['memory', () => memorySource(bytes)],
     ['blob', () => blobSource(new Blob([bytes as BlobPart]))],
-    ['path', () => {
-      writeFileSync(`${dir}/b.bin`, bytes);
-      return pathSource(`${dir}/b.bin`);
-    }],
+    [
+      'path',
+      () => {
+        writeFileSync(`${dir}/b.bin`, bytes);
+        return pathSource(`${dir}/b.bin`);
+      },
+    ],
   ];
   for (const [name, make] of sources) {
     it(`${name}: size, ranged reads, short read at the end, digest`, async () => {
@@ -51,7 +63,10 @@ describe('byte sources', () => {
     expect(await fromUrl.size()).toBe(big.length);
     await fromUrl.close();
     const missing = pathSource(`${dir}/nope.bin`);
-    await expect(missing.size()).rejects.toMatchObject({ code: 'SourceFailed', message: expect.stringContaining(`cannot open ${dir}/nope.bin: `) });
+    await expect(missing.size()).rejects.toMatchObject({
+      code: 'SourceFailed',
+      message: expect.stringContaining(`cannot open ${dir}/nope.bin: `),
+    });
   });
   it('toByteSource picks the right adapter and passes a ByteSource through', async () => {
     const mem = toByteSource(bytes);
@@ -81,7 +96,8 @@ describe('option checks', () => {
     expect(checkCentre(0)).toBe(0);
     expect(checkCentre(-5)).toBe(-5);
     expect(checkCentre(1e9)).toBe(1e9);
-    for (const v of [Number.NaN, Number.POSITIVE_INFINITY, '1', {}]) expect(() => checkCentre(v)).toThrow('centerFrequencyHz must be a finite number or null');
+    for (const v of [Number.NaN, Number.POSITIVE_INFINITY, '1', {}])
+      expect(() => checkCentre(v)).toThrow('centerFrequencyHz must be a finite number or null');
   });
 });
 
@@ -90,12 +106,20 @@ describe('raw file source', () => {
   it('reports what it knows and what it does not', () => {
     const s = createFileSource(cu8(4), { format: 'cu8', sampleRateHz: 1000 });
     expect(s.info).toEqual({
-      format: 'cu8', sampleRateHz: 1000, centerFrequencyHz: null, centerFrequencyKnown: false, calibration: { state: 'uncalibrated' },
-      capabilities: { live: false, seekable: true, retunable: false, finite: true, exactLossCounts: true }, provenance: { kind: 'raw-file' },
+      format: 'cu8',
+      sampleRateHz: 1000,
+      centerFrequencyHz: null,
+      centerFrequencyKnown: false,
+      calibration: { state: 'uncalibrated' },
+      capabilities: { live: false, seekable: true, retunable: false, finite: true, exactLossCounts: true },
+      provenance: { kind: 'raw-file' },
     });
     const c = createFileSource(cu8(4), { format: 'cu8', sampleRateHz: 1000, centerFrequencyHz: 0 });
     expect(c.info).toMatchObject({ centerFrequencyHz: 0, centerFrequencyKnown: true });
-    expect(createFileSource(cu8(4), { format: 'cu8', sampleRateHz: 1000, centerFrequencyHz: null }).info).toMatchObject({ centerFrequencyHz: null, centerFrequencyKnown: false });
+    expect(createFileSource(cu8(4), { format: 'cu8', sampleRateHz: 1000, centerFrequencyHz: null }).info).toMatchObject({
+      centerFrequencyHz: null,
+      centerFrequencyKnown: false,
+    });
   });
   it('requires options, a known format and valid numbers', async () => {
     expect(() => createFileSource(cu8(2))).toThrow('a raw file has no header: RawFileOptions (format, sampleRateHz) are required');
@@ -103,11 +127,17 @@ describe('raw file source', () => {
     expect(await code(() => createFileSource(cu8(2), { format: 'cf64' as never, sampleRateHz: 1 }))).toBe('UnsupportedFormat');
     expect(await code(() => createFileSource(cu8(2), undefined))).toBe('InvalidParameter');
     expect(await code(() => createFileSource(cu8(2), { format: 'cu8', sampleRateHz: 0 }))).toBe('InvalidParameter');
-    expect(await code(() => createFileSource(cu8(2), { format: 'cu8', sampleRateHz: 1, centerFrequencyHz: Number.NaN }))).toBe('InvalidParameter');
+    expect(await code(() => createFileSource(cu8(2), { format: 'cu8', sampleRateHz: 1, centerFrequencyHz: Number.NaN }))).toBe(
+      'InvalidParameter',
+    );
   });
   it('splits into frames of frameSamples (default 4096) and ends with an end event', async () => {
     const c = await drain(createFileSource(cu8(10), { format: 'cu8', sampleRateHz: 1000, frameSamples: 4 }));
-    expect(c.frames.filter((f) => f.count > 0).map((f) => [f.count, f.startSample])).toEqual([[4, 0n], [4, 4n], [2, 8n]]);
+    expect(c.frames.filter((f) => f.count > 0).map((f) => [f.count, f.startSample])).toEqual([
+      [4, 0n],
+      [4, 4n],
+      [2, 8n],
+    ]);
     expect(c.samples().length).toBe(20);
     expect(c.events()).toEqual(['end']);
     const d = await drain(createFileSource(cu8(5000), { format: 'cu8', sampleRateHz: 1000 }));
@@ -115,7 +145,10 @@ describe('raw file source', () => {
   });
   it('an empty file is refused at start', async () => {
     const s = createFileSource(new Uint8Array(0), { format: 'cs16', sampleRateHz: 1000 });
-    await expect(s.start(collector())).rejects.toMatchObject({ code: 'InvalidParameter', message: expect.stringContaining('the source has no samples to deliver') });
+    await expect(s.start(collector())).rejects.toMatchObject({
+      code: 'InvalidParameter',
+      message: expect.stringContaining('the source has no samples to deliver'),
+    });
     await s.completed;
     expect(s.stats.samplesOut).toBe(0n);
     await expect(s.start(collector())).rejects.toMatchObject({ code: 'UnsupportedOperation' });
@@ -123,7 +156,10 @@ describe('raw file source', () => {
   it('a trailing partial pair fails the run unless allowTruncated, which counts the dropped bytes', async () => {
     const odd = Uint8Array.from({ length: 4 * 3 + 3 }, (_, i) => i); // cs16: 4 bytes per sample, 3 whole samples + 3 bytes
     const failing = collector();
-    await expect(createFileSource(odd, { format: 'cs16', sampleRateHz: 1000 }).start(failing)).rejects.toMatchObject({ code: 'SourceFailed', message: expect.stringContaining('truncated IQ pair: 3 trailing byte(s) after 3 whole samples') });
+    await expect(createFileSource(odd, { format: 'cs16', sampleRateHz: 1000 }).start(failing)).rejects.toMatchObject({
+      code: 'SourceFailed',
+      message: expect.stringContaining('truncated IQ pair: 3 trailing byte(s) after 3 whole samples'),
+    });
     expect(failing.frames).toHaveLength(0);
     const ok = createFileSource(odd, { format: 'cs16', sampleRateHz: 1000, allowTruncated: true });
     const c = await drain(ok);
@@ -131,7 +167,10 @@ describe('raw file source', () => {
     expect(c.frames.filter((f) => f.count > 0).reduce((n, f) => n + f.count, 0)).toBe(3);
     expect(ok.stats.truncatedBytes).toBe(3n);
     // exact multiple: nothing truncated, allowTruncated: false behaves like the default
-    const exact = createFileSource(Uint8Array.from({ length: 8 }, (_, i) => i), { format: 'cs16', sampleRateHz: 1000, allowTruncated: false });
+    const exact = createFileSource(
+      Uint8Array.from({ length: 8 }, (_, i) => i),
+      { format: 'cs16', sampleRateHz: 1000, allowTruncated: false },
+    );
     await drain(exact);
     expect(exact.stats.truncatedBytes).toBe(0n);
     expect(exact.stats.samplesOut).toBe(2n);
@@ -144,7 +183,12 @@ describe('raw file source', () => {
   });
   it('close() reaches the byte source on dispose', async () => {
     let closed = 0;
-    const src: ByteSource = { size: async () => 8, read: async (o, l) => cu8(4).subarray(o, o + l), sha512: async () => '', close: async () => void closed++ };
+    const src: ByteSource = {
+      size: async () => 8,
+      read: async (o, l) => cu8(4).subarray(o, o + l),
+      sha512: async () => '',
+      close: async () => void closed++,
+    };
     const s = createFileSource(src, { format: 'cu8', sampleRateHz: 1000 });
     await drain(s);
     await s.dispose();
@@ -154,7 +198,9 @@ describe('raw file source', () => {
     const s = createFileSource(cu8(3), { format: 'cu8', sampleRateHz: 1000, frameSamples: 3, loop: true });
     const frames: number[] = [];
     await s.start({
-      pressure: 'ok', whenReady: async () => {}, fail: () => {},
+      pressure: 'ok',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         frames.push(f.count);
         if (frames.length >= 3) void s.stop();

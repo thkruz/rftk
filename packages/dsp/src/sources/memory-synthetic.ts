@@ -1,5 +1,4 @@
-import type { IqData, IqFormat } from '@rftk/dsp-types';
-import type { IqStreamInfo } from '@rftk/dsp-types';
+import type { IqData, IqFormat, IqStreamInfo } from '@rftk/dsp-types';
 import { MemorySource, type MemorySourceOptions } from './memory.js';
 
 export interface SyntheticTone {
@@ -52,6 +51,11 @@ export function syntheticToneSource(o: SyntheticOptions): MemorySource {
     x[2 * k] = re;
     x[2 * k + 1] = im;
   }
-  const info: IqStreamInfo = { format: o.format, sampleRateHz: o.sampleRateHz, centerFrequencyHz: o.centerFrequencyHz ?? null, label: o.label ?? 'synthetic-tones' };
+  const info: IqStreamInfo = {
+    format: o.format,
+    sampleRateHz: o.sampleRateHz,
+    centerFrequencyHz: o.centerFrequencyHz ?? null,
+    label: o.label ?? 'synthetic-tones',
+  };
   return new MemorySource(encodeIq(o.format, x), info, { ...o, identity: { adapter: 'synthetic', ...o.identity } });
 }

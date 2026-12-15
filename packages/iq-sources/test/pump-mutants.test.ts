@@ -1,18 +1,38 @@
 // RunSource frame pump: run switching, events, seeks, partial acceptance, loss accounting, lifecycle errors, pacing.
-import { describe, expect, it } from 'vitest';
+
 import type { IqFrame, StreamEvent } from '@rftk/dsp-types';
-import { RunSource, type IqSink, type PumpConfig, type Run, type SourceInfo } from '../src/index.js';
+import { describe, expect, it } from 'vitest';
+import { type IqSink, type PumpConfig, type Run, RunSource, type SourceInfo } from '../src/index.js';
 import { code, collector } from './util.js';
 
 const info = (over: Partial<SourceInfo['capabilities']> = {}, centre: number | null = 100): SourceInfo => ({
-  format: 'cf32', sampleRateHz: 1000, centerFrequencyHz: centre, centerFrequencyKnown: centre !== null, calibration: { state: 'uncalibrated' },
-  capabilities: { live: false, seekable: true, retunable: false, finite: true, exactLossCounts: true, ...over }, provenance: { kind: 'synthetic' },
+  format: 'cf32',
+  sampleRateHz: 1000,
+  centerFrequencyHz: centre,
+  centerFrequencyKnown: centre !== null,
+  calibration: { state: 'uncalibrated' },
+  capabilities: { live: false, seekable: true, retunable: false, finite: true, exactLossCounts: true, ...over },
+  provenance: { kind: 'synthetic' },
 });
-const run = (firstIndex: bigint, count: number, centre: number | null = 100, before: StreamEvent[] = []): Run => ({ firstIndex, dataPos: Number(firstIndex), count, centre, before });
+const run = (firstIndex: bigint, count: number, centre: number | null = 100, before: StreamEvent[] = []): Run => ({
+  firstIndex,
+  dataPos: Number(firstIndex),
+  count,
+  centre,
+  before,
+});
 /** I = absolute stream index, Q = -index, so a frame says which samples it carries. */
-const make = (runs: Run[], over: Partial<PumpConfig> = {}, capsOver: Partial<SourceInfo['capabilities']> = {}, centre: number | null = 100): RunSource =>
+const make = (
+  runs: Run[],
+  over: Partial<PumpConfig> = {},
+  capsOver: Partial<SourceInfo['capabilities']> = {},
+  centre: number | null = 100,
+): RunSource =>
   new RunSource({
-    info: info(capsOver, centre), format: 'cf32', frameSamples: 4, plan: async () => ({ runs, truncatedBytes: 7n }),
+    info: info(capsOver, centre),
+    format: 'cf32',
+    frameSamples: 4,
+    plan: async () => ({ runs, truncatedBytes: 7n }),
     produce: async (r, off, n) => {
       const d = new Float32Array(2 * n);
       for (let i = 0; i < n; i++) {
@@ -24,7 +44,13 @@ const make = (runs: Run[], over: Partial<PumpConfig> = {}, capsOver: Partial<Sou
     },
     ...over,
   });
-const sum = (c: ReturnType<typeof collector>) => c.frames.map((f) => ({ start: f.startSample, count: f.count, ev: (f.events ?? []).map((e) => e.kind), first: f.count ? (f.data as Float32Array)[0] : null }));
+const sum = (c: ReturnType<typeof collector>) =>
+  c.frames.map((f) => ({
+    start: f.startSample,
+    count: f.count,
+    ev: (f.events ?? []).map((e) => e.kind),
+    first: f.count ? (f.data as Float32Array)[0] : null,
+  }));
 
 describe('RunSource', () => {
   it('rejects a bad frameSamples at construction', async () => {
@@ -32,7 +58,7 @@ describe('RunSource', () => {
     expect(() => make([run(0n, 4)], { frameSamples: 0 })).toThrow('frameSamples must be a positive integer');
     expect(make([run(0n, 4)], { frameSamples: 1 }).info.format).toBe('cf32');
   });
-  it('plays runs in order, applies each run\'s before-events at the join, and ends with one end frame', async () => {
+  it("plays runs in order, applies each run's before-events at the join, and ends with one end frame", async () => {
     const lossEv: StreamEvent = { kind: 'loss', count: 'known', lostSamples: 10n, cause: 'file-gap' };
     const retune: StreamEvent = { kind: 'retune', centerFrequencyHz: 555 };
     const s = make([run(0n, 6), run(16n, 5, 100, [lossEv]), run(30n, 2, 555, [retune])]);
@@ -71,7 +97,9 @@ describe('RunSource', () => {
     let first = true;
     const frames: IqFrame[] = [];
     const sink: IqSink = {
-      pressure: 'ok', whenReady: async () => {}, fail: () => {},
+      pressure: 'ok',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         frames.push({ ...f, data: f.data.slice() as IqFrame['data'] });
         if (first) {
@@ -85,7 +113,10 @@ describe('RunSource', () => {
     await s.completed;
     const seekFrame = frames.find((f) => f.events?.some((e) => e.kind === 'seek'));
     expect(seekFrame?.startSample).toBe(102n);
-    expect(seekFrame?.events).toEqual([{ kind: 'seek', toSample: 102n, indexAuthoritative: true }, { kind: 'retune', centerFrequencyHz: 200 }]);
+    expect(seekFrame?.events).toEqual([
+      { kind: 'seek', toSample: 102n, indexAuthoritative: true },
+      { kind: 'retune', centerFrequencyHz: 200 },
+    ]);
     // after the seek it plays on to the end of the second run, then ends
     expect(frames.at(-1)?.events).toEqual([{ kind: 'end' }]);
     expect(frames.at(-1)?.startSample).toBe(108n);
@@ -121,16 +152,24 @@ describe('RunSource', () => {
   });
   it('seek rules: only seekable sources, only bigint targets', async () => {
     const fixed = make([run(0n, 4)], {}, { seekable: false });
-    await expect(fixed.seek(0n)).rejects.toMatchObject({ code: 'UnsupportedOperation', message: expect.stringContaining('this source cannot seek') });
+    await expect(fixed.seek(0n)).rejects.toMatchObject({
+      code: 'UnsupportedOperation',
+      message: expect.stringContaining('this source cannot seek'),
+    });
     const s = make([run(0n, 4)]);
-    await expect(s.seek(1 as never)).rejects.toMatchObject({ code: 'InvalidParameter', message: expect.stringContaining('seek target must be a bigint') });
+    await expect(s.seek(1 as never)).rejects.toMatchObject({
+      code: 'InvalidParameter',
+      message: expect.stringContaining('seek target must be a bigint'),
+    });
   });
   it('loop: true wraps with a seek event to the first run (and a retune if its centre differs)', async () => {
     const s = make([run(0n, 4, 100)], { loop: true });
     let n = 0;
     const frames: IqFrame[] = [];
     await s.start({
-      pressure: 'ok', whenReady: async () => {}, fail: () => {},
+      pressure: 'ok',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         frames.push({ ...f, data: f.data.slice() as IqFrame['data'] });
         if (++n === 3) void s.stop();
@@ -175,14 +214,20 @@ describe('RunSource', () => {
     const got: Array<[bigint, number, number | undefined, string[]]> = [];
     let ready = 0;
     await s.start({
-      pressure: 'ok', whenReady: async () => void ready++, fail: () => {},
+      pressure: 'ok',
+      whenReady: async () => void ready++,
+      fail: () => {},
       push: (f) => {
         got.push([f.startSample, f.count, (f.data as Float32Array)[0], (f.events ?? []).map((e) => e.kind)]);
         return { accepted: f.count === 8 ? 3 : f.count, droppedSamples: 0n };
       },
     });
     await s.completed;
-    expect(got).toEqual([[0n, 8, 0, []], [3n, 5, 3, []], [8n, 0, undefined, ['end']]]);
+    expect(got).toEqual([
+      [0n, 8, 0, []],
+      [3n, 5, 3, []],
+      [8n, 0, undefined, ['end']],
+    ]);
     expect(ready).toBeGreaterThanOrEqual(2);
     expect(s.stats.samplesOut).toBe(8n);
     expect(s.stats.framesOut).toBe(1n);
@@ -191,21 +236,29 @@ describe('RunSource', () => {
     const s = make([run(0n, 4), run(10n, 8, 100, [{ kind: 'loss', count: 'unknown', cause: 'usb-drop' }])], { frameSamples: 8 });
     const got: Array<[bigint, string[]]> = [];
     await s.start({
-      pressure: 'ok', whenReady: async () => {}, fail: () => {},
+      pressure: 'ok',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         got.push([f.startSample, (f.events ?? []).map((e) => e.kind)]);
         return { accepted: Math.min(f.count, 3), droppedSamples: 0n };
       },
     });
     await s.completed;
-    expect(got.filter(([st]) => st >= 10n && st < 18n)).toEqual([[10n, ['loss']], [13n, []], [16n, []]]);
+    expect(got.filter(([st]) => st >= 10n && st < 18n)).toEqual([
+      [10n, ['loss']],
+      [13n, []],
+      [16n, []],
+    ]);
   });
   it('a live source that cannot deliver under full pressure counts the rest as lost', async () => {
     const s = make([run(0n, 8)], { frameSamples: 8 }, { live: true });
     const accepted = [0, 8];
     let k = 0;
     await s.start({
-      pressure: 'full', whenReady: async () => {}, fail: () => {},
+      pressure: 'full',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => ({ accepted: f.count === 8 && k === 0 ? (k++, accepted[0] as number) : f.count, droppedSamples: 0n }),
     });
     await s.completed;
@@ -214,7 +267,9 @@ describe('RunSource', () => {
     const t = make([run(0n, 8)], { frameSamples: 8 });
     let calls = 0;
     await t.start({
-      pressure: 'full', whenReady: async () => {}, fail: () => {},
+      pressure: 'full',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         calls++;
         return { accepted: calls === 1 ? 0 : f.count, droppedSamples: 0n };
@@ -226,7 +281,9 @@ describe('RunSource', () => {
     const u = make([run(0n, 8)], { frameSamples: 8 }, { live: true });
     let m = 0;
     await u.start({
-      pressure: 'slow', whenReady: async () => {}, fail: () => {},
+      pressure: 'slow',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => ({ accepted: ++m === 1 ? 0 : f.count, droppedSamples: 0n }),
     });
     await u.completed;
@@ -237,7 +294,9 @@ describe('RunSource', () => {
     const s = make([run(0n, 8)], { frameSamples: 8 }, { live: true });
     let first = true;
     await s.start({
-      pressure: 'full', whenReady: async () => {}, fail: () => {},
+      pressure: 'full',
+      whenReady: async () => {},
+      fail: () => {},
       push: (f) => {
         if (first) {
           first = false;
@@ -253,14 +312,21 @@ describe('RunSource', () => {
     const s = make([run(0n, 4)]);
     await s.start(collector());
     await s.completed;
-    await expect(s.start(collector())).rejects.toMatchObject({ code: 'UnsupportedOperation', message: expect.stringContaining('source already started') });
+    await expect(s.start(collector())).rejects.toMatchObject({
+      code: 'UnsupportedOperation',
+      message: expect.stringContaining('source already started'),
+    });
     let closed = 0;
     const d = make([run(0n, 4)], { close: async () => void closed++ });
     await d.start(collector());
     await d.dispose();
     expect(closed).toBe(1);
     await expect(d.start(collector())).rejects.toMatchObject({ code: 'Disposed', message: expect.stringContaining('source is disposed') });
-    const bad = make([run(0n, 4)], { plan: async () => { throw new Error('boom'); } });
+    const bad = make([run(0n, 4)], {
+      plan: async () => {
+        throw new Error('boom');
+      },
+    });
     await expect(bad.start(collector())).rejects.toThrow('boom');
     await bad.completed;
     const none = make([], {});
@@ -268,7 +334,11 @@ describe('RunSource', () => {
     await none.completed;
   });
   it('a produce failure reaches the sink as SourceFailed (non-Dsp errors are wrapped) and completed resolves', async () => {
-    const s = make([run(0n, 4)], { produce: async () => { throw new Error('disk gone'); } });
+    const s = make([run(0n, 4)], {
+      produce: async () => {
+        throw new Error('disk gone');
+      },
+    });
     const c = collector();
     await s.start(c);
     await s.completed;
@@ -281,7 +351,18 @@ describe('RunSource', () => {
     let gate: () => void = () => {};
     const blocked = new Promise<void>((r) => (gate = r));
     let n = 0;
-    await s.start({ ...c, pressure: 'ok', whenReady: async () => { if (++n === 3) await blocked; }, fail: () => {}, push: (f) => { c.frames.push(f); return { accepted: f.count, droppedSamples: 0n }; } } as IqSink);
+    await s.start({
+      ...c,
+      pressure: 'ok',
+      whenReady: async () => {
+        if (++n === 3) await blocked;
+      },
+      fail: () => {},
+      push: (f) => {
+        c.frames.push(f);
+        return { accepted: f.count, droppedSamples: 0n };
+      },
+    } as IqSink);
     await new Promise((r) => setTimeout(r, 20));
     const stopping = s.stop();
     gate();
