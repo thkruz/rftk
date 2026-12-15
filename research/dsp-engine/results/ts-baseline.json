@@ -1,0 +1,762 @@
+{
+ "env": {
+  "date": "2026-12-14T19:58:34.819Z",
+  "node": "v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "platform": "win32 x64",
+  "cpuModel": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "logicalCpus": 32,
+  "memGiB": 64,
+  "execArgv": "--expose-gc --import tsx"
+ },
+ "rates": [
+  2.4,
+  8,
+  20
+ ],
+ "streamSec": 60,
+ "kernels": {
+  "ts": {
+   "iq_u8": {
+    "8": {
+     "calls": 878,
+     "throughputMsps": 306.74289756626763,
+     "latencyMs": {
+      "p50": 1.620300000000043,
+      "p90": 2.1756000000000313,
+      "p99": 2.237499999999727,
+      "max": 2.4193999999997686,
+      "mean": 1.7092099088838226
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 188712,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 436,
+     "throughputMsps": 304.65886512459116,
+     "latencyMs": {
+      "p50": 3.2587000000003172,
+      "p90": 4.367099999999482,
+      "p99": 4.456299999999828,
+      "max": 4.526299999999537,
+      "mean": 3.4418036697247647
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 96792,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 3413,
+     "throughputMsps": 298.1993507788163,
+     "latencyMs": {
+      "p50": 0.4153999999999769,
+      "p90": 0.5423999999999864,
+      "p99": 0.5846999999998843,
+      "max": 2.0009999999999764,
+      "mean": 0.4395448871960159
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 720320,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 40,
+      "rssDeltaBytes": 20480,
+      "gcEvents": 0
+     }
+    }
+   },
+   "iq_i8": {
+    "8": {
+     "calls": 550,
+     "throughputMsps": 192.0167699305226,
+     "latencyMs": {
+      "p50": 2.7263999999995576,
+      "p90": 2.8598000000001775,
+      "p99": 3.215700000000652,
+      "max": 3.672299999999268,
+      "mean": 2.730428181818198
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 41536,
+      "arrayBuffersDeltaBytes": -2097152,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -7553024,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 277,
+     "throughputMsps": 193.5132120127384,
+     "latencyMs": {
+      "p50": 5.33389999999963,
+      "p90": 5.737499999999272,
+      "p99": 6.79989999999998,
+      "max": 7.356999999999971,
+      "mean": 5.418627436823153
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 23960,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 2157,
+     "throughputMsps": 188.39133422917058,
+     "latencyMs": {
+      "p50": 0.6885000000002037,
+      "p90": 0.7546999999995023,
+      "p99": 0.8709999999991851,
+      "max": 1.0707000000002154,
+      "mean": 0.6957432545201687
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 148136,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -1032192,
+      "gcEvents": 0
+     }
+    }
+   },
+   "nco_recurrence": {
+    "8": {
+     "calls": 1094,
+     "throughputMsps": 382.2808374265429,
+     "latencyMs": {
+      "p50": 1.3151999999990949,
+      "p90": 1.6536999999989348,
+      "p99": 1.8608000000003813,
+      "max": 2.5974999999998545,
+      "mean": 1.3714734003656261
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 77120,
+      "arrayBuffersDeltaBytes": -2097152,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -7315456,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 626,
+     "throughputMsps": 437.17486692948654,
+     "latencyMs": {
+      "p50": 2.288300000000163,
+      "p90": 3.1154999999998836,
+      "p99": 3.588999999999942,
+      "max": 3.800199999999677,
+      "mean": 2.3985276357827052
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 43840,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 4782,
+     "throughputMsps": 417.83296742151407,
+     "latencyMs": {
+      "p50": 0.2897000000011758,
+      "p90": 0.394800000000032,
+      "p99": 0.44059999999990396,
+      "max": 1.0728999999992084,
+      "mean": 0.31369473023839517
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 409008,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -643072,
+      "gcEvents": 0
+     }
+    }
+   },
+   "nco_exact": {
+    "8": {
+     "calls": 95,
+     "throughputMsps": 33.00172822666622,
+     "latencyMs": {
+      "p50": 15.653200000000652,
+      "p90": 17.704499999999825,
+      "p99": 18.064299999998184,
+      "max": 18.064299999998184,
+      "mean": 15.886683157894808
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 16000,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -3371008,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 48,
+     "throughputMsps": 33.519491282287156,
+     "latencyMs": {
+      "p50": 31.032599999998638,
+      "p90": 35.85909999999785,
+      "p99": 37.488399999998364,
+      "max": 37.488399999998364,
+      "mean": 31.28257500000018
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 8624,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 394,
+     "throughputMsps": 34.36184679138226,
+     "latencyMs": {
+      "p50": 3.7538000000022294,
+      "p90": 4.422200000000885,
+      "p99": 4.494200000001001,
+      "max": 4.722799999999552,
+      "mean": 3.8144631979696753
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 899264,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 421888,
+      "gcEvents": 1
+     }
+    }
+   },
+   "fir63": {
+    "8": {
+     "calls": 27,
+     "throughputMsps": 9.177674842464457,
+     "latencyMs": {
+      "p50": 56.09940000000279,
+      "p90": 67.80489999999918,
+      "p99": 68.53529999999955,
+      "max": 68.53529999999955,
+      "mean": 57.126451851852096
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 4208,
+      "arrayBuffersDeltaBytes": -800000,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -3469312,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 20,
+     "throughputMsps": 10.262741393061512,
+     "latencyMs": {
+      "p50": 112.00339999999778,
+      "p90": 122.34920000000056,
+      "p99": 123.21029999999882,
+      "max": 123.21029999999882,
+      "mean": 102.17309000000004
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 3760,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 98,
+     "throughputMsps": 8.559840588408102,
+     "latencyMs": {
+      "p50": 15.555899999999383,
+      "p90": 17.46480000000156,
+      "p99": 25.455799999999726,
+      "max": 25.455799999999726,
+      "mean": 15.312434693877382
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 75952,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 131072,
+      "gcEvents": 3
+     }
+    }
+   },
+   "decim_m8": {
+    "8": {
+     "calls": 95,
+     "throughputMsps": 33.16141878207558,
+     "latencyMs": {
+      "p50": 14.916300000000774,
+      "p90": 19.451700000001438,
+      "p99": 19.63709999999992,
+      "max": 19.63709999999992,
+      "mean": 15.810180000000132
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 8560,
+      "arrayBuffersDeltaBytes": -1536,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -5451776,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 58,
+     "throughputMsps": 40.22499708485285,
+     "latencyMs": {
+      "p50": 26.68760000000111,
+      "p90": 36.25790000000052,
+      "p99": 39.1875,
+      "max": 39.1875,
+      "mean": 26.067770689655376
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 6192,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 433,
+     "throughputMsps": 37.75924705817156,
+     "latencyMs": {
+      "p50": 3.397400000001653,
+      "p90": 4.851800000000367,
+      "p99": 4.955500000000029,
+      "max": 5.247299999999086,
+      "mean": 3.4712556581986824
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 31072,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 45056,
+      "gcEvents": 0
+     }
+    }
+   },
+   "fft4096_f32": {
+    "8": {
+     "calls": 88,
+     "throughputMsps": 30.733867620932504,
+     "latencyMs": {
+      "p50": 17.259399999995367,
+      "p90": 18.79710000000341,
+      "p99": 19.054700000000594,
+      "max": 19.054700000000594,
+      "mean": 17.05896590909089
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 132240,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 1
+     }
+    },
+    "20": {
+     "calls": 58,
+     "throughputMsps": 40.359047584097816,
+     "latencyMs": {
+      "p50": 23.288000000000466,
+      "p90": 32.8972999999969,
+      "p99": 37.32519999999931,
+      "max": 37.32519999999931,
+      "mean": 25.98118793103427
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 503144,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 1
+     }
+    },
+    "2.4": {
+     "calls": 356,
+     "throughputMsps": 31.02429311333514,
+     "latencyMs": {
+      "p50": 4.251000000000204,
+      "p90": 4.7563999999983935,
+      "p99": 8.301899999998568,
+      "max": 15.012099999999919,
+      "mean": 4.2248182584267
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 163000,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 1
+     }
+    }
+   },
+   "fft4096_f64": {
+    "8": {
+     "calls": 61,
+     "throughputMsps": 21.076126690439043,
+     "latencyMs": {
+      "p50": 24.43080000000191,
+      "p90": 34.354599999998754,
+      "p99": 36.36230000000069,
+      "max": 36.36230000000069,
+      "mean": 24.87591803278719
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 149832,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": -73728,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 32,
+     "throughputMsps": 21.874225539566638,
+     "latencyMs": {
+      "p50": 47.65690000000177,
+      "p90": 67.03199999999924,
+      "p99": 72.02160000000003,
+      "max": 72.02160000000003,
+      "mean": 47.93660000000045
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 150456,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 376832,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 244,
+     "throughputMsps": 21.320439832841245,
+     "latencyMs": {
+      "p50": 5.732300000003306,
+      "p90": 8.951600000000326,
+      "p99": 9.348400000002584,
+      "max": 9.789499999998952,
+      "mean": 6.147715573770733
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 165320,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 221184,
+      "gcEvents": 0
+     }
+    }
+   },
+   "spectrum4096": {
+    "8": {
+     "calls": 59,
+     "throughputMsps": 20.525910144492315,
+     "latencyMs": {
+      "p50": 25.57329999999638,
+      "p90": 32.55019999999786,
+      "p99": 33.31219999999303,
+      "max": 33.31219999999303,
+      "mean": 25.54274067796606
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 6256,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "20": {
+     "calls": 47,
+     "throughputMsps": 32.254737904703305,
+     "latencyMs": {
+      "p50": 32.35819999999512,
+      "p90": 34.07690000000002,
+      "p99": 36.47359999999753,
+      "max": 36.47359999999753,
+      "mean": 32.50920851063866
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 5488,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 0,
+      "gcEvents": 0
+     }
+    },
+    "2.4": {
+     "calls": 214,
+     "throughputMsps": 18.681221765701373,
+     "latencyMs": {
+      "p50": 6.938299999994342,
+      "p90": 8.212600000006205,
+      "p99": 8.416799999999057,
+      "max": 8.496299999998882,
+      "mean": 7.016243457943823
+     },
+     "alloc": {
+      "heapUsedDeltaBytes": 357784,
+      "arrayBuffersDeltaBytes": 0,
+      "externalDeltaBytes": 0,
+      "rssDeltaBytes": 94208,
+      "gcEvents": 1
+     }
+    }
+   }
+  }
+ },
+ "boundary": [
+  {
+   "blockComplex": 131072,
+   "bytesPerBlockF32": 1048576,
+   "copyInMs": 0.016199999998207204,
+   "copyOutMs": 0.015800000001036096,
+   "copyRoundTripMs": 0.0319999999992433,
+   "copyGBps": 65.53600000154972,
+   "viewCreateUs": 0.027990999999965425,
+   "growDetachesOldView": true,
+   "ncoOnJsBufferMsps": 542.7412008197853,
+   "ncoOnWasmMemoryViewMsps": 540.2802967898089,
+   "u8ToF32OnWasmViewMsps": 784.8622754430834,
+   "callOverheadNs": null,
+   "wasmKernelNote": "TBD part 2: run each kernel through (a) copy-in/copy-out, (b) in-place on shared memory views, (c) SharedArrayBuffer memory with a worker; compare with the TS rows."
+  },
+  {
+   "blockComplex": 524288,
+   "bytesPerBlockF32": 4194304,
+   "copyInMs": 0.10250000000087311,
+   "copyOutMs": 0.10529999999562278,
+   "copyRoundTripMs": 0.2077999999964959,
+   "copyGBps": 40.36866217584916,
+   "viewCreateUs": 0.027180000000007566,
+   "growDetachesOldView": true,
+   "ncoOnJsBufferMsps": 536.9602621878713,
+   "ncoOnWasmMemoryViewMsps": 536.3011456637546,
+   "u8ToF32OnWasmViewMsps": 777.0683266600017,
+   "callOverheadNs": null,
+   "wasmKernelNote": "TBD part 2: run each kernel through (a) copy-in/copy-out, (b) in-place on shared memory views, (c) SharedArrayBuffer memory with a worker; compare with the TS rows."
+  },
+  {
+   "blockComplex": 1048576,
+   "bytesPerBlockF32": 8388608,
+   "copyInMs": 0.20420000000012806,
+   "copyOutMs": 0.21089999999821885,
+   "copyRoundTripMs": 0.4150999999983469,
+   "copyGBps": 40.41728740078731,
+   "viewCreateUs": 0.021156000000046336,
+   "growDetachesOldView": true,
+   "ncoOnJsBufferMsps": 535.9721938266309,
+   "ncoOnWasmMemoryViewMsps": 533.8709841664781,
+   "u8ToF32OnWasmViewMsps": 773.6284491660851,
+   "callOverheadNs": null,
+   "wasmKernelNote": "TBD part 2: run each kernel through (a) copy-in/copy-out, (b) in-place on shared memory views, (c) SharedArrayBuffer memory with a worker; compare with the TS rows."
+  }
+ ],
+ "stream": [
+  {
+   "rateMsps": 2.4,
+   "blockComplex": 131072,
+   "decim": 8,
+   "taps": 128,
+   "seconds": 60.027761600000005,
+   "blocksProcessed": 1098,
+   "blocksArrived": 1099,
+   "blockPeriodMs": 54.61333333333333,
+   "procMs": {
+    "mean": 4.885635792349598,
+    "p50": 4.973199999993085,
+    "p99": 7.260099999999511,
+    "p999": 7.920300000012503,
+    "max": 9.715600000010454,
+    "stdev": 1.1095679901788964
+   },
+   "realTimeFactor": 0.08945866318999508,
+   "throughputMsps": 26.828033355504154,
+   "lateBlocks": 0,
+   "maxBacklogBlocks": 0,
+   "schedulerJitterMs": {
+    "p50": 6.038433333334979,
+    "p99": 13.829566666667233,
+    "max": 14.742466666670225
+   },
+   "heapUsedDeltaBytes": 743624,
+   "rssDeltaBytes": -47120384,
+   "gcEvents": 0,
+   "sustained": true
+  },
+  {
+   "rateMsps": 8,
+   "blockComplex": 524288,
+   "decim": 32,
+   "taps": 512,
+   "seconds": 60.04479480000002,
+   "blocksProcessed": 915,
+   "blocksArrived": 916,
+   "blockPeriodMs": 65.536,
+   "procMs": {
+    "mean": 17.80228284152956,
+    "p50": 17.399900000018533,
+    "p99": 24.997200000012526,
+    "p999": 25.26809999998659,
+    "max": 25.26809999998659,
+    "stdev": 2.7773744985433737
+   },
+   "realTimeFactor": 0.27164127870986265,
+   "throughputMsps": 29.450604996395708,
+   "lateBlocks": 0,
+   "maxBacklogBlocks": 0,
+   "schedulerJitterMs": {
+    "p50": 6.2374999999883585,
+    "p99": 13.781099999992875,
+    "max": 14.74090000000433
+   },
+   "heapUsedDeltaBytes": 2288608,
+   "rssDeltaBytes": -10747904,
+   "gcEvents": 0,
+   "sustained": true
+  },
+  {
+   "rateMsps": 20,
+   "blockComplex": 1048576,
+   "decim": 64,
+   "taps": 1024,
+   "seconds": 60.03654260000002,
+   "blocksProcessed": 1144,
+   "blocksArrived": 1145,
+   "blockPeriodMs": 52.428799999999995,
+   "procMs": {
+    "mean": 33.510952797202364,
+    "p50": 33.86349999997765,
+    "p99": 48.70669999998063,
+    "p999": 56.76880000001984,
+    "max": 56.953100000013364,
+    "stdev": 6.803242089383278
+   },
+   "realTimeFactor": 0.6391707000198815,
+   "throughputMsps": 31.29054570145017,
+   "lateBlocks": 59,
+   "maxBacklogBlocks": 1,
+   "schedulerJitterMs": {
+    "p50": 5.841400000004796,
+    "p99": 14.012199999997392,
+    "max": 15.746500000008382
+   },
+   "heapUsedDeltaBytes": 976648,
+   "rssDeltaBytes": -25116672,
+   "gcEvents": 0,
+   "sustained": false
+  }
+ ],
+ "accuracy": [
+  {
+   "kernel": "fft-f64 N=4096",
+   "n": 4096,
+   "maxAbs": 3.410605131648481e-13,
+   "maxRelToPeak": 3.5620759788993307e-16,
+   "rmsRel": 4.646197338575291e-16
+  },
+  {
+   "kernel": "fft-f32 N=4096",
+   "n": 4096,
+   "maxAbs": 0.000073418947274591,
+   "maxRelToPeak": 7.667960915677512e-8,
+   "rmsRel": 1.1132988175881871e-7
+  },
+  {
+   "kernel": "fft-f64 N=65536",
+   "n": 65536,
+   "maxAbs": 1.0645362554641566e-11,
+   "maxRelToPeak": 5.491179522058757e-16,
+   "rmsRel": 6.545710711208585e-16
+  },
+  {
+   "kernel": "fft-f32 N=65536",
+   "n": 65536,
+   "maxAbs": 0.0020293622962175885,
+   "maxRelToPeak": 1.046802551498761e-7,
+   "rmsRel": 1.4594833659864014e-7
+  },
+  {
+   "kernel": "iq-u8 (RTL-SDR)",
+   "n": 131072,
+   "maxAbs": 2.945170685109133e-8,
+   "maxRelToPeak": 4.016141843330636e-8,
+   "rmsRel": 3.1448032379703656e-8
+  },
+  {
+   "kernel": "iq-i8 (HackRF)",
+   "n": 131072,
+   "maxAbs": 0,
+   "maxRelToPeak": 0,
+   "rmsRel": 0
+  },
+  {
+   "kernel": "fir-f32 63 taps",
+   "n": 65536,
+   "maxAbs": 3.029921840662819e-8,
+   "maxRelToPeak": 4.6846537729496356e-8,
+   "rmsRel": 2.4055520487586763e-8
+  },
+  {
+   "kernel": "fir-f32 chunked==oneshot-ref",
+   "n": 65536,
+   "maxAbs": 3.029921840662819e-8,
+   "maxRelToPeak": 4.6846537729496356e-8,
+   "rmsRel": 2.4055520487586763e-8
+  },
+  {
+   "kernel": "decim-f32 M=8 128 taps",
+   "n": 32768,
+   "maxAbs": 1.651881728598554e-8,
+   "maxRelToPeak": 4.3535253320925336e-8,
+   "rmsRel": 2.7677221309625477e-8
+  },
+  {
+   "kernel": "nco-recurrence f32 (resync per 131072)",
+   "n": 1048576,
+   "maxAbs": 3.323594949945887e-8,
+   "maxRelToPeak": 4.141307271674916e-8,
+   "rmsRel": 2.527098964974746e-8
+  },
+  {
+   "kernel": "nco-exact f32",
+   "n": 1048576,
+   "maxAbs": 3.323594949945887e-8,
+   "maxRelToPeak": 4.141307271674916e-8,
+   "rmsRel": 2.5270989338169743e-8
+  },
+  {
+   "kernel": "spectrum linear",
+   "n": 4096,
+   "maxAbs": 1.1283853393329046e-8,
+   "maxRelToPeak": 1.5156090972641014e-7,
+   "rmsRel": 1.3822965865680374e-7
+  },
+  {
+   "kernel": "spectrum dB",
+   "n": 4096,
+   "maxAbs": 0.00000912908772221499,
+   "maxRelToPeak": 1.471785467484204e-7,
+   "rmsRel": 1.5524638964023042e-8,
+   "maxDb": 0.00000912908772221499
+  }
+ ]
+}

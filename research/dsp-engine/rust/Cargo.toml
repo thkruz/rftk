@@ -1,0 +1,46 @@
+# Skeleton for part 2. NOT compiled yet (no Rust toolchain installed). One crate, three build targets:
+#   wasm32-unknown-unknown (cdylib, raw exports and optional wasm-bindgen), native rlib/cdylib, and the fixture-driven bench binary.
+[package]
+name = "rftk-dsp"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "RF DSP kernels for the rftk feasibility study: FFT, FIR, NCO mix, decimation, IQ conversion, power spectrum"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# Raw `extern "C"` exports (no wasm-bindgen glue) are always compiled; this adds the wasm-bindgen wrapper layer for comparison.
+bindgen = ["dep:wasm-bindgen"]
+# FFT backend swap: rustfft 6.4.1 instead of the hand-written radix-2 (see src/fft.rs). Default build is unchanged.
+alloc-stats = []
+rustfft = ["dep:rustfft"]
+rustfft-wasm-simd = ["rustfft", "rustfft/wasm_simd"]
+
+[dependencies]
+wasm-bindgen = { version = "=0.2.130", optional = true }
+# rustfft 6.4.1 is an optional feature (results/comparison.md section 8); the default build uses the hand-written FFT.
+
+rustfft = { version = "=6.4.1", optional = true }
+
+[dev-dependencies]
+# Fixture reader is in-crate (src/fixture.rs); nothing else needed.
+
+[[bin]]
+name = "bench-native"
+path = "src/bin/bench_native.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = false
+
+# Build lines (part 2):
+#   scalar WASM : cargo build --release --target wasm32-unknown-unknown
+#   SIMD WASM   : RUSTFLAGS="-C target-feature=+simd128" cargo build --release --target wasm32-unknown-unknown
+#   native      : RUSTFLAGS="-C target-cpu=native" cargo build --release   (also build once without target-cpu for a portable number)
