@@ -23184,10 +23184,173 @@
       ]
     },
     {
-      "id": "RF-PASSIVE-SPARAM-01",
+      "id": "directionalCouplerSMatrix",
+      "kind": "export",
+      "export": "directionalCouplerSMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal directional coupler 4x4 S matrix from the voltage coupling coefficient c",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 13, The Directional Coupler",
+        "equation": "S = [[0,sqrt(1-c^2),jc,0],[sqrt(1-c^2),0,0,jc],[jc,0,0,sqrt(1-c^2)],[0,jc,sqrt(1-c^2),0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "directional coupler equals the p. 13 form sqrt(1-c^2), jc for the NumPy reference couplings",
+          "class": "analytical",
+          "origin": "validation/reference/passive-sparam.py: NumPy construction of the printed structural form, asserted matched, reciprocal and unitary; no rftk code.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "are matched, reciprocal and unitary (the properties the source states)",
+          "class": "analytical",
+          "origin": "Unitarity S^H S = I, S = S^T and zero diagonal written out in the test (the properties the source states).",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "port 1 of the directional coupler: through sqrt(1-c^2) at 2, +jc at 3, isolation at 4",
+          "class": "published",
+          "origin": "Printed port-1 excitation: through sqrt(1-c^2), coupled +jc, isolation 0 (source p. 13).",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "0 <= c <= 1/sqrt(2) (the source's directional coupler range); other values throw",
+      "testedDomain": "c = 0, 0.1, 0.25, 0.5 and 1/sqrt(2)",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "quadratureHybridSMatrix",
+      "kind": "export",
+      "export": "quadratureHybridSMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal 90 degree (quadrature) hybrid 4x4 S matrix",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 23, The 90 Degree Hybrid Coupler",
+        "equation": "S = (1/sqrt2) [[0,1,j,0],[1,0,0,j],[j,0,0,1],[0,j,1,0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "quadrature hybrid equals the printed p. 23 matrix, entry by entry (1/sqrt2 and j/sqrt2)",
+          "class": "published",
+          "origin": "Printed matrix typed in the test from the source page image. Also compared with the NumPy reference.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "fixed ideal device, no inputs",
+      "testedDomain": "the single matrix",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "hybrid180SMatrix",
+      "kind": "export",
+      "export": "hybrid180SMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal 180 degree (rat-race) hybrid 4x4 S matrix",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 25, The 180 Degree Hybrid Coupler",
+        "equation": "S = (1/sqrt2) [[0,1,1,0],[1,0,0,-1],[1,0,0,1],[0,-1,1,0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "180 degree hybrid equals the printed p. 25 matrix including the two minus signs",
+          "class": "published",
+          "origin": "Printed matrix typed in the test from the source page image. Also compared with the NumPy reference.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "fixed ideal device, no inputs",
+      "testedDomain": "the single matrix",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "RF-PASSIVE-SPARAM-01-MISSING-2",
       "kind": "missing",
       "area": "link",
-      "quantity": "Scattering-parameter models of couplers, hybrids, splitters and lossy passive parts",
+      "quantity": "Lossy and non-ideal passive S models (Stiles p. 17 non-ideal coupler example, splitters, resistive networks), other port conventions (Steer)",
       "units": null,
       "source": {
         "publication": "Pozar, Microwave Engineering (not read); Steer III: Networks chapters 2 and 5",
@@ -23202,7 +23365,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Deferred remainder of RF-ATTEN-01: matched pad resistors, coupler through loss and equal split are exported; phased S matrices of hybrids and couplers and lossy models need a model choice (ideal versus lossy, phase conventions) and a published S-matrix source per device."
+        "Not implemented: the source's non-ideal example and other conventions need a model choice (loss and directivity parameterisation, port order, phase convention); deferred with options in the batch result."
       ],
       "deps": [],
       "auditRows": [
@@ -23213,7 +23376,8 @@
       "limitations": [
         "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb."
       ],
-      "defects": []
+      "defects": [],
+      "proposal": "non-ideal coupler, other conventions"
     },
     {
       "kind": "export",

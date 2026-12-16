@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-86 entries.
+87 entries.
 
 ## itu-r-p1510-1
 
@@ -1276,4 +1276,20 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - p. 8, Typical Spurious Performance: Down-Conversion: spur suppression scales with RF input power by (n - 1) per dB, n the RF spur order; 2RF x 2LO example 75 dBc at -10 dBm becomes 85 dBc at -20 dBm
 - Notes: Device-specific typical data; only the scaling rule is used, no spur table values.
 - Rows: `mixerSpurLevelDbcAtRfDrive`
+
+## ku-stiles-dividers-couplers
+
+- Title: EECS 622 Microwave Engineering lecture notes, section 3G, Dividers and Couplers
+- Type: online-reference
+- Organisation: University of Kansas, Dept. of EECS (J. Stiles)
+- Edition or revision: lecture notes dated 9/25/2007
+- Year: 2007
+- URL: https://www.ittc.ku.edu
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - The Directional Coupler, PDF p. 13: ideal lossless reciprocal matched coupler S = [[0,a,jb,0],[a,0,0,jb],[jb,0,0,a],[0,jb,a,0]], b = c, a = sqrt(1-c^2), 0 <= c <= 1/sqrt(2)
+  - The 90 Degree Hybrid Coupler, PDF p. 23: quadrature hybrid, a = b = 1/sqrt(2), printed matrix
+  - The 180 Degree Hybrid Coupler, PDF p. 25: anti-symmetric form, a = b = 1/sqrt(2), printed matrix
+- Notes: Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images.
+- Rows: `directionalCouplerSMatrix`, `quadratureHybridSMatrix`, `hybrid180SMatrix`
 

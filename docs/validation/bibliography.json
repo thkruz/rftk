@@ -1963,6 +1963,32 @@
         }
       ],
       "notes": "Device-specific typical data; only the scaling rule is used, no spur table values."
+    },
+    {
+      "id": "ku-stiles-dividers-couplers",
+      "type": "online-reference",
+      "title": "EECS 622 Microwave Engineering lecture notes, section 3G, Dividers and Couplers",
+      "organisation": "University of Kansas, Dept. of EECS (J. Stiles)",
+      "edition": "lecture notes dated 9/25/2007",
+      "year": 2007,
+      "url": "https://www.ittc.ku.edu",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "The Directional Coupler, PDF p. 13",
+          "used": "ideal lossless reciprocal matched coupler S = [[0,a,jb,0],[a,0,0,jb],[jb,0,0,a],[0,jb,a,0]], b = c, a = sqrt(1-c^2), 0 <= c <= 1/sqrt(2)"
+        },
+        {
+          "where": "The 90 Degree Hybrid Coupler, PDF p. 23",
+          "used": "quadrature hybrid, a = b = 1/sqrt(2), printed matrix"
+        },
+        {
+          "where": "The 180 Degree Hybrid Coupler, PDF p. 25",
+          "used": "anti-symmetric form, a = b = 1/sqrt(2), printed matrix"
+        }
+      ],
+      "notes": "Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images."
     }
   ]
 }
