@@ -41,6 +41,7 @@ export * from './mixers/spurs';
 export * from './modem/adc';
 export * from './modem/analog-am';
 export * from './modem/analog-fm';
+export * from './modem/apsk-exact-error-rate';
 export * from './modem/apsk-union-bound';
 export * from './modem/constellation';
 export * from './modem/demod-filter';

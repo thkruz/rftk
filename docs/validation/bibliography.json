@@ -1989,6 +1989,28 @@
         }
       ],
       "notes": "Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images."
+    },
+    {
+      "id": "loyka-kostina-gagnon-1304-8102",
+      "type": "journal-article",
+      "title": "Error Rates of the Maximum-Likelihood Detector for Arbitrary Constellations: Convex/Concave Behavior and Applications",
+      "authors": [
+        "S. Loyka",
+        "V. Kostina",
+        "F. Gagnon"
+      ],
+      "edition": "arXiv:1304.8102 (revised November 2024 draft)",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/1304.8102",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section II, equations (6) to (9), pages 7 and 8",
+          "used": "decision region of the min-distance detector, pairwise error probability as the Gaussian mass of the decision region of j, SER as the sum of pairwise probabilities, BER as the Hamming-weighted sum divided by log2 M"
+        }
+      ],
+      "notes": "Rendered pages 7 and 8 read 2026-12-16. Equation (4) there is the averaged SER 1 - Pc; the pairwise forms used here are (7) to (9)."
     }
   ]
 }
