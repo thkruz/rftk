@@ -111,6 +111,8 @@ export interface HarnessOptions {
   outDir: string;
   config?: Partial<HarnessConfig>;
   inject?: Inject;
+  /** Samples per backend call (default 1 Mi). Results do not depend on it; the self-test proves that. */
+  chunkSamples?: number;
   /** Backends to try, default all four. */
   backends?: BackendId[];
 }
@@ -191,7 +193,8 @@ async function loadBackends(want: BackendId[]): Promise<{ ready: BackendId[]; no
   return { ready, notRun };
 }
 
-function convert(backend: BackendId, bytes: Uint8Array): Float32Array {
+/** One backend call on a bounded chunk (the wasm backend caps a single allocation at 128 MiB). */
+function convertChunk(backend: BackendId, bytes: Uint8Array): Float32Array {
   if (backend === 'ts') {
     const out = new Float32Array(bytes.length);
     convertIq('cu8', bytes, out);
@@ -202,6 +205,14 @@ function convert(backend: BackendId, bytes: Uint8Array): Float32Array {
     | undefined;
   if (!impl) throw new Error(`backend ${backend} is not loaded`);
   return impl.convert('cu8', bytes);
+}
+
+/** Calls `fn(iq, firstSample)` for consecutive bounded chunks of the first `count` samples, converted by `backend`, in order. */
+function forEachConverted(backend: BackendId, bytes: Uint8Array, count: number, fn: (iq: Float32Array, first: number) => void): void {
+  for (let s0 = 0; s0 < count; s0 += chunkSamples) {
+    const c = Math.min(chunkSamples, count - s0);
+    fn(convertChunk(backend, bytes.subarray(2 * s0, 2 * (s0 + c))), s0);
+  }
 }
 
 /** Linear Welch spectrum P_k = |FFT(w x)|^2 / (sum w)^2 over `frames` segments of `n` samples, from the production Pipeline. */
@@ -231,7 +242,13 @@ function pipelineSpectrum(
   const pipe = new Pipeline(spec, { format: 'cu8', sampleRateHz: fs, centerFrequencyHz: null }, { backend });
   try {
     const count = frames * n;
-    const out = pipe.push({ data: bytes.subarray(0, 2 * count), count, startSample: 0n });
+    // Push in whole-frame chunks: a full recording exceeds the engine's per-frame input limit.
+    const chunk = Math.max(1, Math.floor(chunkSamples / n)) * n;
+    const out = [];
+    for (let s0 = 0; s0 < count; s0 += chunk) {
+      const c = Math.min(chunk, count - s0);
+      out.push(...pipe.push({ data: bytes.subarray(2 * s0, 2 * (s0 + c)), count: c, startSample: BigInt(s0) }));
+    }
     if (out.length !== 1) throw new Error(`expected one spectrum, got ${out.length}`);
     const db = out[0]!.dbfs;
     const p = new Float64Array(db.length);
@@ -241,6 +258,11 @@ function pipelineSpectrum(
     pipe.dispose();
   }
 }
+
+/** Samples per backend call; 2 MiB of cu8 in, 8 MiB of f32 out: far under the 32 MiB pipeline and 128 MiB wasm allocation caps. */
+const DEFAULT_CHUNK_SAMPLES = 1 << 20;
+/** Active chunk size (runHarness sets it from the options; tests shrink it to prove chunked equals one-shot). */
+let chunkSamples = DEFAULT_CHUNK_SAMPLES;
 
 // ---------------------------------------------------------------- metric definitions (mirrors reference/hwref.py)
 
@@ -314,32 +336,41 @@ function channelExtract(iq: Float32Array, fs: number, offsetHz: number, cfg: Har
   }
   mi /= n;
   mq /= n;
-  const re = new Float64Array(n);
-  const im = new Float64Array(n);
-  for (let i = 0; i < n; i++) {
-    const ph = -2 * Math.PI * (((offsetHz / fs) * i) % 1);
-    const c = Math.cos(ph);
-    const s = Math.sin(ph);
-    const a = iq[2 * i]! - mi;
-    const b = iq[2 * i + 1]! - mq;
-    re[i] = a * c - b * s;
-    im[i] = a * s + b * c;
-  }
   const h = firTaps(cfg.firTaps, cfg.firCutoffHz, fs);
   const m = h.length;
   const outN = Math.floor((n - m) / cfg.decim) + 1;
   const out = new Float32Array(2 * outN);
-  for (let j = 0; j < outN; j++) {
-    let sr = 0;
-    let si = 0;
-    const base = j * cfg.decim + m - 1;
-    for (let t = 0; t < m; t++) {
-      const hv = h[t]!;
-      sr += hv * re[base - t]!;
-      si += hv * im[base - t]!;
+  // Mix (phase from the absolute sample index, so it is continuous across blocks) and filter block by block with an m - 1 sample overlap.
+  const blockOut = Math.max(1, Math.floor(chunkSamples / cfg.decim));
+  for (let j0 = 0; j0 < outN; j0 += blockOut) {
+    const j1 = Math.min(outN, j0 + blockOut);
+    const i0 = j0 * cfg.decim;
+    const i1 = (j1 - 1) * cfg.decim + m;
+    const len = i1 - i0;
+    const re = new Float64Array(len);
+    const im = new Float64Array(len);
+    for (let q = 0; q < len; q++) {
+      const i = i0 + q;
+      const ph = -2 * Math.PI * (((offsetHz / fs) * i) % 1);
+      const c = Math.cos(ph);
+      const s = Math.sin(ph);
+      const a = iq[2 * i]! - mi;
+      const b = iq[2 * i + 1]! - mq;
+      re[q] = a * c - b * s;
+      im[q] = a * s + b * c;
     }
-    out[2 * j] = sr;
-    out[2 * j + 1] = si;
+    for (let j = j0; j < j1; j++) {
+      let sr = 0;
+      let si = 0;
+      const base = j * cfg.decim + m - 1 - i0;
+      for (let t = 0; t < m; t++) {
+        const hv = h[t]!;
+        sr += hv * re[base - t]!;
+        si += hv * im[base - t]!;
+      }
+      out[2 * j] = sr;
+      out[2 * j + 1] = si;
+    }
   }
   let e = 0;
   for (const v of h) e += v * v;
@@ -367,29 +398,35 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   const used = frames * n;
   const hann = pipelineSpectrum(backend, bytes, fs, 'hann', n, frames);
   const rect = pipelineSpectrum(backend, bytes, fs, 'rect', n, frames);
-  const iq = convert(backend, bytes);
+  // Streamed in bounded chunks; the running sums keep one accumulator each, so the result equals the one-shot loop bit for bit.
+  const keepIq = rec.kind === 'fm' ? new Float32Array(2 * used) : null;
   let si = 0;
   let sq = 0;
   let pw = 0;
-  for (let i = 0; i < used; i++) {
-    const a = iq[2 * i]!;
-    const b = iq[2 * i + 1]!;
-    si += a;
-    sq += b;
-    pw += a * a + b * b;
-  }
+  forEachConverted(backend, bytes, used, (iq, first) => {
+    keepIq?.set(iq, 2 * first);
+    for (let i = 0; i < iq.length / 2; i++) {
+      const a = iq[2 * i]!;
+      const b = iq[2 * i + 1]!;
+      si += a;
+      sq += b;
+      pw += a * a + b * b;
+    }
+  });
   const dcI = si / used;
   const dcQ = sq / used;
   let vi = 0;
   let vq = 0;
   let cov = 0;
-  for (let i = 0; i < used; i++) {
-    const a = iq[2 * i]! - dcI;
-    const b = iq[2 * i + 1]! - dcQ;
-    vi += a * a;
-    vq += b * b;
-    cov += a * b;
-  }
+  forEachConverted(backend, bytes, used, (iq) => {
+    for (let i = 0; i < iq.length / 2; i++) {
+      const a = iq[2 * i]! - dcI;
+      const b = iq[2 * i + 1]! - dcQ;
+      vi += a * a;
+      vq += b * b;
+      cov += a * b;
+    }
+  });
   const [lo, hi] = [(cfg.noiseBandFrac[0] * fs) / 2, (cfg.noiseBandFrac[1] * fs) / 2];
   const v: Vals = {};
   v.noise_psd_dbfs_hz = psdDbfsHz(hann.p, hann.enbw, n, fs, lo, hi, cfg.excludeHz);
@@ -412,7 +449,7 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
     v.channel_power_dbfs = db10(ch(centre));
     v.acr_upper_db = db10(ch(centre) / ch(centre + cfg.channelBwHz));
     v.acr_lower_db = db10(ch(centre) / ch(centre - cfg.channelBwHz));
-    const ex = channelExtract(iq.subarray(0, 2 * used), fs, centre, cfg);
+    const ex = channelExtract(keepIq!, fs, centre, cfg);
     fsDec = ex.fsDec;
     fmLen = ex.iq.length / 2;
     fir = ex.fir;
@@ -523,6 +560,7 @@ const FM_ONLY = [
 
 export async function runHarness(o: HarnessOptions): Promise<Report> {
   const cfg: HarnessConfig = { ...DEFAULT_CONFIG, ...o.config };
+  chunkSamples = o.chunkSamples ?? DEFAULT_CHUNK_SAMPLES;
   const rec = readRecording(o.meta);
   mkdirSync(o.outDir, { recursive: true });
   const { ready, notRun } = await loadBackends(o.backends ?? ['ts', 'wasm', 'wasm-simd', 'native']);
