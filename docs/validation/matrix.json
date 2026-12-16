@@ -11945,6 +11945,298 @@
       "defects": []
     },
     {
+      "id": "oxygenStatisticalAttenuationP676Annex2",
+      "kind": "export",
+      "export": "oxygenStatisticalAttenuationP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Oxygen slant-path attenuation exceeded for p % of the time: gamma_o at the mean surface conditions times h_o at the p-exceedance conditions over sin(theta)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 1.2 Slant path statistical oxygen gaseous attenuation prediction method",
+        "equation": "eq 32 to 34",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); gamma_o, h_o, A_o zenith and A_o of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; gamma_o to 1.2e-14, h_o-dependent outputs to the workbook's own 1.7e-10",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies",
+          "class": "analytical",
+          "origin": "40-digit mpmath reading the Part 1 data file and interpolating linearly in frequency, 72 seeded cases incl. 118.75 GHz and the band edges (script validation/reference/p676-annex2-statistical.py); the oxygen attenuation is checked as library gamma_o times the reference h_o",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)",
+          "class": "analytical",
+          "origin": "Contract of eq 32 and 34: changing the exceedance temperature must leave gamma_o unchanged and move h_o",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2: 1 to 350 GHz, 5 to 90 degrees",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13 annual (case 1) and monthly K_V, A_w; rel 1e-9 for the h_o-dependent monthly outputs (h_o, A_o, A_gas)",
+        "justification": "Case 1 agrees with the sheet to its 15-digit print: observed worst relative errors 3e-16 h_o, 8e-15 K_V and A_w, 1.3e-14 gamma_o, 1.5e-14 A_o, 1.2e-14 A_gas, bound 1e-13. In case 2 the sheet's own h_o differs from a_o + b_o T + c_o P + d_o rho evaluated on the inputs and coefficients printed in the same row by up to 1.7e-10 (56 of 77 rows exceed 1e-14) and the library value differs from the sheet by exactly that, so 1e-9 is the next decade above the workbook-internal inconsistency; its cause (suspected single-precision storage of the map-derived inputs) is not observed. The 40-digit reference agrees to 1e-13."
+      },
+      "gaps": [
+        "The mean and p-exceedance surface values are caller inputs; P.2145-0 supplies them as maps (surfaceMeanP2145, surfaceStatisticP2145) or the caller supplies local statistics. The height of the site (local data or P.1511) is not derived inside rftk."
+      ],
+      "deps": [
+        "specificGasAttenuationP676"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees; mean and p-exceedance surface pressure, temperature and water vapour density as inputs (P.2145-0 maps or local data); no restriction on p because the p-values are inputs",
+      "testedDomain": "ValEx: 154 rows (77 annual, 77 monthly), 14.5 to 94 GHz, elevations 20 to 90 degrees, p 0.01 to 10 %; reference: 72 frequencies across 1 to 350 GHz and 5 to 90 degrees.",
+      "limitations": [
+        "gamma_o is the library's line-by-line oxygen attenuation (eq 30); the reference does not recompute it, so the zenith oxygen value is checked against the published gamma_o only through the ValEx rows (1.3e-14).",
+        "The ValEx monthly h_o disagrees with its own printed inputs by up to 1.7e-10 (see tolerance); the bound there is the workbook's, not a looser library result.",
+        "The sheet has no rows above 94 GHz or below 20 degrees elevation; the 72 reference cases cover the whole domain for h_o only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "waterVapourStatisticalAttenuationP676Annex2",
+      "kind": "export",
+      "export": "waterVapourStatisticalAttenuationP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Water vapour slant-path attenuation exceeded for p % of the time: K_V at the mean surface conditions times the integrated water vapour V_s(p) over sin(theta)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 2.3 Slant path statistical water vapour gaseous attenuation prediction method",
+        "equation": "eq 40 and 41",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); K_V, A_w zenith and A_w of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; K_V, A_w zenith and A_w to 8e-15",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies",
+          "class": "analytical",
+          "origin": "40-digit mpmath reading the Part 2 data file and interpolating linearly in frequency, 72 seeded cases (script validation/reference/p676-annex2-statistical.py)",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)",
+          "class": "analytical",
+          "origin": "Contract of eq 41: K_V moves with the mean temperature; A_w zenith equals K_V times V_s(p)",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2: 1 to 350 GHz, 5 to 90 degrees; V_s(p) >= 0",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13",
+        "justification": "Observed worst relative error 8e-15 over the 154 ValEx rows (annual and monthly) and 1e-13 or better against the 40-digit reference; the sheet prints 15 significant digits."
+      },
+      "gaps": [
+        "The mean surface values and V_s(p) are caller inputs (P.2145-0 maps or local data)."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees, V_s(p) >= 0 kg/m2; the Part 2 coefficients are used as published (embedded in WATER_VAPOUR_KV_COEFFICIENTS, 699 rows)",
+      "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, V_s(p) 1.2 to 76 kg/m2; reference: 72 frequencies across 1 to 350 GHz.",
+      "limitations": [
+        "The Weibull approximation of section 2.4 (eq 42 and 43) is a separate method and is not implemented (matrix row PROP-GAS-MISS-03)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "slantPathGasAttenuationStatisticalP676Annex2",
+      "kind": "export",
+      "export": "slantPathGasAttenuationStatisticalP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Total (oxygen plus water vapour) slant-path gaseous attenuation exceeded for p % of the time, Annex 2 statistical method",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 sections 1.2 and 2.3 (total A_gas = A_o + A_w)",
+        "equation": "eq 32 to 34 and 40 to 41",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); A_gas of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; A_gas within the workbook's h_o inconsistency",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13 annual (case 1) and monthly K_V, A_w; rel 1e-9 for the h_o-dependent monthly outputs (h_o, A_o, A_gas)",
+        "justification": "Case 1 agrees with the sheet to its 15-digit print: observed worst relative errors 3e-16 h_o, 8e-15 K_V and A_w, 1.3e-14 gamma_o, 1.5e-14 A_o, 1.2e-14 A_gas, bound 1e-13. In case 2 the sheet's own h_o differs from a_o + b_o T + c_o P + d_o rho evaluated on the inputs and coefficients printed in the same row by up to 1.7e-10 (56 of 77 rows exceed 1e-14) and the library value differs from the sheet by exactly that, so 1e-9 is the next decade above the workbook-internal inconsistency; its cause (suspected single-precision storage of the map-derived inputs) is not observed. The 40-digit reference agrees to 1e-13."
+      },
+      "gaps": [],
+      "deps": [
+        "oxygenStatisticalAttenuationP676Annex2",
+        "waterVapourStatisticalAttenuationP676Annex2"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees",
+      "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, elevations 20 to 90 degrees.",
+      "limitations": [
+        "Sum of the two verified terms; the sheet's A_gas column is the sum. Section 2.4 Weibull is not included."
+      ],
+      "defects": []
+    },
+    {
+      "id": "PROP-GAS-MISS-03",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Weibull approximation of statistical water vapour attenuation",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 2.4 Weibull approximation to the slant path statistical water vapour gaseous attenuation",
+        "equation": "eq 42 and 43"
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Needs the P.2145-0 Weibull maps (lambdaV.TXT, kV.TXT in Weibull_Annual.zip) and the ValEx sheets A_Gas_A2_Weib and P.2145 case 2 (fixture validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-weibull.json holds 11 rows). Eq 42 itself is closed form; open: whether P.2145-0 section 2.2 step e height scaling applies to the shape parameter k_V (dimensionless) and which scale height (vsch) applies to lambda_V is not stated for the Weibull maps."
+      ],
+      "deps": [
+        "surfaceMeanP2145"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "proposal": "(missing) P.676-13 Annex 2 section 2.4 Weibull approximation (A_Gas_A2_Weib)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
+    },
+    {
       "id": "specificGasAttenuationP676",
       "kind": "export",
       "export": "specificGasAttenuationP676",
@@ -14758,38 +15050,6 @@
         "PROP-DOPPLER-02"
       ],
       "proposal": "measurement/geolocation (estimator out of scope)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
-    },
-    {
-      "id": "PROP-GAS-MISS-02",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Statistical gas attenuation for % time",
-      "units": null,
-      "source": {
-        "publication": "P.676-13 Annex 2 section 2; P.2145 maps",
-        "revision": "P.676-13",
-        "section": "Annex 2",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Needs P.2145-0 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT) and the P.676-13 Annex 2 section 2 statistical method, which is not implemented.",
-        "Map side prepared: ccdfMapValueP840 (generic over any CCDF map set) and gridValueBilinearP1144 already give steps b, c, g and h of P.2145-0 section 2.1. Open: the height scaling of steps d to f (equations printed as images in the PDF, with per-variable scale-height maps and the Z_ground map from the P.2145-0 supplement) and the P.1511 site height; the P_, RHO_, T_, V_ annual and monthly maps are nested ZIPs of the supplement, 14 archives of about 160 MB."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-GAS-MISS-02"
-      ],
-      "proposal": "(missing) P.676-13 Annex 2 statistical (A_Gas_A2_STAT, A_Gas_A2_Weib)",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -26140,6 +26400,262 @@
         "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations.",
         "No bicubic option (P.1511 uses it; not implemented here)."
       ]
+    },
+    {
+      "id": "gridCellP1144",
+      "kind": "export",
+      "export": "gridCellP1144",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "The four grid points surrounding a location and their bilinear weights",
+      "units": "1",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 step g and 2.2 step f (citing Annex 1 of ITU-R P.1144)",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1 and prints no formula; the standard bilinear weights are used."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "gridCellP1144 gives the four surrounding points and bilinear weights (hand calculation)",
+          "class": "analytical",
+          "origin": "Hand calculation of the weights 0.48, 0.12, 0.32, 0.08 and the cell indices",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual mean maps (2.2) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 (hand calculation), rel 1e-12 (workbook)",
+        "justification": "Inputs such as 10.1 are not exact doubles; the weights differ from the decimal hand values by about 3e-14."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any regular lat/lon grid of at least 2 x 2 points; same domain rules as gridValueBilinearP1144",
+      "testedDomain": "A 2 x 3 hand-built grid and the 0.25 degree P.2145-0 cells at 17 ValEx sites.",
+      "limitations": [
+        "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations."
+      ],
+      "defects": []
+    },
+    {
+      "id": "surfaceStatisticP2145",
+      "kind": "export",
+      "export": "surfaceStatisticP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Surface pressure, temperature, water vapour density or integrated water vapour exceeded for p % of the time at a location and height from the P.2145-0 CCDF maps",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 Spatial and statistical (CCDF) interpolation, steps b to h",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py); columns K to N (rho_ws(p), P_s(p), T_s(p), V_s(p))",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed step f relations",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "rejects a probability outside the tabulated range and an empty level set",
+          "class": "analytical",
+          "origin": "Contract: the method is defined only within the tabulated probability range",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "Observed worst relative error 4.9e-15 (CCDF) and 2.5e-15 (mean) over 79 rows x 4 quantities; the sheet prints 15 significant digits, so 1e-12 leaves a 200-fold margin for operation order."
+      },
+      "gaps": [
+        "Site height is a caller input (local data or P.1511); rftk does not derive it."
+      ],
+      "deps": [
+        "gridCellP1144"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "p within the tabulated range of the supplied map set (annual 0.01 to 99 %, monthly 0.1 to 99 %), any location within the map span, any height; scale-height and Z_ground maps on the same grid as the quantity map",
+      "testedDomain": "Annual maps only: 17 sites, p 0.01 to 10 %, heights 0 to 2.9 km, latitudes -89.5 to 89.5. Monthly maps use the same code path and are not tested.",
+      "limitations": [
+        "Monthly statistics (ValEx case 3) are not in the fixtures.",
+        "The scaling relations of step f were read from the rendered PDF page (printed as images); the ValEx rows confirm them for all four quantities."
+      ],
+      "defects": []
+    },
+    {
+      "id": "surfaceMeanP2145",
+      "kind": "export",
+      "export": "surfaceMeanP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean (or standard deviation) of a surface quantity at a location and height from the P.2145-0 annual or monthly maps",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.2 Spatial and statistical (mean and standard deviation) interpolation, steps a to f",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual mean maps (2.2) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py); columns G to J (mean rho_ws, P_s, T_s, V_s)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed step f relations",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "Observed worst relative error 4.9e-15 (CCDF) and 2.5e-15 (mean) over 79 rows x 4 quantities; the sheet prints 15 significant digits, so 1e-12 leaves a 200-fold margin for operation order."
+      },
+      "gaps": [
+        "Site height is a caller input (local data or P.1511)."
+      ],
+      "deps": [
+        "gridCellP1144"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any location within the map span and any height; scale-height and Z_ground maps on the quantity map's grid",
+      "testedDomain": "Annual mean maps only: 17 sites, heights 0 to 2.9 km. Standard deviation maps and the Weibull lambda and k maps use the same function and are not tested (no ValEx rows for the scaled sigma).",
+      "limitations": [
+        "Whether step f applies to the Weibull shape parameter k_V (dimensionless) is not stated; ValEx case 2 (lambda_V and k_V) is not used here."
+      ],
+      "defects": []
+    },
+    {
+      "id": "scaleToHeightP2145",
+      "kind": "export",
+      "export": "scaleToHeightP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Scale a P.2145-0 grid-point value from the height of the grid point to the height of the location",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 step f (and 2.2 step e): scaling of X_i' to the desired height",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation: exp(-1), exp(0.5) and 280 + (-6.5 x 2)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 (hand values), rel 1e-12 (ValEx)",
+        "justification": "Closed forms; hand values to 12 digits, workbook to its 15-digit print."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any finite scale height not zero (water vapour and pressure: km; temperature: K/km)",
+      "testedDomain": "Hand values and the 17 ValEx sites.",
+      "limitations": [
+        "Unchecked function: no validation of the scale height (zero gives infinity or NaN)."
+      ],
+      "defects": []
     },
     {
       "kind": "export",

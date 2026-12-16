@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-85 entries.
+86 entries.
 
 ## itu-r-p1510-1
 
@@ -343,7 +343,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 1: line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
   - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2: statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
 
 ## itu-r-p835-6
 
@@ -1264,4 +1265,17 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
 - Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
+
+## itu-r-p2145-0
+
+- Title: Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.2145-0 (08/2022)
+- Year: 2022
+- URL: https://www.itu.int/rec/R-REC-P.2145/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5: map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)
+- Rows: `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
 

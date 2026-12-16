@@ -552,6 +552,10 @@
         {
           "where": "Annex 1 section 2.2.2",
           "used": "negative apparent elevation: grazing height eq. (20), Path 1 and Path 2"
+        },
+        {
+          "where": "Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2",
+          "used": "statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read"
         }
       ]
     },
@@ -1953,6 +1957,23 @@
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library."
+    },
+    {
+      "id": "itu-r-p2145-0",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.2145-0 (08/2022)",
+      "year": 2022,
+      "url": "https://www.itu.int/rec/R-REC-P.2145/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5",
+          "used": "map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)"
+        }
+      ]
     }
   ]
 }
