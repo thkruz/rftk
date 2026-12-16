@@ -254,6 +254,28 @@
         },
         "consumerRequested": {
           "type": "boolean"
+        },
+        "modelValidity": {
+          "type": "object",
+          "required": [
+            "value",
+            "basis"
+          ],
+          "properties": {
+            "value": {
+              "type": "string",
+              "enum": [
+                "validated-against-measurement",
+                "unvalidated",
+                "not-applicable"
+              ]
+            },
+            "basis": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

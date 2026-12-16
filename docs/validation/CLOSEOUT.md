@@ -19,8 +19,8 @@ it is a policy choice, so rows that depend on it are marked "needs Ted: confirm"
 | 1 | `twoToneResponse` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (#26) | none; derivation `two-tone-envelope`, time-domain FFT reference | done | no |
 | 2 | `carrierToIm3Db` | `src/amplifier/intermodulation.ts` | Verified 2026-12-14 (#26) | none | done | no |
 | 3 | `amplifierFromDatasheet` | `src/amplifier/models.ts` | Verified 2026-12-14 (#26) | none; the Saleh `psatDbm` defect is resolved (inconsistent value now throws) | done | no |
-| 4 | `dishPatternGainDbi` | `src/antenna/dish.ts` | Unverified | modelling question, missing independent evidence | M | yes |
-| 5 | `dishPointingLossDb` | `src/antenna/dish.ts` | Unverified | inherits row 4 | S after row 4 | with row 4 |
+| 4 | `dishPatternGainDbi` | `src/antenna/dish.ts` | Verified 2026-12-14 (verify/dish-phase3), implementation correctness only | none for the code; model validity against measured antennas is open (see section 4) | done | confirm the derivation route |
+| 5 | `dishPointingLossDb` | `src/antenna/dish.ts` | Verified 2026-12-14 (verify/dish-phase3), implementation correctness only | as row 4 | done | with row 4 |
 | 6 | `linearPolarizationLossWithXpdDb` | `src/antenna/polarization.ts` | Verified 2026-12-14 (#25) | none | done | no |
 | 7 | `carrierToNoisePlusInterference` | `src/link/interference.ts` | Verified 2026-12-14 (#25) | none | done | no |
 | 8 | `carrierToNoisePlusInterferenceDb` | `src/link/interference.ts` | Verified 2026-12-14 (#25) | none | done | no |
@@ -29,7 +29,7 @@ it is a policy choice, so rows that depend on it are marked "needs Ted: confirm"
 | 11 | `linkCarrierToNoiseDensityDbHz` | `src/link/transponder.ts` | Verified 2026-12-14 (#25) | none | done | no |
 | 12 | `transparentTransponderCn0DbHz` | `src/link/transponder.ts` | Verified 2026-12-14 (#25) | none | done | no |
 
-Rows 1 to 3 (#26) and 6 to 12 (#25) are Verified (10 of 12); rows 4 and 5 remain Unverified. None of the 12 has an open defect (`defects` is empty for all). All 12 are held back by evidence or by a modelling
+Rows 1 to 3 (#26) and 6 to 12 (#25) are Verified (10 of 12); rows 4 and 5 were Verified in Phase 3 on branch verify/dish-phase3 for implementation correctness only (all 12 are now Verified). None of the 12 has an open defect (`defects` is empty for all). All 12 are held back by evidence or by a modelling
 decision, not by wrong output. Rows 7 to 12 (the six link rows) share one fix and can be done in one package of about a
 day; rows 1 to 6 each need a decision first.
 
@@ -96,39 +96,42 @@ statement (a sum of independent noise powers, a definition). If that precedent h
 
 ## Antenna
 
-### 4. `dishPatternGainDbi` (Unverified)
+### 4. `dishPatternGainDbi` (Verified for implementation correctness, 2026-12-14)
 
-- Module: `src/antenna/dish.ts`. Quantity: composite dish gain for off-axis loss, `min(peak, max(main lobe, min(G1,
-  envelope)))`, with the default envelope S.580 for D/lambda >= 50 and S.465 below.
-- Blocks Verified: a modelling question and missing independent evidence. The docstring says it is "not a standard
-  pattern": the join of a parabolic main lobe to a regulatory sidelobe maximum envelope is an rftk choice, and the floor is
-  a worst-case bound, up to 10 dB or more above a typical sidelobe. No measured or manufacturer pattern was compared.
-  The transition between main lobe and floor is not validated (row `testedDomain`). The components are Verified
-  (`dishMainLobeGainDbi`, `s580EnvelopeDbi`, `s465EnvelopeDbi`, `firstSidelobeLevelDbi`); the S.580-6 Note 3 selection rule
-  at D/lambda = 50 was verified from the ITU PDF on 2026-12-14.
-- Tried: Phase 2 batch 3 kept it Unverified and deferred it to Phase 3 (composites). Tests check -3 dB at theta3/2, 0 dB
-  on axis, never above peak, the -10 dBi floor and the S.465 versus S.580 3 dB step.
-- Proposed resolution: (a) compare with a published composite pattern of the same structure. ITU-R S.672-4 (catalogue
-  entry in the bibliography, not read) defines a main-lobe parabola joined to a sidelobe envelope; my recollection is that its
-  main-lobe term `Gmax - 3 (phi/phi_b)^2` equals `12 (theta/theta3)^2` for `phi_b = theta3/2`, which would make the main lobe
-  an exact match. This must be checked against the PDF before it is claimed. Read S.672-4 and F.699-6 (also catalogued), add
-  mpmath values at the join angles to the tests, and record the rftk join as a documented difference where it differs. (b)
-  or relabel as a Policy row: the composite is a simulation rule whose parts are individually verified, and the limitation
-  text already states it is not an expected-value model. Recommended: do (a) because it gives independent evidence;
-  fall back to (b) if S.672-4 does not match.
-- Effort: M. Needs Ted: yes (a or b, and whether a regulatory maximum envelope may serve as the typical sidelobe level).
+Two questions are separate. **Implementation correctness**: the code computes the composite it documents. **Experimental model
+validity**: that composite matches real antennas. Only the first is claimed.
 
-### 5. `dishPointingLossDb` (Unverified)
+- Module: `src/antenna/dish.ts`. Composite: `G = P` at zero angle, else `min(P, max(ML, min(G1, E)))`, `ML = P - 12 (t/T3)^2` (S.672-4
+  eq. 1), `G1 = 2 + 15 log10(D/lambda)` (F.699-6), `E` the S.580-6 envelope for `D/lambda >= 50` and the S.465-6 envelope below
+  (S.580-6 Note 3). Full definition, branch list and findings: `derivations.md#dish-composite`.
+- Implementation evidence (`test/p3dish-composite.test.ts`, reference `validation/reference/dish-composite-p3.py`, mpmath 50 digits,
+  written from the ITU text and not from the code): 3315 cases over nine dishes, every branch (17 regimes), every boundary (1, 20,
+  26.3, 47.863, 48 deg; D/lambda = 50 tie and one ulp either side), 160+ crossings found by bisection and checked on both sides,
+  limits at 1e-300 and 1e12 deg, argument validation. Agreement within 1e-11 dB except two clamp slivers.
+- Defects: none against the documented composite (no `it.fails`). Findings recorded: the S.580 +0.0257 dB step at 20 deg (in the
+  standard), a 3 dB step when the default envelope switches at D/lambda = 50, envelope clamps that differ from the literal ITU text by
+  at most 0.0012 dB (26.3 to 26.3027 deg) and 0.0311 dB (47.863 to 48 deg), and no validation of diameter, frequency or envelope name
+  at zero angle.
+- Model-validity evidence (`test/p3dish-validity.test.ts`, `validation/reference/dish-validity-p3.py`; published theory only, no measured
+  data): the main lobe equals the S.672-4 eq. (1) form (PDF read), agrees with the uniform-aperture Bessel J1 pattern within 0.1 dB to
+  0.58, 0.5 dB to 0.72 and 1 dB to 0.80 half-power beamwidths and is 4.2 dB high at 1.0, with no null; it is 0.34 percent below the Gaussian
+  beam. The floor is smooth with no side-lobe nulls and sits 1.4 to 5.4 dB below ideal uniform-aperture side-lobe peaks.
+- Still open (decisions for Ted): (a) compare with a measured or manufacturer pattern before claiming the composite represents a
+  real dish; (b) whether to reword the docstring that calls the ITU envelopes a "regulatory MAXIMUM": S.580-6 gives the level not exceeded
+  by 90 percent of side-lobe peaks and S.465-6 a small percentage, so it is not a strict maximum (not changed here); (c) whether
+  the rule "Verified = implementation correctness" with the model-validity gap stated in `limitations` is acceptable for composite rows;
+  the row `source.sourceClass` is `independently-derived`, which Ted should confirm. F.699 could not be downloaded this time (404 at
+  the ITU URLs tried), so G1 rests on the earlier read recorded in the bibliography.
 
-- Same module. Quantity: peak gain minus composite gain at the pointing error.
-- Blocks Verified: inherits row 4. It is a definition on top of the composite; the gap asks for a published pointing-loss
-  value (0.1 beamwidth gives 0.12 dB in the 12 (theta/theta3)^2 model, which a source should state), and the result
-  depends on the choice of k for theta3 (a 10 percent beamwidth error is a 20 percent loss error).
-- Tried: one analytical test of the 0.12 dB value; deferred to Phase 3.
-- Proposed resolution: after row 4, add a published pointing-loss example (S.672-4 or a textbook worked example: the
-  12 (theta/theta3)^2 law is the standard "pointing loss" formula) and an mpmath check of `peak - composite` inside the main
-  lobe. Outside the main lobe the value inherits the row 4 decision.
-- Effort: S after row 4. Needs Ted: with row 4.
+### 5. `dishPointingLossDb` (Verified for implementation correctness, 2026-12-14)
+
+- Same module. Quantity: peak gain minus composite gain at the pointing error. Evidence: the same 3315 mpmath cases (peak minus
+  gain), limits, non-negativity and monotonic growth inside the main lobe.
+- Model validity (theory only): inside the main lobe the loss is `12 (t/T3)^2`, the S.672-4 form and the Gaussian-beam value to
+  0.34 percent; within 7 percent of the uniform circular aperture up to 0.5 beamwidths and 4.2 dB low at 1.0. It scales with the chosen
+  beamwidth (a 10 percent error is a 20 percent loss error), and with the sourced k = 70 it is 25 to 28 percent below the uniform
+  aperture's. No published worked pointing-loss example or measured dataset was found; beyond the main lobe it inherits the composite floor.
+- Defects: none.
 
 ### 6. `linearPolarizationLossWithXpdDb` (Unverified)
 

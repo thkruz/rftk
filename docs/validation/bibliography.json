@@ -286,13 +286,14 @@
       "year": 1997,
       "url": "https://www.itu.int/rec/R-REC-S.672/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "downloaded",
       "locations": [
         {
           "where": "Annex 1, recommends 1, eq. (1)",
           "used": "G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)"
         }
-      ]
+      ],
+      "notes": "PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3)."
     },
     {
       "id": "itu-r-s580-6",
@@ -303,13 +304,14 @@
       "year": 2004,
       "url": "https://www.itu.int/rec/R-REC-S.580/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "downloaded",
       "locations": [
         {
           "where": "recommends 1, Note 5",
           "used": "G = 29 - 25 log10(phi) and the -3.5 dBi level"
         }
-      ]
+      ],
+      "notes": "PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3)."
     },
     {
       "id": "itu-r-s465-6",
@@ -320,13 +322,14 @@
       "year": 2010,
       "url": "https://www.itu.int/rec/R-REC-S.465/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "downloaded",
       "locations": [
         {
           "where": "recommends 2",
           "used": "G = 32 - 25 log10(phi) and the -10 dBi level"
         }
-      ]
+      ],
+      "notes": "PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3)."
     },
     {
       "id": "itu-r-f699-6",

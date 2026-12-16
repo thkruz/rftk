@@ -537,3 +537,86 @@ bisection, no closed form). The test also evaluates the model rftk returns with 
 small-signal gain, the 1 dB point (output = P1dB at input `P1dB - G + 1`) and the saturated output, to 1e-9 dB.
 
 Resolved (PR #26): for `kind: 'saleh'` a `psatDbm` that differs from `P1dB + gap_S` beyond the tolerance above now throws `RftkDomainError`; the former `it.fails` test is a normal test and regression tests cover exact, within-tolerance, just-outside and omitted `psatDbm`.
+
+## dish-composite
+
+Rows: `dishPatternGainDbi`, `dishPointingLossDb`. Two questions are kept apart. Implementation correctness: does the code compute the
+composite documented here? Model validity: does that composite match real antennas? The first is evidenced below with an independent
+mpmath transcription. The second is compared with published theory only; no measured pattern or manufacturer datasheet was
+used, so nothing here claims experimental validity.
+
+### The composite that is implemented
+
+Inputs: peak gain `P` (dBi), off-axis angle `t` (deg, magnitude), half-power beamwidth `T3` (deg), `D`, `f`, optional envelope.
+Every piece is a published formula; the join is an rftk construction.
+
+- Main lobe, ITU-R S.672-4 recommends 1 eq. (1) with `psi_b = T3 / 2`: `ML(t) = P - 3 (t / (T3/2))^2 = P - 12 (t / T3)^2`.
+  The identity is exact, so `ML(T3/2) = P - 3`.
+- First side lobe, ITU-R F.699-6 recommends 2.1 and 2.2: `G1 = 2 + 15 log10(D / lambda)`, `lambda = c / f`, `c = 299 792 458 m/s`.
+- Envelope, ITU-R S.580-6 recommends 1 with Note 5: `29 - 25 log10 t` for `t <= 20`; `-3.5` for `20 < t <= 26.3`;
+  `32 - 25 log10 t` for `26.3 < t < 48`; `-10` for `t >= 48`. The standard starts the first piece at `1 deg` or `100 lambda / D`;
+  rftk extends it to every `t > 0`.
+- Envelope, ITU-R S.465-6 recommends 2: `32 - 25 log10 t` for `t < 48`, `-10` for `t >= 48`. The standard starts at `phi_min`
+  (1 deg or `100 lambda / D` for `D/lambda >= 50`; 2 deg or `114 (D/lambda)^-1.09` below); rftk extends it to every `t > 0`.
+- Default envelope when none is given: S.580 if `D / lambda >= 50` (S.580-6 Note 3), else S.465. The ratio is evaluated in IEEE
+  doubles as `D / (c / f)`; a tie at exactly 50 is S.580.
+- Composite: `G(t) = P` at `t = 0`; for `t > 0`, `G(t) = min(P, max(ML(t), min(G1, E(t))))`, `E` the chosen envelope.
+  Pointing loss is `P - G(t)` with `t` the pointing error.
+
+Branches (each exercised by `test/p3dish-composite.test.ts`): axis; peak cap (`ML` or the floor reaches `P`); main lobe; floor =
+`G1`; floor = envelope in each of S.580 near-in, flat, `32 - 25 log10 t`, far, and S.465 formula, far. Boundaries: `t = 0`, 1, 20,
+26.3, 47.863 (where `32 - 25 log10 t = -10`), 48; the crossings `ML = G1`, `ML = E`, `G1 = E`, `P = E`, `P = G1`; `D/lambda = 50`.
+The crossings are found by bisection in mpmath (50 digits) on the sign change of each pair of pieces, for nine dishes (D/lambda
+from 0.1 to 1000, peak from -20 to 70 dBi), and each crossing is checked on both sides at relative offsets of 1e-9 and one ulp.
+
+### Independent check (implementation correctness)
+
+`validation/reference/dish-composite-p3.py` writes 3315 cases and 208 continuity records from the exact double inputs, using the literal
+piecewise text of each recommendation, not rftk's `min`/`max` clamps. `test/p3dish-composite.test.ts` requires agreement within
+1e-11 dB everywhere except the two clamp slivers below. Result: no defect against the documented composite.
+
+### Found while testing (all recorded, none changed)
+
+1. Continuity. The composite is continuous at every crossing (the max-min structure guarantees it; the jump across each was compared
+   with mpmath to 1e-11 dB). There are two steps. (a) The S.580 envelope steps up by +0.0257 dB at 20 deg: `29 - 25 log10 20 = -3.5257`
+   just below, the flat `-3.5` just above. That step is in the recommendation; the composite shows it wherever the envelope is the
+   floor. (b) The default rule switches envelope at `D / lambda = 50`, a parameter step of 3 dB wherever the envelope sets the floor
+   (S.465 minus S.580 = 3 dB for 1 to 20 deg).
+2. Clamp slivers. rftk writes the envelopes with `min(-3.5, ...)` and `max(-10, ...)`. The literal text differs in two intervals: between
+   26.3 and 26.3027 deg S.580 returns -3.5 where the text gives `32 - 25 log10 t` (up to 0.0011 dB higher in the text), and
+   between 47.863 and 48 deg both envelopes return -10 where the text gives down to -10.031 (up to 0.0311 dB lower in the text,
+   which also leaves a 0.031 dB step at 48 deg that rftk removes). These are continuity choices, within the 0.05 dB tolerance of the
+   component tests, and they are the only places the reference exceeds 1e-11 dB. They are not counted as defects.
+3. Argument validation at `t = 0`. The function returns `P` before it checks `D`, `f` or the envelope name, so
+   `offAxisDeg: 0` with `diameterM: 0` or an unknown envelope does not throw; with `t > 0` they do. Tested as the
+   documented behaviour.
+4. Limits. As `t -> 0+`, `G -> P` (continuous with the `t = 0` value). As `t -> infinity`, `G -> max(-10 or the lower G1 when
+   D/lambda < 0.158, capped by P)`: -10 dBi for ordinary dishes, `G1 = 2 + 15 log10(D / lambda)` when that is lower (-13 dBi at
+   `D / lambda = 0.1`), and `P` itself when `P` is below the far floor. Pointing loss is never negative.
+5. The documented envelope `phi_min` limits are not enforced (no minimum angle is passed): values below 1 deg or
+   `100 lambda / D` are an extension, not standard values.
+
+### Model validity (published comparisons only)
+
+`validation/reference/dish-validity-p3.py`, `test/p3dish-validity.test.ts`. Reading the PDFs on 2026-12-14 (S.672-4, S.580-6, S.465-6;
+F.699 could not be downloaded; the F.699 values quoted above come from the earlier read recorded in the bibliography).
+
+- Uniform circular aperture (the textbook `|2 J1(u) / u|^2`, `u = pi (D/lambda) sin t`, J1 in mpmath). Its half-power width is
+  58.86 lambda/D degrees. With the parabola's `T3` set to that width, `P - 12 (t/T3)^2` agrees within 0.05 dB out to 0.55 `T3`, 0.1 dB
+  to 0.58, 0.5 dB to 0.72 and 1 dB to 0.80 `T3`. At `t = T3` it is 4.2 dB high (12.0 versus 16.2 dB down). The parabola has no null: the
+  uniform aperture's first null is at 1.187 `T3` and first side lobe (-17.57 dB) at 1.591 `T3`. At 0.1 `T3` pointing loss is 0.120 dB
+  (rftk) versus 0.113 dB (uniform), within 6 percent up to 0.5 `T3`.
+- Gaussian beam: `12 (t/T3)^2` versus `4 ln2 x 10 log10 e = 12.0412` `(t/T3)^2`; rftk is 0.34 percent low at every angle, 0.0103 dB at the
+  half-power point.
+- ITU-R S.672-4 recommends 1 eq. (1) is the same expression, so the main-lobe term is the published form; S.672-4 applies it out to
+  `a psi_b` (2.58 `psi_b` = 1.29 `T3` for a circular beam, provisional) and then a side-lobe shoulder at `LN`, which rftk does not use. S.672-4
+  is a design objective for spacecraft antennas, not earth stations.
+- Beamwidth constant. With the sourced k = 70 (NAWCWD) instead of 58.86, the same physical pointing error costs 25 to 28 percent less
+  than the uniform aperture predicts. A real tapered dish lies between; the pointing-loss value is only as good as `T3`.
+- Side lobes. The composite floor `min(G1, E)` is a smooth bound with no nulls. At `D/lambda = 120` the ideal uniform aperture's first two
+  side-lobe peaks (33.96, 27.72 dBi) are 2.3 and 1.4 dB above the composite floor; at `D/lambda = 1000` the first (52.4 dBi) is 5.4 dB above
+  `G1 = 47 dBi`. Uniform illumination has higher side lobes than a tapered dish, so this does not show the floor is wrong, and it shows the
+  floor is not a bound on an ideal uniform aperture. The S.580-6 text defines the envelope as a level not exceeded by "at least 90% of the
+  side-lobe peaks", and S.465-6 considering (b) speaks of the level exceeded by a small percentage of side-lobe peaks, so neither is a
+  strict maximum; the docstring's "regulatory MAXIMUM envelope" overstates this (documentation point, no code change made).
+- What is not shown: agreement with any measured pattern. Without that, "the composite matches real dishes" is unsupported.
