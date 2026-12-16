@@ -1724,6 +1724,24 @@
         }
       ],
       "notes": "Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22)."
+    },
+    {
+      "id": "itu-r-p452-18",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Earth at frequencies above 30 MHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.452-18 (2023)",
+      "year": 2023,
+      "url": "https://www.itu.int/rec/R-REC-P.452/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 4.2, equations (43) and (44); section 4.1 equation (8)",
+          "used": "composition of free-space and diffraction basic transmission loss"
+        }
+      ],
+      "notes": "Equations read from the library PDF."
     }
   ]
 }

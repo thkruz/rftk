@@ -157,6 +157,23 @@ for k in range(70):
                   "los": los, "luc": float(luc), "lb": float(lb), "lba": float(lba), "lbs": float(lbs),
                   "lsph": float(lsph), "hst": float(hst), "hsr": float(hsr), "loss": float(ltot)})
 
+# Smooth-Earth basic transmission loss: free-space loss (P.525-5, 20 log10(4 pi d / lambda), exact, 40 digits) plus the
+# section 3.2 diffraction loss, the composition of ITU-R P.452-18 equation (43) (Lbd50 = Lbfsg + Ld50).
+links = []
+lr = random.Random(452)
+for k in range(30):
+    f = lr.choice([30e6, 100e6, 450e6, 2e9, 10e9])
+    d = lr.choice([5, 15, 40, 80, 150, 300])
+    h1, h2 = lr.choice([2, 10, 30, 100, 300]), lr.choice([2, 10, 30, 100, 300])
+    pol, ground = lr.choice(["H", "V"]), lr.choice(["land", "sea", "dry"])
+    ae = lr.choice([8500.0, 6371.0, 4247.0])
+    lfs = 20 * log10(4 * mp.pi * mpf(d) * 1000 * mpf(f) / C0)
+    ld = sec32(f, float(d), float(h1), float(h2), ae, pol, ground)
+    dlos = math.sqrt(2 * ae * 1000) * (math.sqrt(h1) + math.sqrt(h2))
+    links.append({"f": f, "d": d, "h1": h1, "h2": h2, "pol": pol, "ground": ground, "ae": ae, "freeSpace": float(lfs),
+                  "p452Form": 92.5 + 20 * math.log10(f / 1e9) + 20 * math.log10(d), "diffraction": ld,
+                  "total": float(lfs + mpf(ld)), "beyondHorizon": d * 1000 >= dlos})
+
 with open(OUT, "w") as fh:
-    json.dump({"knife": knife, "geometry": geo, "profiles": cases}, fh, indent=1)
+    json.dump({"knife": knife, "geometry": geo, "profiles": cases, "links": links}, fh, indent=1)
 print("wrote", os.path.basename(OUT), len(cases), "profiles;", sum(c["los"] for c in cases), "LoS")

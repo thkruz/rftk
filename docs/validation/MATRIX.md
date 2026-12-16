@@ -21,10 +21,10 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 74 | 2 | 0 | 7 | 0 | 2 | 85 |
-| **All** | 340 | 2 | 0 | 17 | 4 | 9 | 372 |
+| propagation | 75 | 2 | 0 | 6 | 0 | 2 | 85 |
+| **All** | 341 | 2 | 0 | 16 | 4 | 9 | 372 |
 
-346 rows cover exports of `src/index.ts`; 26 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+347 rows cover exports of `src/index.ts`; 25 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -453,6 +453,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `slantPathGasAttenuationP676Annex2` | Approximate slant-path gas attenuation from surface conditions via equivalent h… |  | Verified | P.676-13 Annex 2 section 1 eq 28-38, Table 4, P.676-13, Annex 2, eq 28-38, Table 4 [itu-r-p676-13] | 1 named (1 / 0 / 0) | 1 to 350 GHz, 5 to 90 degrees | 38.5 and 39.5 GHz at 45 degrees, ten published rows only. Water-vapour hw (eq 37) at 22.2… | 0 | abs/rel 1e-9 |
 | `SMOOTH_EARTH_DEFAULT_RADIUS_KM` | Default effective Earth radius, km | km | Verified | ITU-R P.526-16 section 1, P.526-16, section 1 (equivalent Earth radius 8 500 km if no other information), (no equation number) [itu-r-p526-16] | 2 named (2 / 0 / 0) | constant | Single value; used in every smooth-earth case. | 0 | exact |
 | `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM` | Geometric Earth radius used for the k-factor, km | km | Verified | ITU-R P.526-16 section 4 eq 44 text, P.526-16, section 4, ae = k x 6 371 km, (no equation number) [itu-r-p526-16] | 2 named (2 / 0 / 0) | constant | Single value. | 0 | exact |
+| `smoothEarthBasicTransmissionLoss` | Smooth-Earth terrestrial basic transmission loss: free space plus P.526-16 sect… | dB | Verified | Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Ear… [itu-r-p452-18] | 3 named (0 / 3 / 0) | f >= 10 MHz, d > 0, k > 0 with the P.526-16 limit K <= 1, at least one antenna height abo… | f 30 MHz to 10 GHz, d 5 to 300 km, heights 2 to 300 m, k 0.67 to 1.33, land, sea and dry … | 0 | 1e-11 dB free space, 1e-8 dB diffraction and tota… |
 | `smoothEarthBeta` | beta (1 for horizontal; from K for vertical) |  | Verified | P.526-16 eq 16, P.526-16, section 3.1.1.1, eq 16, eq 16 [itu-r-p526-16] | 1 named (0 / 1 / 0) | polarization enum | Beta 1 (horizontal) and vertical beta from 0.517 (sea, 10 MHz) to near 1 (land). | 0 | 1e-4 dB downstream |
 | `smoothEarthDiffractionLossDb` | Smooth-spherical-Earth diffraction loss, 10 MHz upward | dB | Verified | ITU-R P.526-16, Propagation by diffraction (as applied by P.452-18 Ldsph), P.526-16, 3.2 Diffraction loss for any distance at 10 … [itu-r-p526-16] | 1 named (1 / 0 / 0) | f >= 10 MHz, any ground eps/sigma, both polarizations | land only (eps 22, sigma 0.003), omega = 0, 0.1 to 50 GHz, both polarizations, d 4.5 to 1… | 0 | trans-horizon 1e-4 dB, LoS 1e-3 dB (cross-edition… |
 | `smoothEarthDistanceTermDb` | F(X) distance term | dB | Verified | ITU-R P.526-16, P.526-16, 3.1.1.2 Diffraction field strength formulae, (17a), (17b) [itu-r-p526-16] | 2 named (0 / 2 / 0) | X >= 0 | X = 1 and X = 10 | 0 | 1e-10 analytical |
@@ -476,5 +477,4 @@ definition. A row without the property has not been assessed. Setting it changes
 | PROP-RAIN-03b (consumer request) | Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a… |  | Excluded | ITU-R P.530-12 (historical origin of the factor; owner-identified, not in the library), P.530-12, 2.4.1, (32)-(33) |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-RAIN-MISS-01 | Map-driven inputs and extensions |  | Missing | P.839-4, P.837-8, P.618-14 2.2.2-2.2.4, 2.4-ish, P.839-4 |  | n/a | none | 0 | n/a |
 | PROP-SCINT-MISS-01 | Shallow fading (P.618-14 section 2.4.3) |  | Missing | P.618-14 2.4.3, P.618-14 |  | n/a | none | 0 | n/a |
-| PROP-TERR-01 (consumer request) | Terrestrial link beyond-horizon loss (the radio horizon distance is done: radio… |  | Missing | Diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths, P.526-16 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 

@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-76 entries.
+77 entries.
 
 ## itu-r-p1510-1
 
@@ -1121,4 +1121,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - page 1, calculations A and B (labelled, no equation numbers): A = 10 log(10^(D1/10) + 10^(A1/10)) = -154.586; B = 10 log(10^((D2+20 log 2)/10) + 10^(D3/10) + 10^(A2/10)) = -147.924 dBc/Hz
 - Notes: Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22).
 - Rows: `combinePhaseNoiseDbcHz`
+
+## itu-r-p452-18
+
+- Title: Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Earth at frequencies above 30 MHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.452-18 (2023)
+- Year: 2023
+- URL: https://www.itu.int/rec/R-REC-P.452/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.2, equations (43) and (44); section 4.1 equation (8): composition of free-space and diffraction basic transmission loss
+- Notes: Equations read from the library PDF.
+- Rows: `smoothEarthBasicTransmissionLoss`
 

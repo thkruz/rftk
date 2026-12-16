@@ -14997,38 +14997,79 @@
       ]
     },
     {
-      "id": "PROP-TERR-01",
-      "kind": "missing",
+      "id": "smoothEarthBasicTransmissionLoss",
+      "kind": "export",
+      "export": "smoothEarthBasicTransmissionLoss",
+      "module": "src/propagation/smooth-earth-link.ts",
       "area": "propagation",
-      "quantity": "Terrestrial link beyond-horizon loss (the radio horizon distance is done: radioHorizonDistanceM)",
-      "units": null,
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Smooth-Earth terrestrial basic transmission loss: free space plus P.526-16 section 3.2 diffraction loss, k required",
+      "units": "dB",
       "source": {
-        "publication": "Diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
-        "revision": "P.526-16",
-        "section": "",
-        "equation": ""
+        "publication": "Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Earth at frequencies above 30 MHz",
+        "revision": "P.452-18 (2023)",
+        "section": "4.2 Diffraction, equation (43) composition; diffraction term from P.526-16 section 3.2 (relative to free space)",
+        "equation": "(43) L_bd50 = L_bfsg + L_d50 with L_d50 from P.526-16 (21)-(25)",
+        "refId": "itu-r-p452-18",
+        "sourceClass": "published-equation"
       },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Radio-horizon helper added 2026-12-16 (radioHorizonDistanceM, k required). Open: a beyond-horizon loss that composes it with rftk smooth-earth diffraction; the consuming simulator's linear ramp is policy, not P.526. Not changed here (SignalRange untouched)."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "free space plus P.526-16 section 3.2 diffraction matches the 40-digit and transcribed references on 30 links",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Free-space loss 20 log10(4 pi d / lambda) at 40 digits (mpmath) plus equations 21 to 25 of P.526-16 written separately on the section 3.1.1 transcription, in validation/reference/p526-diffraction.py (links); 30 seeded links, 17 beyond the marginal line-of-sight distance, 5 inside it with partial loss, 8 inside it with zero loss.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "the free-space term agrees with the P.452-18 equation 8 form 92.5 + 20 log f + 20 log d within its rounding of 0.053 dB",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Printed equation 8 form (without A_g) in validation/reference/p526-diffraction.py; the printed constant 92.5 rounds 92.4478.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: missing or non-positive k, negative distance throw.",
+          "independent": true
+        }
       ],
-      "deps": [],
+      "tolerance": {
+        "value": "1e-11 dB free space, 1e-8 dB diffraction and total; 0.053 dB against the printed 92.5 form",
+        "justification": "diffraction terms are double precision in both implementations (5e-9 relative in the smooth-earth rows); the 92.5 form rounds the constant 92.4478 by 0.052 dB"
+      },
+      "gaps": [],
+      "deps": [
+        "smoothEarthDiffractionLossDb",
+        "freeSpacePathLossDb",
+        "radioHorizonDistanceM"
+      ],
+      "defects": [],
       "auditRows": [
         "PROP-TERR-01"
       ],
-      "proposal": "(missing) beyond-horizon loss composition",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
+      "mathematicalDomain": "f >= 10 MHz, d > 0, k > 0 with the P.526-16 limit K <= 1, at least one antenna height above 0 m; smooth sphere, k constant",
+      "testedDomain": "f 30 MHz to 10 GHz, d 5 to 300 km, heights 2 to 300 m, k 0.67 to 1.33, land, sea and dry ground, both polarizations",
       "limitations": [
-        "Spot check: sqrt(2*(4/3)*6371000*1)=4.122 km, so 4.12 is right for k=4/3. The beyond-horizon loss is a linear authored ramp (policy), not P.526."
-      ],
-      "defects": [],
-      "consumerRequested": true
+        "k is required; no default.",
+        "Gaseous absorption A_g (P.452-18 eq. 9), terrain, clutter, time percentage and ducting are not modelled; add them outside.",
+        "The consuming simulator's linear ramp beyond the horizon is policy and is not this function."
+      ]
     },
     {
       "id": "f1245AveragePatternDbi",
