@@ -481,4 +481,39 @@ describe('validation gate', () => {
     expect(md).toContain('Verified** means the implementation matches its stated model');
     expect(md).toContain('| `A` | Verified | unvalidated | agreement is with mpmath, not measurements |');
   });
+
+  describe('Excluded status', () => {
+    const ex = (over: Partial<MatrixRow> = {}): MatrixRow =>
+      row({
+        id: 'X-1',
+        kind: 'missing',
+        export: undefined,
+        status: 'Excluded',
+        exclusionReason: 'needs a full simulation',
+        ownerDecisionDate: '2026-12-16',
+        ...over,
+      });
+    const run = (rows: MatrixRow[]) => checkMatrix({ root: fixture([...rows, row({ id: 'A' }), row({ id: 'fa' }), row({ id: 'fb' })]) });
+
+    it('accepts an Excluded row with reason and decision date', () => {
+      expect(run([ex()])).toEqual([]);
+    });
+    it('requires a reason and a dated owner decision', () => {
+      expect(has(run([ex({ exclusionReason: ' ' })]), 'X-1', 'exclusionReason')).toBe(true);
+      expect(has(run([ex({ ownerDecisionDate: undefined })]), 'X-1', 'ownerDecisionDate')).toBe(true);
+      expect(has(run([ex({ ownerDecisionDate: '16 Dec' })]), 'X-1', 'ownerDecisionDate')).toBe(true);
+    });
+    it('forbids an export on an Excluded row', () => {
+      expect(has(run([ex({ kind: 'export', export: 'fc' })]), 'X-1', 'Excluded')).toBe(true);
+    });
+    it('forbids the exclusion fields on other statuses', () => {
+      const errors = run([row({ id: 'M-1', kind: 'missing', export: undefined, status: 'Missing', exclusionReason: 'x' })]);
+      expect(has(errors, 'M-1', 'only allowed on Excluded')).toBe(true);
+    });
+    it('reports Excluded as its own count, never as Verified', () => {
+      const md = renderMatrixMd({ rows: [ex(), row({ id: 'fa' })] } as Matrix);
+      expect(md).toContain('| Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |');
+      expect(md).toContain('| **All** | 0 | 1 | 0 | 0 | 0 | 1 | 2 |');
+    });
+  });
 });

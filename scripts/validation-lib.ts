@@ -265,7 +265,11 @@ export interface MatrixRow {
   quantity: string;
   units: string | null;
   source: Source;
-  status: 'Verified' | 'Implemented' | 'Unverified' | 'Missing' | 'Policy';
+  status: 'Verified' | 'Implemented' | 'Unverified' | 'Missing' | 'Policy' | 'Excluded';
+  /** Excluded rows: why rftk will not implement the row. */
+  exclusionReason?: string;
+  /** Excluded rows: date (YYYY-MM-DD) of the owner decision. */
+  ownerDecisionDate?: string;
   evidence: EvidenceEntry[];
   mathematicalDomain: string;
   testedDomain: string;
@@ -451,13 +455,24 @@ export function checkMatrix(opts: GateOptions): string[] {
         continue;
       }
       if (row.status === 'Missing') errors.push(`${row.id}: an export row cannot have status Missing`);
+      if (row.status === 'Excluded') errors.push(`${row.id}: an export row cannot have status Excluded (Excluded rows carry no "export")`);
       if (!exportNames.has(row.export)) errors.push(`${row.id}: names export "${row.export}" which src does not export`);
       const list = rowsByExport.get(row.export) ?? [];
       list.push(row);
       rowsByExport.set(row.export, list);
     } else {
       if (row.export) errors.push(`${row.id}: Missing rows carry no "export"`);
-      if (row.status !== 'Missing') errors.push(`${row.id}: kind "missing" needs status Missing`);
+      if (row.status !== 'Missing' && row.status !== 'Excluded')
+        errors.push(`${row.id}: kind "missing" needs status Missing or Excluded`);
+    }
+    if (row.status === 'Excluded') {
+      if (!(row.exclusionReason ?? '').trim()) errors.push(`${row.id}: Excluded needs a non-empty exclusionReason`);
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(row.ownerDecisionDate ?? ''))
+        errors.push(`${row.id}: Excluded needs ownerDecisionDate as YYYY-MM-DD`);
+      if (row.evidence.length) errors.push(`${row.id}: Excluded rows carry no evidence`);
+    } else {
+      if (row.exclusionReason !== undefined) errors.push(`${row.id}: exclusionReason is only allowed on Excluded rows`);
+      if (row.ownerDecisionDate !== undefined) errors.push(`${row.id}: ownerDecisionDate is only allowed on Excluded rows`);
     }
 
     if (row.status !== 'Policy' && !row.source.publication.trim()) errors.push(`${row.id}: source.publication is empty`);
@@ -633,7 +648,7 @@ export function renderBibliographyMd(bib: Bibliography, matrix: Matrix): string 
   return `${out.join('\n')}\n`;
 }
 
-const STATUSES = ['Verified', 'Implemented', 'Unverified', 'Missing', 'Policy'] as const;
+const STATUSES = ['Verified', 'Implemented', 'Unverified', 'Missing', 'Policy', 'Excluded'] as const;
 
 const cell = (s: string, max = 140): string => {
   const t = s.replace(/\s+/gu, ' ').replace(/\|/gu, '\\|').trim();
@@ -675,7 +690,7 @@ export function renderMatrixMd(matrix: Matrix): string {
   out.push(`| **All** | ${STATUSES.map((s) => total[s] ?? 0).join(' | ')} | ${rows.length} |`, '');
   const exportRows = rows.filter((r) => r.kind === 'export').length;
   out.push(
-    `${exportRows} rows cover exports of \`src/index.ts\`; ${rows.length - exportRows} are Missing rows (mathematics rftk should have, keyed by a proposed id).`,
+    `${exportRows} rows cover exports of \`src/index.ts\`; ${rows.length - exportRows} are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).`,
     '',
   );
   const defectRows = rows.filter((r) => r.defects.length);
@@ -715,7 +730,7 @@ export function renderMatrixMd(matrix: Matrix): string {
       const n = (c: string) => r.evidence.filter((e) => e.class === c).length;
       const named = r.evidence.filter((e) => e.kind === 'reference' || e.testName.trim()).length;
       const ev =
-        r.status === 'Policy' || r.status === 'Missing'
+        r.status === 'Policy' || r.status === 'Missing' || r.status === 'Excluded'
           ? ''
           : `${named} named (${n('published')} / ${n('analytical')} / ${n('regression')})`;
       const name = r.kind === 'export' ? `\`${r.export}\`` : `${r.id}${r.consumerRequested ? ' (consumer request)' : ''}`;

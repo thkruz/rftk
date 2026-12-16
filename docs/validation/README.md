@@ -34,6 +34,13 @@ export has no row. Add the row in the same change as the code, then run `pnpm ma
 - **Unverified**: no sufficient authoritative source (none, wrong, vague, or a simplified form with no reference).
 - **Missing**: mathematics rftk should have and lacks (no `export`; keyed by a proposed id).
 - **Policy**: equipment behaviour, scenario assumption or threshold; belongs outside rftk. Needs no source.
+- **Excluded**: mathematics the owner decided rftk will not implement (a full simulation or solver, a
+  model with no single accepted relation, a function that needs an amplifier model). An Excluded row has
+  `kind: "missing"` (no `export`), `exclusionReason` and `ownerDecisionDate` (YYYY-MM-DD), both enforced by the
+  gate, and no evidence. It never counts as Verified and is reported as its own column in MATRIX.md. Analytical
+  submodels of an excluded subject stay eligible: split the row, so the excluded part is its own Excluded row and
+  the eligible part stays Missing. Reversing a decision means editing the row to Missing; the date and reason
+  are removed with the status.
 
 Never raise a status without new evidence in the test suite. Agreement with a consuming application's output is
 never evidence.

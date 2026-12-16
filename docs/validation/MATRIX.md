@@ -10,21 +10,21 @@ A defect with `inDomain` true blocks Verified.
 
 ## Summary by status and area
 
-| Area | Verified | Implemented | Unverified | Missing | Policy | Total |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| amplifier | 25 | 0 | 0 | 0 | 0 | 25 |
-| antenna | 39 | 0 | 0 | 4 | 0 | 43 |
-| core | 28 | 0 | 0 | 1 | 4 | 33 |
-| filters | 17 | 0 | 0 | 1 | 0 | 18 |
-| instruments | 19 | 0 | 0 | 2 | 0 | 21 |
-| link | 54 | 0 | 0 | 3 | 0 | 57 |
-| mixers | 10 | 0 | 0 | 1 | 0 | 11 |
-| modem | 54 | 0 | 0 | 5 | 0 | 59 |
-| oscillator | 9 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 54 | 0 | 0 | 11 | 0 | 65 |
-| **All** | 309 | 0 | 0 | 28 | 4 | 341 |
+| Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
+| antenna | 39 | 0 | 0 | 4 | 0 | 0 | 43 |
+| core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
+| filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
+| instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
+| link | 54 | 0 | 0 | 3 | 0 | 0 | 57 |
+| mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
+| modem | 54 | 0 | 0 | 5 | 0 | 0 | 59 |
+| oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
+| propagation | 54 | 0 | 0 | 11 | 0 | 0 | 65 |
+| **All** | 309 | 0 | 0 | 28 | 4 | 0 | 341 |
 
-313 rows cover exports of `src/index.ts`; 28 are Missing rows (mathematics rftk should have, keyed by a proposed id).
+313 rows cover exports of `src/index.ts`; 28 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
