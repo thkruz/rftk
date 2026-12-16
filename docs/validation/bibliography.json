@@ -1603,6 +1603,28 @@
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF."
+    },
+    {
+      "id": "itu-r-p530-17",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.530-17 (12/2017)",
+      "year": 2017,
+      "url": "https://www.itu.int/rec/R-REC-P.530/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2.4.1, equations 32 to 36",
+          "used": "rain distance factor and time-percentage scaling"
+        },
+        {
+          "where": "P.530-19 (2023) section 2.4.1",
+          "used": "limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz"
+        }
+      ],
+      "notes": "Equations read from the rendered pages of both library PDFs."
     }
   ]
 }

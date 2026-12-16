@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-71 entries.
+72 entries.
 
 ## rapp-1991
 
@@ -1044,4 +1044,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - recommends 2.1.1 to 2.4: G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz
 - Notes: Equations read from the rendered pages of the library PDF.
 - Rows: `f699ReferencePatternDbi`
+
+## itu-r-p530-17
+
+- Title: Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.530-17 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.530/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.1, equations 32 to 36: rain distance factor and time-percentage scaling
+  - P.530-19 (2023) section 2.4.1: limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz
+- Notes: Equations read from the rendered pages of both library PDFs.
+- Rows: `terrestrialRainDistanceFactorP530`, `terrestrialRainTimeScalingP530`, `terrestrialRainAttenuationP530`
 
