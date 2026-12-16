@@ -28,6 +28,12 @@ run('hardware validation harness self-test', () => {
       expect(s.ok).toBe(true);
       expect(Object.keys(s.scenarios).filter((k) => k.startsWith('mutation-')).length).toBeGreaterThanOrEqual(8);
       expect(s.scenarios['baseline-fm']?.backends).toContain('ts');
+      // Full-length (>= 20,480,000 samples) noise and FM pass on every backend that loaded; chunked == one-shot exactly.
+      for (const k of ['fulllength-noise-10s', 'fulllength-fm-10s']) {
+        expect(s.scenarios[k]?.ok, k).toBe(true);
+        expect(s.scenarios[k]?.backends, k).toEqual(s.scenarios['baseline-fm']?.backends);
+      }
+      for (const k of ['chunked-equals-oneshot-noise-g20', 'chunked-equals-oneshot-fm-clean']) expect(s.scenarios[k]?.ok, k).toBe(true);
     } finally {
       rmSync(out, { recursive: true, force: true });
     }

@@ -125,6 +125,50 @@ await scenario(
 );
 await scenario('baseline-fm', fmA, undefined, [], ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth']);
 
+// Chunked == one-shot: a small chunk size (non-multiple of the FIR block, odd frame count) must reproduce every value of the default run.
+for (const [name, rec] of [
+  ['noise-g20', nA],
+  ['fm-clean', fmA],
+] as const) {
+  const a = await runHarness({ meta: rec.meta, truth: rec.truth, python: py, outDir: `${out}/reports/chunk-a-${name}` });
+  const b = await runHarness({
+    meta: rec.meta,
+    truth: rec.truth,
+    python: py,
+    outDir: `${out}/reports/chunk-b-${name}`,
+    chunkSamples: 12_288 + 5,
+  });
+  let maxRel = 0;
+  let same = a.metrics.length === b.metrics.length;
+  for (const [i, m] of a.metrics.entries()) {
+    for (const [be, va] of Object.entries(m.values)) {
+      const vb = b.metrics[i]!.values[be];
+      if (va === null || vb === null || vb === undefined) same &&= va === vb;
+      else maxRel = Math.max(maxRel, Math.abs(va - vb) / Math.max(Math.abs(va), 1e-300));
+    }
+  }
+  const good = same && maxRel === 0 && a.summary.verdict === b.summary.verdict;
+  summary[`chunked-equals-oneshot-${name}`] = { ok: good, maxRelDiff: maxRel, backends: a.backends.ran };
+  console.log(`${good ? 'ok  ' : 'BAD '} chunked == one-shot ${name}: max relative difference ${maxRel}`);
+  if (!good) ok = false;
+}
+
+// Full-length recordings (10 s at 2.048 MS/s = 20,480,000 samples, 40.96 MB): a single frame or a single backend allocation of the
+// whole file exceeds the pipeline (32 MiB) and wasm (128 MiB one allocation) limits, so these only pass when everything is streamed.
+{
+  const longNoise = make('noise-10s', noise('noise-10s', { seconds: 10, seed: 31 }));
+  const longFm = make('fm-10s', { ...fmBase, seconds: 10, seed: 32 });
+  const all = ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'] as Group[];
+  const rn = await scenario('fulllength-noise-10s', longNoise, undefined, [], all);
+  const rf = await scenario('fulllength-fm-10s', longFm, undefined, [], all);
+  const lenOk = rn.recording.samples >= 20_480_000 && rf.recording.samples >= 20_480_000;
+  (summary['fulllength-noise-10s'] as Record<string, unknown>).samples = rn.recording.samples;
+  if (!lenOk) {
+    ok = false;
+    console.log('BAD  full-length recordings shorter than 20,480,000 samples');
+  }
+}
+
 // Mutations against the truth: wrong sample rate in the metadata, scaled noise (+10 % power), deviation 10 % off.
 await scenario(
   'mutation-wrong-sample-rate-noise',
