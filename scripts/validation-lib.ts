@@ -462,8 +462,7 @@ export function checkMatrix(opts: GateOptions): string[] {
       rowsByExport.set(row.export, list);
     } else {
       if (row.export) errors.push(`${row.id}: Missing rows carry no "export"`);
-      if (row.status !== 'Missing' && row.status !== 'Excluded')
-        errors.push(`${row.id}: kind "missing" needs status Missing or Excluded`);
+      if (row.status !== 'Missing' && row.status !== 'Excluded') errors.push(`${row.id}: kind "missing" needs status Missing or Excluded`);
     }
     if (row.status === 'Excluded') {
       if (!(row.exclusionReason ?? '').trim()) errors.push(`${row.id}: Excluded needs a non-empty exclusionReason`);
