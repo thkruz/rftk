@@ -10120,7 +10120,7 @@
       "mathematicalDomain": "positive ring ratios; 1 for 16APSK, 2 for 32APSK",
       "testedDomain": "table 9 gamma 2.57 to 3.15; table 10 gamma1 2.53 to 2.84, gamma2 4.30 to 5.27",
       "limitations": [
-        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12; only positions are returned, not the bit labels."
+        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12. dvbs2ApskPoints returns positions only; the bit labels of figures 11 and 12 are returned by the exact APSK error-rate exports (see constellationExactErrorRates and its dvbs2 wrappers)."
       ],
       "defects": []
     },
