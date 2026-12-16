@@ -171,6 +171,9 @@ The self-test (`selftest.ts`) injects each of these and requires the named group
 | Carrier offset 1 kHz off | truth (`cfo_hz`) | backend-vs-ts |
 | Production input scaled 5 % (reference keeps the original) | reference-matched, reference-independent, truth | backend-vs-ts |
 | One backend biased by 0.01 dB | backend-vs-ts | consistency |
+| Amplitude halved for the first 768 of every 8192 samples (noise ci8, FM cu8) | verdict `unfit` (section 11), period found 8192 | |
+| Amplitude at 0.91 for the first 256 of every 8192 samples (noise ci8) | nothing: fitness `marginal`, verdict stays `pass` | |
+| Amplitude halved for the first 128 of every 512 samples (noise) | nothing: the change is found at 512 samples and the recording stays fit | |
 
 ## 9. Tone recordings (round 2, `tone.ts`, `reference/toneref.py`)
 
@@ -295,3 +298,70 @@ tolerances (K sd1 over s of 4.1 and 3.5) cover the repeats, with 0 % and 1 % bey
 empirical peak swing (ratio 10.1) scatter far outside the prediction because the signal itself changes between recordings (path
 fading and programme content, suspected, not separated); the Welch prediction assumes a stationary Gaussian process. Their
 tolerances are valid within one recording and are not an estimate of repeatability on a live signal.
+
+## 11. Recording fitness (`fitness.ts`)
+
+Every tolerance above assumes a stationary process. A receiver that adds or gates a signal in step with its own sample buffers
+breaks that. Observed on one HackRF One compatible board (2026-12): with an antenna connected, the level changed for 0.25 to
+0.4 ms once every 8192 samples, by +1 dB on one USB port and by -3 to -5 dB in the bands beside the station on another. The
+production Welch estimator (N = 4096, no overlap) and the reference (N = 8192, 50 % overlap) both start at sample 0, so both are
+aligned with an 8192-sample period, and their windows weight the affected samples differently. They then disagree although both
+are correct, and the failed check looks like a library fault. The fitness test separates the two cases. It reads the recording
+bytes only.
+
+Detection:
+
+1. Power per band in blocks of 128 samples (Hann window, 128-point FFT, no overlap; bins 0 and +/-1 left out). Bands: for FM the
+   channel and the two adjacent channels, for noise the two sides of the noise band, and always the whole recording.
+2. For each period P = 512, 1024, ... 131072 samples that fits at least 64 times, fold the block powers over P. Each period is
+   first divided by its own mean, so fading and programme level changes, which are not periodic, drop out. Bin b gets the mean
+   m_b over the periods (the mean over b is 1) and the standard error s_b from the spread over the periods.
+3. z = max over b of |m_b - 1| / s_b. A period is significant at z >= 6. About 4000 bins are examined per recording (four
+   bands, bins summing to about 1000 over the periods); at 6 standard errors the chance of a false detection is about 1e-5 for
+   Gaussian bin means. The block powers are sums of 10 or more exponential variables averaged over 64 or more periods, so the
+   bin means are close to Gaussian, with a somewhat heavier upper tail; 6 instead of the K = 5 used elsewhere allows for that.
+
+Powers of two only: buffer sizes of the receivers used here are powers of two in samples. A level change at another period is
+not looked for.
+
+Effect on the checks:
+
+A Welch estimator with Hann segments of N samples every H samples, starting at sample 0, gives folded bin b the weight
+w_b = sum of w(i)^2 over every segment sample i that falls in bin b, normalised to sum 1. Its band power is biased by
+sum(w_b m_b) against a plain mean over time (which is 1). The harness computes this for the production layout (N = nSeg,
+H = nSeg) and the reference layout (N = nRef, H = nRef / 2) and takes, per band, the significant period where the bias is
+largest. For P shorter than the segment the weights are nearly uniform and the predicted bias is near zero: such a change is
+reported but does not make a recording unfit by this rule.
+
+| Check | Predicted effect |
+| --- | --- |
+| `channel_power_dbfs`, reference-independent | production vs reference, channel |
+| `acr_upper_db`, `acr_lower_db`, reference-independent | production vs reference, channel minus adjacent channel |
+| `noise_psd_dbfs_hz`, reference-independent | production vs reference, mean of the two noise-band sides |
+| `channel_power_dbfs`, `noise_psd_dbfs_hz`, truth | production vs plain mean |
+| `parseval_total_power_db`, consistency | production vs plain mean, whole recording |
+
+Rule, on the largest share of a tolerance that the predicted effect uses among these checks:
+
+| Share of the tolerance | Fitness | Verdict |
+| --- | --- | --- |
+| nothing significant, or at most 50 % | fit | from the checks |
+| above 50 %, at most 100 % | marginal | from the checks, and the report and the command line name the recording as marginal |
+| above 100 % | unfit | `unfit` whatever the checks show; exit code non-zero |
+
+The tolerances are 5 standard deviations. A bias of half of one leaves 2.5, where a correct library fails about 1 time in 80
+instead of 1 in a million, so a pass on a marginal recording is weaker evidence and a failure may be the recording. Above 100 %
+the level change alone fails the check, and the report says the failed checks are not evidence about the library.
+
+Detection limit: a change is only counted once it is significant (z >= 6). For a short change (a few hundred samples per
+period) the smallest one that is found already uses roughly 70 % of the Parseval tolerance (synthetic noise, 1 s: amplitude
+0.975 for 768 of 8192 samples was not found; 0.97 was found at 77 %). Both the tolerance and the detection sharpen with the
+square root of the recording length, so this ratio does not improve with longer recordings. "Fit" therefore means nothing was
+found, not that the share is known to be under 50 %.
+
+Not covered: the deviation, pilot and carrier-offset metrics (no prediction is made for them), level changes that are not
+periodic in samples, and periods that are not a power of two.
+
+Validation of the prediction on real recordings (2026-12, HackRF One compatible board, 89.7 MHz, 10 s): predicted 0.29 dB for
+`acr_lower_db` where the check measured 0.294 dB; predicted 0.035 dB for `channel_power_dbfs` where it measured 0.034 dB;
+predicted 0.21 dB for `acr_upper_db` where it measured 0.18 dB.

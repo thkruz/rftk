@@ -86,7 +86,9 @@ record the station call sign or frequency, the antenna, and the date in `core:de
 
 ## Run
 
-See the commands in README.md. A report is written per recording; the verdict is the exit code.
+See the commands in README.md. A report is written per recording; the verdict is the exit code. A verdict of UNFIT means the
+recording itself is not stationary (TOLERANCES.md section 11): retake it; its failed checks say nothing about the library.
+A recording named marginal keeps the verdict of its checks; retake it if you can.
 
 ## HackRF One recordings in ci8
 
@@ -122,14 +124,40 @@ node -e "const fs=require('fs');fs.writeFileSync(process.argv[2],fs.readFileSync
   ```
 
 * Terminated input: record at least two gains by changing the VGA gain only (for example `-l 32 -g 46` and `-l 32 -g 56`).
-* Periodic level bump (measured on one HackRF One compatible board, firmware 2026.01.3): with an antenna connected, everything
-  received through the antenna port rises by about 1 dB for roughly 0.25 ms once every 8192 samples (16384 bytes). It follows
-  the sample count, not time: at 2.5 MS/s it still repeats every 8192 samples. The station's own power shows it (+0.8 dB) as
-  do the bands beside it (+1.3 dB); bands where receiver noise dominates do not, and a terminated input does not. Moving the
-  antenna did not change it. Because the production Welch segments (4096 samples, no overlap) are aligned with it and the
-  independent reference overlaps its segments, the two weight the bump differently: on a recording at `-l 32 -g 36`,
-  `acr_upper_db` failed its reference-independent check by 0.14 dB against a 0.10 dB tolerance. The cause inside the board is
-  not established. Low-gain recordings hide it under quantisation noise; that is not a fix.
+* Level change locked to the sample buffers (measured on one HackRF One compatible board, firmware 2026.01.3, 2026-12-16).
+  With the antenna indoors next to a soundbar and a TV, near the PC, the level changed for 0.25 to 0.4 ms once every 8192
+  samples (16384 bytes). It follows the sample count, not time: at 2.5 MS/s it still repeated every 8192 samples. What was
+  measured at 89.7 MHz, LNA 32 dB, VGA 36 dB, power folded over 8192 samples:
+
+  | Antenna | USB port | Station band | Bands beside the station | Harness |
+  | --- | --- | --- | --- | --- |
+  | by the soundbar and TV | USB 3.1 (first port used) | +0.65 dB | +0.3 to +0.7 dB | 84 pass, 5 fail, unfit |
+  | by the soundbar and TV | USB 3.0, two different cables | -0.3 to -1.1 dB | -2.5 to -5 dB | 79 or 80 pass, 9 or 10 fail, unfit |
+  | by the soundbar and TV | rear motherboard, two takes | within 0.1 dB | +0.5 to +0.8 dB | 89 pass, 0 fail, marginal (87 and 89 % of one tolerance) |
+  | by a window | rear motherboard | within 0.02 dB | within 0.1 dB | 89 pass, 0 fail, fit |
+  | none, input terminated | USB 3.1 (first port used) | nothing found | nothing found | 34 pass, 0 fail, fit |
+
+  What follows from the measurements:
+  * The change is in what the antenna receives. A terminated input does not show it. At the window the bands beside the
+    station were also about 4 dB lower while the station kept its level, so near the soundbar, TV and PC more than half of the
+    power in those bands was local interference.
+  * It is an added signal, not a gain change: on the USB 3.0 port the bands beside the station dropped 3 to 5 dB while the
+    station dropped 0.3 to 1.1 dB, which fits a broadband signal about 11 dB below the station being switched off.
+  * Its timing comes from the HackRF or its USB link, because it is locked to the HackRF's own buffers and the USB port
+    changes its pattern. A TV or a soundbar cannot know where those buffers start.
+  * Not established: where the interfering power comes from. The move to the window took the antenna away from the soundbar,
+    the TV and the PC in one step, so these takes cannot tell them apart. Either the HackRF or its USB link radiates it
+    (suspected), or a nearby device supplies broadband noise and something buffer-locked in the board changes how much of it
+    reaches the samples (suspected). A first antenna move that left it beside the same equipment changed nothing. To tell
+    them apart, put the antenna back and record once with the soundbar and TV unplugged at the wall.
+
+  The production Welch segments (4096 samples, no overlap) and the reference segments (8192, half overlapped) weight the
+  affected samples differently, so power checks against the reference fail on such a recording. The harness measures this
+  and reports the recording as marginal or unfit (TOLERANCES.md section 11). Low-gain recordings hide the change under quantisation
+  noise; that is not a fix.
+* Working setup on this board for off-air recordings: HackRF on a rear motherboard USB port, antenna by a window and away
+  from TVs, soundbars and the PC. Before a session, record ten seconds and run the harness; if it says marginal or unfit, move the antenna
+  first and change the USB port second.
 * Broadcast FM: tune 250 kHz below the station as above. The HackRF DC spike at 0 Hz is larger than the RTL-SDR's and stays
   outside the 200 kHz channel the same way.
 * Clipping check: fewer than 0.1 % of the bytes may sit at the rails, which for signed samples are 127 and 128 (128 is -128):

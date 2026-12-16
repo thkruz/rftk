@@ -11,6 +11,7 @@ compares. Receive-only: the harness reads files and never touches a radio.
 | `TOLERANCES.md` | Metric definitions and the derivation of every tolerance. |
 | `reference/hwref.py` | The NumPy reference (NumPy only, no rftk code). |
 | `harness.ts`, `run.ts` | The harness library and command line. |
+| `fitness.ts` | Recording fitness: finds a level change locked to a buffer-length sample period and predicts what it does to each power check. |
 | `synth.ts`, `selftest.ts` | Synthetic cu8 generator with known truth, and the self-test with injected errors. |
 | `ROUND2.md`, `tone.ts`, `reference/toneref.py`, `tone-synth.ts`, `tone-selftest.ts`, `tone-run.ts` | Round 2 (CW tone, generator through attenuators): plan, safety limits, acceptance criteria, the tone harness with its NumPy reference and self-test. |
 | `tinysa.ts`, `tinysa-port.ts`, `round2.ts`, `round2-run.ts` | tinySA control with safety guard, the plan and the capture runner (`pnpm hw:round2`). |
@@ -36,6 +37,7 @@ code is 0 only when every graded check passes. The vitest wrapper is `test/hw-va
 ## Report
 
 Per metric: pass, fail, not applicable, or reported (front-end artefacts: DC spike, IQ imbalance, which are measured and shown, never graded).
+Per recording: pass, fail, or unfit. Unfit means the recording is not stationary over a buffer-length sample period, so its checks cannot judge the library; a recording can also be named marginal, which keeps the verdict of its checks (TOLERANCES.md section 11).
 Checks are grouped, and the groups are read separately:
 
 * `backend-vs-ts`: every backend against the TypeScript backend on the same samples (numerical agreement of the implementations).

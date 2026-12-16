@@ -17,6 +17,7 @@ import { convertIq } from '../../packages/dsp/src/kernels.js';
 import { measureFm } from '../../packages/dsp/src/measure-signal.js';
 import { loadNativeBackend } from '../../packages/dsp-node/src/index.js';
 import { distDir, readManifest } from '../../packages/dsp-wasm/src/node.js';
+import { assessFitness, type FitBand, type FitEffect, type Fitness, judgeFitness } from './fitness.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const EPS32 = 2 ** -24;
@@ -149,12 +150,15 @@ export interface Report {
   /** Relative standard deviation of the band-mean noise PSD estimate (used by the gain sweep). */
   noiseSdRel: number;
   metrics: MetricResult[];
+  /** Stationarity of the recording over buffer-length sample periods (fitness.ts, TOLERANCES.md section 11). */
+  fitness: Fitness;
   summary: Record<Group, { pass: number; fail: number }> & {
     na: number;
     reported: number;
     fail: number;
     pass: number;
-    verdict: 'pass' | 'fail';
+    /** 'unfit': the recording is not stationary enough to judge the library with; the check results are kept but are not evidence about it. */
+    verdict: 'pass' | 'fail' | 'unfit';
   };
 }
 
@@ -1311,7 +1315,41 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       }
     }
   }
-  groups.verdict = groups.fail === 0 && groups.pass > 0 ? 'pass' : 'fail';
+  // Recording fitness: a level change locked to a buffer-length sample period, and what it alone does to each graded power check.
+  const fitBands: FitBand[] =
+    rec.kind === 'fm'
+      ? [
+          { name: 'channel', loHz: centre - cfg.channelBwHz / 2, hiHz: centre + cfg.channelBwHz / 2 },
+          { name: 'upper adjacent', loHz: centre + cfg.channelBwHz / 2, hiHz: centre + 1.5 * cfg.channelBwHz },
+          { name: 'lower adjacent', loHz: centre - 1.5 * cfg.channelBwHz, hiHz: centre - cfg.channelBwHz / 2 },
+        ]
+      : [
+          { name: 'noise band, upper side', loHz: lo, hiHz: hi },
+          { name: 'noise band, lower side', loHz: -hi, hiHz: -lo },
+        ];
+  fitBands.push({ name: 'whole recording', loHz: -fs / 2, hiHz: fs / 2 });
+  const fit0 = assessFitness({ bytes: rec.bytes, format: rec.format, fs, bands: fitBands, nSeg: cfg.nSeg, nRef: cfg.nRef });
+  const fb = (name: string) => fit0.bands.find((x) => x.band === name);
+  const noisePr = ((fb('noise band, upper side')?.prodVsRefDb ?? 0) + (fb('noise band, lower side')?.prodVsRefDb ?? 0)) / 2;
+  const noisePm = ((fb('noise band, upper side')?.prodVsMeanDb ?? 0) + (fb('noise band, lower side')?.prodVsMeanDb ?? 0)) / 2;
+  // Band (or band difference) behind each power check: against the reference (different Welch layout) and against truth or the
+  // time-domain power (a plain mean over time).
+  const fitMap: [string, Group, number][] = [
+    ['channel_power_dbfs', 'reference-independent', fb('channel')?.prodVsRefDb ?? 0],
+    ['acr_upper_db', 'reference-independent', (fb('channel')?.prodVsRefDb ?? 0) - (fb('upper adjacent')?.prodVsRefDb ?? 0)],
+    ['acr_lower_db', 'reference-independent', (fb('channel')?.prodVsRefDb ?? 0) - (fb('lower adjacent')?.prodVsRefDb ?? 0)],
+    ['noise_psd_dbfs_hz', 'reference-independent', noisePr],
+    ['channel_power_dbfs', 'truth', fb('channel')?.prodVsMeanDb ?? 0],
+    ['noise_psd_dbfs_hz', 'truth', noisePm],
+    ['parseval_total_power_db', 'consistency', fb('whole recording')?.prodVsMeanDb ?? 0],
+  ];
+  const effects: FitEffect[] = [];
+  for (const [metric, group, predicted] of fitMap) {
+    const c = results.find((m) => m.id === metric)?.checks.find((x) => x.group === group && (x.status === 'pass' || x.status === 'fail'));
+    if (c && c.tol !== null) effects.push({ metric, group, predictedDb: Math.abs(predicted), tolDb: c.tol });
+  }
+  const fitness = judgeFitness(fit0, effects);
+  groups.verdict = fitness.status === 'unfit' ? 'unfit' : groups.fail === 0 && groups.pass > 0 ? 'pass' : 'fail';
   const report: Report = {
     schema: 'rftk-hw-report/1',
     recording: {
@@ -1335,6 +1373,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     truth: Boolean(o.truth),
     noiseSdRel: sdPsdProd,
     metrics: results,
+    fitness,
     summary: groups,
   };
   writeFileSync(`${o.outDir}/${rec.name}.report.json`, `${JSON.stringify(report, null, 1)}\n`);
@@ -1463,7 +1502,7 @@ export function renderMarkdown(r: Report): string {
   const L: string[] = [];
   L.push(`# Hardware validation report: ${r.recording.name}`, '');
   L.push(
-    `Verdict: **${r.summary.verdict.toUpperCase()}** (${r.summary.pass} pass, ${r.summary.fail} fail, ${r.summary.na} not applicable, ${r.summary.reported} reported)`,
+    `Verdict: **${r.summary.verdict.toUpperCase()}**${r.fitness.status === 'marginal' ? ', marginal recording' : ''} (${r.summary.pass} pass, ${r.summary.fail} fail, ${r.summary.na} not applicable, ${r.summary.reported} reported)`,
     '',
   );
   L.push('| Check group | Pass | Fail |', '| --- | --- | --- |');
@@ -1487,6 +1526,41 @@ export function renderMarkdown(r: Report): string {
     '',
   );
   L.push('Backend agreement (backend-vs-ts) and agreement with the reference are separate groups; read them separately.', '');
+  const ft = r.fitness;
+  L.push(`## Recording fitness: ${ft.status.toUpperCase()}`, '', `${ft.reason[0]?.toUpperCase()}${ft.reason.slice(1)}.`);
+  if (ft.status === 'marginal')
+    L.push(
+      '',
+      'The verdict comes from the checks, but the level change uses more than half of the tolerance of at least one of them (table below). A pass on this recording is weaker evidence than a pass on a fit one, and a failure may be the recording; retake it if you can.',
+    );
+  if (ft.status === 'unfit')
+    L.push(
+      '',
+      'The recording is not stationary over the sample period named above, so the tolerances below do not apply to it. Failed checks in this report are not evidence about the library; retake the recording.',
+    );
+  if (ft.bands.length) {
+    L.push(
+      '',
+      `Power in ${ft.blockSamples}-sample blocks folded over power-of-two periods from ${ft.periodsTested[0]} to ${ft.periodsTested.at(-1)} samples; a folded bin counts at ${ft.sigma} standard errors. The recording is marginal when the predicted effect on a check exceeds ${ft.tolFraction * 100} % of that check's tolerance, and unfit when it exceeds the whole tolerance.`,
+      '',
+      '| Band | Significant | Largest z | Period [samples] | Depth [dB] | Production vs reference layout [dB] | Production vs plain mean [dB] |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+    );
+    for (const b of ft.bands)
+      L.push(
+        b.significant
+          ? `| ${b.band} | yes | ${b.z.toFixed(1)} | ${b.periodSamples} | ${b.depthDb.toFixed(3)} | ${b.prodVsRefDb.toFixed(4)} | ${b.prodVsMeanDb.toFixed(4)} |`
+          : `| ${b.band} | no | ${b.z.toFixed(1)} | - | - | - | - |`,
+      );
+    if (ft.effects.some((e) => e.predictedDb > 0)) {
+      L.push('', '| Check | Predicted effect [dB] | Tolerance [dB] | Share of tolerance |', '| --- | --- | --- | --- |');
+      for (const e of ft.effects)
+        L.push(
+          `| ${e.metric} (${e.group}) | ${e.predictedDb.toFixed(4)} | ${e.tolDb.toFixed(4)} | ${((100 * e.predictedDb) / e.tolDb).toFixed(0)} % |`,
+        );
+    }
+  }
+  L.push('');
   for (const m of r.metrics) {
     L.push(`## ${m.id} [${m.unit}]: ${m.status.toUpperCase()}`);
     if (m.naReason) L.push('', `Not applicable: ${m.naReason}.`);
