@@ -807,3 +807,7 @@ reach; for the Wilkinson divider with its isolation resistor the ideal matched c
    The ratio is set to 1 where `sin(psi / 2) = 0` (limit).
 4. Independent check: the test sums eq. 10.4.5 over every element with the exact distance `r_i` to an observer at 1e12 wavelengths
    (mpmath, 40 digits), which does not use the far-field approximation of step 1 or the closed form of step 3.
+
+## fm-single-tone-improvement
+
+Eq. (1) of ITU Handbook on Satellite Communications (FSS) 4.1.1.1 gives s/n = (c/n) 3 f_tt^2 B_RF p w / (f2^3 - f1^3) for a test tone of r.m.s. deviation f_tt measured in the baseband band [f1, f2] (the f^2 weighting of the discriminator noise is the origin of the cubes: integral of f^2 from f1 to f2 is (f2^3 - f1^3)/3). For one tone of frequency f_m the output band is [0, f_m], so f2^3 - f1^3 = f_m^3. A sinusoidal tone of peak deviation beta f_m has r.m.s. deviation f_tt = beta f_m / sqrt 2, so f_tt^2 = beta^2 f_m^2 / 2. Carson's rule (eq. (4), with the peak deviation) gives B_RF = 2 (beta f_m + f_m) = 2 (beta + 1) f_m. Then s/n = (c/n) 3 (beta^2 f_m^2 / 2) 2 (beta + 1) f_m / f_m^3 = (c/n) 3 beta^2 (beta + 1) for p = w = 1. The test integrates the discriminator noise density N0 f^2 / C (Hz^2/Hz, one-sided N0, carrier power C) over [0, f_m] numerically, which is a separate route: signal (beta f_m)^2 / 2 divided by N0 f_m^3 / (3 C), with C / N = C / (N0 B_RF).

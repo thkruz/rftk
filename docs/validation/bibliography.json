@@ -259,6 +259,10 @@
       "access": "catalogue-entry",
       "locations": [
         {
+          "where": "section 4.1.1.1, eq. (1) and eq. (4)",
+          "used": "single-tone FM improvement 3 beta^2 (beta + 1) as eq. (1) with f1 = 0, f2 = f_m, Carson bandwidth"
+        },
+        {
           "where": "sections 2.1.5.2, 2.3.4.2",
           "used": "intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM"
         },

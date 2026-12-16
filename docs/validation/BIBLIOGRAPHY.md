@@ -159,13 +159,14 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - URL: https://www.itu.int/pub/R-HDB-42-2002
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
+  - section 4.1.1.1, eq. (1) and eq. (4): single-tone FM improvement 3 beta^2 (beta + 1) as eq. (1) with f1 = 0, f2 = f_m, Carson bandwidth
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
   - section 2.1.4.3, eq. (22): antenna noise temperature as the gain-weighted integral of brightness temperature
   - section 2.1.4.4, eq. (23): system noise temperature through an attenuating section; about 7 K per 0.1 dB
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`, `antennaTemperatureFromRegionsK`, `antennaTemperatureAtReceiverInputK`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `antennaTemperatureFromRegionsK`, `antennaTemperatureAtReceiverInputK`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `fmSingleToneImprovementDb`, `fmSingleToneSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
 
 ## itu-r-p525-4
 

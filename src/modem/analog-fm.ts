@@ -13,8 +13,8 @@
  * weighting factor are caller inputs in dB (typical 4 dB and about 2.5 dB are quoted by the handbook for a 3.1 kHz channel; not
  * built in). Single-channel and multichannel threshold behaviour: below C/N = 10 dB a conventional demodulator is in its
  * threshold region and eq. (1) no longer applies; threshold-extension demodulators lower the threshold by about 3 dB.
- * Not implemented, because no source is in the rftk library: the improvement of a single-tone FM demodulator 3 beta^2 (beta + 1)
- * and AM or SSB demodulator output SNR.
+ * Single-tone FM: {@link fmSingleToneSnrDb} specialises eq. (1) to one tone (derivation in docs/validation/derivations.md#fm-single-tone-improvement).
+ * Not implemented, because no source is in the rftk library: AM or SSB demodulator output SNR.
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 
@@ -91,4 +91,31 @@ export function fdmFmSnrDb(params: {
   const f2 = params.channelUpperHz;
   const cube = (f2 - f1) * (f2 * f2 + f2 * f1 + f1 * f1);
   return params.cnDb + 10 * Math.log10((3 * params.testToneRmsDeviationHz ** 2 * params.rfBandwidthHz) / cube) + p + w;
+}
+
+/**
+ * Improvement of a single-tone FM demodulator above threshold, 10 log10(3 beta^2 (beta + 1)) dB, beta = peak deviation / tone frequency.
+ * It is eq. (1) of Handbook section 4.1.1.1 with the noise band 0 .. f_m (f1 = 0, f2 = f_m, so f2^3 - f1^3 = f_m^3),
+ * the tone r.m.s. deviation f_tt = beta f_m / sqrt 2 (a sinusoid), and the RF bandwidth of Carson's rule
+ * B_RF = 2 (beta + 1) f_m (eq. (4) with the peak deviation beta f_m): s/n = (c/n) 3 beta^2 (beta + 1). Valid above the FM threshold
+ * ({@link fmAboveThreshold}), with C/N in the Carson bandwidth, no pre-emphasis or weighting. Derivation:
+ * docs/validation/derivations.md#fm-single-tone-improvement.
+ */
+export function fmSingleToneImprovementDb(params: { modulationIndex: number }): number {
+  requirePositive('modulationIndex', params.modulationIndex, '');
+  const b = params.modulationIndex;
+  return 10 * Math.log10(3 * b * b * (b + 1));
+}
+
+/**
+ * Output S/N of a single-tone FM link, dB: C/N (in the Carson bandwidth) + {@link fmSingleToneImprovementDb} + P + W, with
+ * `preEmphasisDb` (P) and `weightingDb` (W) as in {@link fdmFmSnrDb} (0 if omitted). Valid above the FM threshold.
+ */
+export function fmSingleToneSnrDb(params: { cnDb: number; modulationIndex: number; preEmphasisDb?: number; weightingDb?: number }): number {
+  requireFinite('cnDb', params.cnDb);
+  const p = params.preEmphasisDb ?? 0;
+  const w = params.weightingDb ?? 0;
+  requireFinite('preEmphasisDb', p);
+  requireFinite('weightingDb', w);
+  return params.cnDb + fmSingleToneImprovementDb({ modulationIndex: params.modulationIndex }) + p + w;
 }

@@ -13848,10 +13848,10 @@
       "id": "MODEM-FM-01",
       "kind": "missing",
       "area": "modem",
-      "quantity": "Single-tone FM demodulator improvement above threshold and AM and SSB demodulator output SNR",
+      "quantity": "AM and SSB demodulator output SNR",
       "units": null,
       "source": {
-        "publication": "Taub & Schilling; Couch (FM threshold, Carson bandwidth, improvement 3 beta^2 (beta + 1))",
+        "publication": "Taub & Schilling, Principles of Communication Systems; Couch, Digital and Analog Communication Systems (neither is in the local source library)",
         "revision": "",
         "section": "",
         "equation": ""
@@ -13863,13 +13863,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "FDM-FM S/N, Carson bandwidth, loading, peak deviation and the threshold are implemented. The single-tone 3 beta^2 (beta + 1) improvement and AM/SSB output SNR need a source not in the library (Taub and Schilling, or Couch)."
+        "Single-tone FM improvement 3 beta^2 (beta + 1) is implemented (fmSingleToneImprovementDb, fmSingleToneSnrDb) from ITU Handbook FSS 4.1.1.1 eq. (1) and eq. (4). AM and SSB demodulator output SNR remain: no printed source in the library (Taub and Schilling, Couch, or similar needed)."
       ],
       "deps": [],
       "auditRows": [
         "MODEM-FM-01"
       ],
-      "proposal": "FM tone improvement, AM and SSB demodulation",
+      "proposal": "AM and SSB demodulation output SNR",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -16568,6 +16568,128 @@
       "limitations": [
         "Valid only above the FM threshold; the function does not refuse a lower C/N (use fmAboveThreshold).",
         "Pre-emphasis and weighting are caller dB values."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fmSingleToneImprovementDb",
+      "kind": "export",
+      "export": "fmSingleToneImprovementDb",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Single-tone FM demodulator improvement 3 beta^2 (beta + 1) above threshold",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (1) with f1 = 0, f2 = f_m, eq. (4); result 3 beta^2 (beta + 1)",
+        "sourceException": "Eq. (1) is printed for a band [f1, f2]; the single-tone case is its specialisation, derived in the derivation.",
+        "sourceClass": "independently-derived",
+        "refId": "itu-handbook-fss-2002",
+        "derivation": "docs/validation/derivations.md#fm-single-tone-improvement"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneSnrDb equals eq. (1) with f1 = 0 and the numerical noise integral",
+          "class": "analytical",
+          "origin": "validation/reference/fm-single-tone-an1.py: eq. (1) with eq. (4) in numpy, and scipy.integrate.quad of the noise density N0 f^2 / C",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneImprovementDb is 10 log10 6 at beta = 1, and consistent with fmSingleToneSnrDb",
+          "class": "analytical",
+          "origin": "beta = 1: 3 x 1 x 2 = 6",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against eq. (1) and the numerical noise integral",
+        "justification": "a logarithm and a quad integral at rel 1e-13"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "modulation index > 0, above FM threshold, C/N in the Carson bandwidth",
+      "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
+      "limitations": [
+        "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
+        "AM and SSB output SNR remain Missing (MODEM-FM-01)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fmSingleToneSnrDb",
+      "kind": "export",
+      "export": "fmSingleToneSnrDb",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Output S/N of a single-tone FM link from C/N",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (1) with f1 = 0, f2 = f_m, eq. (4); result 3 beta^2 (beta + 1)",
+        "sourceException": "Eq. (1) is printed for a band [f1, f2]; the single-tone case is its specialisation, derived in the derivation.",
+        "sourceClass": "independently-derived",
+        "refId": "itu-handbook-fss-2002",
+        "derivation": "docs/validation/derivations.md#fm-single-tone-improvement"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneSnrDb equals eq. (1) with f1 = 0 and the numerical noise integral",
+          "class": "analytical",
+          "origin": "validation/reference/fm-single-tone-an1.py: eq. (1) with eq. (4) in numpy, and scipy.integrate.quad of the noise density N0 f^2 / C",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneImprovementDb is 10 log10 6 at beta = 1, and consistent with fmSingleToneSnrDb",
+          "class": "analytical",
+          "origin": "beta = 1: 3 x 1 x 2 = 6",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against eq. (1) and the numerical noise integral",
+        "justification": "a logarithm and a quad integral at rel 1e-13"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "modulation index > 0, above FM threshold, C/N in the Carson bandwidth",
+      "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
+      "limitations": [
+        "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
+        "AM and SSB output SNR remain Missing (MODEM-FM-01)."
       ],
       "defects": []
     },
