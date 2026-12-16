@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- ITU-R S.1855-0 earth-station reference pattern (`src/antenna/s1855-pattern.ts`, matrix row ANT-PAT-S672): `s1855MinimumAngleDeg`, `s1855EarthStationPatternDbi` (recommends 2.1 and 2.2, D/lambda 15 and above), `s1855EquivalentDiameterM` and `s1855ApertureDimensionM` (Annex 1 equations 1 and 2). Peak gain, efficiency and the rotation angle are caller inputs.
 - ITU-R P.676-13 Annex 1 section 2.2.2 (`src/propagation/gas-negative-elevation.ts`, matrix row PROP-GAS-MISS-01): `grazingHeightP676` (eq. 20) and `slantPathGasAttenuationP676Annex1NegativeElevation` (Path 1 + Path 2 about the grazing height). Mean annual global P.835-6 profile.
 - Radio horizon (`src/propagation/radio-horizon.ts`, matrix row PROP-TERR-01): `effectiveEarthRadiusM`, `radioHorizonDistanceM` (d = sqrt(2 k a h), ITU-R P.2001-6 eq. A.2) and `maxLineOfSightDistanceM`. The effective Earth radius factor `k` is a required input with no default; the geometric Earth radius is an optional parameter (6371 km).
 - Cascaded third-order intercept (`src/link/intercept-cascade.ts`, matrix row NOISE-IP3-CASCADE): `cascadeThirdOrderInterceptCoherent` (linear reciprocal sum, worst case) and `cascadeThirdOrderInterceptIncoherent` (reciprocal root-sum-square), both from Agilent, VanDyke 2007, page 2, and the `InterceptStage` and `CascadeIntercept` types. Stage gain and input IP3 in; total gain, IIP3 and OIP3 out.

@@ -20727,6 +20727,209 @@
       "limitations": [
         "Power division only. A lossless matched N > 2 splitter is not realisable, so a practical divider has more loss."
       ]
+    },
+    {
+      "id": "s1855MinimumAngleDeg",
+      "kind": "export",
+      "export": "s1855MinimumAngleDeg",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Minimum off-axis angle phi_min from which the S.1855-0 pattern applies, the greater of 15.85 (D/lambda)^-0.6 and 118 (D/lambda)^-1.06",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "recommends 2.1 and 2.2",
+        "equation": "phi_min",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "phi_min matches the greater of 15.85 (D/lambda)^-0.6 and 118 (D/lambda)^-1.06 in 40 digits",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB (phi_min and Annex 1 equations: relative 1e-13 or abs 1e-10 deg)",
+        "justification": "a few log10, power and sin operations in double precision against 40-digit mpmath; the largest magnitudes are tens of dB, so 1e-10 is about 1e4 times the double rounding error and is not loosened to pass"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D/lambda above 0, any positive real",
+      "testedDomain": "D/lambda 15, 25, 46.8, 80, 100, 500, 2000 (both branches of the maximum)",
+      "limitations": [
+        "The Recommendation states the pattern for D/lambda from 15 (Note 3); this function accepts any positive value and the pattern function enforces 15."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855EquivalentDiameterM",
+      "kind": "export",
+      "export": "s1855EquivalentDiameterM",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Equivalent circular-aperture diameter of an earth-station antenna from its peak gain and aperture efficiency",
+      "units": "m",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "Annex 1, equation (1)",
+        "equation": "(1)",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "Annex 1 equation (1) matches the equivalent diameter in 40 digits",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "one sqrt, one division and a product in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "peak gain above 0 (linear), wavelength above 0, efficiency above 0",
+      "testedDomain": "linear gain 500, 1e4, 3e5; wavelengths 0.0107 to 0.1 m; efficiency 0.55 to 0.7",
+      "limitations": [
+        "Annex 1 calls the efficiency a typical value (0.65 to 0.7 is common); it is a caller parameter and no default is supplied."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855ApertureDimensionM",
+      "kind": "export",
+      "export": "s1855ApertureDimensionM",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Aperture dimension D(theta) of an elliptical earth-station aperture in the plane at rotation angle theta, from the GSO-plane diameter and the equivalent diameter",
+      "units": "m",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "Annex 1, equation (2)",
+        "equation": "(2)",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "Annex 1 equation (2) matches the aperture dimension in 40 digits and equals D_GSO at theta = 0",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "a few multiplies, one sqrt, sin and cos in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D_GSO and D_eq above 0, theta any real (degrees)",
+      "testedDomain": "(D_GSO, D_eq) of (1.8, 1.2), (2.4, 2.4), (1.2, 0.9), (3.0, 2.0) m; theta 0 to 180 deg",
+      "limitations": [
+        "Eq. (2) defines K = (D_GSO/D_eq)^2; the result is checked against that definition only, there is no published numerical example."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855EarthStationPatternDbi",
+      "kind": "export",
+      "export": "s1855EarthStationPatternDbi",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference earth-station antenna gain pattern for interference assessment, GSO networks, 2 to 31 GHz (D/lambda 15 and above)",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "recommends 2.1 (D/lambda >= 46.8) and 2.2 (15 <= D/lambda < 46.8), Notes 3 and 7",
+        "equation": "29+3sin^2(theta)-25log(phi); 7.9+3sin^2(theta)(9.2-phi)/2.2; 32-25log(phi); -10; -5; 0",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "recommends 2.1 and 2.2 match the printed ranges in 40 digits within 1e-10 dB",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "rejects angles below phi_min, D/lambda below 15, and applies the 2.5 degree cap of Note 7 on request",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: phi below phi_min and D/lambda below 15 throw; with the receiving-coordination option phi_min is capped at 2.5 deg (Note 7) and the printed 29 - 25 log phi range then applies",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB (phi_min and Annex 1 equations: relative 1e-13 or abs 1e-10 deg)",
+        "justification": "a few log10, power and sin operations in double precision against 40-digit mpmath; the largest magnitudes are tens of dB, so 1e-10 is about 1e4 times the double rounding error and is not loosened to pass"
+      },
+      "gaps": [],
+      "deps": [
+        "s1855MinimumAngleDeg"
+      ],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D/lambda 15 and above, off-axis angle from phi_min (or 2.5 deg with the Note 7 option) to 180 deg, rotation angle 0 to 90 deg (omitted gives 0)",
+      "testedDomain": "D/lambda 15, 20, 30, 46.7, 46.8, 60, 100, 300, 1000; rotation angle omitted, 0, 30, 90 deg; angles at each printed range edge and one point inside each range",
+      "limitations": [
+        "Envelope for interference assessment, not a measured pattern; the Recommendation gives no numerical example.",
+        "Equations for angles below phi_min are not defined in the Recommendation; the function throws there.",
+        "The rotation angle theta is the angle between the GSO-plane and the plane of interest; the caller supplies it (Annex 1 eq. (2) gives the dimension)."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [

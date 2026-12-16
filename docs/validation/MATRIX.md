@@ -13,7 +13,7 @@ A defect with `inDomain` true blocks Verified.
 | Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
-| antenna | 39 | 0 | 0 | 3 | 0 | 3 | 45 |
+| antenna | 43 | 0 | 0 | 3 | 0 | 3 | 49 |
 | core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
 | filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
@@ -22,9 +22,9 @@ A defect with `inDomain` true blocks Verified.
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 59 | 0 | 0 | 10 | 0 | 1 | 70 |
-| **All** | 316 | 0 | 0 | 22 | 4 | 8 | 350 |
+| **All** | 320 | 0 | 0 | 22 | 4 | 8 | 354 |
 
-320 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+324 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -122,6 +122,10 @@ definition. A row without the property has not been assessed. Setting it changes
 | `s1528TaylorArgument` | Taylor pattern argument u for a rectangular-sized elliptical aperture (S.1528-1… | rad | Verified | ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satell… [itu-r-s1528-1] | 1 named (0 / 1 / 0) | Lr, Lt, lambda > 0, theta and phi finite. | one case (Lr 0.6 m, Lt 0.3 m, lambda 0.025 m, theta 2 deg, phi 30 deg). | 0 | rel 1e-14 |
 | `s1528TaylorCoefficients` | Taylor circular illumination parameters A and sigma (S.1528-1 recommends 1.4) | dimensionless | Verified | ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satell… [itu-r-s1528-1] | 2 named (1 / 1 / 0) | SLR > 0 dB, l an integer >= 2. | SLR 17.5, 20, 25 and 30 dB with l 3 to 6. | 0 | abs 5e-6 on A and 5e-5 on sigma against the print… |
 | `s1528TaylorPatternDb` | Taylor circular illumination gain pattern (S.1528-1 recommends 1.4) | dB | Verified | ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satell… [itu-r-s1528-1] | 2 named (0 / 2 / 0) | u >= 0, SLR > 0 dB, l an integer >= 2; the log is -Infinity exactly at a null. | SLR 17.5, 20, 25, 30 dB, l 3 to 6, u 1e-6 to 150 rad. | 0 | abs 1e-6 dB against scipy |
+| `s1855ApertureDimensionM` | Aperture dimension D(theta) of an elliptical earth-station aperture in the plan… | m | Verified | Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geo… [itu-r-s1855-0] | 1 named (0 / 1 / 0) | D_GSO and D_eq above 0, theta any real (degrees) | (D_GSO, D_eq) of (1.8, 1.2), (2.4, 2.4), (1.2, 0.9), (3.0, 2.0) m; theta 0 to 180 deg | 0 | relative 1e-13 |
+| `s1855EarthStationPatternDbi` | Reference earth-station antenna gain pattern for interference assessment, GSO n… | dBi | Verified | Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geo… [itu-r-s1855-0] | 2 named (0 / 2 / 0) | D/lambda 15 and above, off-axis angle from phi_min (or 2.5 deg with the Note 7 option) to… | D/lambda 15, 20, 30, 46.7, 46.8, 60, 100, 300, 1000; rotation angle omitted, 0, 30, 90 de… | 0 | abs 1e-10 dB (phi_min and Annex 1 equations: rela… |
+| `s1855EquivalentDiameterM` | Equivalent circular-aperture diameter of an earth-station antenna from its peak… | m | Verified | Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geo… [itu-r-s1855-0] | 1 named (0 / 1 / 0) | peak gain above 0 (linear), wavelength above 0, efficiency above 0 | linear gain 500, 1e4, 3e5; wavelengths 0.0107 to 0.1 m; efficiency 0.55 to 0.7 | 0 | relative 1e-13 |
+| `s1855MinimumAngleDeg` | Minimum off-axis angle phi_min from which the S.1855-0 pattern applies, the gre… | deg | Verified | Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geo… [itu-r-s1855-0] | 1 named (0 / 1 / 0) | D/lambda above 0, any positive real | D/lambda 15, 25, 46.8, 80, 100, 500, 2000 (both branches of the maximum) | 0 | abs 1e-10 dB (phi_min and Annex 1 equations: rela… |
 | `s465EnvelopeDbi` | ITU-R S.465-6 earth-station reference pattern, dBi | dBi | Verified | ITU-R S.465-6, Reference radiation pattern for earth station antennas in the fixed-satellite service for use in coordination and … [itu-r-s465-6] | 2 named (1 / 1 / 0) | phi_min <= offAxis <= 180 deg with phi_min = max(1 deg, 100 lambda/D) for D/lambda >= 50,… | offAxis 10, 30 deg and the 48 deg breakpoint with values beyond it; D/lambda and frequenc… | 0 | 0.05 dB as for S.580. |
 | `s580EnvelopeDbi` | ITU-R S.580-6 co-polar sidelobe design-objective envelope, dBi | dBi | Verified | ITU-R S.580-6, Radiation diagrams for use as design objectives for antennas of earth stations operating with geostationary satell… [itu-r-s580-6] | 3 named (3 / 0 / 0) | max(1 deg, 100 lambda/D) <= offAxis (D/lambda >= 50) per the source; the function takes n… | offAxis 20 deg, 20 to 26.3 deg, 26.3 deg and 48 deg and beyond; D/lambda and frequency ar… | 0 | 0.05 dB: printed-value rounding (0.1 dB) plus bre… |
 | `s672SingleFeedPatternDbi` | Reference radiation pattern of a single-feed circular-beam satellite antenna (S… | dBi | Verified | ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostat… [itu-r-s672-4] | 3 named (1 / 2 / 0) | Gm finite, psi_b > 0, LN -20 or -25 dB, off-axis angle 0 to 180 deg, circular beam (z = 1… | Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; … | 0 | abs 1e-9 dB against 50-digit mpmath at the printe… |

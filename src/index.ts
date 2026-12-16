@@ -6,6 +6,7 @@ export * from './antenna/f1245';
 export * from './antenna/feed-line';
 export * from './antenna/polarization';
 export * from './antenna/polarization-general';
+export * from './antenna/s1855-pattern';
 export * from './antenna/satellite-patterns';
 export * from './antenna/wire';
 export * from './core/constants';

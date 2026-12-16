@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-69 entries.
+70 entries.
 
 ## rapp-1991
 
@@ -1013,4 +1013,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
 - Notes: The equations are printed unnumbered. The page also lists the assumptions of the cascade equations.
 - Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`
+
+## itu-r-s1855-0
+
+- Title: Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1855-0 (01/2010)
+- Year: 2010
+- URL: https://www.itu.int/rec/R-REC-S.1855/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1, 2.2, Notes 3 and 7: phi_min, the G(phi) ranges and the D/lambda split at 46.8
+  - Annex 1, equations (1) and (2): equivalent diameter and aperture dimension
+- Notes: Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols).
+- Rows: `s1855MinimumAngleDeg`, `s1855EquivalentDiameterM`, `s1855ApertureDimensionM`, `s1855EarthStationPatternDbi`
 
