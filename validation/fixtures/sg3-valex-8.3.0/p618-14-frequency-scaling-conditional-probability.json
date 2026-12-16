@@ -1,0 +1,3659 @@
+{
+ "schema": "rftk-fixture/1",
+ "meta": {
+  "sourceId": "itu-r-sg3-valex-8.3.0",
+  "edition": "CG-3M3J-13-ValEx-Rev8.3.0",
+  "sha256": "5d2f4b6789de111de50b2be0cc91d9518c873d0e97299e4328abce55088af768",
+  "extractor": "validation/scripts/extract_valex_p618_an2.py@1.0.0",
+  "expectedRowCount": 400,
+  "model": "PROP-RAIN-MISS-01",
+  "method": "ITU-R P.618-14 section 2.2.1.3.1 eq. 22",
+  "sheet": "P.618-14 Freq Scaling",
+  "edition_match": "same-edition",
+  "inputs": [
+   "a1",
+   "a2"
+  ],
+  "outputs": [
+   "prob"
+  ],
+  "published": {
+   "lat": 39.0,
+   "lon": -77.0,
+   "R001": 44.761,
+   "Prain": 7.0202183708733,
+   "f1": 20.0,
+   "elevation": 10.0,
+   "f2": 30.0,
+   "mu1": 0.600854920721631,
+   "sigma1": 1.00268785906933,
+   "mu2": 1.37251483917063,
+   "sigma2": 0.953377167104356,
+   "xi": 0.127987189802241,
+   "sigma21": 0.122020064439308,
+   "example_a1": 2.5,
+   "example_a2": 5.0,
+   "example_probability": 0.69008604676687
+  },
+  "note": "20 x 20 grid, rows 30-49 (a1 in column AB, 0.5 to 10 dB) by columns AC-AV (a2 in row 29): P(A2 > a2 | A1 = a1), a fraction."
+ },
+ "columns": [
+  {
+   "key": "a1",
+   "unit": "dB",
+   "column": "AB"
+  },
+  {
+   "key": "a2",
+   "unit": "dB",
+   "column": "AC29:AV29"
+  },
+  {
+   "key": "prob",
+   "unit": "1",
+   "column": "AC30:AV49"
+  }
+ ],
+ "rows": [
+  {
+   "sourceRow": 30,
+   "column": "AC",
+   "values": {
+    "a1": 0.5,
+    "a2": 0.5,
+    "prob": 0.999999999997873
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AD",
+   "values": {
+    "a1": 0.5,
+    "a2": 1.0,
+    "prob": 0.89396575888896
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AE",
+   "values": {
+    "a1": 0.5,
+    "a2": 1.5,
+    "prob": 0.0189914054261908
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AF",
+   "values": {
+    "a1": 0.5,
+    "a2": 2.0,
+    "prob": 4.65296783696907e-06
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AG",
+   "values": {
+    "a1": 0.5,
+    "a2": 2.5,
+    "prob": 1.90710787423854e-10
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AH",
+   "values": {
+    "a1": 0.5,
+    "a2": 3.0,
+    "prob": 4.39494536790794e-15
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AI",
+   "values": {
+    "a1": 0.5,
+    "a2": 3.5,
+    "prob": 9.49394077002786e-20
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AJ",
+   "values": {
+    "a1": 0.5,
+    "a2": 4.0,
+    "prob": 2.41153169352736e-24
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AK",
+   "values": {
+    "a1": 0.5,
+    "a2": 4.5,
+    "prob": 7.9691703920055e-29
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AL",
+   "values": {
+    "a1": 0.5,
+    "a2": 5.0,
+    "prob": 3.57215095762651e-33
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AM",
+   "values": {
+    "a1": 0.5,
+    "a2": 5.5,
+    "prob": 2.19885204937122e-37
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AN",
+   "values": {
+    "a1": 0.5,
+    "a2": 6.0,
+    "prob": 1.8540169004609e-41
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AO",
+   "values": {
+    "a1": 0.5,
+    "a2": 6.5,
+    "prob": 2.12009391749145e-45
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AP",
+   "values": {
+    "a1": 0.5,
+    "a2": 7.0,
+    "prob": 3.24387016460547e-49
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AQ",
+   "values": {
+    "a1": 0.5,
+    "a2": 7.5,
+    "prob": 6.54289918964479e-53
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AR",
+   "values": {
+    "a1": 0.5,
+    "a2": 8.0,
+    "prob": 1.7135361204199e-56
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AS",
+   "values": {
+    "a1": 0.5,
+    "a2": 8.5,
+    "prob": 5.74122232285363e-60
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AT",
+   "values": {
+    "a1": 0.5,
+    "a2": 9.0,
+    "prob": 2.42642697568112e-63
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AU",
+   "values": {
+    "a1": 0.5,
+    "a2": 9.5,
+    "prob": 1.27644406116977e-66
+   }
+  },
+  {
+   "sourceRow": 30,
+   "column": "AV",
+   "values": {
+    "a1": 0.5,
+    "a2": 10.0,
+    "prob": 8.25480234542403e-70
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AC",
+   "values": {
+    "a1": 1.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AD",
+   "values": {
+    "a1": 1.0,
+    "a2": 1.0,
+    "prob": 0.999999999980086
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AE",
+   "values": {
+    "a1": 1.0,
+    "a2": 1.5,
+    "prob": 0.999484221824228
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AF",
+   "values": {
+    "a1": 1.0,
+    "a2": 2.0,
+    "prob": 0.822286425643437
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AG",
+   "values": {
+    "a1": 1.0,
+    "a2": 2.5,
+    "prob": 0.18283042802614
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AH",
+   "values": {
+    "a1": 1.0,
+    "a2": 3.0,
+    "prob": 0.00822390130259182
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AI",
+   "values": {
+    "a1": 1.0,
+    "a2": 3.5,
+    "prob": 0.000125055258791927
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AJ",
+   "values": {
+    "a1": 1.0,
+    "a2": 4.0,
+    "prob": 9.84957647131774e-07
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AK",
+   "values": {
+    "a1": 1.0,
+    "a2": 4.5,
+    "prob": 5.27123564221278e-09
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AL",
+   "values": {
+    "a1": 1.0,
+    "a2": 5.0,
+    "prob": 2.270891689346e-11
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AM",
+   "values": {
+    "a1": 1.0,
+    "a2": 5.5,
+    "prob": 8.76922847290749e-14
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AN",
+   "values": {
+    "a1": 1.0,
+    "a2": 6.0,
+    "prob": 3.25366027022998e-16
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AO",
+   "values": {
+    "a1": 1.0,
+    "a2": 6.5,
+    "prob": 1.21393143726419e-18
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AP",
+   "values": {
+    "a1": 1.0,
+    "a2": 7.0,
+    "prob": 4.69333820086341e-21
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AQ",
+   "values": {
+    "a1": 1.0,
+    "a2": 7.5,
+    "prob": 1.91805659546441e-23
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AR",
+   "values": {
+    "a1": 1.0,
+    "a2": 8.0,
+    "prob": 8.39422497763332e-26
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AS",
+   "values": {
+    "a1": 1.0,
+    "a2": 8.5,
+    "prob": 3.96691307723734e-28
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AT",
+   "values": {
+    "a1": 1.0,
+    "a2": 9.0,
+    "prob": 2.03462409529762e-30
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AU",
+   "values": {
+    "a1": 1.0,
+    "a2": 9.5,
+    "prob": 1.13579566077252e-32
+   }
+  },
+  {
+   "sourceRow": 31,
+   "column": "AV",
+   "values": {
+    "a1": 1.0,
+    "a2": 10.0,
+    "prob": 6.90935185138129e-35
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AC",
+   "values": {
+    "a1": 1.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AD",
+   "values": {
+    "a1": 1.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AE",
+   "values": {
+    "a1": 1.5,
+    "a2": 1.5,
+    "prob": 0.999999999929733
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AF",
+   "values": {
+    "a1": 1.5,
+    "a2": 2.0,
+    "prob": 0.999975215514956
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AG",
+   "values": {
+    "a1": 1.5,
+    "a2": 2.5,
+    "prob": 0.987089896915905
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AH",
+   "values": {
+    "a1": 1.5,
+    "a2": 3.0,
+    "prob": 0.768742560729379
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AI",
+   "values": {
+    "a1": 1.5,
+    "a2": 3.5,
+    "prob": 0.298537892699297
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AJ",
+   "values": {
+    "a1": 1.5,
+    "a2": 4.0,
+    "prob": 0.0523000496238584
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AK",
+   "values": {
+    "a1": 1.5,
+    "a2": 4.5,
+    "prob": 0.00482358397497757
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AL",
+   "values": {
+    "a1": 1.5,
+    "a2": 5.0,
+    "prob": 0.000278538818764774
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AM",
+   "values": {
+    "a1": 1.5,
+    "a2": 5.5,
+    "prob": 1.15401287357577e-05
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AN",
+   "values": {
+    "a1": 1.5,
+    "a2": 6.0,
+    "prob": 3.78987723349989e-07
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AO",
+   "values": {
+    "a1": 1.5,
+    "a2": 6.5,
+    "prob": 1.0602710011297e-08
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AP",
+   "values": {
+    "a1": 1.5,
+    "a2": 7.0,
+    "prob": 2.66257498232707e-10
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AQ",
+   "values": {
+    "a1": 1.5,
+    "a2": 7.5,
+    "prob": 6.23613512576811e-12
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AR",
+   "values": {
+    "a1": 1.5,
+    "a2": 8.0,
+    "prob": 1.40136332933173e-13
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AS",
+   "values": {
+    "a1": 1.5,
+    "a2": 8.5,
+    "prob": 3.08577262336993e-15
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AT",
+   "values": {
+    "a1": 1.5,
+    "a2": 9.0,
+    "prob": 6.76422920505819e-17
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AU",
+   "values": {
+    "a1": 1.5,
+    "a2": 9.5,
+    "prob": 1.49375986757575e-18
+   }
+  },
+  {
+   "sourceRow": 32,
+   "column": "AV",
+   "values": {
+    "a1": 1.5,
+    "a2": 10.0,
+    "prob": 3.35312241926358e-20
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AC",
+   "values": {
+    "a1": 2.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AD",
+   "values": {
+    "a1": 2.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AE",
+   "values": {
+    "a1": 2.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AF",
+   "values": {
+    "a1": 2.0,
+    "a2": 2.0,
+    "prob": 0.999999999831723
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AG",
+   "values": {
+    "a1": 2.0,
+    "a2": 2.5,
+    "prob": 0.999995749951153
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AH",
+   "values": {
+    "a1": 2.0,
+    "a2": 3.0,
+    "prob": 0.998451746735584
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AI",
+   "values": {
+    "a1": 2.0,
+    "a2": 3.5,
+    "prob": 0.954930896246323
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AJ",
+   "values": {
+    "a1": 2.0,
+    "a2": 4.0,
+    "prob": 0.725856663082965
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AK",
+   "values": {
+    "a1": 2.0,
+    "a2": 4.5,
+    "prob": 0.357575677226879
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AL",
+   "values": {
+    "a1": 2.0,
+    "a2": 5.0,
+    "prob": 0.10964556115294
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AM",
+   "values": {
+    "a1": 2.0,
+    "a2": 5.5,
+    "prob": 0.0222411255237624
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AN",
+   "values": {
+    "a1": 2.0,
+    "a2": 6.0,
+    "prob": 0.00323843796183284
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AO",
+   "values": {
+    "a1": 2.0,
+    "a2": 6.5,
+    "prob": 0.000364295024804672
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AP",
+   "values": {
+    "a1": 2.0,
+    "a2": 7.0,
+    "prob": 3.36080358498061e-05
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AQ",
+   "values": {
+    "a1": 2.0,
+    "a2": 7.5,
+    "prob": 2.66509841171052e-06
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AR",
+   "values": {
+    "a1": 2.0,
+    "a2": 8.0,
+    "prob": 1.88448867939793e-07
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AS",
+   "values": {
+    "a1": 2.0,
+    "a2": 8.5,
+    "prob": 1.22272247136318e-08
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AT",
+   "values": {
+    "a1": 2.0,
+    "a2": 9.0,
+    "prob": 7.44521953377868e-10
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AU",
+   "values": {
+    "a1": 2.0,
+    "a2": 9.5,
+    "prob": 4.33051476047075e-11
+   }
+  },
+  {
+   "sourceRow": 33,
+   "column": "AV",
+   "values": {
+    "a1": 2.0,
+    "a2": 10.0,
+    "prob": 2.44014697998527e-12
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AC",
+   "values": {
+    "a1": 2.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AD",
+   "values": {
+    "a1": 2.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AE",
+   "values": {
+    "a1": 2.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AF",
+   "values": {
+    "a1": 2.5,
+    "a2": 2.0,
+    "prob": 0.999999999999999
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AG",
+   "values": {
+    "a1": 2.5,
+    "a2": 2.5,
+    "prob": 0.999999999672712
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AH",
+   "values": {
+    "a1": 2.5,
+    "a2": 3.0,
+    "prob": 0.999998583021202
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AI",
+   "values": {
+    "a1": 2.5,
+    "a2": 3.5,
+    "prob": 0.999685947620091
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AJ",
+   "values": {
+    "a1": 2.5,
+    "a2": 4.0,
+    "prob": 0.989959714780438
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AK",
+   "values": {
+    "a1": 2.5,
+    "a2": 4.5,
+    "prob": 0.913015879453936
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AL",
+   "values": {
+    "a1": 2.5,
+    "a2": 5.0,
+    "prob": 0.69008604676687
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AM",
+   "values": {
+    "a1": 2.5,
+    "a2": 5.5,
+    "prob": 0.387818908180575
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AN",
+   "values": {
+    "a1": 2.5,
+    "a2": 6.0,
+    "prob": 0.15911568043571
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AO",
+   "values": {
+    "a1": 2.5,
+    "a2": 6.5,
+    "prob": 0.0490557442086274
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AP",
+   "values": {
+    "a1": 2.5,
+    "a2": 7.0,
+    "prob": 0.0118665880009923
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AQ",
+   "values": {
+    "a1": 2.5,
+    "a2": 7.5,
+    "prob": 0.00235046310943513
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AR",
+   "values": {
+    "a1": 2.5,
+    "a2": 8.0,
+    "prob": 0.00039573465260297
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AS",
+   "values": {
+    "a1": 2.5,
+    "a2": 8.5,
+    "prob": 5.84345306298255e-05
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AT",
+   "values": {
+    "a1": 2.5,
+    "a2": 9.0,
+    "prob": 7.76488204148876e-06
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AU",
+   "values": {
+    "a1": 2.5,
+    "a2": 9.5,
+    "prob": 9.48313130118367e-07
+   }
+  },
+  {
+   "sourceRow": 34,
+   "column": "AV",
+   "values": {
+    "a1": 2.5,
+    "a2": 10.0,
+    "prob": 1.08294227726597e-07
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AC",
+   "values": {
+    "a1": 3.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AD",
+   "values": {
+    "a1": 3.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AE",
+   "values": {
+    "a1": 3.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AF",
+   "values": {
+    "a1": 3.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AG",
+   "values": {
+    "a1": 3.0,
+    "a2": 2.5,
+    "prob": 0.999999999999984
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AH",
+   "values": {
+    "a1": 3.0,
+    "a2": 3.0,
+    "prob": 0.99999999944081
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AI",
+   "values": {
+    "a1": 3.0,
+    "a2": 3.5,
+    "prob": 0.999999311155626
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AJ",
+   "values": {
+    "a1": 3.0,
+    "a2": 4.0,
+    "prob": 0.999905718533498
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AK",
+   "values": {
+    "a1": 3.0,
+    "a2": 4.5,
+    "prob": 0.997185027577875
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AL",
+   "values": {
+    "a1": 3.0,
+    "a2": 5.0,
+    "prob": 0.971617836932028
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AM",
+   "values": {
+    "a1": 3.0,
+    "a2": 5.5,
+    "prob": 0.869497436426289
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AN",
+   "values": {
+    "a1": 3.0,
+    "a2": 6.0,
+    "prob": 0.659437293748826
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AO",
+   "values": {
+    "a1": 3.0,
+    "a2": 6.5,
+    "prob": 0.403208085848579
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AP",
+   "values": {
+    "a1": 3.0,
+    "a2": 7.0,
+    "prob": 0.196997584431159
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AQ",
+   "values": {
+    "a1": 3.0,
+    "a2": 7.5,
+    "prob": 0.078122121048492
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AR",
+   "values": {
+    "a1": 3.0,
+    "a2": 8.0,
+    "prob": 0.0257833082590548
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AS",
+   "values": {
+    "a1": 3.0,
+    "a2": 8.5,
+    "prob": 0.00727126206555787
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AT",
+   "values": {
+    "a1": 3.0,
+    "a2": 9.0,
+    "prob": 0.00179555508568414
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AU",
+   "values": {
+    "a1": 3.0,
+    "a2": 9.5,
+    "prob": 0.000396665470982838
+   }
+  },
+  {
+   "sourceRow": 35,
+   "column": "AV",
+   "values": {
+    "a1": 3.0,
+    "a2": 10.0,
+    "prob": 7.98502775883973e-05
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AC",
+   "values": {
+    "a1": 3.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AD",
+   "values": {
+    "a1": 3.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AE",
+   "values": {
+    "a1": 3.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AF",
+   "values": {
+    "a1": 3.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AG",
+   "values": {
+    "a1": 3.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AH",
+   "values": {
+    "a1": 3.5,
+    "a2": 3.0,
+    "prob": 0.999999999999837
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AI",
+   "values": {
+    "a1": 3.5,
+    "a2": 3.5,
+    "prob": 0.999999999125329
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AJ",
+   "values": {
+    "a1": 3.5,
+    "a2": 4.0,
+    "prob": 0.999999578588769
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AK",
+   "values": {
+    "a1": 3.5,
+    "a2": 4.5,
+    "prob": 0.999962510233283
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AL",
+   "values": {
+    "a1": 3.5,
+    "a2": 5.0,
+    "prob": 0.999020690594818
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AM",
+   "values": {
+    "a1": 3.5,
+    "a2": 5.5,
+    "prob": 0.98970266618572
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AN",
+   "values": {
+    "a1": 3.5,
+    "a2": 6.0,
+    "prob": 0.94544907274702
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AO",
+   "values": {
+    "a1": 3.5,
+    "a2": 6.5,
+    "prob": 0.827992834489722
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AP",
+   "values": {
+    "a1": 3.5,
+    "a2": 7.0,
+    "prob": 0.63266528142646
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AQ",
+   "values": {
+    "a1": 3.5,
+    "a2": 7.5,
+    "prob": 0.410405655311477
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AR",
+   "values": {
+    "a1": 3.5,
+    "a2": 8.0,
+    "prob": 0.224998841230876
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AS",
+   "values": {
+    "a1": 3.5,
+    "a2": 8.5,
+    "prob": 0.105237513525921
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AT",
+   "values": {
+    "a1": 3.5,
+    "a2": 9.0,
+    "prob": 0.0426531050904846
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AU",
+   "values": {
+    "a1": 3.5,
+    "a2": 9.5,
+    "prob": 0.0152400074002213
+   }
+  },
+  {
+   "sourceRow": 36,
+   "column": "AV",
+   "values": {
+    "a1": 3.5,
+    "a2": 10.0,
+    "prob": 0.00488077347794161
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AC",
+   "values": {
+    "a1": 4.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AD",
+   "values": {
+    "a1": 4.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AE",
+   "values": {
+    "a1": 4.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AF",
+   "values": {
+    "a1": 4.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AG",
+   "values": {
+    "a1": 4.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AH",
+   "values": {
+    "a1": 4.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AI",
+   "values": {
+    "a1": 4.0,
+    "a2": 3.5,
+    "prob": 0.999999999999115
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AJ",
+   "values": {
+    "a1": 4.0,
+    "a2": 4.0,
+    "prob": 0.99999999871659
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AK",
+   "values": {
+    "a1": 4.0,
+    "a2": 4.5,
+    "prob": 0.999999701011532
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AL",
+   "values": {
+    "a1": 4.0,
+    "a2": 5.0,
+    "prob": 0.999981735235164
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AM",
+   "values": {
+    "a1": 4.0,
+    "a2": 5.5,
+    "prob": 0.999591982932144
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AN",
+   "values": {
+    "a1": 4.0,
+    "a2": 6.0,
+    "prob": 0.995783301491347
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AO",
+   "values": {
+    "a1": 4.0,
+    "a2": 6.5,
+    "prob": 0.976048473958716
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AP",
+   "values": {
+    "a1": 4.0,
+    "a2": 7.0,
+    "prob": 0.914794588468168
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AQ",
+   "values": {
+    "a1": 4.0,
+    "a2": 7.5,
+    "prob": 0.789723610658682
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AR",
+   "values": {
+    "a1": 4.0,
+    "a2": 8.0,
+    "prob": 0.608935371297984
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AS",
+   "values": {
+    "a1": 4.0,
+    "a2": 8.5,
+    "prob": 0.412820278754951
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AT",
+   "values": {
+    "a1": 4.0,
+    "a2": 9.0,
+    "prob": 0.245496392661028
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AU",
+   "values": {
+    "a1": 4.0,
+    "a2": 9.5,
+    "prob": 0.128852594655661
+   }
+  },
+  {
+   "sourceRow": 37,
+   "column": "AV",
+   "values": {
+    "a1": 4.0,
+    "a2": 10.0,
+    "prob": 0.0603072569007804
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AC",
+   "values": {
+    "a1": 4.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AD",
+   "values": {
+    "a1": 4.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AE",
+   "values": {
+    "a1": 4.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AF",
+   "values": {
+    "a1": 4.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AG",
+   "values": {
+    "a1": 4.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AH",
+   "values": {
+    "a1": 4.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AI",
+   "values": {
+    "a1": 4.5,
+    "a2": 3.5,
+    "prob": 0.999999999999999
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AJ",
+   "values": {
+    "a1": 4.5,
+    "a2": 4.0,
+    "prob": 0.999999999996731
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AK",
+   "values": {
+    "a1": 4.5,
+    "a2": 4.5,
+    "prob": 0.999999998205769
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AL",
+   "values": {
+    "a1": 4.5,
+    "a2": 5.0,
+    "prob": 0.999999765595773
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AM",
+   "values": {
+    "a1": 4.5,
+    "a2": 5.5,
+    "prob": 0.999989666259647
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AN",
+   "values": {
+    "a1": 4.5,
+    "a2": 6.0,
+    "prob": 0.999803294101282
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AO",
+   "values": {
+    "a1": 4.5,
+    "a2": 6.5,
+    "prob": 0.998064483872023
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AP",
+   "values": {
+    "a1": 4.5,
+    "a2": 7.0,
+    "prob": 0.988729974099451
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AQ",
+   "values": {
+    "a1": 4.5,
+    "a2": 7.5,
+    "prob": 0.956893307101984
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AR",
+   "values": {
+    "a1": 4.5,
+    "a2": 8.0,
+    "prob": 0.882347186428002
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AS",
+   "values": {
+    "a1": 4.5,
+    "a2": 8.5,
+    "prob": 0.754890593745678
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AT",
+   "values": {
+    "a1": 4.5,
+    "a2": 9.0,
+    "prob": 0.587658667046073
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AU",
+   "values": {
+    "a1": 4.5,
+    "a2": 9.5,
+    "prob": 0.412322459410832
+   }
+  },
+  {
+   "sourceRow": 38,
+   "column": "AV",
+   "values": {
+    "a1": 4.5,
+    "a2": 10.0,
+    "prob": 0.260455264723122
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AC",
+   "values": {
+    "a1": 5.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AD",
+   "values": {
+    "a1": 5.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AE",
+   "values": {
+    "a1": 5.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AF",
+   "values": {
+    "a1": 5.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AG",
+   "values": {
+    "a1": 5.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AH",
+   "values": {
+    "a1": 5.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AI",
+   "values": {
+    "a1": 5.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AJ",
+   "values": {
+    "a1": 5.0,
+    "a2": 4.0,
+    "prob": 0.999999999999992
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AK",
+   "values": {
+    "a1": 5.0,
+    "a2": 4.5,
+    "prob": 0.999999999990685
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AL",
+   "values": {
+    "a1": 5.0,
+    "a2": 5.0,
+    "prob": 0.999999997584774
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AM",
+   "values": {
+    "a1": 5.0,
+    "a2": 5.5,
+    "prob": 0.999999802972658
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AN",
+   "values": {
+    "a1": 5.0,
+    "a2": 6.0,
+    "prob": 0.999993458638105
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AO",
+   "values": {
+    "a1": 5.0,
+    "a2": 6.5,
+    "prob": 0.999893357015118
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AP",
+   "values": {
+    "a1": 5.0,
+    "a2": 7.0,
+    "prob": 0.999017243508003
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AQ",
+   "values": {
+    "a1": 5.0,
+    "a2": 7.5,
+    "prob": 0.994296420570618
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AR",
+   "values": {
+    "a1": 5.0,
+    "a2": 8.0,
+    "prob": 0.977306759907506
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AS",
+   "values": {
+    "a1": 5.0,
+    "a2": 8.5,
+    "prob": 0.933736788738925
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AT",
+   "values": {
+    "a1": 5.0,
+    "a2": 9.0,
+    "prob": 0.84984734234216
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AU",
+   "values": {
+    "a1": 5.0,
+    "a2": 9.5,
+    "prob": 0.723301600472188
+   }
+  },
+  {
+   "sourceRow": 39,
+   "column": "AV",
+   "values": {
+    "a1": 5.0,
+    "a2": 10.0,
+    "prob": 0.568403127310304
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AC",
+   "values": {
+    "a1": 5.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AD",
+   "values": {
+    "a1": 5.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AE",
+   "values": {
+    "a1": 5.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AF",
+   "values": {
+    "a1": 5.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AG",
+   "values": {
+    "a1": 5.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AH",
+   "values": {
+    "a1": 5.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AI",
+   "values": {
+    "a1": 5.5,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AJ",
+   "values": {
+    "a1": 5.5,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AK",
+   "values": {
+    "a1": 5.5,
+    "a2": 4.5,
+    "prob": 0.999999999999954
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AL",
+   "values": {
+    "a1": 5.5,
+    "a2": 5.0,
+    "prob": 0.999999999977933
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AM",
+   "values": {
+    "a1": 5.5,
+    "a2": 5.5,
+    "prob": 0.999999996846152
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AN",
+   "values": {
+    "a1": 5.5,
+    "a2": 6.0,
+    "prob": 0.999999825903376
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AO",
+   "values": {
+    "a1": 5.5,
+    "a2": 6.5,
+    "prob": 0.99999548778124
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AP",
+   "values": {
+    "a1": 5.5,
+    "a2": 7.0,
+    "prob": 0.999936440807613
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AQ",
+   "values": {
+    "a1": 5.5,
+    "a2": 7.5,
+    "prob": 0.999455673212593
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AR",
+   "values": {
+    "a1": 5.5,
+    "a2": 8.0,
+    "prob": 0.996905872670279
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AS",
+   "values": {
+    "a1": 5.5,
+    "a2": 8.5,
+    "prob": 0.987480304651044
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AT",
+   "values": {
+    "a1": 5.5,
+    "a2": 9.0,
+    "prob": 0.96183258565092
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AU",
+   "values": {
+    "a1": 5.5,
+    "a2": 9.5,
+    "prob": 0.908118708905221
+   }
+  },
+  {
+   "sourceRow": 40,
+   "column": "AV",
+   "values": {
+    "a1": 5.5,
+    "a2": 10.0,
+    "prob": 0.818296208465774
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AC",
+   "values": {
+    "a1": 6.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AD",
+   "values": {
+    "a1": 6.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AE",
+   "values": {
+    "a1": 6.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AF",
+   "values": {
+    "a1": 6.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AG",
+   "values": {
+    "a1": 6.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AH",
+   "values": {
+    "a1": 6.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AI",
+   "values": {
+    "a1": 6.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AJ",
+   "values": {
+    "a1": 6.0,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AK",
+   "values": {
+    "a1": 6.0,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AL",
+   "values": {
+    "a1": 6.0,
+    "a2": 5.0,
+    "prob": 0.999999999999809
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AM",
+   "values": {
+    "a1": 6.0,
+    "a2": 5.5,
+    "prob": 0.999999999954392
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AN",
+   "values": {
+    "a1": 6.0,
+    "a2": 6.0,
+    "prob": 0.999999995983008
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AO",
+   "values": {
+    "a1": 6.0,
+    "a2": 6.5,
+    "prob": 0.999999840417684
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AP",
+   "values": {
+    "a1": 6.0,
+    "a2": 7.0,
+    "prob": 0.99999667229799
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AQ",
+   "values": {
+    "a1": 6.0,
+    "a2": 7.5,
+    "prob": 0.999959088864654
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AR",
+   "values": {
+    "a1": 6.0,
+    "a2": 8.0,
+    "prob": 0.999675282911531
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AS",
+   "values": {
+    "a1": 6.0,
+    "a2": 8.5,
+    "prob": 0.998211503862556
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AT",
+   "values": {
+    "a1": 6.0,
+    "a2": 9.0,
+    "prob": 0.992753491133047
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AU",
+   "values": {
+    "a1": 6.0,
+    "a2": 9.5,
+    "prob": 0.977341748567028
+   }
+  },
+  {
+   "sourceRow": 41,
+   "column": "AV",
+   "values": {
+    "a1": 6.0,
+    "a2": 10.0,
+    "prob": 0.943099495155415
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AC",
+   "values": {
+    "a1": 6.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AD",
+   "values": {
+    "a1": 6.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AE",
+   "values": {
+    "a1": 6.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AF",
+   "values": {
+    "a1": 6.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AG",
+   "values": {
+    "a1": 6.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AH",
+   "values": {
+    "a1": 6.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AI",
+   "values": {
+    "a1": 6.5,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AJ",
+   "values": {
+    "a1": 6.5,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AK",
+   "values": {
+    "a1": 6.5,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AL",
+   "values": {
+    "a1": 6.5,
+    "a2": 5.0,
+    "prob": 0.999999999999998
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AM",
+   "values": {
+    "a1": 6.5,
+    "a2": 5.5,
+    "prob": 0.999999999999374
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AN",
+   "values": {
+    "a1": 6.5,
+    "a2": 6.0,
+    "prob": 0.999999999915045
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AO",
+   "values": {
+    "a1": 6.5,
+    "a2": 6.5,
+    "prob": 0.999999994988939
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AP",
+   "values": {
+    "a1": 6.5,
+    "a2": 7.0,
+    "prob": 0.999999849653031
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AQ",
+   "values": {
+    "a1": 6.5,
+    "a2": 7.5,
+    "prob": 0.999997412794026
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AR",
+   "values": {
+    "a1": 6.5,
+    "a2": 8.0,
+    "prob": 0.999971953581693
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AS",
+   "values": {
+    "a1": 6.5,
+    "a2": 8.5,
+    "prob": 0.999793653094723
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AT",
+   "values": {
+    "a1": 6.5,
+    "a2": 9.0,
+    "prob": 0.998905798496253
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AU",
+   "values": {
+    "a1": 6.5,
+    "a2": 9.5,
+    "prob": 0.995607311665027
+   }
+  },
+  {
+   "sourceRow": 42,
+   "column": "AV",
+   "values": {
+    "a1": 6.5,
+    "a2": 10.0,
+    "prob": 0.986093968451374
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AC",
+   "values": {
+    "a1": 7.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AD",
+   "values": {
+    "a1": 7.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AE",
+   "values": {
+    "a1": 7.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AF",
+   "values": {
+    "a1": 7.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AG",
+   "values": {
+    "a1": 7.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AH",
+   "values": {
+    "a1": 7.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AI",
+   "values": {
+    "a1": 7.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AJ",
+   "values": {
+    "a1": 7.0,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AK",
+   "values": {
+    "a1": 7.0,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AL",
+   "values": {
+    "a1": 7.0,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AM",
+   "values": {
+    "a1": 7.0,
+    "a2": 5.5,
+    "prob": 0.999999999999992
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AN",
+   "values": {
+    "a1": 7.0,
+    "a2": 6.0,
+    "prob": 0.999999999998287
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AO",
+   "values": {
+    "a1": 7.0,
+    "a2": 6.5,
+    "prob": 0.999999999854105
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AP",
+   "values": {
+    "a1": 7.0,
+    "a2": 7.0,
+    "prob": 0.99999999385798
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AQ",
+   "values": {
+    "a1": 7.0,
+    "a2": 7.5,
+    "prob": 0.999999855370565
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AR",
+   "values": {
+    "a1": 7.0,
+    "a2": 8.0,
+    "prob": 0.999997901666299
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AS",
+   "values": {
+    "a1": 7.0,
+    "a2": 8.5,
+    "prob": 0.999979745353495
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AT",
+   "values": {
+    "a1": 7.0,
+    "a2": 9.0,
+    "prob": 0.999861612818401
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AU",
+   "values": {
+    "a1": 7.0,
+    "a2": 9.5,
+    "prob": 0.999296033851012
+   }
+  },
+  {
+   "sourceRow": 43,
+   "column": "AV",
+   "values": {
+    "a1": 7.0,
+    "a2": 10.0,
+    "prob": 0.997219924625461
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AC",
+   "values": {
+    "a1": 7.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AD",
+   "values": {
+    "a1": 7.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AE",
+   "values": {
+    "a1": 7.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AF",
+   "values": {
+    "a1": 7.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AG",
+   "values": {
+    "a1": 7.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AH",
+   "values": {
+    "a1": 7.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AI",
+   "values": {
+    "a1": 7.5,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AJ",
+   "values": {
+    "a1": 7.5,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AK",
+   "values": {
+    "a1": 7.5,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AL",
+   "values": {
+    "a1": 7.5,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AM",
+   "values": {
+    "a1": 7.5,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AN",
+   "values": {
+    "a1": 7.5,
+    "a2": 6.0,
+    "prob": 0.999999999999966
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AO",
+   "values": {
+    "a1": 7.5,
+    "a2": 6.5,
+    "prob": 0.999999999995936
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AP",
+   "values": {
+    "a1": 7.5,
+    "a2": 7.0,
+    "prob": 0.999999999765186
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AQ",
+   "values": {
+    "a1": 7.5,
+    "a2": 7.5,
+    "prob": 0.99999999258456
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AR",
+   "values": {
+    "a1": 7.5,
+    "a2": 8.0,
+    "prob": 0.999999858621053
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AS",
+   "values": {
+    "a1": 7.5,
+    "a2": 8.5,
+    "prob": 0.99999823888623
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AT",
+   "values": {
+    "a1": 7.5,
+    "a2": 9.0,
+    "prob": 0.999984724193778
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AU",
+   "values": {
+    "a1": 7.5,
+    "a2": 9.5,
+    "prob": 0.999902811381168
+   }
+  },
+  {
+   "sourceRow": 44,
+   "column": "AV",
+   "values": {
+    "a1": 7.5,
+    "a2": 10.0,
+    "prob": 0.999526550266452
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AC",
+   "values": {
+    "a1": 8.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AD",
+   "values": {
+    "a1": 8.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AE",
+   "values": {
+    "a1": 8.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AF",
+   "values": {
+    "a1": 8.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AG",
+   "values": {
+    "a1": 8.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AH",
+   "values": {
+    "a1": 8.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AI",
+   "values": {
+    "a1": 8.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AJ",
+   "values": {
+    "a1": 8.0,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AK",
+   "values": {
+    "a1": 8.0,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AL",
+   "values": {
+    "a1": 8.0,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AM",
+   "values": {
+    "a1": 8.0,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AN",
+   "values": {
+    "a1": 8.0,
+    "a2": 6.0,
+    "prob": 0.999999999999999
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AO",
+   "values": {
+    "a1": 8.0,
+    "a2": 6.5,
+    "prob": 0.999999999999889
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AP",
+   "values": {
+    "a1": 8.0,
+    "a2": 7.0,
+    "prob": 0.999999999991382
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AQ",
+   "values": {
+    "a1": 8.0,
+    "a2": 7.5,
+    "prob": 0.999999999641472
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AR",
+   "values": {
+    "a1": 8.0,
+    "a2": 8.0,
+    "prob": 0.99999999116346
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AS",
+   "values": {
+    "a1": 8.0,
+    "a2": 8.5,
+    "prob": 0.99999986006353
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AT",
+   "values": {
+    "a1": 8.0,
+    "a2": 9.0,
+    "prob": 0.999998479900895
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AU",
+   "values": {
+    "a1": 8.0,
+    "a2": 9.5,
+    "prob": 0.999988052119473
+   }
+  },
+  {
+   "sourceRow": 45,
+   "column": "AV",
+   "values": {
+    "a1": 8.0,
+    "a2": 10.0,
+    "prob": 0.999928987951775
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AC",
+   "values": {
+    "a1": 8.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AD",
+   "values": {
+    "a1": 8.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AE",
+   "values": {
+    "a1": 8.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AF",
+   "values": {
+    "a1": 8.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AG",
+   "values": {
+    "a1": 8.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AH",
+   "values": {
+    "a1": 8.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AI",
+   "values": {
+    "a1": 8.5,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AJ",
+   "values": {
+    "a1": 8.5,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AK",
+   "values": {
+    "a1": 8.5,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AL",
+   "values": {
+    "a1": 8.5,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AM",
+   "values": {
+    "a1": 8.5,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AN",
+   "values": {
+    "a1": 8.5,
+    "a2": 6.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AO",
+   "values": {
+    "a1": 8.5,
+    "a2": 6.5,
+    "prob": 0.999999999999997
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AP",
+   "values": {
+    "a1": 8.5,
+    "a2": 7.0,
+    "prob": 0.999999999999691
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AQ",
+   "values": {
+    "a1": 8.5,
+    "a2": 7.5,
+    "prob": 0.999999999983307
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AR",
+   "values": {
+    "a1": 8.5,
+    "a2": 8.0,
+    "prob": 0.999999999475871
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AS",
+   "values": {
+    "a1": 8.5,
+    "a2": 8.5,
+    "prob": 0.999999989589782
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AT",
+   "values": {
+    "a1": 8.5,
+    "a2": 9.0,
+    "prob": 0.999999860128852
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AU",
+   "values": {
+    "a1": 8.5,
+    "a2": 9.5,
+    "prob": 0.999998657192543
+   }
+  },
+  {
+   "sourceRow": 46,
+   "column": "AV",
+   "values": {
+    "a1": 8.5,
+    "a2": 10.0,
+    "prob": 0.999990362978889
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AC",
+   "values": {
+    "a1": 9.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AD",
+   "values": {
+    "a1": 9.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AE",
+   "values": {
+    "a1": 9.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AF",
+   "values": {
+    "a1": 9.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AG",
+   "values": {
+    "a1": 9.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AH",
+   "values": {
+    "a1": 9.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AI",
+   "values": {
+    "a1": 9.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AJ",
+   "values": {
+    "a1": 9.0,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AK",
+   "values": {
+    "a1": 9.0,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AL",
+   "values": {
+    "a1": 9.0,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AM",
+   "values": {
+    "a1": 9.0,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AN",
+   "values": {
+    "a1": 9.0,
+    "a2": 6.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AO",
+   "values": {
+    "a1": 9.0,
+    "a2": 6.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AP",
+   "values": {
+    "a1": 9.0,
+    "a2": 7.0,
+    "prob": 0.999999999999989
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AQ",
+   "values": {
+    "a1": 9.0,
+    "a2": 7.5,
+    "prob": 0.999999999999239
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AR",
+   "values": {
+    "a1": 9.0,
+    "a2": 8.0,
+    "prob": 0.999999999969976
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AS",
+   "values": {
+    "a1": 9.0,
+    "a2": 8.5,
+    "prob": 0.999999999261138
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AT",
+   "values": {
+    "a1": 9.0,
+    "a2": 9.0,
+    "prob": 0.999999987858916
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AU",
+   "values": {
+    "a1": 9.0,
+    "a2": 9.5,
+    "prob": 0.99999985910871
+   }
+  },
+  {
+   "sourceRow": 47,
+   "column": "AV",
+   "values": {
+    "a1": 9.0,
+    "a2": 10.0,
+    "prob": 0.999998790694433
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AC",
+   "values": {
+    "a1": 9.5,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AD",
+   "values": {
+    "a1": 9.5,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AE",
+   "values": {
+    "a1": 9.5,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AF",
+   "values": {
+    "a1": 9.5,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AG",
+   "values": {
+    "a1": 9.5,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AH",
+   "values": {
+    "a1": 9.5,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AI",
+   "values": {
+    "a1": 9.5,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AJ",
+   "values": {
+    "a1": 9.5,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AK",
+   "values": {
+    "a1": 9.5,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AL",
+   "values": {
+    "a1": 9.5,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AM",
+   "values": {
+    "a1": 9.5,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AN",
+   "values": {
+    "a1": 9.5,
+    "a2": 6.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AO",
+   "values": {
+    "a1": 9.5,
+    "a2": 6.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AP",
+   "values": {
+    "a1": 9.5,
+    "a2": 7.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AQ",
+   "values": {
+    "a1": 9.5,
+    "a2": 7.5,
+    "prob": 0.999999999999966
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AR",
+   "values": {
+    "a1": 9.5,
+    "a2": 8.0,
+    "prob": 0.999999999998316
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AS",
+   "values": {
+    "a1": 9.5,
+    "a2": 8.5,
+    "prob": 0.999999999949224
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AT",
+   "values": {
+    "a1": 9.5,
+    "a2": 9.0,
+    "prob": 0.99999999898998
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AU",
+   "values": {
+    "a1": 9.5,
+    "a2": 9.5,
+    "prob": 0.999999985966519
+   }
+  },
+  {
+   "sourceRow": 48,
+   "column": "AV",
+   "values": {
+    "a1": 9.5,
+    "a2": 10.0,
+    "prob": 0.999999857206533
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AC",
+   "values": {
+    "a1": 10.0,
+    "a2": 0.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AD",
+   "values": {
+    "a1": 10.0,
+    "a2": 1.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AE",
+   "values": {
+    "a1": 10.0,
+    "a2": 1.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AF",
+   "values": {
+    "a1": 10.0,
+    "a2": 2.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AG",
+   "values": {
+    "a1": 10.0,
+    "a2": 2.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AH",
+   "values": {
+    "a1": 10.0,
+    "a2": 3.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AI",
+   "values": {
+    "a1": 10.0,
+    "a2": 3.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AJ",
+   "values": {
+    "a1": 10.0,
+    "a2": 4.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AK",
+   "values": {
+    "a1": 10.0,
+    "a2": 4.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AL",
+   "values": {
+    "a1": 10.0,
+    "a2": 5.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AM",
+   "values": {
+    "a1": 10.0,
+    "a2": 5.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AN",
+   "values": {
+    "a1": 10.0,
+    "a2": 6.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AO",
+   "values": {
+    "a1": 10.0,
+    "a2": 6.5,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AP",
+   "values": {
+    "a1": 10.0,
+    "a2": 7.0,
+    "prob": 1.0
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AQ",
+   "values": {
+    "a1": 10.0,
+    "a2": 7.5,
+    "prob": 0.999999999999998
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AR",
+   "values": {
+    "a1": 10.0,
+    "a2": 8.0,
+    "prob": 0.999999999999907
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AS",
+   "values": {
+    "a1": 10.0,
+    "a2": 8.5,
+    "prob": 0.999999999996582
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AT",
+   "values": {
+    "a1": 10.0,
+    "a2": 9.0,
+    "prob": 0.999999999918453
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AU",
+   "values": {
+    "a1": 10.0,
+    "a2": 9.5,
+    "prob": 0.999999998655134
+   }
+  },
+  {
+   "sourceRow": 49,
+   "column": "AV",
+   "values": {
+    "a1": 10.0,
+    "a2": 10.0,
+    "prob": 0.999999983908489
+   }
+  }
+ ]
+}

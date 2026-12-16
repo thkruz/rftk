@@ -841,3 +841,26 @@ SSB (upper). s = (A/2)(m cos - m^ sin), P_r = <s^2> = (A^2 / 4)(Ps / 2 + Ps / 2)
 AM. s = A (1 + m_n) cos(2 pi fc t) with <m_n> = 0. P_r = (A^2 + A^2 <m_n^2>) / 2. The detector output after DC removal is A m_n + n_c: signal A^2 <m_n^2>, noise 2 N0 W as for DSB-SC. S/N = A^2 <m_n^2> / (2 N0 W) = [<m_n^2> / (1 + <m_n^2>)] P_r / (N0 W) = eta gamma, eta = amPowerEfficiency (tone: mu^2 / (2 + mu^2)). With mean-square message 0.08 (mu = 0.4): eta = 0.08 / 1.08 = 2/27 = 0.0741, -11.303 dB, matching Couch 7-37.
 
 Limits. Ideal filters, white Gaussian noise, ideal phase lock. Envelope detection matches coherent detection only when the carrier amplitude is much larger than the noise envelope (above threshold); below it the output S/N falls faster than linearly (threshold effect, not modelled). Converting an RF S/N measured in bandwidth B_RF: multiply by B_RF / W. The reference script `validation/reference/analog-snr-an1.py` does not use these results: it builds the waveforms, filters them and integrates the demodulated noise PSD numerically.
+## tdoa-fdoa-forward-model
+
+Rows: `emitterRangeM`, `rangeDifferenceM`, `tdoaS`, `emitterRangeRateMPerS`, `rangeRateDifferenceMPerS`, `fdoaHz`. Published
+starting point: NAWCWD TP 8347 p. 5-8.6 describes the time-difference-of-arrival method as measuring the difference in
+arrival time of one pulse at spatially separate receivers, the emitter lying on a hyperbola of constant `T2 - T1`; the
+one-way Doppler relation `f_D = -(f0 / c) dR/dt` is the relation `dopplerShiftHz` already implements. The library
+holds no source that prints the TDOA and FDOA equations of the geolocation literature (Ho and Chan, Torrieri, Stein),
+so the formulas below are derived here.
+
+Assumptions: straight-line signal path at the reception instant (no light-time iteration, atmosphere or relativistic
+terms), a common inertial frame, a carrier received without offset. A receiver `k` at `p_k` with velocity `v_k` and an
+emitter at `p_e` with velocity `v_e` have range `R_k(t) = |p_e(t) - p_k(t)|` with `p(t) = p0 + v t` over the instant of
+interest. The range difference is `R1 - R2` and `TDOA = (R1 - R2) / c`, so a constant TDOA is a constant range
+difference, the hyperboloid with foci at the receivers: for foci at `(-c, 0, 0)` and `(c, 0, 0)` and
+`x^2 / a^2 - (y^2 + z^2) / b^2 = 1` with `b^2 = c^2 - a^2`, `R1 - R2 = 2a` on the branch `x > 0` (the definition of the
+hyperbola). Differentiating the range, `dR_k/dt = (p_e - p_k) . (v_e - v_k) / R_k`, positive when the pair separates.
+`FDOA = f_D1 - f_D2 = -(f0 / c)(dR1/dt - dR2/dt)`. The sign conventions are choices stated in the module header
+(receiver 1 minus receiver 2; positive range rate separating).
+
+Independent checks: points on the hyperboloid (closed form `R1 - R2 = 2a`); positions on the baseline extension and on
+the bisector plane; hand velocities (approach, tangential, common-velocity cancellation, receiver swap); and a 40-digit
+numerical derivative of `|p_e(t) - p_k(t)|` (mpmath) for 30 LEO and airborne geometries in
+`validation/reference/tdoa-fdoa.py`, which does not use the analytic derivative.

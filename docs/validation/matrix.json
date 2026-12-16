@@ -14296,13 +14296,450 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-DOPPLER-02",
+      "id": "emitterRangeM",
+      "kind": "export",
+      "export": "emitterRangeM",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Straight-line range from a receiver to the emitter",
+      "units": "m",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form positions: on the baseline extension R1 - R2 equals the baseline, on the bisector plane it is exactly zero",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "3-4-5 and baseline geometries by hand.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit ranges in validation/reference/tdoa-fdoa.py (rangeDifferenceM)",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct positions",
+      "testedDomain": "LEO (up to 1e7 m) and airborne (1e5 m) geometries",
+      "limitations": [
+        "Straight line at the reception instant: no light-time iteration, atmosphere or Earth blockage check."
+      ]
+    },
+    {
+      "id": "rangeDifferenceM",
+      "kind": "export",
+      "export": "rangeDifferenceM",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range difference R1 - R2 of one emitter at two receivers",
+      "units": "m",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit ranges in validation/reference/tdoa-fdoa.py (rangeDifferenceM), 30 seeded geometries.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "points on a hyperboloid of two sheets with foci at the receivers have |R1 - R2| = 2a exactly (TP 8347 hyperbola of constant time difference)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Closed form: the defining property R1 - R2 = 2a of a hyperbola with foci at the receivers (rotated about the baseline, 20 points).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form positions: on the baseline extension R1 - R2 equals the baseline, on the bisector plane it is exactly zero",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Baseline extension (R1 - R2 = baseline) and bisector plane (0) by hand.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "emitter distinct from both receivers",
+      "testedDomain": "as emitterRangeM; hyperboloid a = 3e5 m, c = 5e5 m",
+      "limitations": [
+        "Sign convention R1 - R2 (positive: signal reaches receiver 2 first) is a documented choice."
+      ]
+    },
+    {
+      "id": "tdoaS",
+      "kind": "export",
+      "export": "tdoaS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Time difference of arrival t1 - t2",
+      "units": "s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit (R1 - R2) / c in validation/reference/tdoa-fdoa.py (tdoaS).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "points on a hyperboloid of two sheets with foci at the receivers have |R1 - R2| = 2a exactly (TP 8347 hyperbola of constant time difference)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "TDOA = 2a / c on the hyperboloid.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Receiver swap flips the sign (exact).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "rangeDifferenceM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "as rangeDifferenceM",
+      "testedDomain": "as rangeDifferenceM",
+      "limitations": [
+        "Receiver clock offsets and signal-processing delay are not modelled."
+      ]
+    },
+    {
+      "id": "emitterRangeRateMPerS",
+      "kind": "export",
+      "export": "emitterRangeRateMPerS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range rate dR/dt of the emitter relative to a receiver (analytic derivative)",
+      "units": "m/s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit numerical derivative d|p_e(t) - p_r(t)|/dt (mpmath.diff) in validation/reference/tdoa-fdoa.py (rangeRate1, rangeRate2); LEO receivers at up to 7.5 km/s.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Approach gives -v, tangential gives 0, common velocity cancels (hand).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct positions; straight-line motion over the instant (no acceleration)",
+      "testedDomain": "receiver speeds up to 7.5 km/s, emitter speeds up to 400 m/s",
+      "limitations": [
+        "The range rate is the instantaneous geometric value; a finite-interval (central difference over 30 s) range rate is not modelled."
+      ]
+    },
+    {
+      "id": "rangeRateDifferenceMPerS",
+      "kind": "export",
+      "export": "rangeRateDifferenceMPerS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range-rate difference dR1/dt - dR2/dt",
+      "units": "m/s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit numerical derivative difference in validation/reference/tdoa-fdoa.py (rangeRateDifference).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Galilean invariance under a common velocity (exact).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeRateMPerS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "as emitterRangeRateMPerS",
+      "testedDomain": "as emitterRangeRateMPerS",
+      "limitations": [
+        "Receiver 1 minus receiver 2 (documented convention)."
+      ]
+    },
+    {
+      "id": "fdoaHz",
+      "kind": "export",
+      "export": "fdoaHz",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Frequency difference of arrival f_D1 - f_D2 for a carrier f0",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "-(f0/c) x 40-digit range-rate difference in validation/reference/tdoa-fdoa.py (fdoaHz); f0 0.1 to 14 GHz.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "hand value: receiver 1 closing and receiver 2 opening at 7 km/s on a 1 GHz carrier give FDOA = 2 x 7000 x 1e9 / c",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic 2 x 7000 x 1e9 / c.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Receiver swap flips the sign.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeRateMPerS",
+        "dopplerShiftHz"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "f0 > 0, as emitterRangeRateMPerS",
+      "testedDomain": "f0 0.1 to 14 GHz, speeds up to 7.5 km/s",
+      "limitations": [
+        "Non-relativistic Doppler (relative error about v/2c, 1.7e-5 at 10 km/s, as for dopplerShiftHz); no oscillator offset or drift."
+      ]
+    },
+    {
+      "id": "PROP-DOPPLER-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "TDOA / FDOA forward model for two-satellite geolocation",
+      "quantity": "TDOA/FDOA geolocation estimator, accuracy grading and confidence-region scaling",
       "units": null,
       "source": {
-        "publication": "Ho & Chan, IEEE Trans. Signal Processing 1993 (TDOA/FDOA); Torrieri, IEEE Trans. AES 1984; Stein 1981",
+        "publication": "Ho & Chan, IEEE Trans. Signal Processing 1993; Torrieri, IEEE Trans. AES 1984; Stein 1981",
         "revision": "",
         "section": "",
         "equation": ""
@@ -14314,20 +14751,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement TDOA/FDOA forward model with analytic test cases; keep estimator, grading and 95 percent confidence scaling (2.4477) in SR."
+        "The forward model is Verified (derived, independent numerical checks). The estimator, grading and 95 percent confidence scaling (2.4477 = sqrt(chi-square_2dof 0.95)) stay in the consumer by owner rule. The three source papers are not in the library, so the model rests on TP 8347 p. 5-8.6 plus a derivation; a printed-equation check needs those papers."
       ],
       "deps": [],
       "auditRows": [
         "PROP-DOPPLER-02"
       ],
-      "proposal": "measurement/geolocation (forward model only)",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Straight-line path, no light-time iteration, FDOA by 30 s central-difference range rate (policy). 2.4477 is sqrt(chi-square_2dof 0.95) = 2.4477: checks."
-      ],
-      "defects": [],
-      "consumerRequested": true
+      "proposal": "measurement/geolocation (estimator out of scope)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
     },
     {
       "id": "PROP-GAS-MISS-02",
@@ -14362,15 +14796,586 @@
       "defects": []
     },
     {
-      "id": "PROP-HF-02",
+      "id": "hopElevationAngleDegP533",
+      "kind": "export",
+      "export": "hopElevationAngleDegP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Elevation angle of an n-hop sky-wave mode",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(13)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "elevation angle (13) and incidence angle (12) match vector geometry at 40 digits (30 cases, 200 to 4500 km)",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Earth centre, transmitter and mirror point at radius R0 + h_r above the hop midpoint, angles from vectors at 40 digits in validation/reference/p533-hf-skywave.py (geometry); equations 12 and 13 are not transcribed there.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of equation 13 and 12 for d = 1000 km, h_r = 110 km.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths and angles outside the geometry",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "0 < d < pi R0 km, h_r >= 0",
+      "testedDomain": "d 200 to 4500 km, h_r 100 to 450 km",
+      "limitations": [
+        "The mirror height h_r is a caller input; the F2 mirror height of equation 14 onward is not implemented."
+      ]
+    },
+    {
+      "id": "incidenceAngleDegP533",
+      "kind": "export",
+      "export": "incidenceAngleDegP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Angle of incidence at the mirror height",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency",
+        "equation": "(12)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "elevation angle (13) and incidence angle (12) match vector geometry at 40 digits (30 cases, 200 to 4500 km)",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Earth centre, transmitter and mirror point at radius R0 + h_r above the hop midpoint, angles from vectors at 40 digits in validation/reference/p533-hf-skywave.py (geometry); equations 12 and 13 are not transcribed there.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "-90 <= Delta <= 90 deg, h_r >= 0",
+      "testedDomain": "as hopElevationAngleDegP533",
+      "limitations": []
+    },
+    {
+      "id": "eLayerBasicMufMHzP533",
+      "kind": "export",
+      "export": "eLayerBasicMufMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "E-layer basic MUF of an n-hop mode",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.3 E-layer basic MUF",
+        "equation": "(1)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "sec i from the 40-digit vector-geometry incidence angle in validation/reference/p533-hf-skywave.py (geometry).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [
+        "hopElevationAngleDegP533",
+        "incidenceAngleDegP533"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foE > 0, 0 < d < pi R0",
+      "testedDomain": "foE = 2.5 MHz, d 200 to 4000 km (h_r = 110 km)",
+      "limitations": [
+        "foE (monthly median, P.1239) and the hop length are inputs; control-point selection is not implemented."
+      ]
+    },
+    {
+      "id": "eLayerScreeningFrequencyMHzP533",
+      "kind": "export",
+      "export": "eLayerScreeningFrequencyMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "E-layer maximum screening frequency",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency",
+        "equation": "(11)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "1.05 foE sec i with i from the 40-digit vector geometry in validation/reference/p533-hf-skywave.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [
+        "incidenceAngleDegP533"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foE > 0, -90 <= Delta_F <= 90 deg",
+      "testedDomain": "foE = 2.5 MHz, Delta_F from the 5 hop geometry cases at h_r = 110 km",
+      "limitations": [
+        "Delta_F is the elevation of the F2 mode and is a caller input."
+      ]
+    },
+    {
+      "id": "verticalEquivalentFrequencyMHzP533",
+      "kind": "export",
+      "export": "verticalEquivalentFrequencyMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Vertical equivalent frequency",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination (definition under equation 20/21)",
+        "equation": "(22)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "f cos i recovers foE from the E basic MUF.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths and angles outside the geometry",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, 0 <= i <= 90 deg",
+      "testedDomain": "as eLayerBasicMuf",
+      "limitations": [
+        "A one-line product; absorption (equations 20 and 21) is not implemented."
+      ]
+    },
+    {
+      "id": "f2MirrorHeightKmP533",
+      "kind": "export",
+      "export": "f2MirrorHeightKmP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "F2 mirror-reflection height of the lowest-order mode",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "(2)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "mirror height equation 2: 1490/M - 176, capped at 500 km",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of the printed formula (1490/3.5 - 176 = 249.714...; M = 2 gives 569 km, capped to 500).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 km",
+        "justification": "one division and subtraction in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "M(3000)F2 > 0",
+      "testedDomain": "M = 2 and 3.5",
+      "limitations": [
+        "No ValEx or worked example exists for P.533; this row rests on hand evaluation of the printed formula."
+      ]
+    },
+    {
+      "id": "f2BasicMufP533",
+      "kind": "export",
+      "export": "f2BasicMufP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "F2-layer basic MUF of an n-hop mode (with B, d_max, C_d)",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "(3), (4), (5), (6)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "equation 3 to 6 match the 40-digit transcription (40 seeded cases)",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 3 to 6 typed from the rendered page and evaluated at 40 digits in validation/reference/p533-hf-skywave.py (f2muf); 40 seeded cases, foF2 3 to 16 MHz, foE 1 to 4 MHz, M(3000)F2 2.2 to 4.5, hop 0 to d_max.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "limits of the printed polynomial: d = 0 gives foF2 + fH/2 and d = d_max gives [1 + (B - 1)/C3000] foF2",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Evaluating the printed C_d polynomial at Z = 1 (C_d = 0) and Z = -1 (C_d = 1).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths beyond d_max and non-positive inputs",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF (measured 3e-16), 1e-13 on B (2e-16), 1e-11 on d_max (3e-16)",
+        "justification": "a few polynomial and trigonometric operations in double precision; d_max carries 1/B amplification of order 10"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foF2, foE, M(3000)F2, f_H > 0; B > 0; 0 <= d <= d_max",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6 MHz",
+      "limitations": [
+        "Equations 3 to 6 rest on an independent transcription plus the polynomial limits; the sine argument of equation 6 is taken in radians (7.854 = 5 pi / 2, 1.9635 = 5 pi / 8).",
+        "The cap d_max <= 4000 km for the basic MUF and higher-order mode scaling (equations 7 and 8) are the caller's.",
+        "foF2, foE, M(3000)F2 and f_H come from P.1239 and a field model, which are not in rftk."
+      ]
+    },
+    {
+      "id": "ionosphericSupportProbabilityP533",
+      "kind": "export",
+      "export": "ionosphericSupportProbabilityP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Within-month probability that the MUF exceeds the working frequency",
+      "units": "dimensionless (fraction)",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.6 Within the month probability of ionospheric propagation support",
+        "equation": "(9), (10)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "hits the defined deciles: 0.5 at MUF(50), 0.9 at MUF(90) = delta_l MUF(50) and 0.1 at MUF(10) = delta_u MUF(50)",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Definition of the decile ratios in 3.6: MUF(90) = delta_l MUF(50) is exceeded on 90 % of days, MUF(10) = delta_u MUF(50) on 10 %.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "applies the stated limits: 1 well below MUF(50), 0 well above, and is monotone decreasing in f",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "\"or = 1, whichever is the smaller\" and \"or = 0, whichever is the larger\".",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "matches hand values: f = 0.5 MUF(50) with delta_l = 0.85 gives 1.3 - 0.8/(1 + 0.5/0.15) = 1 (cap), f = 1.1 MUF(50) gives 0.8/1.5 - 0.3",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "requires decile ratios with delta_l < 1 < delta_u (no defaults)",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 on hand values, 1e-15 at the deciles",
+        "justification": "one division and sum in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f, MUF(50) > 0; delta_l < 1 < delta_u",
+      "testedDomain": "delta pairs (0.85, 1.2), (0.95, 1.05), (0.7, 1.4); f from 1 to 100 MHz",
+      "limitations": [
+        "The printed numerator of equation 10 reads as [f/MUF(50)]-1 with the \"-1\" set like an exponent in the rendered page. It is taken as the difference (f/MUF(50) - 1), the only reading that returns 0.5 at MUF(50) and 0.1 at delta_u MUF(50), as 3.6 defines. Equation 9 has the same structure with (1 - f/MUF(50)) / (1 - delta_l).",
+        "delta_l and delta_u come from P.1239 Tables 2 and 3 (not in rftk) and are caller inputs; for E modes the Recommendation gives 0.95 and 1.05."
+      ]
+    },
+    {
+      "id": "P533_EARTH_RADIUS_KM",
+      "kind": "export",
+      "export": "P533_EARTH_RADIUS_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Earth radius R0 of P.533",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency (symbols under equation 12)",
+        "equation": "(12): \"R0: radius of the Earth, 6 371 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "6371",
+      "limitations": []
+    },
+    {
+      "id": "P533_E_MODE_MIRROR_HEIGHT_KM",
+      "kind": "export",
+      "export": "P533_E_MODE_MIRROR_HEIGHT_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "E-mode mirror-reflection height",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(13) where-list: \"for E modes h_r = 110 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "110",
+      "limitations": []
+    },
+    {
+      "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368)",
+      "quantity": "Remaining analytical HF pieces: F2 mirror height of equation 14 onward, higher-order mode scaling, absorption, P.368 ground wave",
       "units": null,
       "source": {
-        "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
+        "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
         "revision": "P.533-14",
-        "section": "",
+        "section": "5.2.2, 3.5.2, 5.1; P.368-10",
         "equation": ""
       },
       "status": "Missing",
@@ -14380,20 +15385,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "The complete P.533 method is split off as PROP-HF-02-P533 (Excluded, owner decision 2026-12-16). Analytical pieces with a printed equation stay eligible; implement them with ionospheric inputs as caller parameters and check against the Recommendation text."
+        "Closed-form MUF geometry, E screening and decile probability are Verified. Not done: equations 7 and 8 (higher-order mode scaling, trivial but needs control-point logic), equation 14 onward (F2 mirror height, long piecewise polynomial set), equations 15 to 21 (D-layer absorption needs the P.533 Figure 1 absorption factor and solar zenith angle), and P.368-10 ground wave (the text defers to the GRWAVE program; the library copy gives no closed form)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Ham module needs this to be physically grounded; today everything is authored."
-      ],
-      "defects": [],
-      "consumerRequested": true
+      "proposal": "propagation/hf (continued)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
     },
     {
       "id": "PROP-HF-02-P533",
@@ -14432,15 +15434,405 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-MISS-DIFF",
-      "kind": "missing",
+      "id": "fresnelIntegralsCS",
+      "kind": "export",
+      "export": "fresnelIntegralsCS",
+      "module": "src/propagation/diffraction-obstacles.ts",
       "area": "propagation",
-      "quantity": "Terrain diffraction",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Fresnel cosine and sine integrals C(x), S(x)",
       "units": null,
       "source": {
-        "publication": "P.526-16 sections 4-5; P.1812, P.452",
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "2.7 Fresnel integrals",
+        "equation": "(7a), (7b)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 30 matches 40-digit mpmath Fresnel integrals within 1e-11 dB for nu from -5 to 30",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "J(nu) built from mpmath.fresnelc and fresnels (40 digits) in validation/reference/p526-diffraction.py; a 1e-11 dB match of J constrains C and S.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "J(0) is 6.0206 dB (a ray grazing the edge loses half the field amplitude) and C, S obey eq 7 limits",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Closed forms: C(0)=S(0)=0, C and S odd, C(inf)=S(inf)=1/2 (limit to 4e-3 at x=100 from the 1/(pi x) tail).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 dB on J(nu) (implies about 1e-12 on C, S); 4e-3 on the x = 100 limit",
+        "justification": "composite 16-point Gauss-Legendre in double precision; the tail bound is the known asymptotic offset 1/(pi x)"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "x real; the quadrature is implemented for |x| <= 100 (larger throws)",
+      "testedDomain": "x from -5 to 30 through J(nu), 1.3, -1.3 and 100",
+      "limitations": [
+        "Computed by quadrature, not by the printed approximation of equation 8 (which is valid for 0 <= x < 4 only)."
+      ]
+    },
+    {
+      "id": "knifeEdgeNu",
+      "kind": "export",
+      "export": "knifeEdgeNu",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge diffraction parameter nu",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(26)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 26 nu matches the typed formula",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 26 evaluated at 40 digits in validation/reference/p526-diffraction.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "one square root and divisions in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "h any real, d1, d2, lambda > 0 in one unit; equations 27 to 29 (angle forms) are not implemented",
+      "testedDomain": "h from -3 to 25 m, d1, d2 from 0.8 to 12 km, lambda 0.05 to 2 m",
+      "limitations": [
+        "Equation 26 only; the equivalent forms 27 to 29 are not provided."
+      ]
+    },
+    {
+      "id": "knifeEdgeLossExactDb",
+      "kind": "export",
+      "export": "knifeEdgeLossExactDb",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge loss J(nu) from the Fresnel integrals",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(30)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 30 matches 40-digit mpmath Fresnel integrals within 1e-11 dB for nu from -5 to 30",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 30 at 40 digits with mpmath fresnelc and fresnels in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "J(0) is 6.0206 dB (a ray grazing the edge loses half the field amplitude) and C, S obey eq 7 limits",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Closed form J(0) = 20 log10(2).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 dB absolute",
+        "justification": "double-precision quadrature of C and S (about 1e-14) through a logarithm; cancellation near nu = -inf amplifies by at most 1e2"
+      },
+      "gaps": [],
+      "deps": [
+        "fresnelIntegralsCS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "any real nu; quadrature limit |nu| <= 100",
+      "testedDomain": "nu -5 to 30",
+      "limitations": []
+    },
+    {
+      "id": "knifeEdgeLossDb",
+      "kind": "export",
+      "export": "knifeEdgeLossDb",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge loss J(nu), approximation",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(31)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 matches the printed expression at 40 digits within 1e-12 dB and is zero at and below -0.78",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 31 evaluated at 40 digits in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 stays within 0.13 dB of eq 30 for nu above -0.78 (the Recommendation calls it an approximation)",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 30 via the independent mpmath Fresnel integrals (same script); the printed approximation is accurate to this level.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 dB against eq 31; 0.13 dB against eq 30",
+        "justification": "eq 31 is an approximation of eq 30; the bound is the worst case measured on a 0.001 grid for nu from -0.78 to 30 (0.123 dB at nu = 4.57) and is not a tolerance on eq 31 itself"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "any real nu; zero for nu <= -0.78 as printed",
+      "testedDomain": "nu -5 to 30",
+      "limitations": [
+        "Returns 0 at and below -0.78 as the Recommendation prescribes for its use in the Bullington method; eq 30 gives a small non-zero loss there."
+      ]
+    },
+    {
+      "id": "KNIFE_EDGE_NU_LIMIT",
+      "kind": "export",
+      "export": "KNIFE_EDGE_NU_LIMIT",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "nu limit below which J(nu) is taken as zero",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 and 4.5.1, text after equations 31 and 52",
+        "equation": "(31) validity limit nu > -0.78 (printed in the text of 4.1 and 4.5.1)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 matches the printed expression at 40 digits within 1e-12 dB and is zero at and below -0.78",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "published",
+          "origin": "Printed constant -0.78 typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "-0.78 and -3",
+      "limitations": []
+    },
+    {
+      "id": "bullingtonDiffractionLoss",
+      "kind": "export",
+      "export": "bullingtonDiffractionLoss",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Bullington diffraction loss of a terrain profile",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.5.1 Bullington model",
+        "equation": "(49) to (57)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "Bullington eqs 49 to 57 match the 40-digit transcription on 70 profiles (LoS and trans-horizon)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 49 to 57 typed from the Recommendation pages and evaluated with mpmath at 40 digits on 70 seeded random profiles in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "a single peak with Ce = 0 limit reduces to eq 26 and eq 31 (closed form, flat Earth)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Closed form: one peak is its own Bullington point, so L_uc = J(nu) from eq 26 and eq 31 with h the peak above the line of sight (hand derivation in the test, flat-Earth limit r_e = 1e12 km).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB absolute against the 40-digit transcription; 1e-6 dB against the closed form",
+        "justification": "double-precision slopes of 1e2 to 1e3 m/km through a square root and a logarithm; the closed-form case carries 1e-12 relative curvature residue from r_e = 1e12 km"
+      },
+      "gaps": [],
+      "deps": [
+        "knifeEdgeLossDb"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "profile with at least 3 points starting at 0 km, strictly increasing distances, r_e > 0 caller supplied, f > 0; the Recommendation says the method is for f > 30 MHz (section 4) but sets no hard limit",
+      "testedDomain": "d 8 to 160 km, f 100 MHz to 6 GHz, r_e 8500 km, antenna heights 5 to 250 m, terrain 0 to 400 m, both LoS and trans-horizon (32 LoS, 38 trans-horizon)",
+      "limitations": [
+        "Profile must start at 0 km; the Recommendation does not say whether d_1 may differ.",
+        "No default effective Earth radius.",
+        "Profile heights are used as given; clutter is the caller's choice (section 4.5 text)."
+      ]
+    },
+    {
+      "id": "deltaBullingtonDiffractionLoss",
+      "kind": "export",
+      "export": "deltaBullingtonDiffractionLoss",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Delta-Bullington diffraction loss for a general terrestrial path",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.5.2 Complete method",
+        "equation": "(58) to (66)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "delta-Bullington eqs 58 to 66 match the transcription on 70 profiles within 1e-8 dB",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 58 to 66 typed from the Recommendation and evaluated at 40 digits with the section 3.2 term (eqs 21 to 25) written separately in validation/reference/p526-diffraction.py on the standard-library section 3.1.1 transcription validation/benchmarks/smooth-earth-p526.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "a flat profile gives the spherical-Earth loss when it exceeds the Bullington loss (smooth path limit)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Property from eq 66: with all h_i = 0 the actual and smooth Bullington losses are identical, so L = max(L_sph, L_bs).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 dB absolute",
+        "justification": "the section 3.2 and 3.1.1 terms are evaluated in double precision in both implementations (their own agreement is 5e-9 relative in the smooth-earth rows)"
+      },
+      "gaps": [],
+      "deps": [
+        "bullingtonDiffractionLoss",
+        "smoothEarthDiffractionLossDb"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as bullingtonDiffractionLoss plus the section 3.2 limits: f >= 10 MHz, K <= 1, at least one antenna height above the fitted smooth surface greater than 0",
+      "testedDomain": "70 profiles, f 100 MHz to 6 GHz, land, sea and dry ground, both polarizations, r_e = 8500 km",
+      "limitations": [
+        "Spherical-Earth term uses the existing smoothEarthDiffractionLossDb unchanged (section 3.2, equation 25).",
+        "Sections 4.2 to 4.4 and 4.6 are not covered (PROP-MISS-DIFF-b)."
+      ]
+    },
+    {
+      "id": "PROP-MISS-DIFF-b",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Other P.526-16 obstacle models: rounded obstacle (4.2), double edges (4.3), multiple cylinders (4.4), Earth-space slant path (4.6), equations 27 to 29",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
         "revision": "P.526-16",
-        "section": "sections",
+        "section": "4.2 to 4.4, 4.6",
         "equation": ""
       },
       "status": "Missing",
@@ -14450,13 +15842,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Owner decision 2026-12-16: preserve the existing smooth-Earth calculation (smoothEarth*) and its tests exactly. Delta-Bullington and the other analytical P.526 parts (knife edge, Bullington) stay eligible and stay Missing."
+        "Knife edge (4.1), Bullington and delta-Bullington (4.5) are Verified. The rounded obstacle, double isolated edges, multiple cylinders and slant-path method remain to be implemented."
       ],
       "deps": [],
       "auditRows": [
         "PROP-MISS-DIFF"
       ],
-      "proposal": "(missing) knife-edge / Bullington / delta-Bullington diffraction (P.526 section 4+)",
+      "proposal": "P.526 sections 4.2, 4.3, 4.4, 4.6",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -14534,15 +15926,734 @@
       ]
     },
     {
-      "id": "PROP-RAIN-MISS-01",
+      "id": "inverseQFunction",
+      "kind": "export",
+      "export": "inverseQFunction",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Inverse complementary cumulative normal distribution Q^-1(p)",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.4.1 (Q and Q^-1 after equation 33; equations 35 and 36)",
+        "equation": "(33) R_k = Q^-1(P_k / 100); Q defined by (36)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "Q^-1 matches the 40-digit erfinv inverse from 0.1 down to 1e-15 and above 0.5",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)"
+          ],
+          "class": "analytical",
+          "origin": "Q^-1(p) = sqrt(2) erfinv(1 - 2p) at 40 digits (mpmath) in validation/reference/p618-scaling-diversity.py (invq), 37 probabilities from 1e-15 to 0.999999.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "Q^-1 reproduces the transformed abscissa Q^-1(P_i/Prain) printed in the SG3 ValEx Freq Scaling sheet",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet columns G and N, rows 29-40, in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json (24 values).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "rejects probabilities outside (0, 1) and |rho| >= 1",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: Q^-1 is undefined at 0 and 1.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 against the 40-digit inverse (measured 4e-14); absolute 1e-12 on the ValEx abscissae (measured 3e-14)",
+        "justification": "Newton iteration on ln Q stops at 1e-15 relative step; the accuracy then follows qFunction (erfc, about 1e-14 relative, verified in its own row)"
+      },
+      "gaps": [],
+      "deps": [
+        "qFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "0 < p < 1",
+      "testedDomain": "p from 1e-15 to 0.999999 (37 values) and the 24 ValEx abscissae (p/Prain from 0.0007 to 0.71)",
+      "limitations": [
+        "Open interval: p = 0 and p = 1 throw RftkDomainError instead of returning infinity."
+      ]
+    },
+    {
+      "id": "bivariateNormalUpperTail",
+      "kind": "export",
+      "export": "bivariateNormalUpperTail",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Bivariate normal upper-orthant probability P(X > h, Y > k; rho)",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.4.1 equations 28 and 30 with footnote 2 (the same bivariate normal integral as 2.2.1.2)",
+        "equation": "(28), (30)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "bivariate normal upper-orthant probability matches the conditioning integral at 40 digits (65 cases)",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)"
+          ],
+          "class": "analytical",
+          "origin": "P(X>h,Y>k) = integral phi(x) Q((k - rho x)/sqrt(1-rho^2)) dx at 40 digits (mpmath quad) in validation/reference/p618-scaling-diversity.py (bivariate): 60 seeded cases with rho from -0.9 to 0.9999 plus 5 fixed cases.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "bivariate normal reduces to Q(h) Q(k) for rho = 0 and to 1/4 + asin(rho)/(2 pi) at h = k = 0",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)"
+          ],
+          "class": "analytical",
+          "origin": "Closed forms: independence; Sheppard's orthant formula.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 against the 40-digit conditioning integral (measured 3e-14)",
+        "justification": "composite 16-point Gauss-Legendre with panels of at most 0.05 rad on a smooth integrand; the ValEx Pr and Pa agreement (8e-15) is evidenced in the siteDiversityJointProbabilityP618 row"
+      },
+      "gaps": [],
+      "deps": [
+        "qFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "h, k real; |rho| < 1",
+      "testedDomain": "h, k from -1.5 to 7; rho from -0.9 to 0.9999",
+      "limitations": [
+        "|rho| = 1 throws (the density is singular).",
+        "For rho < 0 and h + k >= 0 the integral starts at rho = -1 to avoid cancellation."
+      ]
+    },
+    {
+      "id": "rainFrequencyScalingP618",
+      "kind": "export",
+      "export": "rainFrequencyScalingP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Empirical rain attenuation frequency scaling A2 from A1 on the same path",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.2 Long-term frequency scaling of rain attenuation statistics",
+        "equation": "(24), (25), (26)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "empirical scaling equations 24 to 26 match the 40-digit transcription (50 cases, 7 to 55 GHz)",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 24 to 26 typed from the rendered page and evaluated at 40 digits in validation/reference/p618-scaling-diversity.py (empirical); 50 seeded cases, A1 0.05 to 40 dB.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "empirical scaling returns A1 at equal frequencies, zero at zero attenuation and rejects frequencies outside 7 to 55 GHz",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Property of equation 24: phi2 = phi1 gives ratio 1, so A2 = A1; A1 = 0 gives 0.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 (measured 5e-16)",
+        "justification": "a handful of powers in double precision against 40-digit evaluation"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "7 <= f1, f2 <= 55 GHz, A1 >= 0",
+      "testedDomain": "f 7 to 55 GHz, A1 0.05 to 40 dB",
+      "limitations": [
+        "The sheet \"Freq Scaling\" contains only the equation 15 to 23 example; no published number exists for equations 24 to 26, so this row rests on an independent transcription, not a worked example."
+      ]
+    },
+    {
+      "id": "fitLogNormalRainP618",
+      "kind": "export",
+      "export": "fitLogNormalRainP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Least-squares log-normal fit (mu, sigma of ln A) of rain attenuation against probability",
+      "units": "ln(dB)",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.1 steps 2 to 5; 2.2.4.1 steps 2 to 4 (equations 34 and 35)",
+        "equation": "(34), (35): ln A_i = sigma Q^-1(P_i/Prain) + mu",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "log-normal least-squares fit reproduces the mu and sigma printed in the SG3 ValEx Freq Scaling sheet at 20 and 30 GHz",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet cells H27, I27, O27, P27 (fits of the 12 printed [P, A] pairs, columns D-E and K-L), validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "log-normal fit matches the 40-digit least-squares solution on 12 seeded sets and rejects invalid pairs",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Ordinary least squares on the mpmath Q^-1 abscissae at 40 digits in validation/reference/p618-scaling-diversity.py (fits).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the ValEx mu and sigma (measured 4e-15); 1e-12 against the 40-digit fit (measured 6e-16)",
+        "justification": "two sums of 3 to 12 terms in double precision"
+      },
+      "gaps": [],
+      "deps": [
+        "inverseQFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "at least two pairs, 0 < P_i < Prain, A_i > 0, not all P_i equal",
+      "testedDomain": "12 ValEx pairs (P 0.01 to 5 %, Prain 7.02 %) and 12 seeded sets of 3 to 12 pairs",
+      "limitations": [
+        "The ordinary least-squares fit named in step 4 of 2.2.4.1 is used. The step-by-step fitting procedure of ITU-R P.1057 that the text offers as an option is not implemented.",
+        "Choosing the pairs (a P_i set, e.g. 0.01 to 10 % with P_i <= Prain) is the caller's."
+      ]
+    },
+    {
+      "id": "conditionalRainDistributionP618",
+      "kind": "export",
+      "export": "conditionalRainDistributionP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conditional log-normal distribution of the f2 rain attenuation given the f1 value (xi, mu2|1, sigma2|1)",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.1 Conditional distribution of the frequency scaling ratio of rain attenuation",
+        "equation": "(19), (20), (21)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional distribution equations 19 to 23 match the 40-digit transcription (40 cases)",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 19 to 23 typed from the rendered page and evaluated at 40 digits in validation/reference/p618-scaling-diversity.py (conditional); 40 seeded cases, f2/f1 1.05 to 3.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional parameters and worked example match the SG3 ValEx Freq Scaling sheet (xi, sigma2/1, P(A2>5 dB | A1=2.5 dB))",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet R27 (xi), S27 (sigma2/1), V31 (worked example), 20 to 30 GHz, 10 deg elevation.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional scaling requires f2 >= f1 and positive inputs",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: equation 19 is real only for f2 >= f1.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13 on xi, sigma2/1 and mu2|1 against the 40-digit transcription (measured 5e-16); relative 1e-12 on the ValEx xi and sigma2/1 (measured 3e-15)",
+        "justification": "a power, a square root and a logarithm in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "f2 >= f1 > 0, sigma1, sigma2 > 0, a1 > 0",
+      "testedDomain": "f1 5 to 30 GHz, f2/f1 1.05 to 3 (seeded), 20 and 30 GHz (ValEx)",
+      "limitations": [
+        "f2 < f1 throws: equation 19 is stated for scaling upward in frequency and has no real value otherwise.",
+        "mu and sigma are inputs (a fit or the P.618 single-site statistics)."
+      ]
+    },
+    {
+      "id": "conditionalRainExceedanceP618",
+      "kind": "export",
+      "export": "conditionalRainExceedanceP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conditional exceedance probability P(A2 > a2 | A1 = a1)",
+      "units": "dimensionless (fraction)",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.1 step 6",
+        "equation": "(22)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional exceedance probability grid (20 x 20) matches the SG3 ValEx Freq Scaling sheet",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet AC30:AV49 (400 values, a1 0.5 to 10 dB by a2 0.5 to 10 dB) in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-conditional-probability.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional distribution equations 19 to 23 match the 40-digit transcription (40 cases)",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 22 at 40 digits in validation/reference/p618-scaling-diversity.py (conditional).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 plus absolute 1e-13 against the ValEx grid (measured relative 2e-12 in the deepest tail, absolute 2.5e-14); relative 1e-12 against the 40-digit transcription (measured 9e-14)",
+        "justification": "Q in double precision (about 1e-14 relative) amplified by the argument (up to about 7 in the tails); the ValEx values are Excel doubles"
+      },
+      "gaps": [],
+      "deps": [
+        "conditionalRainDistributionP618",
+        "qFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "as conditionalRainDistributionP618; a2 > 0",
+      "testedDomain": "400 grid points and 40 seeded cases",
+      "limitations": []
+    },
+    {
+      "id": "conditionalRainAttenuationP618",
+      "kind": "export",
+      "export": "conditionalRainAttenuationP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Attenuation a2 exceeded with conditional probability P given A1 = a1",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.1 step 7",
+        "equation": "(23)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional attenuation grid (20 x 20, P from 0.5 to 0.001) matches the SG3 ValEx Freq Scaling sheet",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet AC55:AV74 (400 values) in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-a2-grid.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "conditional distribution equations 19 to 23 match the 40-digit transcription (40 cases)",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 23 at 40 digits in validation/reference/p618-scaling-diversity.py (conditional).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the ValEx grid (measured 1.6e-14); relative 1e-12 against the 40-digit transcription (measured 6e-15)",
+        "justification": "Q^-1 to 1e-13 times sigma2|1 (about 0.1) inside an exponential"
+      },
+      "gaps": [],
+      "deps": [
+        "conditionalRainDistributionP618",
+        "inverseQFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "0 < P < 1, otherwise as conditionalRainDistributionP618",
+      "testedDomain": "400 grid points (P 0.001 to 0.5, a1 0.5 to 10 dB) and 40 seeded cases (P 1e-6 to 0.999)",
+      "limitations": []
+    },
+    {
+      "id": "siteDiversityGainP618",
+      "kind": "export",
+      "export": "siteDiversityGainP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Diversity gain of a balanced site-diversity pair, simplified empirical method",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.4.2 Diversity gain",
+        "equation": "(37) to (41)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "diversity gain equations 37 to 41 match the 21 rows of the SG3 ValEx SD-Gain sheet",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 SD-Gain sheet rows 21-41 (a, b, Gd, Gf, Gtheta, Gpsi and G), validation/fixtures/sg3-valex-8.3.0/p618-14-site-diversity-gain.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "diversity gain matches the 40-digit transcription (40 seeded cases) and rejects separations over 20 km",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 37 to 41 at 40 digits in validation/reference/p618-scaling-diversity.py (gain).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the ValEx rows (measured 4e-15); relative 1e-12 against the 40-digit transcription (measured 5e-15)",
+        "justification": "exponentials and products in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "0 <= d <= 20 km, A >= 0, f > 0, theta 0 to 90 deg, psi 0 to 90 deg",
+      "testedDomain": "d 0 to 20 km, A 0 to 50 dB, f 4 to 30 GHz, theta 5 to 90 deg, psi 0 to 90 deg",
+      "limitations": [
+        "The Recommendation says \"separations of less than 20 km\"; the ValEx sheet includes 20 km, which is accepted."
+      ]
+    },
+    {
+      "id": "P618_DIVERSITY_GAIN_MAX_SEPARATION_KM",
+      "kind": "export",
+      "export": "P618_DIVERSITY_GAIN_MAX_SEPARATION_KM",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Largest site separation for the simplified diversity gain",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.4 (introduction) and 2.2.4.2",
+        "equation": "(37) to (41): \"for site separations of less than 20 km\"",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "diversity gain matches the 40-digit transcription (40 seeded cases) and rejects separations over 20 km",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "published",
+          "origin": "Printed limit 20 km typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "20 and 20.5 km",
+      "limitations": []
+    },
+    {
+      "id": "P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ",
+      "kind": "export",
+      "export": "P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Frequency range of the empirical rain scaling",
+      "units": "GHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.1.3.2",
+        "equation": "(24): \"in the frequency range 7 to 55 GHz\"",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "empirical scaling returns A1 at equal frequencies, zero at zero attenuation and rejects frequencies outside 7 to 55 GHz",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)"
+          ],
+          "class": "published",
+          "origin": "Printed range 7 to 55 GHz typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "6.9, 7, 55, 55.1, 56 GHz",
+      "limitations": []
+    },
+    {
+      "id": "siteDiversityJointProbabilityP618",
+      "kind": "export",
+      "export": "siteDiversityJointProbabilityP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Joint outage probability of a site-diversity pair, log-normal bivariate method",
+      "units": "percent",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "2.2.4.1 Prediction of outage probability due to rain attenuation with site diversity",
+        "equation": "(27) to (33)",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "joint outage probability equations 27 to 33 match the 12 rows of the SG3 ValEx SD-JP sheet",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 SD-JP sheet rows 43-54 (sites A-B at 14.5, 18 and 29 GHz, 44 km; C-D at 29 GHz, 10 km; rhoA, rhoR, R1, R2, Pr, Pa, joint), validation/fixtures/sg3-valex-8.3.0/p618-14-site-diversity-joint-probability.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "joint outage probability matches the 40-digit transcription (30 seeded cases, 0 to 400 km) and rejects invalid inputs",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 27 to 33 at 40 digits in validation/reference/p618-scaling-diversity.py (joint); Pr and Pa by the conditioning integral.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "zero separation (rho = 1, a singular correlation) is rejected rather than approximated",
+          "describe": [
+            "ITU-R P.618-14 site diversity (section 2.2.4)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: rho_r(0) = rho_a(0) = 1.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the ValEx rows (measured 1e-14); relative 1e-12 against the 40-digit transcription (measured 5e-14)",
+        "justification": "two quadratures at 3e-14 relative plus the Q^-1 of the rain probabilities"
+      },
+      "gaps": [],
+      "deps": [
+        "bivariateNormalUpperTail",
+        "inverseQFunction"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "d > 0 km, rain probabilities in (0, 100) %, sigma > 0, thresholds > 0 dB; equations apply to balanced and unbalanced pairs",
+      "testedDomain": "d 4 to 400 km; Prain 0.5 to 8 %; thresholds 1 to 30 dB; sheet rows with a1, a2 of 3 and 9 dB",
+      "limitations": [
+        "mu and sigma of ln A at each site are caller inputs (see fitLogNormalRainP618 or a single-site prediction); the sheet's own fits are used as inputs in the ValEx test.",
+        "Zero separation throws; the pair is then a single site."
+      ]
+    },
+    {
+      "id": "nonGeostationaryExceedancePercentP618",
+      "kind": "export",
+      "export": "nonGeostationaryExceedancePercentP618",
+      "module": "src/propagation/rain-scaling-diversity.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Total exceedance percentage of an impairment level over the elevation increments of a non-GSO path",
+      "units": "percent",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "8 Calculation of long-term statistics for non-GSO paths, steps e and f",
+        "equation": "text of section 8: sum over increments of (visible % x exceeded %) / 100",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "summing visibility x exceedance / 100 over the 85 increments reproduces the SG3 ValEx non-GSO total (cell S25)",
+          "describe": [
+            "ITU-R P.618-14 non-geostationary exceedance (section 8)"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 A_Rain (non-GSO) sheet: 85 one-degree increments, column L (visible), Q (exceeded), R (product), S25 (sum 0.37942065574791406 %), validation/fixtures/sg3-valex-8.3.0/p618-14-non-gso-exceedance.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "hand values: two increments of 40 % and 20 % visibility with 10 % and 50 % exceedance give 4 + 10 = 14 percent",
+          "describe": [
+            "ITU-R P.618-14 non-geostationary exceedance (section 8)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of steps e and f.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "a sum of 85 products in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "mathematicalDomain": "each visible % and exceeded % in 0 to 100",
+      "testedDomain": "85 increments from 5 to 90 degrees",
+      "limitations": [
+        "Steps a to c (the elevation increments and visibility percentages from the orbit) and step d (the per-elevation exceedance from the single-path model) are the caller's inputs; the ValEx sheet's own link-margin adjustment for slant range is link-budget policy and is not part of this function.",
+        "The multi-satellite highest-elevation approximation is not implemented."
+      ]
+    },
+    {
+      "id": "PROP-RAIN-MISS-01-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Map-driven inputs and extensions",
+      "quantity": "Non-GSO visibility statistics (section 8 steps a to c) and satellite path diversity approximation",
       "units": null,
       "source": {
-        "publication": "P.839-4, P.837-8, P.618-14 2.2.2-2.2.4, 2.4-ish",
-        "revision": "P.839-4",
-        "section": "",
+        "publication": "Recommendation ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "8",
         "equation": ""
       },
       "status": "Missing",
@@ -14552,13 +16663,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rftk takes R0.01, hR, Nwet as caller inputs. Frequency scaling (2.2.1.3), site diversity (2.2.4, workbook sheets SD-JP and SD-Gain) and the non-GSO A_Rain path are not implemented in batch B1."
+        "Frequency scaling (2.2.1.3), site diversity (2.2.4) and the exceedance sum of section 8 are Verified. The orbit-geometry elevation distribution (steps a to c) and the highest-elevation multi-satellite approximation are not implemented; the elevation-dependent exceedance can already be composed from rainExceedanceP618."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-MISS-01"
       ],
-      "proposal": "(missing) rain height P.839, rain rate P.837, freq scaling, site diversity, A_Rain non-GSO",
+      "proposal": "P.618-14 section 8 orbit statistics",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -14787,38 +16898,79 @@
       ]
     },
     {
-      "id": "PROP-TERR-01",
-      "kind": "missing",
+      "id": "smoothEarthBasicTransmissionLoss",
+      "kind": "export",
+      "export": "smoothEarthBasicTransmissionLoss",
+      "module": "src/propagation/smooth-earth-link.ts",
       "area": "propagation",
-      "quantity": "Terrestrial link beyond-horizon loss (the radio horizon distance is done: radioHorizonDistanceM)",
-      "units": null,
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Smooth-Earth terrestrial basic transmission loss: free space plus P.526-16 section 3.2 diffraction loss, k required",
+      "units": "dB",
       "source": {
-        "publication": "Diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
-        "revision": "P.526-16",
-        "section": "",
-        "equation": ""
+        "publication": "Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Earth at frequencies above 30 MHz",
+        "revision": "P.452-18 (2023)",
+        "section": "4.2 Diffraction, equation (43) composition; diffraction term from P.526-16 section 3.2 (relative to free space)",
+        "equation": "(43) L_bd50 = L_bfsg + L_d50 with L_d50 from P.526-16 (21)-(25)",
+        "refId": "itu-r-p452-18",
+        "sourceClass": "published-equation"
       },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Radio-horizon helper added 2026-12-16 (radioHorizonDistanceM, k required). Open: a beyond-horizon loss that composes it with rftk smooth-earth diffraction; the consuming simulator's linear ramp is policy, not P.526. Not changed here (SignalRange untouched)."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "free space plus P.526-16 section 3.2 diffraction matches the 40-digit and transcribed references on 30 links",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Free-space loss 20 log10(4 pi d / lambda) at 40 digits (mpmath) plus equations 21 to 25 of P.526-16 written separately on the section 3.1.1 transcription, in validation/reference/p526-diffraction.py (links); 30 seeded links, 17 beyond the marginal line-of-sight distance, 5 inside it with partial loss, 8 inside it with zero loss.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "the free-space term agrees with the P.452-18 equation 8 form 92.5 + 20 log f + 20 log d within its rounding of 0.053 dB",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Printed equation 8 form (without A_g) in validation/reference/p526-diffraction.py; the printed constant 92.5 rounds 92.4478.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/smooth-earth-link.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "smooth-Earth basic transmission loss (P.452-18 eq. 43 composition)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: missing or non-positive k, negative distance throw.",
+          "independent": true
+        }
       ],
-      "deps": [],
+      "tolerance": {
+        "value": "1e-11 dB free space, 1e-8 dB diffraction and total; 0.053 dB against the printed 92.5 form",
+        "justification": "diffraction terms are double precision in both implementations (5e-9 relative in the smooth-earth rows); the 92.5 form rounds the constant 92.4478 by 0.052 dB"
+      },
+      "gaps": [],
+      "deps": [
+        "smoothEarthDiffractionLossDb",
+        "freeSpacePathLossDb",
+        "radioHorizonDistanceM"
+      ],
+      "defects": [],
       "auditRows": [
         "PROP-TERR-01"
       ],
-      "proposal": "(missing) beyond-horizon loss composition",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
+      "mathematicalDomain": "f >= 10 MHz, d > 0, k > 0 with the P.526-16 limit K <= 1, at least one antenna height above 0 m; smooth sphere, k constant",
+      "testedDomain": "f 30 MHz to 10 GHz, d 5 to 300 km, heights 2 to 300 m, k 0.67 to 1.33, land, sea and dry ground, both polarizations",
       "limitations": [
-        "Spot check: sqrt(2*(4/3)*6371000*1)=4.122 km, so 4.12 is right for k=4/3. The beyond-horizon loss is a linear authored ramp (policy), not P.526."
-      ],
-      "defects": [],
-      "consumerRequested": true
+        "k is required; no default.",
+        "Gaseous absorption A_g (P.452-18 eq. 9), terrain, clutter, time percentage and ducting are not modelled; add them outside.",
+        "The consuming simulator's linear ramp beyond the horizon is policy and is not this function."
+      ]
     },
     {
       "id": "f1245AveragePatternDbi",

@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-83 entries.
+85 entries.
 
 ## itu-r-p1510-1
 
@@ -303,11 +303,13 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.526-16 (11/2025)
 - Year: 2025
 - URL: https://www.itu.int/rec/R-REC-P.526/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - section 1: equivalent Earth radius 8 500 km when no other information is available
   - section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text: smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance
-- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`
+  - section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25): Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction
+- Notes: Equations read from the rendered pages of the library PDF.
+- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`
 
 ## itu-r-p618-14
 
@@ -317,13 +319,15 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.618-14 (08/2023)
 - Year: 2023
 - URL: https://www.itu.int/rec/R-REC-P.618/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
   - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
+  - section 2.2.1.3 equations (19)-(26); section 2.2.4.1 equations (27)-(36); section 2.2.4.2 equations (37)-(41); section 8: rain frequency scaling, site diversity outage probability and gain, non-GSO exceedance sum
+- Notes: Section 2.2.4 and 2.2.1.3 equations read from the rendered pages of the library PDF.
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -384,8 +388,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2-6: Doppler forms
   - section 2-6, Doppler: one-way f_D = V f / c; two-way f_D = 2 V f / c; 67 Hz per m/s at 10 GHz
   - mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz): IF = RF - LO; a 9.5 GHz input also reaches 2.5 GHz as 2 LO - RF
+  - section 5-8.5 and 5-8.6, passive emitter location, TDOA method: TDOA as arrival-time difference at separated receivers; emitter on a hyperbola of constant time difference (definition behind the forward model)
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `emitterRangeM`, `rangeDifferenceM`, `tdoaS`, `emitterRangeRateMPerS`, `rangeRateDifferenceMPerS`, `fdoaHz`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
 
 ## keysight-an150
 
@@ -1229,4 +1234,32 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98)): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
 - Notes: Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library.
 - Rows: none cite this entry by refId
+
+## itu-r-p452-18
+
+- Title: Recommendation ITU-R P.452-18, Prediction procedure for the evaluation of interference between stations on the surface of the Earth at frequencies above 30 MHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.452-18 (2023)
+- Year: 2023
+- URL: https://www.itu.int/rec/R-REC-P.452/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.2, equations (43) and (44); section 4.1 equation (8): composition of free-space and diffraction basic transmission loss
+- Notes: Equations read from the library PDF.
+- Rows: `smoothEarthBasicTransmissionLoss`
+
+## itu-r-p533-14
+
+- Title: Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.533-14 (08/2019)
+- Year: 2019
+- URL: https://www.itu.int/rec/R-REC-P.533/en
+- Retrieved: 2026-12-14 (hq-library)
+- Locations used:
+  - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
+- Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
 
