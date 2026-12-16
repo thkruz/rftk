@@ -1916,7 +1916,7 @@
       "access": "hq-library",
       "locations": [
         {
-          "where": "problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98))",
+          "where": "problem 7-37, printed p. 130 (independent numerical validation, not an equation source)",
           "used": "AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB"
         }
       ],
@@ -1974,6 +1974,50 @@
           "used": "map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)"
         }
       ]
+    },
+    {
+      "id": "marki-mm1a-0622hpsm-2",
+      "type": "application-note",
+      "title": "MM1A-0622HPSM-2 Double Balanced Mixer/LO Amplifier, data sheet with spur table",
+      "organisation": "Marki Microwave",
+      "edition": "Rev -",
+      "year": 2022,
+      "url": "https://www.markimicrowave.com",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "p. 8, Typical Spurious Performance: Down-Conversion",
+          "used": "spur suppression scales with RF input power by (n - 1) per dB, n the RF spur order; 2RF x 2LO example 75 dBc at -10 dBm becomes 85 dBc at -20 dBm"
+        }
+      ],
+      "notes": "Device-specific typical data; only the scaling rule is used, no spur table values."
+    },
+    {
+      "id": "ku-stiles-dividers-couplers",
+      "type": "online-reference",
+      "title": "EECS 622 Microwave Engineering lecture notes, section 3G, Dividers and Couplers",
+      "organisation": "University of Kansas, Dept. of EECS (J. Stiles)",
+      "edition": "lecture notes dated 9/25/2007",
+      "year": 2007,
+      "url": "https://www.ittc.ku.edu",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "The Directional Coupler, PDF p. 13",
+          "used": "ideal lossless reciprocal matched coupler S = [[0,a,jb,0],[a,0,0,jb],[jb,0,0,a],[0,jb,a,0]], b = c, a = sqrt(1-c^2), 0 <= c <= 1/sqrt(2)"
+        },
+        {
+          "where": "The 90 Degree Hybrid Coupler, PDF p. 23",
+          "used": "quadrature hybrid, a = b = 1/sqrt(2), printed matrix"
+        },
+        {
+          "where": "The 180 Degree Hybrid Coupler, PDF p. 25",
+          "used": "anti-symmetric form, a = b = 1/sqrt(2), printed matrix"
+        }
+      ],
+      "notes": "Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images."
     }
   ]
 }
