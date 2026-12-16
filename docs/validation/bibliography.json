@@ -1699,6 +1699,26 @@
         }
       ],
       "notes": "Rendered page read 2026-12-16. The page prints the linear sum only; the dBc/Hz conversion is the dB definition. Year from the revision history (Rev. 0, 6/16)."
+    },
+    {
+      "id": "spectrum-control-system-phase-noise",
+      "type": "report",
+      "title": "System Phase Noise Calculations",
+      "authors": [
+        "Spectrum Control"
+      ],
+      "edition": "RF Amplifiers application note",
+      "year": 2020,
+      "url": "https://www.spectrumcontrol.com",
+      "retrievedDate": "2026-12-16",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "page 1, calculations A and B (labelled, no equation numbers)",
+          "used": "A = 10 log(10^(D1/10) + 10^(A1/10)) = -154.586; B = 10 log(10^((D2+20 log 2)/10) + 10^(D3/10) + 10^(A2/10)) = -147.924 dBc/Hz"
+        }
+      ],
+      "notes": "Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22)."
     }
   ]
 }

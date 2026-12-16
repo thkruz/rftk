@@ -10741,14 +10741,12 @@
       "quantity": "Power sum of independent phase-noise levels, dBc/Hz",
       "units": "Hz",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13); independent noise spectral densities add (power sum); Analog Devices AN-1386 Rev. 0, page 9, Analog Input, right column: uncorrelated portions add in power (linear sum of spectral densities)",
+        "publication": "Spectrum Control, System Phase Noise Calculations, page 1, calculations A and B (dBc/Hz power sum with worked values); Analog Devices AN-1386 Rev. 0, page 9, Analog Input, right column (independence: uncorrelated portions add in power); NIST SP 250-90 eq. (4) (L(f) as a density)",
         "revision": "NIST SP 250-90 (2007)",
-        "section": "eq. (4) definition of L(f) as a density",
-        "equation": null,
-        "sourceException": "the page prints the linear power sum only; the conversion from and back to dBc/Hz is the definition of the decibel",
-        "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise",
-        "refId": "nist-sp250-90"
+        "section": "page 1, calculations A and B",
+        "equation": "A, B (labelled, no equation numbers)",
+        "sourceClass": "published-equation",
+        "refId": "spectrum-control-system-phase-noise"
       },
       "status": "Verified",
       "evidence": [
@@ -10762,11 +10760,22 @@
           "describe": [
             "combinePhaseNoiseDbcHz: densities of independent sources add (power sum)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise.test.ts",
+          "testName": "reproduces printed calculations A (-154.586) and B (-147.924)",
+          "class": "published",
+          "origin": "Spectrum Control page 1 printed results; independently recomputed with mpmath (30 digits): -154.58607, -147.92430",
+          "independent": true,
+          "describe": [
+            "combinePhaseNoiseDbcHz: Spectrum Control worked examples [published]"
+          ]
         }
       ],
       "tolerance": {
-        "value": "rel 1e-12 (variance); abs 1e-10 dB (SNR, power sum)",
-        "justification": "a handful of double-precision operations against a 40-digit numerical integral: error below 1e-14 relative"
+        "value": "rel 1e-12 (variance); abs 1e-10 dB (SNR, power sum); 5e-4 dB against the printed worked examples",
+        "justification": "a handful of double-precision operations against a 40-digit numerical integral: error below 1e-14 relative; printed examples are rounded to 0.001 dB, so half the last digit"
       },
       "gaps": [],
       "deps": [],
