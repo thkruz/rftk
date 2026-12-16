@@ -1006,7 +1006,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Authors: Rulon VanDyke
 - Edition or revision: May 2007
 - Year: 2007
-- URL: https://www.keysight.com
+- URL: https://hpwiki.org/_media/application_notes%3Awp2007-05-14.pdf
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
