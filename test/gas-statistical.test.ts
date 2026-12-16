@@ -1,0 +1,157 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  oxygenStatisticalAttenuationP676Annex2,
+  RftkDomainError,
+  slantPathGasAttenuationStatisticalP676Annex2,
+  waterVapourStatisticalAttenuationP676Annex2,
+} from '../src/index';
+
+// Expected values: SG3 ValEx sheet "P.676-13 A_Gas_A2_STAT" (case 1 annual, case 2 monthly statistics; the sheet prints the
+// Part 1 and Part 2 data-file coefficients at f, gamma_o, h_o, K_V and every attenuation), and
+// validation/reference/p676-annex2-statistical.py (40-digit mpmath, reading the two data files itself).
+interface Row {
+  sourceRow: number;
+  values: Record<string, number>;
+}
+const load = (n: string): Row[] =>
+  (JSON.parse(readFileSync(new URL(`../validation/fixtures/sg3-valex-8.3.1/${n}`, import.meta.url), 'utf8')) as { rows: Row[] }).rows;
+const case1 = load('p676-13-annex2-stat-case1.json');
+const case2 = load('p676-13-annex2-stat-case2.json');
+
+const input = (v: Record<string, number>) => ({
+  frequencyGHz: v.f as number,
+  elevationDeg: v.el as number,
+  mean: { pressureHPa: v.Pmean as number, temperatureK: v.Tmean as number, waterVapourDensityGm3: v.rhoMean as number },
+  atExceedance: { pressureHPa: v.Pp as number, temperatureK: v.Tp as number, waterVapourDensityGm3: v.rhoP as number },
+  integratedWaterVapourKgM2: v.Vp as number,
+});
+const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
+
+// The sheet prints about 15 significant digits. Case 1 (annual) agrees to the print: the bounds below are the next decade above
+// the observed worst relative errors (3e-16 h_o, 8e-15 K_V and A_w, 1.3e-14 gamma_o, 1.5e-14 A_o, 1.2e-14 A_gas). Case 2 (monthly) agrees for gamma_o, K_V and A_w to the same bounds, but the sheet's own
+// h_o differs from a_o + b_o T + c_o P + d_o rho evaluated on the inputs and coefficients printed in the same row by up to
+// 1.7e-10 (relative; 56 of 77 rows exceed 1e-14, mostly near 4e-11), so the h_o-dependent outputs (h_o, A_o and A_gas) are bounded
+// at 1e-9, the next decade above that workbook-internal inconsistency. The same pattern is seen in the monthly P.840-9 sheet
+// (single-precision map storage suspected, not observed). The equation itself is the same in both cases.
+const TOL = { h0: 1e-13, kv: 1e-13, gamma: 1e-13, aw: 1e-13, ao: 1e-13, agas: 1e-13 };
+const TOL_MONTHLY_H0 = 1e-9;
+
+function worstErrors(rows: Row[]) {
+  const worst = { h0: 0, kv: 0, gamma: 0, awz: 0, aw: 0, aoz: 0, ao: 0, agas: 0, sheetH0: 0 };
+  for (const r of rows) {
+    const v = r.values as Record<string, number>;
+    const g = slantPathGasAttenuationStatisticalP676Annex2(input(v));
+    worst.h0 = Math.max(worst.h0, rel(g.oxygen.equivalentHeightKm, v.h0 as number));
+    worst.kv = Math.max(worst.kv, rel(g.waterVapour.kv, v.Kv as number));
+    worst.gamma = Math.max(worst.gamma, rel(g.oxygen.specificDbPerKm, v.gammaO as number));
+    worst.awz = Math.max(worst.awz, rel(g.waterVapour.zenithDb, v.AwZenith as number));
+    worst.aw = Math.max(worst.aw, rel(g.waterVapour.attenuationDb, v.Aw as number));
+    worst.aoz = Math.max(worst.aoz, rel(g.oxygen.zenithDb, v.AoZenith as number));
+    worst.ao = Math.max(worst.ao, rel(g.oxygen.attenuationDb, v.Ao as number));
+    worst.agas = Math.max(worst.agas, rel(g.attenuationDb, v.Agas as number));
+    const hSheet =
+      (v.a0 as number) + (v.b0 as number) * (v.Tp as number) + (v.c0 as number) * (v.Pp as number) + (v.d0 as number) * (v.rhoP as number);
+    worst.sheetH0 = Math.max(worst.sheetH0, rel(hSheet, v.h0 as number));
+  }
+  return worst;
+}
+
+describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', () => {
+  it('has the 154 SG3 ValEx rows (77 annual, 77 monthly)', () => {
+    expect(case1.length).toBe(77);
+    expect(case2.length).toBe(77);
+  });
+
+  it('matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation', () => {
+    const worst = worstErrors(case1);
+    expect(worst.sheetH0).toBeLessThan(1e-14); // the sheet is self-consistent in case 1
+    expect(worst.h0).toBeLessThan(TOL.h0);
+    expect(worst.kv).toBeLessThan(TOL.kv);
+    expect(worst.gamma).toBeLessThan(TOL.gamma);
+    expect(worst.awz).toBeLessThan(TOL.aw);
+    expect(worst.aw).toBeLessThan(TOL.aw);
+    expect(worst.aoz).toBeLessThan(TOL.ao);
+    expect(worst.ao).toBeLessThan(TOL.ao);
+    expect(worst.agas).toBeLessThan(TOL.agas);
+  });
+
+  it('matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency', () => {
+    const worst = worstErrors(case2);
+    expect(worst.sheetH0).toBeGreaterThan(1e-10); // the sheet disagrees with its own printed inputs by this much
+    expect(worst.sheetH0).toBeLessThan(TOL_MONTHLY_H0);
+    expect(worst.kv).toBeLessThan(TOL.kv);
+    expect(worst.gamma).toBeLessThan(TOL.gamma);
+    expect(worst.awz).toBeLessThan(TOL.aw);
+    expect(worst.aw).toBeLessThan(TOL.aw);
+    expect(worst.h0).toBeLessThan(TOL_MONTHLY_H0);
+    expect(worst.aoz).toBeLessThan(TOL_MONTHLY_H0);
+    expect(worst.ao).toBeLessThan(TOL_MONTHLY_H0);
+    expect(worst.agas).toBeLessThan(TOL_MONTHLY_H0);
+  });
+
+  it('matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies', () => {
+    const ref = (
+      JSON.parse(readFileSync(new URL('../validation/reference/p676-annex2-statistical-reference.json', import.meta.url), 'utf8')) as {
+        cases: {
+          frequencyGHz: number;
+          elevationDeg: number;
+          mean: { pressureHPa: number; temperatureK: number; waterVapourDensityGm3: number };
+          atExceedance: { pressureHPa: number; temperatureK: number; waterVapourDensityGm3: number };
+          integratedWaterVapourKgM2: number;
+          h0: string;
+          kv: string;
+          awZenith: string;
+          aw: string;
+          sinElevation: string;
+        }[];
+      }
+    ).cases;
+    expect(ref.length).toBe(72);
+    let wh = 0;
+    let wk = 0;
+    let wa = 0;
+    let wo = 0;
+    for (const c of ref) {
+      const o = oxygenStatisticalAttenuationP676Annex2(c);
+      const w = waterVapourStatisticalAttenuationP676Annex2(c);
+      wh = Math.max(wh, rel(o.equivalentHeightKm, Number(c.h0)));
+      wk = Math.max(wk, rel(w.kv, Number(c.kv)));
+      wa = Math.max(wa, rel(w.attenuationDb, Number(c.aw)));
+      // oxygen: library gamma_o times the reference h_o over sin(theta)
+      wo = Math.max(wo, rel(o.attenuationDb, (o.specificDbPerKm * Number(c.h0)) / Number(c.sinElevation)));
+    }
+    expect(wh).toBeLessThan(1e-13);
+    expect(wk).toBeLessThan(1e-13);
+    expect(wa).toBeLessThan(1e-13);
+    expect(wo).toBeLessThan(1e-13);
+  });
+
+  it('uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)', () => {
+    const v = (case1[0] as Row).values as Record<string, number>;
+    const base = input(v);
+    const o0 = oxygenStatisticalAttenuationP676Annex2(base);
+    const o1 = oxygenStatisticalAttenuationP676Annex2({
+      ...base,
+      atExceedance: { ...base.atExceedance, temperatureK: base.atExceedance.temperatureK + 5 },
+    });
+    expect(o1.specificDbPerKm).toBe(o0.specificDbPerKm);
+    expect(o1.equivalentHeightKm).not.toBe(o0.equivalentHeightKm);
+    const w1 = waterVapourStatisticalAttenuationP676Annex2({ ...base, mean: { ...base.mean, temperatureK: base.mean.temperatureK + 5 } });
+    const w0 = waterVapourStatisticalAttenuationP676Annex2(base);
+    expect(w1.kv).not.toBe(w0.kv);
+    expect(w0.zenithDb).toBe(w0.kv * base.integratedWaterVapourKgM2);
+  });
+
+  it('rejects frequency, elevation and surface values outside the method', () => {
+    const base = input((case1[0] as Row).values as Record<string, number>);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, frequencyGHz: 0.5 })).toThrow(RftkDomainError);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, frequencyGHz: 351 })).toThrow(RftkDomainError);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, elevationDeg: 4.9 })).toThrow(RftkDomainError);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, elevationDeg: 90.1 })).toThrow(RftkDomainError);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, integratedWaterVapourKgM2: -1 })).toThrow(RftkDomainError);
+    expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, mean: { ...base.mean, pressureHPa: 0 } })).toThrow(
+      RftkDomainError,
+    );
+  });
+});

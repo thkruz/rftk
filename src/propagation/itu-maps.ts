@@ -82,6 +82,43 @@ export function gridValueBilinearP1144(grid: ItuMapGrid, latDeg: number, lonDeg:
   return v00 * (1 - fr) * (1 - fc) + v01 * (1 - fr) * fc + v10 * fr * (1 - fc) + v11 * fr * fc;
 }
 
+/** The four grid points surrounding a location and their bilinear weights (P.1144 Annex 1). */
+export interface ItuGridCell {
+  /** Indices into `grid.values` of the points (r0,c0), (r0,c0+1), (r0+1,c0), (r0+1,c0+1). */
+  readonly indices: readonly [number, number, number, number];
+  /** Bilinear weights of those points; they sum to 1. */
+  readonly weights: readonly [number, number, number, number];
+}
+
+/**
+ * The four surrounding grid points and weights used by {@link gridValueBilinearP1144}, for maps whose points need a
+ * per-point correction before they are combined (ITU-R P.2145-0 2.1 step f before step g). Same domain rules as
+ * {@link gridValueBilinearP1144}.
+ */
+export function gridCellP1144(grid: ItuMapGrid, latDeg: number, lonDeg: number): ItuGridCell {
+  validateGrid(grid);
+  requireFinite('latDeg', latDeg);
+  requireFinite('lonDeg', lonDeg);
+  const rowF = (latDeg - grid.latStartDeg) / grid.latStepDeg;
+  if (rowF < -EDGE_TOLERANCE || rowF > grid.rows - 1 + EDGE_TOLERANCE) {
+    throw new RftkDomainError(`latDeg = ${latDeg} is outside the map latitude span`);
+  }
+  const lonRel = (((lonDeg - grid.lonStartDeg) % 360) + 360) % 360;
+  const colF = lonRel / grid.lonStepDeg;
+  if (colF > grid.cols - 1 + EDGE_TOLERANCE) {
+    throw new RftkDomainError(`lonDeg = ${lonDeg} is outside the map longitude span`);
+  }
+  const r0 = Math.min(Math.max(Math.floor(rowF), 0), grid.rows - 2);
+  const c0 = Math.min(Math.max(Math.floor(colF), 0), grid.cols - 2);
+  const fr = rowF - r0;
+  const fc = colF - c0;
+  const i00 = r0 * grid.cols + c0;
+  return {
+    indices: [i00, i00 + 1, i00 + grid.cols, i00 + grid.cols + 1],
+    weights: [(1 - fr) * (1 - fc), (1 - fr) * fc, fr * (1 - fc), fr * fc],
+  };
+}
+
 /** One tabulated exceedance probability of a CCDF map set and its map. */
 export interface ItuCcdfMapLevel {
   /** Exceedance probability of this map, percent. */
