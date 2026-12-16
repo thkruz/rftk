@@ -53,6 +53,7 @@ function graph(c: { mixHz: number; window: string }): GraphSpec {
   };
 }
 
+// biome-ignore lint/suspicious/noExplicitAny: c is a case from the untyped JSON fixture
 function runPlan(c: any, plan: number[]) {
   const fmt = c.format as IqFormat;
   const data = wire(fmt, c.inputHex);

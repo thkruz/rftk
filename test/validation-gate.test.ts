@@ -158,6 +158,7 @@ describe('scanTestFile', () => {
   });
 
   it('reports .only and ignores titles that are not literals', () => {
+    // biome-ignore lint/suspicious/noTemplateCurlyInString: the scanned source deliberately contains a template literal
     const s = scan("it.only('focus', () => {}); const n = 3; it(`computed ${n}`, () => {}); it('plain', () => {});");
     expect(s.only).toHaveLength(1);
     expect(s.tests.map((t) => t.title)).toEqual(['focus', 'plain']);

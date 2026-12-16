@@ -124,7 +124,15 @@ describe('lifecycle', () => {
   it('stop() ends a started-but-never-iterated run without reading the source', async () => {
     const rx = compileReceiver(graph, info);
     let opened = 0;
-    const src: Source = { ...mem(), info, identity: { adapter: 'probe' }, frames: () => (opened++, mem().frames()) };
+    const src: Source = {
+      ...mem(),
+      info,
+      identity: { adapter: 'probe' },
+      frames: () => {
+        opened++;
+        return mem().frames();
+      },
+    };
     const h = rx.start(src);
     const r = await h.stop();
     expect(r.status).toBe('stopped');

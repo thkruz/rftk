@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DspWorkerClient } from '../src/transport/client.js';
-import type { FromWorker, WorkerLike } from '../src/transport/protocol.js';
+import type { FromWorker, PipelineInit, ToWorker, WorkerLike } from '../src/transport/protocol.js';
 
 /**
  * A scripted Worker that holds every frame until the test releases it, so the consumer is slow by construction (no clocks, no
@@ -12,7 +12,7 @@ class GatedWorker implements WorkerLike {
   held: Array<{ id: number; buf: ArrayBuffer }> = [];
   received = 0;
   private processed = 0;
-  postMessage(msg: any): void {
+  postMessage(msg: ToWorker): void {
     queueMicrotask(() => {
       if (msg.type === 'init')
         this.emit({
@@ -66,7 +66,7 @@ async function make(slots: number) {
     mode: 'transfer',
     variant: 'wasm-scalar',
     wasmBytes: new Uint8Array(4),
-    pipeline: pipeline as any,
+    pipeline: pipeline as unknown as PipelineInit,
     createWorker: () => w,
     slots,
   });
