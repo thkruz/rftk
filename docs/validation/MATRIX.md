@@ -18,13 +18,13 @@ A defect with `inDomain` true blocks Verified.
 | filters | 24 | 0 | 0 | 1 | 0 | 0 | 25 |
 | instruments | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
 | link | 58 | 0 | 0 | 1 | 0 | 1 | 60 |
-| mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
+| mixers | 11 | 0 | 0 | 0 | 0 | 1 | 12 |
 | modem | 75 | 0 | 0 | 2 | 0 | 3 | 80 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 103 | 2 | 0 | 5 | 0 | 3 | 113 |
-| **All** | 405 | 2 | 0 | 10 | 4 | 10 | 431 |
+| **All** | 406 | 2 | 0 | 9 | 4 | 11 | 432 |
 
-411 rows cover exports of `src/index.ts`; 20 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+412 rows cover exports of `src/index.ts`; 20 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -316,9 +316,10 @@ definition. A row without the property has not been assessed. Setting it changes
 | `loFrequencyErrorHz` | Absolute LO error = fractional error x LO | Hz | Verified | M. A. Lombardi, "Determining the Uncertainty of Frequency Measurements Referenced to GPS Disciplined Oscillators", NIST publicati… [nist-2683-lombardi-2013] | 4 named (2 / 2 / 0) | LO > 0, finite fractional error | 1 ppm of 10.6 GHz, -2.5 ppm of 12.8 GHz, zero error; non-positive LO and non-finite error… | 0 | abs 1e-6 Hz |
 | `mixerProductFrequenciesHz` | Sum and difference product frequencies m f_LO +/- n f_RF | Hz | Verified | NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347, October 2013, Mixer frequency plan (RF… [nawcwd-tp8347] | 1 named (1 / 0 / 0) | integers m, n >= 0, frequencies >= 0 | m, n up to 3; frequencies 6 to 9.5 GHz | 0 | exact (integer-valued doubles) |
 | `mixerSidebandFrequencyHz` | RF from IF and LO: LO + IF (upper) or LO - IF (lower) | Hz | Verified | NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18); NAWCWD TP 8347, EW and Radar Systems Engineering Handbook,… [neets-module-12] | 3 named (2 / 1 / 0) | IF > 0, LO > 0, lower sideband needs LO > IF | 100 kHz carrier with 5 kHz, 10/11 Hz, 5.3 GHz with 1.1 GHz; lower sideband at IF = LO and… | 0 | exact |
+| `mixerSpurLevelDbcAtRfDrive` | Spur level relative to the desired IF output after an RF input power change, fr… | dBc | Verified | Marki Microwave, MM1A-0622HPSM-2 Double Balanced Mixer/LO Amplifier data sheet, Spur Table, Rev -, 2022, p. 8, Typical Spurious P… [marki-mm1a-0622hpsm-2] | 2 named (1 / 1 / 0) | Integer RF order n >= 1, finite levels and powers; valid for the cited device in its smal… | RF orders 1 to 6, RF drive changes of -20 dB (reference) and the printed -10 dB; no large… | 0 | 1e-6 dB against the reference; 1e-12 dB against t… |
 | `mixerSpurTable` | Spur chart: all products of order up to N, sorted, optionally band-limited | Hz | Verified | NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347, October 2013, Mixer frequency plan (RF… [nawcwd-tp8347] | 2 named (1 / 1 / 0) | LO, RF > 0; integer maxOrder >= 0 | orders 2 to 6 (set test), 2 to 4 (ordering) | 0 | exact set equality |
 | `upconvertInvertsSpectrum` | Spectral inversion on up-conversion (lower sideband inverts) |  | Verified | NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18), NEETS (1998), ch. 1: side frequencies LO + IF and LO - IF;… [neets-module-12] | 1 named (0 / 1 / 0) | sideband 'upper' or 'lower' | upper (does not invert), lower (inverts), slopes checked through mixerSidebandFrequencyHz… | 0 | exact (boolean) |
-| MIX-SPUR-01 | Spur levels (rejection tables) and conversion loss of a given mixer |  | Missing | Inventory MIX-IMAGE-01; TP 8347 Table 1 gives rule-of-thumb spur suppression., Table 1 |  | n/a | none | 0 | n/a |
+| MIX-SPUR-01 (consumer request) | Spur levels (rejection tables) and conversion loss of a given mixer |  | Excluded | Inventory MIX-IMAGE-01; TP 8347 Table 1 gives rule-of-thumb spur suppression., Table 1 |  | no rftk domain (not in rftk) | no (not in rftk) | 0 | n/a |
 
 ## modem
 

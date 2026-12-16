@@ -14106,26 +14106,29 @@
         "section": "Table 1",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Spur frequencies and image rejection are implemented (mixerSpurTable, imageRejectionRatioDb). Levels and conversion loss are mixer properties from a data sheet; NAWCWD TP 8347 Table 1 is qualitative only, so a chart source is needed (Maas, Nonlinear Microwave and RF Circuits, or Pozar mixer chapter; not in the library)."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. Spur frequencies are mixerSpurTable; the documented conditional drive scaling is mixerSpurLevelDbcAtRfDrive."
       ],
       "deps": [],
       "auditRows": [
         "MIX-SPUR-01"
       ],
-      "proposal": "spur level chart, conversion loss",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "proposal": "(excluded) universal spur level prediction",
+      "mathematicalDomain": "no rftk domain (not in rftk)",
+      "testedDomain": "no (not in rftk)",
       "limitations": [
         "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: no universal prediction of an absolute spur level from frequency or order alone; levels are properties of a specific mixer and operating point, and no default spur tables are kept in rftk. Only the conditional drive scaling documented in a data sheet is implemented, with a caller-supplied reference level. Conversion loss is likewise a data-sheet property of the mixer in use.",
+      "ownerDecisionDate": "2026-12-16",
+      "consumerRequested": true
     },
     {
       "id": "RFTK-MODEM-BER-01-MISSING-3",
@@ -18715,6 +18718,64 @@
       "testedDomain": "orders 2 to 6 (set test), 2 to 4 (ordering)",
       "limitations": [
         "Lists lines, not amplitudes; which orders matter is a mixer property."
+      ],
+      "defects": []
+    },
+    {
+      "id": "mixerSpurLevelDbcAtRfDrive",
+      "kind": "export",
+      "export": "mixerSpurLevelDbcAtRfDrive",
+      "module": "src/mixers/spur-drive-scaling.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Spur level relative to the desired IF output after an RF input power change, from a caller-supplied reference level: L = L_ref + (n - 1) (P - P_ref)",
+      "units": "dBc",
+      "source": {
+        "publication": "Marki Microwave, MM1A-0622HPSM-2 Double Balanced Mixer/LO Amplifier data sheet, Spur Table",
+        "revision": "Rev -, 2022",
+        "section": "p. 8, Typical Spurious Performance: Down-Conversion",
+        "equation": "suppression scaled by (n-1) per dB of RF input change, n the RF spur order; unnumbered; example 75 dBc at -10 dBm becomes 85 dBc at -20 dBm",
+        "sourceClass": "published-equation",
+        "refId": "marki-mm1a-0622hpsm-2"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/mixer-spur-drive-scaling.test.ts",
+          "testName": "reproduces the printed example: 2RF x 2LO spur 75 dBc at -10 dBm becomes 85 dBc at -20 dBm",
+          "class": "published",
+          "origin": "Printed example, data sheet p. 8, typed in the test.",
+          "independent": true,
+          "describe": [
+            "mixer spur level versus RF drive (Marki MM1A-0622HPSM-2 data sheet p. 8)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mixer-spur-drive-scaling.test.ts",
+          "testName": "matches the exact-arithmetic polynomial-nonlinearity reference for RF orders 2 to 6",
+          "class": "analytical",
+          "origin": "validation/reference/mixer-spur-scaling.py: exact rational expansion of a degree-7 memoryless nonlinearity driven by LO and RF tones at RF amplitudes 1e-4 and 1e-5; no rftk code.",
+          "independent": true,
+          "describe": [
+            "mixer spur level versus RF drive (Marki MM1A-0622HPSM-2 data sheet p. 8)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-6 dB against the reference; 1e-12 dB against the printed example",
+        "justification": "The reference lines differ from the rule only by terms of relative order A^2 (A = 1e-4, 1e-5); the worst residual over 18 spur lines is 9.5e-8 dB, recorded in the reference JSON. The printed example is exact arithmetic."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MIX-SPUR-01"
+      ],
+      "mathematicalDomain": "Integer RF order n >= 1, finite levels and powers; valid for the cited device in its small-signal regime (no compression), by the data sheet; order 0 (LO-only products) throws.",
+      "testedDomain": "RF orders 1 to 6, RF drive changes of -20 dB (reference) and the printed -10 dB; no large-signal or compression behaviour.",
+      "limitations": [
+        "Conditional rule from one data sheet; the reference spur level is the caller's. No spur table, no conversion loss, no prediction of an absolute level from frequency or order."
       ],
       "defects": []
     },

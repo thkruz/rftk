@@ -36,6 +36,7 @@ export * from './link/transponder';
 export * from './link/transponder-flux';
 export * from './mixers/frequency-plan';
 export * from './mixers/spurs';
+export * from './mixers/spur-drive-scaling';
 export * from './modem/adc';
 export * from './modem/analog-am';
 export * from './modem/analog-fm';
