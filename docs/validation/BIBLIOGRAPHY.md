@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-88 entries.
+90 entries.
 
 ## itu-r-p1510-1
 
@@ -1306,4 +1306,32 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section II, equations (6) to (9), pages 7 and 8: decision region of the min-distance detector, pairwise error probability as the Gaussian mass of the decision region of j, SER as the sum of pairwise probabilities, BER as the Hamming-weighted sum divided by log2 M
 - Notes: Rendered pages 7 and 8 read 2026-12-16. Equation (4) there is the averaged SER 1 - Pc; the pairwise forms used here are (7) to (9).
 - Rows: `constellationExactErrorRates`, `dvbs2ApskExactErrorRates`
+
+## adi-basic-linear-design-ch8
+
+- Title: Basic Linear Design, chapter 8: Analog Filters
+- Type: handbook
+- Organisation: Analog Devices
+- Edition or revision: Hank Zumbahlen (ed.), 2007
+- Year: 2007
+- URL: https://www.analog.com/en/education/education-library/linear-circuit-design-handbook.html
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - ch. 8 low-pass families: inverse Chebyshev (Eq. 8-45), Bessel, elliptic: family definitions and the Chebyshev II construction; the printed lobe magnitude of Eq. 8-45 is ambiguous and was not used as a test value
+- Notes: Figure 8.32 (Bessel pole table, p. 52) is a rotated image and was not used.
+- Rows: `chebyshevIILowpassPowerRatio`, `chebyshevIILowpassPhaseRad`, `chebyshevIILowpassGroupDelayS`, `chebyshevIIZeroFrequencyRatios`, `besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`, `ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`
+
+## scipy-signal-1.15.3
+
+- Title: SciPy documentation, scipy.signal.cheby2, bessel and ellip
+- Type: software-documentation
+- Organisation: SciPy developers
+- Edition or revision: SciPy 1.15.x (reference runs used 1.15.1)
+- Year: 2025
+- URL: https://docs.scipy.org/doc/scipy-1.15.3/reference/signal.html
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk: independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested
+- Notes: The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3.
+- Rows: none cite this entry by refId
 

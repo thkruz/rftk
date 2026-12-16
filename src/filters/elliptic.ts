@@ -1,0 +1,183 @@
+/**
+ * Elliptic (Cauer) analog low-pass prototype: power ratio, phase, group delay, transmission zeros and stop-band edge.
+ *
+ * Definition (Analog Devices, Basic Linear Design, chapter 8, "Elliptical", pp. 8.26 to 8.27): equiripple in both bands,
+ * |H|^2 = 1 / (1 + eps^2 R_n(xi, w)^2) with the Chebyshev rational function R_n, pass-band ripple Rp (eps^2 = 10^(Rp/10) - 1),
+ * pass-band edge at 1 rad/s where the gain first leaves the ripple band, and stop-band attenuation at least Rs from the
+ * stop-band edge xi = 1 / k onward. The ADI text gives the parameters but no pole formulas; the zeros and poles follow the
+ * degree-equation construction of Orfanidis, Lecture Notes on Elliptic Filter Design, as implemented by SciPy 1.15.3 ellipap
+ * (the guide in the validation library cites both). With the discrimination ratio k1^2 = eps^2 / (10^(Rs/10) - 1) and the
+ * modulus m = k^2 from the degree equation n K'(m) / K(m) = K'(k1^2) / K(k1^2) (solved by the nome series, 7 terms; the docstring of SciPy's _ellipdeg prints the two ratios inverted, its code follows this form),
+ *   zeros  z_j = j / (k sn(j K(m) / n | m)),  j = 1 - n mod 2, ..., n - 1 step 2  (the j = 0 term of an odd order is the zero at infinity),
+ *   poles  p_j = -(cn dn sn' cn' + j sn dn') / (1 - (dn sn')^2),  sn, cn, dn at j K / n with parameter m, primes at v0 with 1 - m,
+ *   v0 = K(m) sc^-1(1 / eps | 1 - k1^2) / (n K(k1^2)).
+ * The Jacobi functions come from the arithmetic-geometric mean (Abramowitz and Stegun 16.4) and the incomplete integral
+ * sc^-1 from Carlson's R_F, not from SciPy's Cephes. DC gain is 1 for odd order and 10^(-Rp/20) for even order. Lossless
+ * prototype; frequency scaling only. Orders 1 to 30.
+ */
+import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { type Prototype, prototypeDelay, prototypePhase, prototypePower } from './prototype-response';
+
+export interface EllipticLowpassParams {
+  /** Frequency at which the response is evaluated, Hz. */
+  frequencyHz: number;
+  /** Pass-band edge: the frequency at which the gain first leaves the ripple band (-Rp dB), Hz (> 0). */
+  cornerHz: number;
+  /** Number of poles (integer 1 to 30). */
+  order: number;
+  /** Pass-band ripple Rp, dB (> 0). */
+  rippleDb: number;
+  /** Minimum stop-band attenuation Rs, dB (> Rp). */
+  stopbandDb: number;
+}
+
+const MAX_ORDER = 30;
+
+/** Carlson symmetric integral R_F(x, y, z) by duplication. */
+function carlsonRf(x0: number, y0: number, z0: number): number {
+  let x = x0;
+  let y = y0;
+  let z = z0;
+  let mu = 0;
+  let dx = 0;
+  let dy = 0;
+  let dz = 0;
+  for (let i = 0; i < 100; i++) {
+    const lam = Math.sqrt(x * y) + Math.sqrt(y * z) + Math.sqrt(z * x);
+    x = (x + lam) / 4;
+    y = (y + lam) / 4;
+    z = (z + lam) / 4;
+    mu = (x + y + z) / 3;
+    dx = (mu - x) / mu;
+    dy = (mu - y) / mu;
+    dz = (mu - z) / mu;
+    if (Math.max(Math.abs(dx), Math.abs(dy), Math.abs(dz)) < 5e-4) break;
+  }
+  const e2 = dx * dy - dz * dz;
+  const e3 = dx * dy * dz;
+  return (1 - e2 / 10 + e3 / 14 + (e2 * e2) / 24 - (3 * e2 * e3) / 44) / Math.sqrt(mu);
+}
+
+/** Complete elliptic integral of the first kind K(m) = R_F(0, 1 - m, 1); `oneMinusM` is passed directly to keep small values exact. */
+const completeK = (oneMinusM: number): number => carlsonRf(0, oneMinusM, 1);
+
+/** Jacobi sn, cn, dn of real u, parameter m (A&S 16.4, descending Landen / AGM). */
+function jacobi(u: number, m: number, oneMinusM: number): { sn: number; cn: number; dn: number } {
+  const a = [1];
+  const c = [Math.sqrt(m)];
+  let b = Math.sqrt(oneMinusM);
+  let n = 0;
+  while (Math.abs(c[n] as number) > 1e-17 && n < 40) {
+    const an = a[n] as number;
+    c.push((an - b) / 2);
+    a.push((an + b) / 2);
+    b = Math.sqrt(an * b);
+    n++;
+  }
+  let phi = 2 ** n * (a[n] as number) * u;
+  for (let i = n; i >= 1; i--) {
+    phi = (phi + Math.asin(((c[i] as number) / (a[i] as number)) * Math.sin(phi))) / 2;
+  }
+  const sn = Math.sin(phi);
+  const cn = Math.cos(phi);
+  return { sn, cn, dn: Math.sqrt(1 - m * sn * sn) };
+}
+
+interface Design {
+  m: number;
+  prototype: Prototype;
+}
+
+function design(order: number, rippleDb: number, stopbandDb: number): Design {
+  const eps2 = Math.expm1((rippleDb * Math.LN10) / 10);
+  const eps = Math.sqrt(eps2);
+  if (order === 1) {
+    return { m: 0, prototype: { zeros: [], poles: [{ re: -1 / eps, im: 0 }], gain: 1 / eps } };
+  }
+  const ck1Sq = eps2 / Math.expm1((stopbandDb * Math.LN10) / 10);
+  const k1 = completeK(1 - ck1Sq);
+  const k1p = completeK(ck1Sq);
+  // degree equation by nomes
+  const q = Math.exp((-Math.PI * k1p) / k1) ** (1 / order);
+  let num = 0;
+  for (let i = 0; i <= 7; i++) num += q ** (i * (i + 1));
+  let den = 1;
+  for (let i = 1; i <= 8; i++) den += 2 * q ** (i * i);
+  const m = 16 * q * (num / den) ** 4;
+  const capK = completeK(1 - m);
+  const zeros: number[] = [];
+  const upper: { re: number; im: number }[] = [];
+  const sc1 = (() => {
+    const phi = Math.atan(1 / eps);
+    const s2 = 1 / eps2 / (1 + 1 / eps2);
+    const c2 = 1 / (1 + 1 / eps2);
+    return Math.sin(phi) * carlsonRf(c2, c2 + ck1Sq * s2, 1);
+  })();
+  const v0 = (capK * sc1) / (order * k1);
+  const prim = jacobi(v0, 1 - m, m);
+  for (let j = 1 - (order % 2); j < order; j += 2) {
+    const { sn, cn, dn } = jacobi((j * capK) / order, m, 1 - m);
+    if (Math.abs(sn) > 2e-16) zeros.push(1 / (Math.sqrt(m) * sn));
+    const dd = 1 - (dn * prim.sn) ** 2;
+    upper.push({ re: -(cn * dn * prim.sn * prim.cn) / dd, im: -(sn * prim.dn) / dd });
+  }
+  const poles: { re: number; im: number }[] = [];
+  for (const p of upper) {
+    poles.push(p);
+    if (Math.abs(p.im) > 2e-16 * Math.hypot(1, p.re)) poles.push({ re: p.re, im: -p.im });
+  }
+  let prodP = 1;
+  for (const p of poles) prodP *= Math.hypot(p.re, p.im);
+  let prodZ = 1;
+  for (const z of zeros) prodZ *= z * z;
+  let gain = prodP / prodZ;
+  if (order % 2 === 0) gain /= Math.sqrt(1 + eps2);
+  return { m, prototype: { zeros: zeros.sort((x, y) => x - y), poles, gain } };
+}
+
+function check(p: EllipticLowpassParams): number {
+  requireFinite('order', p.order);
+  if (!Number.isInteger(p.order) || p.order < 1 || p.order > MAX_ORDER) {
+    throw new RftkDomainError(`order = ${p.order} must be an integer from 1 to ${MAX_ORDER}`);
+  }
+  requireFinite('rippleDb', p.rippleDb);
+  requirePositive('rippleDb', p.rippleDb, 'dB');
+  requireFinite('stopbandDb', p.stopbandDb);
+  if (!(p.stopbandDb > p.rippleDb)) throw new RftkDomainError(`stopbandDb = ${p.stopbandDb} must exceed rippleDb = ${p.rippleDb}`);
+  requireFinite('frequencyHz', p.frequencyHz);
+  requirePositive('cornerHz', p.cornerHz, 'Hz');
+  return p.frequencyHz / p.cornerHz;
+}
+
+/** Power transmission |H|^2 of the elliptic low-pass: 1 at DC for odd order, 10^(-Rp/10) for even order. */
+export function ellipticLowpassPowerRatio(p: EllipticLowpassParams): number {
+  const w = check(p);
+  return prototypePower(design(p.order, p.rippleDb, p.stopbandDb).prototype, w);
+}
+
+/** Phase of the elliptic low-pass transmission, radians (jumps by +-pi at each transmission zero). */
+export function ellipticLowpassPhaseRad(p: EllipticLowpassParams): number {
+  const w = check(p);
+  return prototypePhase(design(p.order, p.rippleDb, p.stopbandDb).prototype, w);
+}
+
+/** Group delay -d(phase)/d(omega) of the elliptic low-pass, seconds (the delay of the poles; zeros on the axis add none). */
+export function ellipticLowpassGroupDelayS(p: EllipticLowpassParams): number {
+  const w = check(p);
+  return prototypeDelay(design(p.order, p.rippleDb, p.stopbandDb).prototype, w) / (2 * Math.PI * p.cornerHz);
+}
+
+/**
+ * Stop-band edge 1 / k (k = sqrt m from the degree equation) and the finite transmission-zero frequencies, both as
+ * multiples of the pass-band edge. At the stop-band edge the gain is exactly -Rs dB. Order 1 has no zero and no finite edge
+ * (the edge is Infinity).
+ */
+export function ellipticLowpassStopbandGeometry(p: { order: number; rippleDb: number; stopbandDb: number }): {
+  stopbandEdgeRatio: number;
+  zeroRatios: number[];
+} {
+  const w = check({ ...p, frequencyHz: 0, cornerHz: 1 });
+  void w;
+  const d = design(p.order, p.rippleDb, p.stopbandDb);
+  return { stopbandEdgeRatio: d.m === 0 ? Number.POSITIVE_INFINITY : 1 / Math.sqrt(d.m), zeroRatios: [...d.prototype.zeros] };
+}
