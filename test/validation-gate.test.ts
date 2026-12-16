@@ -459,4 +459,25 @@ describe('validation gate', () => {
   it('passes for the real repository matrix', () => {
     expect(checkMatrix({ root: repoRoot })).toEqual([]);
   });
+
+  it('rejects a modelValidity value outside the allowed set', () => {
+    const bad = { value: 'looks-fine', basis: 'x' } as unknown as NonNullable<MatrixRow['modelValidity']>;
+    const rows = [verified('A', [goodTest()], { modelValidity: bad }), row({ id: 'fa' }), row({ id: 'fb' })];
+    const errors = checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) });
+    expect(has(errors, 'schema:', 'modelValidity')).toBe(true);
+  });
+
+  it('accepts a valid modelValidity without changing the status check', () => {
+    const modelValidity = { value: 'unvalidated', basis: 'agreement is with mpmath, not measurements' } as const;
+    const rows = [verified('A', [goodTest()], { modelValidity }), row({ id: 'fa' }), row({ id: 'fb' })];
+    expect(checkMatrix({ root: fixture(rows, { testFixture: 'good.test.ts.txt' }) })).toEqual([]);
+  });
+
+  it('renders modelValidity as its own section, apart from the status', () => {
+    const modelValidity = { value: 'unvalidated', basis: 'agreement is with mpmath, not measurements' } as const;
+    const md = renderMatrixMd({ rows: [verified('A', [goodTest()], { modelValidity }), row({ id: 'fa' })] } as Matrix);
+    expect(md).toContain('## Physical model validity');
+    expect(md).toContain('Verified** means the implementation matches its stated model');
+    expect(md).toContain('| `A` | Verified | unvalidated | agreement is with mpmath, not measurements |');
+  });
 });

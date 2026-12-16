@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "7e2617a",
- "generated": "2026-12-15T10:25:44.264Z",
+ "revision": "579fa94-dirty",
+ "generated": "2026-12-16T02:38:26.045Z",
  "node": "v24.22.1",
  "totalCases": 10107,
  "problems": [],
@@ -8735,6 +8735,74 @@
      128.140800266667
     ]
    }
+  }
+ ],
+ "modelValidity": [
+  {
+   "id": "apertureGainDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "blockageEfficiency",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "dishMainLobeGainDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "dishPatternGainDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated."
+  },
+  {
+   "id": "dishPointingLossDb",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated."
+  },
+  {
+   "id": "firstSidelobeLevelDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "halfPowerBeamwidthDeg",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "ruzeEfficiency",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "ruzeLossDb",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "s465EnvelopeDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns."
+  },
+  {
+   "id": "s580EnvelopeDbi",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns."
   }
  ]
 }

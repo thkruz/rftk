@@ -12,6 +12,12 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
+  (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
+  physical model, as opposed to the implementation, has been checked against measurements. Rows without it are unchanged.
+  `dishPatternGainDbi` and `dishPointingLossDb` are set to `unvalidated` (agreement is with mpmath, not measured patterns);
+  both stay Verified, with no change to any status, tolerance or evidence. `MATRIX.md` and the accuracy report gain a
+  "Physical model validity" section that says Verified means implementation correctness, not agreement with hardware.
 - `f1245Applicability(dOverLambda, gMaxDbi)` (`src/antenna/f1245.ts`): diagnostic that reports whether the printed F.1245-3
   pattern can exceed Gmax near boresight, step upward at phi_m or hold a G1 plateau past the half-power angle, with the
   threshold angles and step. `f1245AveragePatternDbi` is unchanged (F.1245-3 is preserved as published).

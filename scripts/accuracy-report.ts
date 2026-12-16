@@ -117,6 +117,15 @@ try {
     execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() +
     (execSync('git status --porcelain src validation', { cwd: root }).toString().trim() ? '-dirty' : '');
 } catch {}
+const matrixRows = (
+  JSON.parse(readFileSync(join(root, 'docs', 'validation', 'matrix.json'), 'utf8')) as {
+    rows: { id: string; status: string; modelValidity?: { value: string; basis: string } }[];
+  }
+).rows;
+const modelValidity = matrixRows
+  .filter((r) => r.modelValidity)
+  .map((r) => ({ id: r.id, status: r.status, value: r.modelValidity?.value ?? '', basis: r.modelValidity?.basis ?? '' }))
+  .sort((a, b) => a.id.localeCompare(b.id));
 const report = {
   schema: 'rftk-accuracy-report/1',
   version: pkg.version,
@@ -127,6 +136,7 @@ const report = {
   problems,
   models,
   outputs: stats,
+  modelValidity,
 };
 const reportsDir = join(root, 'docs', 'reports');
 
@@ -165,6 +175,19 @@ const md: string[] = [
         .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
         .join('; ')} |`,
   ),
+  '',
+  '## Physical model validity',
+  '',
+  'Verified in docs/validation/matrix.json means the implementation matches its stated model. It does not mean the model',
+  'matches real hardware. Rows below carry a separate model validity property; a row not listed has not been assessed.',
+  '',
+  ...(modelValidity.length
+    ? [
+        '| Row | Verification status | Model validity | Basis |',
+        '| --- | --- | --- | --- |',
+        ...modelValidity.map((r) => `| ${r.id} | ${r.status} | ${r.value} | ${r.basis} |`),
+      ]
+    : ['No row records a model validity yet.']),
   '',
   '## Sources',
   '',
