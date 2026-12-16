@@ -308,8 +308,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 1: equivalent Earth radius 8 500 km when no other information is available
   - section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text: smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance
   - section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25): Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction
+  - sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129): rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend
 - Notes: Equations read from the rendered pages of the library PDF.
-- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`
+- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`
 
 ## itu-r-p618-14
 
@@ -1263,8 +1264,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
+  - section 3.5.2.2 eq. (7)-(8); section 5.1 eq. (14)-(16); section 5.2.2 eq. (20)-(21), (23): higher-order F2 mode basic MUF beyond d_max, equivalent plane-mirror reflection height of F2 modes, D-layer absorption loss
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
-- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`
 
 ## itu-r-p2145-0
 

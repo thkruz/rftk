@@ -14,6 +14,8 @@ import { RftkDomainError, requireFinite, requirePositive } from '../core/validat
 
 /** Earth radius R0 printed in P.533-14 under equation (12), km. */
 export const P533_EARTH_RADIUS_KM = 6371;
+/** Upper limit on d_max for the basic MUF, printed in P.533-14 section 3.5.1.1, km. */
+export const P533_BASIC_MUF_DMAX_CAP_KM = 4000;
 /** Mirror-reflection height of E modes printed in P.533-14 section 5.1, km. */
 export const P533_E_MODE_MIRROR_HEIGHT_KM = 110;
 
@@ -93,6 +95,12 @@ export interface F2BasicMufParamsP533 {
   gyrofrequencyMHz: number;
   /** Hop length d = D/n, km, in [0, d_max]. */
   hopLengthKm: number;
+  /**
+   * Optional upper limit on d_max, km. P.533-14 section 3.5.1.1 restricts d_max to 4 000 km "for the calculation of the
+   * basic MUF"; pass P533_BASIC_MUF_DMAX_CAP_KM for that case. The limited value replaces d_max in equations (3) and
+   * (4) and in the range check on the hop length. Omitted: d_max is used as computed by equation (5).
+   */
+  dMaxLimitKm?: number;
 }
 
 export interface F2BasicMufP533 {
@@ -100,7 +108,7 @@ export interface F2BasicMufP533 {
   mufMHz: number;
   /** B, equation (6). */
   b: number;
-  /** d_max, equation (5), km (P.533 restricts it to 4 000 km for the basic MUF; the caller applies that). */
+  /** d_max used in equations (3) and (4), km: equation (5), or the caller's dMaxLimitKm when that is smaller. */
   dMaxKm: number;
   /** C_d, equation (4). */
   cd: number;
@@ -130,8 +138,10 @@ export function f2BasicMufP533(params: F2BasicMufParamsP533): F2BasicMufP533 {
   const x = Math.max(foF2MHz / foEMHz, 2);
   const b = m3000F2 - 0.124 + (m3000F2 ** 2 - 4) * (0.0215 + 0.005 * Math.sin(7.854 / x - 1.9635));
   if (!(b > 0)) throw new RftkDomainError(`B = ${b} from equation (6) must be > 0`);
-  const dMaxKm = 4780 + (12610 + 2140 / x ** 2 - 49720 / x ** 4 + 688900 / x ** 6) * (1 / b - 0.303);
-  if (!(dMaxKm > 0)) throw new RftkDomainError(`d_max = ${dMaxKm} km from equation (5) must be > 0`);
+  const dMaxUnlimited = 4780 + (12610 + 2140 / x ** 2 - 49720 / x ** 4 + 688900 / x ** 6) * (1 / b - 0.303);
+  if (!(dMaxUnlimited > 0)) throw new RftkDomainError(`d_max = ${dMaxUnlimited} km from equation (5) must be > 0`);
+  if (params.dMaxLimitKm !== undefined) requirePositive('dMaxLimitKm', params.dMaxLimitKm, 'km');
+  const dMaxKm = params.dMaxLimitKm === undefined ? dMaxUnlimited : Math.min(dMaxUnlimited, params.dMaxLimitKm);
   if (d < 0 || d > dMaxKm) throw new RftkDomainError(`hopLengthKm = ${d} km is outside [0, d_max = ${dMaxKm} km]`);
   const cd = distanceFactor(d, dMaxKm);
   const c3000 = distanceFactor(3000, dMaxKm);
