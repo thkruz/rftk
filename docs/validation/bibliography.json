@@ -1127,6 +1127,57 @@
       "notes": "Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term."
     },
     {
+      "id": "itu-r-p840-9",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.840-9 (08/2023)",
+      "year": 2023,
+      "url": "https://www.itu.int/rec/R-REC-P.840/en",
+      "retrievedDate": "2026-12-16",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "Annex 1 sections 2 and 3, eq. (2)-(16)",
+          "used": "liquid water permittivity, K_L, cloud attenuation, log-normal statistic"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p837-8",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.837-8 (09/2025)",
+      "year": 2025,
+      "url": "https://www.itu.int/rec/R-REC-P.837/en",
+      "retrievedDate": "2026-12-16",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "Annex 1 steps 1 to 8",
+          "used": "rainfall rate exceeded for p% of an average year from monthly rainfall and temperature"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p839-4",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.839-4, Rain height model for prediction methods",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.839-4 (09/2013)",
+      "year": 2013,
+      "url": "https://www.itu.int/rec/R-REC-P.839/en",
+      "retrievedDate": "2026-12-16",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "recommends 2",
+          "used": "rain height = mean annual 0 C isotherm height + 0.36 km"
+        }
+      ]
+    },
+    {
       "id": "itu-r-s1528-1",
       "type": "itu-r-recommendation",
       "title": "Recommendation ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",

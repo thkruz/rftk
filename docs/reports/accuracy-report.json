@@ -1,10 +1,10 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "2c885fe-dirty",
- "generated": "2026-12-16T16:32:11.987Z",
+ "revision": "8cd857e-dirty",
+ "generated": "2026-12-16T16:36:41.464Z",
  "node": "v24.22.1",
- "totalCases": 10901,
+ "totalCases": 11171,
  "problems": [],
  "models": [
   {
@@ -495,6 +495,103 @@
    "uncoveredBranches": [
     "elevation < 20 deg or other antenna sizes"
    ]
+  },
+  {
+   "id": "PROP-CLOUD-P840",
+   "title": "Cloud attenuation from reduced liquid water content",
+   "status": "validated",
+   "method": "ITU-R P.840-9 Annex 1 eq. (2)-(13)",
+   "domain": "1-200 GHz, elevation 5-90 deg (validated vectors at 6, 15, 30, 45 GHz, elevation 15-90 deg)",
+   "approximations": [
+    "P.840-9 K_L is a curve fit to the double-Debye model"
+   ],
+   "unsupported": [
+    "L_red digital map lookup (caller supplies L_red)"
+   ],
+   "branches": [
+    {
+     "id": "permittivity, K_L, attenuation",
+     "coveredBy": "SG3 8.3.1 P.840-9 A_Clouds rows"
+    }
+   ],
+   "outputs": 5,
+   "cases": 160,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-CLOUD-P840-LN",
+   "title": "Cloud attenuation, log-normal statistic",
+   "status": "validated",
+   "method": "ITU-R P.840-9 Annex 1 eq. (15)",
+   "domain": "1-200 GHz, elevation 5-90 deg, 0 < p < 100 %",
+   "approximations": [],
+   "unsupported": [
+    "m_L, sigma_L, P_L digital map lookup (caller supplies them)"
+   ],
+   "branches": [
+    {
+     "id": "p below P_L",
+     "coveredBy": "SG3 8.3.1 P.840-9 A_Clouds log-normal rows"
+    },
+    {
+     "id": "p at or above P_L",
+     "coveredBy": "test/cloud.test.ts analytical zero"
+    }
+   ],
+   "outputs": 1,
+   "cases": 32,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-RAIN-P837",
+   "title": "Rainfall rate exceeded for p% of an average year",
+   "status": "validated",
+   "method": "ITU-R P.837-8 Annex 1 steps 1-8 (checked against P.837-7 workbook)",
+   "domain": "0 < p <= 100 %",
+   "approximations": [
+    "workbook references stop at 1e-5 relative error in P; rftk solves to double precision"
+   ],
+   "unsupported": [
+    "MT and temperature digital map lookup (caller supplies monthly values)",
+    "P.837-8 monthly-statistics variant"
+   ],
+   "branches": [
+    {
+     "id": "p below annual probability of rain",
+     "coveredBy": "SG3 8.3.1 P.837-7 Rp rows"
+    },
+    {
+     "id": "p above annual probability of rain",
+     "coveredBy": "test/rain-rate.test.ts analytical zero"
+    }
+   ],
+   "outputs": 2,
+   "cases": 70,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-RAIN-P839",
+   "title": "Rain height from the 0 C isotherm height",
+   "status": "validated",
+   "method": "ITU-R P.839-4 hR = h0 + 0.36 km",
+   "domain": "any finite h0",
+   "approximations": [],
+   "unsupported": [
+    "h0 digital map lookup (caller supplies h0)"
+   ],
+   "branches": [
+    {
+     "id": "offset",
+     "coveredBy": "SG3 8.3.1 P.839-4 Rain_Height rows"
+    }
+   ],
+   "outputs": 1,
+   "cases": 8,
+   "failed": 0,
+   "uncoveredBranches": []
   },
   {
    "id": "PROP-TOTAL-P618",
@@ -6524,6 +6621,246 @@
    "domain": {}
   },
   {
+   "model": "PROP-CLOUD-P840-LN",
+   "output": "Ac",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 32,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1469945648587173e-15,
+   "meanSignedError": 4.662069341687669e-18,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r25",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "p": [
+     0.015,
+     65
+    ],
+    "mL": [
+     -3.334,
+     0
+    ],
+    "sL": [
+     0,
+     0.888
+    ],
+    "pL": [
+     0.008,
+     88.491
+    ]
+   }
+  },
+  {
+   "model": "PROP-CLOUD-P840",
+   "output": "Ac",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 28,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": 2.1946348055592284e-16,
+   "meanSignedError": 4.119968255444917e-18,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r26",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "Lred": [
+     0,
+     1.3408631499394228
+    ]
+   }
+  },
+  {
+   "model": "PROP-CLOUD-P840",
+   "output": "epsIm",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 28,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.5516272167168283e-16,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r23",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "Lred": [
+     0,
+     1.3408631499394228
+    ]
+   }
+  },
+  {
+   "model": "PROP-CLOUD-P840",
+   "output": "epsRe",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 28,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r21",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "Lred": [
+     0,
+     1.3408631499394228
+    ]
+   }
+  },
+  {
+   "model": "PROP-CLOUD-P840",
+   "output": "eta",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 28,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.7233681498197424e-16,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r23",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "Lred": [
+     0,
+     1.3408631499394228
+    ]
+   }
+  },
+  {
+   "model": "PROP-CLOUD-P840",
+   "output": "KL",
+   "unit": "dB/(kg/m2)",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 32,
+   "distinctInputs": 28,
+   "passed": 32,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.840-9 A_Clouds:r21",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {
+    "f": [
+     6,
+     45
+    ],
+    "el": [
+     15,
+     90
+    ],
+    "Lred": [
+     0,
+     1.3408631499394228
+    ]
+   }
+  },
+  {
    "model": "PROP-DEPOL-P618",
    "output": "CA",
    "unit": "dB",
@@ -8682,6 +9019,258 @@
    }
   },
   {
+   "model": "PROP-RAIN-P837",
+   "output": "P0annual",
+   "unit": "%",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 35,
+   "distinctInputs": 35,
+   "passed": 35,
+   "failed": 0,
+   "maxAbsError": 6.217248937900877e-15,
+   "maxRelError": 2.2627881964856824e-15,
+   "meanSignedError": -9.198990775465584e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.837-7 Rp:r37",
+   "errorPercentiles": {
+    "p50": 2.4424906541753444e-15,
+    "p95": 6.217248937900877e-15,
+    "max": 6.217248937900877e-15
+   },
+   "domain": {
+    "p": [
+     0.01,
+     0.35
+    ],
+    "mt01": [
+     20.3420240000003,
+     152.763416
+    ],
+    "mt02": [
+     15.2622960000001,
+     149.898704000001
+    ],
+    "mt03": [
+     11.2070400000002,
+     221.929184000001
+    ],
+    "mt04": [
+     6.148592,
+     263.519096000001
+    ],
+    "mt05": [
+     6.2422652,
+     211.805984
+    ],
+    "mt06": [
+     1.6069328,
+     214.53676
+    ],
+    "mt07": [
+     0.899729199999999,
+     202.382688000002
+    ],
+    "mt08": [
+     2.5183316,
+     194.549632000001
+    ],
+    "mt09": [
+     15.2594936,
+     221.88794
+    ],
+    "mt10": [
+     22.8652720000005,
+     268.214608
+    ],
+    "mt11": [
+     2.54609600000001,
+     282.333768
+    ],
+    "mt12": [
+     4.38997440000007,
+     236.404568
+    ],
+    "t01": [
+     4.76207555555556,
+     25.9582781333334
+    ],
+    "t02": [
+     4.72777777777782,
+     26.4754069333334
+    ],
+    "t03": [
+     6.63464888888893,
+     26.793256
+    ],
+    "t04": [
+     8.79631555555557,
+     29.1679359111112
+    ],
+    "t05": [
+     11.9751733333334,
+     32.8467294222222
+    ],
+    "t06": [
+     14.9459022222223,
+     33.2921409777778
+    ],
+    "t07": [
+     17.1709466666667,
+     30.4438097777777
+    ],
+    "t08": [
+     16.9950977777778,
+     29.4899574222222
+    ],
+    "t09": [
+     14.5910977777778,
+     28.6042050666667
+    ],
+    "t10": [
+     11.3721066666667,
+     26.2296664
+    ],
+    "t11": [
+     7.74769777777783,
+     26.0075176
+    ],
+    "t12": [
+     5.43826666666666,
+     25.803972
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P837",
+   "output": "Rp",
+   "unit": "mm/h",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 35,
+   "distinctInputs": 35,
+   "passed": 35,
+   "failed": 0,
+   "maxAbsError": 0.00029701850959185094,
+   "maxRelError": 0.000008923206044309423,
+   "meanSignedError": 0.000004100851733263815,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.837-7 Rp:r42",
+   "errorPercentiles": {
+    "p50": 0.000020554189362087527,
+    "p95": 0.00027268888071319,
+    "max": 0.00029701850959185094
+   },
+   "domain": {
+    "p": [
+     0.01,
+     0.35
+    ],
+    "mt01": [
+     20.3420240000003,
+     152.763416
+    ],
+    "mt02": [
+     15.2622960000001,
+     149.898704000001
+    ],
+    "mt03": [
+     11.2070400000002,
+     221.929184000001
+    ],
+    "mt04": [
+     6.148592,
+     263.519096000001
+    ],
+    "mt05": [
+     6.2422652,
+     211.805984
+    ],
+    "mt06": [
+     1.6069328,
+     214.53676
+    ],
+    "mt07": [
+     0.899729199999999,
+     202.382688000002
+    ],
+    "mt08": [
+     2.5183316,
+     194.549632000001
+    ],
+    "mt09": [
+     15.2594936,
+     221.88794
+    ],
+    "mt10": [
+     22.8652720000005,
+     268.214608
+    ],
+    "mt11": [
+     2.54609600000001,
+     282.333768
+    ],
+    "mt12": [
+     4.38997440000007,
+     236.404568
+    ],
+    "t01": [
+     4.76207555555556,
+     25.9582781333334
+    ],
+    "t02": [
+     4.72777777777782,
+     26.4754069333334
+    ],
+    "t03": [
+     6.63464888888893,
+     26.793256
+    ],
+    "t04": [
+     8.79631555555557,
+     29.1679359111112
+    ],
+    "t05": [
+     11.9751733333334,
+     32.8467294222222
+    ],
+    "t06": [
+     14.9459022222223,
+     33.2921409777778
+    ],
+    "t07": [
+     17.1709466666667,
+     30.4438097777777
+    ],
+    "t08": [
+     16.9950977777778,
+     29.4899574222222
+    ],
+    "t09": [
+     14.5910977777778,
+     28.6042050666667
+    ],
+    "t10": [
+     11.3721066666667,
+     26.2296664
+    ],
+    "t11": [
+     7.74769777777783,
+     26.0075176
+    ],
+    "t12": [
+     5.43826666666666,
+     25.803972
+    ]
+   }
+  },
+  {
    "model": "PROP-RAIN-P838",
    "output": "alpha",
    "unit": "1",
@@ -8972,6 +9561,36 @@
     "tau": [
      0,
      90
+    ]
+   }
+  },
+  {
+   "model": "PROP-RAIN-P839",
+   "output": "hR",
+   "unit": "km",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1"
+   ],
+   "total": 8,
+   "distinctInputs": 8,
+   "passed": 8,
+   "failed": 0,
+   "maxAbsError": 9.769962616701378e-15,
+   "maxRelError": 2.138099417852906e-15,
+   "meanSignedError": -2.3869795029440866e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.1:P.839-4 Rain_Height:r25",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 9.769962616701378e-15,
+    "max": 9.769962616701378e-15
+   },
+   "domain": {
+    "h0": [
+     2.09273333333333,
+     4.89820404444444
     ]
    }
   },

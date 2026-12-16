@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-61 entries.
+64 entries.
 
 ## rapp-1991
 
@@ -736,6 +736,45 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
 - Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
 - Rows: `ebN0Db`
+
+## itu-r-p840-9
+
+- Title: Recommendation ITU-R P.840-9, Attenuation due to clouds and fog
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.840-9 (08/2023)
+- Year: 2023
+- URL: https://www.itu.int/rec/R-REC-P.840/en
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - Annex 1 sections 2 and 3, eq. (2)-(16): liquid water permittivity, K_L, cloud attenuation, log-normal statistic
+- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`
+
+## itu-r-p837-8
+
+- Title: Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.837-8 (09/2025)
+- Year: 2025
+- URL: https://www.itu.int/rec/R-REC-P.837/en
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - Annex 1 steps 1 to 8: rainfall rate exceeded for p% of an average year from monthly rainfall and temperature
+- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`
+
+## itu-r-p839-4
+
+- Title: Recommendation ITU-R P.839-4, Rain height model for prediction methods
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.839-4 (09/2013)
+- Year: 2013
+- URL: https://www.itu.int/rec/R-REC-P.839/en
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - recommends 2: rain height = mean annual 0 C isotherm height + 0.36 km
+- Rows: `rainHeightKmP839`
 
 ## itu-r-s1528-1
 

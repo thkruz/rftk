@@ -13694,7 +13694,7 @@
       "id": "PROP-CLOUD-01",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Cloud attenuation",
+      "quantity": "Cloud attenuation: digital map lookup of L_red(p), m_L, sigma_L, P_L",
       "units": null,
       "source": {
         "publication": "P.840-9",
@@ -13709,14 +13709,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Not implemented in rftk.",
-        "Implement P.840-9 (needs the L_red map)."
+        "The P.840-9 formulas are implemented (cloudAttenuationP840, cloudAttenuationLogNormalP840) with the map values as caller inputs.",
+        "Map lookup deferred: needs the P.840-9 digital map files (L_red, m_L, sigma_L, P_L; ITU supplement archive for Recommendation P.840-9, section 4 of the Recommendation) and bilinear interpolation from P.1144."
       ],
       "deps": [],
       "auditRows": [
         "PROP-CLOUD-01"
       ],
-      "proposal": "(missing) cloud and fog attenuation",
+      "proposal": "(missing) P.840-9 digital map lookup",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -13922,7 +13922,7 @@
       "id": "PROP-RAIN-04",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "R0.01 map, rain height, station terrain",
+      "quantity": "Rain statistics map lookup: R0.01 (P.837-8 maps), 0 C isotherm height h_0 (P.839-4 H0.txt)",
       "units": null,
       "source": {
         "publication": "ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity)",
@@ -13937,13 +13937,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement P.837-7 and P.839-4 with the ITU digital maps and official test values (SG3 ValEx)."
+        "rainRateExceededP837, rainRateMonthlyModelP837 and rainHeightKmP839 are implemented with the map values as caller inputs.",
+        "Map lookup deferred: needs P-REC-P.837-8-Maps.zip (inside the P.837-8 supplement archive) with MT_ii and the P.1510 monthly temperature maps, and R-REC-P.839-4-201309-I!!ZIP-E.zip (H0.txt); bilinear interpolation per P.1144 Annex 1."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-04"
       ],
-      "proposal": "propagation/climate (digital-map loaders; needs the ITU data files)",
+      "proposal": "(missing) rain map lookups",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -14239,6 +14240,354 @@
         "Thresholds hold for the 1 to 70 GHz and 70 to 86 GHz ranges alike; the band moves only the 48 and 120 degree edges, which the diagnostic does not use.",
         "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
         "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cloudWaterPermittivityP840",
+      "kind": "export",
+      "export": "cloudWaterPermittivityP840",
+      "module": "src/propagation/cloud.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double-Debye permittivity of liquid water, epsilon, epsilon, eta",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.840-9",
+        "revision": "P.840-9",
+        "section": "Annex 1 section 2, double-Debye model",
+        "equation": "Eqs. (2)-(9)",
+        "refId": "itu-r-p840-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "statistical row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.840-9 A_Clouds columns H, I, J at 6, 15, 30 and 45 GHz",
+          "independent": true,
+          "describe": [
+            "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "1 to 1000 GHz as published; any temperature the equations accept",
+      "testedDomain": "workbook rows at 6, 15, 30 and 45 GHz, T = 273.75 K only",
+      "limitations": [
+        "Temperature other than 273.75 K is not tested against published values."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cloudMassAbsorptionKLP840",
+      "kind": "export",
+      "export": "cloudMassAbsorptionKLP840",
+      "module": "src/propagation/cloud.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cloud liquid water mass absorption coefficient K_L",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.840-9",
+        "revision": "P.840-9",
+        "section": "Annex 1 section 2, K_L fit",
+        "equation": "Eqs. (10)-(12)",
+        "refId": "itu-r-p840-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "statistical row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.840-9 A_Clouds column K",
+          "independent": true,
+          "describe": [
+            "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "1 to 200 GHz (throws outside)",
+      "testedDomain": "workbook rows at 6, 15, 30 and 45 GHz",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "cloudAttenuationP840",
+      "kind": "export",
+      "export": "cloudAttenuationP840",
+      "module": "src/propagation/cloud.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Slant-path cloud attenuation from L_red(p)",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.840-9",
+        "revision": "P.840-9",
+        "section": "Annex 1 section 3, slant-path attenuation",
+        "equation": "Eqs. (11) and (13)",
+        "refId": "itu-r-p840-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "statistical row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.840-9 A_Clouds column M with sheet L_red",
+          "independent": true,
+          "describe": [
+            "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [
+        "cloudMassAbsorptionKLP840"
+      ],
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "1 to 200 GHz, elevation 5 to 90 degrees (throws outside)",
+      "testedDomain": "workbook rows at 6, 15, 30, 45 GHz, elevation 15 to 90 degrees",
+      "limitations": [
+        "L_red(p) must come from the P.840-9 digital maps; the map lookup is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cloudAttenuationLogNormalP840",
+      "kind": "export",
+      "export": "cloudAttenuationLogNormalP840",
+      "module": "src/propagation/cloud.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cloud attenuation from the log-normal statistic",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.840-9",
+        "revision": "P.840-9",
+        "section": "Annex 1 section 3, log-normal statistic",
+        "equation": "Eqs. (14)-(16)",
+        "refId": "itu-r-p840-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "log-normal row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.840-9 A_Clouds columns T to Z, including the inverse-Q term",
+          "independent": true,
+          "describe": [
+            "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "log-normal attenuation is zero when p is not below P_L",
+          "class": "analytical",
+          "origin": "eq. (15) is defined as zero for p >= P_L",
+          "independent": true,
+          "describe": [
+            "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [
+        "cloudAttenuationP840"
+      ],
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "1 to 200 GHz, elevation 5 to 90 degrees, 0 < p < 100 %",
+      "testedDomain": "workbook rows at 6 to 45 GHz, p and P_L as printed",
+      "limitations": [
+        "m_L, sigma_L, P_L come from the P.840-9 digital maps; the lookup is not implemented. The note that the attenuation is zero when P_L <= 0.02 % at any surrounding grid point is a map-lookup rule and is not applied here."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rainHeightKmP839",
+      "kind": "export",
+      "export": "rainHeightKmP839",
+      "module": "src/propagation/rain-height.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean annual rain height h_R = h_0 + 0.36 km",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.839-4",
+        "revision": "P.839-4",
+        "section": "recommends 2",
+        "equation": "h_R = h_0 + 0.36",
+        "refId": "itu-r-p839-4"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/cloud.test.ts",
+          "testName": "rain height row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.839-4 Rain_Height column G with sheet h_0",
+          "independent": true,
+          "describe": [
+            "P.839-4 rain height against SG3 ValEx rev 8.3.1 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "any finite h_0",
+      "testedDomain": "eight workbook sites, h_0 from 0 to about 5 km",
+      "limitations": [
+        "h_0 must come from the P.839-4 map file H0.txt with bilinear interpolation; the lookup is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rainRateMonthlyModelP837",
+      "kind": "export",
+      "export": "rainRateMonthlyModelP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Monthly probability of rain, rain-rate scale and annual probability of rain",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.837-8",
+        "revision": "P.837-8",
+        "section": "Annex 1 steps 1 to 5",
+        "equation": "r_ii, P0_ii with 70 % cap, P0 annual",
+        "refId": "itu-r-p837-8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-rate.test.ts",
+          "testName": "row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.837-7 Rp column AP (annual probability of rain)",
+          "independent": true,
+          "describe": [
+            "P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-edition: equations equal in P.837-8)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14, rel 1e-10",
+        "justification": "Closed-form equations evaluated in IEEE double by Excel and V8: a handful of exp and divide operations, rounding of order 1e-16, margin of six orders."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "monthly rainfall >= 0, any finite temperature",
+      "testedDomain": "35 workbook sites, p0 annual 0.5 to 20 %",
+      "limitations": [
+        "Monthly rainfall and temperature must come from the P.837 and P.1510 maps; the lookup is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rainRateExceededP837",
+      "kind": "export",
+      "export": "rainRateExceededP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rainfall rate R_p exceeded for p% of an average year",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.837-8",
+        "revision": "P.837-8",
+        "section": "Annex 1 steps 5 to 8",
+        "equation": "P(R > R_p) = sum N_ii P_ii / 365.25 = p",
+        "refId": "itu-r-p837-8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-rate.test.ts",
+          "testName": "row %i",
+          "class": "published",
+          "origin": "SG3 ValEx P.837-7 Rp column AQ",
+          "independent": true,
+          "describe": [
+            "P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-edition: equations equal in P.837-8)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-rate.test.ts",
+          "testName": "returns zero when p is not below the annual probability of rain",
+          "class": "analytical",
+          "origin": "step 6: R_p = 0 when p exceeds P0 annual",
+          "independent": true,
+          "describe": [
+            "P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-edition: equations equal in P.837-8)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 2e-5 on R_p (monthly model: abs 1e-14, rel 1e-10)",
+        "justification": "The workbook stops its bisection at 1e-5 relative error in P; divided by the measured minimum slope |d ln P / d ln R| of 0.82 over the rows this bounds the difference in R_p at 1.22e-5; 2e-5 keeps a margin. Measured maximum difference 8.9e-6."
+      },
+      "gaps": [],
+      "deps": [
+        "rainRateMonthlyModelP837"
+      ],
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "0 < p <= 100 %",
+      "testedDomain": "35 workbook sites, p from 0.001 to 1 %",
+      "limitations": [
+        "Verified against P.837-7 workbook values; the P.837-8 workbook was not available and the Annex 1 equations are unchanged in P.837-8 for these steps. The P.837-8 monthly variant (steps 8a) is not implemented. Workbook rows with p above P0 annual, rows 63 to 76 of the sheet, were not extracted."
       ],
       "defects": []
     },

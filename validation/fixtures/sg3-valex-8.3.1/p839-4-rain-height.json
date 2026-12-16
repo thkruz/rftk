@@ -1,0 +1,118 @@
+{
+ "schema": "rftk-fixture/1",
+ "meta": {
+  "sourceId": "itu-r-sg3-valex-8.3.1",
+  "edition": "CG-3M3J-13-ValEx-Rev8.3.1",
+  "sha256": "b6d3bec60105b32fa5100682cc90717724794413dedd1d00d81cfc5084904e0c",
+  "extractor": "validation/scripts/extract_valex_b2.py@1.0.0",
+  "expectedRowCount": 8,
+  "skippedRows": [],
+  "model": "PROP-RAIN-P839",
+  "method": "ITU-R P.839-4 recommends 2: hR = h0 + 0.36 km",
+  "sheet": "P.839-4 Rain_Height",
+  "edition_match": "same-edition",
+  "inputs": [
+   "h0"
+  ],
+  "outputs": [
+   "hR"
+  ],
+  "note": "h0 is the interpolated map value printed by the sheet."
+ },
+ "columns": [
+  {
+   "key": "lat",
+   "unit": "deg",
+   "column": "C"
+  },
+  {
+   "key": "lon",
+   "unit": "deg",
+   "column": "D"
+  },
+  {
+   "key": "h0",
+   "unit": "km",
+   "column": "F"
+  },
+  {
+   "key": "hR",
+   "unit": "km",
+   "column": "G"
+  }
+ ],
+ "rows": [
+  {
+   "sourceRow": 22,
+   "values": {
+    "lat": 3.133,
+    "lon": 101.7,
+    "h0": 4.5979744,
+    "hR": 4.9579744
+   }
+  },
+  {
+   "sourceRow": 23,
+   "values": {
+    "lat": 22.9,
+    "lon": -43.23,
+    "h0": 3.79877866666667,
+    "hR": 4.15877866666667
+   }
+  },
+  {
+   "sourceRow": 24,
+   "values": {
+    "lat": 23.0,
+    "lon": 30.0,
+    "h0": 4.168,
+    "hR": 4.528
+   }
+  },
+  {
+   "sourceRow": 25,
+   "values": {
+    "lat": 25.78,
+    "lon": -80.22,
+    "h0": 4.20946133333333,
+    "hR": 4.56946133333334
+   }
+  },
+  {
+   "sourceRow": 26,
+   "values": {
+    "lat": 28.717,
+    "lon": 77.3,
+    "h0": 4.89820404444444,
+    "hR": 5.25820404444445
+   }
+  },
+  {
+   "sourceRow": 27,
+   "values": {
+    "lat": 33.94,
+    "lon": 18.43,
+    "h0": 2.20330275555556,
+    "hR": 2.56330275555556
+   }
+  },
+  {
+   "sourceRow": 28,
+   "values": {
+    "lat": 41.9,
+    "lon": 12.49,
+    "h0": 2.68749333333333,
+    "hR": 3.04749333333333
+   }
+  },
+  {
+   "sourceRow": 29,
+   "values": {
+    "lat": 51.5,
+    "lon": -0.14,
+    "h0": 2.09273333333333,
+    "hR": 2.45273333333333
+   }
+  }
+ ]
+}
