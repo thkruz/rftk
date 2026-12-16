@@ -13,6 +13,8 @@ use rftk_dsp::plan::Config;
 use rftk_dsp::spectrum::SpectrumFrame;
 use rftk_dsp::window::Window;
 use rftk_dsp::wire;
+mod owned;
+use owned::Owned;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 
@@ -45,7 +47,7 @@ pub struct SpectrumOut {
     pub frames_averaged: u32,
     pub warmup: bool,
     pub center_frequency_hz: Option<f64>,
-    pub dbfs: Float32Array,
+    pub dbfs: Owned<f32>,
 }
 
 fn err(e: rftk_dsp::error::DspError) -> Error {
@@ -170,7 +172,7 @@ impl NativePipeline {
 
     /// Segment records as little-endian u64 words, `wire::SEGMENT_WORDS` per record.
     #[napi]
-    pub fn segments(&self) -> Result<Buffer> {
+    pub fn segments(&self) -> Result<Owned<u8>> {
         let g = self
             .inner
             .lock()
@@ -180,12 +182,12 @@ impl NativePipeline {
             .as_ref()
             .ok_or_else(|| Error::from_reason("Disposed: pipeline is disposed"))?;
         let words: Vec<u64> = p.segments().iter().flat_map(wire::encode_segment).collect();
-        Ok(Buffer::from(wire::words_to_bytes(&words)))
+        Ok(Owned(wire::words_to_bytes(&words)))
     }
 
     /// Counters as `wire::COUNTER_WORDS` little-endian u64 words.
     #[napi]
-    pub fn counters(&self) -> Result<Buffer> {
+    pub fn counters(&self) -> Result<Owned<u8>> {
         let g = self
             .inner
             .lock()
@@ -194,14 +196,14 @@ impl NativePipeline {
             .pipe
             .as_ref()
             .ok_or_else(|| Error::from_reason("Disposed: pipeline is disposed"))?;
-        Ok(Buffer::from(wire::words_to_bytes(&wire::encode_counters(
+        Ok(Owned(wire::words_to_bytes(&wire::encode_counters(
             &p.counters(),
         ))))
     }
 
     /// End report as `wire::END_WORDS` words; the first is 0 when no end event was seen.
     #[napi]
-    pub fn end_report(&self) -> Result<Buffer> {
+    pub fn end_report(&self) -> Result<Owned<u8>> {
         let g = self
             .inner
             .lock()
@@ -210,7 +212,7 @@ impl NativePipeline {
             .pipe
             .as_ref()
             .ok_or_else(|| Error::from_reason("Disposed: pipeline is disposed"))?;
-        Ok(Buffer::from(wire::words_to_bytes(&wire::encode_end(
+        Ok(Owned(wire::words_to_bytes(&wire::encode_end(
             p.end_report(),
         ))))
     }
@@ -241,18 +243,18 @@ impl NativePipeline {
                 frames_averaged: f.frames_averaged,
                 warmup: f.warmup,
                 center_frequency_hz: f.center_frequency_hz,
-                dbfs: Float32Array::new(f.dbfs),
+                dbfs: Owned(f.dbfs),
             })
             .collect())
     }
 
     #[napi]
-    pub fn decimated(&self) -> Result<Float32Array> {
+    pub fn decimated(&self) -> Result<Owned<f32>> {
         let g = self
             .inner
             .lock()
             .map_err(|_| Error::from_reason("InternalError: pipeline lock poisoned"))?;
-        Ok(Float32Array::new(
+        Ok(Owned(
             g.pipe
                 .as_ref()
                 .map(|p| p.captured().to_vec())
@@ -295,7 +297,7 @@ pub fn build_info() -> String {
 
 /// Wire bytes to full-scale f32 (format tables).
 #[napi]
-pub fn convert(format: String, data: Buffer) -> Result<Float32Array> {
+pub fn convert(format: String, data: Buffer) -> Result<Owned<f32>> {
     let f = Format::parse(&format).map_err(err)?;
     if data.is_empty() || !data.len().is_multiple_of(f.component_bytes()) {
         return Err(Error::from_reason(
@@ -304,19 +306,19 @@ pub fn convert(format: String, data: Buffer) -> Result<Float32Array> {
     }
     let mut dst = vec![0f32; data.len() / f.component_bytes()];
     convert_wire(f, &data, &mut dst);
-    Ok(Float32Array::new(dst))
+    Ok(Owned(dst))
 }
 
 /// Tone frequency estimate (joint-ml) over interleaved f32 IQ; returns `[f.., ampRe.., ampIm.., iterations, converged]`.
 #[napi]
-pub fn estimate_tones(iq: Float32Array, count: u32) -> Result<Float64Array> {
+pub fn estimate_tones(iq: Float32Array, count: u32) -> Result<Owned<f64>> {
     let est = rftk_dsp::estimator::estimate_tones(&iq, count as usize).map_err(err)?;
-    Ok(Float64Array::new(est.pack()))
+    Ok(Owned(est.pack()))
 }
 
 /// Signal measurement (see `rftk_dsp::measure::measure`) over interleaved f32 IQ and flat f64 parameters.
 #[napi]
-pub fn measure(kind: u32, iq: Float32Array, params: Float64Array) -> Result<Float64Array> {
+pub fn measure(kind: u32, iq: Float32Array, params: Float64Array) -> Result<Owned<f64>> {
     let v = rftk_dsp::measure::measure(kind, &iq, &params).map_err(err)?;
-    Ok(Float64Array::new(v))
+    Ok(Owned(v))
 }
