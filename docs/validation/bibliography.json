@@ -1679,6 +1679,26 @@
         }
       ],
       "notes": "Equations read from page images. Eq. (41) prints its logarithmic special case as x = 1 with a log of unstated base; the case belongs at x = -1 and is the natural logarithm. The x != -1 branch is printed correctly. The page prints no numeric worked example."
+    },
+    {
+      "id": "adi-an1386",
+      "type": "report",
+      "title": "Understanding Phase Noise Needs and Choices in Signal Generation",
+      "authors": [
+        "Analog Devices"
+      ],
+      "edition": "Application Note AN-1386 Rev. 0",
+      "year": 2016,
+      "url": "https://www.analog.com/media/en/technical-documentation/application-notes/AN-1386.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "page 9, Analog Input, right column (no equation number)",
+          "used": "uncorrelated portions add in power: sigma_OUT(w) ~ sigma_IN(w) + eps_c(w) + eps_s(w), a linear sum of spectral densities"
+        }
+      ],
+      "notes": "Rendered page read 2026-12-16. The page prints the linear sum only; the dBc/Hz conversion is the dB definition. Year from the revision history (Rev. 0, 6/16)."
     }
   ]
 }

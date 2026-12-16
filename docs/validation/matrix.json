@@ -10741,11 +10741,11 @@
       "quantity": "Power sum of independent phase-noise levels, dBc/Hz",
       "units": "Hz",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13); independent noise spectral densities add (power sum)",
+        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13); independent noise spectral densities add (power sum); Analog Devices AN-1386 Rev. 0, page 9, Analog Input, right column: uncorrelated portions add in power (linear sum of spectral densities)",
         "revision": "NIST SP 250-90 (2007)",
         "section": "eq. (4) definition of L(f) as a density",
         "equation": null,
-        "sourceException": "sum of independent spectral densities in linear units, converted back to dB; no source prints the dBc/Hz form",
+        "sourceException": "the page prints the linear power sum only; the conversion from and back to dBc/Hz is the definition of the decibel",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise",
         "refId": "nist-sp250-90"
