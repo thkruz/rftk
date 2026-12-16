@@ -137,7 +137,7 @@
         "equivalent-height approximation; h0 interpolated linearly on a 0.5 GHz grid"
       ],
       "unsupported": [
-        "Annex 2 statistical method (needs P.2145 maps)",
+        "Annex 2 Weibull approximation (section 2.4)",
         "elevation < 5 deg"
       ],
       "branches": [
@@ -152,6 +152,43 @@
         {
           "id": "C and Ku band",
           "coveredBy": ""
+        }
+      ]
+    },
+    {
+      "id": "PROP-GAS-P676-A2-STAT",
+      "title": "Statistical slant-path gaseous attenuation from surface statistics and P.2145-0 maps",
+      "status": "partially-validated",
+      "method": "ITU-R P.676-13 Annex 2 sections 1.2 and 2.3 (eq 32-34, 40-41); ITU-R P.2145-0 sections 2.1 and 2.2 map interpolation with height scaling",
+      "domain": "1-350 GHz, 5-90 deg; validated 14.5-94 GHz, 20-90 deg, p 0.01-10 % (ValEx), annual maps at 17 sites",
+      "approximations": [
+        "Annex 2 equivalent-height approximation; coefficients interpolated linearly on a 0.5 GHz grid",
+        "Mean and p-exceedance surface values and the site height are caller inputs (P.2145-0 maps or local data; P.1511 not implemented)"
+      ],
+      "unsupported": [
+        "Weibull approximation (Annex 2 section 2.4)",
+        "monthly P.2145-0 maps are untested (same code path)"
+      ],
+      "branches": [
+        {
+          "id": "annual statistics, equations 32-34 and 40-41",
+          "coveredBy": "SG3 A_Gas_A2_STAT case 1 (77 rows) to 1.5e-14"
+        },
+        {
+          "id": "monthly statistics, equations",
+          "coveredBy": "SG3 A_Gas_A2_STAT case 2 (77 rows); h_o-dependent outputs only to the workbook's own 1.7e-10 inconsistency"
+        },
+        {
+          "id": "P.2145-0 annual maps, height scaling and CCDF interpolation",
+          "coveredBy": "SG3 P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (79 rows, 4 quantities) to 5e-15"
+        },
+        {
+          "id": "P.2145-0 monthly maps",
+          "coveredBy": ""
+        },
+        {
+          "id": "frequencies above 94 GHz and elevation below 20 deg",
+          "coveredBy": "h_o and K_V against the 40-digit reference only"
         }
       ]
     },
@@ -555,6 +592,28 @@
         {
           "id": "worst month",
           "coveredBy": "validation/reference/p618-b1.py only; no workbook row"
+        }
+      ]
+    },
+    {
+      "id": "PROP-SCINT-SHALLOW-P618",
+      "title": "Shallow fading between the 25 dB deep-fade end point and the 5 degree scintillation fade",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.4.3, eq 57-64, with ITU-R P.834-9 eq 13-14 apparent elevation",
+      "domain": "4-45 GHz, 0.01-50 %, station altitude 0-3 km, theta_1 <= apparent elevation <= theta_2; validated at three ValEx sites (14.5 and 20 GHz, average year) and 119 reference cases",
+      "approximations": [
+        "Apparent elevation is derived with the P.834-9 explicit fit (eq 14), valid to 10 deg",
+        "pL (P.453), C0, N_wet and the station altitude are caller inputs"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "average year",
+          "coveredBy": "SG3 8.3.0 A_Scint_Shallow rows and the mpmath reference"
+        },
+        {
+          "id": "worst month",
+          "coveredBy": "validation/reference/p618-scint-shallow.py only; no workbook row"
         }
       ]
     },

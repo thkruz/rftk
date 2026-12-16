@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 2eefa38, 2026-12-16T23:11:21.302Z, Node v24.22.1. 11171 recorded checks.
+Version 0.0.0-development, revision 7963abc-dirty, 2026-12-16T23:13:15.386Z, Node v24.22.1. 11765 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -15,7 +15,8 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-RAIN-P618 | partially-validated | ITU-R P.618-14 section 2.2.1.1 | 9 | 576 | 0 | elevation < 5 deg curved-Earth slant length, elevation < 25 deg beta term | P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR); frequency scaling, site diversity |
 | PROP-GAS-P676-SPECIFIC | validated | ITU-R P.676-13 Annex 1 eq. 1-9 | 7 | 1080 | 0 | none | none |
 | PROP-GAS-P676-A1-SLANT | validated | ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453 | 15 | 7388 | 0 | none | negative apparent elevation (section 2.2.2); seasonal/latitude P.835 profiles |
-| PROP-GAS-P676-A2-INST | partially-validated | ITU-R P.676-13 Annex 2 sections 1.1 and 2.1 | 9 | 90 | 0 | h0 interpolated between nodes, C and Ku band | Annex 2 statistical method (needs P.2145 maps); elevation < 5 deg |
+| PROP-GAS-P676-A2-INST | partially-validated | ITU-R P.676-13 Annex 2 sections 1.1 and 2.1 | 9 | 90 | 0 | h0 interpolated between nodes, C and Ku band | Annex 2 Weibull approximation (section 2.4); elevation < 5 deg |
+| PROP-GAS-P676-A2-STAT | partially-validated | ITU-R P.676-13 Annex 2 sections 1.2 and 2.3 (eq 32-34, 40-41); ITU-R P.2145-0 sections 2.1 and 2.2 map interpolation with height scaling | 0 | 0 | 0 | P.2145-0 monthly maps | Weibull approximation (Annex 2 section 2.4); monthly P.2145-0 maps are untested (same code path) |
 | FUND-FSPL | validated | 20 log10(4 pi d f / c) | 1 | 1 | 0 | none | none |
 | FUND-MISMATCH | validated | lossless line, resistive load | 3 | 3 | 0 | none | complex loads; lossy lines |
 | NOISE-THERMAL | validated | SI exact k | 2 | 2 | 0 | none | quantum noise correction |
@@ -35,6 +36,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-TOTAL-P618 | validated | ITU-R P.618-14 section 2.5, eq 65-66 | 1 | 68 | 0 | none | none |
 | PROP-DEPOL-P618 | validated | ITU-R P.618-14 section 4.1, eq 71-78 | 9 | 504 | 0 | none | none |
 | PROP-SCINT-DEEP-P618 | validated | ITU-R P.618-14 section 2.4.2, eq 50-56 | 3 | 162 | 0 | none | none |
+| PROP-SCINT-SHALLOW-P618 | validated | ITU-R P.618-14 section 2.4.3, eq 57-64, with ITU-R P.834-9 eq 13-14 apparent elevation | 11 | 594 | 0 | none | none |
 | LINK-AVAIL-P618 | validated | ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p | 1 | 60 | 0 | none | none |
 
 ## Outputs
@@ -352,6 +354,17 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-SCINT-P618 | sigma | dB | 48 | 48 | 48 | 0 | 3.61e-16 | 3.37e-15 | 1.91e-17 | 3.61e-16 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | sigmaRef | dB | 48 | 48 | 48 | 0 | 3.99e-17 | 3.44e-15 | 8.67e-19 | 3.99e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | x | 1 | 48 | 48 | 48 | 0 | 4.86e-17 | 4.31e-15 | 3.06e-18 | 4.86e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
+| PROP-SCINT-SHALLOW-P618 | A1p | dB/mrad | 54 | 54 | 54 | 0 | 3.18e-11 | 2.17e-11 | -1.56e-11 | 3.18e-11 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | A2 | dB | 54 | 54 | 54 | 0 | 7.11e-15 | 1.82e-15 | 1.52e-15 | 7.11e-15 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | A2p | dB/mrad | 54 | 54 | 54 | 0 | 4.16e-16 | 3.10e-15 | 3.93e-17 | 4.16e-16 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | alpha | 1/mrad | 54 | 54 | 54 | 0 | 1.27e-12 | 2.17e-11 | -6.25e-13 | 1.27e-12 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | As | dB | 54 | 54 | 54 | 0 | 8.67e-11 | 1.29e-11 | -1.78e-11 | 7.35e-11 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | beta | 1/mrad2 | 54 | 54 | 54 | 0 | 3.00e-14 | 2.04e-10 | 1.39e-14 | 3.00e-14 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | dxdtheta | 1/rad | 54 | 54 | 54 | 0 | 5.03e-17 | 4.43e-15 | -4.60e-17 | 5.03e-17 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | gamma | 1/mrad3 | 54 | 54 | 54 | 0 | 3.29e-15 | 4.37e-9 | -5.00e-16 | 3.29e-15 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | theta | deg | 54 | 54 | 54 | 0 | 6.22e-15 | 2.59e-15 | -1.34e-16 | 5.33e-15 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | theta1 | mrad | 54 | 54 | 54 | 0 | 7.11e-14 | 2.03e-15 | 3.75e-15 | 7.11e-14 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
+| PROP-SCINT-SHALLOW-P618 | theta2 | mrad | 54 | 54 | 54 | 0 | 0 | 0 | 0 | 0 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; el0 0.4995..4.992; p 0.01..1; D 1..1; eta 0.65..0.65; C0 76..82 |
 | PROP-TOTAL-P618 | AT | dB | 68 | 68 | 68 | 0 | 7.11e-15 | 2.16e-16 | 3.71e-16 | 3.55e-15 | published-vector | p 0.001..50; AG 0.1353..1.66; AC 0.01275..0.2536; AR 0..43.01; AS 0.0002678..1.8 |
 
 ## Physical model validity

@@ -1,0 +1,170 @@
+/**
+ * Statistical slant-path gaseous attenuation, ITU-R P.676-13 (08/2022) Annex 2.
+ *
+ * - Section 1.2 (eq. 32-34): oxygen attenuation not exceeded for p % of the time. The specific attenuation is taken at
+ *   the mean surface conditions and the equivalent height (eq. 31) at the p-exceedance surface conditions.
+ * - Section 2.3 (eq. 40-41): water vapour attenuation from the integrated water vapour content V_s(p) and the
+ *   coefficient K_V of the data file Part 2, taken at the mean surface conditions.
+ *
+ * The statistics themselves (mean and p-exceedance surface pressure, temperature and water vapour density, and V_s(p))
+ * are inputs; ITU-R P.2145-0 gives them as digital maps (see `surfaceStatisticP2145` in `itu-maps-p2145`). Section 2.4
+ * (Weibull approximation, eq. 42-43) is not implemented here.
+ */
+import { DEG_TO_RAD } from '../core/constants';
+import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
+import { P676_ANNEX2_ELEVATION_RANGE_DEG, P676_ANNEX2_FREQUENCY_RANGE_GHZ, specificGasAttenuationP676, vapourPressureHPa } from './gas';
+import { OXYGEN_H0_COEFFICIENTS, WATER_VAPOUR_KV_COEFFICIENTS } from './p676-13-tables';
+
+/** Surface meteorological conditions at one location. */
+export interface SurfaceConditionsP676 {
+  /** Total (barometric) surface pressure, hPa. */
+  pressureHPa: number;
+  /** Surface temperature, K. */
+  temperatureK: number;
+  /** Surface water vapour density, g/m3. */
+  waterVapourDensityGm3: number;
+}
+
+export interface OxygenStatisticalAnnex2Input {
+  frequencyGHz: number;
+  /** Elevation angle, degrees, [5, 90]. */
+  elevationDeg: number;
+  /** Annual or monthly mean surface values (P.2145-0 mean maps). */
+  mean: SurfaceConditionsP676;
+  /** Surface values at the exceedance probability p (P.2145-0 CCDF maps). */
+  atExceedance: SurfaceConditionsP676;
+}
+
+export interface OxygenStatisticalAnnex2Result {
+  attenuationDb: number;
+  zenithDb: number;
+  /** gamma_o at the mean conditions, dB/km (eq. 33). */
+  specificDbPerKm: number;
+  /** h_o at the p-exceedance conditions, km (eq. 34). */
+  equivalentHeightKm: number;
+}
+
+export interface WaterVapourStatisticalAnnex2Input {
+  frequencyGHz: number;
+  /** Elevation angle, degrees, [5, 90]. */
+  elevationDeg: number;
+  /** Mean surface values. Only water vapour density, temperature and pressure enter K_V (eq. 41). */
+  mean: SurfaceConditionsP676;
+  /** Integrated water vapour content exceeded for p % of the time, kg/m2 (equivalently mm). */
+  integratedWaterVapourKgM2: number;
+}
+
+export interface WaterVapourStatisticalAnnex2Result {
+  attenuationDb: number;
+  zenithDb: number;
+  /** K_V, dB per (kg/m2) at zenith (eq. 41). */
+  kv: number;
+}
+
+export interface GasStatisticalAnnex2Input {
+  frequencyGHz: number;
+  elevationDeg: number;
+  mean: SurfaceConditionsP676;
+  atExceedance: SurfaceConditionsP676;
+  integratedWaterVapourKgM2: number;
+}
+
+export interface GasStatisticalAnnex2Result {
+  /** Oxygen plus water vapour, dB. */
+  attenuationDb: number;
+  oxygen: OxygenStatisticalAnnex2Result;
+  waterVapour: WaterVapourStatisticalAnnex2Result;
+}
+
+/** Linear interpolation of a frequency-keyed coefficient table (rows: f, then n coefficients) at f. */
+function interpolateCoefficients(table: readonly (readonly number[])[], f: number, n: number): number[] {
+  let lo = 0;
+  let hi = table.length - 1;
+  const first = table[0] as readonly number[];
+  if (f <= (first[0] as number)) return first.slice(1, 1 + n);
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if ((table[mid] as readonly number[])[0]! <= f) lo = mid;
+    else hi = mid;
+  }
+  const a = table[lo] as readonly number[];
+  const b = table[hi] as readonly number[];
+  const w = (f - (a[0] as number)) / ((b[0] as number) - (a[0] as number));
+  const out: number[] = [];
+  for (let k = 1; k <= n; k++) out.push((a[k] as number) + w * ((b[k] as number) - (a[k] as number)));
+  return out;
+}
+
+function checkCommon(frequencyGHz: number, elevationDeg: number): number {
+  requireRange('frequencyGHz', frequencyGHz, ...P676_ANNEX2_FREQUENCY_RANGE_GHZ, 'GHz');
+  requireRange('elevationDeg', elevationDeg, ...P676_ANNEX2_ELEVATION_RANGE_DEG, 'deg');
+  return Math.sin(elevationDeg * DEG_TO_RAD);
+}
+
+function checkSurface(name: string, s: SurfaceConditionsP676): void {
+  requirePositive(`${name}.pressureHPa`, s.pressureHPa, 'hPa');
+  requirePositive(`${name}.temperatureK`, s.temperatureK, 'K');
+  requireNonNegative(`${name}.waterVapourDensityGm3`, s.waterVapourDensityGm3, 'g/m3');
+}
+
+/**
+ * P.676-13 Annex 2 section 1.2 (eq. 32-34): oxygen attenuation exceeded for p % of the time.
+ * A_o = gamma_o(f, mean p_s, mean T_s, mean e_s) * h_o(f, P_s(p), T_s(p), rho_ws(p)) / sin(theta), with
+ * e_s = rho_ws T_s / 216.7 and the dry pressure p_s = P_s - e_s (eq. 33), and h_o from eq. 31 with the Part 1
+ * coefficients linearly interpolated in frequency (eq. 34).
+ */
+export function oxygenStatisticalAttenuationP676Annex2(input: OxygenStatisticalAnnex2Input): OxygenStatisticalAnnex2Result {
+  const s = checkCommon(input.frequencyGHz, input.elevationDeg);
+  checkSurface('mean', input.mean);
+  checkSurface('atExceedance', input.atExceedance);
+  const m = input.mean;
+  const eMean = vapourPressureHPa(m.waterVapourDensityGm3, m.temperatureK);
+  const dryMean = m.pressureHPa - eMean;
+  if (!(dryMean >= 0)) throw new RftkDomainError('mean vapour pressure exceeds mean surface pressure');
+  const g = specificGasAttenuationP676({
+    frequencyGHz: input.frequencyGHz,
+    dryPressureHPa: dryMean,
+    temperatureK: m.temperatureK,
+    waterVapourDensityGm3: m.waterVapourDensityGm3,
+  });
+  const [a0, b0, c0, d0] = interpolateCoefficients(OXYGEN_H0_COEFFICIENTS, input.frequencyGHz, 4) as [number, number, number, number];
+  const q = input.atExceedance;
+  const h0 = a0 + b0 * q.temperatureK + c0 * q.pressureHPa + d0 * q.waterVapourDensityGm3;
+  const zenith = g.oxygenDbPerKm * h0;
+  requireFinite('attenuation', zenith);
+  return { attenuationDb: zenith / s, zenithDb: zenith, specificDbPerKm: g.oxygenDbPerKm, equivalentHeightKm: h0 };
+}
+
+/**
+ * P.676-13 Annex 2 section 2.3 (eq. 40-41): water vapour attenuation exceeded for p % of the time.
+ * A_w = K_V(f, mean P_s, mean T_s, mean rho_ws) * V_s(p) / sin(theta), with
+ * K_V = a_v + b_v rho_ws + c_v T_s + d_v P_s and the Part 2 coefficients linearly interpolated in frequency.
+ */
+export function waterVapourStatisticalAttenuationP676Annex2(input: WaterVapourStatisticalAnnex2Input): WaterVapourStatisticalAnnex2Result {
+  const s = checkCommon(input.frequencyGHz, input.elevationDeg);
+  checkSurface('mean', input.mean);
+  requireNonNegative('integratedWaterVapourKgM2', input.integratedWaterVapourKgM2, 'kg/m2');
+  const [av, bv, cv, dv] = interpolateCoefficients(WATER_VAPOUR_KV_COEFFICIENTS, input.frequencyGHz, 4) as [number, number, number, number];
+  const m = input.mean;
+  const kv = av + bv * m.waterVapourDensityGm3 + cv * m.temperatureK + dv * m.pressureHPa;
+  const zenith = kv * input.integratedWaterVapourKgM2;
+  requireFinite('attenuation', zenith);
+  return { attenuationDb: zenith / s, zenithDb: zenith, kv };
+}
+
+/** Oxygen (eq. 32-34) plus water vapour (eq. 40-41) statistical gaseous attenuation, 1-350 GHz, 5-90 deg. */
+export function slantPathGasAttenuationStatisticalP676Annex2(input: GasStatisticalAnnex2Input): GasStatisticalAnnex2Result {
+  const oxygen = oxygenStatisticalAttenuationP676Annex2({
+    frequencyGHz: input.frequencyGHz,
+    elevationDeg: input.elevationDeg,
+    mean: input.mean,
+    atExceedance: input.atExceedance,
+  });
+  const waterVapour = waterVapourStatisticalAttenuationP676Annex2({
+    frequencyGHz: input.frequencyGHz,
+    elevationDeg: input.elevationDeg,
+    mean: input.mean,
+    integratedWaterVapourKgM2: input.integratedWaterVapourKgM2,
+  });
+  return { attenuationDb: oxygen.attenuationDb + waterVapour.attenuationDb, oxygen, waterVapour };
+}
