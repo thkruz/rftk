@@ -1,0 +1,95 @@
+/**
+ * Uniform linear arrays and phased-array scan loss.
+ * Array factor: Staelin, Electromagnetics and Applications (MIT 6.013), section 10.4.4, equations 10.4.7 to 10.4.14.
+ * Scan loss: projected-aperture loss, Coupled-Oscillator Based Active-Array Antennas (JPL DESCANSO), chapter 4.
+ */
+import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
+
+const DEG = Math.PI / 180;
+
+export interface UniformLinearArrayParams {
+  /** Number of equal-amplitude elements N (integer >= 1). */
+  elementCount: number;
+  /** Element spacing a over wavelength (> 0). */
+  spacingWavelengths: number;
+  /** Excitation phase step delta between adjacent elements, rad (a phase lag of delta along the array). */
+  phaseStepRad: number;
+}
+
+function checkArray(p: UniformLinearArrayParams): void {
+  if (!Number.isInteger(p.elementCount) || p.elementCount < 1) {
+    throw new RftkDomainError(`elementCount = ${p.elementCount} must be an integer >= 1`);
+  }
+  requirePositive('spacingWavelengths', p.spacingWavelengths, 'wavelengths');
+  requireFinite('phaseStepRad', p.phaseStepRad);
+}
+
+/**
+ * Power pattern of the array factor of N equal-amplitude isotropic elements on a line, relative to its peak (1 at a main
+ * lobe, 0 at a null): sin^2(N psi / 2) / (N^2 sin^2(psi / 2)), psi = delta + k a cos(theta), theta measured from the array
+ * axis (equation 10.4.11 normalised by N^2). Where sin(psi / 2) = 0 the ratio is 1 (main and grating lobes).
+ * Multiply by the element power pattern for the total pattern.
+ */
+export function uniformLinearArrayPowerPattern(params: UniformLinearArrayParams & { thetaDeg: number }): number {
+  checkArray(params);
+  requireFinite('thetaDeg', params.thetaDeg);
+  const n = params.elementCount;
+  const psi = params.phaseStepRad + 2 * Math.PI * params.spacingWavelengths * Math.cos(params.thetaDeg * DEG);
+  const half = psi / 2;
+  // sin(half) is exactly 0 only at lobe centres; near them the ratio is evaluated from the Dirichlet kernel's own ratio
+  const den = Math.sin(half);
+  if (Math.abs(den) < 1e-12) return 1;
+  const r = Math.sin(n * half) / (n * den);
+  return r * r;
+}
+
+/**
+ * Excitation phase step, rad, that puts the main beam at theta = 90 deg - scan, i.e. `scanFromBroadsideDeg` off broadside
+ * toward the theta = 0 end of the axis: delta = -k a sin(scan). The main beam satisfies delta + k a cos(theta) = 0; equation
+ * 10.4.14 writes the same condition with theta = 90 deg + beta, sin(beta) = delta / (k a).
+ */
+export function uniformLinearArraySteeringPhaseRad(params: { spacingWavelengths: number; scanFromBroadsideDeg: number }): number {
+  requirePositive('spacingWavelengths', params.spacingWavelengths, 'wavelengths');
+  requireRange('scanFromBroadsideDeg', params.scanFromBroadsideDeg, -90, 90, 'deg');
+  return -2 * Math.PI * params.spacingWavelengths * Math.sin(params.scanFromBroadsideDeg * DEG) + 0;
+}
+
+/**
+ * Angles theta (degrees from the array axis, 0 to 180, ascending) of every full-strength lobe of the array factor: the
+ * solutions of (delta + k a cos(theta)) / 2 = m pi for integer m (the denominator of equation 10.4.11 vanishes), that is
+ * cos(theta) = (2 pi m - delta) / (k a). More than one entry is a main lobe plus grating lobes.
+ */
+export function uniformLinearArrayLobeAnglesDeg(params: Omit<UniformLinearArrayParams, 'elementCount'>): number[] {
+  requirePositive('spacingWavelengths', params.spacingWavelengths, 'wavelengths');
+  requireFinite('phaseStepRad', params.phaseStepRad);
+  const ka = 2 * Math.PI * params.spacingWavelengths;
+  const out: number[] = [];
+  const mMax = Math.ceil((ka + Math.abs(params.phaseStepRad)) / (2 * Math.PI)) + 1;
+  for (let m = -mMax; m <= mMax; m += 1) {
+    const c = (2 * Math.PI * m - params.phaseStepRad) / ka;
+    if (c >= -1 && c <= 1) out.push(Math.acos(c) / DEG);
+  }
+  return out.sort((x, y) => x - y);
+}
+
+/**
+ * Largest spacing, in wavelengths, below which a uniform linear array scanned `scanFromBroadsideDeg` off broadside has
+ * only its main lobe in visible space: a / lambda < 1 / (1 + |sin(scan)|). It gives a < lambda at broadside, and a < lambda / 2 at
+ * 90 degrees (Staelin, text after equation 10.4.14: "a < lambda, or even a < lambda / 2 if the array is scanned").
+ */
+export function gratingLobeFreeSpacingLimitWavelengths(scanFromBroadsideDeg: number): number {
+  requireRange('scanFromBroadsideDeg', scanFromBroadsideDeg, -90, 90, 'deg');
+  return 1 / (1 + Math.abs(Math.sin(scanFromBroadsideDeg * DEG)));
+}
+
+/**
+ * Phased-array scan loss, dB (positive): -10 n log10(cos(scan)), i.e. G(scan) = G0 + 10 n log10(cos(scan)).
+ * n = 1 is the projected-aperture loss (the aperture seen from the beam direction shrinks as cos(scan)); other n model an
+ * element pattern cos^n and are a property of the element, so the caller supplies them. +Infinity at 90 degrees.
+ */
+export function phasedArrayScanLossDb(params: { scanAngleDeg: number; exponent: number }): number {
+  requireRange('scanAngleDeg', params.scanAngleDeg, -90, 90, 'deg');
+  requireNonNegative('exponent', params.exponent, '');
+  if (Math.abs(params.scanAngleDeg) === 90) return params.exponent === 0 ? 0 : Number.POSITIVE_INFINITY;
+  return -10 * params.exponent * Math.log10(Math.cos(params.scanAngleDeg * DEG)) + 0;
+}

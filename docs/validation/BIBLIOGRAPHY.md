@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-53 entries.
+64 entries.
 
 ## rapp-1991
 
@@ -149,8 +149,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
+  - Appendix 3.2, section AP3.2-3.2: Reed-Solomon code: k = n - 2t, d = n - k + 1 = 2t + 1, symbol errors independent and equally likely
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
 
 ## itu-r-p525-4
 
@@ -178,7 +179,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
 - Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
-- Rows: `dishMainLobeGainDbi`
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`
 
 ## itu-r-s580-6
 
@@ -259,7 +260,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - section 1.2.1, eq. (2) and text beneath: external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations
-- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`
+  - section 1.2.1 eq. (2): pn = fa k T0 b: noise power from an equivalent temperature in a bandwidth (read in P.372-18, equation numbering identical)
+- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`
 
 ## itu-r-p453-14
 
@@ -301,7 +303,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`
+  - section 2.4.2, eq. (50)-(56), Table 3: deep fading, average year and worst month
+  - section 2.5, eq. (65)-(68): total attenuation combination
+  - section 4.1, eq. (71)-(78): rain and ice cross-polarization discrimination
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -359,8 +364,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4-3, pp. 4-3.3 to 4-3.4, eq. [9], [11]: free-space loss
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
+  - section 4-7, eq. [5] and the Saturated J/S (Monostatic) example; section 4-8: self-screening jammer to signal ratio and burn-through range
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
 
 ## keysight-an150
 
@@ -769,4 +775,167 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - recommends 2: rain height = mean annual 0 C isotherm height + 0.36 km
 - Rows: `rainHeightKmP839`
+
+## itu-r-s1528-1
+
+- Title: Recommendation ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1528-1 (library copy marks the revision 08/2026 beside the original 2001 text)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1528/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1.2, Table 1 (a, b, alpha, k): the S.672 form with alpha = 1.5 and a = 2.58 sqrt(1 - k log z), b = 6.32, LF = 0 dBi
+  - Annex 1, recommends 1.3: non-GSO mask: Gm - 3 (psi/psi_b)^2, Gm + Ls - 25 log(psi/Y), LF; Ls = -12 (MEO) and -6.75 (LEO); Y and Z
+  - Annex 1, recommends 1.4: Taylor circular illumination pattern, A = arccosh(10^(SLR/20)) / pi, sigma, and the printed check SLR 20 dB, l = 4
+  - Annex 1 worked examples (MEO, LEO, using S.672): Y = 3.2 and 2.4 deg, Z = 20.4 deg (LEO), 35.1 - 25 log psi, a = 2.887 for LN = -25 dB
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16 with a text extractor that keeps the square-root glyph. The MEO example prints Z = 20.0 deg where the formula Y 10^(0.04 (Gm + Ls - LF)) gives 20.19 deg. The text states the mask for D/lambda >= 35 while its MEO example uses D/lambda = 22.6. The Taylor product limits (l - 1) are inferred from the garbled equation text, and agree with the printed A and sigma only for the coefficients.
+- Rows: `s1528ReferencePatternDbi`, `s1528MaskPatternDbi`, `s1528TaylorCoefficients`, `s1528TaylorPatternDb`, `s1528TaylorArgument`
+
+## itu-r-s1428-1
+
+- Title: Recommendation ITU-R S.1428-1, Reference FSS earth-station radiation patterns for use in interference assessment involving non-GSO satellites in frequency bands between 10.7 GHz and 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1428-1 (2000-2001)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1428/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1, D/lambda <= 100 and > 100: Gmax = 20 log(D/lambda) + 7.7 or + 8.4, G1, psi_m, psi_r and the piecewise pattern
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The extracted text drops the Greek letters and the relational signs between some ranges; the range boundaries used are those the retained symbols and the continuity of the pattern allow (see the docstring of s1428PatternDbi).
+- Rows: `s1428PatternDbi`
+
+## staelin-6013
+
+- Title: Electromagnetics and Applications (MIT 6.013), chapter 10 Antennas and Radiation and chapter 11 Common Antennas and Applications
+- Type: book
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare 6.013 course text, Spring 2009
+- Year: 2009
+- URL: https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - section 10.4 Antenna arrays, eq. 10.4.5 to 10.4.14, Example 10.4D: array factor sin^2(N psi/2) / sin^2(psi/2), first null, steering sin(beta) = delta/(k a), N = 100, a = 2 lambda maxima at 0, 30, 90, 150, 180 deg
+  - section 11.2, eq. 11.2.7 and 11.2.8: dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta
+- Notes: Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material.
+- Rows: `dipoleFieldPattern`, `uniformLinearArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`
+
+## jpl-descanso-coupled-oscillator
+
+- Title: Coupled-Oscillator Based Active-Array Antennas (Deep Space Communications and Navigation Series)
+- Type: book
+- Authors: Ronald J. Pogorzelski, Apostolos Georgiadis
+- Edition or revision: JPL DESCANSO series, June 2011
+- Year: 2011
+- URL: https://descanso.jpl.nasa.gov/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 4, section 4.1, text after Fig. 4-3: "projected aperture loss" of a scanned large array is quite accurately approximated by the cosine of the beam-steering angle from normal
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The statement is a sentence, not a numbered equation, and covers large arrays of isotropic radiators; other element exponents are not supported by this source.
+- Rows: `phasedArrayScanLossDb`
+
+## steer-transmission-lines
+
+- Title: Microwave and RF Design II - Transmission Lines
+- Type: online-reference
+- Authors: Michael Steer
+- Edition or revision: LibreTexts online text, chapter 2 (transmission-line theory and the coaxial line)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 2 sections on the RLGC model, skin depth and the coaxial line: structure of the lossy-line model (series R and L, shunt G and C, loss tangent, skin effect)
+- Notes: The library text extract carries no readable equations, so the formulas are derived in docs/validation/derivations.md#coax-attenuation; this entry backs the model structure only.
+- Rows: `coaxialLineAttenuation`, `scaleLineLossDb`
+
+## steer-rf-i-radio-systems
+
+- Title: Microwave and RF Design I: Radio Systems
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_I_-_Radio_Systems_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.5 Antenna Parameters, subsection Effective Aperture Size: effective aperture A_e = G lambda^2 / (4 pi); received power is the power density times A_e; isotropic G = 1
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `isotropicApertureDbM2`, `fluxDensityToIsotropicPowerDbw`, `isotropicPowerToFluxDensityDbwPerM2`
+
+## steer-rf-ii-transmission-lines
+
+- Title: Microwave and RF Design II: Transmission Lines
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - sections 2.3.1 and 2.3.5: reflection coefficient Gamma = (ZL - Z0)/(ZL + Z0); VSWR = (1 + |Gamma|)/(1 - |Gamma|)
+  - sections 2.5.1, 2.5.3 and 2.5.5: input reflection coefficient and input impedance of a lossy line; power flow on a terminated lossy line
+  - section 2.6.1: power flow, return loss
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`, `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`
+
+## steer-rf-iii-networks
+
+- Title: Microwave and RF Design III: Networks
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_III_-_Networks_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.6 Passivity in Terms of Scattering Parameters: a lossless network has a unitary scattering matrix
+  - section 5.5.2 Attenuators: resistor values of matched T and Pi attenuator pads
+  - section 5.11.1 Wilkinson Combiner and Divider: two-way power divider, 3 dB per output
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
+
+## steer-rf-iv-modules
+
+- Title: Microwave and RF Design IV: Modules
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_IV%3A_Modules_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
+  - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+
+## gallager-6-450-ch7
+
+- Title: Principles of Digital Communication, chapter 7 (Random processes and noise)
+- Type: book
+- Authors: Robert G. Gallager
+- Edition or revision: MIT 6.450 course manuscript, Fall 2006
+- Year: 2006
+- URL: https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/49163236e20779bae41639ff9dec1ac4_book_7.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 7.7 eq. (7.65) and section 7.9 eq. (7.79): white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0
+- Notes: Read from the HQ library copy (hq/references/rf).
+- Rows: `constellationNoiseSigmaPerAxis`, `constellationNoiseSigmaPerAxisFromDb`
+
+## fixsen-2009-cmb
+
+- Title: The Temperature of the Cosmic Microwave Background
+- Type: journal-article
+- Authors: D. J. Fixsen
+- Edition or revision: The Astrophysical Journal 707 (2009) 916-920
+- Year: 2009
+- URL: https://arxiv.org/abs/0911.1955
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - abstract: T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements
+- Notes: Only the abstract page was read; the full paper is not in the HQ library.
+- Rows: `CMB_TEMPERATURE_K`
 

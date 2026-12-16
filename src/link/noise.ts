@@ -127,3 +127,51 @@ export function combineCarrierToNoiseDb(ratiosDb: readonly number[]): number {
   }
   return -10 * Math.log10(inv);
 }
+
+export interface NoiseFigureStage {
+  /** Available gain, dB (a passive loss is a negative gain). */
+  gainDb: number;
+  /** Noise figure of the stage, dB (>= 0), referred to T0 = 290 K at the source of that stage. */
+  noiseFigureDb: number;
+}
+
+/**
+ * Friis cascade of noise factors: F = F1 + (F2 - 1)/G1 + (F3 - 1)/(G1 G2) + ..., F = 10^(NF/10), G available gain.
+ * Stages are listed from the input. Returns the total available gain (dB) and total noise figure (dB). Each stage
+ * noise figure is defined at the standard source temperature T0 = 290 K (IEEE definition), so the result is the
+ * standard noise figure of the cascade, which is not the same as the operating noise figure when the real source
+ * is not at 290 K. A matched passive attenuator at T0 has noise figure equal to its loss (gainDb = -L, noiseFigureDb = L).
+ * Source: M. Steer, Microwave and RF Design IV: Modules, section 4.3, "Noise in a Cascaded System" (Friis's formula).
+ */
+export function cascadeNoiseFigureDb(stages: readonly NoiseFigureStage[]): { gainDb: number; noiseFigureDb: number } {
+  if (stages.length === 0) throw new RftkDomainError('cascade needs at least one stage');
+  let g = 1;
+  let f = 0;
+  for (const [i, s] of stages.entries()) {
+    requireFinite('gainDb', s.gainDb);
+    requireNonNegative('noiseFigureDb', s.noiseFigureDb, 'dB');
+    const fi = 10 ** (s.noiseFigureDb / 10);
+    f += i === 0 ? fi : (fi - 1) / g;
+    g *= 10 ** (s.gainDb / 10);
+  }
+  return { gainDb: 10 * Math.log10(g), noiseFigureDb: 10 * Math.log10(f) };
+}
+
+/**
+ * Noise rise, dB: the increase of the total noise power in a fixed bandwidth when a noise source of equivalent
+ * temperature `addedTemperatureK` is added to a baseline system temperature `baseTemperatureK`:
+ * r = 10 log10((Tbase + Tadd)/Tbase) = 10 log10(1 + Tadd/Tbase). Noise powers are k T B with the same B, so the
+ * ratio of powers is the ratio of temperatures (ITU-R P.372 section 1.2.1 eq. (2)). Throws for Tbase <= 0 or Tadd < 0.
+ */
+export function noiseRiseDb(params: { baseTemperatureK: number; addedTemperatureK: number }): number {
+  requirePositive('baseTemperatureK', params.baseTemperatureK, 'K');
+  requireNonNegative('addedTemperatureK', params.addedTemperatureK, 'K');
+  return 10 * Math.log10(1 + params.addedTemperatureK / params.baseTemperatureK);
+}
+
+/** Inverse of {@link noiseRiseDb}: the added equivalent noise temperature, K, that raises the noise by `riseDb`: Tbase (10^(r/10) - 1). */
+export function addedNoiseTemperatureForRiseK(params: { baseTemperatureK: number; riseDb: number }): number {
+  requirePositive('baseTemperatureK', params.baseTemperatureK, 'K');
+  requireNonNegative('riseDb', params.riseDb, 'dB');
+  return params.baseTemperatureK * (10 ** (params.riseDb / 10) - 1);
+}
