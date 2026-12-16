@@ -21,8 +21,8 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 75 | 0 | 0 | 2 | 0 | 3 | 80 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 103 | 2 | 0 | 6 | 0 | 2 | 113 |
-| **All** | 405 | 2 | 0 | 11 | 4 | 9 | 431 |
+| propagation | 103 | 2 | 0 | 5 | 0 | 3 | 113 |
+| **All** | 405 | 2 | 0 | 10 | 4 | 10 | 431 |
 
 411 rows cover exports of `src/index.ts`; 20 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
@@ -528,7 +528,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `totalAttenuationP618` | Total tropospheric attenuation A_T from rain, cloud, gas and scintillation at o… | dB | Verified | ITU-R P.618-14, P.618-14, 2.5 Total attenuation, eq 65, 66 [itu-r-p618-14] | 5 named (3 / 2 / 0) | Exceedance 0.001 to 50 %; components A_R, A_C, A_G, A_S are caller inputs, each at least … | SG3 ValEx Att_Tot rows (48) and a 20-row percent sweep, 0.001 to 50 %; 28 independent ref… | 0 | abs 1e-12 or rel 1e-10 |
 | `vapourPressureHPa` | Water-vapour partial pressure e = rho T / 216.7, hPa | hPa | Verified | ITU-R P.676-13 Annex 1 section 1, P.676-13, Annex 1, eq 4 (same form P.453-14 and P.835-6 eq 8), eq 4 [itu-r-p676-13] | 1 named (1 / 0 / 0) | rho >= 0 g/m3, T > 0 K as a formula; the function does not validate its inputs | Published e column of the 922-layer A1a sheet (0 to 100 km, temperatures 187 to 288 K, de… | 1 | rel 1e-10 |
 | `verticalEquivalentFrequencyMHzP533` | Vertical equivalent frequency | MHz | Verified | Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits, P.533-14, 5.2.2 Field strength determ… [itu-r-p533-14] | 2 named (0 / 2 / 0) | f > 0, 0 <= i <= 90 deg | as eLayerBasicMuf | 0 | 1e-11 deg against the vector-geometry reference (… |
-| PROP-DOPPLER-02-b | TDOA/FDOA geolocation estimator, accuracy grading and confidence-region scaling |  | Missing | Ho & Chan, IEEE Trans. Signal Processing 1993; Torrieri, IEEE Trans. AES 1984; Stein 1981 |  | n/a | none | 0 | n/a |
+| PROP-DOPPLER-02-b (consumer request) | TDOA/FDOA geolocation estimator, accuracy grading and confidence-region scaling |  | Excluded | Ho & Chan, IEEE Trans. Signal Processing 1993; Torrieri, IEEE Trans. AES 1984; Stein 1981 |  | no rftk domain (estimation is not in rftk) | no (not in rftk) | 0 | n/a |
 | PROP-GAS-MISS-02 | Statistical gas attenuation for % time |  | Missing | P.676-13 Annex 2 section 2; P.2145 maps, P.676-13, Annex 2 |  | n/a | none | 0 | n/a |
 | PROP-HF-02-b | Remaining analytical HF pieces: F2 mirror height of equation 14 onward, higher-… |  | Missing | Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10, P.533-14, 5.2.2, 3.5.2, 5.1; P.368-10 |  | n/a | none | 0 | n/a |
 | PROP-HF-02-P533 (consumer request) | Full ITU-R P.533 HF circuit prediction method (large ITU program) |  | Excluded | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |

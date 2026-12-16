@@ -14747,24 +14747,27 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "The forward model is Verified (derived, independent numerical checks). The estimator, grading and 95 percent confidence scaling (2.4477 = sqrt(chi-square_2dof 0.95)) stay in the consumer by owner rule. The three source papers are not in the library, so the model rests on TP 8347 p. 5-8.6 plus a derivation; a printed-equation check needs those papers."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
         "PROP-DOPPLER-02"
       ],
-      "proposal": "measurement/geolocation (estimator out of scope)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "proposal": "(excluded) TDOA/FDOA estimator, grading, confidence scaling",
+      "mathematicalDomain": "no rftk domain (estimation is not in rftk)",
+      "testedDomain": "no (not in rftk)",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision: estimation stays out of rftk. The TDOA/FDOA forward model remains in rftk and Verified; the estimator, accuracy grading and confidence-region scaling stay in the consuming application.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-GAS-MISS-02",
