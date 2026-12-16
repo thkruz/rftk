@@ -1199,11 +1199,15 @@
       "year": 2023,
       "url": "https://www.itu.int/rec/R-REC-P.840/en",
       "retrievedDate": "2026-12-16",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1 sections 2 and 3, eq. (2)-(16)",
           "used": "liquid water permittivity, K_L, cloud attenuation, log-normal statistic"
+        },
+        {
+          "where": "4.2.1 steps a to d and 4.2.2; supplement readme Tables 1 to 3",
+          "used": "map grid layout, bilinear spatial and log10 p interpolation of L(p)"
         }
       ]
     },
@@ -1216,11 +1220,15 @@
       "year": 2025,
       "url": "https://www.itu.int/rec/R-REC-P.837/en",
       "retrievedDate": "2026-12-16",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1 steps 1 to 8",
           "used": "rainfall rate exceeded for p% of an average year from monthly rainfall and temperature"
+        },
+        {
+          "where": "Annex 1 step 3 and note 1; supplement readmes (MT_MonthII.TXT, R001.TXT)",
+          "used": "map layouts, bilinear interpolation of MT_ii and R_0.01"
         }
       ]
     },
@@ -1233,11 +1241,15 @@
       "year": 2013,
       "url": "https://www.itu.int/rec/R-REC-P.839/en",
       "retrievedDate": "2026-12-16",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "recommends 2",
           "used": "rain height = mean annual 0 C isotherm height + 0.36 km"
+        },
+        {
+          "where": "recommends 1 and interpolation paragraph; supplement readme (h0.txt)",
+          "used": "h0 map layout and bilinear interpolation on the four closest grid points"
         }
       ]
     },

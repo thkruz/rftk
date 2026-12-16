@@ -3,10 +3,13 @@
  * equations are in P.837-7 Annex 1).
  *
  * Inputs are the twelve monthly mean total rainfall amounts MT and the twelve monthly mean surface temperatures
- * at the site. They come from the P.837 and P.1510 digital maps; the map lookup is not implemented here.
+ * at the site. They come from the P.837 and P.1510 digital maps. {@link monthlyRainfallMapValueP837} and
+ * {@link rainRate001MapValueP837} read the P.837-8 maps from a caller-supplied grid; the P.1510 temperature maps are not
+ * implemented.
  */
 import { requireFinite, requireNonNegative, requireRange } from '../core/validate';
 import { qFunction } from '../modem/error-rate';
+import { gridValueBilinearP1144, type ItuMapGrid } from './itu-maps';
 
 /** Days in each month, P.837-8 Annex 1 (February 28.25). */
 const P837_DAYS_PER_MONTH = [31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
@@ -96,4 +99,25 @@ export function rainRateExceededP837(params: RainRateMonthlyParamsP837 & { reado
     if (hi - lo < 1e-15) break;
   }
   return Math.exp(0.5 * (lo + hi));
+}
+
+/**
+ * Monthly mean total rainfall MT_ii (mm) at a location: bilinear interpolation of the four surrounding points of the
+ * P.837-8 map MT_MonthII.TXT (Annex 1 step 3, citing P.1144 Annex 1). Call once per month with that month's grid.
+ *
+ * @param grid one MT_MonthII.TXT map (layout `P837_MT_MAP_SPEC` in `rftk/itu-maps-node`)
+ */
+export function monthlyRainfallMapValueP837(grid: ItuMapGrid, latDeg: number, lonDeg: number): number {
+  return gridValueBilinearP1144(grid, latDeg, lonDeg);
+}
+
+/**
+ * Rainfall rate exceeded for 0.01 % of an average year R_0.01 (mm/h) at a location from the precomputed P.837-8 map
+ * R001.TXT, by bilinear interpolation (Annex 1 note 1, citing P.1144 Annex 1). The note states this map reproduces the
+ * full prediction method to within 0.3 mm/h over more than 99.9 % of the Earth and 1 mm/h over more than 99.99 %.
+ *
+ * @param grid the R001.TXT map (layout `P837_R001_MAP_SPEC` in `rftk/itu-maps-node`)
+ */
+export function rainRate001MapValueP837(grid: ItuMapGrid, latDeg: number, lonDeg: number): number {
+  return gridValueBilinearP1144(grid, latDeg, lonDeg);
 }

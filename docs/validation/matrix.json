@@ -13985,39 +13985,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-CLOUD-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Cloud attenuation: digital map lookup of L_red(p), m_L, sigma_L, P_L",
-      "units": null,
-      "source": {
-        "publication": "P.840-9",
-        "revision": "P.840-9",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "The P.840-9 formulas are implemented (cloudAttenuationP840, cloudAttenuationLogNormalP840) with the map values as caller inputs.",
-        "Map lookup deferred: needs the P.840-9 digital map files (L_red, m_L, sigma_L, P_L; ITU supplement archive for Recommendation P.840-9, section 4 of the Recommendation) and bilinear interpolation from P.1144."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-CLOUD-01"
-      ],
-      "proposal": "(missing) P.840-9 digital map lookup",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "PROP-DOPPLER-02",
       "kind": "missing",
       "area": "propagation",
@@ -14101,7 +14068,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Needs P.2145 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT)."
+        "Needs P.2145-0 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT) and the P.676-13 Annex 2 section 2 statistical method, which is not implemented.",
+        "Map side prepared: ccdfMapValueP840 (generic over any CCDF map set) and gridValueBilinearP1144 already give steps b, c, g and h of P.2145-0 section 2.1. Open: the height scaling of steps d to f (equations printed as images in the PDF, with per-variable scale-height maps and the Z_ground map from the P.2145-0 supplement) and the P.1511 site height; the P_, RHO_, T_, V_ annual and monthly maps are nested ZIPs of the supplement, 14 archives of about 160 MB."
       ],
       "deps": [],
       "auditRows": [
@@ -14252,7 +14220,7 @@
       "id": "PROP-RAIN-04",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Rain statistics map lookup: R0.01 (P.837-8 maps), 0 C isotherm height h_0 (P.839-4 H0.txt)",
+      "quantity": "Rain statistics map lookup, remaining part: P.1510 monthly mean surface temperature maps (R0.01, MT_ii and h_0 lookups are implemented)",
       "units": null,
       "source": {
         "publication": "ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity)",
@@ -14267,14 +14235,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rainRateExceededP837, rainRateMonthlyModelP837 and rainHeightKmP839 are implemented with the map values as caller inputs.",
-        "Map lookup deferred: needs P-REC-P.837-8-Maps.zip (inside the P.837-8 supplement archive) with MT_ii and the P.1510 monthly temperature maps, and R-REC-P.839-4-201309-I!!ZIP-E.zip (H0.txt); bilinear interpolation per P.1144 Annex 1."
+        "monthlyRainfallMapValueP837, rainRate001MapValueP837 and isothermHeightKmP839 read the P.837-8 and P.839-4 maps from caller-supplied grids (Verified).",
+        "Still Missing: the P.1510 monthly temperature maps that P.837-8 Annex 1 step 2 uses. The P.1510 map archive is not in the local library (no P.1510 text or maps); needed: Recommendation ITU-R P.1510 and its supplement (T_Month01..12 maps)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-04"
       ],
-      "proposal": "(missing) rain map lookups",
+      "proposal": "(missing) P.1510 monthly surface temperature map lookup",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -16763,7 +16731,7 @@
       "mathematicalDomain": "any finite h_0",
       "testedDomain": "eight workbook sites, h_0 from 0 to about 5 km",
       "limitations": [
-        "h_0 must come from the P.839-4 map file H0.txt with bilinear interpolation; the lookup is not implemented."
+        "h_0 may come from isothermHeightKmP839 on a caller-supplied P.839-4 h0.txt grid; rftk ships no map data."
       ],
       "defects": []
     },
@@ -20621,6 +20589,400 @@
       "testedDomain": "N = 1, 2, 3, 4, 8, 16, 64",
       "limitations": [
         "Power division only. A lossless matched N > 2 splitter is not realisable, so a practical divider has more loss."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "kg/m2",
+      "id": "ccdfMapValueP840",
+      "export": "ccdfMapValueP840",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Map value at a location and exceedance probability p: bilinear interpolation on the two bracketing probability maps, then linear in log10 p (integrated cloud liquid water L(p))",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "4.2.1 Spatial and statistical (CCDF) interpolation, steps a to d",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceClass": "published-definition",
+        "sourceException": "The interpolation is a procedure in steps a to d with no numbered equation; the spatial step is the bilinear method of P.1144 Annex 1."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "annual L(p) matches SG3 ValEx P840_9_L case 1",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 column G; grid cells from the P.840-9 supplement maps via validation/reference/itu-maps-p840.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "monthly L(p) matches SG3 ValEx P840_9_L case 2",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 columns P to S (months 2, 5, 8, 11)",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "off-node points match scipy bilinear plus numpy log10 interpolation",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator and numpy log10 interpolation in validation/reference/itu-maps-p840.py, written from the 4.2.1 text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "rejects a probability outside the tabulated range and a location outside the tile",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "Contract: the method is defined only within the tabulated probability range and the map span.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "annual abs 1e-10; monthly abs 1e-7 kg/m2",
+        "justification": "Annual cases agree with the workbook to 1e-10 (double precision, bilinear plus log10). Monthly workbook values deviate by up to 2.9e-8 from a double-precision evaluation of the published maps, random in sign; the cause (single-precision map storage in the workbook) is suspected, not observed. 1e-7 is the smallest round bound above the measured deviation."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "p within the tabulated range of the map set (annual 0.01 to 100 %, monthly 0.1 to 100 %), any latitude and longitude within the map span; the function is generic over any ItuCcdfMapLevel set (also P.2145-0 2.1 without height scaling)",
+      "testedDomain": "eight ValEx locations (0, +-45, +-87.5 N; 0, +-90, 90 E), annual p 0.015 to 65 %, monthly p 0.15 to 75 % for February, May, August and November; the ValEx locations are all grid nodes, so off-node bilinear weights are tested against scipy on the same cells",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "Only the L(p) maps are exercised; the P.840-9 mean, standard deviation, m_L, sigma_L and P_L maps use gridValueBilinearP1144 alone (4.2.2) and were not compared with the workbook.",
+        "P.1144 itself was not read; the bilinear form follows the P.837-8, P.839-4, P.840-9 and P.2145-0 citations of it."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "gridValueBilinearP1144",
+      "export": "gridValueBilinearP1144",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Bilinear interpolation of an ITU digital map at a latitude and longitude from the four surrounding grid points",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "4.2.1 step c and 4.2.2 (citing Annex 1 of ITU-R P.1144)",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceClass": "published-definition",
+        "sourceException": "P.840-9 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1 and prints no formula; the standard bilinear weights are used."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "off-node points match scipy bilinear plus numpy log10 interpolation",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p840.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "returns grid values at nodes and the exact bilinear value inside a cell (hand calculation)",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand calculation of the four weights on a 2 x 3 grid with a descending latitude axis.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "annual L(p) matches SG3 ValEx P840_9_L case 1",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 sheet P840_9_L",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "wraps longitude modulo 360 and rejects points outside the span",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: longitude is periodic; points outside the latitude span or an incomplete longitude span throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14 (hand calculation), abs 1e-10 (scipy, workbook)",
+        "justification": "Eight multiplications and additions of values near 1; rounding of order 1e-16."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01",
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "any regular lat/lon grid of at least 2 x 2 points; latitude within the span, longitude periodic",
+      "testedDomain": "0.25 degree P.840-9 cells at eight locations including both poles-near latitudes (87.5, -87.5); a 2 x 3 hand-built grid with descending latitude",
+      "limitations": [
+        "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations.",
+        "No bicubic option (P.1511 uses it; not implemented here)."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "parseItuMapText",
+      "export": "parseItuMapText",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse an ITU map text file into a grid (file layout only, no mathematics)",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "supplement readme Table 1",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceException": "A file layout (Table 1 of the supplement readme), not an equation."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "parses an ITU text map and rejects a short or malformed file",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of a hand-typed 2 x 3 file; the optional full-map test reads the real ITU files.",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "whitespace separated finite numbers, rows * cols values",
+      "testedDomain": "CRLF and tab separators, a short file, a non-numeric token; the full 721 x 1441 P.840-9 maps through the optional env-var test",
+      "limitations": [
+        "A parser, not mathematics: no independent numerical evidence applies."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "km",
+      "id": "isothermHeightKmP839",
+      "export": "isothermHeightKmP839",
+      "module": "src/propagation/rain-height.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean annual 0 C isotherm height above mean sea level h_0 at a location, bilinear interpolation of the P.839-4 map",
+      "source": {
+        "publication": "Recommendation ITU-R P.839-4, Rain height model for prediction methods",
+        "revision": "P.839-4",
+        "section": "recommends 1, and the paragraph on interpolation after recommends 2",
+        "equation": null,
+        "refId": "itu-r-p839-4",
+        "sourceClass": "published-definition",
+        "sourceException": "P.839-4 defines the h_0 map and prescribes bilinear interpolation on the four closest grid points in words; no equation is printed."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p839.test.ts",
+          "testName": "h_0 and h_R match SG3 ValEx at the eight sites",
+          "describe": [
+            "P.839-4 h_0 map lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.839-4 Rain_Height, columns F and G; grid cells from h0.txt via validation/reference/itu-maps-p839.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p839.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.839-4 h_0 map lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p839.py",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 km",
+        "justification": "One bilinear combination of four values of 0 to 5 km in double precision against a workbook printing 15 significant digits."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90 to 90, any longitude (periodic), on the 1.5 degree h0.txt grid",
+      "testedDomain": "eight ValEx sites (3.1 to 51.5 N, -80 to 101.7 E) plus 14 off-node probes; h_0 from 2.1 to 4.9 km. Southern latitudes, polar rows and the 0/360 seam are not covered by a workbook site.",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "P.1144 Annex 1 was not read; bilinear weights follow the P.839-4 wording."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "mm",
+      "id": "monthlyRainfallMapValueP837",
+      "export": "monthlyRainfallMapValueP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Monthly mean total rainfall MT_ii at a location, bilinear interpolation of a P.837-8 MT map",
+      "source": {
+        "publication": "Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling",
+        "revision": "P.837-8",
+        "section": "Annex 1 step 3 a to c",
+        "equation": null,
+        "refId": "itu-r-p837-8",
+        "sourceClass": "published-definition",
+        "sourceException": "Step 3 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1; no equation is printed."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "MT_ii matches SG3 ValEx at the eight sites for all twelve months",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.837-7 Rp, columns F to Q; grid cells from MT_Month01..12.TXT via validation/reference/itu-maps-p837.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 mm",
+        "justification": "Measured maximum deviation from the workbook is 3.4e-12 mm over 96 values of 0 to 300 mm; double-precision bilinear against an Excel-evaluated workbook."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90.125 to 90.125, longitude periodic, on the 0.25 degree MT grids (offset by 0.125 degree from the node lattice)",
+      "testedDomain": "eight ValEx sites (3.1 to 51.5 N, -80 to 101.7 E), twelve months, MT from 0 to 300 mm plus 5 off-node probes; southern hemisphere, poles and the date line are not covered.",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "The workbook sheet is titled P.837-7; the MT values match the P.837-8 supplement maps to 3.4e-12 mm.",
+        "P.1144 Annex 1 was not read."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "mm/h",
+      "id": "rainRate001MapValueP837",
+      "export": "rainRate001MapValueP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rainfall rate exceeded for 0.01 % of an average year at a location, bilinear interpolation of the P.837-8 R001 map",
+      "source": {
+        "publication": "Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling",
+        "revision": "P.837-8",
+        "section": "Annex 1 note 1",
+        "equation": null,
+        "refId": "itu-r-p837-8",
+        "sourceClass": "published-definition",
+        "sourceException": "Note 1 prescribes bilinear interpolation of the precomputed R0.01 map by reference to P.1144 Annex 1 and states its agreement with the full method; no equation is printed."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "R_0.01 map value agrees with the ValEx full-method R_p within the P.837-8 note 1 bound",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.837-7 Rp column AQ at p = 0.01 %, full-method values; bound 0.3 mm/h from P.837-8 Annex 1 note 1",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 0.3 mm/h against ValEx (note 1 bound); abs 1e-9 against scipy",
+        "justification": "The ValEx value is the full bisection method, the map is a precomputed approximation of it; the Recommendation itself states less than 0.3 mm/h difference over 99.9 % of the Earth. Measured difference at the eight sites is at most 0.022 mm/h."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90 to 90, longitude periodic, on the 0.125 degree R001 grid",
+      "testedDomain": "eight ValEx sites, R_0.01 from 0 to 99 mm/h plus 4 off-node probes",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "No ValEx table prints the interpolated map value itself; the comparison with the full method is bounded by the 0.3 mm/h of note 1, which is wider than the measured 0.022 mm/h, so Verified is withheld (Implemented)."
       ]
     }
   ],
