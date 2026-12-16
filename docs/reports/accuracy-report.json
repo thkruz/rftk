@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "7dd4c08-dirty",
- "generated": "2026-12-16T17:12:53.411Z",
+ "revision": "cccd174",
+ "generated": "2026-12-16T17:30:43.399Z",
  "node": "v24.22.1",
  "totalCases": 11171,
  "problems": [],
@@ -10103,6 +10103,18 @@
    "status": "Verified",
    "value": "unvalidated",
    "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+  },
+  {
+   "id": "cascadeThirdOrderInterceptCoherent",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
+  },
+  {
+   "id": "cascadeThirdOrderInterceptIncoherent",
+   "status": "Verified",
+   "value": "unvalidated",
+   "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
   },
   {
    "id": "dishMainLobeGainDbi",
