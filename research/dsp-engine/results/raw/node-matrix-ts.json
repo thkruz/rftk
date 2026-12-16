@@ -1,0 +1,702 @@
+{
+ "env": {
+  "date": "2026-12-15T03:06:14.498Z",
+  "runtime": "node v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "logicalCpus": 32
+ },
+ "results": [
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 12.0188361,
+   "blocksProcessed": 79,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.6240185933173455,
+   "procMs": {
+    "p50": 7.274700000000848,
+    "p90": 31.17320000000018,
+    "p99": 646.6722999999984,
+    "p999": 646.6722999999984,
+    "max": 646.6722999999984,
+    "mean": 34.07973544303797
+   },
+   "endToEndMs": {
+    "p50": 37.961181640625,
+    "p90": 509.183349609375,
+    "p99": 670.79638671875,
+    "p999": 670.79638671875,
+    "max": 670.79638671875,
+    "mean": 162.32794884790349
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 543520,
+    "arrayBuffersDelta": 1264,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 105,
+   "samplesLost": 13762560,
+   "lossFraction": 0.5706521739130435
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_i8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 11.407520199999999,
+   "blocksProcessed": 28,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 7.162210039411268,
+   "procMs": {
+    "p50": 7.356200000001991,
+    "p90": 1606.255699999998,
+    "p99": 3095.8034000000007,
+    "p999": 3095.8034000000007,
+    "max": 3095.8034000000007,
+    "mean": 391.1521642857141
+   },
+   "endToEndMs": {
+    "p50": 1606.298828125,
+    "p90": 3095.162109375,
+    "p99": 3116.175537109375,
+    "p999": 3116.175537109375,
+    "max": 3116.175537109375,
+    "mean": 1390.5208478655134
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -613680,
+    "arrayBuffersDelta": 448,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 156,
+   "samplesLost": 20447232,
+   "lossFraction": 0.8478260869565217
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 10.494036799999995,
+   "blocksProcessed": 140,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.6921308114188026,
+   "procMs": {
+    "p50": 6.145400000001246,
+    "p90": 137.29929999999877,
+    "p99": 331.93420000000333,
+    "p999": 608.8015000000014,
+    "max": 608.8015000000014,
+    "mean": 37.799570714285544
+   },
+   "endToEndMs": {
+    "p50": 24.282958984375,
+    "p90": 250.277099609375,
+    "p99": 587.615234375,
+    "p999": 627.16259765625,
+    "max": 627.16259765625,
+    "mean": 98.55952671595982
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 139776,
+    "arrayBuffersDelta": 2240,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 44,
+   "samplesLost": 5767168,
+   "lossFraction": 0.2391304347826087
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 11.8137287,
+   "blocksProcessed": 130,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.9546716871995246,
+   "procMs": {
+    "p50": 12.974199999996927,
+    "p90": 166.89189999999508,
+    "p99": 499.93849999999657,
+    "p999": 602.7774000000063,
+    "max": 602.7774000000063,
+    "mean": 52.13780307692337
+   },
+   "endToEndMs": {
+    "p50": 15.1103515625,
+    "p90": 412.43896484375,
+    "p99": 760.90869140625,
+    "p999": 769.494873046875,
+    "max": 769.494873046875,
+    "mean": 134.3373234675481
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 636712,
+    "arrayBuffersDelta": 2080,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 54,
+   "samplesLost": 7077888,
+   "lossFraction": 0.29347826086956524
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 10.941570299999999,
+   "blocksProcessed": 58,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 3.35875999713768,
+   "procMs": {
+    "p50": 159.68130000000383,
+    "p90": 423.96140000000014,
+    "p99": 578.5146000000022,
+    "p999": 578.5146000000022,
+    "max": 578.5146000000022,
+    "mean": 183.43307931034585
+   },
+   "endToEndMs": {
+    "p50": 660.932861328125,
+    "p90": 1130.1044921875,
+    "p99": 1281.034912109375,
+    "p999": 1281.034912109375,
+    "max": 1281.034912109375,
+    "mean": 635.1159289129849
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 288376,
+    "arrayBuffersDelta": 928,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 126,
+   "samplesLost": 16515072,
+   "lossFraction": 0.6847826086956522
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 12.094850200000002,
+   "blocksProcessed": 71,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 2.8321440446880444,
+   "procMs": {
+    "p50": 57.87459999999555,
+    "p90": 393.59040000000095,
+    "p99": 852.6246000000101,
+    "p999": 852.6246000000101,
+    "max": 852.6246000000101,
+    "mean": 154.67282676056308
+   },
+   "endToEndMs": {
+    "p50": 88.810791015625,
+    "p90": 1612.62548828125,
+    "p99": 2092.726318359375,
+    "p999": 2092.726318359375,
+    "max": 2092.726318359375,
+    "mean": 488.9941750110035
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -3088520,
+    "arrayBuffersDelta": 1136,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 184,
+   "blocksDropped": 113,
+   "samplesLost": 14811136,
+   "lossFraction": 0.6141304347826086
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 10.940985199999995,
+   "blocksProcessed": 152,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.7894481458162008,
+   "procMs": {
+    "p50": 47.97310000000289,
+    "p90": 73.36750000000757,
+    "p99": 136.73090000000957,
+    "p999": 140.14469999998983,
+    "max": 140.14469999998983,
+    "mean": 51.737273684210535
+   },
+   "endToEndMs": {
+    "p50": 52.958251953125,
+    "p90": 106.445068359375,
+    "p99": 302.15283203125,
+    "p999": 317.25634765625,
+    "max": 317.25634765625,
+    "mean": 67.06051635742188
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 498264,
+    "arrayBuffersDelta": 2432,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 1,
+   "samplesLost": 524288,
+   "lossFraction": 0.006535947712418301
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_i8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 11.128069200000013,
+   "blocksProcessed": 153,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.648596809736259,
+   "procMs": {
+    "p50": 36.18769999999495,
+    "p90": 68.53800000000047,
+    "p99": 100.75590000000375,
+    "p999": 185.38399999999092,
+    "max": 185.38399999999092,
+    "mean": 42.50644052287547
+   },
+   "endToEndMs": {
+    "p50": 38.101318359375,
+    "p90": 155.553955078125,
+    "p99": 207.505615234375,
+    "p999": 207.873779296875,
+    "max": 207.873779296875,
+    "mean": 58.501474417892155
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -2617456,
+    "arrayBuffersDelta": 2448,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 11.343670899999998,
+   "blocksProcessed": 153,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.3767294191846653,
+   "procMs": {
+    "p50": 24.58770000000368,
+    "p90": 28.293399999995017,
+    "p99": 31.044699999998556,
+    "p999": 33.795799999992596,
+    "max": 33.795799999992596,
+    "mean": 24.689339215686225
+   },
+   "endToEndMs": {
+    "p50": 24.63037109375,
+    "p90": 28.329833984375,
+    "p99": 31.080078125,
+    "p999": 33.831787109375,
+    "max": 33.831787109375,
+    "mean": 24.740371604370914
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 144640,
+    "arrayBuffersDelta": 2448,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 10.646820600000007,
+   "blocksProcessed": 153,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.854603157791441,
+   "procMs": {
+    "p50": 53.4719000000041,
+    "p90": 63.611599999974715,
+    "p99": 91.92470000000321,
+    "p999": 156.37729999999283,
+    "max": 156.37729999999283,
+    "mean": 56.00727254901988
+   },
+   "endToEndMs": {
+    "p50": 54.238037109375,
+    "p90": 85.11767578125,
+    "p99": 134.740478515625,
+    "p999": 156.756103515625,
+    "max": 156.756103515625,
+    "mean": 61.46204650479984
+   },
+   "maxQueueDepth": 2,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 1459544,
+    "arrayBuffersDelta": 2448,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 11.101557299999985,
+   "blocksProcessed": 57,
+   "blockPeriodMs": 65.536,
+   "rtf": 2.8653577034933484,
+   "procMs": {
+    "p50": 188.6880999999994,
+    "p90": 257.403100000025,
+    "p99": 342.45230000000447,
+    "p999": 342.45230000000447,
+    "max": 342.45230000000447,
+    "mean": 187.78408245614008
+   },
+   "endToEndMs": {
+    "p50": 689.939697265625,
+    "p90": 859.81591796875,
+    "p99": 1004.334228515625,
+    "p999": 1004.334228515625,
+    "max": 1004.334228515625,
+    "mean": 694.268494723136
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 161424,
+    "arrayBuffersDelta": 912,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 96,
+   "samplesLost": 50331648,
+   "lossFraction": 0.6274509803921569
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 9.531170499999979,
+   "blocksProcessed": 35,
+   "blockPeriodMs": 65.536,
+   "rtf": 4.15460845947262,
+   "procMs": {
+    "p50": 274.1970999999903,
+    "p90": 381.47690000000875,
+    "p99": 495.8948999999848,
+    "p999": 495.8948999999848,
+    "max": 495.8948999999848,
+    "mean": 272.2764199999976
+   },
+   "endToEndMs": {
+    "p50": 1150.68310546875,
+    "p90": 1515.4892578125,
+    "p99": 2445.43701171875,
+    "p999": 2445.43701171875,
+    "max": 2445.43701171875,
+    "mean": 1141.9935825892858
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 171064,
+    "arrayBuffersDelta": 560,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 153,
+   "blocksDropped": 118,
+   "samplesLost": 61865984,
+   "lossFraction": 0.7712418300653595
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 11.308212899999985,
+   "blocksProcessed": 188,
+   "blockPeriodMs": 52.4288,
+   "rtf": 1.0193390034614809,
+   "procMs": {
+    "p50": 51.52060000001802,
+    "p90": 62.69129999997676,
+    "p99": 78.24209999997402,
+    "p999": 99.33079999999609,
+    "max": 99.33079999999609,
+    "mean": 53.44272074468129
+   },
+   "endToEndMs": {
+    "p50": 153.7021484375,
+    "p90": 205.21044921875,
+    "p99": 245.44970703125,
+    "p999": 250.045654296875,
+    "max": 250.045654296875,
+    "mean": 154.10959316821808
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -3781280,
+    "arrayBuffersDelta": 3008,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 3,
+   "samplesLost": 3145728,
+   "lossFraction": 0.015706806282722512
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_i8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 11.685658400000015,
+   "blocksProcessed": 125,
+   "blockPeriodMs": 52.4288,
+   "rtf": 1.1136786499023763,
+   "procMs": {
+    "p50": 55.27730000001611,
+    "p90": 65.63709999999264,
+    "p99": 174.18759999997565,
+    "p999": 205.1487999999954,
+    "max": 205.1487999999954,
+    "mean": 58.388835200001715
+   },
+   "endToEndMs": {
+    "p50": 166.38427734375,
+    "p90": 231.715087890625,
+    "p99": 370.5771484375,
+    "p999": 370.941650390625,
+    "max": 370.941650390625,
+    "mean": 164.471548828125
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -2858944,
+    "arrayBuffersDelta": 2000,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 66,
+   "samplesLost": 69206016,
+   "lossFraction": 0.34554973821989526
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 11.228164199999998,
+   "blocksProcessed": 63,
+   "blockPeriodMs": 52.4288,
+   "rtf": 3.2121428535097563,
+   "procMs": {
+    "p50": 114.53640000001178,
+    "p90": 400.4392999999982,
+    "p99": 669.1432999999961,
+    "p999": 669.1432999999961,
+    "max": 669.1432999999961,
+    "mean": 168.40879523809232
+   },
+   "endToEndMs": {
+    "p50": 500.166015625,
+    "p90": 970.481201171875,
+    "p99": 1613.586669921875,
+    "p999": 1613.586669921875,
+    "max": 1613.586669921875,
+    "mean": 596.1373077876984
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 1005816,
+    "arrayBuffersDelta": 1008,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 128,
+   "samplesLost": 134217728,
+   "lossFraction": 0.6701570680628273
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 11.430642300000006,
+   "blocksProcessed": 43,
+   "blockPeriodMs": 52.4288,
+   "rtf": 5.0379152963327805,
+   "procMs": {
+    "p50": 182.71270000000368,
+    "p90": 477.4930999999924,
+    "p99": 1052.6595000000088,
+    "p999": 1052.6595000000088,
+    "max": 1052.6595000000088,
+    "mean": 264.1318534883721
+   },
+   "endToEndMs": {
+    "p50": 725.613037109375,
+    "p90": 1574.120361328125,
+    "p99": 2073.261474609375,
+    "p999": 2073.261474609375,
+    "max": 2073.261474609375,
+    "mean": 929.1817541787791
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 219320,
+    "arrayBuffersDelta": 688,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 148,
+   "samplesLost": 155189248,
+   "lossFraction": 0.774869109947644
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 63.03736599999998,
+   "blocksProcessed": 20,
+   "blockPeriodMs": 52.4288,
+   "rtf": 60.11645298004154,
+   "procMs": {
+    "p50": 232.1298999999999,
+    "p90": 16378.432700000005,
+    "p99": 26990.4749,
+    "p999": 26990.4749,
+    "max": 26990.4749,
+    "mean": 3151.833490000002
+   },
+   "endToEndMs": {
+    "p50": 1014.62109375,
+    "p90": 53227.304443359375,
+    "p99": 58697.27099609375,
+    "p999": 58697.27099609375,
+    "max": 58697.27099609375,
+    "mean": 10695.871130371093
+   },
+   "maxQueueDepth": 4,
+   "windows": [
+    {
+     "t": 36,
+     "blocks": 17,
+     "meanProcMs": 2099.4352294117666,
+     "maxProcMs": 26990.4749
+    }
+   ],
+   "mem": {
+    "jsHeapDelta": 996208,
+    "arrayBuffersDelta": 320,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 171,
+   "samplesLost": 179306496,
+   "lossFraction": 0.8952879581151832
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 3.984220399999991,
+   "blocksProcessed": 4,
+   "blockPeriodMs": 52.4288,
+   "rtf": 18.997410297393877,
+   "procMs": {
+    "p50": 1058.2212999999756,
+    "p90": 1318.2253000000492,
+    "p99": 1318.2253000000492,
+    "p999": 1318.2253000000492,
+    "max": 1318.2253000000492,
+    "mean": 996.0114250000042
+   },
+   "endToEndMs": {
+    "p50": 37914.381103515625,
+    "p90": 39232.1376953125,
+    "p99": 39232.1376953125,
+    "p999": 39232.1376953125,
+    "max": 39232.1376953125,
+    "mean": 37529.01806640625
+   },
+   "maxQueueDepth": 4,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 29048,
+    "arrayBuffersDelta": 0,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 191,
+   "blocksDropped": 187,
+   "samplesLost": 196083712,
+   "lossFraction": 0.9790575916230366
+  }
+ ]
+}

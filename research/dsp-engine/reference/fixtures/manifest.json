@@ -1,0 +1,2417 @@
+{
+ "fixtures": {
+  "am": {
+   "description": "class 4: AM, m=0.6, fm=1 kHz",
+   "expect": {
+    "cf32": {
+     "am_mod_freq_hz": {
+      "basis": "exact; 0.08 bin allowance",
+      "tol": 2.5,
+      "value": 1000.0
+     },
+     "am_mod_index": {
+      "basis": "exact; tol = 5 sigma amplitude noise + 0.002 envelope-detector allowance",
+      "tol": 0.0020390625,
+      "value": 0.6
+     },
+     "carrier_freq_hz": {
+      "basis": "exact",
+      "tol": 0.625,
+      "tol_tight": 0.0004758891609646269,
+      "value": 128000.0
+     },
+     "carrier_power_dbfs": {
+      "basis": "carrier line power A^2",
+      "tol": 0.10023991607280132,
+      "value": -6.020599913279624
+     },
+     "sideband_dbc": {
+      "basis": "each sideband has amplitude A m/2 relative to carrier amplitude A",
+      "tol": 0.10079972024267107,
+      "value": -10.457574905606752
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/am.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "435f6e9cc1ba808c055790c337e11d0e1b7eaa902cadf8a771b41219ae4cbee7"
+    }
+   },
+   "meta": {
+    "A": 0.5,
+    "carrier_hz": 128000.0,
+    "message_hz": 1000.0,
+    "mod_index": 0.6,
+    "noise_var": 1e-06
+   },
+   "seed_sequence": [
+    20261214,
+    10
+   ]
+  },
+  "bpsk": {
+   "description": "class 4: BPSK, RRC 0.35, 8 sps, EVM about 0.6",
+   "expect": {
+    "cf32": {
+     "ber": {
+      "basis": "exact Gray-coded per-axis Gaussian bit error probability (mpmath erfc); tol = 5 sigma binomial, x sqrt(2) for correlated bits",
+      "tol": 0.007685786567297551,
+      "value": 0.009231703308573869
+     },
+     "bit_errors": {
+      "basis": "ber * transmitted bits",
+      "tol": 61.48629253838041,
+      "value": 73.85362646859095
+     },
+     "evm_rms": {
+      "basis": "sqrt(noise var/g^2 + exact ISI power); tol = 5 sigma of a K-symbol mean of exponential |noise|^2, +0.001",
+      "tol": 0.017776426750508667,
+      "value": 0.6002116901389325
+     },
+     "n_symbols": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 8000
+     },
+     "symbol_rate_hz": {
+      "basis": "exact fs/sps; 0.1% estimator allowance (engineering, not derived)",
+      "tol": 256.0,
+      "value": 256000.0
+     }
+    }
+   },
+   "extra_files": {
+    "symbols": {
+     "bytes": 8000,
+     "description": "one byte per transmitted bit (0/1) in order",
+     "file": "data/bpsk.symbols",
+     "sha256": "a58f2523ffd5180a6c7f8d31bf411c331df8c29a1d29f2b3f35fef27e1569da1"
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/bpsk.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "e7c059cc1ac35ce15a725fc1de70946b2ee2f1c11b3118b96447b602c0cd523e"
+    }
+   },
+   "meta": {
+    "bits_per_symbol": 1,
+    "constellation": {
+     "bit_order": "I axis bits then Q axis bits, most significant first",
+     "levels_per_axis": [
+      [
+       1.0,
+       [
+        0
+       ]
+      ],
+      [
+       -1.0,
+       [
+        1
+       ]
+      ]
+     ]
+    },
+    "evm_definition": "sqrt(mean|y_k/gh - a_k|^2 / mean|a_k|^2), gh = real least-squares gain sum Re(y a*)/sum|a|^2",
+    "first_symbol_index_after_matched_filter": 64,
+    "gray_coded": true,
+    "isi_power": 0.0002540729794338743,
+    "mean_power": 0.008,
+    "modulation": "bpsk",
+    "n_symbols": 8000,
+    "noise_var": 0.023039999999999998,
+    "pulse": "root-raised-cosine",
+    "rolloff": 0.35,
+    "rrc_span_symbols": 8,
+    "rrc_taps": [
+     0.000722418492137047,
+     0.003123210959269523,
+     0.00471011302378932,
+     0.004885512261932814,
+     0.0033848414487391647,
+     0.0004047998999438109,
+     -0.0033766026942253402,
+     -0.006909361211427252,
+     -0.009000549517154947,
+     -0.00862136159526235,
+     -0.005224572995646838,
+     0.0010073634678956305,
+     0.009057593098435585,
+     0.017163088761795356,
+     0.023106112514693963,
+     0.02467263400165568,
+     0.02019767916454094,
+     0.00908696977060584,
+     -0.007804996764941332,
+     -0.028043941509930385,
+     -0.047794723906408335,
+     -0.06231475286182657,
+     -0.0667016176338681,
+     -0.05677657312616364,
+     -0.029946911800165073,
+     0.014119444227310724,
+     0.07315071836712109,
+     0.14234991927193888,
+     0.21491186427290923,
+     0.2829140639254763,
+     0.3384446488254748,
+     0.3747815441577378,
+     0.3874217377318966,
+     0.3747815441577378,
+     0.3384446488254748,
+     0.2829140639254763,
+     0.21491186427290923,
+     0.14234991927193888,
+     0.07315071836712109,
+     0.014119444227310724,
+     -0.029946911800165073,
+     -0.05677657312616364,
+     -0.0667016176338681,
+     -0.06231475286182657,
+     -0.047794723906408335,
+     -0.028043941509930385,
+     -0.007804996764941332,
+     0.00908696977060584,
+     0.02019767916454094,
+     0.02467263400165568,
+     0.023106112514693963,
+     0.017163088761795356,
+     0.009057593098435585,
+     0.0010073634678956305,
+     -0.005224572995646838,
+     -0.00862136159526235,
+     -0.009000549517154947,
+     -0.006909361211427252,
+     -0.0033766026942253402,
+     0.0004047998999438109,
+     0.0033848414487391647,
+     0.004885512261932814,
+     0.00471011302378932,
+     0.003123210959269523,
+     0.000722418492137047
+    ],
+    "rrc_unit_energy": true,
+    "samples_per_symbol": 8,
+    "symbol_rate_hz": 256000.0,
+    "target_evm_pre_isi": 0.6,
+    "timing_note": "y = convolve(rx, rrc_taps) (full); symbol k is y[64 + k*8]; decide per axis by nearest level on y/g",
+    "tx_gain_g": 0.25298221281347033
+   },
+   "seed_sequence": [
+    20261214,
+    12
+   ]
+  },
+  "clip_noise": {
+   "description": "class 6: Gaussian noise clipped at full scale",
+   "expect": {
+    "cf32": {
+     "clip_fraction": {
+      "basis": "1-(1-erfc(1/(s sqrt2)))^2 for Gaussian axis std s=0.45 (mpmath); tol = 5 sigma binomial",
+      "tol": 0.004345671843382457,
+      "value": 0.051846559631952616
+     },
+     "peak_component": {
+      "basis": "full-scale rail",
+      "tol": 1e-06,
+      "value": 1.0
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/clip_noise.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "e928acd46077c7bc095c132b93ab8385fedaa2c883264dc36b8312fd4679070c"
+    }
+   },
+   "meta": {
+    "axis_std_before_clip": 0.45,
+    "clip": "per-axis hard limit at +-1.0"
+   },
+   "seed_sequence": [
+    20261214,
+    18
+   ]
+  },
+  "clip_tone": {
+   "description": "class 6: tone amplitude 1.2 hard clipped at full scale",
+   "expect": {
+    "cf32": {
+     "clip_fraction": {
+      "basis": "closed form 2 - 4 asin(1/A)/pi: samples where I or Q is at the rail; 4 arcs, each end +-1 sample (8/N)",
+      "tol": 0.0001220703125,
+      "value": 0.7457179947093491
+     },
+     "peak_component": {
+      "basis": "full-scale rail; signed ints: negative rail decodes to exactly -1.0, positive rail to 1 - 1 LSB",
+      "tol": 1e-06,
+      "value": 1.0
+     }
+    },
+    "cs16": {
+     "clip_fraction": {
+      "basis": "closed form 2 - 4 asin(1/A)/pi: samples where I or Q is at the rail; 4 arcs, each end +-1 sample (8/N)",
+      "tol": 0.0001220703125,
+      "value": 0.7457179947093491
+     },
+     "peak_component": {
+      "basis": "full-scale rail; signed ints: negative rail decodes to exactly -1.0, positive rail to 1 - 1 LSB",
+      "tol": 3.0517578125e-05,
+      "value": 1.0
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/clip_tone.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "1fbf769d4a73dc5e183860f8e2320130a8bd3703f0d8889edc25273a17f6a417"
+    },
+    "cs16": {
+     "bytes": 262144,
+     "file": "data/clip_tone.cs16",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "764d0472b2cfbeda2b12572e8572115b6b490a1847d98186957cb4b76918c941"
+    }
+   },
+   "meta": {
+    "amp_before_clip": 1.2,
+    "clip": "per-axis hard limit at +-1.0 (full scale)",
+    "no_noise": true,
+    "tone_hz": 156250.0
+   },
+   "seed_sequence": [
+    20261214,
+    17
+   ]
+  },
+  "dc_offset": {
+   "description": "class 6: tone plus noise with DC offset",
+   "expect": {
+    "cf32": {
+     "dc_i": {
+      "basis": "exact; the coherent tone has zero mean over the record; tol = 5 sigma mean of noise",
+      "tol": 0.00027721358640099515,
+      "value": 0.1
+     },
+     "dc_q": {
+      "basis": "exact; as dc_i",
+      "tol": 0.00027721358640099515,
+      "value": -0.05
+     },
+     "tone_power_dbfs": {
+      "basis": "A^2 (coherent bin)",
+      "tol": 0.05799720242671062,
+      "value": -10.457574905606752
+     }
+    },
+    "cs8": {
+     "dc_i": {
+      "basis": "exact; the coherent tone has zero mean over the record; tol = 5 sigma mean of noise",
+      "tol": 0.0002807037730819559,
+      "value": 0.1
+     },
+     "dc_q": {
+      "basis": "exact; as dc_i",
+      "tol": 0.0002807037730819559,
+      "value": -0.05
+     },
+     "tone_power_dbfs": {
+      "basis": "A^2 (coherent bin)",
+      "tol": 0.058098253681134186,
+      "value": -10.457574905606752
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/dc_offset.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "b5171406b66b3412805228b5a4ab496ff672cc21e317632b2e5a1504fdfd680f"
+    },
+    "cs8": {
+     "bytes": 131072,
+     "file": "data/dc_offset.cs8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "6f1815e9e10807ecaddf420307e7307ff47bc3389fef7048a495221cc4349fc7"
+    }
+   },
+   "meta": {
+    "amp": 0.3,
+    "dc_i": 0.1,
+    "dc_q": -0.05,
+    "noise_var": 0.0004,
+    "tone_hz": 93750.0
+   },
+   "seed_sequence": [
+    20261214,
+    19
+   ]
+  },
+  "drop_removed": {
+   "description": "class 7: four blocks of samples removed from a tone (phase jumps)",
+   "expect": {
+    "cf32": {
+     "discontinuity_indices": {
+      "basis": "exact output index of the first sample after each removed block; tol +-2 samples (increment-based detectors resolve +-1)",
+      "tol": 2,
+      "value": [
+       10000,
+       28000,
+       45000,
+       58000
+      ]
+     },
+     "dropped_samples_total": {
+      "basis": "info only: lengths are not recoverable from phase alone (ambiguous mod 2 pi); stored in meta",
+      "tol": null,
+      "value": 5876
+     },
+     "phase_jump_rad": {
+      "basis": "2 pi f_cycles_per_sample M wrapped to [-pi,pi); 5 sigma of a single-increment estimate is 0.014 rad; 0.02 rad used",
+      "tol": 0.02,
+      "value": [
+       1.8823861743341759,
+       -2.996293993361153,
+       1.7893396934309571,
+       1.4382134085599478
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/drop_removed.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "a313551d361d1e81f63d75e280285e6e8d5c70f56c630f50a15dc2ffdd4d21f3"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "construction": "continuous tone of N+sum(M) samples, blocks removed, record = remaining samples, noise added after removal",
+    "drops": [
+     {
+      "output_index": 10000,
+      "phase_jump_rad": 1.8823861743341759,
+      "removed_samples": 1000
+     },
+     {
+      "output_index": 28000,
+      "phase_jump_rad": -2.996293993361153,
+      "removed_samples": 4096
+     },
+     {
+      "output_index": 45000,
+      "phase_jump_rad": 1.7893396934309571,
+      "removed_samples": 777
+     },
+     {
+      "output_index": 58000,
+      "phase_jump_rad": 1.4382134085599478,
+      "removed_samples": 3
+     }
+    ],
+    "noise_var": 1e-06,
+    "tone_hz": 156261.5625
+   },
+   "seed_sequence": [
+    20261214,
+    23
+   ]
+  },
+  "drop_zerofill": {
+   "description": "class 7: four blocks replaced by exact zeros",
+   "expect": {
+    "cf32": {
+     "n_zero_runs": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 4
+     },
+     "zero_runs": {
+      "basis": "exact [start index, length] of runs of samples with I=Q=0 exactly; no tolerance",
+      "tol": 0,
+      "value": [
+       [
+        10000,
+        4096
+       ],
+       [
+        30000,
+        16384
+       ],
+       [
+        50000,
+        1
+       ],
+       [
+        60000,
+        7
+       ]
+      ]
+     }
+    },
+    "cs16": {
+     "n_zero_runs": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 4
+     },
+     "zero_runs": {
+      "basis": "exact [start index, length] of runs of samples with I=Q=0 exactly; no tolerance",
+      "tol": 0,
+      "value": [
+       [
+        10000,
+        4096
+       ],
+       [
+        30000,
+        16384
+       ],
+       [
+        50000,
+        1
+       ],
+       [
+        60000,
+        7
+       ]
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/drop_zerofill.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "572b531b0662e76264fb83c5fbe160d77b4a34e71cb1ba3a8a88b703c18e4486"
+    },
+    "cs16": {
+     "bytes": 262144,
+     "file": "data/drop_zerofill.cs16",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "df3ada657cf313425866392c6bc7d676a269aa9ae386d86fdc5f8418f4b9b411"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "construction": "tone plus noise with blocks overwritten by exact zeros (stream length preserved)",
+    "noise_var": 0.0001,
+    "tone_hz": 38562.5,
+    "zero_runs": [
+     {
+      "length": 4096,
+      "start": 10000
+     },
+     {
+      "length": 16384,
+      "start": 30000
+     },
+     {
+      "length": 1,
+      "start": 50000
+     },
+     {
+      "length": 7,
+      "start": 60000
+     }
+    ]
+   },
+   "seed_sequence": [
+    20261214,
+    24
+   ]
+  },
+  "fm": {
+   "description": "class 4: FM, deviation 5 kHz, fm=1 kHz (beta=5)",
+   "expect": {
+    "cf32": {
+     "bessel_lines_dbfs_k_minus5_to_5": {
+      "basis": "A^2 J_k(beta)^2 (mpmath 40 digits) for spectral lines at fc + k fm",
+      "tol": [
+       0.10091872394526936,
+       0.10061323166754423,
+       0.1006576083752418,
+       0.1051522704543518,
+       0.10073239118512037,
+       0.10135090334709226,
+       0.10073239118512037,
+       0.1051522704543518,
+       0.1006576083752418,
+       0.10061323166754423,
+       0.10091872394526936
+      ],
+      "value": [
+       -17.68311375302526,
+       -14.17190451513115,
+       -14.77875975092852,
+       -32.65938607789865,
+       -15.714275208863276,
+       -21.031898591310018,
+       -15.714275208863276,
+       -32.65938607789865,
+       -14.77875975092852,
+       -14.17190451513115,
+       -17.68311375302526
+      ]
+     },
+     "carrier_freq_hz": {
+      "basis": "exact (centre of Bessel pattern)",
+      "tol": 0.625,
+      "value": 128000.0
+     },
+     "carson_bandwidth_hz": {
+      "basis": "info only: 2(deviation + fm), a rule of thumb, not checked",
+      "tol": null,
+      "value": 12000.0
+     },
+     "fm_beta": {
+      "basis": "dev/fm",
+      "tol": 0.028006326323142122,
+      "value": 5.0
+     },
+     "fm_mod_freq_hz": {
+      "basis": "exact",
+      "tol": 2.5,
+      "value": 1000.0
+     },
+     "fm_peak_deviation_hz": {
+      "basis": "exact; sinusoid fit to instantaneous frequency; 5 sigma phase-difference noise + 0.2% allowance",
+      "tol": 28.006326323142122,
+      "value": 5000.0
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/fm.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "5a5e5af04788d9a92579be7080119a658dcfd4bb4271caf52886c92295674dfa"
+    }
+   },
+   "meta": {
+    "A": 0.5,
+    "beta": 5.0,
+    "carrier_hz": 128000.0,
+    "message_hz": 1000.0,
+    "noise_var": 1e-06,
+    "peak_deviation_hz": 5000.0
+   },
+   "seed_sequence": [
+    20261214,
+    11
+   ]
+  },
+  "iq_g100_p5": {
+   "description": "class 6: IQ gain 1.00, phase 5 deg",
+   "expect": {
+    "cf32": {
+     "image_freq_hz": {
+      "basis": "mirror of the tone frequency",
+      "tol": 0.625,
+      "value": -256000.0
+     },
+     "image_power_dbfs": {
+      "basis": "|nu|^2 A^2",
+      "tol": 0.05005572016654365,
+      "value": -33.22700868096264
+     },
+     "image_rejection_db": {
+      "basis": "10log10((1+2g cos(phi)+g^2)/(1-2g cos(phi)+g^2)); closed form; tol = tone power tols summed (noise + 0.05 dB + window leakage of the signal tone into the image bin)",
+      "tol": 0.1000581216129165,
+      "value": 27.19813778868882
+     },
+     "signal_power_dbfs": {
+      "basis": "|mu|^2 A^2",
+      "tol": 0.05000240144637284,
+      "value": -6.028870892273826
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/iq_g100_p5.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "b5c4c2b68b44f11eef9ba3f4481788a2cb8bebc58e2037f8becc6c95160236bb"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "gain_ratio": 1.0,
+    "model": "I = Re(s), Q' = g (Im(s) cos(phi) + Re(s) sin(phi)); y = mu s + nu conj(s), mu=(1+g e^{j phi})/2, nu=(1-g e^{j phi})/2",
+    "noise_var": 1e-10,
+    "phase_error_deg": 5.0,
+    "tone_hz": 256000.0
+   },
+   "seed_sequence": [
+    20261214,
+    21
+   ]
+  },
+  "iq_g102_p05": {
+   "description": "class 6: IQ gain 1.02, phase 0.5 deg",
+   "expect": {
+    "cf32": {
+     "image_freq_hz": {
+      "basis": "mirror of the tone frequency",
+      "tol": 0.625,
+      "value": -256000.0
+     },
+     "image_power_dbfs": {
+      "basis": "|nu|^2 A^2",
+      "tol": 0.050222441650773435,
+      "value": -45.24985698300158
+     },
+     "image_rejection_db": {
+      "basis": "10log10((1+2g cos(phi)+g^2)/(1-2g cos(phi)+g^2)); closed form; tol = tone power tols summed (noise + 0.05 dB + window leakage of the signal tone into the image bin)",
+      "tol": 0.10022481708004499,
+      "value": 39.315601869677664
+     },
+     "signal_power_dbfs": {
+      "basis": "|mu|^2 A^2",
+      "tol": 0.05000237542927156,
+      "value": -5.934255113323915
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/iq_g102_p05.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "9a86df7ce329d73497eb3b54549764fe705a46a4918eeed0ebf327bde4c2ee03"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "gain_ratio": 1.02,
+    "model": "I = Re(s), Q' = g (Im(s) cos(phi) + Re(s) sin(phi)); y = mu s + nu conj(s), mu=(1+g e^{j phi})/2, nu=(1-g e^{j phi})/2",
+    "noise_var": 1e-10,
+    "phase_error_deg": 0.5,
+    "tone_hz": 256000.0
+   },
+   "seed_sequence": [
+    20261214,
+    22
+   ]
+  },
+  "iq_g105_p2": {
+   "description": "class 6: IQ gain 1.05, phase 2 deg",
+   "expect": {
+    "cf32": {
+     "image_freq_hz": {
+      "basis": "mirror of the tone frequency",
+      "tol": 0.625,
+      "value": -256000.0
+     },
+     "image_power_dbfs": {
+      "basis": "|nu|^2 A^2",
+      "tol": 0.05007909751934678,
+      "value": -36.26712837142934
+     },
+     "image_rejection_db": {
+      "basis": "10log10((1+2g cos(phi)+g^2)/(1-2g cos(phi)+g^2)); closed form; tol = tone power tols summed (noise + 0.05 dB + window leakage of the signal tone into the image bin)",
+      "tol": 0.10008143852029314,
+      "value": 30.459683549323362
+     },
+     "signal_power_dbfs": {
+      "basis": "|mu|^2 A^2",
+      "tol": 0.05000234100094636,
+      "value": -5.8074448221059765
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/iq_g105_p2.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "d8a316e8ef0a04d529db0c41634011b48eb857d1cd85d3d45081a139b27340f4"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "gain_ratio": 1.05,
+    "model": "I = Re(s), Q' = g (Im(s) cos(phi) + Re(s) sin(phi)); y = mu s + nu conj(s), mu=(1+g e^{j phi})/2, nu=(1-g e^{j phi})/2",
+    "noise_var": 1e-10,
+    "phase_error_deg": 2.0,
+    "tone_hz": 256000.0
+   },
+   "seed_sequence": [
+    20261214,
+    20
+   ]
+  },
+  "noise_lorentz": {
+   "description": "class 3: one-pole low-pass shaped noise",
+   "expect": {
+    "cf32": {
+     "band_power_dbfs": {
+      "basis": "sum of S_k over bins [lo,hi); tol = 5 sigma of exponential bins, x sqrt(2) for windowed (Welch) estimators, + 0.1 dB edge leakage",
+      "tol": [
+       0.3584459487820779,
+       0.5994498558933026,
+       0.9459120009584309,
+       1.669978938801682,
+       3.001751775757076,
+       5.528625014517474,
+       3.001751002288016,
+       1.6699644412878192,
+       0.9459120009811013,
+       0.599495425612977,
+       0.3584541973929156
+      ],
+      "value": [
+       -28.20468036570585,
+       -22.58996598890962,
+       -19.811040634141552,
+       -22.58996655246073,
+       -27.531307731930394,
+       -32.946410076657735,
+       -27.53071716220368,
+       -22.58765886022706,
+       -19.807086182128813,
+       -22.58765829697532,
+       -28.20402407241278
+      ]
+     },
+     "total_power_dbfs": {
+      "basis": "mean |x|^2 of a periodogram with exponential bins: relative std sqrt(sum S^2)/sum S",
+      "tol": 0.2862048874961981,
+      "value": -13.010299956639813
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/noise_lorentz.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "fc77aaf16fa26182de04021786025ce4a0501610647d60b424a727624ffb34e5"
+    }
+   },
+   "meta": {
+    "bands_bins": [
+     [
+      -32768,
+      -8192
+     ],
+     [
+      -8192,
+      -2048
+     ],
+     [
+      -2048,
+      -512
+     ],
+     [
+      -512,
+      -128
+     ],
+     [
+      -128,
+      -16
+     ],
+     [
+      -16,
+      16
+     ],
+     [
+      16,
+      128
+     ],
+     [
+      128,
+      512
+     ],
+     [
+      512,
+      2048
+     ],
+     [
+      2048,
+      8192
+     ],
+     [
+      8192,
+      32768
+     ]
+    ],
+    "bands_hz": [
+     [
+      -1024000.0,
+      -256000.0
+     ],
+     [
+      -256000.0,
+      -64000.0
+     ],
+     [
+      -64000.0,
+      -16000.0
+     ],
+     [
+      -16000.0,
+      -4000.0
+     ],
+     [
+      -4000.0,
+      -500.0
+     ],
+     [
+      -500.0,
+      500.0
+     ],
+     [
+      500.0,
+      4000.0
+     ],
+     [
+      4000.0,
+      16000.0
+     ],
+     [
+      16000.0,
+      64000.0
+     ],
+     [
+      64000.0,
+      256000.0
+     ],
+     [
+      256000.0,
+      1024000.0
+     ]
+    ],
+    "psd_shape": "S(f) proportional to 1/(1+(f/fc)^2), fc = 1024 bins (32 kHz); frequency-domain synthesis, circular",
+    "total_power": 0.05
+   },
+   "seed_sequence": [
+    20261214,
+    9
+   ]
+  },
+  "noise_pink": {
+   "description": "class 3: 1/f noise (floor at 16 bins), frequency-domain synthesis",
+   "expect": {
+    "cf32": {
+     "band_power_dbfs": {
+      "basis": "sum of S_k over bins [lo,hi); tol = 5 sigma of exponential bins, x sqrt(2) for windowed (Welch) estimators, + 0.1 dB edge leakage",
+      "tol": [
+       0.311954581424931,
+       0.5239026428768666,
+       0.9477531097817603,
+       1.7950883045611945,
+       3.538257968047604,
+       5.528625,
+       3.5688148387060914,
+       1.796200899575907,
+       0.9478921878250766,
+       0.5239200276609264,
+       0.3119567545231623
+      ],
+      "value": [
+       -23.959751782882712,
+       -23.960181984518066,
+       -23.96190256052209,
+       -23.968781163617948,
+       -22.255504585813636,
+       -22.36786298767029,
+       -22.1412999324616,
+       -23.950425110698905,
+       -23.957313538899076,
+       -23.959034728981166,
+       -23.959464968996436
+      ]
+     },
+     "total_power_dbfs": {
+      "basis": "mean |x|^2 of a periodogram with exponential bins: relative std sqrt(sum S^2)/sum S",
+      "tol": 0.639435386397779,
+      "value": -13.010299956639813
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/noise_pink.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "45099763371a570c699062ee63b1fd1c4b97fe019dcf13fac0ab6127166babac"
+    }
+   },
+   "meta": {
+    "bands_bins": [
+     [
+      -32768,
+      -8192
+     ],
+     [
+      -8192,
+      -2048
+     ],
+     [
+      -2048,
+      -512
+     ],
+     [
+      -512,
+      -128
+     ],
+     [
+      -128,
+      -16
+     ],
+     [
+      -16,
+      16
+     ],
+     [
+      16,
+      128
+     ],
+     [
+      128,
+      512
+     ],
+     [
+      512,
+      2048
+     ],
+     [
+      2048,
+      8192
+     ],
+     [
+      8192,
+      32768
+     ]
+    ],
+    "bands_hz": [
+     [
+      -1024000.0,
+      -256000.0
+     ],
+     [
+      -256000.0,
+      -64000.0
+     ],
+     [
+      -64000.0,
+      -16000.0
+     ],
+     [
+      -16000.0,
+      -4000.0
+     ],
+     [
+      -4000.0,
+      -500.0
+     ],
+     [
+      -500.0,
+      500.0
+     ],
+     [
+      500.0,
+      4000.0
+     ],
+     [
+      4000.0,
+      16000.0
+     ],
+     [
+      16000.0,
+      64000.0
+     ],
+     [
+      64000.0,
+      256000.0
+     ],
+     [
+      256000.0,
+      1024000.0
+     ]
+    ],
+    "psd_shape": "S(f) proportional to 1/max(|f|, 16 bins); frequency-domain synthesis, circular",
+    "total_power": 0.05
+   },
+   "seed_sequence": [
+    20261214,
+    8
+   ]
+  },
+  "noise_white": {
+   "description": "class 3: white Gaussian noise, known PSD",
+   "expect": {
+    "cf32": {
+     "band_power_dbfs": {
+      "basis": "sum of S_k over bins [lo,hi); tol = 5 sigma of exponential bins, x sqrt(2) for windowed (Welch) estimators, + 0.1 dB edge leakage",
+      "tol": [
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001
+      ],
+      "value": [
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625,
+       -26.020599913279625
+      ]
+     },
+     "mean_psd_dbfs_hz": {
+      "basis": "total power over fs (flat spectrum)",
+      "tol": 0.09482226562500001,
+      "value": -80.10299956639813
+     },
+     "total_power_dbfs": {
+      "basis": "mean |x|^2 of a periodogram with exponential bins: relative std sqrt(sum S^2)/sum S",
+      "tol": 0.09482226562500001,
+      "value": -16.989700043360187
+     }
+    },
+    "cs8": {
+     "band_power_dbfs": {
+      "basis": "sum of S_k over bins [lo,hi); tol = 5 sigma of exponential bins, x sqrt(2) for windowed (Welch) estimators, + 0.1 dB edge leakage",
+      "tol": [
+       0.4392890625,
+       0.4392890625,
+       0.4392890625,
+       0.4392890625,
+       0.4392890625,
+       0.4392890625,
+       0.4392890625,
+       0.4392890625
+      ],
+      "value": [
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222,
+       -26.018391538887222
+      ]
+     },
+     "mean_psd_dbfs_hz": {
+      "basis": "total power over fs (flat spectrum)",
+      "tol": 0.09482226562499996,
+      "value": -80.10079119200572
+     },
+     "total_power_dbfs": {
+      "basis": "mean |x|^2 of a periodogram with exponential bins: relative std sqrt(sum S^2)/sum S",
+      "tol": 0.09482226562499996,
+      "value": -16.987491668967785
+     }
+    },
+    "cu8": {
+     "band_power_dbfs": {
+      "basis": "sum of S_k over bins [lo,hi); tol = 5 sigma of exponential bins, x sqrt(2) for windowed (Welch) estimators, + 0.1 dB edge leakage",
+      "tol": [
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001,
+       0.4392890625000001
+      ],
+      "value": [
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881,
+       -26.0183741887881
+      ]
+     },
+     "mean_psd_dbfs_hz": {
+      "basis": "total power over fs (flat spectrum)",
+      "tol": 0.09482226562500001,
+      "value": -80.10077384190659
+     },
+     "total_power_dbfs": {
+      "basis": "mean |x|^2 of a periodogram with exponential bins: relative std sqrt(sum S^2)/sum S",
+      "tol": 0.09482226562500001,
+      "value": -16.987474318868664
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/noise_white.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "95c4cba22b9ba86c53c30a96225deb24f50ba8970f3118d25b752000e21b6a1c"
+    },
+    "cs8": {
+     "bytes": 131072,
+     "file": "data/noise_white.cs8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "fd9f894aa197c3223d624a9b317e46bea9e9afcf5e2bfd7cbc534015f521c110"
+    },
+    "cu8": {
+     "bytes": 131072,
+     "file": "data/noise_white.cu8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "1a83a02085043e46b7b09895bc3b0e6c8096f23b7edfd38196f9c1949192acea"
+    }
+   },
+   "meta": {
+    "bands_bins": [
+     [
+      -32768,
+      -24576
+     ],
+     [
+      -24576,
+      -16384
+     ],
+     [
+      -16384,
+      -8192
+     ],
+     [
+      -8192,
+      0
+     ],
+     [
+      0,
+      8192
+     ],
+     [
+      8192,
+      16384
+     ],
+     [
+      16384,
+      24576
+     ],
+     [
+      24576,
+      32768
+     ]
+    ],
+    "bands_hz": [
+     [
+      -1024000.0,
+      -768000.0
+     ],
+     [
+      -768000.0,
+      -512000.0
+     ],
+     [
+      -512000.0,
+      -256000.0
+     ],
+     [
+      -256000.0,
+      0.0
+     ],
+     [
+      0.0,
+      256000.0
+     ],
+     [
+      256000.0,
+      512000.0
+     ],
+     [
+      512000.0,
+      768000.0
+     ],
+     [
+      768000.0,
+      1024000.0
+     ]
+    ],
+    "psd_shape": "flat",
+    "total_power": 0.02
+   },
+   "seed_sequence": [
+    20261214,
+    7
+   ]
+  },
+  "phase_step": {
+   "description": "class 7: two phase steps, no samples lost",
+   "expect": {
+    "cf32": {
+     "discontinuity_indices": {
+      "basis": "exact index of the first sample with the new phase; tol +-2 samples",
+      "tol": 2,
+      "value": [
+       30000,
+       50000
+      ]
+     },
+     "phase_jump_rad": {
+      "basis": "exact applied step; 5 sigma single-increment estimate 0.014 rad; 0.02 rad used",
+      "tol": 0.02,
+      "value": [
+       1.0,
+       -0.7
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/phase_step.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "b7416f886c2e5a1d457129827351a7fd1b1ea334eb955873f80da3df0daad6f9"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "noise_var": 1e-06,
+    "steps": [
+     {
+      "index": 30000,
+      "phase_step_rad": 1.0
+     },
+     {
+      "index": 50000,
+      "phase_step_rad": -0.7
+     }
+    ],
+    "tone_hz": 62500.0
+   },
+   "seed_sequence": [
+    20261214,
+    25
+   ]
+  },
+  "qam16": {
+   "description": "class 4: 16-QAM Gray, RRC 0.35, 8 sps, EVM about 0.15",
+   "expect": {
+    "cf32": {
+     "ber": {
+      "basis": "exact Gray-coded per-axis Gaussian bit error probability (mpmath erfc); tol = 5 sigma binomial, x sqrt(2) for correlated bits",
+      "tol": 0.0013628139302092998,
+      "value": 0.0011360506111411136
+     },
+     "bit_errors": {
+      "basis": "ber * transmitted bits",
+      "tol": 43.610045766697596,
+      "value": 36.35361955651564
+     },
+     "evm_rms": {
+      "basis": "sqrt(noise var/g^2 + exact ISI power); tol = 5 sigma of a K-symbol mean of exponential |noise|^2, +0.001",
+      "tol": 0.005216232858273214,
+      "value": 0.1508445324810743
+     },
+     "n_symbols": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 8000
+     },
+     "symbol_rate_hz": {
+      "basis": "exact fs/sps; 0.1% estimator allowance (engineering, not derived)",
+      "tol": 256.0,
+      "value": 256000.0
+     }
+    }
+   },
+   "extra_files": {
+    "symbols": {
+     "bytes": 32000,
+     "description": "one byte per transmitted bit (0/1) in order",
+     "file": "data/qam16.symbols",
+     "sha256": "b5465c026f49446060c4a9dad01f489dfd6c4279004aac514495d1c002b681ad"
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/qam16.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "eddd8e433fb2115fbc51b53d5bc1a62d5a132f8fe404f0e2ab875b18dd83ac77"
+    }
+   },
+   "meta": {
+    "bits_per_symbol": 4,
+    "constellation": {
+     "bit_order": "I axis bits then Q axis bits, most significant first",
+     "levels_per_axis": [
+      [
+       0.9486832980505138,
+       [
+        1,
+        0
+       ]
+      ],
+      [
+       0.31622776601683794,
+       [
+        1,
+        1
+       ]
+      ],
+      [
+       -0.31622776601683794,
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       -0.9486832980505138,
+       [
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    "evm_definition": "sqrt(mean|y_k/gh - a_k|^2 / mean|a_k|^2), gh = real least-squares gain sum Re(y a*)/sum|a|^2",
+    "first_symbol_index_after_matched_filter": 64,
+    "gray_coded": true,
+    "isi_power": 0.0002540729794338743,
+    "mean_power": 0.004,
+    "modulation": "qam16",
+    "n_symbols": 8000,
+    "noise_var": 0.0007199999999999999,
+    "pulse": "root-raised-cosine",
+    "rolloff": 0.35,
+    "rrc_span_symbols": 8,
+    "rrc_taps": [
+     0.000722418492137047,
+     0.003123210959269523,
+     0.00471011302378932,
+     0.004885512261932814,
+     0.0033848414487391647,
+     0.0004047998999438109,
+     -0.0033766026942253402,
+     -0.006909361211427252,
+     -0.009000549517154947,
+     -0.00862136159526235,
+     -0.005224572995646838,
+     0.0010073634678956305,
+     0.009057593098435585,
+     0.017163088761795356,
+     0.023106112514693963,
+     0.02467263400165568,
+     0.02019767916454094,
+     0.00908696977060584,
+     -0.007804996764941332,
+     -0.028043941509930385,
+     -0.047794723906408335,
+     -0.06231475286182657,
+     -0.0667016176338681,
+     -0.05677657312616364,
+     -0.029946911800165073,
+     0.014119444227310724,
+     0.07315071836712109,
+     0.14234991927193888,
+     0.21491186427290923,
+     0.2829140639254763,
+     0.3384446488254748,
+     0.3747815441577378,
+     0.3874217377318966,
+     0.3747815441577378,
+     0.3384446488254748,
+     0.2829140639254763,
+     0.21491186427290923,
+     0.14234991927193888,
+     0.07315071836712109,
+     0.014119444227310724,
+     -0.029946911800165073,
+     -0.05677657312616364,
+     -0.0667016176338681,
+     -0.06231475286182657,
+     -0.047794723906408335,
+     -0.028043941509930385,
+     -0.007804996764941332,
+     0.00908696977060584,
+     0.02019767916454094,
+     0.02467263400165568,
+     0.023106112514693963,
+     0.017163088761795356,
+     0.009057593098435585,
+     0.0010073634678956305,
+     -0.005224572995646838,
+     -0.00862136159526235,
+     -0.009000549517154947,
+     -0.006909361211427252,
+     -0.0033766026942253402,
+     0.0004047998999438109,
+     0.0033848414487391647,
+     0.004885512261932814,
+     0.00471011302378932,
+     0.003123210959269523,
+     0.000722418492137047
+    ],
+    "rrc_unit_energy": true,
+    "samples_per_symbol": 8,
+    "symbol_rate_hz": 256000.0,
+    "target_evm_pre_isi": 0.15,
+    "timing_note": "y = convolve(rx, rrc_taps) (full); symbol k is y[64 + k*8]; decide per axis by nearest level on y/g",
+    "tx_gain_g": 0.17888543819998318
+   },
+   "seed_sequence": [
+    20261214,
+    14
+   ]
+  },
+  "qpsk": {
+   "description": "class 4: QPSK, RRC 0.35, 8 sps, EVM about 0.4",
+   "expect": {
+    "cf32": {
+     "ber": {
+      "basis": "exact Gray-coded per-axis Gaussian bit error probability (mpmath erfc); tol = 5 sigma binomial, x sqrt(2) for correlated bits",
+      "tol": 0.004466159374454309,
+      "value": 0.006244502900059026
+     },
+     "bit_errors": {
+      "basis": "ber * transmitted bits",
+      "tol": 71.45854999126894,
+      "value": 99.91204640094442
+     },
+     "evm_rms": {
+      "basis": "sqrt(noise var/g^2 + exact ISI power); tol = 5 sigma of a K-symbol mean of exponential |noise|^2, +0.001",
+      "tol": 0.012189213310826758,
+      "value": 0.40031746524406586
+     },
+     "n_symbols": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 8000
+     },
+     "symbol_rate_hz": {
+      "basis": "exact fs/sps; 0.1% estimator allowance (engineering, not derived)",
+      "tol": 256.0,
+      "value": 256000.0
+     }
+    },
+    "cu8": {
+     "ber": {
+      "basis": "exact Gray-coded per-axis Gaussian bit error probability (mpmath erfc); tol = 5 sigma binomial, x sqrt(2) for correlated bits",
+      "tol": 0.004472323962656975,
+      "value": 0.006262109173419396
+     },
+     "bit_errors": {
+      "basis": "ber * transmitted bits",
+      "tol": 71.5571834025116,
+      "value": 100.19374677471033
+     },
+     "evm_rms": {
+      "basis": "sqrt(noise var/g^2 + exact ISI power); tol = 5 sigma of a K-symbol mean of exponential |noise|^2, +0.001",
+      "tol": 0.01219368644652995,
+      "value": 0.4004775010121446
+     },
+     "n_symbols": {
+      "basis": "exact",
+      "tol": 0,
+      "value": 8000
+     },
+     "symbol_rate_hz": {
+      "basis": "exact fs/sps; 0.1% estimator allowance (engineering, not derived)",
+      "tol": 256.0,
+      "value": 256000.0
+     }
+    }
+   },
+   "extra_files": {
+    "symbols": {
+     "bytes": 16000,
+     "description": "one byte per transmitted bit (0/1) in order",
+     "file": "data/qpsk.symbols",
+     "sha256": "3261599c807f417fc2519668922effe9076aff01cbd099cf383d7042187854ee"
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/qpsk.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "6bcceefab9968a1ee0ef9dd892725154242ddacf1d899ff69b5b27814d7f6db3"
+    },
+    "cu8": {
+     "bytes": 131072,
+     "file": "data/qpsk.cu8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "2a6b3801401fe502b2ea8a1b0467e36be10fda2eb933ba177a5931e6dfe8097b"
+    }
+   },
+   "meta": {
+    "bits_per_symbol": 2,
+    "constellation": {
+     "bit_order": "I axis bits then Q axis bits, most significant first",
+     "levels_per_axis": [
+      [
+       0.7071067811865476,
+       [
+        0
+       ]
+      ],
+      [
+       -0.7071067811865476,
+       [
+        1
+       ]
+      ]
+     ]
+    },
+    "evm_definition": "sqrt(mean|y_k/gh - a_k|^2 / mean|a_k|^2), gh = real least-squares gain sum Re(y a*)/sum|a|^2",
+    "first_symbol_index_after_matched_filter": 64,
+    "gray_coded": true,
+    "isi_power": 0.0002540729794338743,
+    "mean_power": 0.01,
+    "modulation": "qpsk",
+    "n_symbols": 8000,
+    "noise_var": 0.0128,
+    "pulse": "root-raised-cosine",
+    "rolloff": 0.35,
+    "rrc_span_symbols": 8,
+    "rrc_taps": [
+     0.000722418492137047,
+     0.003123210959269523,
+     0.00471011302378932,
+     0.004885512261932814,
+     0.0033848414487391647,
+     0.0004047998999438109,
+     -0.0033766026942253402,
+     -0.006909361211427252,
+     -0.009000549517154947,
+     -0.00862136159526235,
+     -0.005224572995646838,
+     0.0010073634678956305,
+     0.009057593098435585,
+     0.017163088761795356,
+     0.023106112514693963,
+     0.02467263400165568,
+     0.02019767916454094,
+     0.00908696977060584,
+     -0.007804996764941332,
+     -0.028043941509930385,
+     -0.047794723906408335,
+     -0.06231475286182657,
+     -0.0667016176338681,
+     -0.05677657312616364,
+     -0.029946911800165073,
+     0.014119444227310724,
+     0.07315071836712109,
+     0.14234991927193888,
+     0.21491186427290923,
+     0.2829140639254763,
+     0.3384446488254748,
+     0.3747815441577378,
+     0.3874217377318966,
+     0.3747815441577378,
+     0.3384446488254748,
+     0.2829140639254763,
+     0.21491186427290923,
+     0.14234991927193888,
+     0.07315071836712109,
+     0.014119444227310724,
+     -0.029946911800165073,
+     -0.05677657312616364,
+     -0.0667016176338681,
+     -0.06231475286182657,
+     -0.047794723906408335,
+     -0.028043941509930385,
+     -0.007804996764941332,
+     0.00908696977060584,
+     0.02019767916454094,
+     0.02467263400165568,
+     0.023106112514693963,
+     0.017163088761795356,
+     0.009057593098435585,
+     0.0010073634678956305,
+     -0.005224572995646838,
+     -0.00862136159526235,
+     -0.009000549517154947,
+     -0.006909361211427252,
+     -0.0033766026942253402,
+     0.0004047998999438109,
+     0.0033848414487391647,
+     0.004885512261932814,
+     0.00471011302378932,
+     0.003123210959269523,
+     0.000722418492137047
+    ],
+    "rrc_unit_energy": true,
+    "samples_per_symbol": 8,
+    "symbol_rate_hz": 256000.0,
+    "target_evm_pre_isi": 0.4,
+    "timing_note": "y = convolve(rx, rrc_taps) (full); symbol k is y[64 + k*8]; decide per axis by nearest level on y/g",
+    "tx_gain_g": 0.282842712474619
+   },
+   "seed_sequence": [
+    20261214,
+    13
+   ]
+  },
+  "qpsk_cfo_phase": {
+   "description": "class 5: QPSK with carrier frequency and phase offset",
+   "expect": {
+    "cf32": {
+     "freq_offset_hz": {
+      "basis": "exact; 5 x 2 sigma (non-data-aided = 2x data-aided CRB std) + 0.05 bin",
+      "tol": 1.7019764050414707,
+      "tol_tight": 0.06973820252073538,
+      "value": 400.0
+     },
+     "phase_offset_mod_quarter_turn_rad": {
+      "basis": "exact phase at n=0 of the rotation, wrapped to [-pi/4, pi/4); 5 x 2 sigma + 0.02 rad (matched filter smoothing of the rotation)",
+      "tol": 0.035809906098982464,
+      "value": 0.30000000000000004
+     }
+    }
+   },
+   "extra_files": {
+    "symbols": {
+     "bytes": 16000,
+     "description": "one byte per transmitted bit (0/1) in order",
+     "file": "data/qpsk_cfo_phase.symbols",
+     "sha256": "2899ced736a6a978f9a04fbfc0d2093f4264801855e3592677ba53ce5b6f7634"
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/qpsk_cfo_phase.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "a2b16db555b4e0e09a26c035eb28685cc25d1ca3f8427aeec0ac4e6cbb081773"
+    }
+   },
+   "meta": {
+    "first_symbol_index_after_matched_filter": 64,
+    "freq_offset_hz": 400.0,
+    "modulation": "qpsk",
+    "n_symbols": 8000,
+    "noise_var": 0.0008,
+    "phase_offset_rad": 0.3,
+    "rolloff": 0.35,
+    "rotation": "rx[n] = tx[n] * exp(j(2 pi f n / fs + phi0)), noise added after rotation; phi0 is the phase at n=0, while symbol k is centred on sample k*sps + rrc_delay (32), where the rotation is phi0 + 2 pi f (k sps + 32)/fs",
+    "rrc_taps": [
+     0.000722418492137047,
+     0.003123210959269523,
+     0.00471011302378932,
+     0.004885512261932814,
+     0.0033848414487391647,
+     0.0004047998999438109,
+     -0.0033766026942253402,
+     -0.006909361211427252,
+     -0.009000549517154947,
+     -0.00862136159526235,
+     -0.005224572995646838,
+     0.0010073634678956305,
+     0.009057593098435585,
+     0.017163088761795356,
+     0.023106112514693963,
+     0.02467263400165568,
+     0.02019767916454094,
+     0.00908696977060584,
+     -0.007804996764941332,
+     -0.028043941509930385,
+     -0.047794723906408335,
+     -0.06231475286182657,
+     -0.0667016176338681,
+     -0.05677657312616364,
+     -0.029946911800165073,
+     0.014119444227310724,
+     0.07315071836712109,
+     0.14234991927193888,
+     0.21491186427290923,
+     0.2829140639254763,
+     0.3384446488254748,
+     0.3747815441577378,
+     0.3874217377318966,
+     0.3747815441577378,
+     0.3384446488254748,
+     0.2829140639254763,
+     0.21491186427290923,
+     0.14234991927193888,
+     0.07315071836712109,
+     0.014119444227310724,
+     -0.029946911800165073,
+     -0.05677657312616364,
+     -0.0667016176338681,
+     -0.06231475286182657,
+     -0.047794723906408335,
+     -0.028043941509930385,
+     -0.007804996764941332,
+     0.00908696977060584,
+     0.02019767916454094,
+     0.02467263400165568,
+     0.023106112514693963,
+     0.017163088761795356,
+     0.009057593098435585,
+     0.0010073634678956305,
+     -0.005224572995646838,
+     -0.00862136159526235,
+     -0.009000549517154947,
+     -0.006909361211427252,
+     -0.0033766026942253402,
+     0.0004047998999438109,
+     0.0033848414487391647,
+     0.004885512261932814,
+     0.00471011302378932,
+     0.003123210959269523,
+     0.000722418492137047
+    ],
+    "samples_per_symbol": 8,
+    "symbol_rate_hz": 256000.0,
+    "target_evm": 0.1
+   },
+   "seed_sequence": [
+    20261214,
+    16
+   ]
+  },
+  "tone_cfo_phase": {
+   "description": "class 5: tone with known frequency and phase offset",
+   "expect": {
+    "cf32": {
+     "freq_offset_hz": {
+      "basis": "exact generating offset from the tuned centre",
+      "tol": 0.625,
+      "tol_tight": 0.007524468312173569,
+      "value": 3136.5625
+     },
+     "initial_phase_rad": {
+      "basis": "exact phase at n=0 (wrapped to [-pi,pi)); 5 sigma CRB + pi*0.02 rad for a 0.02 bin frequency allowance referred to n=0",
+      "tol": 0.07370530712959923,
+      "tol_tight": 0.0008734540578033714,
+      "value": 1.0
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/tone_cfo_phase.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "aa48c8b887045535c6a92175f3b5fd949c20572b2db148107cfc01a9ac72e322"
+    }
+   },
+   "meta": {
+    "amp": 0.5,
+    "freq_offset_hz": 3136.5625,
+    "initial_phase_rad": 1.0,
+    "noise_var": 0.00025,
+    "snr_db": 30.0
+   },
+   "seed_sequence": [
+    20261214,
+    15
+   ]
+  },
+  "tone_multi": {
+   "description": "class 1: three tones (two negative-frequency side), SNR from total power",
+   "expect": {
+    "cf32": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.18602272136073544,
+      "value": 53.66422957225973
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625,
+       0.625,
+       0.625
+      ],
+      "tol_tight": [
+       0.0005948614512057836,
+       0.0009517783219292538,
+       0.0023794458048231343
+      ],
+      "value": [
+       -375007.8125,
+       93765.625,
+       625025.3125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10029989509100165,
+       0.10047983214560265,
+       0.1011995803640066
+      ],
+      "value": [
+       -7.958800173440751,
+       -12.041199826559248,
+       -20.0
+      ]
+     }
+    },
+    "cs16": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.1860228144568124,
+      "value": 53.66355551081405
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625,
+       0.625,
+       0.625
+      ],
+      "tol_tight": [
+       0.000594907616739251,
+       0.0009518521867828019,
+       0.002379630466957004
+      ],
+      "value": [
+       -375007.8125,
+       93765.625,
+       625025.3125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10029991836502089,
+       0.10047986938403343,
+       0.10119967346008356
+      ],
+      "value": [
+       -7.958800173440751,
+       -12.041199826559248,
+       -20.0
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/tone_multi.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "1b24db4ba5739ee468d0fdafb95fb969548ba0c3b386c833149ad85ef596d278"
+    },
+    "cs16": {
+     "bytes": 262144,
+     "file": "data/tone_multi.cs16",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "8726cdba5a1017b9c3d0308a7b869ae190b5dbb3526c3990984b454f190e6c79"
+    }
+   },
+   "meta": {
+    "noise_var": 1e-06,
+    "tones": [
+     {
+      "amp": 0.4,
+      "freq_hz": -375007.8125,
+      "phase_rad": 1.0
+     },
+     {
+      "amp": 0.25,
+      "freq_hz": 93765.625,
+      "phase_rad": -0.5
+     },
+     {
+      "amp": 0.1,
+      "freq_hz": 625025.3125,
+      "phase_rad": 2.0
+     }
+    ]
+   },
+   "seed_sequence": [
+    20261214,
+    2
+   ]
+  },
+  "tone_single": {
+   "description": "class 1: one off-bin tone, 40 dB SNR",
+   "expect": {
+    "cf32": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.18602272136073544,
+      "value": 40.0
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625
+      ],
+      "tol_tight": [
+       0.002379445804823135
+      ],
+      "value": [
+       228792.8125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.1011995803640066
+      ],
+      "value": [
+       -3.0980391997148637
+      ]
+     }
+    },
+    "cs16": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.1860227232607276,
+      "value": 39.999986242598155
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625
+      ],
+      "tol_tight": [
+       0.002379449573581363
+      ],
+      "value": [
+       228792.8125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10119958226399875
+      ],
+      "value": [
+       -3.0980391997148637
+      ]
+     }
+    },
+    "cs8": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.1861413715184213,
+      "value": 39.18075970569984
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625
+      ],
+      "tol_tight": [
+       0.0026147961226661346
+      ],
+      "value": [
+       228792.8125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10131823052169243
+      ],
+      "value": [
+       -3.0980391997148637
+      ]
+     }
+    },
+    "cu8": {
+     "snr_db": {
+      "basis": "total tone power over total noise power (incl. quantisation); tol = 5 sigma realised noise power + power tol",
+      "tol": 0.18614226167007025,
+      "value": 39.17489642947609
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.625
+      ],
+      "tol_tight": [
+       0.002616561796455377
+      ],
+      "value": [
+       228792.8125
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10131912067334141
+      ],
+      "value": [
+       -3.0980391997148637
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/tone_single.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "615c6811bdafac50b94c8d8d46e53b29eb59cc7c7aa18cd3c8efd461fd0f41d2"
+    },
+    "cs16": {
+     "bytes": 262144,
+     "file": "data/tone_single.cs16",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "989a98aeacc50a66c46d87bd867a1cde6c6e75139a1cdd6919dfe897488fab0f"
+    },
+    "cs8": {
+     "bytes": 131072,
+     "file": "data/tone_single.cs8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "184aeda3640114aaaadc7166df243fbbcf7c88d069e05892ba370d2b8c29bfe1"
+    },
+    "cu8": {
+     "bytes": 131072,
+     "file": "data/tone_single.cu8",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "6d2f97a435543b8dac5d8cf6c38067876ec43636e1fd14c85fca2d2a57b8631e"
+    }
+   },
+   "meta": {
+    "noise_var": 4.899999999999999e-05,
+    "nominal_snr_db": 40.0,
+    "tones": [
+     {
+      "amp": 0.7,
+      "freq_hz": 228792.8125,
+      "phase_rad": 0.4
+     }
+    ]
+   },
+   "seed_sequence": [
+    20261214,
+    1
+   ]
+  },
+  "ws_sep128_dr80": {
+   "description": "class 2: 128 bins, 80 dB",
+   "expect": {
+    "cf32": {
+     "leakage_amp_ratio_at_weak_tone": {
+      "basis": "info: max_{|d|<=0.5 bin} |W(sep+d)|/|W(0)| * As/Aw of the periodic 4-term Blackman-Harris window",
+      "tol": null,
+      "value": 0.00405455277460275
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.6250000006335239,
+       0.6883523871031679
+      ],
+      "tol_tight": [
+       0.03125150552718631,
+       0.10965132372751511
+      ],
+      "value": [
+       312511.5625,
+       316511.5625
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10000075868123734,
+       0.14287579927754368
+      ],
+      "value": [
+       -6.020599913279624,
+       -86.02059991327963
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/ws_sep128_dr80.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "488f42a6dd47ed41861e885cfea70dafc5c50d06b7bbad39300696bd6a6a871b"
+    }
+   },
+   "meta": {
+    "dynamic_range_db": 80,
+    "estimator_window_assumed_for_leakage_bound": "periodic 4-term Blackman-Harris",
+    "noise_var": 1e-11,
+    "separation_bins": 128,
+    "separation_hz": 4000.0,
+    "strong": {
+     "amp": 0.5,
+     "freq_hz": 312511.5625
+    },
+    "weak": {
+     "amp": 5e-05,
+     "freq_hz": 316511.5625
+    }
+   },
+   "seed_sequence": [
+    20261214,
+    5
+   ]
+  },
+  "ws_sep32_dr60": {
+   "description": "class 2: 32 bins, 60 dB",
+   "expect": {
+    "cf32": {
+     "leakage_amp_ratio_at_weak_tone": {
+      "basis": "info: max_{|d|<=0.5 bin} |W(sep+d)|/|W(0)| * As/Aw of the periodic 4-term Blackman-Harris window",
+      "tol": null,
+      "value": 0.0009270552389324859
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.6250000144852381,
+       0.6394852381083201
+      ],
+      "tol_tight": [
+       0.03125151937890054,
+       0.047240131770754805
+      ],
+      "value": [
+       312511.5625,
+       313511.5625
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10000075868123734,
+       0.1088147155027125
+      ],
+      "value": [
+       -6.020599913279624,
+       -66.02059991327963
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/ws_sep32_dr60.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "14424f58566fdbd5546b82cf3ceb9598dff9cdd1b05cee890f3f298c32e0d97b"
+    }
+   },
+   "meta": {
+    "dynamic_range_db": 60,
+    "estimator_window_assumed_for_leakage_bound": "periodic 4-term Blackman-Harris",
+    "noise_var": 1e-11,
+    "separation_bins": 32,
+    "separation_hz": 1000.0,
+    "strong": {
+     "amp": 0.5,
+     "freq_hz": 312511.5625
+    },
+    "weak": {
+     "amp": 0.0005,
+     "freq_hz": 313511.5625
+    }
+   },
+   "seed_sequence": [
+    20261214,
+    4
+   ]
+  },
+  "ws_sep512_dr90": {
+   "description": "class 2: 512 bins, 90 dB",
+   "expect": {
+    "cf32": {
+     "leakage_amp_ratio_at_weak_tone": {
+      "basis": "info: max_{|d|<=0.5 bin} |W(sep+d)|/|W(0)| * As/Aw of the periodic 4-term Blackman-Harris window",
+      "tol": null,
+      "value": 0.003285673321520277
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.6250000000513386,
+       0.6763386456487543
+      ],
+      "tol_tight": [
+       0.031251504945001084,
+       0.13017756174521702
+      ],
+      "value": [
+       312511.5625,
+       328511.5625
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10000075868123734,
+       0.15257759099898693
+      ],
+      "value": [
+       -6.020599913279624,
+       -96.02059991327963
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/ws_sep512_dr90.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "5893638ab4ef7725254e669be08e0e088a28148c74a09c8d12b1a12643ac061a"
+    }
+   },
+   "meta": {
+    "dynamic_range_db": 90,
+    "estimator_window_assumed_for_leakage_bound": "periodic 4-term Blackman-Harris",
+    "noise_var": 1e-11,
+    "separation_bins": 512,
+    "separation_hz": 16000.0,
+    "strong": {
+     "amp": 0.5,
+     "freq_hz": 312511.5625
+    },
+    "weak": {
+     "amp": 1.5811388300841898e-05,
+     "freq_hz": 328511.5625
+    }
+   },
+   "seed_sequence": [
+    20261214,
+    6
+   ]
+  },
+  "ws_sep8_dr40": {
+   "description": "class 2: weak tone 8 bins from a strong one, 40 dB down",
+   "expect": {
+    "cf32": {
+     "leakage_amp_ratio_at_weak_tone": {
+      "basis": "info: max_{|d|<=0.5 bin} |W(sep+d)|/|W(0)| * As/Aw of the periodic 4-term Blackman-Harris window",
+      "tol": null,
+      "value": 0.002211044004073185
+     },
+     "tone_freqs_hz": {
+      "basis": "exact generating frequency; tol = max(5 sigma CRB, 0.02 bin) + leakage bias",
+      "tol": [
+       0.6250034547562564,
+       0.6595475625636436
+      ],
+      "tol_tight": [
+       0.0312549596499188,
+       0.06594805192988698
+      ],
+      "value": [
+       312511.5625,
+       312761.5625
+      ]
+     },
+     "tone_powers_dbfs": {
+      "basis": "10log10(A^2), A the complex tone amplitude; tol = 5 sigma amplitude noise + 0.1 dB estimator + leakage bound",
+      "tol": [
+       0.10000075868123734,
+       0.11930201509778154
+      ],
+      "value": [
+       -6.020599913279624,
+       -46.020599913279625
+      ]
+     }
+    }
+   },
+   "files": {
+    "cf32": {
+     "bytes": 524288,
+     "file": "data/ws_sep8_dr40.cf32",
+     "sample_rate_hz": 2048000.0,
+     "samples": 65536,
+     "sha256": "7ed654c41737ab7986b4038fcba172255aec80ccdb23a2c3f198f1f8cff7632e"
+    }
+   },
+   "meta": {
+    "dynamic_range_db": 40,
+    "estimator_window_assumed_for_leakage_bound": "periodic 4-term Blackman-Harris",
+    "noise_var": 1e-11,
+    "separation_bins": 8,
+    "separation_hz": 250.0,
+    "strong": {
+     "amp": 0.5,
+     "freq_hz": 312511.5625
+    },
+    "weak": {
+     "amp": 0.005,
+     "freq_hz": 312761.5625
+    }
+   },
+   "seed_sequence": [
+    20261214,
+    3
+   ]
+  }
+ },
+ "formats": {
+  "cf32": "interleaved little-endian float32 I,Q; full scale +-1.0",
+  "cs16": "interleaved int16 I,Q; round(32768 x) clipped to -32768..32767; decode v / 32768",
+  "cs8": "interleaved int8 I,Q; round(128 x) clipped to -128..127; decode v / 128",
+  "cu8": "interleaved uint8 I,Q; round(127.5 + 127.5 x) clipped to 0..255; decode (b - 127.5) / 127.5 (RTL-SDR-like)"
+ },
+ "generator_version": "1.1.0",
+ "master_seed": 20261214,
+ "mpmath": "1.3.0",
+ "n_samples": 65536,
+ "numpy": "2.2.6",
+ "sample_rate_hz": 2048000.0,
+ "sigma_multiplier": 5.0
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "rftk-dsp-fixture/1",
+  "format": "cs16",
+  "sampleRateHz": 48000.0,
+  "centerFrequencyHz": null,
+  "startSample": "1099511627781",
+  "label": "demo-recording-gap",
+  "sha256": "43bb0a9d175174e7f604a8617877a8f497dbd31f0dccfff4390fe24c1a1408c5",
+  "generator": "conformance/dsp/generate.py",
+  "gaps": [
+    {
+      "atSample": "12000",
+      "lostSamples": "777",
+      "cause": "file-gap"
+    }
+  ]
+}

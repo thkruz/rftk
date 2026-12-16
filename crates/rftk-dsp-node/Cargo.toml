@@ -1,0 +1,23 @@
+[package]
+name = "rftk-dsp-node"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "Experimental napi-rs addon over rftk-dsp: synchronous and thread-pool (async) processing"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+rftk-dsp = { path = "../rftk-dsp", default-features = false }
+napi = { version = "3", default-features = false, features = ["napi8"] }
+napi-derive = "3"
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

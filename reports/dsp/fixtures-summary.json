@@ -1,0 +1,141 @@
+{
+ "schema": "rftk-dsp-fixture-summary/1",
+ "notRun": {},
+ "rows": [
+  {
+   "backend": "ts",
+   "file": "reports/dsp/fixtures-ts.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "tight": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "deterministic": {
+    "total": 8,
+    "failed": 0
+   },
+   "tight-require-all": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   }
+  },
+  {
+   "backend": "wasm",
+   "file": "reports/dsp/fixtures-wasm.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "tight": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "deterministic": {
+    "total": 8,
+    "failed": 0
+   },
+   "tight-require-all": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   }
+  },
+  {
+   "backend": "wasm-simd",
+   "file": "reports/dsp/fixtures-wasm-simd.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "tight": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "deterministic": {
+    "total": 8,
+    "failed": 0
+   },
+   "tight-require-all": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   }
+  },
+  {
+   "backend": "native",
+   "file": "reports/dsp/fixtures-native.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "tight": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "deterministic": {
+    "total": 8,
+    "failed": 0
+   },
+   "tight-require-all": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   }
+  },
+  {
+   "backend": "native-binary",
+   "file": "reports/dsp/fixtures-native-binary.json",
+   "emitErrors": 0,
+   "normal": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "tight": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   },
+   "deterministic": {
+    "total": 8,
+    "failed": 0
+   },
+   "tight-require-all": {
+    "passed": 105,
+    "failed": 0,
+    "missing": 0,
+    "total": 105
+   }
+  }
+ ]
+}

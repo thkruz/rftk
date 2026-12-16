@@ -1,0 +1,1320 @@
+{
+ "browser": "Chrome/159.0.8154.59",
+ "brave": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+ "conformance": {
+  "wasm/isolated": {
+   "passed": 193,
+   "failed": 0,
+   "missing": 0,
+   "total": 193,
+   "sha256": "96529bf1d660910ec9f9a81547764e3716232de34bb645d24ced3adbc7865903",
+   "inWorker": true,
+   "ms": 19
+  },
+  "wasm-simd/isolated": {
+   "passed": 193,
+   "failed": 0,
+   "missing": 0,
+   "total": 193,
+   "sha256": "9eb587b7664016f0dceebf048fddd8a4fded7c69b2b64ce3f2366c6ff39d6a83",
+   "inWorker": true,
+   "ms": 18
+  },
+  "wasm/non-isolated": {
+   "passed": 193,
+   "failed": 0,
+   "missing": 0,
+   "total": 193,
+   "sha256": "96529bf1d660910ec9f9a81547764e3716232de34bb645d24ced3adbc7865903",
+   "inWorker": true,
+   "ms": 20
+  },
+  "wasm-simd/non-isolated": {
+   "passed": 193,
+   "failed": 0,
+   "missing": 0,
+   "total": 193,
+   "sha256": "9eb587b7664016f0dceebf048fddd8a4fded7c69b2b64ce3f2366c6ff39d6a83",
+   "inWorker": true,
+   "ms": 18
+  }
+ },
+ "transport": {
+  "isolated/sab/wasm": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm\",\"simd\":false,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=0 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"96529bf1d660910ec9f9a81547764e3716232de34bb645d24ced3adbc7865903\",\"isolated\":true}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":5,\"s\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"35840\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.30000001192092896"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"Error: injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "isolated/sab/wasm-simd": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm-simd\",\"simd\":true,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=1 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"9eb587b7664016f0dceebf048fddd8a4fded7c69b2b64ce3f2366c6ff39d6a83\",\"isolated\":true}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":5,\"s\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"35840\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":40,\"accepted\":5,\"inputLostFrames\":35,\"inputLostSamples\":\"35840n\",\"strandedFrames\":0,\"processedFrames\":5,\"outputsReceived\":10,\"outputGaps\":0,\"displayDropped\":9,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.2800000309944153"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"sab\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"Error: injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"sab\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm-simd module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "isolated/transfer/wasm": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm\",\"simd\":false,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=0 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"96529bf1d660910ec9f9a81547764e3716232de34bb645d24ced3adbc7865903\",\"isolated\":true}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":4,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"36864\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.30000001192092896"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outp"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "isolated/transfer/wasm-simd": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm-simd\",\"simd\":true,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=1 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"9eb587b7664016f0dceebf048fddd8a4fded7c69b2b64ce3f2366c6ff39d6a83\",\"isolated\":true}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":4,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"36864\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.2749999761581421"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outp"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm-simd module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "non-isolated/transfer/wasm": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm\",\"simd\":false,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=0 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"96529bf1d660910ec9f9a81547764e3716232de34bb645d24ced3adbc7865903\",\"isolated\":false}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":4,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"36864\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.2999999523162842"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outp"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "non-isolated/transfer/wasm-simd": {
+   "checks": 34,
+   "failed": 0,
+   "rows": [
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "ready reports the requested variant and simd flag",
+     "pass": true,
+     "detail": "{\"type\":\"ready\",\"abi\":1,\"variant\":\"wasm-simd\",\"simd\":true,\"buildInfo\":\"rftk-dsp-wasm 0.0.0 simd=1 fft=rustfft 6.4.1 abi=1\",\"sha256\":\"9eb587b7664016f0dceebf048fddd8a4fded7c69b2b64ce3f2366c6ff39d6a83\",\"isolated\":false}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "every frame processed",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "outputs: 40 frames x 1024 / 256 FFTs / 2 averages",
+     "pass": true,
+     "detail": "80"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "no output gaps",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":40,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":40,\"outputsReceived\":80,\"outputGaps\":0,\"displayDropped\":79,\"generations\":1}"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "tone peaks at bin 32",
+     "pass": true,
+     "detail": "32"
+    },
+    {
+     "scenario": "steady stream: nothing lost, spectrum correct",
+     "name": "measurement valid",
+     "pass": true,
+     "detail": "{\"valid\":true,\"reasons\":[],\"frames\":[{\"generation\":0,\"outSeq\":0,\"segment\":\"0n\",\"first\":\"0n\",\"last\":\"511n\",\"framesAveraged\":2,\"dbfs\":{\"0\":-300,\"1\":-162.7864227294922,\"2\":-168.75450134277344,\"3\":-174.52862548828125,\"4\":-300,\"5\":-169.8753662109375,\"6\":-177.78216552734375,\"7\":-177.11436462402344,\"8\":-300,\"9\":-166.81455993652344,\"10\":-183.71849060058594,\"11\":-165.53990173339844,\"12\":-300,\"13\":-190.6585"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "some frames were refused",
+     "pass": true,
+     "detail": "{\"accepted\":4,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "accepted + lost == pushed, exactly",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "processed == accepted (nothing counted twice or dropped silently)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "lost samples == lost frames x 1024",
+     "pass": true,
+     "detail": "\"36864\""
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "display drops are separate: not part of the input loss count",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":40,\"accepted\":4,\"inputLostFrames\":36,\"inputLostSamples\":\"36864n\",\"strandedFrames\":0,\"processedFrames\":4,\"outputsReceived\":8,\"outputGaps\":0,\"displayDropped\":7,\"generations\":1}"
+    },
+    {
+     "scenario": "overflow: slow worker, burst larger than the queue",
+     "name": "measurement invalidated by input loss",
+     "pass": true,
+     "detail": "[\"input-loss\"]"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display dropped frames",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "display delivered + dropped + still pending == outputs",
+     "pass": true,
+     "detail": "{\"delivered\":5,\"s\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "input loss is zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":60,\"accepted\":60,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":60,\"outputsReceived\":120,\"outputGaps\":0,\"displayDropped\":115,\"generations\":1}"
+    },
+    {
+     "scenario": "slow display consumer: display drops, no input loss, measurement stays valid",
+     "name": "measurement valid despite display drops",
+     "pass": true,
+     "detail": "{\"valid\":true,\"n\":120}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "all 200 processed in order, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "slot wrap: 200 frames through 4 slots, counters near 2^32",
+     "name": "no output gaps (stream stayed contiguous)",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":200,\"accepted\":200,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":200,\"outputsReceived\":400,\"outputGaps\":0,\"displayDropped\":399,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "worker reported its stop (did not need terminating)",
+     "pass": true,
+     "detail": "\"abort\""
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "stopped promptly (well inside the 100 ms wait slice x 10)",
+     "pass": true,
+     "detail": "0.30000001192092896"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "3 frames processed, none lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":3,\"accepted\":3,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":3,\"outputsReceived\":6,\"outputGaps\":0,\"displayDropped\":5,\"generations\":1}"
+    },
+    {
+     "scenario": "abort while the worker is waiting for data",
+     "name": "push after abort throws instead of queueing",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "two generations",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "pushed == processed + lost across the restart",
+     "pass": true,
+     "detail": "{\"s\":{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2},\"mid\":{\"mode\":\"transfer\",\"generation\":1,\"pushed\":6,\"accepted\":4,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":4,\"outputsReceived\":8,\"outp"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "frames stranded by the restart were counted, once, as input loss",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":12,\"accepted\":10,\"inputLostFrames\":2,\"inputLostSamples\":\"2048n\",\"strandedFrames\":2,\"processedFrames\":10,\"outputsReceived\":20,\"outputGaps\":0,\"displayDropped\":19,\"generations\":2}"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "open measurement invalid with worker-restart",
+     "pass": true,
+     "detail": "[\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "restart: in-flight frames counted once, open measurement invalidated",
+     "name": "a measurement opened after the restart starts clean",
+     "pass": true,
+     "detail": ""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "crash surfaced as a worker error",
+     "pass": true,
+     "detail": "\"injected worker crash\""
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "accounting exact: pushed == processed + lost",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":2,\"pushed\":14,\"accepted\":8,\"inputLostFrames\":6,\"inputLostSamples\":\"6144n\",\"strandedFrames\":6,\"processedFrames\":8,\"outputsReceived\":16,\"outputGaps\":0,\"displayDropped\":15,\"generations\":2}"
+    },
+    {
+     "scenario": "worker crash mid-stream, then restart",
+     "name": "measurement invalid",
+     "pass": true,
+     "detail": "[\"worker-error\",\"worker-restart\",\"input-loss\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "gaps seen from output sequence numbers",
+     "pass": true,
+     "detail": "{\"gaps\":7,\"missing\":7}"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "measurement invalid because of output-gap, not input loss",
+     "pass": true,
+     "detail": "[\"output-gap\"]"
+    },
+    {
+     "scenario": "missing output invalidates the measurement",
+     "name": "input loss stays zero",
+     "pass": true,
+     "detail": "{\"mode\":\"transfer\",\"generation\":1,\"pushed\":20,\"accepted\":20,\"inputLostFrames\":0,\"inputLostSamples\":\"0n\",\"strandedFrames\":0,\"processedFrames\":20,\"outputsReceived\":32,\"outputGaps\":7,\"displayDropped\":31,\"generations\":1}"
+    },
+    {
+     "scenario": "a forced backend that cannot load throws",
+     "name": "start rejects with a DspError and nothing falls back",
+     "pass": true,
+     "detail": "\"BackendUnavailable: BackendUnavailable: wasm-simd module failed to compile: WebAssembly.compile(): section (code 1, \\\"Type\\\") extends past end of the module (length 265, remaining bytes 189) @+8\""
+    }
+   ]
+  },
+  "non-isolated/sab-refused": {
+   "threw": true,
+   "message": "BackendUnavailable: SharedArrayBuffer is not available (page is not cross-origin isolated); use mode \"transfer\""
+  }
+ },
+ "env": {
+  "isolated": {
+   "crossOriginIsolated": true,
+   "sab": true,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  },
+  "non-isolated": {
+   "crossOriginIsolated": false,
+   "sab": false,
+   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36"
+  }
+ }
+}

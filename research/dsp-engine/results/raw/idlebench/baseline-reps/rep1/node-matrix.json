@@ -1,0 +1,1379 @@
+{
+ "env": {
+  "date": "2026-12-15T01:44:28.471Z",
+  "runtime": "node v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "logicalCpus": 32
+ },
+ "results": [
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.526222,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.07263756829339085,
+   "procMs": {
+    "p50": 3.42870000000039,
+    "p90": 6.32569999999987,
+    "p99": 7.125599999999849,
+    "p999": 7.125599999999849,
+    "max": 7.125599999999849,
+    "mean": 3.9669797297297196
+   },
+   "endToEndMs": {
+    "p50": 3.46484375,
+    "p90": 6.38671875,
+    "p99": 7.2509765625,
+    "p999": 7.2509765625,
+    "max": 7.2509765625,
+    "mean": 4.012563344594595
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -3621536,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.531848000000001,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.07455908698004789,
+   "procMs": {
+    "p50": 3.3299999999999272,
+    "p90": 5.702400000000125,
+    "p99": 10.074599999999919,
+    "p999": 10.074599999999919,
+    "max": 10.074599999999919,
+    "mean": 4.071920270270349
+   },
+   "endToEndMs": {
+    "p50": 3.363525390625,
+    "p90": 5.75732421875,
+    "p99": 10.16748046875,
+    "p999": 10.16748046875,
+    "max": 10.16748046875,
+    "mean": 4.126082136824325
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 84736,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.5104327999999985,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.11697791847022684,
+   "procMs": {
+    "p50": 6.364700000000084,
+    "p90": 6.654399999999441,
+    "p99": 7.481700000000274,
+    "p999": 7.481700000000274,
+    "max": 7.481700000000274,
+    "mean": 6.388554054053989
+   },
+   "endToEndMs": {
+    "p50": 6.405517578125,
+    "p90": 6.698486328125,
+    "p99": 7.5126953125,
+    "p999": 7.5126953125,
+    "max": 7.5126953125,
+    "mean": 6.42603858741554
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 1481344,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.4671370999999995,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.23082686140730574,
+   "procMs": {
+    "p50": 12.269599999999627,
+    "p90": 12.826999999997497,
+    "p99": 23.72609999999986,
+    "p999": 23.72609999999986,
+    "max": 23.72609999999986,
+    "mean": 12.606224324324325
+   },
+   "endToEndMs": {
+    "p50": 12.32177734375,
+    "p90": 12.85888671875,
+    "p99": 23.877685546875,
+    "p999": 23.877685546875,
+    "max": 23.877685546875,
+    "mean": 12.645619985219595
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 1231568,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.448599299999998,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.19295098089403084,
+   "procMs": {
+    "p50": 12.042900000000373,
+    "p90": 14.32980000000316,
+    "p99": 22.058499999999185,
+    "p999": 22.058499999999185,
+    "max": 22.058499999999185,
+    "mean": 12.645235483871206
+   },
+   "endToEndMs": {
+    "p50": 12.079345703125,
+    "p90": 14.37646484375,
+    "p99": 22.11767578125,
+    "p999": 22.11767578125,
+    "max": 22.11767578125,
+    "mean": 12.68575951360887
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -2756016,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.481860199999999,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.1922970433389058,
+   "procMs": {
+    "p50": 12.522100000001956,
+    "p90": 12.77110000000539,
+    "p99": 14.99949999999808,
+    "p999": 14.99949999999808,
+    "max": 14.99949999999808,
+    "mean": 12.602379032258531
+   },
+   "endToEndMs": {
+    "p50": 12.556396484375,
+    "p90": 12.82666015625,
+    "p99": 15.132568359375,
+    "p999": 15.132568359375,
+    "max": 15.132568359375,
+    "mean": 12.64275138608871
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 71752,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.463474500000004,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.4663445011261999,
+   "procMs": {
+    "p50": 28.13230000000476,
+    "p90": 40.25239999999758,
+    "p99": 52.84360000000015,
+    "p999": 52.84360000000015,
+    "max": 52.84360000000015,
+    "mean": 30.56235322580664
+   },
+   "endToEndMs": {
+    "p50": 28.165283203125,
+    "p90": 40.318115234375,
+    "p99": 52.8935546875,
+    "p999": 52.8935546875,
+    "max": 52.8935546875,
+    "mean": 30.610284620715724
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 410512,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.270794399999999,
+   "blocksProcessed": 61,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.8443280579613787,
+   "procMs": {
+    "p50": 48.59729999999399,
+    "p90": 67.34839999999531,
+    "p99": 207.58290000000125,
+    "p999": 207.58290000000125,
+    "max": 207.58290000000125,
+    "mean": 55.33388360655692
+   },
+   "endToEndMs": {
+    "p50": 49.4111328125,
+    "p90": 150.62841796875,
+    "p99": 280.918212890625,
+    "p999": 280.918212890625,
+    "max": 280.918212890625,
+    "mean": 83.93666351818648
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 190864,
+    "arrayBuffersDelta": 976,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 1,
+   "samplesLost": 524288,
+   "lossFraction": 0.016129032258064516
+  },
+  {
+   "impl": "ts",
+   "scenario": "chain_u8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.410998399999997,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.48139475537584847,
+   "procMs": {
+    "p50": 22.688300000001618,
+    "p90": 30.788300000000163,
+    "p99": 45.490499999999884,
+    "p999": 45.490499999999884,
+    "max": 45.490499999999884,
+    "mean": 25.238949350649285
+   },
+   "endToEndMs": {
+    "p50": 22.727294921875,
+    "p90": 30.835205078125,
+    "p99": 45.556396484375,
+    "p999": 45.556396484375,
+    "max": 45.556396484375,
+    "mean": 25.28690328226461
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 256072,
+    "arrayBuffersDelta": 1232,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "full",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.404501100000001,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.47993751624962266,
+   "procMs": {
+    "p50": 25.027900000000955,
+    "p90": 25.48809999999503,
+    "p99": 30.958300000005693,
+    "p999": 30.958300000005693,
+    "max": 30.958300000005693,
+    "mean": 25.162548051948217
+   },
+   "endToEndMs": {
+    "p50": 25.08203125,
+    "p90": 25.535400390625,
+    "p99": 30.99853515625,
+    "p999": 30.99853515625,
+    "max": 30.99853515625,
+    "mean": 25.2061720018263
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 82912,
+    "arrayBuffersDelta": 1232,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "wf_chan",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.301525900000001,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.8972294795048583,
+   "procMs": {
+    "p50": 46.442000000002736,
+    "p90": 47.5402000000031,
+    "p99": 56.25460000000021,
+    "p999": 56.25460000000021,
+    "max": 56.25460000000021,
+    "mean": 47.04066493506432
+   },
+   "endToEndMs": {
+    "p50": 46.476806640625,
+    "p90": 50.225341796875,
+    "p99": 57.81787109375,
+    "p999": 57.81787109375,
+    "max": 57.81787109375,
+    "mean": 47.289620535714285
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 257096,
+    "arrayBuffersDelta": 1232,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "ts",
+   "scenario": "ch4",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.304099999999998,
+   "blocksProcessed": 50,
+   "blockPeriodMs": 52.4288,
+   "rtf": 1.6457343673705964,
+   "procMs": {
+    "p50": 86.1030000000028,
+    "p90": 87.41010000000824,
+    "p99": 89.023199999996,
+    "p999": 89.023199999996,
+    "max": 89.023199999996,
+    "mean": 86.28387799999953
+   },
+   "endToEndMs": {
+    "p50": 316.325927734375,
+    "p90": 336.885498046875,
+    "p99": 344.162841796875,
+    "p999": 344.162841796875,
+    "max": 344.162841796875,
+    "mean": 299.739873046875
+   },
+   "maxQueueDepth": 3,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 1073360,
+    "arrayBuffersDelta": 800,
+    "wasmMemoryGrowth": null
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 27,
+   "samplesLost": 28311552,
+   "lossFraction": 0.35064935064935066
+  },
+  {
+   "impl": "wasm",
+   "scenario": "chain_u8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.541516300000003,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.030941706477001767,
+   "procMs": {
+    "p50": 1.6567999999970198,
+    "p90": 1.7634000000107335,
+    "p99": 2.7384000000020023,
+    "p999": 2.7384000000020023,
+    "max": 2.7384000000020023,
+    "mean": 1.6898297297306566
+   },
+   "endToEndMs": {
+    "p50": 1.70166015625,
+    "p90": 1.802001953125,
+    "p99": 2.820068359375,
+    "p999": 2.820068359375,
+    "max": 2.820068359375,
+    "mean": 1.7296142578125
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4249808,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "full",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.5458043999999935,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.018906381967889963,
+   "procMs": {
+    "p50": 0.9421000000002095,
+    "p90": 1.3549999999959255,
+    "p99": 1.8545000000012806,
+    "p999": 1.8545000000012806,
+    "max": 1.8545000000012806,
+    "mean": 1.0325405405396972
+   },
+   "endToEndMs": {
+    "p50": 0.978515625,
+    "p90": 1.413330078125,
+    "p99": 1.90771484375,
+    "p999": 1.90771484375,
+    "max": 1.90771484375,
+    "mean": 1.0726615287162162
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 63400,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "wf_chan",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.527923300000009,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.04776424923457651,
+   "procMs": {
+    "p50": 2.470499999995809,
+    "p90": 2.912400000001071,
+    "p99": 4.375800000008894,
+    "p999": 4.375800000008894,
+    "max": 4.375800000008894,
+    "mean": 2.6085648648643387
+   },
+   "endToEndMs": {
+    "p50": 2.514892578125,
+    "p90": 3.00146484375,
+    "p99": 4.44091796875,
+    "p999": 4.44091796875,
+    "max": 4.44091796875,
+    "mean": 2.659526103251689
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4196800,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "ch4",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.507424500000008,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.11581279857738092,
+   "procMs": {
+    "p50": 6.253799999991315,
+    "p90": 6.488600000011502,
+    "p99": 8.026700000002165,
+    "p999": 8.026700000002165,
+    "max": 8.026700000002165,
+    "mean": 6.324922972972697
+   },
+   "endToEndMs": {
+    "p50": 6.290283203125,
+    "p90": 6.534423828125,
+    "p99": 8.064208984375,
+    "p999": 8.064208984375,
+    "max": 8.064208984375,
+    "mean": 6.363861908783784
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4255896,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "chain_u8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.5265966999999945,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.09642730220673564,
+   "procMs": {
+    "p50": 6.122699999992619,
+    "p90": 6.915599999992992,
+    "p99": 9.471000000005006,
+    "p999": 9.471000000005006,
+    "max": 9.471000000005006,
+    "mean": 6.319459677420626
+   },
+   "endToEndMs": {
+    "p50": 6.15625,
+    "p90": 6.95458984375,
+    "p99": 9.524658203125,
+    "p999": 9.524658203125,
+    "max": 9.524658203125,
+    "mean": 6.360481508316532
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": -105476,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "full",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.5470140000000105,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.056003447501899145,
+   "procMs": {
+    "p50": 3.6269000000029337,
+    "p90": 3.8971999999921536,
+    "p99": 4.015499999994063,
+    "p999": 4.015499999994063,
+    "max": 4.015499999994063,
+    "mean": 3.6702419354844626
+   },
+   "endToEndMs": {
+    "p50": 3.67822265625,
+    "p90": 3.94091796875,
+    "p99": 4.048095703125,
+    "p999": 4.048095703125,
+    "max": 4.048095703125,
+    "mean": 3.7146429246471775
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": -105478,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "wf_chan",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.513213700000008,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.14167962843371754,
+   "procMs": {
+    "p50": 9.239499999996042,
+    "p90": 9.50779999999213,
+    "p99": 10.009200000000419,
+    "p999": 10.009200000000419,
+    "max": 10.009200000000419,
+    "mean": 9.285116129032113
+   },
+   "endToEndMs": {
+    "p50": 9.28564453125,
+    "p90": 9.575439453125,
+    "p99": 10.044189453125,
+    "p999": 10.044189453125,
+    "max": 10.044189453125,
+    "mean": 9.329105500252016
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "ch4",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.446638399999996,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.35680785640596246,
+   "procMs": {
+    "p50": 22.846799999999348,
+    "p90": 24.542400000005728,
+    "p99": 37.44229999999516,
+    "p999": 37.44229999999516,
+    "max": 37.44229999999516,
+    "mean": 23.383759677421157
+   },
+   "endToEndMs": {
+    "p50": 22.8857421875,
+    "p90": 24.639892578125,
+    "p99": 37.5302734375,
+    "p999": 37.5302734375,
+    "max": 37.5302734375,
+    "mean": 23.435346049647176
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "chain_u8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.4650487,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.2240327116731103,
+   "procMs": {
+    "p50": 11.702399999994668,
+    "p90": 11.975200000000768,
+    "p99": 14.158500000005006,
+    "p999": 14.158500000005006,
+    "max": 14.158500000005006,
+    "mean": 11.745766233767167
+   },
+   "endToEndMs": {
+    "p50": 11.7392578125,
+    "p90": 12.01416015625,
+    "p99": 14.202880859375,
+    "p999": 14.202880859375,
+    "max": 14.202880859375,
+    "mean": 11.788498122970779
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4277304,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "full",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.4946730000000095,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.1402829405549206,
+   "procMs": {
+    "p50": 7.282600000005914,
+    "p90": 7.580600000001141,
+    "p99": 10.256199999988894,
+    "p999": 10.256199999988894,
+    "max": 10.256199999988894,
+    "mean": 7.354866233765822
+   },
+   "endToEndMs": {
+    "p50": 7.3212890625,
+    "p90": 7.62451171875,
+    "p99": 10.3212890625,
+    "p999": 10.3212890625,
+    "max": 10.3212890625,
+    "mean": 7.396915584415584
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4394320,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "wf_chan",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.44059139999999,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.4203611349130652,
+   "procMs": {
+    "p50": 19.539099999994505,
+    "p90": 28.426699999996345,
+    "p99": 62.562000000005355,
+    "p999": 62.562000000005355,
+    "max": 62.562000000005355,
+    "mean": 22.039029870130115
+   },
+   "endToEndMs": {
+    "p50": 19.581787109375,
+    "p90": 28.605712890625,
+    "p99": 62.6201171875,
+    "p999": 62.6201171875,
+    "max": 62.6201171875,
+    "mean": 22.222434303977273
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 65064,
+    "arrayBuffersDelta": 1232,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm",
+   "scenario": "ch4",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.2674830000000075,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.8913976991331418,
+   "procMs": {
+    "p50": 44.407299999991665,
+    "p90": 52.65040000001318,
+    "p99": 70.47350000002189,
+    "p999": 70.47350000002189,
+    "max": 70.47350000002189,
+    "mean": 46.73491168831167
+   },
+   "endToEndMs": {
+    "p50": 44.9619140625,
+    "p90": 76.074462890625,
+    "p99": 103.80859375,
+    "p999": 103.80859375,
+    "max": 103.80859375,
+    "mean": 52.63014280641234
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 66880,
+    "arrayBuffersDelta": 1232,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "chain_u8",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.5383759000000135,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.021347326330194785,
+   "procMs": {
+    "p50": 1.0364000000117812,
+    "p90": 1.843399999983376,
+    "p99": 2.0855999999912456,
+    "p999": 2.0855999999912456,
+    "max": 2.0855999999912456,
+    "mean": 1.1658486486463713
+   },
+   "endToEndMs": {
+    "p50": 1.074462890625,
+    "p90": 1.888671875,
+    "p99": 2.13916015625,
+    "p999": 2.13916015625,
+    "max": 2.13916015625,
+    "mean": 1.2060612858952702
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4380744,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "full",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.546136900000012,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.009282482250280796,
+   "procMs": {
+    "p50": 0.4868000000133179,
+    "p90": 0.5636999999987893,
+    "p99": 0.873299999977462,
+    "p999": 0.873299999977462,
+    "max": 0.873299999977462,
+    "mean": 0.5069472972953353
+   },
+   "endToEndMs": {
+    "p50": 0.52587890625,
+    "p90": 0.601806640625,
+    "p99": 0.921630859375,
+    "p999": 0.921630859375,
+    "max": 0.921630859375,
+    "mean": 0.5443709089949325
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 63400,
+    "arrayBuffersDelta": 1184,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "wf_chan",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.542620200000004,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.034095722920184424,
+   "procMs": {
+    "p50": 1.5419000000110827,
+    "p90": 2.7871999999915715,
+    "p99": 2.9096999999892432,
+    "p999": 2.9096999999892432,
+    "max": 2.9096999999892432,
+    "mean": 1.8620810810810056
+   },
+   "endToEndMs": {
+    "p50": 1.592529296875,
+    "p90": 2.84619140625,
+    "p99": 2.992919921875,
+    "p999": 2.992919921875,
+    "max": 2.992919921875,
+    "mean": 1.9235081028293919
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4262896,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "ch4",
+   "rateMsps": 2.4,
+   "block": 131072,
+   "queue": 4,
+   "seconds": 5.500501599999989,
+   "blocksProcessed": 74,
+   "blockPeriodMs": 54.61333333333334,
+   "rtf": 0.12500360437339225,
+   "procMs": {
+    "p50": 7.702900000003865,
+    "p90": 8.185200000007171,
+    "p99": 8.517499999987194,
+    "p999": 8.517499999987194,
+    "max": 8.517499999987194,
+    "mean": 6.826863513512197
+   },
+   "endToEndMs": {
+    "p50": 7.756591796875,
+    "p90": 8.256103515625,
+    "p99": 8.579345703125,
+    "p999": 8.579345703125,
+    "max": 8.579345703125,
+    "mean": 6.886672561233108
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4250792,
+    "arrayBuffersDelta": -105286,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 74,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "chain_u8",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.510611100000009,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.09973188830957003,
+   "procMs": {
+    "p50": 6.907899999991059,
+    "p90": 7.827099999994971,
+    "p99": 8.023400000005495,
+    "p999": 8.023400000005495,
+    "max": 8.023400000005495,
+    "mean": 6.536029032255981
+   },
+   "endToEndMs": {
+    "p50": 6.97216796875,
+    "p90": 7.893798828125,
+    "p99": 8.088134765625,
+    "p999": 8.088134765625,
+    "max": 8.088134765625,
+    "mean": 6.593730311239919
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": -105478,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "full",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.545422900000005,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.05212801041138755,
+   "procMs": {
+    "p50": 3.6242999999958556,
+    "p90": 3.9588999999978114,
+    "p99": 4.242700000002515,
+    "p999": 4.242700000002515,
+    "max": 4.242700000002515,
+    "mean": 3.4162612903206946
+   },
+   "endToEndMs": {
+    "p50": 3.677978515625,
+    "p90": 4.017333984375,
+    "p99": 4.300048828125,
+    "p999": 4.300048828125,
+    "max": 4.300048828125,
+    "mean": 3.4756371282762095
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "wf_chan",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.491117799999978,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.08519919610792914,
+   "procMs": {
+    "p50": 5.47729999999865,
+    "p90": 5.740600000019185,
+    "p99": 10.09409999998752,
+    "p999": 10.09409999998752,
+    "max": 10.09409999998752,
+    "mean": 5.583614516129244
+   },
+   "endToEndMs": {
+    "p50": 5.529541015625,
+    "p90": 5.83349609375,
+    "p99": 10.143798828125,
+    "p999": 10.143798828125,
+    "max": 10.143798828125,
+    "mean": 5.643830330141129
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4245312,
+    "arrayBuffersDelta": -105478,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "ch4",
+   "rateMsps": 8,
+   "block": 524288,
+   "queue": 4,
+   "seconds": 5.477980400000001,
+   "blocksProcessed": 62,
+   "blockPeriodMs": 65.536,
+   "rtf": 0.25183075935610433,
+   "procMs": {
+    "p50": 15.667300000000978,
+    "p90": 18.62640000000829,
+    "p99": 29.136700000002747,
+    "p999": 29.136700000002747,
+    "max": 29.136700000002747,
+    "mean": 16.503980645161654
+   },
+   "endToEndMs": {
+    "p50": 15.706298828125,
+    "p90": 18.673583984375,
+    "p99": 29.201904296875,
+    "p999": 29.201904296875,
+    "max": 29.201904296875,
+    "mean": 16.55475050403226
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 56664,
+    "arrayBuffersDelta": 992,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 62,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "chain_u8",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.50362539999999,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.15795834033518558,
+   "procMs": {
+    "p50": 7.696300000010524,
+    "p90": 9.269400000019232,
+    "p99": 14.974699999991572,
+    "p999": 14.974699999991572,
+    "max": 14.974699999991572,
+    "mean": 8.281566233765378
+   },
+   "endToEndMs": {
+    "p50": 7.74072265625,
+    "p90": 9.34033203125,
+    "p99": 15.02783203125,
+    "p999": 15.02783203125,
+    "max": 15.02783203125,
+    "mean": 8.331438337053571
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": 65064,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "full",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.5088799,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.0804800553755386,
+   "procMs": {
+    "p50": 3.834499999997206,
+    "p90": 5.957200000004377,
+    "p99": 7.245699999999488,
+    "p999": 7.245699999999488,
+    "max": 7.245699999999488,
+    "mean": 4.219472727273038
+   },
+   "endToEndMs": {
+    "p50": 3.877197265625,
+    "p90": 6.013427734375,
+    "p99": 7.299560546875,
+    "p999": 7.299560546875,
+    "max": 7.299560546875,
+    "mean": 4.266363763189935
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4248760,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "wf_chan",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.451967800000013,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.24558503287175926,
+   "procMs": {
+    "p50": 11.53760000001057,
+    "p90": 18.118900000001304,
+    "p99": 22.051299999991897,
+    "p999": 22.051299999991897,
+    "max": 22.051299999991897,
+    "mean": 12.875728571426892
+   },
+   "endToEndMs": {
+    "p50": 11.623779296875,
+    "p90": 18.180419921875,
+    "p99": 22.118896484375,
+    "p999": 22.118896484375,
+    "max": 22.118896484375,
+    "mean": 12.932686941964286
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4194624,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  },
+  {
+   "impl": "wasm-simd",
+   "scenario": "ch4",
+   "rateMsps": 20,
+   "block": 1048576,
+   "queue": 4,
+   "seconds": 5.353251599999989,
+   "blocksProcessed": 77,
+   "blockPeriodMs": 52.4288,
+   "rtf": 0.6496920399851562,
+   "procMs": {
+    "p50": 32.21799999999348,
+    "p90": 42.90779999998631,
+    "p99": 52.380999999993946,
+    "p999": 52.380999999993946,
+    "max": 52.380999999993946,
+    "mean": 34.06257402597376
+   },
+   "endToEndMs": {
+    "p50": 32.2744140625,
+    "p90": 42.953125,
+    "p99": 52.51513671875,
+    "p999": 52.51513671875,
+    "max": 52.51513671875,
+    "mean": 34.114533659699674
+   },
+   "maxQueueDepth": 1,
+   "windows": [],
+   "mem": {
+    "jsHeapDelta": -4206504,
+    "arrayBuffersDelta": -105238,
+    "wasmMemoryGrowth": 0
+   },
+   "blocksArrived": 77,
+   "blocksDropped": 0,
+   "samplesLost": 0,
+   "lossFraction": 0
+  }
+ ]
+}

@@ -1,0 +1,179 @@
+{
+ "env": {
+  "date": "2026-12-14T20:48:46.737Z",
+  "runtime": "node v24.22.1",
+  "v8": "13.6.233.17-node.58",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "logicalCpus": 32
+ },
+ "results": {
+  "wasm": {
+   "impl": "wasm",
+   "rawNoopNs": 0.5293034203642204,
+   "rawArgs4Ns": 5.64108271088738,
+   "jsNoopNs": 2.9785599839512074,
+   "bgNoopNs": 4.218823614322515,
+   "bgArgs4Ns": 7.333831853119203,
+   "iqU8": [
+    {
+     "n": 64,
+     "rawPtrNs": 46.69071336960396,
+     "bgPtrNs": 46.35846941011216,
+     "bgSlicesNs": 230.81538589642562,
+     "jsKernelNs": 31.743990955486158
+    },
+    {
+     "n": 1024,
+     "rawPtrNs": 509.66805956824203,
+     "bgPtrNs": 627.7955917223519,
+     "bgSlicesNs": 631.861423676934,
+     "jsKernelNs": 1124.4930980431704
+    },
+    {
+     "n": 16384,
+     "rawPtrNs": 10198.81931267122,
+     "bgPtrNs": 9977.136447073111,
+     "bgSlicesNs": 13516.794270190263,
+     "jsKernelNs": 17958.366231399792
+    },
+    {
+     "n": 262144,
+     "rawPtrNs": 162201.49253731506,
+     "bgPtrNs": 162322.36842105113,
+     "bgSlicesNs": 236947.32142856927,
+     "jsKernelNs": 258611.99999999368
+    }
+   ],
+   "fft4096": {
+    "rawPtrNs": 52606.59574468012,
+    "bgPtrNs": 41877.41347905169,
+    "bgSliceNs": 48866.94835680691,
+    "tsNs": 91946.85714286087
+   },
+   "boundary": [
+    {
+     "kib": 64,
+     "copyIntoWasmNs": 995.4674438223998,
+     "copyIntoWasmGBs": 65.83439810784229,
+     "copySabIntoWasmNs": 1398.0755388870195,
+     "copyOutOfWasmNs": 1018.4086905460777,
+     "wasmToWasmNs": 1168.6553686553693,
+     "viewCreateNs": 30.068479572243593,
+     "tsKernelOnHeapNs": 165607.2607260729,
+     "tsKernelOnWasmViewNs": 142067.8873239448,
+     "tsKernelOnSabNs": 97268.89460153967
+    },
+    {
+     "kib": 1024,
+     "copyIntoWasmNs": 19398.157770430527,
+     "copyIntoWasmGBs": 54.05544239867927,
+     "copySabIntoWasmNs": 21494.000000000084,
+     "copyOutOfWasmNs": 26877.868852458672,
+     "wasmToWasmNs": 67178.40909090861,
+     "viewCreateNs": 35.56785062555538,
+     "tsKernelOnHeapNs": 1307471.7391304465,
+     "tsKernelOnWasmViewNs": 1051268.6274510177,
+     "tsKernelOnSabNs": 1265213.4615384336
+    },
+    {
+     "kib": 8192,
+     "copyIntoWasmNs": 297747.71573605266,
+     "copyIntoWasmGBs": 28.17354275670189,
+     "copySabIntoWasmNs": 324688.02816901455,
+     "copyOutOfWasmNs": 235531.92488263466,
+     "wasmToWasmNs": 281812.23021583585,
+     "viewCreateNs": 23.13606473026157,
+     "tsKernelOnHeapNs": 23552860.00000051,
+     "tsKernelOnWasmViewNs": 14571350.000001986,
+     "tsKernelOnSabNs": 11696533.333330685
+    }
+   ],
+   "growDetachesViews": true,
+   "sabAvailable": true
+  },
+  "wasm-simd": {
+   "impl": "wasm-simd",
+   "rawNoopNs": 0.48401897075186784,
+   "rawArgs4Ns": 5.703099417534753,
+   "jsNoopNs": 3.542762015087471,
+   "bgNoopNs": 4.103309513654716,
+   "bgArgs4Ns": 7.182111017861804,
+   "iqU8": [
+    {
+     "n": 64,
+     "rawPtrNs": 21.559108937378063,
+     "bgPtrNs": 19.966529320012146,
+     "bgSlicesNs": 189.46666230127767,
+     "jsKernelNs": 41.005563899747884
+    },
+    {
+     "n": 1024,
+     "rawPtrNs": 256.9993188969892,
+     "bgPtrNs": 227.65783643191975,
+     "bgSlicesNs": 453.67154625737294,
+     "jsKernelNs": 899.218508679932
+    },
+    {
+     "n": 16384,
+     "rawPtrNs": 3042.294615811146,
+     "bgPtrNs": 4433.364001337387,
+     "bgSlicesNs": 7502.484657987646,
+     "jsKernelNs": 17700.924784220402
+    },
+    {
+     "n": 262144,
+     "rawPtrNs": 74871.66469895122,
+     "bgPtrNs": 57921.58273381194,
+     "bgSlicesNs": 140745.07462679158,
+     "jsKernelNs": 327923.4177215228
+    }
+   ],
+   "fft4096": {
+    "rawPtrNs": 23001.961796599186,
+    "bgPtrNs": 20456.154148639216,
+    "bgSliceNs": 15044.77429849536,
+    "tsNs": 105877.16390422509
+   },
+   "boundary": [
+    {
+     "kib": 64,
+     "copyIntoWasmNs": 1006.3125642695815,
+     "copyIntoWasmGBs": 65.12489491529745,
+     "copySabIntoWasmNs": 1635.7198264717736,
+     "copyOutOfWasmNs": 1118.9696580181967,
+     "wasmToWasmNs": 2098.902676648046,
+     "viewCreateNs": 34.05016953336749,
+     "tsKernelOnHeapNs": 147726.51933697346,
+     "tsKernelOnWasmViewNs": 150421.8430034244,
+     "tsKernelOnSabNs": 145127.70700631413
+    },
+    {
+     "kib": 1024,
+     "copyIntoWasmNs": 21914.061240930303,
+     "copyIntoWasmGBs": 47.849460146689154,
+     "copySabIntoWasmNs": 27726.205997396686,
+     "copyOutOfWasmNs": 22275.99425012927,
+     "wasmToWasmNs": 59475.168539309256,
+     "viewCreateNs": 21.723295715532224,
+     "tsKernelOnHeapNs": 710290.0000003865,
+     "tsKernelOnWasmViewNs": 974483.9285714469,
+     "tsKernelOnSabNs": 835987.2727268587
+    },
+    {
+     "kib": 8192,
+     "copyIntoWasmNs": 254185.64814821433,
+     "copyIntoWasmGBs": 33.00189472187921,
+     "copySabIntoWasmNs": 309627.9220779535,
+     "copyOutOfWasmNs": 326540.9638553981,
+     "wasmToWasmNs": 411158.90410952014,
+     "viewCreateNs": 32.388831303164025,
+     "tsKernelOnHeapNs": 19825349.99999916,
+     "tsKernelOnWasmViewNs": 10792214.28571535,
+     "tsKernelOnSabNs": 17806124.99999552
+    }
+   ],
+   "growDetachesViews": true,
+   "sabAvailable": true
+  }
+ }
+}

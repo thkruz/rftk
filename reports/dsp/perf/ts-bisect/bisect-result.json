@@ -1,0 +1,29 @@
+{
+ "best": 14375000,
+ "tested": [
+  {
+   "rate": 80000000,
+   "pass": false
+  },
+  {
+   "rate": 45000000,
+   "pass": false
+  },
+  {
+   "rate": 27500000,
+   "pass": false
+  },
+  {
+   "rate": 18750000,
+   "pass": false
+  },
+  {
+   "rate": 14375000,
+   "pass": true
+  },
+  {
+   "rate": 16562500,
+   "pass": false
+  }
+ ]
+}

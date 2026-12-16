@@ -1,0 +1,26 @@
+[package]
+name = "rftk-dsp-wasm"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "WASM build of rftk-dsp: a checked C-ABI facade (handles and registered buffers, no raw pointers exposed to JS callers)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+# Enables rustfft's wasm simd128 kernels. Effective only when also built with RUSTFLAGS="-C target-feature=+simd128".
+simd = ["dep:rustfft", "rustfft/wasm_simd"]
+
+[dependencies]
+rftk-dsp = { path = "../rftk-dsp", default-features = false }
+rustfft = { version = "=6.4.1", optional = true }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+debug = false
