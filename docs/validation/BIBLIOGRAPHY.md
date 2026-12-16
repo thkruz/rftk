@@ -948,8 +948,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
   - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
+  - section 2.5 The Chebyshev Lowpass Approximation, eqs. 2.5.1 to 2.5.10 and Table 2.5.1: Chebyshev type I power ratio, pole locations, ripple factor, and the frequencies at which the response is down 1 dB and 3 dB
 - Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
-- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+- Rows: `chebyshevLowpassPowerRatio`, `chebyshevLowpassPhaseRad`, `chebyshevLowpassGroupDelayS`, `chebyshevBandpassPowerRatio`, `chebyshevBandpassPhaseRad`, `chebyshevBandpassGroupDelayS`, `chebyshevDownFrequencyRatio`, `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
 
 ## gallager-6-450-ch7
 

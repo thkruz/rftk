@@ -18,6 +18,7 @@ export * from './core/transmission-line';
 export * from './core/validate';
 export * from './filters/butterworth';
 export * from './filters/butterworth-phase';
+export * from './filters/chebyshev';
 export * from './instruments/analyzer-response';
 export * from './instruments/channel-measurements';
 export * from './instruments/spectrum-analyzer';

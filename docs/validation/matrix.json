@@ -13678,10 +13678,10 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Other families (Chebyshev, elliptic), exact band-stop transform, LC filters with finite Q",
+      "quantity": "Other filter families (Chebyshev II, Bessel, elliptic), exact band-stop transform, LC filters with finite Q",
       "units": null,
       "source": {
-        "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis",
+        "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis (neither is in the local source library)",
         "revision": "",
         "section": "sec. 8.3",
         "equation": ""
@@ -13693,13 +13693,15 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Band-pass Butterworth phase and group delay are implemented (butterworthBandpassPhaseRad, butterworthBandpassGroupDelayS). The other families and the finite-Q LC case remain."
+        "Butterworth band-pass and Chebyshev type I (low-pass and band-pass, Steer Microwave and RF Design IV sec. 2.5) magnitude, phase and group delay are implemented.",
+        "Deferred, source needed: Chebyshev type II and elliptic (Zverev or Pozar, not in the library; elliptic also needs Jacobi elliptic functions); Bessel (Steer prints prose only, no pole polynomial); exact band-stop transform (not printed in any library source).",
+        "Deferred, owner decision: finite-Q LC. Two defensible models: per-element dissipation 1/Q_L and 1/Q_C in a ladder, or a uniform pole shift s -> s + w0/(2 Q); they give different responses."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Chebyshev, elliptic, exact band-stop transformation, LC with finite Q",
+      "proposal": "Chebyshev II, Bessel, elliptic, exact band-stop transformation, LC with finite Q",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -15711,6 +15713,412 @@
       "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5",
       "limitations": [
         "Ideal lossless prototype; no finite-Q loss."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevLowpassPowerRatio",
+      "kind": "export",
+      "export": "chebyshevLowpassPowerRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |T|^2 of a Chebyshev type I low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass response is down by exactly the ripple at the corner, and the delay scales as 1 / corner",
+          "class": "analytical",
+          "origin": "eq. 2.5.3: insertion loss at the corner equals the ripple (abs 1e-12 dB)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 on |T|^2",
+        "justification": "closed form cos/cosh of n acos(w), a few ulp against the SciPy zpk response"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevLowpassPhaseRad",
+      "kind": "export",
+      "export": "chebyshevLowpassPhaseRad",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of the Chebyshev type I low-pass transmission",
+      "units": "rad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 on cos and sin of the phase",
+        "justification": "sum of up to seven arctangents against SciPy, compared as cos and sin"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "any real frequency, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevLowpassGroupDelayS",
+      "kind": "export",
+      "export": "chebyshevLowpassGroupDelayS",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of the Chebyshev type I low-pass",
+      "units": "s",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-11 (against max(1, |tau|))",
+        "justification": "pole sum of positive terms against SciPy's pole sum"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "any real frequency, corner > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassPowerRatio",
+      "kind": "export",
+      "export": "chebyshevBandpassPowerRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission of the Chebyshev type I band-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 on |T|^2",
+        "justification": "closed form against SciPy lp2bp_zpk response"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassPhaseRad",
+      "kind": "export",
+      "export": "chebyshevBandpassPhaseRad",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of the Chebyshev type I band-pass transmission",
+      "units": "rad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 on cos and sin of the phase",
+        "justification": "sums of up to six arctangents against SciPy"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassGroupDelayS",
+      "kind": "export",
+      "export": "chebyshevBandpassGroupDelayS",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of the Chebyshev type I band-pass",
+      "units": "s",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 (against max(1e-3, |tau|))",
+        "justification": "pole sum against SciPy"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevDownFrequencyRatio",
+      "kind": "export",
+      "export": "chebyshevDownFrequencyRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Frequency (in corner frequencies) at which a Chebyshev type I low-pass is down by a given loss",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation, Table 2.5.1",
+        "equation": "2.5.4 inverted for w > 1",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within one printed unit",
+          "class": "analytical",
+          "origin": "Steer Table 2.5.1 as printed (n = 3, 5, 7, 9; ripple 0.01 to 3 dB)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "chebyshevDownFrequencyRatio equals the scipy response root search",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.optimize.brentq on the scipy.signal.cheby1 response",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 against the SciPy root search; one unit of the last printed digit against Table 2.5.1",
+        "justification": "root search xtol 1e-14; the printed table has two entries 0.6 and 0.7 of a unit off the exact root (0.1 dB n=5: 1.134 vs 1.13472; 0.2 dB n=3: 1.284 vs 1.28346), the other 38 agree to 0.5 unit"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "integer order >= 1, ripple > 0 dB, downDb >= ripple",
+      "testedDomain": "orders 3, 5, 7, 9; ripple 0.01 to 3 dB; down 1 dB and 3.0103 dB",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
       ],
       "defects": []
     },

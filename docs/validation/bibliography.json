@@ -1480,6 +1480,10 @@
         {
           "where": "section 4.5 Nonlinear Distortion",
           "used": "third-order intercept point, 1 dB compression point"
+        },
+        {
+          "where": "section 2.5 The Chebyshev Lowpass Approximation, eqs. 2.5.1 to 2.5.10 and Table 2.5.1",
+          "used": "Chebyshev type I power ratio, pole locations, ripple factor, and the frequencies at which the response is down 1 dB and 3 dB"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
