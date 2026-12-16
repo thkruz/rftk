@@ -92,14 +92,17 @@ describe('Chebyshev type I (batch AN1)', () => {
     }
   });
 
-  it('chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within one printed unit', () => {
+  it('chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within half a printed unit (two listed print exceptions)', () => {
     for (const [rp, down, n, x] of printed) {
       // The printed '3 dB down' column is the half-power point, 10 log10 2 = 3.0103 dB (3.000 dB gives 1.8759, 1.3882, ... which do not match the print).
       const got = rf.chebyshevDownFrequencyRatio({ order: n, rippleDb: rp, downDb: down === 3 ? 10 * Math.log10(2) : down });
-      // Tolerance one unit of the last printed digit: 38 of 40 entries agree to 0.5 unit (rounding); two are 0.7 and 0.6 unit
-      // off (0.1 dB ripple n = 5: printed 1.134, exact 1.13472; 0.2 dB n = 3: printed 1.284, exact 1.28346), a rounding slip in the table.
+      // Tolerance: half of the last printed digit for every entry (printed value is rounded). Exceptions: exactly two entries,
+      // recorded as suspected print rounding errors (0.1 dB ripple n = 5: printed 1.134, exact 1.13472, 0.72 unit off;
+      // 0.2 dB ripple n = 3: printed 1.284, exact 1.28346, 0.64 unit off). They get one printed unit.
       const unit = x === 1.0338 ? 1e-4 : 1e-3;
-      expect(Math.abs(got - x), `ripple ${rp} down ${down} n ${n}`).toBeLessThanOrEqual(unit);
+      const suspectedPrintError = (rp === 0.1 && down === 3 && n === 5) || (rp === 0.2 && down === 3 && n === 3);
+      const tol = (suspectedPrintError ? 1 : 0.5) * unit;
+      expect(Math.abs(got - x), `ripple ${rp} down ${down} n ${n}`).toBeLessThanOrEqual(tol);
     }
   });
 

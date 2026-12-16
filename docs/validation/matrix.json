@@ -15892,7 +15892,7 @@
       "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions. Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
       ],
       "defects": []
     },
@@ -16208,7 +16208,7 @@
         {
           "kind": "test",
           "testFile": "test/chebyshev-an1.test.ts",
-          "testName": "chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within one printed unit",
+          "testName": "chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within half a printed unit (two listed print exceptions)",
           "class": "analytical",
           "origin": "Steer Table 2.5.1 as printed (n = 3, 5, 7, 9; ripple 0.01 to 3 dB)",
           "independent": true,
@@ -16229,8 +16229,8 @@
         }
       ],
       "tolerance": {
-        "value": "abs 1e-10 against the SciPy root search; one unit of the last printed digit against Table 2.5.1",
-        "justification": "root search xtol 1e-14; the printed table has two entries 0.6 and 0.7 of a unit off the exact root (0.1 dB n=5: 1.134 vs 1.13472; 0.2 dB n=3: 1.284 vs 1.28346), the other 38 agree to 0.5 unit"
+        "value": "abs 1e-10 against the SciPy root search; half of the last printed digit against Table 2.5.1, one printed digit for the two listed entries",
+        "justification": "root search xtol 1e-14; rounding of a printed value is at most half of its last digit, which 38 of 40 entries meet; two entries are 0.7 and 0.6 of a unit off the exact root (3 dB column, 0.1 dB ripple n=5: 1.134 vs 1.13472; 0.2 dB ripple n=3: 1.284 vs 1.28346) and are treated as suspected print rounding errors with a one-unit tolerance"
       },
       "gaps": [],
       "deps": [],
