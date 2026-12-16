@@ -3,8 +3,9 @@
  * correction between a reading and the signal when internal or input noise adds to it.
  *
  * Definitions. Occupied bandwidth: the width of the band that leaves a stated fraction of the total mean power outside it,
- * half below and half above (the usual definition leaves 1 %, a 99 % bandwidth; the ITU-R definition is not in the rftk
- * source library, so the definition is stated and derived in docs/validation/derivations.md#channel-measurements).
+ * half below and half above (the usual definition leaves 1 %, a 99 % bandwidth; the ITU-R definition, Radio Regulations No.
+ * 1.153, is reproduced in Recommendation ITU-R SM.328-12; see {@link xDbBandwidthHz} for its x dB bandwidth, section 1.8,
+ * and docs/validation/derivations.md#channel-measurements for the trace model).
  * Adjacent-channel power ratio (ACPR): the power in an adjacent channel divided by the power in the main channel
  * (Keysight AN 150 chapter 6, "Adjacent channel power", relative difference between main and adjacent channel power).
  * Noise addition: independent noise and signal powers add linearly, so a signal at the noise level reads 3.01 dB high

@@ -98,7 +98,7 @@ describe('Chebyshev type I (batch AN1)', () => {
       const got = rf.chebyshevDownFrequencyRatio({ order: n, rippleDb: rp, downDb: down === 3 ? 10 * Math.log10(2) : down });
       // Tolerance: half of the last printed digit for every entry (printed value is rounded). Exceptions: exactly two entries,
       // recorded as suspected print rounding errors (0.1 dB ripple n = 5: printed 1.134, exact 1.13472, 0.72 unit off;
-      // 0.2 dB ripple n = 3: printed 1.284, exact 1.28346, 0.64 unit off). They get one printed unit.
+      // 0.2 dB ripple n = 3: printed 1.284, exact 1.28346, 0.64 unit off). They get one printed unit (owner-approved 2026-12-16).
       const unit = x === 1.0338 ? 1e-4 : 1e-3;
       const suspectedPrintError = (rp === 0.1 && down === 3 && n === 5) || (rp === 0.2 && down === 3 && n === 3);
       const tol = (suspectedPrintError ? 1 : 0.5) * unit;

@@ -15280,7 +15280,7 @@
         "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
         "section": "Chapter 6, adjacent channel power; chapter 5, noise addition",
         "equation": null,
-        "sourceException": "The ITU-R occupied-bandwidth definition (SM.328) is not in the rftk source library; the definition used is stated in the derivation and the 99 percent figure is the caller percentage.",
+        "sourceException": "The ITU-R occupied-bandwidth definition (Recommendation ITU-R SM.328-12, Radio Regulations No. 1.153) states the definition but no trace algorithm; the trace model used is stated in the derivation, the x dB form (SM.328-12 recommends 1.8) is xDbBandwidthHz, and the 99 percent figure is the caller percentage.",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#channel-measurements",
         "refId": "keysight-an150"
@@ -16133,7 +16133,7 @@
       "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions. Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
       ],
       "defects": []
     },
