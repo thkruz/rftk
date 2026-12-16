@@ -9,7 +9,7 @@
 //   node bench/perf.mjs all                             toolchain + build + fixtures + run + check (needs baselines/<name>.json)
 //
 // Run it from research/dsp-engine with RUSTUP_HOME / CARGO_HOME set if the toolchain is not on PATH. Scratch output goes to --out
-// (default D:/code/tmp/rftk-audit/perf-runs/<timestamp>); nothing is written into the repo except baselines/ and dist/ (ignored).
+// (default <os tmpdir>/rftk-perf-runs/<timestamp>); nothing is written into the repo except baselines/ and dist/ (ignored).
 //
 // Regression rule (see baselines/README.md): a cell regresses when its real-time factor (RTF = mean processing time / block period)
 // exceeds baseline_median * (1 + band), where band is the per-implementation noise band recorded in the baseline: the largest relative
@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { createHash } from 'node:crypto';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cpus, platform, release, totalmem } from 'node:os';
+import { cpus, platform, release, tmpdir, totalmem } from 'node:os';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..'); // research/dsp-engine
@@ -29,7 +29,7 @@ const cmd = argv[0] ?? 'all';
 const opt = (k, d) => { const i = argv.indexOf(`--${k}`); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
 const flag = (k) => argv.includes(`--${k}`);
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-const outDir = resolve(opt('out', `D:/code/tmp/rftk-audit/perf-runs/${stamp}`));
+const outDir = resolve(opt('out', join(tmpdir(), 'rftk-perf-runs', stamp)));
 const fixDir = resolve(opt('fixtures', join(root, 'fixtures'))); // gitignored
 const exe = process.platform === 'win32' ? '.exe' : '';
 const nativeBin = join(root, 'rust/target/release', `bench-native${exe}`);

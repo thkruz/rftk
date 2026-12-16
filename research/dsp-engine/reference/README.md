@@ -19,7 +19,7 @@ Files (all under `fixtures/`):
 | `manifest.json` | seed, generator version, per-file SHA-256, parameters, expectations with tolerances |
 | `data/` | the committed records (about 15 MB) |
 
-Pinned environment: NumPy 2.2.6, mpmath 1.3.0 (venv `D:/code/tmp/rftk-audit/scipy-scratch/venv`). The manifest records
+Pinned environment: NumPy 2.2.6, mpmath 1.3.0 (a pinned Python venv, not in the repo). The manifest records
 the versions. Run with `python -I`.
 
 ```

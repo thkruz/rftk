@@ -52,7 +52,7 @@ def build():
         "receiver_sha256": sha(os.path.join(HERE, "numpy_backend.py")),
         "numpy": np.__version__,
         "scipy": scipy.__version__,
-        "command": "python -I deterministic_ber.py --write   (venv D:/code/tmp/rftk-audit/scipy-scratch)",
+        "command": "python -I deterministic_ber.py --write   (in a pinned venv)",
         "fixtures": entries,
     }
 

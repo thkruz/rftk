@@ -1,6 +1,6 @@
 """Independent expectations for the rftk DSP discontinuity matrix (phase 4).
 
-Run with the pinned venv:  D:/code/tmp/rftk-audit/scipy-scratch/venv/Scripts/python.exe -I conformance/dsp/discontinuity.py
+Run with the pinned venv ($RFTK_PY):  $RFTK_PY -I conformance/dsp/discontinuity.py
 Writes conformance/dsp/discontinuity-cases.json. A small model of API.md 2.4 (R1 reset, R2 NCO anchoring) written here in
 exact integer / Fraction arithmetic plus float64 numpy; no rftk output is read. Deterministic: no random numbers.
 

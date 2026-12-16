@@ -1,6 +1,6 @@
 """Independent expectations for the rftk DSP conversion-to-spectrum case (phase 1).
 
-Run with the pinned venv:  D:/code/tmp/rftk-audit/scipy-scratch/venv/Scripts/python.exe -I conformance/dsp/generate.py
+Run with the pinned venv ($RFTK_PY):  $RFTK_PY -I conformance/dsp/generate.py
 Writes conformance/dsp/phase1-cases.json. Everything is computed here in float64 with numpy, scipy (FIR design only)
 and mpmath (a high-precision cross-check). No rftk output is read. Fixed seeds; the output file is deterministic.
 """

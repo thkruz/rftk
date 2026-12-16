@@ -1,6 +1,8 @@
 // In-memory, synthetic and fixture sources: framing, gaps, wire encoding, sidecar validation (hand-derived expectations).
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { IqFrame, IqStreamInfo } from '@rftk/dsp-types';
 import { DspError } from '@rftk/dsp-types';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -8,9 +10,7 @@ import { encodeIq, MemorySource, syntheticToneSource } from '../src/index.js';
 import { FIXTURE_SCHEMA, FixtureSource, writeFixture } from '../src/sources/fixture.js';
 import { bytesPerComplex, framesFromCuts } from '../src/sources/memory.js';
 
-const DIR = 'D:/code/tmp/rftk-audit/mutcov/dsp-sources';
-rmSync(DIR, { recursive: true, force: true });
-mkdirSync(DIR, { recursive: true });
+const DIR = mkdtempSync(join(tmpdir(), 'rftk-dsp-sources-')).replaceAll('\\', '/');
 afterAll(() => rmSync(DIR, { recursive: true, force: true }));
 
 const info = (format: IqStreamInfo['format'] = 'cf32'): IqStreamInfo => ({ format, sampleRateHz: 1000, centerFrequencyHz: null });

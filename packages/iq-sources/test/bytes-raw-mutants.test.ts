@@ -1,7 +1,9 @@
 // Byte sources and the raw-file source: exact answers for sizes, offsets, digests, option checks and the info record.
 // Digests come from node:crypto over bytes the test builds itself.
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DspError } from '@rftk/dsp-types';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -17,8 +19,7 @@ import {
 } from '../src/index.js';
 import { code, collector, drain } from './util.js';
 
-const dir = 'D:/code/tmp/rftk-audit/mutcov/iq-bytes';
-mkdirSync(dir, { recursive: true });
+const dir = mkdtempSync(join(tmpdir(), 'rftk-iq-bytes-')).replaceAll('\\', '/');
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 const sha = (b: Uint8Array): string => createHash('sha512').update(b).digest('hex');
 const pattern = (n: number): Uint8Array => Uint8Array.from({ length: n }, (_, i) => (i * 7 + (i >> 8)) % 251);

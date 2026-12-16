@@ -1,7 +1,7 @@
 """float64 reference outputs for every rftk-dsp kernel, from NumPy/SciPy, on the fixture inputs.
 
 Usage: python -I reference.py <inputs.rfxf> <expected.rfxf>
-Pinned: SciPy 1.15.1, NumPy 2.2.6 (venv D:/code/tmp/rftk-audit/scipy-scratch/venv).
+Pinned: SciPy 1.15.1, NumPy 2.2.6 (pinned venv, not in the repo).
 
 Authoritative definitions (Oppenheim and Schafer, Discrete-Time Signal Processing, 3rd ed.; section and
 equation numbers are from memory and UNCONFIRMED until checked against the book):

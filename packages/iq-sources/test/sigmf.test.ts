@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Pipeline } from '@rftk/dsp';
 import type { GraphSpec, IqStreamInfo } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
@@ -276,8 +278,7 @@ describe('SigMF reader: rejected input', () => {
 
 describe('SigMF reader: files on disk', () => {
   it('opens a .sigmf-meta and finds the sibling .sigmf-data', async () => {
-    const dir = 'D:/code/tmp/rftk-audit/ovn-src/sigmf-disk';
-    mkdirSync(dir, { recursive: true });
+    const dir = mkdtempSync(join(tmpdir(), 'rftk-sigmf-disk-')).replaceAll('\\', '/');
     try {
       writeFileSync(
         `${dir}/cap.sigmf-meta`,

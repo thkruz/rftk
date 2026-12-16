@@ -7,8 +7,8 @@ Not run live against a radio, and no live SDR test. Everything below ran locally
 One command runs a deterministic IQ recording through the production TypeScript API on every backend. It checks the results against independent numpy expectations, swaps the file source for a synthetic one with a byte-identical graph, and repeats with gaps.
 
 ```text
-cd D:/code/kruczek-labs/01-aerospace/signal-range/rftk-overnight
-export RUSTUP_HOME='D:\rust\rustup' CARGO_HOME='D:\rust\cargo' PATH="/d/rust/cargo/bin:$PATH"
+cd <path to the rftk checkout>
+# if the Rust toolchain is not on PATH: export RUSTUP_HOME=<rustup dir> CARGO_HOME=<cargo dir> PATH="<cargo dir>/bin:$PATH"
 pnpm install --ignore-workspace
 pnpm demo:dsp          # 19 passed, 0 failed, 0 skipped (re-run by coordinator at aec8c25, 02:08 ET)
 pnpm conformance:dsp   # native Rust + TS, phase-1 cases and 123-check discontinuity matrix
@@ -111,13 +111,13 @@ Parked: Rust `exact_phase` falls back to f64 for steps below 2^-74. TS is exact 
 
 ## Dish rows (separate branch, not merged)
 
-Both rows are promoted to Verified for implementation correctness only, against 3315 independent mpmath cases. Model validity was checked against theory only, with no measured antenna data. See `D:/code/tmp/rftk-audit/dish-result.md`.
+Both rows are promoted to Verified for implementation correctness only, against 3315 independent mpmath cases. Model validity was checked against theory only, with no measured antenna data. See the dish worker result file (not in the repo).
 
 ## Remaining processes and evidence
 
 - No agents are running. The overnight watchdogs have ended.
 - Worktrees `rftk-overnight`, `rftk-ovn-api`, `rftk-ovn-wasm`, `rftk-ovn-src` and `rftk-dish` are kept so they can be recovered.
-- Raw evidence is in `D:/code/tmp/rftk-audit/`:
+- Raw evidence is in the audit scratch folder (outside the repo, not committed):
   - `ovn-p1-result.md`, `ovn-api-result.md`, `ovn-wasm-result.md`, `ovn-src-result.md`, `ovn-rgap-result.md` and `ovn-int-result.md`;
   - the folders of the same names;
   - `coord-final/`.

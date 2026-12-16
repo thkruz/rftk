@@ -1,4 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DspError, type IqFrame } from '@rftk/dsp-types';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -17,11 +18,9 @@ import { FixtureSource, writeFixture } from '../src/sources/fixture.js';
 const e = loadExpect();
 const graph = buildGraph(e);
 const BASE = BigInt(e.recording.startSample);
-const SCRATCH = 'D:/code/tmp/rftk-audit/ovn-api/test-fixtures';
 let tmp = '';
 const mk = async () => {
-  await mkdir(SCRATCH, { recursive: true });
-  tmp = await mkdtemp(join(SCRATCH, 'run-'));
+  tmp = await mkdtemp(join(tmpdir(), 'rftk-api-sources-'));
   return tmp;
 };
 afterAll(async () => {

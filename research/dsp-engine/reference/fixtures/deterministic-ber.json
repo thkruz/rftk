@@ -2,12 +2,12 @@
  "schema": "rftk-dsp-deterministic-ber/1",
  "description": "Exact bit_errors of the independent NumPy receiver (numpy_backend.digital_metrics) on the stored IQ files. check.py requires bit_errors to match exactly and ber == bit_errors / n_bits.",
  "script": "deterministic_ber.py",
- "script_sha256": "97aeb35498a536b2787af9feda0c142b68a2fae45d31ccfcc0c69f4bc941a553",
+ "script_sha256": "69541f5842af48f789d788aaca77a841fe09a20f17d5e3f61d75a522e1d5b4cd",
  "receiver": "numpy_backend.py",
  "receiver_sha256": "fccc3c712574e30313b90bc019f552b2bd23c6873f111d7c5e3d865cce188f46",
  "numpy": "2.2.6",
  "scipy": "1.15.1",
- "command": "python -I deterministic_ber.py --write   (venv D:/code/tmp/rftk-audit/scipy-scratch)",
+ "command": "python -I deterministic_ber.py --write   (in a pinned venv)",
  "fixtures": {
   "bpsk.cf32": {
    "bit_errors": 72,

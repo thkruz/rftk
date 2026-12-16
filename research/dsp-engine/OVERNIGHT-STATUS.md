@@ -1,14 +1,14 @@
 # Overnight status: phase 1 (production integration)
 
-Branch `dsp/production-integration`. Worktree `D:/code/kruczek-labs/01-aerospace/signal-range/rftk-overnight`.
+Branch `dsp/production-integration`. Worktree `rftk-overnight` (a sibling checkout, local path omitted).
 
 ## Milestone 3: phase 1 exit met (native Rust and TypeScript both pass the same case)
-- Tested SHA: see the result file `D:/code/tmp/rftk-audit/ovn-p1-result.md` (it names the final commit).
+- Tested SHA: see the `ovn-p1-result.md` result file (not in the repo) (it names the final commit).
 - Rust: `rftk-conformance` 193/193 checks; `cargo test --release` 8 tests (1 fixture run, 1 high-precision FIR, 6 contract incl. gap).
 - TS: `@rftk/dsp` 107 tests (90 fixture, 16 contract, 1 high-precision FIR), `@rftk/dsp-types` 2 tests.
-- Root `pnpm run ci` exit 0 (log `D:/code/tmp/rftk-audit/ovn-p1/ci.log`); pack contents unchanged (10 files, no new runtime deps: `ovn-p1/pack-contents.txt`).
+- Root `pnpm run ci` exit 0 (log `ovn-p1/ci.log`, not in the repo); pack contents unchanged (10 files, no new runtime deps: `ovn-p1/pack-contents.txt`).
 - Mutation sanity: flipping the NCO sign fails 18 Rust checks and 9 TS tests, so the fixture discriminates sign.
-- Evidence: `D:/code/tmp/rftk-audit/ovn-p1/rust-result.json`, `conf.log`.
+- Evidence: `ovn-p1/rust-result.json` (not in the repo), `conf.log`.
 
 ## Decisions (recorded, not asked)
 - bigint wire form is the object `{"$bigint":"<decimal>"}` (cannot collide with a plain string).
@@ -29,7 +29,7 @@ None for phase 1. Not done (later phases): WASM, napi addon, SigMF/file reader, 
 
 # Overnight status: phase 2, executable API (branch `dsp/ovn-api`, based on 3233f4a)
 
-Owner: the ovn-api worker. Result file: `D:/code/tmp/rftk-audit/ovn-api-result.md`.
+Owner: the ovn-api worker. Result file: `ovn-api-result.md` (not in the repo).
 
 ## What now runs
 - `compileReceiver(graph, info, options)` then `start(source, { signal })`, `stop()`, `dispose()`, repeated start, AbortSignal. Fixed built-in blocks; unknown kinds and fields are `InvalidGraph`, unimplemented detectors and averaging modes `UnsupportedOperation` (`packages/dsp/src/api/receiver.ts`).
@@ -55,8 +55,8 @@ No WASM or napi backend through the API (other workers). The Rust crate is check
 - Transport (`packages/dsp/src/transport`): SharedArrayBuffer SPSC ring (drop-newest, loss counted by the producer) and a pooled transferable fallback; 9 scenarios x 34 checks per combination in Brave (overflow, slow consumer, slot wrap, abort during wait, restart, crash, missing output, bad wasm). Input loss exactly once, apart from display drops. `pnpm test:dsp-browser`.
 - napi addon (experimental): `crates/rftk-dsp-node` builds (napi 3, needed `FftBackend: Send`, additive change in `rftk-dsp`); 193/193 conformance in Node; sync and thread-pool `processAsync`. `pnpm test:dsp-node`.
 - Decisions: raw C ABI over wasm-bindgen; serde excluded from wasm; no pnpm workspace file (aliases); puppeteer-core only inside `examples/dsp-browser`; `pipeline.ts` still throws for non-ts backends, wasm use goes through `getWasmBackend`.
-- Root `pnpm run ci` exit 0. Result and hashes: `D:/code/tmp/rftk-audit/ovn-wasm-result.md`.
-## Phase 4: sources and discontinuities (branch `dsp/ovn-src`, result `D:/code/tmp/rftk-audit/ovn-src-result.md`)
+- Root `pnpm run ci` exit 0. Result and hashes: the `ovn-wasm-result.md` result file (not in the repo).
+## Phase 4: sources and discontinuities (branch `dsp/ovn-src`, result file `ovn-src-result.md`, not in the repo)
 - Commits on 3233f4a: eae82bc kernel fix (NCO index-anchored across known loss and authoritative seek, FIR decimation resync, partial-frame end policy, segment records), c1f1e9f `@rftk/iq-sources` (synthetic, raw file, SigMF 1.2.6), 55e851d discontinuity matrix.
 - Matrix: `conformance/dsp/discontinuity.py` (Fractions and numpy, never rftk output) writes `discontinuity-cases.json`: 14 scenarios x small and 2^60+5 base, 28 cases; TS test `packages/iq-sources/test/discontinuity.test.ts` also has hand-derived rows (backward seek, bad seek, bad known-loss count, rate change, retune plus overflow reset once).
 - Tests: dsp 110, dsp-types 2, iq-sources 163 (123 matrix, 19 SigMF, 21 synthetic and raw). Mutation checks: NCO re-anchor on known loss fails 10, zeroed decimation resync fails 38.
@@ -64,12 +64,12 @@ No WASM or napi backend through the API (other workers). The Rust crate is check
 - Deviations: `createSigmfSource` returns a Promise (file reads); stream end is a zero-count frame with an `end` event; `IqSource`/`IqSink` types live in iq-sources, not dsp-types; synthetic supports tone, noise, dc-offset, clip, cfo only (am/fm/psk/qam, iq-imbalance throw UnsupportedOperation).
 - FINDING: the Rust crate resets the NCO to phase0 on every gap and cannot tell known from unknown loss (`process(bytes, start_sample)` has no event input). It now diverges from TS on known-gap phase. Fix needs an events or known-loss argument in the crate API; not mirrored here (crate owned elsewhere).
 
-## Rust discontinuity parity (branch `dsp/ovn-src`, result `D:/code/tmp/rftk-audit/ovn-rgap-result.md`)
+## Rust discontinuity parity (branch `dsp/ovn-src`, result file `ovn-rgap-result.md`, not in the repo)
 - Closes the Phase 4 FINDING above. `Pipeline::push(bytes, start_sample, &[StreamEvent])` (new `events.rs`) covers known and unknown loss, seek, retune, gain-change, rate-change and end with the TS semantics: index-anchored NCO (`nco::exact_phase`, exact i128 rational, same vectors as TS), decimation resync, one reset per boundary, inferred unknown loss for an unexplained gap, discard-and-count at end. `process(bytes, start)` is unchanged in signature (= `push` with no events).
 - Check: `rftk-conformance conformance/dsp/discontinuity-cases.json` (also run by `pnpm conformance:dsp`) runs the 28 cases (14 scenarios x base 0 and 2^60+5) plus the 6 hand-derived rows under the TS test titles: passed 123, failed 0, missing 0, total 123. Mutations (always re-anchor; no decimation resync) fail 38 and 30.
 - Decisions: `DspError` gained `ReconfigurationRequired` and `SourceFailed` (TS codes; the one non-additive change for a wrapper that matches the enum exhaustively). `SpectrumFrame` gained `warmup` and `center_frequency_hz`. `GainChange` carries no hardware payload. Stream centre is set with `Pipeline::set_center_frequency_hz` (default unknown) so `Config` is unchanged. Three pre-existing clippy lints (new toolchain) fixed in convert.rs, format.rs, conformance.rs.
 
-## Phase 5: integration and evidence (branch `dsp/production-integration`, result `D:/code/tmp/rftk-audit/ovn-int-result.md`)
+## Phase 5: integration and evidence (branch `dsp/production-integration`, result file `ovn-int-result.md`, not in the repo)
 - Base e0d5557; commits on top are signed and unpushed. Final SHA is in the result file and `git log`.
 - Integration: event wire codec (`crates/rftk-dsp/src/wire.rs`, `packages/dsp-wasm/src/wire.ts`); events, segments, counters and end report exposed through wasm (`rfw_push`, `rfw_set_center`, `rfw_segment_*`, `rfw_counters`, `rfw_end_report`) and the napi addon; `Pipeline` delegates to an engine on non-ts backends. Discontinuity matrix 123/123 on ts, wasm, wasm-simd, addon and the Rust binary (`reports/dsp/discontinuity-*.json`).
 - Defects fixed (each with a regression test): known-gap demo fixture assumed the decimation grid restarts at the segment start (it is kept on the absolute grid, API.md R1/R2); receiver counters counted ceil(input/D) instead of the kept grid; `receiver.finish()` read counters after dispose on engine backends (`packages/dsp-wasm/test/receiver-gap.test.ts`); `exactPhase` returned NaN for subnormal steps (`packages/dsp/test/kernels-mutants.test.ts`); browser runner lacked an output directory.

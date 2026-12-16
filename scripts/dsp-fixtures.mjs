@@ -19,6 +19,12 @@ const fx = `${root}research/dsp-engine/reference/fixtures`;
 const outDir = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : `${root}reports/dsp`;
 const py = process.env.RFTK_PY;
 mkdirSync(outDir, { recursive: true });
+// Paths recorded in the summary are repo-relative (or just the file name when outside the repo), never absolute.
+const shown = (p) => {
+  const n = p.replaceAll('\\', '/');
+  const r = root.replaceAll('\\', '/');
+  return n.startsWith(r) ? n.slice(r.length) : n.split('/').pop();
+};
 
 // Stale-artifact guard: --rebuild rebuilds the wasm and addon first; otherwise a missing or older-than-source artifact is fatal.
 // Nothing is scored from a stale build (exit 2), so missing metrics can never show up as a score.
@@ -85,7 +91,7 @@ for (const backend of ready) {
     writeFileSync(file, JSON.stringify(emitted.doc));
   }
   for (const e of errors) console.log(`  ${backend}: emit error ${e}`);
-  const row = { backend, file, emitErrors: errors.length };
+  const row = { backend, file: shown(file), emitErrors: errors.length };
   if (py) {
     for (const [label, flags] of [
       ['normal', []],

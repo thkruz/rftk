@@ -1,6 +1,6 @@
 {
   "schema": "rftk-estimator-vectors/1",
-  "generator": "D:/code/tmp/rftk-audit/freq/spec.py (numpy float64)",
+  "generator": "estimator spec (numpy float64)",
   "cases": [
     {
       "id": "single-frac0.00",

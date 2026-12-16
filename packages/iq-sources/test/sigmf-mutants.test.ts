@@ -1,6 +1,8 @@
 // SigMF parsing: every rejection with its exact code and message, boundaries, provenance and info fields.
 
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DspError } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
@@ -515,9 +517,7 @@ describe('SigMF source delivery', () => {
     );
   });
   it('createSigmfSource reads a metadata file, derives the data path, and reports an unreadable metadata path', async () => {
-    const dir = 'D:/code/tmp/rftk-audit/mutcov/sigmf-files';
-    rmSync(dir, { recursive: true, force: true });
-    mkdirSync(dir, { recursive: true });
+    const dir = mkdtempSync(join(tmpdir(), 'rftk-sigmf-files-')).replaceAll('\\', '/');
     writeFileSync(`${dir}/a.sigmf-meta`, JSON.stringify(meta()));
     writeFileSync(`${dir}/a.sigmf-data`, cu8Ramp(4));
     const c = await drain(await createSigmfSource(`${dir}/a.sigmf-meta`));

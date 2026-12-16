@@ -4,7 +4,7 @@
  "rows": [
   {
    "backend": "ts",
-   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-berref\\reports/dsp/fixtures-ts.json",
+   "file": "reports/dsp/fixtures-ts.json",
    "emitErrors": 0,
    "normal": {
     "passed": 105,
@@ -31,7 +31,7 @@
   },
   {
    "backend": "wasm",
-   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-berref\\reports/dsp/fixtures-wasm.json",
+   "file": "reports/dsp/fixtures-wasm.json",
    "emitErrors": 0,
    "normal": {
     "passed": 105,
@@ -58,7 +58,7 @@
   },
   {
    "backend": "wasm-simd",
-   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-berref\\reports/dsp/fixtures-wasm-simd.json",
+   "file": "reports/dsp/fixtures-wasm-simd.json",
    "emitErrors": 0,
    "normal": {
     "passed": 105,
@@ -85,7 +85,7 @@
   },
   {
    "backend": "native",
-   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-berref\\reports/dsp/fixtures-native.json",
+   "file": "reports/dsp/fixtures-native.json",
    "emitErrors": 0,
    "normal": {
     "passed": 105,
@@ -112,7 +112,7 @@
   },
   {
    "backend": "native-binary",
-   "file": "D:\\code\\kruczek-labs\\01-aerospace\\signal-range\\rftk-berref\\reports/dsp/fixtures-native-binary.json",
+   "file": "reports/dsp/fixtures-native-binary.json",
    "emitErrors": 0,
    "normal": {
     "passed": 105,

@@ -1,4 +1,6 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Pipeline } from '@rftk/dsp';
 import type { GraphSpec, IqFrame, IqStreamInfo } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
@@ -267,8 +269,7 @@ describe('raw file source', () => {
   });
 
   it('reads a file from disk and fails cleanly when it is missing', async () => {
-    const dir = 'D:/code/tmp/rftk-audit/ovn-src/raw-disk';
-    mkdirSync(dir, { recursive: true });
+    const dir = mkdtempSync(join(tmpdir(), 'rftk-raw-disk-')).replaceAll('\\', '/');
     try {
       writeFileSync(`${dir}/a.cu8`, Uint8Array.from([10, 20, 30, 40]));
       const s = createFileSource(`${dir}/a.cu8`, { format: 'cu8', sampleRateHz: 1 });

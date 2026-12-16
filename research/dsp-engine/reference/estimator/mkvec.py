@@ -31,4 +31,4 @@ add('two-sep8-dr40',512,[(100.37,0.5,0.3),(108.37,0.005,1.1)],1e-11,17,'strong t
 add('two-sep32-dr60',512,[(100.37,0.5,0.3),(132.37,0.0005,1.1)],1e-11,18,'60 dB down, 32 bins')
 add('two-sep1.5-equal',512,[(100.37,0.5,0.3),(101.87,0.5,1.1)],0.25e-4,19,'equal tones 1.5 bins apart')
 add('three-tone',1024,[(-240.025,0.4,1.0),(60.05,0.25,-0.5),(400.081,0.1,2.0)],1e-6,20,'tone_multi geometry at N=1024')
-json.dump({'schema':'rftk-estimator-vectors/1','generator':'D:/code/tmp/rftk-audit/freq/spec.py (numpy float64)','cases':cases},open(OUT,'w'))
+json.dump({'schema':'rftk-estimator-vectors/1','generator':'estimator spec (numpy float64)','cases':cases},open(OUT,'w'))

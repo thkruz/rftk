@@ -1,14 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { findStaleArtifacts, fixtureArtifacts, newestMtime } from '../scripts/dsp-stale-guard.js';
 
-const scratch = 'D:/code/tmp/rftk-audit/mutcov';
-mkdirSync(scratch, { recursive: true });
 const dirs: string[] = [];
 const tmp = (): string => {
-  const d = mkdtempSync(`${scratch}/guard-`).replaceAll('\\', '/');
+  const d = mkdtempSync(join(tmpdir(), 'rftk-guard-')).replaceAll('\\', '/');
   dirs.push(d);
   return d;
 };

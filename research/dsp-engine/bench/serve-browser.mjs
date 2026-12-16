@@ -3,6 +3,7 @@
 import http from 'node:http';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 const [fixDir, distDir, jobsFile, outFile, portArg] = process.argv.slice(2);
 const port = Number(portArg ?? 8123);
@@ -39,7 +40,7 @@ const server = http.createServer((req, res) => {
   res.end(readFileSync(file));
 });
 server.listen(port, '127.0.0.1', () => {
-  const prof = 'D:/code/tmp/rftk-audit/dspeng-scratch/brave-profile-' + port;
+  const prof = join(tmpdir(), 'rftk-brave-profile-' + port);
   mkdirSync(prof, { recursive: true });
   brave = spawn('C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe', ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${prof}`, `http://127.0.0.1:${port}/`], { stdio: 'ignore' });
   console.log('brave pid', brave.pid);

@@ -580,7 +580,7 @@ FIR state drift: error of the last 64 decimated outputs (128 taps, M=8, periodic
 
 Conditions. One machine (i9-13900K, 32 logical CPUs, Windows 11, Node 24.22.1, Brave 159.1.101.63, rustc 1.100.1, wasm-bindgen 0.2.130, rustfft 6.4.1
 exact pin). **The machine was not idle**: Win32_Processor load read 51 to 53 percent during these runs (other sessions), so absolute numbers carry a
-wide band (section 8.5) and the pairs below are the evidence, not any single value. Raw JSON: `D:/code/tmp/rftk-audit/dspeng3-scratch/` (scratch, not committed);
+wide band (section 8.5) and the pairs below are the evidence, not any single value. Raw JSON: a scratch directory (not committed);
 the quick baseline is `baselines/quick.json`; Harris values are `results/raw/harris-values.json`.
 
 ### 8.1 Does rustfft support wasm SIMD?

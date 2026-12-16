@@ -1,5 +1,7 @@
 import {readFileSync,existsSync} from 'node:fs';
-const S='D:/code/tmp/rftk-audit/idlebench-scratch';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+const S=process.env.IDLEBENCH_SCRATCH??join(tmpdir(),'rftk-idlebench-scratch');
 const load=(f,pick)=>existsSync(f)?pick(JSON.parse(readFileSync(f,'utf8'))):[];
 const rows=[...load(S+'/lat/browser-rf.json',j=>j.results.filter(r=>!r.error).map(r=>r.result??r)).map(r=>({...r,label:'brave '+r.impl})),
  ...load(S+'/lat/native-rf.json',j=>j.results.map(r=>({...r,label:'native rustfft'})))];
