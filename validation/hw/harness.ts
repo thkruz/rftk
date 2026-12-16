@@ -52,7 +52,12 @@ export interface HarnessConfig {
   decim: number;
   firTaps: number;
   firCutoffHz: number;
-  fmMaxDevHz: number;
+  /** Deviation that is 100 % modulation of a broadcast FM transmitter (ITU-R BS.450: 75 kHz). */
+  fmFullDevHz: number;
+  /** ITU-R BS.450 pilot injection window, percent of fmFullDevHz. */
+  pilotInjectionPct: [number, number];
+  /** ITU-R BS.450 pilot frequency tolerance about 19 kHz. */
+  pilotFreqTolHz: number;
 }
 export const DEFAULT_CONFIG: HarnessConfig = {
   nSeg: 4096,
@@ -63,7 +68,9 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   decim: 8,
   firTaps: 301,
   firCutoffHz: 110_000,
-  fmMaxDevHz: 75_000,
+  fmFullDevHz: 75_000,
+  pilotInjectionPct: [8, 10],
+  pilotFreqTolHz: 2,
 };
 
 export interface Recording {
@@ -93,7 +100,10 @@ export interface Truth {
   carrierPower?: number;
   cfoHz?: number;
   modHz?: number;
+  /** Deviation of the dominant modulating tone (the 19 kHz pilot for a stereo multiplex). */
   peakDevHz?: number;
+  /** 99.9th percentile of |f - median| of the noise-free increments at the decimated rate, Hz (multiplex synthetic only). */
+  peakSwingHz?: number;
   carrierInChannel?: number;
 }
 
@@ -377,6 +387,174 @@ function channelExtract(iq: Float32Array, fs: number, offsetHz: number, cfg: Har
   return { iq: out, fsDec: fs / cfg.decim, fir: { h, noiseBw: fs * e } };
 }
 
+// ---------------------------------------------------------------- FM statistics: swing quantile and the 19 kHz pilot line
+
+/** Quadrature demodulation of the decimated channel IQ: phase increment between consecutive samples, cycles per sample (f64). */
+function incrementsOf(iq: Float32Array): Float64Array {
+  const n = iq.length / 2;
+  const out = new Float64Array(n - 1);
+  for (let k = 1; k < n; k++) {
+    const re = iq[2 * k]!;
+    const im = iq[2 * k + 1]!;
+    const pr = iq[2 * k - 2]!;
+    const pi = iq[2 * k - 1]!;
+    out[k - 1] = Math.atan2(im * pr - re * pi, re * pr + im * pi) / (2 * Math.PI);
+  }
+  return out;
+}
+
+const SWING_P = 0.999;
+/** Quantile with linear interpolation between order statistics (NumPy's default). `sorted` ascending. */
+function quantileSorted(sorted: Float64Array, p: number): number {
+  const pos = p * (sorted.length - 1);
+  const i = Math.floor(pos);
+  const f = pos - i;
+  return sorted[i]! + (i + 1 < sorted.length ? f * (sorted[i + 1]! - sorted[i]!) : 0);
+}
+const lowerBound = (a: Float64Array, v: number): number => {
+  let lo = 0;
+  let hi = a.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    if (a[m]! < v) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+};
+
+/** Empirical peak swing: 99.9th percentile of |f - median f| in Hz (production side: the harness computes it from the production IQ, see TOLERANCES.md section 6). */
+export function swingOf(inc: Float64Array, fsDec: number): { swing: number; abs: Float64Array } {
+  const s = Float64Array.from(inc).sort();
+  const n = s.length;
+  const med = n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2;
+  const abs = new Float64Array(n);
+  for (let i = 0; i < n; i++) abs[i] = Math.abs(inc[i]! - med) * fsDec;
+  const sorted = Float64Array.from(abs).sort();
+  return { swing: quantileSorted(sorted, SWING_P), abs };
+}
+
+export interface FmStats {
+  /** Standard deviation (Hz) of the p = 0.999 quantile of |f - median|, clustered exceedances (TOLERANCES.md section 6). */
+  sdSwingHz: number;
+  /** Local decay rate of the tail density, 1/Hz. */
+  lambda: number;
+  /** Declustered exceedance count used as the effective sample. */
+  clusters: number;
+  /** Per-sample noise standard deviation of the increments near the pilot, Hz (guard-band median). */
+  noiseSdHz: number;
+  pilot: { detected: boolean; peakPower: number; threshold: number; minDetectableHz: number; bins: number };
+}
+
+function fftPow2(re: Float64Array, im: Float64Array): void {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j]!, re[i]!];
+      [im[i], im[j]] = [im[j]!, im[i]!];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len;
+    const wr = Math.cos(ang);
+    const wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1;
+      let ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k;
+        const b = a + len / 2;
+        const tr = re[b]! * cr - im[b]! * ci;
+        const ti = re[b]! * ci + im[b]! * cr;
+        re[b] = re[a]! - tr;
+        im[b] = im[a]! - ti;
+        re[a]! += tr;
+        im[a]! += ti;
+        const nr = cr * wr - ci * wi;
+        ci = cr * wi + ci * wr;
+        cr = nr;
+      }
+    }
+  }
+}
+
+export const PILOT_HZ = 19_000;
+const PILOT_FALSE_ALARM = 1e-6;
+/** Guard bands either side of the pilot where a stereo broadcast carries no programme (above the 15 kHz audio, below the 23 kHz stereo band). */
+const GUARD_HZ: [number, number][] = [
+  [16_000, 18_000],
+  [20_000, 22_000],
+];
+const PILOT_SEARCH_HZ = 100;
+
+/** Swing quantile uncertainty and pilot-line detection from the increments of the decimated channel (TOLERANCES.md sections 6 and 7). */
+export function fmStats(inc: Float64Array, fsDec: number, abs: Float64Array, swing: number): FmStats {
+  const n = abs.length;
+  const sorted = Float64Array.from(abs).sort();
+  const eta = 0.05;
+  const cnt = (a: number, b: number) => lowerBound(sorted, b) - lowerBound(sorted, a);
+  const dens = Math.max(cnt(swing * (1 - eta), swing * (1 + eta)), 1) / (n * 2 * eta * swing);
+  const cl = Math.max(cnt(swing * (1 - 2 * eta), swing), 1);
+  const cr = Math.max(cnt(swing, swing * (1 + 2 * eta)), 0.5);
+  const lambda = Math.max(0, Math.log(cl / cr) / (2 * eta * swing));
+  const gap = Math.ceil(fsDec / 30_000);
+  let clusters = 0;
+  let last = -Infinity;
+  for (let i = 0; i < n; i++)
+    if (abs[i]! > swing) {
+      if (i - last > gap) clusters++;
+      last = i;
+    }
+  const nEff = Math.min(n, Math.max(clusters, 1) / (1 - SWING_P));
+  const sdSwingHz = Math.sqrt((SWING_P * (1 - SWING_P)) / nEff) / dens;
+
+  // Pilot line: Hann periodogram of the mean-removed increments (Hz), single periodogram of the largest power-of-two prefix.
+  const m = 2 ** Math.floor(Math.log2(inc.length));
+  let mean = 0;
+  for (let i = 0; i < m; i++) mean += inc[i]!;
+  mean /= m;
+  const re = new Float64Array(m);
+  const im = new Float64Array(m);
+  let sw = 0;
+  let sw2 = 0;
+  for (let i = 0; i < m; i++) {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / m);
+    sw += w;
+    sw2 += w * w;
+    re[i] = (inc[i]! - mean) * fsDec * w;
+  }
+  fftPow2(re, im);
+  const binHz = fsDec / m;
+  const pw = (k: number) => re[k]! * re[k]! + im[k]! * im[k]!;
+  const guard: number[] = [];
+  for (const [a, b] of GUARD_HZ) for (let k = Math.ceil(a / binHz); k <= Math.floor(b / binHz); k++) guard.push(pw(k));
+  guard.sort((x, y) => x - y);
+  const med = guard.length ? guard[Math.floor(guard.length / 2)]! : 0;
+  // For Gaussian noise |X_k|^2 is exponential with mean sigma^2 sum(w^2): the median is mean ln 2.
+  const noiseVar = med / Math.LN2 / sw2; // Hz^2 per sample
+  const k0 = Math.round((PILOT_HZ - PILOT_SEARCH_HZ) / binHz);
+  const k1 = Math.round((PILOT_HZ + PILOT_SEARCH_HZ) / binHz);
+  let peak = 0;
+  for (let k = k0; k <= k1; k++) peak = Math.max(peak, pw(k));
+  const bins = k1 - k0 + 1;
+  const threshold = noiseVar * sw2 * Math.log(bins / PILOT_FALSE_ALARM);
+  return {
+    sdSwingHz,
+    lambda,
+    clusters,
+    noiseSdHz: Math.sqrt(noiseVar),
+    pilot: {
+      detected: guard.length > 0 && peak > threshold,
+      peakPower: peak,
+      threshold,
+      minDetectableHz: (2 * Math.sqrt(threshold)) / sw,
+      bins,
+    },
+  };
+}
+
 // ---------------------------------------------------------------- production measurement per backend
 
 type Vals = Record<string, number>;
@@ -389,6 +567,8 @@ interface Production {
   fsDec: number;
   fmLen: number;
   fir: Fir | null;
+  /** FM only, ts backend only: swing quantile and pilot-line statistics. */
+  stats: FmStats | null;
 }
 
 function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: HarnessConfig): Production {
@@ -443,6 +623,7 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   let fsDec = 0;
   let fmLen = 0;
   let fir: Fir | null = null;
+  let stats: FmStats | null = null;
   if (rec.kind === 'fm') {
     const centre = (rec.channelHz ?? rec.centerHz) - rec.centerHz;
     const ch = (c: number) => channelPower(hann.p, hann.enbw, n, fs, c, cfg.channelBwHz, cfg.excludeHz);
@@ -456,9 +637,13 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
     const m = measureFm(backend, ex.iq);
     v.cfo_hz = m.carrierCps * fsDec;
     v.mod_freq_hz = m.modFreqCps * fsDec;
-    v.peak_dev_hz = m.peakDeviationCps * fsDec;
+    v.pilot_deviation_hz = m.peakDeviationCps * fsDec;
+    // Production-side swing: the harness computes it from the production IQ (the backend demod/increments kernel is not exported).
+    const { swing, abs } = swingOf(incrementsOf(ex.iq), fsDec);
+    v.peak_dev_empirical_hz = swing;
+    if (backend === 'ts') stats = fmStats(incrementsOf(ex.iq), fsDec, abs, swing);
   }
-  return { vals: v, p: hann.p, enbw: hann.enbw, pRect: rect.p, fsDec, fmLen, fir };
+  return { vals: v, p: hann.p, enbw: hann.enbw, pRect: rect.p, fsDec, fmLen, fir, stats };
 }
 
 // ---------------------------------------------------------------- tolerances (derivations in TOLERANCES.md)
@@ -526,7 +711,7 @@ function runReference(python: string, rec: Recording, cfg: HarnessConfig, outDir
 
 // ---------------------------------------------------------------- harness
 
-const REPORTED = new Set(['dc_i', 'dc_q', 'dc_spike_db', 'iq_gain_imbalance_db', 'iq_phase_error_deg', 'peak_dev_empirical_hz']);
+const REPORTED = new Set(['dc_i', 'dc_q', 'dc_spike_db', 'iq_gain_imbalance_db', 'iq_phase_error_deg']);
 const UNITS: Record<string, string> = {
   noise_psd_dbfs_hz: 'dBFS/Hz',
   noise_psd_rect_dbfs_hz: 'dBFS/Hz',
@@ -542,9 +727,9 @@ const UNITS: Record<string, string> = {
   acr_lower_db: 'dB',
   cfo_hz: 'Hz',
   mod_freq_hz: 'Hz',
-  peak_dev_hz: 'Hz',
+  pilot_deviation_hz: 'Hz',
+  pilot_frequency_hz: 'Hz',
   peak_dev_empirical_hz: 'Hz',
-  fm_deviation_plausible: 'bool',
 };
 const NOISE_ONLY = ['noise_psd_dbfs_hz', 'noise_psd_rect_dbfs_hz', 'enbw_hann_vs_rect_db'];
 const FM_ONLY = [
@@ -553,9 +738,9 @@ const FM_ONLY = [
   'acr_lower_db',
   'cfo_hz',
   'mod_freq_hz',
-  'peak_dev_hz',
+  'pilot_deviation_hz',
+  'pilot_frequency_hz',
   'peak_dev_empirical_hz',
-  'fm_deviation_plausible',
 ];
 
 export async function runHarness(o: HarnessOptions): Promise<Report> {
@@ -575,7 +760,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     const bias = o.inject?.backendBiasDb?.[b];
     if (bias) {
       for (const id of ['noise_psd_dbfs_hz', 'channel_power_dbfs']) if (id in prod[b]!.vals) prod[b]!.vals[id]! += bias;
-      if ('peak_dev_hz' in prod[b]!.vals) prod[b]!.vals.peak_dev_hz! *= 10 ** (bias / 20);
+      if ('pilot_deviation_hz' in prod[b]!.vals) prod[b]!.vals.pilot_deviation_hz! *= 10 ** (bias / 20);
     }
   }
   const ts = prod.ts!;
@@ -602,9 +787,9 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     'acr_lower_db',
     'cfo_hz',
     'mod_freq_hz',
-    'peak_dev_hz',
+    'pilot_deviation_hz',
+    'pilot_frequency_hz',
     'peak_dev_empirical_hz',
-    'fm_deviation_plausible',
   ];
   const lo = (cfg.noiseBandFrac[0] * fs) / 2;
   const hi = (cfg.noiseBandFrac[1] * fs) / 2;
@@ -670,17 +855,27 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       results.push(r);
       continue;
     }
-    if (id === 'fm_deviation_plausible') {
-      const dev = ts.vals.peak_dev_hz!;
-      r.values = { ts: dev };
+    if (id === 'pilot_frequency_hz') {
+      // Broadcast rule on the pilot frequency (graded only when a stereo pilot is the dominant line).
+      const st = ts.stats!;
+      const f = ts.vals.mod_freq_hz!;
+      const na = pilotNa(st, f);
+      if (na) {
+        Object.assign(r, { status: 'na', naReason: na });
+        results.push(r);
+        continue;
+      }
+      r.values = { ts: f };
+      const unc = pilotUncertainty(st, ts, fs, ts.vals.pilot_deviation_hz!, numFreq);
+      const diff = Math.max(0, Math.abs(f - PILOT_HZ) - cfg.pilotFreqTolHz);
       r.checks.push({
         group: 'consistency',
-        name: 'dominant deviation within the broadcast limit',
-        against: `${cfg.fmMaxDevHz} Hz x 1.05`,
-        status: dev <= cfg.fmMaxDevHz * 1.05 ? 'pass' : 'fail',
-        diff: dev,
-        tol: cfg.fmMaxDevHz * 1.05,
-        rule: 'Broadcast FM peak deviation is limited to 75 kHz (ITU-R BS.450); the fitted dominant component cannot exceed the peak; 5 % allowance for the estimator.',
+        name: `pilot frequency within ${PILOT_HZ} Hz +/- ${cfg.pilotFreqTolHz} Hz`,
+        against: `${PILOT_HZ} Hz`,
+        status: diff <= unc.freq ? 'pass' : 'fail',
+        diff,
+        tol: unc.freq,
+        rule: 'Broadcast rule (ITU-R BS.450): the stereo pilot is 19 kHz +/- 2 Hz. diff is the distance outside that window; tol is only the estimator uncertainty, 5 sigma of the Cramer-Rao bound for a sinusoid in the measured noise plus numerical rounding (TOLERANCES.md section 7).',
       });
       finish(r);
       results.push(r);
@@ -707,6 +902,8 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     let tolRefIndep: number | null = null;
     let tolTruth: number | null = null;
     let ruleNum = 'f32 FFT rounding bound (TOLERANCES.md section 2)';
+    let ruleIndep = 'Welch band variance of both estimators plus one bin at each band edge (TOLERANCES.md section 4).';
+    let ruleTruth = 'estimator statistics for the known noise and carrier (TOLERANCES.md section 5)';
     switch (id) {
       case 'noise_psd_dbfs_hz':
         tolBackend = tolRefMatched = numDb;
@@ -738,14 +935,14 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
         break;
       }
       case 'cfo_hz':
-      case 'peak_dev_hz':
+      case 'pilot_deviation_hz':
       case 'mod_freq_hz':
         tolBackend = tolRefMatched = numFreq;
         ruleNum = 'f32 rounding of the decimated IQ and f64 summation (TOLERANCES.md section 3)';
         if (id === 'mod_freq_hz') {
           tolRefIndep = ts.fsDec / ts.fmLen;
           tolTruth = ts.fsDec / ts.fmLen;
-        } else if (o.truth?.carrierInChannel !== undefined && ts.fir) {
+        } else if (o.truth?.carrierPower !== undefined && ts.fir) {
           // Noise on the increments (white bound): sigma_phi = sqrt(Pn / (2 A^2)), increment sigma = sqrt(2) sigma_phi / (2 pi) cps.
           const pn = (o.truth.noiseVar / fs) * ts.fir.noiseBw;
           const sPhi = Math.sqrt(pn / (2 * (o.truth.carrierPower ?? 1)));
@@ -757,6 +954,31 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
               : K_SIGMA * sIncHz * Math.sqrt(2 / ts.fmLen) + ripple * (o.truth.peakDevHz ?? 0);
         }
         break;
+      case 'peak_dev_empirical_hz': {
+        const st = ts.stats!;
+        // Matched estimator on the same increments: the quantile is 1-Lipschitz in the sup norm, so rounding bounds the difference.
+        tolBackend = tolRefMatched = numFreq;
+        // Independent: the reference uses decimation phase 4 of 8 (another sample set); two estimates, variance at most twice one (TOLERANCES.md section 6).
+        tolRefIndep = K_SIGMA * Math.SQRT2 * st.sdSwingHz + numFreq;
+        ruleIndep =
+          'Order-statistic variance of the 99.9th percentile of both estimates (clustered exceedances, density from the data), 5 sigma of the difference, sqrt(2) x one (TOLERANCES.md section 6).';
+        if (o.truth?.carrierPower !== undefined && ts.fir) {
+          const pn = (o.truth.noiseVar / fs) * ts.fir.noiseBw;
+          const sPhi = Math.sqrt(pn / (2 * (o.truth.carrierPower ?? 1)));
+          const sIncHz = (Math.SQRT2 * sPhi * ts.fsDec) / (2 * Math.PI);
+          const swing = o.truth.peakSwingHz ?? 0;
+          const ripple = firRipple(ts.fir.h, fs, swing + 60_000);
+          // Noise displaces the quantile by lambda sigma^2 / 2 (tail e^(-lambda x) convolved with N(0, sigma^2)) and by sigma / sqrt(clusters) (mean displacement of the points near it); plus sampling (other decimation phase, trimmed record) and filter gain error.
+          tolTruth =
+            K_SIGMA * st.sdSwingHz +
+            (st.lambda * sIncHz * sIncHz) / 2 +
+            (K_SIGMA * sIncHz) / Math.sqrt(Math.max(st.clusters, 1)) +
+            ripple * swing;
+          ruleTruth =
+            'order-statistic variance of the 99.9th percentile plus the noise displacement of the quantile and the filter gain error (TOLERANCES.md section 6)';
+        }
+        break;
+      }
       default:
         tolBackend = tolRefMatched = numDb; // reported metrics: tolerance shown for information only
     }
@@ -787,6 +1009,38 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
         rule: '5 sigma of a mean power over L samples of a Gaussian process with the measured PSD, two estimators, independent (conservative).',
       });
     }
+    if (id === 'pilot_deviation_hz') {
+      const st = ts.stats!;
+      const na = pilotNa(st, ts.vals.mod_freq_hz!);
+      const lo = cfg.pilotInjectionPct[0] * 0.01 * cfg.fmFullDevHz;
+      const hi = cfg.pilotInjectionPct[1] * 0.01 * cfg.fmFullDevHz;
+      if (na) {
+        r.checks.push({
+          group: 'consistency',
+          name: `pilot injection ${cfg.pilotInjectionPct[0]}-${cfg.pilotInjectionPct[1]} % of ${cfg.fmFullDevHz} Hz`,
+          against: `${lo}-${hi} Hz`,
+          status: 'na',
+          diff: null,
+          tol: null,
+          rule: `Not applicable: ${na}`,
+        });
+      } else {
+        // The demodulator attenuates 19 kHz by sin(x)/x (0.991 at 256 kS/s); the rule is on the deviation, so divide it out.
+        const gain = demodGain(ts.vals.mod_freq_hz!, ts.fsDec);
+        const dev = ts.vals.pilot_deviation_hz! / gain;
+        const unc = pilotUncertainty(st, ts, fs, dev, numFreq);
+        const diff = Math.max(0, lo - dev, dev - hi);
+        r.checks.push({
+          group: 'consistency',
+          name: `pilot injection ${cfg.pilotInjectionPct[0]}-${cfg.pilotInjectionPct[1]} % of ${cfg.fmFullDevHz} Hz`,
+          against: `${lo}-${hi} Hz`,
+          status: diff <= unc.amp ? 'pass' : 'fail',
+          diff,
+          tol: unc.amp,
+          rule: 'Broadcast rule (ITU-R BS.450): the stereo pilot deviates the carrier 8 to 10 % of the 75 kHz full deviation, 6.0 to 7.5 kHz (the fitted amplitude is divided by the demodulator gain sin(x)/x first). diff is the distance outside that window; tol is only the estimator uncertainty: 5 sigma of the least-squares amplitude in the measured noise, plus the channel filter gain error at 19 kHz and rounding (TOLERANCES.md section 7).',
+        });
+      }
+    }
     for (const b of ready) if (b !== 'ts') add('backend-vs-ts', `${b} equals ts`, 'ts', r.values[b], r.values.ts, tolBackend, ruleNum);
     if (reference) {
       const m = reference.metrics[id];
@@ -804,26 +1058,19 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
         if (m?.independent !== undefined && tolRefIndep !== null)
           add(
             'reference-independent',
-            `${b} equals the NumPy reference (independent Welch: N=${cfg.nRef}, 50 % overlap)`,
+            id === 'peak_dev_empirical_hz'
+              ? `${b} equals the NumPy reference (independent sample set: decimation phase 4 of ${cfg.decim})`
+              : `${b} equals the NumPy reference (independent Welch: N=${cfg.nRef}, 50 % overlap)`,
             'reference',
             r.values[b],
             m.independent,
             tolRefIndep,
-            'Welch band variance of both estimators plus one bin at each band edge (TOLERANCES.md section 4).',
+            ruleIndep,
           );
       }
     }
     if (o.truth && r.values.truth !== undefined && r.values.truth !== null && tolTruth !== null)
-      for (const b of ready)
-        add(
-          'truth',
-          `${b} equals the known truth`,
-          'truth',
-          r.values[b],
-          r.values.truth,
-          tolTruth,
-          'estimator statistics for the known noise and carrier (TOLERANCES.md section 5)',
-        );
+      for (const b of ready) add('truth', `${b} equals the known truth`, 'truth', r.values[b], r.values.truth, tolTruth, ruleTruth);
     if (o.truth && r.values.truth !== undefined && r.values.truth !== null && reported)
       for (const b of ready)
         add(
@@ -894,9 +1141,48 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
   return report;
 }
 
+/** Gain of the phase-increment demodulator at modulating frequency f: the increment is the mean frequency over one sample, sin(x)/x with x = pi f / fsDec. */
+export function demodGain(f: number, fsDec: number): number {
+  const x = (Math.PI * f) / fsDec;
+  return x === 0 ? 1 : Math.sin(x) / x;
+}
+
+/** Reason the pilot rule does not apply, or null when a stereo pilot is the dominant line. */
+function pilotNa(st: FmStats, modHz: number): string | null {
+  if (!st.pilot.detected)
+    return `no pilot line detected at ${PILOT_HZ} Hz +/- ${PILOT_SEARCH_HZ} Hz (peak power ${st.pilot.peakPower.toExponential(2)} under the threshold ${st.pilot.threshold.toExponential(2)}, false alarm 1e-6); mono or not a stereo broadcast`;
+  if (Math.abs(modHz - PILOT_HZ) > PILOT_SEARCH_HZ)
+    return `a pilot line is present but the dominant tone measured by the single-tone estimator is at ${modHz.toFixed(1)} Hz`;
+  return null;
+}
+
+/** Estimator uncertainty (Hz) of the pilot frequency and amplitude: 5 sigma, noise from the guard bands of the increments' periodogram. */
+function pilotUncertainty(st: FmStats, ts: Production, fsIn: number, devHz: number, numFreq: number): { freq: number; amp: number } {
+  const n = ts.fmLen - 1;
+  const s2 = st.noiseSdHz * st.noiseSdHz;
+  const sdAmp = Math.sqrt((2 * s2) / n);
+  // Cramer-Rao bound for the frequency of a real sinusoid (Kay): var = 24 sigma^2 / ((2 pi)^2 A^2 N (N^2 - 1)) in (cycles/sample)^2.
+  const sdF = ts.fsDec * Math.sqrt((24 * s2) / ((2 * Math.PI) ** 2 * devHz * devHz * n * (n * n - 1)));
+  const fir = ts.fir;
+  const gainErr = fir ? firGainError(fir.h, fsIn, PILOT_HZ) : 0;
+  return { freq: K_SIGMA * sdF + numFreq, amp: K_SIGMA * sdAmp + gainErr * devHz + numFreq };
+}
+
 function finish(r: MetricResult): void {
   const s = r.checks.map((c) => c.status);
   r.status = s.includes('fail') ? 'fail' : s.includes('pass') ? 'pass' : 'reported';
+}
+
+/** |gain - 1| of the taps at one frequency (DFT of the taps; fs is the input rate). */
+function firGainError(h: Float64Array, fs: number, f: number): number {
+  let re = 0;
+  let im = 0;
+  for (let k = 0; k < h.length; k++) {
+    const ph = (-2 * Math.PI * f * (k - (h.length - 1) / 2)) / fs;
+    re += h[k]! * Math.cos(ph);
+    im += h[k]! * Math.sin(ph);
+  }
+  return Math.abs(Math.hypot(re, im) - 1);
 }
 
 /** Largest deviation of the filter gain from 1 over |f| <= extent (DFT of the taps at the signal extent). */
@@ -934,8 +1220,11 @@ function truthValue(id: string, t: Truth, rec: Recording, cfg: HarnessConfig): n
       return t.cfoHz;
     case 'mod_freq_hz':
       return t.modHz;
-    case 'peak_dev_hz':
-      return t.peakDevHz;
+    case 'pilot_deviation_hz':
+      // What the quadrature demodulator reports: the deviation times its one-sample transfer gain (TOLERANCES.md section 5).
+      return t.peakDevHz === undefined || t.modHz === undefined ? t.peakDevHz : t.peakDevHz * demodGain(t.modHz, t.fs / cfg.decim);
+    case 'peak_dev_empirical_hz':
+      return t.peakSwingHz;
     case 'channel_power_dbfs': {
       if (t.carrierInChannel === undefined) return undefined;
       const kAll = channelBins(cfg.nSeg, t.fs, 0, cfg.channelBwHz, 0).all; // bins of a channel of this width (centre does not change the count)

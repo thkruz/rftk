@@ -26,7 +26,17 @@ run('hardware validation harness self-test', () => {
         scenarios: Record<string, { ok?: boolean; backends?: string[] }>;
       };
       expect(s.ok).toBe(true);
-      expect(Object.keys(s.scenarios).filter((k) => k.startsWith('mutation-')).length).toBeGreaterThanOrEqual(8);
+      expect(Object.keys(s.scenarios).filter((k) => k.startsWith('mutation-')).length).toBeGreaterThanOrEqual(11);
+      // Stereo multiplex: the pilot rule is graded on the baseline, not applicable on the single tone, and each multiplex mutation is caught.
+      for (const k of [
+        'baseline-fm-multiplex',
+        'multiplex-rule-checks-graded',
+        'single-tone-pilot-rule-na',
+        'mutation-pilot-injection-plus-10pct',
+        'mutation-pilot-frequency-5Hz',
+        'mutation-multiplex-swing-x1.25',
+      ])
+        expect(s.scenarios[k]?.ok, k).toBe(true);
       expect(s.scenarios['baseline-fm']?.backends).toContain('ts');
       // Full-length (>= 20,480,000 samples) noise and FM pass on every backend that loaded; chunked == one-shot exactly.
       for (const k of ['fulllength-noise-10s', 'fulllength-fm-10s']) {

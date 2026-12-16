@@ -44,6 +44,11 @@ export function measureAm(backend: BackendId, iq: Float32Array): AmMeasurement {
   };
 }
 
+/**
+ * FM measurement of a constant-envelope signal (see `fm` in measurements.ts). Single-tone estimator: on multiplex broadcast FM it
+ * measures the dominant tone, normally the 19 kHz stereo pilot, so the deviation it returns is the pilot deviation, not the
+ * station peak deviation.
+ */
 export function measureFm(backend: BackendId, iq: Float32Array): FmMeasurement {
   const v = measureSignal(backend, MEASURE_KIND.fm, iq);
   return {

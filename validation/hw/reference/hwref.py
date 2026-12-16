@@ -102,8 +102,8 @@ def dc_spike_db(p, n, fs, enbw_bins):
     return db10(centre / (5 * floor))
 
 
-def channel_extract(x, cfg):
-    """Remove the complex mean, mix the channel to 0 Hz, windowed-sinc low-pass, decimate (outputs with a full filter span only)."""
+def channel_extract(x, cfg, phase=0):
+    """Remove the complex mean, mix the channel to 0 Hz, windowed-sinc low-pass, decimate (outputs with a full filter span only). `phase` picks which of the decim output phases is kept."""
     fs = cfg["fs"]
     x = x - x.mean()
     n = np.arange(x.size)
@@ -115,8 +115,8 @@ def channel_extract(x, cfg):
     centre = (m - 1) / 2
     h = 2 * fc * np.sinc(2 * fc * (k - centre)) * (0.5 - 0.5 * np.cos(2 * np.pi * k / (m - 1)))
     h = h / h.sum()
-    out_r = np.convolve(y.real, h, mode="valid")[:: cfg["decim"]]
-    out_i = np.convolve(y.imag, h, mode="valid")[:: cfg["decim"]]
+    out_r = np.convolve(y.real, h, mode="valid")[phase :: cfg["decim"]]
+    out_i = np.convolve(y.imag, h, mode="valid")[phase :: cfg["decim"]]
     return out_r + 1j * out_i, fs / cfg["decim"], h
 
 
@@ -216,9 +216,15 @@ def main():
         c, amp = ls_sinusoid(inc, f_use_cps)
         m["mod_freq_hz"] = {"independent": f_own * fs_dec}
         m["cfo_hz"] = {"matched": c * fs_dec}
-        m["peak_dev_hz"] = {"matched": amp * fs_dec}
-        med = np.median(inc)
-        m["peak_dev_empirical_hz"] = {"matched": float(np.percentile(np.abs(inc - med), 99.9) * fs_dec)}
+        m["pilot_deviation_hz"] = {"matched": amp * fs_dec}
+
+        def swing(v):
+            # 99.9th percentile of |f - median f| in Hz (NumPy linear interpolation between order statistics).
+            return float(np.percentile(np.abs(v - np.median(v)), 99.9) * fs_dec)
+
+        # matched: the same samples as the production run; independent: the same recording at decimation phase decim / 2 (another sample set).
+        y4, _, _ = channel_extract(x, cfg, phase=cfg["decim"] // 2)
+        m["peak_dev_empirical_hz"] = {"matched": swing(inc), "independent": swing(increments(y4))}
         out["fm"] = {"fs_dec": fs_dec, "length": int(y.size), "fm_used_hz": f_use_cps * fs_dec}
     out["metrics"] = m
     with open(args.out, "w", encoding="utf8") as fh:
