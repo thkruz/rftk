@@ -67,6 +67,7 @@ export * from './propagation/hf-skywave';
 export * from './propagation/hf-skywave-higher';
 export * from './propagation/itu-maps';
 export * from './propagation/itu-maps-p2145';
+export * from './propagation/nongso-statistics';
 export * from './propagation/radio-horizon';
 export * from './propagation/rain';
 export * from './propagation/rain-height';
