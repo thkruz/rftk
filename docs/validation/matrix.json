@@ -24919,7 +24919,7 @@
       "id": "RF-PASSIVE-SPARAM-01-MISSING-2",
       "kind": "missing",
       "area": "link",
-      "quantity": "Lossy and non-ideal passive S models (Stiles p. 17 non-ideal coupler example, splitters, resistive networks), other port conventions (Steer)",
+      "quantity": "Remaining non-ideal passive S models: splitter and resistive-network S models, Steer port conventions, unequal or complex reference impedances",
       "units": null,
       "source": {
         "publication": "Pozar, Microwave Engineering (not read); Steer III: Networks chapters 2 and 5",
@@ -24934,7 +24934,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Not implemented: the source's non-ideal example and other conventions need a model choice (loss and directivity parameterisation, port order, phase convention); deferred with options in the batch result."
+        "Implemented so far: complex two-port S <-> ABCD, cascade, terminated response and S-matrix property checks (equal real z0, Qucs 15.1.3 convention) and the Stiles p. 17 non-ideal coupler with explicit port order and phase (rows sToAbcd to couplerFigures).",
+        "Not implemented: Wilkinson and resistive splitter S models, the Steer port-order and phase conventions (source not read), unequal or complex reference impedances (power waves), an arbitrary four-port built from two-ports (a cascade cannot represent it), and the Redheffer star product for cascades through zero transmission."
       ],
       "deps": [],
       "auditRows": [
@@ -24943,10 +24944,10 @@
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
-        "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb."
+        "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb; two-port and Stiles non-ideal coupler models are listed in the rows named in the gaps."
       ],
       "defects": [],
-      "proposal": "non-ideal coupler, other conventions"
+      "proposal": "splitter S models, Steer conventions, complex reference impedances"
     },
     {
       "kind": "export",
@@ -28870,6 +28871,697 @@
       "testedDomain": "orders 2 to 10",
       "limitations": [
         "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+      ],
+      "defects": []
+    },
+    {
+      "id": "sToAbcd",
+      "kind": "export",
+      "export": "sToAbcd",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Chain (ABCD) parameters from S parameters, equal real reference impedance",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "S <-> ABCD for equal real z0 from the wave definitions a,b = (V +- z0 I)/(2 sqrt z0) with the (15.14) sign convention",
+        "sourceClass": "independently-derived",
+        "refId": "qucs-technical-papers",
+        "sourceException": "Qucs 15.1.3 prints the chain definition (15.14) and the sign convention but no S <-> ABCD table on the page; the conversion is derived for equal real z0 from the wave definitions.",
+        "derivation": "docs/validation/derivations.md#two-port-s-abcd"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "S -> ABCD and ABCD -> S match the wave-equation reference on random complex two-ports and round-trip",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): S -> ABCD by driving two independent wave excitations and solving M = [V1;I1][V2;-I2]^-1; ABCD -> S by S = B A^-1.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "series 10 ohm then 15 ohm between 50 ohm ports gives S21 = 0.8 (printed worked value, 2 z0 / (2 z0 + 25))",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value 2 z0/(2 z0 + R) = 100/125 = 0.8 for series R = 10 + 15 ohm between 50 ohm ports; S11 = 25/125.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "throws near zero transmission instead of clamping, and the guard is a parameter",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "regression",
+          "origin": "Guard behaviour: |S21| below the stated minimum throws RftkDomainError.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative (S, ABCD, responses)",
+        "justification": "Closed-form complex arithmetic on entries of order 1 to 1e3 against a NumPy matrix-solve evaluation; the bound is a few thousand ulps for the worst-conditioned random draw."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "S21 not near zero (|S21| >= minTransmissionMagnitude, default 1e-12); equal real z0 at both ports",
+      "testedDomain": "12 random complex two-ports, lossy series resistor, S21 = 0 and 1e-14 guard cases",
+      "limitations": [
+        "Equal real reference impedances only; the S21 guard default 1e-12 is a numerical guard, caller-adjustable. Single frequency, no noise."
+      ],
+      "defects": []
+    },
+    {
+      "id": "abcdToS",
+      "kind": "export",
+      "export": "abcdToS",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "S parameters from chain (ABCD) parameters, equal real reference impedance",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "S <-> ABCD for equal real z0 from the wave definitions a,b = (V +- z0 I)/(2 sqrt z0) with the (15.14) sign convention",
+        "sourceClass": "independently-derived",
+        "refId": "qucs-technical-papers",
+        "sourceException": "Qucs 15.1.3 prints the chain definition (15.14) and the sign convention but no S <-> ABCD table on the page; the conversion is derived for equal real z0 from the wave definitions.",
+        "derivation": "docs/validation/derivations.md#two-port-s-abcd"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "S -> ABCD and ABCD -> S match the wave-equation reference on random complex two-ports and round-trip",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): S -> ABCD by driving two independent wave excitations and solving M = [V1;I1][V2;-I2]^-1; ABCD -> S by S = B A^-1.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "series 10 ohm then 15 ohm between 50 ohm ports gives S21 = 0.8 (printed worked value, 2 z0 / (2 z0 + 25))",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value 2 z0/(2 z0 + R) = 100/125 = 0.8 for series R = 10 + 15 ohm between 50 ohm ports; S11 = 25/125.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative (S, ABCD, responses)",
+        "justification": "Closed-form complex arithmetic on entries of order 1 to 1e3 against a NumPy matrix-solve evaluation; the bound is a few thousand ulps for the worst-conditioned random draw."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "A + B/z0 + C z0 + D not zero; equal real z0",
+      "testedDomain": "12 random complex two-ports and the 10 + 15 ohm series pair",
+      "limitations": [
+        "Equal real reference impedances only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cascadeAbcd",
+      "kind": "export",
+      "export": "cascadeAbcd",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascade of two-ports by the chain-matrix product A = A1 A2 ... in signal-flow order",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) [V1;I1] = A [V2;-I2]; chain connection A = A1 A2",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "series 10 ohm then 15 ohm between 50 ohm ports gives S21 = 0.8 (printed worked value, 2 z0 / (2 z0 + 25))",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value 2 z0/(2 z0 + R) = 100/125 = 0.8 for series R = 10 + 15 ohm between 50 ohm ports; S11 = 25/125.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "cascade of three S two-ports matches the ABCD-product reference",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): random lossy three-stage cascades by the Qucs product A = A1 A2 A3 on independently derived ABCD.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative (S, ABCD, responses)",
+        "justification": "Closed-form complex arithmetic on entries of order 1 to 1e3 against a NumPy matrix-solve evaluation; the bound is a few thousand ulps for the worst-conditioned random draw."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any finite complex chain matrices",
+      "testedDomain": "series 10 + 15 ohm, three-stage random cascades",
+      "limitations": [
+        "Two-port cascade only; it cannot represent an arbitrary four-port."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cascadeS",
+      "kind": "export",
+      "export": "cascadeS",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascade of S-parameter two-ports through their chain matrices",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) [V1;I1] = A [V2;-I2]; chain connection A = A1 A2",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "cascade of three S two-ports matches the ABCD-product reference",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): random lossy three-stage cascades by the Qucs product A = A1 A2 A3 on independently derived ABCD.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "throws near zero transmission instead of clamping, and the guard is a parameter",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "regression",
+          "origin": "Guard behaviour: |S21| below the stated minimum throws RftkDomainError.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative (S, ABCD, responses)",
+        "justification": "Closed-form complex arithmetic on entries of order 1 to 1e3 against a NumPy matrix-solve evaluation; the bound is a few thousand ulps for the worst-conditioned random draw."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "each stage |S21| >= minTransmissionMagnitude; equal real z0",
+      "testedDomain": "five random three-stage cascades",
+      "limitations": [
+        "A stage with zero transmission cannot be cascaded through ABCD and throws; the Redheffer star product is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "seriesImpedanceAbcd",
+      "kind": "export",
+      "export": "seriesImpedanceAbcd",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Chain matrix of a series impedance [[1, Z], [0, 1]]",
+      "units": "ohm",
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) [V1;I1] = A [V2;-I2]; chain connection A = A1 A2",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "series 10 ohm then 15 ohm between 50 ohm ports gives S21 = 0.8 (printed worked value, 2 z0 / (2 z0 + 25))",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value 2 z0/(2 z0 + R) = 100/125 = 0.8 for series R = 10 + 15 ohm between 50 ohm ports; S11 = 25/125.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "the matched series 25 ohm network delivers transducer gain 0.64 = 0.8^2 between 50 ohm terminations",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value: V2/Vs = 50/(50+25+50) = 0.4, Gt = 4 * 50 * 0.16 * 50 / 2500 = 0.64 = S21^2.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 absolute",
+        "justification": "Exact entries 0 and 1; the checked outputs agree to about one ulp."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any finite complex Z",
+      "testedDomain": "10, 15 and 25 ohm",
+      "limitations": [
+        "Lumped series element, no frequency model."
+      ],
+      "defects": []
+    },
+    {
+      "id": "shuntAdmittanceAbcd",
+      "kind": "export",
+      "export": "shuntAdmittanceAbcd",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Chain matrix of a shunt admittance [[1, 0], [Y, 1]]",
+      "units": "siemens",
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) [V1;I1] = A [V2;-I2]; chain connection A = A1 A2",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "S -> ABCD and ABCD -> S match the wave-equation reference on random complex two-ports and round-trip",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Shunt chain form [[1,0],[Y,1]] is the Qucs A-parameter definition (15.14); round trip checked through the generic two-port set.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "As the conversion rows."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any finite complex Y",
+      "testedDomain": "indirect, via the random complex two-ports",
+      "limitations": [
+        "Lumped shunt element, no frequency model. The test exercises the generic conversion; there is no dedicated shunt-element test."
+      ],
+      "defects": []
+    },
+    {
+      "id": "terminatedTwoPortResponse",
+      "kind": "export",
+      "export": "terminatedTwoPortResponse",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Input impedance, reflection, V2/V1, V2/Vs and transducer power gain of a terminated two-port",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) [V1;I1] = A [V2;-I2]; chain connection A = A1 A2",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "terminated response (input impedance, reflection, V2/V1, V2/Vs, transducer gain) matches the circuit-solve reference",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): 4x4 linear circuit solve of the terminated network with random complex source and load.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "the matched series 25 ohm network delivers transducer gain 0.64 = 0.8^2 between 50 ohm terminations",
+          "describe": [
+            "two-port S <-> ABCD (Qucs 15.1.3 chain convention, equal real z0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value: V2/Vs = 50/(50+25+50) = 0.4, Gt = 4 * 50 * 0.16 * 50 / 2500 = 0.64 = S21^2.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "Complex closed forms against a NumPy 4x4 linear solve."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "finite complex source and load with non-negative real parts; C ZL + D and the total denominator not zero",
+      "testedDomain": "8 random complex terminations on random two-ports; matched 50 ohm series 25 ohm",
+      "limitations": [
+        "Thevenin source and linear load only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "maxSingularValue",
+      "kind": "export",
+      "export": "maxSingularValue",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Largest singular value (spectral norm) of a complex square matrix",
+      "units": null,
+      "source": {
+        "publication": "Standard linear algebra: singular value decomposition",
+        "revision": "standard definitions (singular values, reciprocity, passivity, unitarity)",
+        "section": "passivity bound sigma_max(S) <= 1 for passive networks",
+        "equation": "sigma_max = sqrt(lambda_max(S^H S))",
+        "sourceClass": "independently-derived",
+        "sourceException": "Standard network-theory definitions; no single equation of one cited source is used, so the measures are derived from the wave power balance.",
+        "derivation": "docs/validation/derivations.md#s-matrix-measures"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "residuals and the largest singular value match NumPy for 2x2 and 4x4 cases",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): numpy.linalg.svd largest singular value, max|S - S^T|, max|S^H S - I| on lossy, one-way, lossless, active and random 4x4 matrices.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 absolute",
+        "justification": "Jacobi eigen-solve of the real embedding against LAPACK SVD; matrices of order 1."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any finite complex square matrix",
+      "testedDomain": "2x2 and 4x4 cases, five 4x4 random",
+      "limitations": [
+        "Jacobi sweeps capped at 100; sized for small S matrices, not large linear algebra."
+      ],
+      "defects": []
+    },
+    {
+      "id": "sMatrixProperties",
+      "kind": "export",
+      "export": "sMatrixProperties",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reciprocity residual, maximum singular value and unitarity residual of an S matrix",
+      "units": null,
+      "source": {
+        "publication": "Standard network theory: reciprocal S = S^T, passive sigma_max <= 1, lossless S^H S = I",
+        "revision": "standard definitions (singular values, reciprocity, passivity, unitarity)",
+        "section": "S-matrix properties",
+        "equation": "max|S-S^T|, sigma_max(S), max|S^H S - I|",
+        "sourceClass": "independently-derived",
+        "sourceException": "Standard network-theory definitions; no single equation of one cited source is used, so the measures are derived from the wave power balance.",
+        "derivation": "docs/validation/derivations.md#s-matrix-measures"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "residuals and the largest singular value match NumPy for 2x2 and 4x4 cases",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "NumPy script validation/reference/two-port-sparam.py (no rftk import): numpy.linalg.svd largest singular value, max|S - S^T|, max|S^H S - I| on lossy, one-way, lossless, active and random 4x4 matrices.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "lossy reciprocal series network: passive, reciprocal, not unitary",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "Hand eigenvalues of [[0.2,0.8],[0.8,0.2]] (1.0 and -0.6).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "a one-way device is not reciprocal (S12 = 0, S21 = 1) yet passive; an amplifier exceeds sigma 1",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "Hand: S = [[0,0],[1,0]] has residual 1 and sigma 1; reference active matrix has sigma > 1.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "a lossless line is unitary to rounding",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "Hand: S = [[0,j],[j,0]] is unitary.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 absolute",
+        "justification": "As maxSingularValue; residuals are exact sums of products of order-one entries."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any finite complex square matrix",
+      "testedDomain": "lossy, one-way, lossless, active, quadrature hybrid, random 4x4",
+      "limitations": [
+        "Returns measurements, not verdicts: reciprocity applies only to reciprocal devices and unitarity only to lossless ones; passivity needs a caller tolerance on sigma_max <= 1."
+      ],
+      "defects": []
+    },
+    {
+      "id": "twoPortSToMatrix",
+      "kind": "export",
+      "export": "twoPortSToMatrix",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rows-by-output-port 2x2 matrix form of a two-port S set",
+      "units": null,
+      "source": {
+        "publication": "Qucs Technical Papers",
+        "revision": "technical papers (2007)",
+        "section": "15.1.3 Two-Port transformations, figure 15.1, PDF p. 215",
+        "equation": "(15.14) two-port convention; matrix arrangement rows = output port",
+        "sourceClass": "published-equation",
+        "refId": "qucs-technical-papers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "lossy reciprocal series network: passive, reciprocal, not unitary",
+          "describe": [
+            "S-matrix properties: reciprocity, passivity (max singular value), unitarity"
+          ],
+          "class": "analytical",
+          "origin": "Hand eigenvalues of [[0.2,0.8],[0.8,0.2]]; the matrix is built by twoPortSToMatrix.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Pure re-arrangement of entries."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "any TwoPortS",
+      "testedDomain": "series 25 ohm",
+      "limitations": [
+        "Re-arrangement only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "nonIdealDirectionalCouplerSMatrix",
+      "kind": "export",
+      "export": "nonIdealDirectionalCouplerSMatrix",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Non-ideal four-port directional coupler S matrix with explicit port order and coupled-port phase",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 17 and 18, The Directional Coupler (non-ideal matrix, C, D, I, ML)",
+        "equation": "S = [[S11,S21,jc,S41],[S21,S11,S41,jc],[jc,S41,S11,S21],[S41,jc,S21,S11]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "matrix equals the printed form for every port order and phase convention in the reference",
+          "describe": [
+            "Stiles non-ideal four-port coupler (EECS 622 section 3G, PDF p. 17)"
+          ],
+          "class": "published",
+          "origin": "Printed matrix typed with NumPy and permuted by explicit port order; coupled phase pi/2 as printed, -pi/2 and 0 as alternative conventions.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "with S11 = S41 = 0, S21 = sqrt(1 - c^2) it reduces to the ideal directionalCouplerSMatrix",
+          "describe": [
+            "Stiles non-ideal four-port coupler (EECS 622 section 3G, PDF p. 17)"
+          ],
+          "class": "published",
+          "origin": "Reduces to the ideal p. 13 matrix.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 absolute per part",
+        "justification": "Entries are copies and one cos/sin evaluation of the phase; about 5 ulp."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "S11, S21, S41 any finite complex; c >= 0; portOrder a permutation of 0..3",
+      "testedDomain": "4 parameter sets across 4 port orders and phases pi/2, -pi/2, 0",
+      "limitations": [
+        "S11, S21, S41 and c are caller data (no loss or directivity model is chosen). The source places no energy-conservation condition; use sMatrixProperties. The printed phase is j c (pi/2); other phases are options, not other published conventions of this source. Frequency dependence is not modelled."
+      ],
+      "defects": []
+    },
+    {
+      "id": "couplerFigures",
+      "kind": "export",
+      "export": "couplerFigures",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Coupling, directivity, isolation and mainline loss of the non-ideal coupler",
+      "units": "dB",
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 17 and 18, The Directional Coupler (non-ideal matrix, C, D, I, ML)",
+        "equation": "S = [[S11,S21,jc,S41],[S21,S11,S41,jc],[jc,S41,S11,S21],[S41,jc,S21,S11]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/two-port-sparam.test.ts",
+          "testName": "coupling, directivity, isolation and mainline loss follow the printed formulas and I = C + D",
+          "describe": [
+            "Stiles non-ideal four-port coupler (EECS 622 section 3G, PDF p. 17)"
+          ],
+          "class": "published",
+          "origin": "Printed formulas C = -10 log10 c^2, D = 10 log10(c^2/|S41|^2), I = -10 log10|S41|^2, ML = -10 log10|S21|^2 evaluated in NumPy; I = C + D checked.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 dB absolute",
+        "justification": "log10 of quantities of order one; about 1e4 ulp margin."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "c > 0, S21 and S41 non-zero",
+      "testedDomain": "4 coupler parameter sets",
+      "limitations": [
+        "Mainline loss formula is read from the source description (input over through power); the page does not print it as an equation."
       ],
       "defects": []
     }
