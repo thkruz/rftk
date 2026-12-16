@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-77 entries.
+78 entries.
 
 ## itu-r-p1510-1
 
@@ -405,8 +405,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 3, digital filters: H(f) = -3.01 dB x (f / (RBW / 2))^alpha, alpha 2 (Gaussian) or 2.12, 60 dB / 3 dB selectivity 4.1:1, 3 kHz filter 24.1 dB down at 4 kHz (2015 print)
   - chapter 5, noise: input and internal noise add to raise the displayed noise by 3 dB (2015 print)
   - chapter 6, adjacent channel power: ACP is the relative difference between main and adjacent channel power (2015 print)
+  - chapter 2, trace averaging, p. 43: A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number
+  - chapter 5, preamplifiers, pp. 78 to 79: limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
+- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 
@@ -1137,4 +1139,20 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - page 1, calculations A and B (labelled, no equation numbers): A = 10 log(10^(D1/10) + 10^(A1/10)) = -154.586; B = 10 log(10^((D2+20 log 2)/10) + 10^(D3/10) + 10^(A2/10)) = -147.924 dBc/Hz
 - Notes: Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22).
 - Rows: `combinePhaseNoiseDbcHz`
+
+## keysight-5966-4008
+
+- Title: Spectrum and Signal Analyzer Measurements and Noise, Application Note
+- Type: application-note
+- Organisation: Keysight Technologies
+- Edition or revision: 5966-4008E
+- Year: 2026
+- URL: https://www.keysight.com/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - p. 9: log-scale averaging of noise under-responds by 2.51 dB (against 1.05 dB for voltage-envelope detection)
+  - p. 10: noise marker corrections: add 2.51 dB (log), subtract 0.24 dB (ENBW over 3 dB width), normalise to 1 Hz
+  - p. 20: standard deviation of logged noise 5.57 dB, 0.56 dB over 100 cells; power averaging has 1.64 times lower variance, 4.35 dB against 5.57 dB
+- Notes: Read from the HQ library copy (hq/references/rf).
+- Rows: `LOG_TO_POWER_AVERAGING_VARIANCE_RATIO`, `powerAveragedNoiseStdDb`
 

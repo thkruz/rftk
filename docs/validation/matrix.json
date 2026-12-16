@@ -6204,6 +6204,232 @@
       "defects": []
     },
     {
+      "id": "LOG_TO_POWER_AVERAGING_VARIANCE_RATIO",
+      "kind": "export",
+      "export": "LOG_TO_POWER_AVERAGING_VARIANCE_RATIO",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "const",
+      "quantity": "Variance of log-averaged noise over power-averaged noise, pi^2 / 6",
+      "units": null,
+      "source": {
+        "publication": "Keysight Application Note, Spectrum and Signal Analyzer Measurements and Noise, 5966-4008E",
+        "revision": "5966-4008E",
+        "section": "p. 20 (power averaging has a lower variance than log averaging by a factor of 1.64)",
+        "equation": null,
+        "sourceException": "The print gives 1.64 without a derivation; pi^2 / 6 is derived from Var(ln x) = polygamma(1, 1) and Var(x) = 1 for an exponential power.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-5966-4008"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "log-to-power variance ratio equals scipy polygamma(1, 1) and the printed 1.64",
+          "class": "published",
+          "origin": "scipy.special.polygamma(1, 1) in validation/reference/analyzer-averaging-an1.py; printed 1.64 of Keysight 5966-4008E p. 20",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 against polygamma(1, 1); 0.005 against the printed 1.64",
+        "justification": "the print rounds to two decimals"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "the single value",
+      "limitations": [
+        "Holds for noise-like signals with exponentially distributed power and independent samples."
+      ],
+      "defects": []
+    },
+    {
+      "id": "powerAveragedNoiseStdDb",
+      "kind": "export",
+      "export": "powerAveragedNoiseStdDb",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Standard deviation of a noise level made by averaging the power of N independent samples (first order)",
+      "units": "dB",
+      "source": {
+        "publication": "Keysight Application Note, Spectrum and Signal Analyzer Measurements and Noise, 5966-4008E",
+        "revision": "5966-4008E",
+        "section": "p. 20 (4.35 dB per sample for power averaging, 5.57 dB for log processing, results over many cells reduced by sqrt(N))",
+        "equation": null,
+        "sourceException": "The print gives 4.35 dB and the 1/sqrt(N) scaling; the closed form (10 / ln 10) / sqrt(N) is derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-5966-4008"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "powerAveragedNoiseStdDb equals the first-order reference and the exact polygamma value within its stated 1/(4N) bound",
+          "class": "analytical",
+          "origin": "validation/reference/analyzer-averaging-an1.py: (10 / ln 10) / sqrt(N) and (10 / ln 10) sqrt(scipy.special.polygamma(1, N))",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "reproduces the printed 4.35 dB, 5.57 dB, 0.56 dB (100 cells) and the 1.64 variance relation",
+          "class": "published",
+          "origin": "Keysight 5966-4008E p. 20 printed 4.35, 5.57 and 0.56 dB",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 dB against the first-order form; relative 1/(4N) + 1e-4 against the exact polygamma value for N >= 10; 0.01 dB against the printed 4.35",
+        "justification": "exact standard deviation exceeds the first-order value by 1/(4N) relative; the print derives 4.35 from the rounded 5.57 and 1.64 (4.349) while the exact value is 4.343"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "N >= 1 independent samples (accurate to 1/(4N) relative for N >= 10)",
+      "testedDomain": "N = 1 to 10000",
+      "limitations": [
+        "First order: use N >= 10 for better than 2.5 percent. The VBW-to-independent-sample-count conversion is not given by the source and is the caller's input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "traceAverageUpdate",
+      "kind": "export",
+      "export": "traceAverageUpdate",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Trace averaging recursion for one display point",
+      "units": null,
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292",
+        "revision": "5952-0292",
+        "section": "Chapter 2, Trace averaging, p. 43",
+        "equation": "A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n); unnumbered",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "traceAverageUpdate recursion over n sweeps equals the arithmetic mean (numpy.mean)",
+          "class": "analytical",
+          "origin": "numpy.mean of random values in validation/reference/analyzer-averaging-an1.py",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "double-precision accumulation over at most 50 sweeps"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "finite values, integer sweep index >= 1",
+      "testedDomain": "1 to 50 sweeps of random values",
+      "limitations": [
+        "Averages in the unit the caller supplies; averaging dB values is log averaging, with its bias and variance."
+      ],
+      "defects": []
+    },
+    {
+      "id": "preampDisplayedNoiseLevelDbm",
+      "kind": "export",
+      "export": "preampDisplayedNoiseLevelDbm",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Displayed average noise level of a preamplifier plus spectrum analyzer",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292",
+        "revision": "5952-0292",
+        "section": "Chapter 5, Preamplifiers, pp. 78 to 79",
+        "equation": "NF_sys = NF_pre - 2.5 dB if NF_pre + G_pre >= NF_SA + 15 dB; NF_sys = NF_SA - G_pre if NF_pre + G_pre <= NF_SA - 10 dB; unnumbered",
+        "sourceException": "The print gives two limiting cases and a graph (Figure 5-6); the exact system noise figure is the Friis cascade, which both limits approximate.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "preampDisplayedNoiseLevelDbm equals the linear Friis cascade plus kT0 B plus log bias",
+          "class": "analytical",
+          "origin": "validation/reference/analyzer-averaging-an1.py: F = F_pre + (F_SA - 1) / G in linear units, kT0 B at 290 K, digamma(1) log bias",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "reproduces the printed AN 150 preamplifier example (8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW): -128.3 dBm",
+          "class": "published",
+          "origin": "Keysight AN 150 p. 79: -174 dBm + 40.2 dB + 8 dB - 2.5 dB = -128.3 dBm",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "the two printed limiting cases of AN 150 p. 78 hold within the spacing the print gives (0.15 dB and 0.45 dB)",
+          "class": "analytical",
+          "origin": "cascadeNoiseFigureDb against the printed limits; bounds 10 log10(1 + 10^-1.5) and 10 log10(1.1) written from the stated margins",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB against the linear Friis reference; 0.1 dB against the printed -128.3 dBm",
+        "justification": "printed example rounds kTB (-174 against -173.98 dBm), takes NF_sys = NF_pre (cascade 8.04 dB) and rounds the log correction (-2.5 against -2.507 dB), 0.07 dB together"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "any preamplifier gain and noise figures >= 0 dB, positive noise bandwidth",
+      "testedDomain": "preamplifier gain 10 to 40 dB, NF 0.5 to 8 dB, analyzer NF 12 to 54 dB",
+      "limitations": [
+        "Composition of cascadeNoiseFigureDb and displayedAverageNoiseLevelDbm; the preamplifier gain is taken as flat over the noise bandwidth. The AN 150 -110 dBm example without preamplifier omits the log correction and is not reproduced."
+      ],
+      "defects": []
+    },
+    {
       "id": "noiseDensityFromReadingDbmPerHz",
       "kind": "export",
       "export": "noiseDensityFromReadingDbmPerHz",
@@ -13860,40 +14086,6 @@
       "testedDomain": "",
       "limitations": [
         "Not checked in a consuming simulator."
-      ],
-      "defects": []
-    },
-    {
-      "id": "SA-RBW-01-MISSING-7",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "Preamp system noise figure and VBW video-averaging statistics of a swept analyzer",
-      "units": null,
-      "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 2 (selectivity, H(f) = -3.01 (2f/RBW)^alpha dB), ch. 2 sweep time, ch. 5 preamplifier",
-        "revision": "AN 150",
-        "section": "ch. 2",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "RBW shape, selectivity and sweep time are implemented (rbwSkirtAttenuationDb, rbwSelectivityRatio, sweepTimeS). Video averaging statistics and the preamp system NF remain; AN 150 gives the NF relations in chapter 5.",
-        "Deferred, sources missing: Keysight AN 150 (5952-0292) chapter 2 (video averaging) and chapter 5 (preamplifier, noise marker) has no readable local copy (the library lists it as a URL with AI processing excluded). The preamp system noise figure NF_pre + (F_SA - 1) / G is the Friis cascade already covered by cascadeNoiseFigureDb; a separate function is not proposed."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SA-RBW-01"
-      ],
-      "proposal": "VBW video averaging, preamp system NF",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "a consuming simulator spectrum analyzer behaviour (trace rendering, sweep time display) is simulation policy; only the RBW shape and statistics are rftk math."
       ],
       "defects": []
     },

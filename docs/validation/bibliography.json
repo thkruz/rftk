@@ -663,6 +663,14 @@
         {
           "where": "chapter 6, adjacent channel power",
           "used": "ACP is the relative difference between main and adjacent channel power (2015 print)"
+        },
+        {
+          "where": "chapter 2, trace averaging, p. 43",
+          "used": "A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number"
+        },
+        {
+          "where": "chapter 5, preamplifiers, pp. 78 to 79",
+          "used": "limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."
@@ -1755,6 +1763,32 @@
         }
       ],
       "notes": "Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22)."
+    },
+    {
+      "id": "keysight-5966-4008",
+      "type": "application-note",
+      "title": "Spectrum and Signal Analyzer Measurements and Noise, Application Note",
+      "organisation": "Keysight Technologies",
+      "edition": "5966-4008E",
+      "year": 2026,
+      "url": "https://www.keysight.com/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "p. 9",
+          "used": "log-scale averaging of noise under-responds by 2.51 dB (against 1.05 dB for voltage-envelope detection)"
+        },
+        {
+          "where": "p. 10",
+          "used": "noise marker corrections: add 2.51 dB (log), subtract 0.24 dB (ENBW over 3 dB width), normalise to 1 Hz"
+        },
+        {
+          "where": "p. 20",
+          "used": "standard deviation of logged noise 5.57 dB, 0.56 dB over 100 cells; power averaging has 1.64 times lower variance, 4.35 dB against 5.57 dB"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
     }
   ]
 }
