@@ -10790,14 +10790,12 @@
       "quantity": "Integrated residual phase variance 2 int L(f) df over [f1, f2], rad^2, plateau plus 1/f^2 profile",
       "units": null,
       "source": {
-        "publication": "NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13)",
-        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
-        "section": "SP 250-90 section 2.1; NIST 1840 sections 5-6",
-        "equation": null,
-        "sourceException": "NIST gives the definitions L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST 1840 eq. 12, H = 1); the flat-then-1/f^2 profile and its closed-form integral are the caller model and a derivation",
-        "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise",
-        "refId": "nist-sp250-90"
+        "publication": "IEEE Std 1139-2022, Table A.1 (as corrected by the 3 January 2023 correction sheet); NIST SP 1065, W. J. Riley, Handbook of Frequency Stability Analysis (2008), section 5.2.19, eqs. (38)-(41)",
+        "revision": "IEEE Std 1139-2022 with correction sheet (2023-01-03); NIST SP 1065 (2008)",
+        "section": "IEEE 1139-2022 Table A.1, rows L(f) and L(f) = S_phi,2-sided(f) for f > 0; NIST SP 1065 section 5.2.19, pp. 34-35",
+        "equation": "IEEE Table A.1: L(f) = (1/2) S_phi,1-sided(f), classical variance int_0^inf 2 L(f) df; NIST (41): delta phi^2 = K (f2^(x+1) - f1^(x+1)) / (x + 1) for x != -1, with S_phi = K f^x (38)",
+        "sourceClass": "published-equation",
+        "refId": "nist-sp1065"
       },
       "status": "Verified",
       "evidence": [
@@ -10821,6 +10819,17 @@
           "independent": true,
           "describe": [
             "NIST phase-noise definitions: L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df (NIST SP 250-90 eq. 4, NIST 1840 eq. 12)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "a plateau of -90 dBc/Hz is S_phi = 2e-9 rad^2/Hz, so 100 to 5000 Hz gives 9.8e-6 rad^2",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); S_phi = 2 L (Table A.1), flat segment x = 0 of eq. (41)",
+          "independent": true,
+          "describe": [
+            "IEEE Std 1139-2022 Table A.1: L(f) = S_phi(f)/2, classical variance int 2 L df"
           ]
         }
       ],
@@ -10854,14 +10863,13 @@
       "quantity": "SNR ceiling from residual phase jitter, -10 log10(sigma^2)",
       "units": "dB",
       "source": {
-        "publication": "Texas Instruments, T. Neu, \"Clock jitter analyzed in the time domain, Part 1\", Analog Applications Journal 3Q 2010, SLYT379, eq. (2); with NIST SP 250-90, Hati et al., \"Calibration Uncertainty for the NIST PM/AM Noise Standards\", eqs. (3), (4); D. A. Howe, \"Measuring Clock Jitter at 100 GHz from PM Noise Measurements\", NIST 1840 (2002), eqs. (9), (12), (13)",
-        "revision": "TI AAJ 3Q 2010 (SLYT379)",
-        "section": "TI \"SNR degradation caused by clock jitter\", eq. (2); NIST 1840 eq. (9)",
+        "publication": "NIST SP 1065 (2008), section 5.2.19, page 35, closing paragraph; NIST SP 1065, W. J. Riley, Handbook of Frequency Stability Analysis (2008), section 5.2.19, eqs. (38)-(41); Texas Instruments, T. Neu, \"Clock jitter analyzed in the time domain, Part 1\", Analog Applications Journal 3Q 2010, SLYT379, eq. (2)",
+        "revision": "NIST SP 1065 (2008); TI AAJ 3Q 2010 (SLYT379)",
+        "section": "NIST SP 1065 section 5.2.19, page 35, last paragraph; TI \"SNR degradation caused by clock jitter\", eq. (2)",
         "equation": null,
-        "sourceException": "TI prints SNR = -20 log10(2 pi f_in t_jitter) for a sinusoid; rftk states it as -10 log10(sigma_phi^2) with sigma_phi = 2 pi f_in t_jitter (NIST 1840 eq. 9), a one-line identity derived in derivations.md together with the small-angle derivation of SNR = 1/sigma_phi^2",
-        "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise",
-        "refId": "ti-slyt379"
+        "sourceException": "NIST SP 1065 page 35 prints, in words and without an equation number, that the ratio of total phase noise to signal power in the integration bandwidth is 10 log (delta phi^2); rftk returns the negative of that ratio as the SNR ceiling. The page states no small-angle limit; the limit of validity is derived in derivations.md#phase-noise.",
+        "sourceClass": "published-definition",
+        "refId": "nist-sp1065"
       },
       "status": "Verified",
       "evidence": [
@@ -10896,6 +10904,17 @@
           "independent": true,
           "describe": [
             "phase-noise SNR limit: SNR = -20 log10(2 pi f t_jitter) (TI SLYT379 eq. 2) with sigma_phi = 2 pi f t_jitter"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "the SNR ceiling is minus the printed ratio for the eq. (41) variances",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); ceiling = -10 log10 of the eq. (41) variance; plateau case from the 100 to 5000 Hz variance 9.8e-6 rad^2",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 page 35: noise-to-signal ratio 10 log (delta phi^2)"
           ]
         }
       ],
@@ -15263,14 +15282,12 @@
       "quantity": "L(f) from a tabulated profile, linear in dB against log10(offset)",
       "units": "dBc/Hz",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
-        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
-        "section": "section 2.1, L(f)",
-        "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
-        "sourceClass": "independently-derived",
-        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
-        "refId": "nist-sp250-90"
+        "publication": "NIST SP 1065, W. J. Riley, Handbook of Frequency Stability Analysis (2008), section 5.2.19, eqs. (38)-(41); IEEE Std 1139-2022, Table A.1 (as corrected by the 3 January 2023 correction sheet)",
+        "revision": "NIST SP 1065 (2008); IEEE Std 1139-2022 with correction sheet (2023-01-03)",
+        "section": "NIST SP 1065 section 5.2.19, eqs. (39)-(40), p. 35; IEEE 1139-2022 Table A.1 for L(f) = S_phi/2",
+        "equation": "(39): x = (dB1 - dB2) / (10 (log f1 - log f2)); (40): K = 10^((dB1/10) - x log f1); S_phi = K f^x (38); L = S_phi/2 (Table A.1)",
+        "sourceClass": "published-equation",
+        "refId": "nist-sp1065"
       },
       "status": "Verified",
       "evidence": [
@@ -15283,6 +15300,17 @@
           "independent": true,
           "describe": [
             "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "levels follow the straight line of eqs. (39)-(40) in dB against log f",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); seven offsets of a four-point profile, segments x = -2, 0, -3",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 section 5.2.19, eqs. (38)-(41): power-law segments of a tabulated profile"
           ]
         }
       ],
@@ -15312,14 +15340,14 @@
       "quantity": "SSB phase-noise power relative to the carrier in a band, 10 log10(integral L df)",
       "units": "dBc",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
-        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
-        "section": "section 2.1, eq. (11)-(12) P_SSB/Pc",
-        "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "publication": "NIST SP 1065, W. J. Riley, Handbook of Frequency Stability Analysis (2008), section 5.2.19, eqs. (38)-(41); IEEE Std 1139-2022, Table A.1 (as corrected by the 3 January 2023 correction sheet); NIST SP 250-90, Hati et al.",
+        "revision": "NIST SP 1065 (2008); IEEE Std 1139-2022 with correction sheet (2023-01-03); NIST SP 250-90 (2007)",
+        "section": "NIST SP 1065 section 5.2.19, eq. (41); IEEE 1139-2022 Table A.1; SP 250-90 section 2.1, eq. (11)-(12) P_SSB/Pc",
+        "equation": "(41) with S_phi = 2 L (Table A.1): int L df = (1/2) delta phi^2 for x != -1",
+        "sourceException": "Only the x = -1 (-10 dB/decade) segment is derived: NIST SP 1065 eq. (41) prints its special case as 'x = 1' with a log of unstated base (a misprint); rftk integrates K/f directly, K ln(f2/f1) with the natural logarithm. All other segments follow eq. (41).",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
-        "refId": "nist-sp250-90"
+        "refId": "nist-sp1065"
       },
       "status": "Verified",
       "evidence": [
@@ -15332,6 +15360,28 @@
           "independent": true,
           "describe": [
             "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "the SSB power is half the variance of eq. (41) with S_phi = 2 L",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); six bands over segments x = -2, 0, -3, SSB power = 10 log10 (variance/2)",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 section 5.2.19, eqs. (38)-(41): power-law segments of a tabulated profile"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "a -10 dB/decade segment (x = -1) integrates to K ln(f2/f1)",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); x = -1 segment integrated as K ln(f2/f1) (direct integral of K/f, since the printed special case is misprinted)",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 section 5.2.19, eqs. (38)-(41): power-law segments of a tabulated profile"
           ]
         }
       ],
@@ -15361,14 +15411,14 @@
       "quantity": "Double-sideband phase variance 2 integral L df from a tabulated profile",
       "units": "rad^2",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
-        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
-        "section": "section 2.1, eq. (4); NIST 1840 eq. (12)",
-        "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "publication": "NIST SP 1065, W. J. Riley, Handbook of Frequency Stability Analysis (2008), section 5.2.19, eqs. (38)-(41); IEEE Std 1139-2022, Table A.1 (as corrected by the 3 January 2023 correction sheet)",
+        "revision": "NIST SP 1065 (2008); IEEE Std 1139-2022 with correction sheet (2023-01-03)",
+        "section": "NIST SP 1065 section 5.2.19, eq. (41) and p. 35; IEEE 1139-2022 Table A.1 classical variance int 2 L df",
+        "equation": "(41) summed over segments with S_phi = 2 L; Table A.1 variance int_0^inf 2 L df",
+        "sourceException": "Only the x = -1 (-10 dB/decade) segment is derived: NIST SP 1065 eq. (41) prints its special case as 'x = 1' with a log of unstated base (a misprint); rftk integrates K/f directly, K ln(f2/f1) with the natural logarithm. All other segments follow eq. (41).",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
-        "refId": "nist-sp250-90"
+        "refId": "nist-sp1065"
       },
       "status": "Verified",
       "evidence": [
@@ -15381,6 +15431,28 @@
           "independent": true,
           "describe": [
             "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "the variance of x = -2, 0 and -3 segments matches the sum of eq. (41) integrals",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); six bands over segments x = -2, 0, -3",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 section 5.2.19, eqs. (38)-(41): power-law segments of a tabulated profile"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/phase-noise-sources.test.ts",
+          "testName": "a -10 dB/decade segment (x = -1) integrates to K ln(f2/f1)",
+          "class": "analytical",
+          "origin": "validation/reference/phase-noise-sources.py (mpmath 50 digits), written from the printed text of IEEE Std 1139-2022 Table A.1 and NIST SP 1065 eqs. (38)-(41); x = -1 segment integrated as K ln(f2/f1)",
+          "independent": true,
+          "describe": [
+            "NIST SP 1065 section 5.2.19, eqs. (38)-(41): power-law segments of a tabulated profile"
           ]
         }
       ],
@@ -15411,11 +15483,11 @@
       "quantity": "Coherent fraction of the carrier power for Gaussian phase noise, exp(-sigma^2)",
       "units": null,
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe",
         "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
         "section": "section 2.1, eq. (13) small-angle condition",
         "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceException": "The Gaussian-phase carrier retention exp(-sigma^2), rms error vector magnitude and the exact SNR are derived (derivations.md#phase-noise-profile-and-exact-evm); no source in the library prints them. The variance they take as input is the printed NIST SP 1065 eq. (41) / IEEE 1139-2022 Table A.1 quantity.",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
         "refId": "nist-sp250-90"
@@ -15460,11 +15532,11 @@
       "quantity": "RMS error vector magnitude for Gaussian phase noise, sqrt(2 - 2 exp(-sigma^2/2))",
       "units": null,
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe",
         "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
         "section": "section 2.1, eq. (13) small-angle condition",
         "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceException": "The Gaussian-phase carrier retention exp(-sigma^2), rms error vector magnitude and the exact SNR are derived (derivations.md#phase-noise-profile-and-exact-evm); no source in the library prints them. The variance they take as input is the printed NIST SP 1065 eq. (41) / IEEE 1139-2022 Table A.1 quantity.",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
         "refId": "nist-sp250-90"
@@ -15520,11 +15592,11 @@
       "quantity": "SNR set by Gaussian phase noise alone, -20 log10(EVM)",
       "units": "dB",
       "source": {
-        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe",
         "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
         "section": "section 2.1, eq. (13) small-angle condition",
         "equation": null,
-        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceException": "The Gaussian-phase carrier retention exp(-sigma^2), rms error vector magnitude and the exact SNR are derived (derivations.md#phase-noise-profile-and-exact-evm); no source in the library prints them. The variance they take as input is the printed NIST SP 1065 eq. (41) / IEEE 1139-2022 Table A.1 quantity.",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
         "refId": "nist-sp250-90"

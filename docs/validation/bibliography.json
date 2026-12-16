@@ -1028,24 +1028,6 @@
       "notes": "Cited by the matrix; not read."
     },
     {
-      "id": "ieee-1139-2008",
-      "type": "standard",
-      "title": "IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities",
-      "organisation": "IEEE",
-      "edition": "IEEE Std 1139-2008",
-      "year": 2008,
-      "url": null,
-      "retrievedDate": null,
-      "access": "not-read",
-      "locations": [
-        {
-          "where": "as cited",
-          "used": "phase noise definitions; not read"
-        }
-      ],
-      "notes": "Cited by the matrix; not read."
-    },
-    {
       "id": "ieee-1241-2010",
       "type": "standard",
       "title": "IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters",
@@ -1655,6 +1637,48 @@
         }
       ],
       "notes": "Equations read from the rendered pages of both library PDFs."
+    },
+    {
+      "id": "ieee-1139-2022",
+      "type": "standard",
+      "title": "IEEE Standard for Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities, with the correction sheet of 3 January 2023",
+      "organisation": "IEEE",
+      "edition": "IEEE Std 1139-2022; correction sheet STD25524 (2023-01-03)",
+      "year": 2022,
+      "url": "https://standards.ieee.org/ieee/1139/7181/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "Annex A, Table A.1 (printed p. 20), rows L(f)",
+          "used": "L(f) = (1/2) S_phi,1-sided(f) = S_phi,2-sided(f) for f > 0, and the classical variance int_0^inf 2 L(f) df; the correction sheet changes only the lower limit (minus infinity) of the two-sided variance integral and leaves the L(f) row as printed"
+        }
+      ],
+      "notes": "Table read from a page image. No numeric worked example is printed in Table A.1."
+    },
+    {
+      "id": "nist-sp1065",
+      "type": "handbook",
+      "title": "Handbook of Frequency Stability Analysis",
+      "authors": [
+        "W. J. Riley"
+      ],
+      "edition": "NIST Special Publication 1065",
+      "year": 2008,
+      "url": "https://www.nist.gov/publications/handbook-frequency-stability-analysis",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 5.2.19, pp. 34-35, eqs. (38)-(41)",
+          "used": "S_phi(f) = K f^x; x from two points of a dB-against-log f line; K; integral of K f^x over [f1, f2]"
+        },
+        {
+          "where": "p. 35, last paragraph",
+          "used": "S_phi in dB is L(f) plus 3 dB; the ratio of total phase noise to signal power in the integration bandwidth is 10 log of the integrated phase variance"
+        }
+      ],
+      "notes": "Equations read from page images. Eq. (41) prints its logarithmic special case as x = 1 with a log of unstated base; the case belongs at x = -1 and is the natural logarithm. The x != -1 branch is printed correctly. The page prints no numeric worked example."
     }
   ]
 }
