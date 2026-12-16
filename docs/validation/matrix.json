@@ -1463,7 +1463,11 @@
         "Efficiency is the caller's value; rftk does not predict it (Ruze loss and blockage are separate rows).",
         "Valid for D/lambda well above 1."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "blockageEfficiency",
@@ -1525,7 +1529,11 @@
         "Excluded: scattering by struts and the subreflector (raises sidelobes), spillover, edge diffraction.",
         "Assumes the blocked region is inside the aperture."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "dishMainLobeGainDbi",
@@ -1595,7 +1603,11 @@
         "ITU-R F.1245-3 prints -2.5e-3 (D phi / lambda)^2, about -12.25 (phi/theta3)^2 for theta3 = 70 lambda/D, so it differs by 2 percent from the -12 used here; S.672-4 is the source.",
         "S.672-4 values of a are marked provisional by the ITU."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "dishPatternGainDbi",
@@ -2101,7 +2113,11 @@
       "limitations": [
         "Citation corrected 2026-12-14 (docstring said Radio Regulations Appendix 8; the equation is F.699-6 recommends 2.1/2.2). The math matches F.699-6 exactly: no numerical defect. The 3 dB difference to S.1428-1 (-1 + 15 log) matters for non-GSO use. Later F.699 revisions were not read."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "halfPowerBeamwidthDeg",
@@ -2162,7 +2178,11 @@
       "limitations": [
         "Only k = 70 is source-backed. The result is a rule-of-thumb beamwidth and ignores illumination taper."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "ruzeEfficiency",
@@ -2236,7 +2256,11 @@
         "The memo effective sigma of 235 um includes pointing, focus and tracking losses, so the comparison supports the form of eq. (8), not 235 um as a surface rms.",
         "Ruze (1966) was not read; the equation is taken from its statement in the GBT memo."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "ruzeLossDb",
@@ -2287,7 +2311,11 @@
       "limitations": [
         "As ruzeEfficiency; small uncorrelated surface errors only."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "s465EnvelopeDbi",
@@ -2348,7 +2376,11 @@
       "limitations": [
         "Below phi_min the function still returns 32 - 25 log10(phi), which the Recommendation does not define; dishPatternGainDbi caps it with the peak gain."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns."
+      }
     },
     {
       "id": "s580EnvelopeDbi",
@@ -2422,7 +2454,11 @@
         "The printed envelope steps up 0.0257 dB across 20 deg (29 - 25 log10 20 to the flat -3.5); rftk reproduces the printed discontinuity.",
         "Whether -6 is the revision in force was not checked against the ITU catalogue."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns."
+      }
     },
     {
       "id": "axialRatioDbToLinear",

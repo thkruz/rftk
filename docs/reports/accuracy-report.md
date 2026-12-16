@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 85e9cff, 2026-12-16T01:49:41.158Z, Node v24.22.1. 10107 recorded checks.
+Version 0.0.0-development, revision f456129, 2026-12-16T01:52:33.043Z, Node v24.22.1. 10107 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -330,8 +330,17 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 
 | Row | Verification status | Model validity | Basis |
 | --- | --- | --- | --- |
+| apertureGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| blockageEfficiency | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| dishMainLobeGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | dishPatternGainDbi | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
 | dishPointingLossDb | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
+| firstSidelobeLevelDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| halfPowerBeamwidthDeg | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| ruzeEfficiency | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| ruzeLossDb | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| s465EnvelopeDbi | Verified | unvalidated | Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns. |
+| s580EnvelopeDbi | Verified | unvalidated | Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns. |
 
 ## Sources
 

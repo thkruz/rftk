@@ -42,8 +42,17 @@ definition. A row without the property has not been assessed. Setting it changes
 
 | Row | Status | Model validity | Basis |
 | --- | --- | --- | --- |
+| `apertureGainDbi` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `blockageEfficiency` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `dishMainLobeGainDbi` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | `dishPatternGainDbi` | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
 | `dishPointingLossDb` | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
+| `firstSidelobeLevelDbi` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `halfPowerBeamwidthDeg` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `ruzeEfficiency` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `ruzeLossDb` | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| `s465EnvelopeDbi` | Verified | unvalidated | Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns. |
+| `s580EnvelopeDbi` | Verified | unvalidated | Agreement is with the ITU-R recommendation text, which shows the implementation matches the published envelope. The envelope is a regulatory reference pattern, not a prediction for a particular antenna, and has not been compared with measured patterns. |
 
 ## amplifier
 
