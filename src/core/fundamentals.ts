@@ -25,6 +25,32 @@ export function dbToFieldRatio(db: number): number {
   if (Number.isNaN(db)) throw new RftkDomainError('db is NaN');
   return 10 ** (db / 20);
 }
+/**
+ * Total power, in the unit of the inputs (dBm in, dBm out; dBW in, dBW out), of incoherent (uncorrelated) levels:
+ * 10 log10(sum 10^(x_i/10)). Powers of uncorrelated signals add in the linear domain. A level of -Infinity is zero
+ * power; +Infinity or NaN throws; an empty list throws. Evaluated relative to the largest term so that levels
+ * far above 1000 dB do not overflow. Coherent signals (equal frequency and fixed phase) do not add this way.
+ */
+export function sumPowersDb(levelsDb: readonly number[]): number {
+  if (levelsDb.length === 0) throw new RftkDomainError('need at least one level');
+  let max = Number.NEGATIVE_INFINITY;
+  for (const x of levelsDb) {
+    if (Number.isNaN(x) || x === Number.POSITIVE_INFINITY) throw new RftkDomainError(`level ${x} dB is not valid`);
+    if (x > max) max = x;
+  }
+  if (max === Number.NEGATIVE_INFINITY) return Number.NEGATIVE_INFINITY;
+  // The largest term is exactly 1 after scaling; log1p keeps the small excess of the remaining terms accurate.
+  let rest = 0;
+  let skipped = false;
+  for (const x of levelsDb) {
+    if (!skipped && x === max) {
+      skipped = true;
+      continue;
+    }
+    rest += 10 ** ((x - max) / 10);
+  }
+  return max + (10 / Math.LN10) * Math.log1p(rest);
+}
 export const wattsToDbw = (w: number): number => powerRatioToDb(w);
 export const dbwToWatts = (dbw: number): number => dbToPowerRatio(dbw);
 export const wattsToDbm = (w: number): number => powerRatioToDb(w) + 30;
