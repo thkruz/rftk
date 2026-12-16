@@ -791,3 +791,19 @@ the caller.
 **Equal split.** A lossless split of power `P` into `N` equal outputs gives `P/N` each, a loss of `10 log10 N` dB. A
 lossless, matched, reciprocal three-port does not exist, so for `N > 2` this is a lower bound a practical divider cannot
 reach; for the Wilkinson divider with its isolation resistor the ideal matched case has `|S21|^2 = 1/2`.
+
+## rectangular-array-factor
+
+`src/antenna/array-general.ts`: `rectangularArrayPowerPattern`. Published starting point: MIT 6.013 (Staelin) section 10.4.3, equation 10.4.5,
+`F = sum_i I_i exp(-j k r_i)`; section 10.4.4, equation 10.4.10 for one line of equal elements.
+
+1. Far field: `r_i = r - rhat . p_i`, so up to the common `exp(-j k r)` the factor is `F = sum_i I_i exp(j k rhat . p_i)`, with
+   `rhat = (sin t cos p, sin t sin p, cos t)`.
+2. Elements at `p_mn = (m dx, n dy, 0)`, m = 0..Nx-1, n = 0..Ny-1, currents `I_mn = exp(j (m deltax + n deltay))` (equal amplitude,
+   progressive phase). The exponent separates, `F = [sum_m exp(j m psix)] [sum_n exp(j n psiy)]`, with `psix = deltax + k dx sin t cos p`
+   and `psiy = deltay + k dy sin t sin p`.
+3. Each factor is the geometric sum of 10.4.7 to 10.4.10: `|sum_{m=0}^{N-1} exp(j m psi)|^2 = sin^2(N psi / 2) / sin^2(psi / 2)`. Dividing
+   by `(Nx Ny)^2` (the value at a main lobe) gives the relative power pattern, the product of two linear-array ratios (10.4.11 per axis).
+   The ratio is set to 1 where `sin(psi / 2) = 0` (limit).
+4. Independent check: the test sums eq. 10.4.5 over every element with the exact distance `r_i` to an observer at 1e12 wavelengths
+   (mpmath, 40 digits), which does not use the far-field approximation of step 1 or the closed form of step 3.

@@ -12950,40 +12950,6 @@
       "defects": []
     },
     {
-      "id": "ANT-ARRAY-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Planar (rectangular) array factor (the uniform linear array factor and grating lobes are implemented)",
-      "units": null,
-      "source": {
-        "publication": "Balanis ch. 6; Hansen",
-        "revision": "",
-        "section": "ch. 6",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Mutual coupling split off as ANT-ARRAY-01-MC (Excluded, owner decision 2026-12-16). The planar rectangular array factor is an analytical submodel and stays eligible; the library has no readable printed source for it yet (Balanis ch. 6 is the target)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-ARRAY-01"
-      ],
-      "proposal": "antenna/array",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR phased array uses scan loss only."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "ANT-ARRAY-01-MC",
       "kind": "missing",
       "area": "antenna",
@@ -13053,40 +13019,6 @@
       "defects": [],
       "exclusionReason": "Owner decision: no function. rftk computes antenna gain from aperture and efficiency. Gain from beamwidth has no single accepted relation: the constants 41253 (4 pi in square degrees), 26000, 72815 (over theta1^2 + theta2^2) and the 70 lambda/D dish beamwidth differ by several dB for the same beamwidths.",
       "ownerDecisionDate": "2026-12-16"
-    },
-    {
-      "id": "ANT-PAT-03",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Yagi-Uda pattern by pattern multiplication with caller-supplied element currents (the dipole pattern is implemented: dipoleFieldPattern)",
-      "units": null,
-      "source": {
-        "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
-        "revision": "",
-        "section": "ch. 10",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "The method-of-moments current solve is split off as ANT-PAT-03-MOM (Excluded, owner decision 2026-12-16). Pattern multiplication of element patterns with caller-supplied currents (uniformLinearArrayPowerPattern) stays eligible."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-03"
-      ],
-      "proposal": "antenna/wire",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Spot check (python -I): at 45 deg from the element axis the Hertzian pattern sin(t) gives -3.01 dB, the half-wave dipole -4.04 dB: SR is 1.03 dB high. SR floors sin t at 0.03 (-30.5 dB) whereas the true null is unbounded. Yagi parabola is the dish main-lobe approximation reused without a Yagi source."
-      ],
-      "defects": [],
-      "consumerRequested": true
     },
     {
       "id": "ANT-PAT-03-MOM",
@@ -18343,7 +18275,153 @@
       "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg.",
       "limitations": [
         "Equal amplitudes and isotropic elements only. Multiply by the element power pattern for the total pattern.",
-        "Mutual coupling is not modelled (see ANT-ARRAY-01, still Missing)."
+        "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "arrayFactor",
+      "kind": "export",
+      "export": "arrayFactor",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Complex array factor of identically oriented elements at arbitrary positions with arbitrary complex currents",
+      "units": "dimensionless (same unit as the current amplitudes)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3",
+        "equation": "10.4.5",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "arrayFactor equals the exact-distance sum of Staelin eq. 10.4.5 for arbitrary positions and excitations",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: sum over elements of A exp(j (phase - k (r_i - R))) with the exact distance r_i to an observer at R = 1e12 wavelengths in mpmath at 40 digits (Staelin eq. 10.4.5 read literally); no far-field approximation and no closed form",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 on the real and imaginary parts",
+        "justification": "the far-field phase approximation r_i = r - rhat.p_i differs from the exact distance by about k d^2 / (2R) = 2 pi (3^2)/(2e12) = 3e-11 rad at the reference range, times at most the sum of amplitudes (below 15)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01",
+        "ANT-PAT-03"
+      ],
+      "mathematicalDomain": "Any finite element positions (wavelengths), amplitudes >= 0, phases and angles; far field only (positions small against the observer distance).",
+      "testedDomain": "Six random configurations of 2 to 7 elements within 1.5 wavelengths of the origin, 36 directions, theta 1 to 179 deg, phi -180 to 180 deg.",
+      "limitations": [
+        "Far-field phase only: no element factor, mutual coupling or near field.",
+        "Identical element orientation assumed by the source (the factor multiplies one element pattern)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rectangularArrayPowerPattern",
+      "kind": "export",
+      "export": "rectangularArrayPowerPattern",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Array-factor power pattern of a uniform rectangular (planar) array of isotropic elements, relative to its peak",
+      "units": "dimensionless (1 at a main or grating lobe)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3 to 10.4.5",
+        "equation": null,
+        "refId": "staelin-6013",
+        "sourceException": "the printed equation 10.4.5 is the general sum; the closed form for a uniform rectangular grid follows by separating the double sum into two geometric sums, derived in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#rectangular-array-factor"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "rectangularArrayPowerPattern equals the exact-distance double sum over the rectangular grid",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: sum over elements of A exp(j (phase - k (r_i - R))) with the exact distance r_i to an observer at R = 1e12 wavelengths in mpmath at 40 digits (Staelin eq. 10.4.5 over every element of the grid, divided by (Nx Ny)^2); no far-field approximation and no closed form",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 against the double sum",
+        "justification": "the closed form and the exact-distance sum differ by the far-field phase error about 3e-11 rad times the element count (at most 48) at the reference range, and by double-precision cancellation below 1e-12"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "Nx, Ny integers >= 1, spacings > 0, any finite phase steps and angles; where sin(psi/2) is below 1e-12 the axis factor is 1.",
+      "testedDomain": "Nx 1 to 6, Ny 1 to 8, spacings 0.45 to 1.1 wavelengths, phase steps -1.1 to 0.9 rad, theta 1 to 179 deg, phi -180 to 180 deg (48 directions).",
+      "limitations": [
+        "Equal amplitudes and isotropic elements on a rectangular grid in the x-y plane; multiply by the element power pattern. Tapers and triangular grids are not covered.",
+        "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dipoleArrayPowerPattern",
+      "kind": "export",
+      "export": "dipoleArrayPowerPattern",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power pattern of an array of identical z-oriented thin dipoles (Yagi-Uda pattern from caller-supplied element currents and positions) by pattern multiplication",
+      "units": "power relative to one half-wave dipole of unit current at broadside",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3 and 11.2",
+        "equation": "10.4.5 (array factor) times 11.2.7 (element factor)",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "dipoleArrayPowerPattern equals the element radiation integral times the exact-distance array sum (Yagi-like currents)",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: |(k/2) sin(theta) integral of sin(k (h - |z|)) cos(k z cos(theta)) dz by scipy.integrate.quad|^2 times |exact-distance sum of eq. 10.4.5|^2 (mpmath, 40 digits); a five-element Yagi-like set (reflector, driven element, three directors on the x axis) and a three-element set",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 times max(1, value)",
+        "justification": "as arrayFactor, plus quad converged to 1e-14 for the element factor"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-03"
+      ],
+      "mathematicalDomain": "Length > 0 wavelengths, element positions finite, amplitudes >= 0; theta 0 to 180 deg (null on the axis).",
+      "testedDomain": "Dipole length 0.45 and 0.5 wavelengths, two arrays of 3 and 5 elements, 28 directions.",
+      "limitations": [
+        "The currents are the caller's: no method-of-moments solve (ANT-PAT-03-MOM, Excluded), so the function does not predict the currents a real Yagi would have.",
+        "Pattern multiplication needs identical elements: one dipole length for every element.",
+        "Thin-wire sinusoidal current element factor only."
       ],
       "defects": []
     },

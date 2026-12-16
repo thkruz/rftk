@@ -1333,6 +1333,10 @@
         {
           "where": "section 11.2, eq. 11.2.7 and 11.2.8",
           "used": "dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta"
+        },
+        {
+          "where": "section 10.4.3, equation 10.4.5",
+          "used": "far field of N identically oriented, independently positioned and excited dipoles = element factor times sum I_i exp(-j k r_i); basis of the general, rectangular and dipole-array patterns"
         }
       ],
       "notes": "Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material."

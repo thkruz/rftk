@@ -858,8 +858,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section 10.4 Antenna arrays, eq. 10.4.5 to 10.4.14, Example 10.4D: array factor sin^2(N psi/2) / sin^2(psi/2), first null, steering sin(beta) = delta/(k a), N = 100, a = 2 lambda maxima at 0, 30, 90, 150, 180 deg
   - section 11.2, eq. 11.2.7 and 11.2.8: dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta
+  - section 10.4.3, equation 10.4.5: far field of N identically oriented, independently positioned and excited dipoles = element factor times sum I_i exp(-j k r_i); basis of the general, rectangular and dipole-array patterns
 - Notes: Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material.
-- Rows: `dipoleFieldPattern`, `uniformLinearArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`
+- Rows: `dipoleFieldPattern`, `uniformLinearArrayPowerPattern`, `arrayFactor`, `rectangularArrayPowerPattern`, `dipoleArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`
 
 ## jpl-descanso-coupled-oscillator
 
