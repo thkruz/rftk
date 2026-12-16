@@ -318,13 +318,15 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.618-14 (08/2023)
 - Year: 2023
 - URL: https://www.itu.int/rec/R-REC-P.618/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
   - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
+  - section 2.2.1.3 equations (19)-(26); section 2.2.4.1 equations (27)-(36); section 2.2.4.2 equations (37)-(41); section 8: rain frequency scaling, site diversity outage probability and gain, non-GSO exceedance sum
+- Notes: Section 2.2.4 and 2.2.1.3 equations read from the rendered pages of the library PDF.
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 

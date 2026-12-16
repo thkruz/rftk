@@ -54,6 +54,7 @@ export * from './propagation/radio-horizon';
 export * from './propagation/rain';
 export * from './propagation/rain-height';
 export * from './propagation/rain-rate';
+export * from './propagation/rain-scaling-diversity';
 export * from './propagation/rain-terrestrial';
 export * from './propagation/scintillation';
 export * from './propagation/scintillation-deep';
