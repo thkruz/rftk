@@ -7,7 +7,7 @@
  * products. The integrals use a fixed 512-point midpoint rule, which is spectrally accurate for this smooth,
  * periodic integrand (verified in test/amplifier-intermodulation.test.ts against the cubic closed form).
  */
-import { requireFinite } from '../core/validate';
+import { RftkDomainError, requireFinite } from '../core/validate';
 import { type AmplifierModel, envelopeResponse } from './models';
 
 const TWO_TONE_SAMPLES = 512;
@@ -66,4 +66,26 @@ export function carrierToIm3FromOip3Db(params: { perToneOutputDbm: number; oip3D
   requireFinite('perToneOutputDbm', params.perToneOutputDbm);
   requireFinite('oip3Dbm', params.oip3Dbm);
   return 2 * (params.oip3Dbm - params.perToneOutputDbm);
+}
+
+/**
+ * Input-referred distance, dB, from the P(c dB) compression point to the third-order intercept for a memoryless
+ * cubic nonlinearity y = a1 x + a3 x^3 (a3 < 0), IIP3 - IP(c dB) = -10 log10(1 - 10^(-c/20)); 9.636 dB for c = 1.
+ * The intercept amplitude satisfies A_IP3^2 = 4 a1 / (3 |a3|) (two equal tones, IM3 = 3/4 |a3| A^3) and the single-tone
+ * compression point (1 - 3/4 |a3|/a1 A^2) = 10^(-c/20). Exact for that model only; a device with higher-order terms
+ * or saturation departs from it, so this is a rule of thumb for a real amplifier, not a measurement.
+ * Derivation: docs/validation/derivations.md#cubic-ip3-compression.
+ */
+export function cubicIp3AboveCompressionInputDb(compressionDb = 1): number {
+  requireFinite('compressionDb', compressionDb);
+  if (!(compressionDb > 0)) throw new RftkDomainError(`compressionDb = ${compressionDb} must be > 0`);
+  return -10 * Math.log10(1 - 10 ** (-compressionDb / 20));
+}
+
+/**
+ * Output-referred distance, dB, OIP3 - OP(c dB) of the same cubic model: the input-referred distance plus the
+ * compression c (the output at the compression point is c dB below the linear extrapolation); 10.636 dB for c = 1.
+ */
+export function cubicIp3AboveCompressionOutputDb(compressionDb = 1): number {
+  return cubicIp3AboveCompressionInputDb(compressionDb) + compressionDb;
 }

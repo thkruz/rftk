@@ -12,6 +12,21 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- Closed-form batch A (29 new exports, all Verified in the validation matrix; no existing export changes):
+  - `src/link/noise.ts`: `cascadeNoiseFigureDb`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, with the `NoiseFigureStage` type.
+  - `src/link/interference.ts`: `interferenceNoiseTemperatureK`, `deltaTOverT`.
+  - `src/link/flux-density.ts` (new): `isotropicApertureDbM2`, `fluxDensityToIsotropicPowerDbw`, `isotropicPowerToFluxDensityDbwPerM2`.
+  - `src/link/jamming.ts` (new): `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM` (NAWCWD TP 8347 section 4-7, 4-8).
+  - `src/link/passive.ts` (new): `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`.
+  - `src/core/transmission-line.ts` (new): `Complex`, `ComplexMismatchResult`, `LossyLine`, `LinePowerResult`,
+    `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`,
+    `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`.
+  - `src/core/fundamentals.ts`: `sumPowersDb`. `src/core/constants.ts`: `CMB_TEMPERATURE_K` (2.72548 K).
+  - `src/modem/constellation.ts` (new): `constellationNoiseSigmaPerAxis`, `constellationNoiseSigmaPerAxisFromDb`.
+  - `src/modem/reed-solomon.ts` (new): `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`,
+    `reedSolomonSymbolErrorForBlockFailure`.
+  - `src/amplifier/intermodulation.ts`: `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb` (pure cubic model).
+  - Deferred, still Missing: ANT-GAIN-02 (gain from beamwidth, ambiguous relations), NOISE-IP3-CASCADE, RF-PASSIVE-SPARAM-01, FUND-TMR-01.
 - Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
   (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
   physical model, as opposed to the implementation, has been checked against measurements. Rows without it are unchanged.
