@@ -52,11 +52,11 @@ export interface HarnessConfig {
   decim: number;
   firTaps: number;
   firCutoffHz: number;
-  /** Deviation that is 100 % modulation of a broadcast FM transmitter (ITU-R BS.450: 75 kHz). */
+  /** Deviation that is 100 % modulation of a broadcast FM transmitter (ITU-R BS.450-4: 75 kHz). */
   fmFullDevHz: number;
-  /** ITU-R BS.450 pilot injection window, percent of fmFullDevHz. */
+  /** ITU-R BS.450-4 pilot injection window, percent of fmFullDevHz. */
   pilotInjectionPct: [number, number];
-  /** ITU-R BS.450 pilot frequency tolerance about 19 kHz. */
+  /** ITU-R BS.450-4 pilot frequency tolerance about 19 kHz. */
   pilotFreqTolHz: number;
 }
 export const DEFAULT_CONFIG: HarnessConfig = {
@@ -875,7 +875,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
         status: diff <= unc.freq ? 'pass' : 'fail',
         diff,
         tol: unc.freq,
-        rule: 'Broadcast rule (ITU-R BS.450): the stereo pilot is 19 kHz +/- 2 Hz. diff is the distance outside that window; tol is only the estimator uncertainty, 5 sigma of the Cramer-Rao bound for a sinusoid in the measured noise plus numerical rounding (TOLERANCES.md section 7).',
+        rule: 'Broadcast rule (ITU-R BS.450-4): the stereo pilot is 19 kHz +/- 2 Hz. diff is the distance outside that window; tol is only the estimator uncertainty, 5 sigma of the Cramer-Rao bound for a sinusoid in the measured noise plus numerical rounding (TOLERANCES.md section 7).',
       });
       finish(r);
       results.push(r);
@@ -1037,7 +1037,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
           status: diff <= unc.amp ? 'pass' : 'fail',
           diff,
           tol: unc.amp,
-          rule: 'Broadcast rule (ITU-R BS.450): the stereo pilot deviates the carrier 8 to 10 % of the 75 kHz full deviation, 6.0 to 7.5 kHz (the fitted amplitude is divided by the demodulator gain sin(x)/x first). diff is the distance outside that window; tol is only the estimator uncertainty: 5 sigma of the least-squares amplitude in the measured noise, plus the channel filter gain error at 19 kHz and rounding (TOLERANCES.md section 7).',
+          rule: 'Broadcast rule (ITU-R BS.450-4): the stereo pilot deviates the carrier 8 to 10 % of the 75 kHz full deviation, 6.0 to 7.5 kHz (the fitted amplitude is divided by the demodulator gain sin(x)/x first). diff is the distance outside that window; tol is only the estimator uncertainty: 5 sigma of the least-squares amplitude in the measured noise, plus the channel filter gain error at 19 kHz and rounding (TOLERANCES.md section 7).',
         });
       }
     }

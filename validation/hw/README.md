@@ -35,7 +35,7 @@ Checks are grouped, and the groups are read separately:
 * `backend-vs-ts`: every backend against the TypeScript backend on the same samples (numerical agreement of the implementations).
 * `reference-matched`: the same estimator in NumPy (agreement of the arithmetic with an independent implementation).
 * `reference-independent`: a different Welch configuration in NumPy (statistical agreement, tolerance from the Welch variance).
-* `consistency`: the recording agrees with itself (Hann against rectangular window, Parseval, the ITU-R BS.450 pilot rule on stereo broadcasts, gain sweep).
+* `consistency`: the recording agrees with itself (Hann against rectangular window, Parseval, the ITU-R BS.450-4 pilot rule on stereo broadcasts, gain sweep).
 * `truth`: only for synthetic recordings with a `.truth.json`.
 
 ## What round 1 can and cannot validate
