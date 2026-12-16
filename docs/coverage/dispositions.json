@@ -1234,22 +1234,6 @@
   "humanReviewTask": "Human checks sky/surface propagation assumptions against EC3630 notes if rftk models refractivity."
  },
  {
-  "id": "nps-ec3630-near-surface",
-  "title": "Propagation Near the Earth’s Surface",
-  "edition": "EC3630, version 1.8.4",
-  "aiProcessing": "excluded",
-  "dispositions": [
-   "qualitative-explanation",
-   "human-only-review"
-  ],
-  "modelAreas": [
-   "PROP",
-   "FUND"
-  ],
-  "usefulFor": "Excluded; metadata only: propagation course notes (refraction, ducting, near-surface)",
-  "humanReviewTask": "Human checks sky/surface propagation assumptions against EC3630 notes if rftk models refractivity."
- },
- {
   "id": "nps-ew-2016",
   "title": "Fleet Concentration Areas quarterly newsletter",
   "edition": "Spring 2016 program announcements",

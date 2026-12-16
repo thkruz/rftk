@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-69 entries.
+72 entries.
 
 ## rapp-1991
 
@@ -176,11 +176,13 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.672-4 (09/1997)
 - Year: 1997
 - URL: https://www.itu.int/rec/R-REC-S.672/en
-- Retrieved: 2026-12-14 (downloaded)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
-- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
-- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`
+  - recommends 1, Table 1: edge factor a for z > 1
+  - recommends 2.1, 2.2, 2.3: multiple-feed class A and class B patterns
+- Notes: PDF read in full 2026-12-14 (dish Phase 3); equations of recommends 2 and Table 1 read from rendered pages 2026-12-16.
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`, `s672EdgeFactorA`, `s672MultiFeedPatternDbi`
 
 ## itu-r-s580-6
 
@@ -317,11 +319,12 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.676-13 (08/2022)
 - Year: 2022
 - URL: https://www.itu.int/rec/R-REC-P.676/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1: line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
 
 ## itu-r-p835-6
 
@@ -754,8 +757,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
-  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, not in the library); sky brightness with 2.73 K background
-- Rows: none cite this entry by refId
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
+- Notes: Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder.
+- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`
 
 ## mit-ocw-6661-staelin
 
@@ -1015,4 +1019,48 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
 - Notes: The equations are printed unnumbered. The page also lists the assumptions of the cascade equations.
 - Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`
+
+## itu-r-s1855-0
+
+- Title: Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1855-0 (01/2010)
+- Year: 2010
+- URL: https://www.itu.int/rec/R-REC-S.1855/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1, 2.2, Notes 3 and 7: phi_min, the G(phi) ranges and the D/lambda split at 46.8
+  - Annex 1, equations (1) and (2): equivalent diameter and aperture dimension
+- Notes: Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols).
+- Rows: `s1855MinimumAngleDeg`, `s1855EquivalentDiameterM`, `s1855ApertureDimensionM`, `s1855EarthStationPatternDbi`
+
+## itu-r-f699-9
+
+- Title: Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: F.699-9 (09/2021)
+- Year: 2021
+- URL: https://www.itu.int/rec/R-REC-F.699/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1.1 to 2.4: G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz
+- Notes: Equations read from the rendered pages of the library PDF.
+- Rows: `f699ReferencePatternDbi`
+
+## itu-r-p530-17
+
+- Title: Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.530-17 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.530/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.1, equations 32 to 36: rain distance factor and time-percentage scaling
+  - P.530-19 (2023) section 2.4.1: limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz
+- Notes: Equations read from the rendered pages of both library PDFs.
+- Rows: `terrestrialRainDistanceFactorP530`, `terrestrialRainTimeScalingP530`, `terrestrialRainAttenuationP530`
 

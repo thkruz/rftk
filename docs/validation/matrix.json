@@ -11362,7 +11362,7 @@
         "justification": "bending abs 1e-12 rel 1e-8"
       },
       "gaps": [
-        "(1) Only one frequency/elevation published case for full layer geometry (28 GHz, 30 deg). (2) 922-layer sheet columns d, r, h, beta, alpha, a (per-layer geometry) are in the fixture but not asserted per layer, only totals. (3) A1b: per-layer table (Example 1: 183 layers, 1.3-8 km, iLower 489, iUpper 671; Example 2: 100 km, iLower 489, iUpper 923) not used; only 2 summary rows. (4) Section 2.2.2 negative apparent elevation not implemented. (5) Analytical low-elevation check is not independent of rftk's layer gamma."
+        "(1) Only one frequency/elevation published case for full layer geometry (28 GHz, 30 deg). (2) 922-layer sheet columns d, r, h, beta, alpha, a (per-layer geometry) are in the fixture but not asserted per layer, only totals. (3) A1b: per-layer table (Example 1: 183 layers, 1.3-8 km, iLower 489, iUpper 671; Example 2: 100 km, iLower 489, iUpper 923) not used; only 2 summary rows. (4) Section 2.2.2 negative apparent elevation is in slantPathGasAttenuationP676Annex1NegativeElevation. (5) Analytical low-elevation check is not independent of rftk's layer gamma."
       ],
       "deps": [
         "PROP-GAS-01",
@@ -11379,6 +11379,142 @@
       "mathematicalDomain": "elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km",
       "testedDomain": "workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only check recomputes the geometry from rftk per-layer values, so it is not independent.",
       "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "grazingHeightP676",
+      "kind": "export",
+      "export": "grazingHeightP676",
+      "module": "src/propagation/gas-negative-elevation.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Minimum grazing height of a ray leaving an elevated station at non-positive apparent elevation, root of n(h)(R+h) = n(h1)(R+h1) sin(zenith) in the P.835-6 profile",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
+        "revision": "P.676-13",
+        "section": "Annex 1 section 2.2.2",
+        "refId": "itu-r-p676-13",
+        "sourceClass": "published-equation",
+        "equation": "(20)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "grazing height satisfies eq. 20 within 1e-12 relative",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Eq. 20 residual evaluated directly from the P.835-6 profile and the P.453 refractive index, not from the solver.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "attenuation grows as the ray dips deeper and throws when the ray meets the Earth",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a ray whose grazing height is below 0 km, a station below 0 km or an elevation above 0 throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on the eq. 20 residual",
+        "justification": "bisection to 1e-13 km on a quantity of order 6371 km; the residual is two evaluations of the same smooth function"
+      },
+      "gaps": [],
+      "deps": [
+        "PROP-ATM-P835",
+        "PROP-REFR-01"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-01"
+      ],
+      "mathematicalDomain": "station height 0 to 100 km, apparent elevation -90 to 0 deg, ray must not meet the surface; the monotonic growth of n(h)(R+h) with height holds for the reference profile only (ducting profiles are out of scope)",
+      "testedDomain": "stations at 1.5, 3 and 8 km, elevations -0.1 to -2.5 deg, water vapour 7.5 g/m3",
+      "limitations": [
+        "Uses the P.835-6 mean annual global profile; other reference atmospheres and radiosonde profiles are not accepted."
+      ],
+      "defects": []
+    },
+    {
+      "id": "slantPathGasAttenuationP676Annex1NegativeElevation",
+      "kind": "export",
+      "export": "slantPathGasAttenuationP676Annex1NegativeElevation",
+      "module": "src/propagation/gas-negative-elevation.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Gas attenuation at negative apparent elevation: Path 1 (grazing height to station) plus Path 2 (grazing height to 100 km), each at 0 deg apparent elevation",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
+        "revision": "P.676-13",
+        "section": "Annex 1 section 2.2.2",
+        "refId": "itu-r-p676-13",
+        "sourceClass": "published-equation",
+        "equation": "Text of section 2.2.2 with eq. (20); legs by eqs. (13)-(19), (16a)-(16d)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "Path 1 and Path 2 equal the closed-form chords within 1e-9 relative",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Bouguer invariant closed-form chords (Born and Wolf 3.2.1) over layers rebuilt from eq. 16a-16c, written in the test; per-layer index and gamma from the workbook-verified functions.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "is continuous with the non-negative method as the elevation approaches 0 deg from below",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Limit: at 0 deg the grazing height is the station height and Path 2 is the section 2.2.1 result at 0 deg.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "attenuation grows as the ray dips deeper and throws when the ray meets the Earth",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Monotonic physical behaviour and domain contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-9 per leg; 1e-6 at the 0 deg limit; 1e-3 at -1e-4 deg",
+        "justification": "the leg recursion and the closed form are the same ray to float64 rounding; the 0 deg limit carries the bisection residual of the grazing height; 1e-4 deg is a continuity bound, not a precision claim"
+      },
+      "gaps": [
+        "No published worked example or workbook case exists for negative elevation, so no published-class evidence; the analytical class is used.",
+        "Frequencies 11.7 to 60 GHz only."
+      ],
+      "deps": [
+        "PROP-GAS-02",
+        "grazingHeightP676"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-01"
+      ],
+      "mathematicalDomain": "1 to 1000 GHz, station height 0 to 100 km, apparent elevation -90 to 0 deg, ray must not meet the surface",
+      "testedDomain": "11.7, 22.235, 30 and 60 GHz; stations at 1.5, 3 and 8 km; elevations -0.1 to -2 deg; water vapour 7.5 g/m3",
+      "limitations": [
+        "The Recommendation says eqs. 16a-16d lose accuracy for paths shorter than 50 layers; Path 1 for a station close to its grazing height is such a path."
+      ],
       "defects": []
     },
     {
@@ -12961,39 +13097,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "ANT-PAT-S672",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Satellite and earth-station patterns still missing: S.672-4 recommends 2 (multiple-feed shaped beams), the S.672 elliptical-beam factor (z > 1), S.1855 and the F.699 composite as an independent check of dishMainLobeGainDbi",
-      "units": null,
-      "source": {
-        "publication": "Inventory ANT-PAT-02; I read F.699-6 and S.465/S.580.",
-        "revision": "F.699-6",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "S.672-4 recommends 2 and the S.672 z > 1 factor are not readable in the library copy (needs a clean copy or page images); F.699 and S.1855 are not in the library (F.699-6 is catalogue-entry only)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-S672"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
       "id": "externalNoiseFigureDbToTemperatureK",
       "kind": "export",
       "export": "externalNoiseFigureDbToTemperatureK",
@@ -13334,7 +13437,7 @@
       "limitations": [
         "P.618-14 prints no worked example of eq. (70); the values are from the printed equation.",
         "The printed fall-back, Tmr = 275 K \"in the absence of local data\", is a caller choice and is not built in.",
-        "ITU-R P.372-18 eqs (10) to (13) instead derive Tmr from frequency-dependent coefficients (data file Tmr_approx.txt, not in the library) plus surface pressure and water-vapour density, and use 275 K for rain. That method is not implemented."
+        "ITU-R P.372-18 eqs (10) to (13) instead derive Tmr from frequency-dependent coefficients (data file Tmr_approx.txt) plus surface pressure and water-vapour density, and use 275 K for rain. That method is implemented as meanRadiatingTemperatureP372."
       ],
       "defects": []
     },
@@ -14019,37 +14122,6 @@
       "consumerRequested": true
     },
     {
-      "id": "PROP-GAS-MISS-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Gas attenuation for negative apparent elevation",
-      "units": null,
-      "source": {
-        "publication": "P.676-13 Annex 1 2.2.2",
-        "revision": "P.676-13",
-        "section": "Annex 1",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Not implemented; throws."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-GAS-MISS-01"
-      ],
-      "proposal": "(missing) P.676-13 Annex 1 section 2.2.2 negative elevation",
-      "mathematicalDomain": "throws for elevation<0",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
-    },
-    {
       "id": "PROP-GAS-MISS-02",
       "kind": "missing",
       "area": "propagation",
@@ -14181,40 +14253,6 @@
       "testedDomain": "",
       "limitations": [],
       "defects": []
-    },
-    {
-      "id": "PROP-RAIN-03",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Instantaneous rain-cell path factor: 1/(1 + L_G/(35 exp(-0.015 R)))",
-      "units": null,
-      "source": {
-        "publication": "The 35 exp(-0.015 R0.01) form is the terrestrial reduction factor of ITU-R P.530 (sec 2.4.1, R0.01 as input); P.618-14 step 5 uses a different slant-path reduction (rftk rain.ts:196)",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "rftk: P.530-17 rain section (terrestrial and fixed link reduction factor). SR: either route instantaneous rain through rainAttenuationP618 with a mapped percentage, or cite its cell model as authored policy."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-RAIN-03"
-      ],
-      "proposal": "propagation: add P.530 terrestrial rain reduction; document in rftk that P.618 step 5 does not apply to instantaneous rates",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR applies a terrestrial reduction factor, evaluated at the instantaneous R instead of R0.01, to a slant path. Example: R = 25 mm/h, L_G = 10 km gives 0.706 (python -I). The rftk P.618 step 5 form for the same L_G depends on gamma and f, so the two factors differ for the same path. Which one is right for an \"instantaneous cell\" is a modelling choice; neither is validated against data."
-      ],
-      "defects": [],
-      "consumerRequested": true
     },
     {
       "id": "PROP-RAIN-04",
@@ -17703,6 +17741,17 @@
           "describe": [
             "antenna matrix batch D"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "single-feed pattern including axis ratio z above 1 matches the printed equations 1 to 4b in 40 digits",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -17710,19 +17759,21 @@
         "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations; the worked example prints Y and the offset to three or four digits"
       },
       "gaps": [],
-      "deps": [],
+      "deps": [
+        "s672EdgeFactorA"
+      ],
       "auditRows": [
         "ANT-PAT-02",
         "ANT-PAT-S672"
       ],
-      "mathematicalDomain": "Gm finite, psi_b > 0, LN -20 or -25 dB, off-axis angle 0 to 180 deg, circular beam (z = 1).",
-      "testedDomain": "Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; off-axis angles at every breakpoint (+-1e-9 relative) and a log grid to 180 deg.",
+      "mathematicalDomain": "Gm finite, psi_b > 0, LN -20 or -25 dB, axis ratio z at least 1, off-axis angle 0 to 180 deg.",
+      "testedDomain": "Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; z 1 to 4 (axisRatioZ with the Table 1 factor, 120 points, 40-digit mpmath); off-axis angles at every breakpoint (+-1e-9 relative) and a log grid to 180 deg.",
       "limitations": [
-        "Circular beams only. The Table 1 factor a for z > 1 is printed with a square root that the library copy does not preserve; S.672-4 itself says elliptical-beam values need experimental verification.",
+        "Elliptical beams (axisRatioZ above 1) use the provisional Table 1 factor a; S.672-4 itself says elliptical-beam values need experimental verification. The z dependence of equations 2a and L_B is verified against the printed equations, not against a measured pattern.",
         "Table 1 prints a = 2.58 for both LN = -20 and -25 dB. For LN = -25 dB the main-lobe parabola then ends 0.54 dB above the side-lobe level (a step at a psi_b); continuity needs a = sqrt(-LN / 3) = 2.887, the value used in the S.1528-1 Annex 1 example. The default is the printed 2.58 and `edgeFactorA` overrides it.",
         "When Y exceeds 90 deg (large Gm + LN) the pattern steps from X - 25 log psi to LB between 90 deg and Y; the printed ranges overlap there, and the code takes (3) first.",
-        "S.672-4 recommends 2 (multiple-feed shaped-beam antennas, section 2) is not implemented: its equations are not readable in the library copy.",
-        "A design objective, not a measured antenna pattern."
+        "A design objective, not a measured antenna pattern.",
+        "Multiple-feed patterns (recommends 2) are in s672MultiFeedPatternDbi."
       ],
       "defects": []
     },
@@ -18904,38 +18955,6 @@
       "testedDomain": "",
       "limitations": [
         "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb."
-      ],
-      "defects": []
-    },
-    {
-      "id": "FUND-TMR-01",
-      "kind": "missing",
-      "area": "core",
-      "quantity": "Mean radiating temperature of the atmosphere and the duplicate local copies of the speed of light",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618 and P.372 (clause to be confirmed)",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Deferred remainder of FUND-CONST-01: T_CMB is exported. The mean radiating temperature is a model assumption that depends on climate and elevation, not a constant, so it needs a source clause and an owner decision on its form; duplicate copies of c live in the consumer."
-      ],
-      "deps": [],
-      "auditRows": [
-        "FUND-TMR-01"
-      ],
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "T_CMB_K is CMB_TEMPERATURE_K."
       ],
       "defects": []
     },
@@ -20590,6 +20609,768 @@
       "limitations": [
         "Power division only. A lossless matched N > 2 splitter is not realisable, so a practical divider has more loss."
       ]
+    },
+    {
+      "id": "s1855MinimumAngleDeg",
+      "kind": "export",
+      "export": "s1855MinimumAngleDeg",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Minimum off-axis angle phi_min from which the S.1855-0 pattern applies, the greater of 15.85 (D/lambda)^-0.6 and 118 (D/lambda)^-1.06",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "recommends 2.1 and 2.2",
+        "equation": "phi_min",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "phi_min matches the greater of 15.85 (D/lambda)^-0.6 and 118 (D/lambda)^-1.06 in 40 digits",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB (phi_min and Annex 1 equations: relative 1e-13 or abs 1e-10 deg)",
+        "justification": "a few log10, power and sin operations in double precision against 40-digit mpmath; the largest magnitudes are tens of dB, so 1e-10 is about 1e4 times the double rounding error and is not loosened to pass"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D/lambda above 0, any positive real",
+      "testedDomain": "D/lambda 15, 25, 46.8, 80, 100, 500, 2000 (both branches of the maximum)",
+      "limitations": [
+        "The Recommendation states the pattern for D/lambda from 15 (Note 3); this function accepts any positive value and the pattern function enforces 15."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855EquivalentDiameterM",
+      "kind": "export",
+      "export": "s1855EquivalentDiameterM",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Equivalent circular-aperture diameter of an earth-station antenna from its peak gain and aperture efficiency",
+      "units": "m",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "Annex 1, equation (1)",
+        "equation": "(1)",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "Annex 1 equation (1) matches the equivalent diameter in 40 digits",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "one sqrt, one division and a product in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "peak gain above 0 (linear), wavelength above 0, efficiency above 0",
+      "testedDomain": "linear gain 500, 1e4, 3e5; wavelengths 0.0107 to 0.1 m; efficiency 0.55 to 0.7",
+      "limitations": [
+        "Annex 1 calls the efficiency a typical value (0.65 to 0.7 is common); it is a caller parameter and no default is supplied."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855ApertureDimensionM",
+      "kind": "export",
+      "export": "s1855ApertureDimensionM",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Aperture dimension D(theta) of an elliptical earth-station aperture in the plane at rotation angle theta, from the GSO-plane diameter and the equivalent diameter",
+      "units": "m",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "Annex 1, equation (2)",
+        "equation": "(2)",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "Annex 1 equation (2) matches the aperture dimension in 40 digits and equals D_GSO at theta = 0",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "a few multiplies, one sqrt, sin and cos in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D_GSO and D_eq above 0, theta any real (degrees)",
+      "testedDomain": "(D_GSO, D_eq) of (1.8, 1.2), (2.4, 2.4), (1.2, 0.9), (3.0, 2.0) m; theta 0 to 180 deg",
+      "limitations": [
+        "Eq. (2) defines K = (D_GSO/D_eq)^2; the result is checked against that definition only, there is no published numerical example."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1855EarthStationPatternDbi",
+      "kind": "export",
+      "export": "s1855EarthStationPatternDbi",
+      "module": "src/antenna/s1855-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference earth-station antenna gain pattern for interference assessment, GSO networks, 2 to 31 GHz (D/lambda 15 and above)",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+        "revision": "S.1855-0 (01/2010)",
+        "section": "recommends 2.1 (D/lambda >= 46.8) and 2.2 (15 <= D/lambda < 46.8), Notes 3 and 7",
+        "equation": "29+3sin^2(theta)-25log(phi); 7.9+3sin^2(theta)(9.2-phi)/2.2; 32-25log(phi); -10; -5; 0",
+        "refId": "itu-r-s1855-0",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "recommends 2.1 and 2.2 match the printed ranges in 40 digits within 1e-10 dB",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s1855-pattern.py: the printed ranges of recommends 2.1 and 2.2 read in order and evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s1855-pattern.test.ts",
+          "testName": "rejects angles below phi_min, D/lambda below 15, and applies the 2.5 degree cap of Note 7 on request",
+          "describe": [
+            "ITU-R S.1855-0 earth-station reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: phi below phi_min and D/lambda below 15 throw; with the receiving-coordination option phi_min is capped at 2.5 deg (Note 7) and the printed 29 - 25 log phi range then applies",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB (phi_min and Annex 1 equations: relative 1e-13 or abs 1e-10 deg)",
+        "justification": "a few log10, power and sin operations in double precision against 40-digit mpmath; the largest magnitudes are tens of dB, so 1e-10 is about 1e4 times the double rounding error and is not loosened to pass"
+      },
+      "gaps": [],
+      "deps": [
+        "s1855MinimumAngleDeg"
+      ],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D/lambda 15 and above, off-axis angle from phi_min (or 2.5 deg with the Note 7 option) to 180 deg, rotation angle 0 to 90 deg (omitted gives 0)",
+      "testedDomain": "D/lambda 15, 20, 30, 46.7, 46.8, 60, 100, 300, 1000; rotation angle omitted, 0, 30, 90 deg; angles at each printed range edge and one point inside each range",
+      "limitations": [
+        "Envelope for interference assessment, not a measured pattern; the Recommendation gives no numerical example.",
+        "Equations for angles below phi_min are not defined in the Recommendation; the function throws there.",
+        "The rotation angle theta is the angle between the GSO-plane and the plane of interest; the caller supplies it (Annex 1 eq. (2) gives the dimension)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "f699ReferencePatternDbi",
+      "kind": "export",
+      "export": "f699ReferencePatternDbi",
+      "module": "src/antenna/f699-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference radiation pattern of a fixed wireless system antenna (main lobe, first side lobe and far side lobes) for coordination studies",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz",
+        "revision": "F.699-9 (09/2021)",
+        "section": "recommends 2.1.1, 2.1.2, 2.2.1, 2.2.2, 2.3, 2.4",
+        "equation": "G1 = 2 + 15 log(D/lambda); phi_m; phi_r; phi_s; Gmax - 2.5e-3 (D phi/lambda)^2",
+        "refId": "itu-r-f699-9",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/f699-pattern.test.ts",
+          "testName": "recommends 2.1 to 2.3 match the printed ranges in 40 digits within 1e-10 dB across 1 768 points",
+          "describe": [
+            "ITU-R F.699-9 fixed wireless reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/f699-pattern.py: the printed ranges of recommends 2.1.1, 2.1.2, 2.2.1, 2.2.2 and 2.3 read in order and evaluated in mpmath at 40 digits over 13 frequencies, 8 D/lambda values and 17 angles; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f699-pattern.test.ts",
+          "testName": "rejects out-of-range inputs and a peak gain below the first side lobe",
+          "describe": [
+            "ITU-R F.699-9 fixed wireless reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: frequency outside 0.1 to 174.8 GHz, D/lambda 0.63 or less below 1 GHz, Gmax below G1 and angles above 180 deg throw",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB",
+        "justification": "a few log10, power and sqrt operations in double precision against 40-digit mpmath; magnitudes are tens of dB"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "frequency 0.1 to 174.8 GHz, D/lambda above 0 (above 0.63 below 1 GHz), Gmax at least G1, angle 0 to 180 deg",
+      "testedDomain": "f of 0.15, 0.5, 1, 2, 6, 11, 38, 70, 71, 80, 86, 150, 174.8 GHz; D/lambda 0.7, 2, 10, 50, 100, 101, 300, 1000; Gmax = 20 log(D/lambda) + 7.7 (the Recommendation recommends 3 estimate, used here as a test input); angles 0 to 180 deg at every range edge",
+      "limitations": [
+        "Exactly 70 GHz is printed in both the 1 to 70 GHz and the 70 to 86 GHz clauses with different far-side-lobe levels; this uses the 1 to 70 GHz clause, which has the higher level. The caller should pass 70.0001 for the other.",
+        "Recommends 3 (Gmax estimate 20 log(D/lambda) + 7.7 dBi) and recommends 4 (beamwidth estimates) are not exported: Gmax is a caller input.",
+        "The pattern is for one polarization (Note 4) and is an envelope, not a measured pattern.",
+        "Where Gmax is high enough that phi_m passes the next breakpoint, the first printed range applies (printed order)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s672EdgeFactorA",
+      "kind": "export",
+      "export": "s672EdgeFactorA",
+      "module": "src/antenna/s672-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Main-lobe edge factor a of the single-feed pattern for axis ratio z (Table 1)",
+      "units": "",
+      "source": {
+        "publication": "Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "recommends 1, Table 1",
+        "equation": "a = 2.58 sqrt(1 - log z) (LN -20 dB); a = 2.58 sqrt(1 - 0.8 log z) (LN -25 dB)",
+        "refId": "itu-r-s672-4",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "Table 1 edge factor a matches 2.58 sqrt(1 - k log z) in 40 digits",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "one log10, one sqrt and a product"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "LN of -20 or -25 dB; z at least 1 and below the radicand limit (10 at -20 dB, 17.78 at -25 dB)",
+      "testedDomain": "LN -20 and -25; z of 1, 1.2, 1.5, 2, 3, 5, 9 and 15 (-25 dB)",
+      "limitations": [
+        "Table 1 values are provisional (Note 1); elliptical-beam values need experimental verification (S.672-4 itself).",
+        "No value exists for LN = -30 dB."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s672MultiFeedPatternDbi",
+      "kind": "export",
+      "export": "s672MultiFeedPatternDbi",
+      "module": "src/antenna/s672-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Radiation pattern of a multiple-feed shaped-beam satellite antenna beyond the edge of the coverage contour (class A by scan ratio delta or S, class B by S)",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "recommends 2.1, 2.2 and 2.3",
+        "equation": "Gep + 0.256 - 13.065(...)^2; Gep - 25; Ge - B((1+x)^2-1); Ge - 17 + 18.7012 log cos; Ge - 22 + 20 log(...)",
+        "refId": "itu-r-s672-4",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "multiple-feed recommends 2.1, 2.2 and 2.3 match the printed equations in 40 digits within 1e-10 dB",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "multiple-feed patterns are continuous at the printed joints (22 dB and 17 dB steps, 2.5 dB at the cosine end)",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "Continuity of the printed pieces at C and C+4.5 (class A), C and C+1 (class B), evaluated at +-1e-9 around each joint",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "rejects scan ratios outside each clause and angles beyond 18 degrees",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: delta above 3.5, S below 5 (class A) or below 0 (class B), angles above 18 deg throw",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB against mpmath; continuity 1e-6 dB at the joints (1e-4 dB at the class B cosine joint)",
+        "justification": "a few log10, power, sqrt and cos operations in double precision against 40-digit mpmath; magnitudes are tens of dB; the printed constant 18.7012 is rounded, so the class B cosine joint closes only to about 1e-5 dB (a property of the printed number, not loosened away)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "edge gain, D, lambda, F/D finite and positive; delta 0 to 3.5 (2.1), S at least 5 (2.2), S at least 0 (2.3); angle 0 to 18 deg off the contour edge",
+      "testedDomain": "D 2.5 m at 75 mm and 1.8 m at 26.8 mm; Ge 30 dBi; delta 0.5, 2, 3.5 with F/Dp 0.6 to 1.0; S 0, 1.5, 4, 5, 6, 7, 10 with F/D 0.8 to 1.2; 11 angles 0 to 18 deg",
+      "limitations": [
+        "The argument of the class B cosine is in radians ((x - C), x in units of psi_b); this reading is confirmed by continuity at C+1 (the cosine is -5.0 dB there).",
+        "Recommends 2.4 is marked under study in the Recommendation and is not implemented.",
+        "Annex 1 (derivation material) is not implemented.",
+        "A design objective, not a measured pattern; the angle is measured from the edge of coverage contour, supplied by the caller."
+      ],
+      "defects": []
+    },
+    {
+      "id": "terrestrialRainDistanceFactorP530",
+      "kind": "export",
+      "export": "terrestrialRainDistanceFactorP530",
+      "module": "src/propagation/rain-terrestrial.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Distance factor r of the effective path length d_eff = d r for rain on a terrestrial path",
+      "units": "",
+      "source": {
+        "publication": "Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems (limits of P.530-19 selectable)",
+        "revision": "P.530-17 (12/2017); P.530-19 limits",
+        "section": "2.4.1 step 3",
+        "equation": "(32)",
+        "refId": "itu-r-p530-17",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "equation 32 distance factor matches 40-digit mpmath for P.530-17 and P.530-19 over 1 680 cases",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p530-rain.py: equations 32 to 36 and the P.530-17 and P.530-19 limits typed from the rendered pages of both Recommendations and evaluated in mpmath at 40 digits; written from the Recommendation text, not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "P.530-17 caps r at 2.5 when the denominator is below 0.4 and P.530-19 does not",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "The two printed rules (P.530-17 cap, P.530-19 no cap) checked at a point where the denominator is 0.09",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "P.530-19 limits f, d and R0.01 inside equation 32 to 6 GHz, 30 km and 3 mm/h",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "The printed P.530-19 limits: results equal exactly when inputs beyond a limit are replaced by the limit",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "powers, one exponential and a reciprocal in double precision against 40-digit mpmath; the reciprocal of a denominator as small as 0.03 amplifies the rounding of the difference, so a relative bound is used"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-RAIN-03"
+      ],
+      "mathematicalDomain": "f, d, R_0.01 and alpha above 0; P.530-17 stated valid to 100 GHz and 60 km, P.530-19 to 175 GHz and 60 km (the function does not enforce the validity range)",
+      "testedDomain": "f 2 to 150 GHz, d 0.5 to 60 km, R_0.01 2 to 100 mm/h, alpha 0.8 to 1.15, both revisions (1 680 cases)",
+      "limitations": [
+        "Revision is a required parameter: P.530-17 caps r at 2.5, P.530-19 removes the cap and limits f, d and R_0.01. With the P.530-19 limits r reaches about 34 (for example 30 km at 6 GHz and 3 mm/h), far above the 2.5 of P.530-17; this is the printed equation, not checked against measurements.",
+        "A non-positive denominator throws.",
+        "R_0.01 is a caller input (P.837 map lookup not implemented).",
+        "Worst-month statistics (step 6) and the combined rain and wet-snow method (section 2.4.2) are not implemented.",
+        "The Recommendation gives no numerical example for equations 32 to 36; the evidence is the 40-digit transcription."
+      ],
+      "defects": []
+    },
+    {
+      "id": "terrestrialRainTimeScalingP530",
+      "kind": "export",
+      "export": "terrestrialRainTimeScalingP530",
+      "module": "src/propagation/rain-terrestrial.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ratio A_p / A_0.01 of the attenuation exceeded for p percent of an average year to that exceeded for 0.01 percent",
+      "units": "",
+      "source": {
+        "publication": "Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems (limits of P.530-19 selectable)",
+        "revision": "P.530-17 (12/2017); P.530-19 limits",
+        "section": "2.4.1 step 5",
+        "equation": "(34), (35a), (35b), (35c), (36)",
+        "refId": "itu-r-p530-17",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "equations 34 to 36 time-percentage scaling matches 40-digit mpmath around the 10 GHz switch of C0",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p530-rain.py: equations 32 to 36 and the P.530-17 and P.530-19 limits typed from the rendered pages of both Recommendations and evaluated in mpmath at 40 digits; written from the Recommendation text, not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "A_p equals A_0.01 at p = 0.01 within the rounding of the printed coefficients (2e-3 relative)",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Self-consistency of the printed coefficients: C1 0.01^-(C2 - 2 C3) is 1 to within 2e-3 for f from 1 to 175 GHz; not fitted",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 against mpmath; 2e-3 for the p = 0.01 consistency",
+        "justification": "power and log10 in double precision; the 2e-3 consistency bound comes from the 2 to 3 digit printed coefficients"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-RAIN-03"
+      ],
+      "mathematicalDomain": "f above 0, p 0.001 to 1 percent (the stated range of step 5)",
+      "testedDomain": "f 1, 6, 9.999, 10, 10.0001, 11, 18, 38, 100 and 175 GHz; p 0.001 to 1",
+      "limitations": [
+        "The 10 GHz switch of C0 is continuous (0.12 at 10 GHz from both sides); no cap is printed above 100 GHz.",
+        "R_0.01 is a caller input (P.837 map lookup not implemented).",
+        "Worst-month statistics (step 6) and the combined rain and wet-snow method (section 2.4.2) are not implemented.",
+        "The Recommendation gives no numerical example for equations 32 to 36; the evidence is the 40-digit transcription."
+      ],
+      "defects": []
+    },
+    {
+      "id": "terrestrialRainAttenuationP530",
+      "kind": "export",
+      "export": "terrestrialRainAttenuationP530",
+      "module": "src/propagation/rain-terrestrial.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Attenuation exceeded for p percent of an average year on a terrestrial line-of-sight path (steps 1 to 5)",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems (limits of P.530-19 selectable)",
+        "revision": "P.530-17 (12/2017); P.530-19 limits",
+        "section": "2.4.1 steps 2 to 5",
+        "equation": "(32) to (36)",
+        "refId": "itu-r-p530-17",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "the composite is gamma_R d r times the time scaling, with gamma_R and alpha from P.838-3 at zero elevation",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "A_p = gamma_R d r A_p/A_0.01 recomputed from the exported P.838-3 and the two verified factors; step 2 and 3 values are separately verified rows",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-terrestrial.test.ts",
+          "testName": "rejects non-positive inputs and percentages outside 0.001 to 1",
+          "describe": [
+            "ITU-R P.530 terrestrial rain attenuation (section 2.4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: p outside 0.001 to 1, d or R_0.01 not above 0 throw",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-15 on the composition (exact products)",
+        "justification": "the composite multiplies three doubles that are compared by identical operations"
+      },
+      "gaps": [],
+      "deps": [
+        "terrestrialRainDistanceFactorP530",
+        "terrestrialRainTimeScalingP530",
+        "specificRainAttenuationP838"
+      ],
+      "auditRows": [
+        "PROP-RAIN-03"
+      ],
+      "mathematicalDomain": "as the two factors; the path is horizontal (elevation 0) and tilt is a caller input",
+      "testedDomain": "f 7 to 38 GHz, tilt 0, 45, 90, d 3 to 40 km, R_0.01 25 to 60 mm/h, p 0.003 to 1",
+      "limitations": [
+        "The composition is analytic: the numerical values of gamma_R (P.838-3 row) and the factors are verified separately; there is no published end-to-end example.",
+        "The P.530 method is for terrestrial links; the P.618 slant-path method (rainAttenuationP618) is a different model and is not interchangeable.",
+        "R_0.01 is a caller input (P.837 map lookup not implemented).",
+        "Worst-month statistics (step 6) and the combined rain and wet-snow method (section 2.4.2) are not implemented.",
+        "The Recommendation gives no numerical example for equations 32 to 36; the evidence is the 40-digit transcription."
+      ],
+      "defects": []
+    },
+    {
+      "id": "PROP-RAIN-03b",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a slant path (consumer policy), not an ITU equation",
+      "units": null,
+      "source": {
+        "publication": "The form 35 exp(-0.015 R) is not printed in ITU-R P.530-17 or P.530-19 (section 2.4.1 uses equation 32); it appears to come from an older revision that is not in the library",
+        "revision": "P.530-17 and P.530-19 read 2026-12-16",
+        "section": "2.4.1",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Deferred (ambiguous physics): whether an instantaneous rain rate should be fed to the terrestrial P.530 distance factor, to the P.618-14 slant-path reduction, or handled by a consumer-owned cell model is a modelling choice neither Recommendation makes. Options: (a) use terrestrialRainAttenuationP530 for terrestrial paths with R_0.01 as the rate and accept that it is a statistic of 0.01 percent, not an instantaneous value; (b) map an instantaneous rate to an exceedance percentage with P.837 and call rainAttenuationP618; (c) keep a consumer-owned cell model and cite it as authored policy. No source is available for the 35 exp(-0.015 R) form (older P.530 revision needed)."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-RAIN-03"
+      ],
+      "proposal": "deferred: terrestrial P.530 method is now exported (terrestrialRainAttenuationP530); the instantaneous-cell choice stays with the consumer",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "SR applies a terrestrial reduction factor, evaluated at the instantaneous R instead of R0.01, to a slant path. Example: R = 25 mm/h, L_G = 10 km gives 0.706 (python -I). The rftk P.618 step 5 form for the same L_G depends on gamma and f, so the two factors differ for the same path. Which one is right for an \"instantaneous cell\" is a modelling choice; neither is validated against data."
+      ],
+      "defects": [],
+      "consumerRequested": true
+    },
+    {
+      "id": "meanRadiatingTemperatureP372",
+      "kind": "export",
+      "export": "meanRadiatingTemperatureP372",
+      "module": "src/link/mean-radiating-temperature.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean radiating temperature of the atmosphere T_mr = a_t(f) + b_t(f) T_s + c_t(f) P_s + d_t(f) rho_ws (clear) or 275 K (rain)",
+      "units": "K",
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "the embedded table equals the Tmr_approx.txt data file: 399 rows, column sums and every tenth row",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear-sky T_mr with frequency interpolation matches 40-digit mpmath from the data file at 64 cases",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rain gives 275 K for 1 to 55 GHz and rejects frequencies outside each range",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "Contract of the printed ranges: 1 to 200 GHz clear, 1 to 55 GHz rain",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rejects non-positive surface temperature or pressure and negative water vapour",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: physical domain of the surface inputs",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 (64 cases); table columns relative 1e-12 and every tenth row exact",
+        "justification": "one linear interpolation of four coefficients and a four-term sum in double precision against 40-digit mpmath of the same printed 7-digit coefficients"
+      },
+      "gaps": [],
+      "deps": [
+        "P372_TMR_RAIN_K"
+      ],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "f 1 to 200 GHz (clear) or 1 to 55 GHz (rain); T_s, P_s above 0; rho_ws at least 0. The regression is valid only for the climates it was fitted to; the Recommendation states no surface range.",
+      "testedDomain": "f 1 to 200 GHz (16 frequencies including off-grid, 1 and 200), T_s 230 to 305 K, P_s 600 to 1013 hPa, rho_ws 0 to 25 g/m3",
+      "limitations": [
+        "Embeds the 399-row coefficient table of the Recommendation's data file Tmr_approx.txt (about 22 kB of source; sha256 in the file header). The table is an integral part of P.372-18.",
+        "T_s, P_s and rho_ws are caller inputs; whether they are instantaneous (eq. 11) or mean (eq. 13) is the caller's choice and the formula is identical.",
+        "Not clamped: the regression can leave the physical range far from its fitted climates.",
+        "The rain value 275 K is the printed constant; there is no per-climate choice. P.618-14 eq. 70 (meanRadiatingTemperatureK) is a different, frequency-independent estimate; the two are not interchangeable.",
+        "The brightness temperature of eqs. 10 and 12 reuses skyNoiseTemperatureK with the printed 2.73 K background."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P372_TMR_RAIN_K",
+      "kind": "export",
+      "export": "P372_TMR_RAIN_K",
+      "module": "src/link/mean-radiating-temperature.ts",
+      "area": "link",
+      "exportKind": "const",
+      "quantity": "Mean radiating temperature for rain, T_mr = 275 K",
+      "units": "K",
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceClass": "published-equation",
+        "sourceException": "a printed constant in equations 11 and 13; no derivation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+          "revision": "P.372-18",
+          "section": "3.1.1, equation (11); 3.1.2, equation (13)",
+          "value": "T_mr = 275 K for rain",
+          "origin": "Value read from the rendered equation (11) and (13) of the Recommendation; the exported value is 275",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rain gives 275 K for 1 to 55 GHz and rejects frequencies outside each range",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "published",
+          "origin": "The function returns the exported constant for rain",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed integer"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "n/a (constant compared with the printed value)",
+      "limitations": [
+        "P.618-14 prints the same 275 K as a fall-back 'in the absence of local data'; that use is a caller choice in meanRadiatingTemperatureK."
+      ],
+      "defects": []
     },
     {
       "kind": "export",

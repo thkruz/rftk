@@ -294,14 +294,22 @@
       "year": 1997,
       "url": "https://www.itu.int/rec/R-REC-S.672/en",
       "retrievedDate": "2026-12-14",
-      "access": "downloaded",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1, recommends 1, eq. (1)",
           "used": "G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)"
+        },
+        {
+          "where": "recommends 1, Table 1",
+          "used": "edge factor a for z > 1"
+        },
+        {
+          "where": "recommends 2.1, 2.2, 2.3",
+          "used": "multiple-feed class A and class B patterns"
         }
       ],
-      "notes": "PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3)."
+      "notes": "PDF read in full 2026-12-14 (dish Phase 3); equations of recommends 2 and Table 1 read from rendered pages 2026-12-16."
     },
     {
       "id": "itu-r-s580-6",
@@ -496,7 +504,7 @@
       "year": 2022,
       "url": "https://www.itu.int/rec/R-REC-P.676/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1",
@@ -505,6 +513,10 @@
         {
           "where": "Annex 2",
           "used": "approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4"
+        },
+        {
+          "where": "Annex 1 section 2.2.2",
+          "used": "negative apparent elevation: grazing height eq. (20), Path 1 and Path 2"
         }
       ]
     },
@@ -1167,9 +1179,10 @@
         },
         {
           "where": "section 3.1.1, eqs. (10) to (13)",
-          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, not in the library); sky brightness with 2.73 K background"
+          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)"
         }
-      ]
+      ],
+      "notes": "Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder."
     },
     {
       "id": "mit-ocw-6661-staelin",
@@ -1563,6 +1576,68 @@
         }
       ],
       "notes": "The equations are printed unnumbered. The page also lists the assumptions of the cascade equations."
+    },
+    {
+      "id": "itu-r-s1855-0",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "S.1855-0 (01/2010)",
+      "year": 2010,
+      "url": "https://www.itu.int/rec/R-REC-S.1855/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "recommends 2.1, 2.2, Notes 3 and 7",
+          "used": "phi_min, the G(phi) ranges and the D/lambda split at 46.8"
+        },
+        {
+          "where": "Annex 1, equations (1) and (2)",
+          "used": "equivalent diameter and aperture dimension"
+        }
+      ],
+      "notes": "Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols)."
+    },
+    {
+      "id": "itu-r-f699-9",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "F.699-9 (09/2021)",
+      "year": 2021,
+      "url": "https://www.itu.int/rec/R-REC-F.699/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "recommends 2.1.1 to 2.4",
+          "used": "G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz"
+        }
+      ],
+      "notes": "Equations read from the rendered pages of the library PDF."
+    },
+    {
+      "id": "itu-r-p530-17",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.530-17 (12/2017)",
+      "year": 2017,
+      "url": "https://www.itu.int/rec/R-REC-P.530/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2.4.1, equations 32 to 36",
+          "used": "rain distance factor and time-percentage scaling"
+        },
+        {
+          "where": "P.530-19 (2023) section 2.4.1",
+          "used": "limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz"
+        }
+      ],
+      "notes": "Equations read from the rendered pages of both library PDFs."
     }
   ]
 }

@@ -310,7 +310,7 @@ export function prepareSlantPathP676Annex1(input: SlantPathAnnex1ProfileInput): 
 /**
  * P.676-13 Annex 1 eq. 13-19 and 16a-d. Layer i (1-based) has thickness m exp((i-1)/100) km. Integration covers
  * layers iLower .. iUpper-1. Complexity: up to 922 layers x 79 lines (~7e4 line evaluations); about a
- * millisecond in V8. Negative apparent elevation (section 2.2.2) is not implemented and throws. For many
+ * millisecond in V8. Negative apparent elevation (section 2.2.2) throws here; see slantPathGasAttenuationP676Annex1NegativeElevation. For many
  * elevations at one frequency, use prepareSlantPathP676Annex1.
  */
 export function slantPathGasAttenuationP676Annex1(input: SlantPathAnnex1Input): SlantPathAnnex1Result {
