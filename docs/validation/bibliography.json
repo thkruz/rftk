@@ -259,6 +259,10 @@
       "access": "catalogue-entry",
       "locations": [
         {
+          "where": "section 4.1.1.1, eq. (1) and eq. (4)",
+          "used": "single-tone FM improvement 3 beta^2 (beta + 1) as eq. (1) with f1 = 0, f2 = f_m, Carson bandwidth"
+        },
+        {
           "where": "sections 2.1.5.2, 2.3.4.2",
           "used": "intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM"
         },
@@ -673,6 +677,14 @@
         {
           "where": "chapter 6, adjacent channel power",
           "used": "ACP is the relative difference between main and adjacent channel power (2015 print)"
+        },
+        {
+          "where": "chapter 2, trace averaging, p. 43",
+          "used": "A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number"
+        },
+        {
+          "where": "chapter 5, preamplifiers, pp. 78 to 79",
+          "used": "limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."
@@ -699,6 +711,10 @@
         {
           "where": "section 5.6",
           "used": "root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)"
+        },
+        {
+          "where": "sections 5.4.3 and 5.4.4, figures 11 and 12, tables 9 and 10",
+          "used": "16APSK and 32APSK ring point counts, phases, ring-ratio tables, unit-energy normalisation"
         },
         {
           "where": "section 6, Table 13 and its note",
@@ -1347,6 +1363,10 @@
         {
           "where": "section 11.2, eq. 11.2.7 and 11.2.8",
           "used": "dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta"
+        },
+        {
+          "where": "section 10.4.3, equation 10.4.5",
+          "used": "far field of N identically oriented, independently positioned and excited dipoles = element factor times sum I_i exp(-j k r_i); basis of the general, rectangular and dipole-array patterns"
         }
       ],
       "notes": "Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material."
@@ -1490,6 +1510,10 @@
         {
           "where": "section 4.5 Nonlinear Distortion",
           "used": "third-order intercept point, 1 dB compression point"
+        },
+        {
+          "where": "section 2.5 The Chebyshev Lowpass Approximation, eqs. 2.5.1 to 2.5.10 and Table 2.5.1",
+          "used": "Chebyshev type I power ratio, pole locations, ripple factor, and the frequencies at which the response is down 1 dB and 3 dB"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
@@ -1510,6 +1534,26 @@
         {
           "where": "section 7.7 eq. (7.65) and section 7.9 eq. (7.79)",
           "used": "white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "gallager-6-450-ch8",
+      "type": "book",
+      "title": "Principles of Digital Communication, chapter 8 (Detection, coding, and decoding)",
+      "authors": [
+        "Robert G. Gallager"
+      ],
+      "edition": "MIT 6.450 course manuscript, Fall 2006",
+      "year": 2006,
+      "url": "https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/f6c75b427b022503f5c605db7de4d46f_book_8.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "sections 8.3 and 8.4.1 (M-ary detection)",
+          "used": "binary crossing probability Q(d / (2 sigma)); M-ary error as the union of M - 1 perpendicular-bisector crossings, bounded by the union bound"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."
@@ -1733,6 +1777,138 @@
         }
       ],
       "notes": "Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22)."
+    },
+    {
+      "id": "keysight-5966-4008",
+      "type": "application-note",
+      "title": "Spectrum and Signal Analyzer Measurements and Noise, Application Note",
+      "organisation": "Keysight Technologies",
+      "edition": "5966-4008E",
+      "year": 2026,
+      "url": "https://www.keysight.com/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "p. 9",
+          "used": "log-scale averaging of noise under-responds by 2.51 dB (against 1.05 dB for voltage-envelope detection)"
+        },
+        {
+          "where": "p. 10",
+          "used": "noise marker corrections: add 2.51 dB (log), subtract 0.24 dB (ENBW over 3 dB width), normalise to 1 Hz"
+        },
+        {
+          "where": "p. 20",
+          "used": "standard deviation of logged noise 5.57 dB, 0.56 dB over 100 cells; power averaging has 1.64 times lower variance, 4.35 dB against 5.57 dB"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "itu-r-sm328-12",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "SM.328-12",
+      "year": 2023,
+      "url": "https://www.itu.int/rec/R-REC-SM.328/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "recommends 1.8",
+          "used": "x dB bandwidth: width such that beyond its lower and upper limits every component is at least x dB below the 0 dB reference; x dBsd, x dBc and x dBpp reference levels"
+        },
+        {
+          "where": "No. 1.153 as quoted in the considering clauses",
+          "used": "occupied bandwidth: mean power below and above the limits each beta/2 of the total, 0.5 % unless specified"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). SM.1541-7 refers to the x dB bandwidth for its out-of-band limits but defines it by reference to SM.328; the worked example of SM.328 Figure 2 is a drawing without numeric values."
+    },
+    {
+      "id": "couch-8e-ch5-solutions",
+      "type": "book",
+      "title": "Digital and Analog Communication Systems, 8th ed. (United States Edition), Student Solutions Manual, chapter 5",
+      "organisation": "L. W. Couch II, Pearson",
+      "edition": "8th ed.",
+      "year": 2013,
+      "url": "https://www.couch.ece.ufl.edu/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "problem 5-1, printed p. 64",
+          "used": "AM, 5 kW carrier, 90 % tone, 50 ohm: 6.99 dBk, 707 V, sidebands -6.94 dBc, average power 7.021 kW, PEP 18.045 kW"
+        },
+        {
+          "where": "problem 5-10, printed pp. 68 to 69",
+          "used": "DSB-SC two-tone message: average power 1.25 W, PEP 4.5 W"
+        }
+      ],
+      "notes": "Handwritten selected solutions read from the page images of the HQ library copy; chapter 5 prints no demodulator output S/N."
+    },
+    {
+      "id": "stanford-ee179-lecture6",
+      "type": "online-reference",
+      "title": "EE 179 Analog and Digital Communication Systems, Lecture 6: Amplitude Modulation",
+      "organisation": "Stanford University",
+      "edition": "lecture 6",
+      "year": 2012,
+      "url": "https://web.stanford.edu/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "pp. 20 to 21",
+          "used": "AM power: carrier A^2/2 plus sidebands <m^2>/2; efficiency eta = <m^2>/(A^2 + <m^2>), tone eta = mu^2/(2 + mu^2), maximum 1/3, 1/9 at mu = 0.5"
+        }
+      ],
+      "notes": "Read from the HQ library copy; the lecture prints no output S/N."
+    },
+    {
+      "id": "mesiya-ccs-ch7",
+      "type": "book",
+      "title": "Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+      "organisation": "M. F. Mesiya, McGraw-Hill Education",
+      "edition": "slides dated 31 Jan 2013",
+      "year": 2012,
+      "url": "https://www.mheducation.com/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "slides 3 to 7, DSB-SC",
+          "used": "receiver input CNR in the message bandwidth P_R / (N0 B); coherent output SNR equals the input CNR (figure of merit 1)"
+        },
+        {
+          "where": "slides 8 to 11, SSB-AM",
+          "used": "coherent output SNR equals the input CNR (figure of merit 1)"
+        },
+        {
+          "where": "slides 12 to 14, conventional AM",
+          "used": "coherent output SNR = eta x input CNR, eta = mu^2 P_s / (1 + mu^2 P_s), at least 3 dB below DSB and SSB; slides 15 to 18 envelope detection valid at high CNR only"
+        }
+      ],
+      "notes": "Instructor slides read from the HQ library copy; slide numbers are the printed slide numbers."
+    },
+    {
+      "id": "couch-8e-ch7-solutions",
+      "type": "book",
+      "title": "Digital and Analog Communication Systems, 8th ed. (United States Edition), Student Solutions Manual, chapter 7",
+      "organisation": "L. W. Couch II, Pearson",
+      "edition": "8th ed.",
+      "year": 2013,
+      "url": "https://www.couch.ece.ufl.edu/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98))",
+          "used": "AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB"
+        }
+      ],
+      "notes": "Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library."
     },
     {
       "id": "itu-r-p452-18",

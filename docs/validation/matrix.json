@@ -6204,6 +6204,232 @@
       "defects": []
     },
     {
+      "id": "LOG_TO_POWER_AVERAGING_VARIANCE_RATIO",
+      "kind": "export",
+      "export": "LOG_TO_POWER_AVERAGING_VARIANCE_RATIO",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "const",
+      "quantity": "Variance of log-averaged noise over power-averaged noise, pi^2 / 6",
+      "units": null,
+      "source": {
+        "publication": "Keysight Application Note, Spectrum and Signal Analyzer Measurements and Noise, 5966-4008E",
+        "revision": "5966-4008E",
+        "section": "p. 20 (power averaging has a lower variance than log averaging by a factor of 1.64)",
+        "equation": null,
+        "sourceException": "The print gives 1.64 without a derivation; pi^2 / 6 is derived from Var(ln x) = polygamma(1, 1) and Var(x) = 1 for an exponential power.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-5966-4008"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "log-to-power variance ratio equals scipy polygamma(1, 1) and the printed 1.64",
+          "class": "published",
+          "origin": "scipy.special.polygamma(1, 1) in validation/reference/analyzer-averaging-an1.py; printed 1.64 of Keysight 5966-4008E p. 20",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 against polygamma(1, 1); 0.005 against the printed 1.64",
+        "justification": "the print rounds to two decimals"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "the single value",
+      "limitations": [
+        "Holds for noise-like signals with exponentially distributed power and independent samples."
+      ],
+      "defects": []
+    },
+    {
+      "id": "powerAveragedNoiseStdDb",
+      "kind": "export",
+      "export": "powerAveragedNoiseStdDb",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Standard deviation of a noise level made by averaging the power of N independent samples (first order)",
+      "units": "dB",
+      "source": {
+        "publication": "Keysight Application Note, Spectrum and Signal Analyzer Measurements and Noise, 5966-4008E",
+        "revision": "5966-4008E",
+        "section": "p. 20 (4.35 dB per sample for power averaging, 5.57 dB for log processing, results over many cells reduced by sqrt(N))",
+        "equation": null,
+        "sourceException": "The print gives 4.35 dB and the 1/sqrt(N) scaling; the closed form (10 / ln 10) / sqrt(N) is derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-5966-4008"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "powerAveragedNoiseStdDb equals the first-order reference and the exact polygamma value within its stated 1/(4N) bound",
+          "class": "analytical",
+          "origin": "validation/reference/analyzer-averaging-an1.py: (10 / ln 10) / sqrt(N) and (10 / ln 10) sqrt(scipy.special.polygamma(1, N))",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "reproduces the printed 4.35 dB, 5.57 dB, 0.56 dB (100 cells) and the 1.64 variance relation",
+          "class": "published",
+          "origin": "Keysight 5966-4008E p. 20 printed 4.35, 5.57 and 0.56 dB",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 dB against the first-order form; relative 1/(4N) + 1e-4 against the exact polygamma value for N >= 10; 0.01 dB against the printed 4.35",
+        "justification": "exact standard deviation exceeds the first-order value by 1/(4N) relative; the print derives 4.35 from the rounded 5.57 and 1.64 (4.349) while the exact value is 4.343"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "N >= 1 independent samples (accurate to 1/(4N) relative for N >= 10)",
+      "testedDomain": "N = 1 to 10000",
+      "limitations": [
+        "First order: use N >= 10 for better than 2.5 percent. The VBW-to-independent-sample-count conversion is not given by the source and is the caller's input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "traceAverageUpdate",
+      "kind": "export",
+      "export": "traceAverageUpdate",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Trace averaging recursion for one display point",
+      "units": null,
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292",
+        "revision": "5952-0292",
+        "section": "Chapter 2, Trace averaging, p. 43",
+        "equation": "A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n); unnumbered",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "traceAverageUpdate recursion over n sweeps equals the arithmetic mean (numpy.mean)",
+          "class": "analytical",
+          "origin": "numpy.mean of random values in validation/reference/analyzer-averaging-an1.py",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "double-precision accumulation over at most 50 sweeps"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "finite values, integer sweep index >= 1",
+      "testedDomain": "1 to 50 sweeps of random values",
+      "limitations": [
+        "Averages in the unit the caller supplies; averaging dB values is log averaging, with its bias and variance."
+      ],
+      "defects": []
+    },
+    {
+      "id": "preampDisplayedNoiseLevelDbm",
+      "kind": "export",
+      "export": "preampDisplayedNoiseLevelDbm",
+      "module": "src/instruments/analyzer-averaging.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Displayed average noise level of a preamplifier plus spectrum analyzer",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292",
+        "revision": "5952-0292",
+        "section": "Chapter 5, Preamplifiers, pp. 78 to 79",
+        "equation": "NF_sys = NF_pre - 2.5 dB if NF_pre + G_pre >= NF_SA + 15 dB; NF_sys = NF_SA - G_pre if NF_pre + G_pre <= NF_SA - 10 dB; unnumbered",
+        "sourceException": "The print gives two limiting cases and a graph (Figure 5-6); the exact system noise figure is the Friis cascade, which both limits approximate.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analyzer-averaging",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "preampDisplayedNoiseLevelDbm equals the linear Friis cascade plus kT0 B plus log bias",
+          "class": "analytical",
+          "origin": "validation/reference/analyzer-averaging-an1.py: F = F_pre + (F_SA - 1) / G in linear units, kT0 B at 290 K, digamma(1) log bias",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "reproduces the printed AN 150 preamplifier example (8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW): -128.3 dBm",
+          "class": "published",
+          "origin": "Keysight AN 150 p. 79: -174 dBm + 40.2 dB + 8 dB - 2.5 dB = -128.3 dBm",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analyzer-averaging-an1.test.ts",
+          "testName": "the two printed limiting cases of AN 150 p. 78 hold within the spacing the print gives (0.15 dB and 0.45 dB)",
+          "class": "analytical",
+          "origin": "cascadeNoiseFigureDb against the printed limits; bounds 10 log10(1 + 10^-1.5) and 10 log10(1.1) written from the stated margins",
+          "independent": true,
+          "describe": [
+            "analyzer averaging (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB against the linear Friis reference; 0.1 dB against the printed -128.3 dBm",
+        "justification": "printed example rounds kTB (-174 against -173.98 dBm), takes NF_sys = NF_pre (cascade 8.04 dB) and rounds the log correction (-2.5 against -2.507 dB), 0.07 dB together"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "any preamplifier gain and noise figures >= 0 dB, positive noise bandwidth",
+      "testedDomain": "preamplifier gain 10 to 40 dB, NF 0.5 to 8 dB, analyzer NF 12 to 54 dB",
+      "limitations": [
+        "Composition of cascadeNoiseFigureDb and displayedAverageNoiseLevelDbm; the preamplifier gain is taken as flat over the noise bandwidth. The AN 150 -110 dBm example without preamplifier omits the log correction and is not reproduced."
+      ],
+      "defects": []
+    },
+    {
       "id": "noiseDensityFromReadingDbmPerHz",
       "kind": "export",
       "export": "noiseDensityFromReadingDbmPerHz",
@@ -9838,6 +10064,126 @@
       "defects": []
     },
     {
+      "id": "dvbs2ApskPoints",
+      "kind": "export",
+      "export": "dvbs2ApskPoints",
+      "module": "src/modem/apsk-union-bound.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 16APSK and 32APSK constellation points, unit mean energy",
+      "units": null,
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "sec. 5.4.3 (16APSK, figure 11) and sec. 5.4.4 (32APSK, figure 12)",
+        "equation": "E = 1: R1^2 + 3 R2^2 = 4 and R1^2 + 3 R2^2 + 4 R3^2 = 8",
+        "sourceClass": "published-equation",
+        "refId": "etsi-en302307-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "dvbs2ApskPoints reproduces the points of EN 302 307-1 5.4.3 and 5.4.4 (unit mean energy)",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py builds the rings from the printed point counts, phases (pi/4, pi/12, 0) and ring ratios, normalised to unit energy",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14",
+        "justification": "cos and sin of an angle, a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "mathematicalDomain": "positive ring ratios; 1 for 16APSK, 2 for 32APSK",
+      "testedDomain": "table 9 gamma 2.57 to 3.15; table 10 gamma1 2.53 to 2.84, gamma2 4.30 to 5.27",
+      "limitations": [
+        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12; only positions are returned, not the bit labels."
+      ],
+      "defects": []
+    },
+    {
+      "id": "constellationUnionBoundSymbolErrorRate",
+      "kind": "export",
+      "export": "constellationUnionBoundSymbolErrorRate",
+      "module": "src/modem/apsk-union-bound.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Union upper bound on the symbol error rate of an arbitrary constellation (ML detection, AWGN)",
+      "units": null,
+      "source": {
+        "publication": "Robert G. Gallager, Principles of Digital Communication, MIT 6.450 course manuscript (Fall 2006), chapter 8; ETSI EN 302 307-1 V1.4.1 (2014-11) for the APSK constellations",
+        "revision": "MIT 6.450 Fall 2006",
+        "section": "section 8.4.1 (M-ary detection, union bound) with the binary error probability of section 8.3",
+        "equation": "SER <= (1/M) sum_j sum_{k != j} Q(d_jk / (2 sigma)), sigma^2 = N0 / 2",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#apsk-union-bound",
+        "sourceException": "Gallager 8.4.1 states the union bound in words (sum of the M - 1 perpendicular-bisector crossing probabilities); the formula is written out in the derivation.",
+        "refId": "gallager-6-450-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "constellationUnionBoundSymbolErrorRate equals the double sum of Q(d / (2 sigma)) for QPSK, 16-QAM, 16APSK and 32APSK",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py -> apsk-union-bound-an1-reference.json: double sum with scipy.stats.norm.sf, exact ML SER by polar integration of each Voronoi cell, closed-form exact SER of QPSK and 16-QAM (the integral agrees with them to 1e-9 relative)",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "the bound is at or above the exact SER (polar-integral reference) everywhere, and within 1e-3 of it at 24 dB",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py -> apsk-union-bound-an1-reference.json: double sum with scipy.stats.norm.sf, exact ML SER by polar integration of each Voronoi cell, closed-form exact SER of QPSK and 16-QAM (the integral agrees with them to 1e-9 relative)",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "for QPSK and 16-QAM the bound is above the closed-form exact SER and equals the closed-form edge sum",
+          "class": "analytical",
+          "origin": "QPSK edge sum 2 Q(sqrt snr) + Q(sqrt 2 snr); closed-form exact SER 2p - p^2 (QPSK), 16-QAM per-axis PAM form",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 relative against the double sum; bound >= exact within 1e-9 relative; 1e-3 relative to the exact SER at Es/N0 = 24 dB",
+        "justification": "qFunction is accurate to a few ulp; the 1e-9 slack covers rounding of the exact reference at SER below 1e-50; the bound tends to the exact SER at high Es/N0 (worst measured ratio 1.00005, 32APSK)"
+      },
+      "gaps": [],
+      "deps": [
+        "qFunction"
+      ],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "mathematicalDomain": "two or more distinct points, any finite Es/N0; meaningful only where the result is below about 0.1 (it can exceed 1)",
+      "testedDomain": "QPSK, 16-QAM, 16APSK gamma 2.57 to 3.15, 32APSK (gamma1, gamma2) of table 10; Es/N0 4 to 24 dB",
+      "limitations": [
+        "An upper bound, not the exact SER: it overestimates by up to a factor of about 1.5 at 12 dB for 32APSK (1.12 for 16APSK) and converges at high Es/N0. Symbol errors only; no bit error rate (the DVB-S2 APSK bit mapping is not Gray)."
+      ],
+      "defects": []
+    },
+    {
       "id": "squareQamBitErrorRateApprox",
       "kind": "export",
       "export": "squareQamBitErrorRateApprox",
@@ -12950,40 +13296,6 @@
       "defects": []
     },
     {
-      "id": "ANT-ARRAY-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Planar (rectangular) array factor (the uniform linear array factor and grating lobes are implemented)",
-      "units": null,
-      "source": {
-        "publication": "Balanis ch. 6; Hansen",
-        "revision": "",
-        "section": "ch. 6",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Mutual coupling split off as ANT-ARRAY-01-MC (Excluded, owner decision 2026-12-16). The planar rectangular array factor is an analytical submodel and stays eligible; the library has no readable printed source for it yet (Balanis ch. 6 is the target)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-ARRAY-01"
-      ],
-      "proposal": "antenna/array",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR phased array uses scan loss only."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "ANT-ARRAY-01-MC",
       "kind": "missing",
       "area": "antenna",
@@ -13053,40 +13365,6 @@
       "defects": [],
       "exclusionReason": "Owner decision: no function. rftk computes antenna gain from aperture and efficiency. Gain from beamwidth has no single accepted relation: the constants 41253 (4 pi in square degrees), 26000, 72815 (over theta1^2 + theta2^2) and the 70 lambda/D dish beamwidth differ by several dB for the same beamwidths.",
       "ownerDecisionDate": "2026-12-16"
-    },
-    {
-      "id": "ANT-PAT-03",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Yagi-Uda pattern by pattern multiplication with caller-supplied element currents (the dipole pattern is implemented: dipoleFieldPattern)",
-      "units": null,
-      "source": {
-        "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
-        "revision": "",
-        "section": "ch. 10",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "The method-of-moments current solve is split off as ANT-PAT-03-MOM (Excluded, owner decision 2026-12-16). Pattern multiplication of element patterns with caller-supplied currents (uniformLinearArrayPowerPattern) stays eligible."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-03"
-      ],
-      "proposal": "antenna/wire",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Spot check (python -I): at 45 deg from the element axis the Hertzian pattern sin(t) gives -3.01 dB, the half-wave dipole -4.04 dB: SR is 1.03 dB high. SR floors sin t at 0.03 (-30.5 dB) whereas the true null is unbounded. Yagi parabola is the dish main-lobe approximation reused without a Yagi source."
-      ],
-      "defects": [],
-      "consumerRequested": true
     },
     {
       "id": "ANT-PAT-03-MOM",
@@ -13746,10 +14024,10 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Other families (Chebyshev, elliptic), exact band-stop transform, LC filters with finite Q",
+      "quantity": "Other filter families (Chebyshev II, Bessel, elliptic), exact band-stop transform, LC filters with finite Q",
       "units": null,
       "source": {
-        "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis",
+        "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis (neither is in the local source library)",
         "revision": "",
         "section": "sec. 8.3",
         "equation": ""
@@ -13761,83 +14039,19 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Band-pass Butterworth phase and group delay are implemented (butterworthBandpassPhaseRad, butterworthBandpassGroupDelayS). The other families and the finite-Q LC case remain."
+        "Butterworth band-pass and Chebyshev type I (low-pass and band-pass, Steer Microwave and RF Design IV sec. 2.5) magnitude, phase and group delay are implemented.",
+        "Deferred, source needed: Chebyshev type II and elliptic (Zverev or Pozar, not in the library; elliptic also needs Jacobi elliptic functions); Bessel (Steer prints prose only, no pole polynomial); exact band-stop transform (not printed in any library source).",
+        "Deferred, owner decision: finite-Q LC. Two defensible models: per-element dissipation 1/Q_L and 1/Q_C in a ladder, or a uniform pole shift s -> s + w0/(2 Q); they give different responses."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Chebyshev, elliptic, exact band-stop transformation, LC with finite Q",
+      "proposal": "Chebyshev II, Bessel, elliptic, exact band-stop transformation, LC with finite Q",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
         "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
-      ],
-      "defects": []
-    },
-    {
-      "id": "SA-CHPWR-01-MISSING-8",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "x dB (for example -26 dB) occupied bandwidth",
-      "units": null,
-      "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5; ITU-R SM.328 / SM.1541 for OBW definitions",
-        "revision": "AN 150",
-        "section": "ch. 5",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Occupied bandwidth by percentage, ACPR and noise addition are implemented. The x dB bandwidth variant remains; the noise-marker +1.05 dB envelope correction is covered by detectorNoiseBiasDb."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SA-CHPWR-01"
-      ],
-      "proposal": "x dB bandwidth",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "Not checked in a consuming simulator."
-      ],
-      "defects": []
-    },
-    {
-      "id": "SA-RBW-01-MISSING-7",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "Preamp system noise figure and VBW video-averaging statistics of a swept analyzer",
-      "units": null,
-      "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 2 (selectivity, H(f) = -3.01 (2f/RBW)^alpha dB), ch. 2 sweep time, ch. 5 preamplifier",
-        "revision": "AN 150",
-        "section": "ch. 2",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "RBW shape, selectivity and sweep time are implemented (rbwSkirtAttenuationDb, rbwSelectivityRatio, sweepTimeS). Video averaging statistics and the preamp system NF remain; AN 150 gives the NF relations in chapter 5."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SA-RBW-01"
-      ],
-      "proposal": "VBW video averaging, preamp system NF",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "a consuming simulator spectrum analyzer behaviour (trace rendering, sweep time display) is simulation policy; only the RBW shape and statistics are rftk math."
       ],
       "defects": []
     },
@@ -13911,44 +14125,10 @@
       "defects": []
     },
     {
-      "id": "MODEM-FM-01",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "Single-tone FM demodulator improvement above threshold and AM and SSB demodulator output SNR",
-      "units": null,
-      "source": {
-        "publication": "Taub & Schilling; Couch (FM threshold, Carson bandwidth, improvement 3 beta^2 (beta + 1))",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "FDM-FM S/N, Carson bandwidth, loading, peak deviation and the threshold are implemented. The single-tone 3 beta^2 (beta + 1) improvement and AM/SSB output SNR need a source not in the library (Taub and Schilling, or Couch)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "MODEM-FM-01"
-      ],
-      "proposal": "FM tone improvement, AM and SSB demodulation",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Intelligibility curves (FM 3-12 dB, USB -2 to 18 dB, ...) are authored smoothsteps. Fine as game policy; not RF math."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "RFTK-MODEM-BER-01-MISSING-3",
       "kind": "missing",
       "area": "modem",
-      "quantity": "Uncoded SER of APSK rings (DVB-S2 16APSK, 32APSK)",
+      "quantity": "Exact uncoded SER and any BER of APSK rings (DVB-S2 16APSK, 32APSK)",
       "units": null,
       "source": {
         "publication": "DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate)",
@@ -13963,13 +14143,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16). Closed-form or analytical bound SER/BER of 16APSK and 32APSK rings stays eligible; not needed for the Table 13 thresholds, which are coded."
+        "Union upper bound on the SER is implemented (constellationUnionBoundSymbolErrorRate, dvbs2ApskPoints). Remaining: the exact SER (needs a numerical integral over the Voronoi cells; no closed form in any local source) and any BER (the DVB-S2 APSK mapping is not Gray and no local source prints a BER formula). Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "proposal": "[not exported] 16/32APSK and 8PSK exact uncoded SER/BER",
+      "proposal": "[not exported] exact 16/32APSK SER and BER",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -17217,7 +17397,7 @@
         "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
         "section": "Chapter 6, adjacent channel power; chapter 5, noise addition",
         "equation": null,
-        "sourceException": "The ITU-R occupied-bandwidth definition (SM.328) is not in the rftk source library; the definition used is stated in the derivation and the 99 percent figure is the caller percentage.",
+        "sourceException": "The ITU-R occupied-bandwidth definition (Recommendation ITU-R SM.328-12, Radio Regulations No. 1.153) states the definition but no trace algorithm; the trace model used is stated in the derivation, the x dB form (SM.328-12 recommends 1.8) is xDbBandwidthHz, and the 99 percent figure is the caller percentage.",
         "sourceClass": "independently-derived",
         "derivation": "docs/validation/derivations.md#channel-measurements",
         "refId": "keysight-an150"
@@ -17272,6 +17452,88 @@
       "limitations": [
         "Uniform power inside a bin; the width resolution is the bin spacing.",
         "The -26 dB (x dB) bandwidth variant is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "xDbBandwidthHz",
+      "kind": "export",
+      "export": "xDbBandwidthHz",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "x dB bandwidth of a spectrum trace (outermost components x dB below the reference level)",
+      "units": "Hz",
+      "source": {
+        "publication": "Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions",
+        "revision": "SM.328-12",
+        "section": "recommends 1.8 (x dB bandwidth; x dBsd, x dBc, x dBpp)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The Recommendation defines the quantity in words; evaluation on a sampled trace (cell model, strict threshold) is derived.",
+        "derivation": "docs/validation/derivations.md#x-db-bandwidth",
+        "refId": "itu-r-sm328-12"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "equals the brute-force narrowest band on random multi-peak traces, with and without a caller reference level",
+          "class": "analytical",
+          "origin": "validation/reference/x-db-bandwidth-an1.py: numpy mask of cells above reference - x, checked against a brute-force search for the narrowest band of cells beyond which none is above the threshold",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "measures a two-peak spectrum outermost to outermost and keeps a dip inside the band",
+          "class": "analytical",
+          "origin": "hand-built trace from the SM.328-12 1.8 wording",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "a cell exactly x dB below the reference is outside; a caller reference (x dBc) moves the threshold",
+          "class": "analytical",
+          "origin": "hand-built trace from the SM.328-12 1.8 wording and the 0 dB reference options",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "is within one bin of the analytic width of a Gaussian spectrum sampled at the cell centres",
+          "class": "analytical",
+          "origin": "closed form 2 s sqrt(2 x ln10 / 10) for a Gaussian power spectrum",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact equality (whole bins) against the reference script; less than one bin spacing against the analytic Gaussian width",
+        "justification": "the cell model quantises each edge to a cell boundary; the centre-sampled analytic width differs by less than one cell"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "any trace of finite power readings, x > 0 dB, a threshold below at least one bin",
+      "testedDomain": "x 3 to 40 dB, 1 to 3 peaks, bin spacings 0.5 Hz to 1 kHz, 5 to 4000 bins",
+      "limitations": [
+        "Edges are cell boundaries (no interpolation); the result is a whole number of bins. The reference level (x dBsd, x dBc, x dBpp) is the caller's input. The noise-marker correction is not part of SM.328-12 and is covered by noiseDensityFromReadingDbmPerHz. SM.1541-7 sets service-specific out-of-band limits and is not implemented."
       ],
       "defects": []
     },
@@ -17935,6 +18197,412 @@
       "defects": []
     },
     {
+      "id": "chebyshevLowpassPowerRatio",
+      "kind": "export",
+      "export": "chebyshevLowpassPowerRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |T|^2 of a Chebyshev type I low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass response is down by exactly the ripple at the corner, and the delay scales as 1 / corner",
+          "class": "analytical",
+          "origin": "eq. 2.5.3: insertion loss at the corner equals the ripple (abs 1e-12 dB)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 on |T|^2",
+        "justification": "closed form cos/cosh of n acos(w), a few ulp against the SciPy zpk response"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevLowpassPhaseRad",
+      "kind": "export",
+      "export": "chebyshevLowpassPhaseRad",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of the Chebyshev type I low-pass transmission",
+      "units": "rad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 on cos and sin of the phase",
+        "justification": "sum of up to seven arctangents against SciPy, compared as cos and sin"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "any real frequency, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevLowpassGroupDelayS",
+      "kind": "export",
+      "export": "chebyshevLowpassGroupDelayS",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of the Chebyshev type I low-pass",
+      "units": "s",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "low-pass power ratio, phase and group delay match scipy.signal.cheby1 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-11 (against max(1, |tau|))",
+        "justification": "pole sum of positive terms against SciPy's pole sum"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "any real frequency, corner > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassPowerRatio",
+      "kind": "export",
+      "export": "chebyshevBandpassPowerRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission of the Chebyshev type I band-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 on |T|^2",
+        "justification": "closed form against SciPy lp2bp_zpk response"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassPhaseRad",
+      "kind": "export",
+      "export": "chebyshevBandpassPhaseRad",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of the Chebyshev type I band-pass transmission",
+      "units": "rad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 on cos and sin of the phase",
+        "justification": "sums of up to six arctangents against SciPy"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevBandpassGroupDelayS",
+      "kind": "export",
+      "export": "chebyshevBandpassGroupDelayS",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of the Chebyshev type I band-pass",
+      "units": "s",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation",
+        "equation": "2.5.1, 2.5.2, 2.5.4, 2.5.6, 2.5.8",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "band-pass power ratio, phase and group delay match scipy lp2bp_zpk of cheby1",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.signal.cheby1(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay with lp2bp_zpk",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 (against max(1e-3, |tau|))",
+        "justification": "pole sum against SciPy"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevDownFrequencyRatio",
+      "kind": "export",
+      "export": "chebyshevDownFrequencyRatio",
+      "module": "src/filters/chebyshev.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Frequency (in corner frequencies) at which a Chebyshev type I low-pass is down by a given loss",
+      "units": "ratio",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5 The Chebyshev Lowpass Approximation, Table 2.5.1",
+        "equation": "2.5.4 inverted for w > 1",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "chebyshevDownFrequencyRatio reproduces every entry printed in Steer Table 2.5.1 (1 dB column; 3 dB column is the 3.0103 dB half-power point) within half a printed unit (two listed print exceptions)",
+          "class": "analytical",
+          "origin": "Steer Table 2.5.1 as printed (n = 3, 5, 7, 9; ripple 0.01 to 3 dB)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev-an1.test.ts",
+          "testName": "chebyshevDownFrequencyRatio equals the scipy response root search",
+          "class": "analytical",
+          "origin": "validation/reference/chebyshev-an1.py: scipy.optimize.brentq on the scipy.signal.cheby1 response",
+          "independent": true,
+          "describe": [
+            "Chebyshev type I (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 against the SciPy root search; half of the last printed digit against Table 2.5.1, one printed digit for the two listed entries",
+        "justification": "root search xtol 1e-14; rounding of a printed value is at most half of its last digit, which 38 of 40 entries meet; two entries are 0.7 and 0.6 of a unit off the exact root (3 dB column, 0.1 dB ripple n=5: 1.134 vs 1.13472; 0.2 dB ripple n=3: 1.284 vs 1.28346) and are treated as suspected print rounding errors with a one-unit tolerance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "integer order >= 1, ripple > 0 dB, downDb >= ripple",
+      "testedDomain": "orders 3, 5, 7, 9; ripple 0.01 to 3 dB; down 1 dB and 3.0103 dB",
+      "limitations": [
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
       "id": "mixerProductFrequenciesHz",
       "kind": "export",
       "export": "mixerProductFrequenciesHz",
@@ -18380,6 +19048,1113 @@
       "limitations": [
         "Valid only above the FM threshold; the function does not refuse a lower C/N (use fmAboveThreshold).",
         "Pre-emphasis and weighting are caller dB values."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fmSingleToneImprovementDb",
+      "kind": "export",
+      "export": "fmSingleToneImprovementDb",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Single-tone FM demodulator improvement 3 beta^2 (beta + 1) above threshold",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (1) with f1 = 0, f2 = f_m, eq. (4); result 3 beta^2 (beta + 1)",
+        "sourceException": "Eq. (1) is printed for a band [f1, f2]; the single-tone case is its specialisation, derived in the derivation.",
+        "sourceClass": "independently-derived",
+        "refId": "itu-handbook-fss-2002",
+        "derivation": "docs/validation/derivations.md#fm-single-tone-improvement"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneSnrDb equals eq. (1) with f1 = 0 and the numerical noise integral",
+          "class": "analytical",
+          "origin": "validation/reference/fm-single-tone-an1.py: eq. (1) with eq. (4) in numpy, and scipy.integrate.quad of the noise density N0 f^2 / C",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneImprovementDb is 10 log10 6 at beta = 1, and consistent with fmSingleToneSnrDb",
+          "class": "analytical",
+          "origin": "beta = 1: 3 x 1 x 2 = 6",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against eq. (1) and the numerical noise integral",
+        "justification": "a logarithm and a quad integral at rel 1e-13"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "modulation index > 0, above FM threshold, C/N in the Carson bandwidth",
+      "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
+      "limitations": [
+        "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
+        "Output S/N: amOutputSnr, dsbScOutputSnr, ssbOutputSnr."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fmSingleToneSnrDb",
+      "kind": "export",
+      "export": "fmSingleToneSnrDb",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Output S/N of a single-tone FM link from C/N",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (1) with f1 = 0, f2 = f_m, eq. (4); result 3 beta^2 (beta + 1)",
+        "sourceException": "Eq. (1) is printed for a band [f1, f2]; the single-tone case is its specialisation, derived in the derivation.",
+        "sourceClass": "independently-derived",
+        "refId": "itu-handbook-fss-2002",
+        "derivation": "docs/validation/derivations.md#fm-single-tone-improvement"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneSnrDb equals eq. (1) with f1 = 0 and the numerical noise integral",
+          "class": "analytical",
+          "origin": "validation/reference/fm-single-tone-an1.py: eq. (1) with eq. (4) in numpy, and scipy.integrate.quad of the noise density N0 f^2 / C",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/fm-single-tone-an1.test.ts",
+          "testName": "fmSingleToneImprovementDb is 10 log10 6 at beta = 1, and consistent with fmSingleToneSnrDb",
+          "class": "analytical",
+          "origin": "beta = 1: 3 x 1 x 2 = 6",
+          "independent": true,
+          "describe": [
+            "single-tone FM (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against eq. (1) and the numerical noise integral",
+        "justification": "a logarithm and a quad integral at rel 1e-13"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "modulation index > 0, above FM threshold, C/N in the Carson bandwidth",
+      "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
+      "limitations": [
+        "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
+        "Output S/N: amOutputSnr, dsbScOutputSnr, ssbOutputSnr."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amAveragePowerW",
+      "kind": "export",
+      "export": "amAveragePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean power of an AM wave in a load, (A^2 + <m^2>) / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 20, Power of AM signals (carrier A^2/2, sidebands <m^2>/2, orthogonal)",
+        "equation": "P = A^2/2 + <m^2>/2; unnumbered",
+        "sourceClass": "independently-derived",
+        "sourceException": "Printed for a unit load; the division by the load resistance R is the definition of power in a load.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(d), printed p. 64: 7.021 kW from the rounded voltages 707 V and 318 V; unrounded inputs give 7.025 kW",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the sampled waveform; 0.5 W (half of the last printed digit) against the printed 7.021 kW using the manual's rounded voltages",
+        "justification": "the manual squares the rounded 707 V and 318 V, which is 4 W below the unrounded 7.025 kW"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "zero-mean message, any carrier amplitude >= 0, load > 0",
+      "testedDomain": "24 random 1 to 3 tone messages, loads 1, 50, 75 ohm; Couch 5-1",
+      "limitations": [
+        "The message must have zero mean; the carrier amplitude A multiplies a unit-amplitude cosine."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amPowerEfficiency",
+      "kind": "export",
+      "export": "amPowerEfficiency",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power efficiency of AM, <m^2> / (A^2 + <m^2>)",
+      "units": null,
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 21, Power efficiency",
+        "equation": "eta = <m^2> / (A^2 + <m^2>); unnumbered",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces the Stanford EE 179 efficiencies: 1/9 at mu = 0.5, at most 1/3, equal to the general form for a tone",
+          "class": "published",
+          "origin": "Stanford EE 179 lecture 6 p. 21: eta = 1/9 at mu = 0.5, maximum 1/3",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 against the sampled waveform power ratio; 1e-15 against the printed closed forms",
+        "justification": "double precision; the printed values are exact fractions"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "A > 0, <m^2> >= 0",
+      "testedDomain": "24 random messages; tone mu 0.1 to 1",
+      "limitations": [
+        "This is the factor of AM against DSB-SC or SSB at the same received power; the output S/N is amOutputSnr, which multiplies it by gamma."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneEfficiency",
+      "kind": "export",
+      "export": "amToneEfficiency",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power efficiency of tone-modulated AM, mu^2 / (2 + mu^2)",
+      "units": null,
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 21, Power efficiency (tone modulation)",
+        "equation": "eta = mu^2 / (2 + mu^2); unnumbered",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces the Stanford EE 179 efficiencies: 1/9 at mu = 0.5, at most 1/3, equal to the general form for a tone",
+          "class": "published",
+          "origin": "Stanford EE 179 lecture 6 p. 21: eta = 1/9 at mu = 0.5, maximum 1/3",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15",
+        "justification": "the printed values are exact fractions"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "mu >= 0 (envelope detection needs mu <= 1)",
+      "testedDomain": "mu 0.1 to 1",
+      "limitations": [
+        "Tone modulation only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneSidebandLevelDbc",
+      "kind": "export",
+      "export": "amToneSidebandLevelDbc",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Sideband line level of tone-modulated AM relative to the carrier, 20 log10(mu/2)",
+      "units": "dBc",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-1(c), printed p. 64 (each sideband 0.9 x 707 / 2 = 318 V against 707 V carrier: -6.94 dB)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints the value for one case; each sideband of s = A(1 + mu cos wm t) cos wc t has amplitude mu A / 2.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(c), printed p. 64: -6.94 dB",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "0.005 dB",
+        "justification": "the manual prints two decimals (20 log10 0.45 = -6.936)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "mu > 0",
+      "testedDomain": "mu = 0.9 (one printed value)",
+      "limitations": [
+        "One printed case; the relation is a one-line identity."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amPeakEnvelopePowerW",
+      "kind": "export",
+      "export": "amPeakEnvelopePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Peak envelope power of an AM wave, (A + m_max)^2 / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-1(e), printed p. 64",
+        "equation": "PEP = [707 (1.9)]^2 / (2 (50)) = 18.045 kW",
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form is the definition of PEP applied to the envelope A + m(t).",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amPeakEnvelopePowerW and dsbScPeakEnvelopePowerW equal the maximum envelope squared",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: maximum of the envelope squared over 2R (numpy), cases with A + m(t) >= 0",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(e), printed p. 64: 18.045 kW",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the sampled maximum; 1 W (the last printed digit) against the printed 18.045 kW",
+        "justification": "the manual rounds 707.107 V to 707 V"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "A + m(t) >= 0 for all t (no overmodulation)",
+      "testedDomain": "18 random non-negative-envelope cases; Couch 5-1",
+      "limitations": [
+        "Overmodulated waves (A + m(t) < 0) are out of domain: the envelope maximum may then come from the negative excursion."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScAveragePowerW",
+      "kind": "export",
+      "export": "dsbScAveragePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean power of a DSB-SC wave in a load, <m^2> / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-10(c), printed pp. 68 to 69 (DSB-SC, m = cos w1 t + 2 cos 2 w1 t)",
+        "equation": "P = (1/2) [ (1/2)^2 + (1/2)^2 + 1^2 + 1^2 ] = 1.25 W",
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form <m^2>/2 is Stanford EE 179 lecture 6 p. 20 (signal power after modulation is half the message power).",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-10: DSB-SC two-tone message, 1.25 W average, 4.5 W PEP (normalised load)",
+          "class": "published",
+          "origin": "Couch 5-10(c), printed p. 69: 1.25 W",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the sampled waveform; 0.005 W against the printed 1.25 W",
+        "justification": "double precision; printed to three digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "zero-mean message, load > 0",
+      "testedDomain": "24 random messages; Couch 5-10",
+      "limitations": [
+        "SSB power is not provided: the local sources print no SSB power number."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScPeakEnvelopePowerW",
+      "kind": "export",
+      "export": "dsbScPeakEnvelopePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Peak envelope power of a DSB-SC wave, max|m|^2 / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-10(d), printed p. 69 (A_max = 3 gives PEP = 3^2/2 = 4.5 W)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form is the definition of PEP applied to the envelope |m(t)|.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amPeakEnvelopePowerW and dsbScPeakEnvelopePowerW equal the maximum envelope squared",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: maximum of m^2 over 2R (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-10: DSB-SC two-tone message, 1.25 W average, 4.5 W PEP (normalised load)",
+          "class": "published",
+          "origin": "Couch 5-10(d), printed p. 69: 4.5 W",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the sampled maximum; 0.05 W against the printed 4.5 W",
+        "justification": "double precision; printed to two digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "any message, load > 0",
+      "testedDomain": "24 random messages; Couch 5-10",
+      "limitations": [
+        "PEP of the modulated wave equals the peak of the squared message over 2R when the carrier frequency is far above the message bandwidth."
+      ],
+      "defects": []
+    },
+    {
+      "id": "analogBasebandSnr",
+      "kind": "export",
+      "export": "analogBasebandSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Baseband reference signal-to-noise ratio gamma = P_r / (N0 W), linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "equation": "unnumbered (CNR in the message bandwidth)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against received power / (N0 W); dB variants 1e-8 against 10 log10 of the reference",
+        "justification": "closed-form double-precision arithmetic; the dB variants add one log10"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "analogBasebandSnrDb",
+      "kind": "export",
+      "export": "analogBasebandSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Baseband reference signal-to-noise ratio gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "equation": "unnumbered (CNR in the message bandwidth)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against received power / (N0 W); dB variants 1e-8 against 10 log10 of the reference",
+        "justification": "closed-form double-precision arithmetic; the dB variants add one log10"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScOutputSnr",
+      "kind": "export",
+      "export": "dsbScOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DSB-SC coherent demodulator output S/N, equal to gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScOutputSnrDb",
+      "kind": "export",
+      "export": "dsbScOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DSB-SC coherent demodulator output S/N, equal to gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ssbOutputSnr",
+      "kind": "export",
+      "export": "ssbOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SSB coherent demodulator output S/N, equal to gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 11, output SNR of SSB-AM",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ssbOutputSnrDb",
+      "kind": "export",
+      "export": "ssbOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SSB coherent demodulator output S/N, equal to gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 11, output SNR of SSB-AM",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amOutputSnr",
+      "kind": "export",
+      "export": "amOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conventional AM output S/N, eta gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "equation": "SNR_out = eta CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amOutputSnr equals the waveform output S/N of coherent AM detection",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: product detector on the sampled AM waveform, DC removed, over the integrated demodulated noise PSD (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneOutputSnr",
+      "kind": "export",
+      "export": "amToneOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Tone-modulated AM output S/N, eta gamma with eta = mu^2 / (2 + mu^2), linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amToneOutputSnr is a third of the baseband ratio at mu = 1 and the functions reject invalid inputs",
+          "class": "analytical",
+          "origin": "eta = 1/3 at mu = 1 (Stanford EE 179 lecture 6 p. 21)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message. Tone modulation only; dB variant needs mu > 0."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amOutputSnrDb",
+      "kind": "export",
+      "export": "amOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conventional AM output S/N, eta gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "equation": "SNR_out = eta CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amOutputSnr equals the waveform output S/N of coherent AM detection",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: product detector on the sampled AM waveform, DC removed, over the integrated demodulated noise PSD (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneOutputSnrDb",
+      "kind": "export",
+      "export": "amToneOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Tone-modulated AM output S/N, eta gamma with eta = mu^2 / (2 + mu^2) in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amToneOutputSnr is a third of the baseband ratio at mu = 1 and the functions reject invalid inputs",
+          "class": "analytical",
+          "origin": "eta = 1/3 at mu = 1 (Stanford EE 179 lecture 6 p. 21)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message. Tone modulation only; dB variant needs mu > 0."
       ],
       "defects": []
     },
@@ -20495,7 +22270,153 @@
       "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg.",
       "limitations": [
         "Equal amplitudes and isotropic elements only. Multiply by the element power pattern for the total pattern.",
-        "Mutual coupling is not modelled (see ANT-ARRAY-01, still Missing)."
+        "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "arrayFactor",
+      "kind": "export",
+      "export": "arrayFactor",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Complex array factor of identically oriented elements at arbitrary positions with arbitrary complex currents",
+      "units": "dimensionless (same unit as the current amplitudes)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3",
+        "equation": "10.4.5",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "arrayFactor equals the exact-distance sum of Staelin eq. 10.4.5 for arbitrary positions and excitations",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: sum over elements of A exp(j (phase - k (r_i - R))) with the exact distance r_i to an observer at R = 1e12 wavelengths in mpmath at 40 digits (Staelin eq. 10.4.5 read literally); no far-field approximation and no closed form",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 on the real and imaginary parts",
+        "justification": "the far-field phase approximation r_i = r - rhat.p_i differs from the exact distance by about k d^2 / (2R) = 2 pi (3^2)/(2e12) = 3e-11 rad at the reference range, times at most the sum of amplitudes (below 15)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01",
+        "ANT-PAT-03"
+      ],
+      "mathematicalDomain": "Any finite element positions (wavelengths), amplitudes >= 0, phases and angles; far field only (positions small against the observer distance).",
+      "testedDomain": "Six random configurations of 2 to 7 elements within 1.5 wavelengths of the origin, 36 directions, theta 1 to 179 deg, phi -180 to 180 deg.",
+      "limitations": [
+        "Far-field phase only: no element factor, mutual coupling or near field.",
+        "Identical element orientation assumed by the source (the factor multiplies one element pattern)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rectangularArrayPowerPattern",
+      "kind": "export",
+      "export": "rectangularArrayPowerPattern",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Array-factor power pattern of a uniform rectangular (planar) array of isotropic elements, relative to its peak",
+      "units": "dimensionless (1 at a main or grating lobe)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3 to 10.4.5",
+        "equation": null,
+        "refId": "staelin-6013",
+        "sourceException": "the printed equation 10.4.5 is the general sum; the closed form for a uniform rectangular grid follows by separating the double sum into two geometric sums, derived in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#rectangular-array-factor"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "rectangularArrayPowerPattern equals the exact-distance double sum over the rectangular grid",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: sum over elements of A exp(j (phase - k (r_i - R))) with the exact distance r_i to an observer at R = 1e12 wavelengths in mpmath at 40 digits (Staelin eq. 10.4.5 over every element of the grid, divided by (Nx Ny)^2); no far-field approximation and no closed form",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 against the double sum",
+        "justification": "the closed form and the exact-distance sum differ by the far-field phase error about 3e-11 rad times the element count (at most 48) at the reference range, and by double-precision cancellation below 1e-12"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "Nx, Ny integers >= 1, spacings > 0, any finite phase steps and angles; where sin(psi/2) is below 1e-12 the axis factor is 1.",
+      "testedDomain": "Nx 1 to 6, Ny 1 to 8, spacings 0.45 to 1.1 wavelengths, phase steps -1.1 to 0.9 rad, theta 1 to 179 deg, phi -180 to 180 deg (48 directions).",
+      "limitations": [
+        "Equal amplitudes and isotropic elements on a rectangular grid in the x-y plane; multiply by the element power pattern. Tapers and triangular grids are not covered.",
+        "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dipoleArrayPowerPattern",
+      "kind": "export",
+      "export": "dipoleArrayPowerPattern",
+      "module": "src/antenna/array-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power pattern of an array of identical z-oriented thin dipoles (Yagi-Uda pattern from caller-supplied element currents and positions) by pattern multiplication",
+      "units": "power relative to one half-wave dipole of unit current at broadside",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3 and 11.2",
+        "equation": "10.4.5 (array factor) times 11.2.7 (element factor)",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-arrays-an1.test.ts",
+          "testName": "dipoleArrayPowerPattern equals the element radiation integral times the exact-distance array sum (Yagi-like currents)",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-arrays-an1.py: |(k/2) sin(theta) integral of sin(k (h - |z|)) cos(k z cos(theta)) dz by scipy.integrate.quad|^2 times |exact-distance sum of eq. 10.4.5|^2 (mpmath, 40 digits); a five-element Yagi-like set (reflector, driven element, three directors on the x axis) and a three-element set",
+          "independent": true,
+          "describe": [
+            "antenna arrays batch AN1"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 times max(1, value)",
+        "justification": "as arrayFactor, plus quad converged to 1e-14 for the element factor"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-03"
+      ],
+      "mathematicalDomain": "Length > 0 wavelengths, element positions finite, amplitudes >= 0; theta 0 to 180 deg (null on the axis).",
+      "testedDomain": "Dipole length 0.45 and 0.5 wavelengths, two arrays of 3 and 5 elements, 28 directions.",
+      "limitations": [
+        "The currents are the caller's: no method-of-moments solve (ANT-PAT-03-MOM, Excluded), so the function does not predict the currents a real Yagi would have.",
+        "Pattern multiplication needs identical elements: one dipole length for every element.",
+        "Thin-wire sinusoidal current element factor only."
       ],
       "defects": []
     },

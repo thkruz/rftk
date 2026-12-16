@@ -3,8 +3,9 @@
  * correction between a reading and the signal when internal or input noise adds to it.
  *
  * Definitions. Occupied bandwidth: the width of the band that leaves a stated fraction of the total mean power outside it,
- * half below and half above (the usual definition leaves 1 %, a 99 % bandwidth; the ITU-R definition is not in the rftk
- * source library, so the definition is stated and derived in docs/validation/derivations.md#channel-measurements).
+ * half below and half above (the usual definition leaves 1 %, a 99 % bandwidth; the ITU-R definition, Radio Regulations No.
+ * 1.153, is reproduced in Recommendation ITU-R SM.328-12; see {@link xDbBandwidthHz} for its x dB bandwidth, section 1.8,
+ * and docs/validation/derivations.md#channel-measurements for the trace model).
  * Adjacent-channel power ratio (ACPR): the power in an adjacent channel divided by the power in the main channel
  * (Keysight AN 150 chapter 6, "Adjacent channel power", relative difference between main and adjacent channel power).
  * Noise addition: independent noise and signal powers add linearly, so a signal at the noise level reads 3.01 dB high
@@ -115,4 +116,47 @@ export function signalPowerFromReadingDbm(params: { readingDbm: number; noiseDbm
     throw new RftkDomainError(`readingDbm = ${params.readingDbm} must exceed noiseDbm = ${params.noiseDbm}`);
   }
   return 10 * Math.log10(10 ** (params.readingDbm / 10) - 10 ** (params.noiseDbm / 10));
+}
+
+/**
+ * x dB bandwidth (ITU-R SM.328-12 section 1.8) of a trace: the width of the band such that beyond its lower and upper
+ * limits every component is at least x dB below the 0 dB reference level. On a trace of cells of width `binSpacingHz`
+ * (uniform power density in a cell, as for {@link traceOccupiedBandwidthHz}) the band runs from the lower edge of the
+ * lowest cell to the upper edge of the highest cell whose reading is above reference - x, so a spectrum with several
+ * peaks is measured outermost to outermost and cells inside the band that fall below the threshold stay inside.
+ *
+ * The reference level is the caller's choice, as in SM.328-12: left out, it is the highest bin (x dBsd, the maximum power
+ * density); pass the unmodulated carrier power for x dBc, or the maximum peak power for x dBpp. A cell exactly x dB
+ * below the reference is outside (the band is bounded by components "at least x dB lower"). Readings must be power readings
+ * in the same noise bandwidth; log-detector noise bias is not corrected. The result is a whole number of bins, so it is
+ * within one bin spacing of the width of a smooth spectrum sampled at the cell centres.
+ */
+export function xDbBandwidthHz(params: {
+  binPowersDbm: readonly number[];
+  binSpacingHz: number;
+  xDb: number;
+  referenceDbm?: number | undefined;
+}): number {
+  const { binPowersDbm, binSpacingHz, xDb } = params;
+  requirePositive('binSpacingHz', binSpacingHz, 'Hz');
+  requirePositive('xDb', xDb, 'dB');
+  if (binPowersDbm.length === 0) throw new RftkDomainError('binPowersDbm must not be empty');
+  let peak = Number.NEGATIVE_INFINITY;
+  for (const p of binPowersDbm) {
+    requireFinite('binPowersDbm[]', p);
+    if (p > peak) peak = p;
+  }
+  const reference = params.referenceDbm ?? peak;
+  requireFinite('referenceDbm', reference);
+  const threshold = reference - xDb;
+  let first = -1;
+  let last = -1;
+  for (const [i, p] of binPowersDbm.entries()) {
+    if (p > threshold) {
+      if (first < 0) first = i;
+      last = i;
+    }
+  }
+  if (first < 0) throw new RftkDomainError(`no bin is above the threshold ${threshold} dBm (reference ${reference} dBm, x = ${xDb} dB)`);
+  return (last - first + 1) * binSpacingHz;
 }

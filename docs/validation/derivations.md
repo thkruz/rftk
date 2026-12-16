@@ -626,6 +626,8 @@ F.699 could not be downloaded; the F.699 values quoted above come from the earli
 
 Assumptions. A trace is bins of equal width w. Each reading is proportional to the power density at the bin (a reading is the power in one noise bandwidth, so the density is the reading over that bandwidth). The density is uniform inside a bin. Readings are true power (linear).
 
+Occupied bandwidth is defined in Recommendation ITU-R SM.328-12 (No. 1.153 of the Radio Regulations: mean powers below and above the limits are each a stated fraction, 0.5 percent for the usual 99 percent bandwidth); the related x dB bandwidth (SM.328-12 recommends 1.8) is implemented by `xDbBandwidthHz` and derived in its own section. The trace model below discretises the definition.
+
 Occupied bandwidth. Let P_i be the linear bin readings, W = sum P_i and C(x) the cumulative power at frequency x measured in bin widths from the lower edge of bin 0. Within bin i, C(i + u) = sum_{j<i} P_j + u P_i for 0 <= u <= 1, piecewise linear. For a percentage q, the occupied bandwidth is the width between x_lo and x_hi where C(x_lo) = (1 - q/100) W / 2 and C(x_hi) = W - (1 - q/100) W / 2: each tail holds half of the excluded fraction. OBW = (x_hi - x_lo) w. For a flat trace C is linear, so OBW = (q/100) N w exactly. For a Gaussian density with standard deviation sigma the continuum value is 2 sigma z with z the normal quantile at 1 - (1 - q/100)/2 (5.1517 sigma for 99 percent); the trace value differs by the bin discretisation only.
 
 Noise addition. Independent noise and signal add in mean power: P_read = P_S + P_N, so the reading in dB is 10 log10(10^(S/10) + 10^(N/10)). At S = N the reading is S + 10 log10(2) = S + 3.0103 dB. The inverse is P_S = P_read - P_N, in dB 10 log10(10^(R/10) - 10^(N/10)), undefined for R <= N.
@@ -792,6 +794,53 @@ the caller.
 lossless, matched, reciprocal three-port does not exist, so for `N > 2` this is a lower bound a practical divider cannot
 reach; for the Wilkinson divider with its isolation resistor the ideal matched case has `|S21|^2 = 1/2`.
 
+## rectangular-array-factor
+
+`src/antenna/array-general.ts`: `rectangularArrayPowerPattern`. Published starting point: MIT 6.013 (Staelin) section 10.4.3, equation 10.4.5,
+`F = sum_i I_i exp(-j k r_i)`; section 10.4.4, equation 10.4.10 for one line of equal elements.
+
+1. Far field: `r_i = r - rhat . p_i`, so up to the common `exp(-j k r)` the factor is `F = sum_i I_i exp(j k rhat . p_i)`, with
+   `rhat = (sin t cos p, sin t sin p, cos t)`.
+2. Elements at `p_mn = (m dx, n dy, 0)`, m = 0..Nx-1, n = 0..Ny-1, currents `I_mn = exp(j (m deltax + n deltay))` (equal amplitude,
+   progressive phase). The exponent separates, `F = [sum_m exp(j m psix)] [sum_n exp(j n psiy)]`, with `psix = deltax + k dx sin t cos p`
+   and `psiy = deltay + k dy sin t sin p`.
+3. Each factor is the geometric sum of 10.4.7 to 10.4.10: `|sum_{m=0}^{N-1} exp(j m psi)|^2 = sin^2(N psi / 2) / sin^2(psi / 2)`. Dividing
+   by `(Nx Ny)^2` (the value at a main lobe) gives the relative power pattern, the product of two linear-array ratios (10.4.11 per axis).
+   The ratio is set to 1 where `sin(psi / 2) = 0` (limit).
+4. Independent check: the test sums eq. 10.4.5 over every element with the exact distance `r_i` to an observer at 1e12 wavelengths
+   (mpmath, 40 digits), which does not use the far-field approximation of step 1 or the closed form of step 3.
+
+## fm-single-tone-improvement
+
+Eq. (1) of ITU Handbook on Satellite Communications (FSS) 4.1.1.1 gives s/n = (c/n) 3 f_tt^2 B_RF p w / (f2^3 - f1^3) for a test tone of r.m.s. deviation f_tt measured in the baseband band [f1, f2] (the f^2 weighting of the discriminator noise is the origin of the cubes: integral of f^2 from f1 to f2 is (f2^3 - f1^3)/3). For one tone of frequency f_m the output band is [0, f_m], so f2^3 - f1^3 = f_m^3. A sinusoidal tone of peak deviation beta f_m has r.m.s. deviation f_tt = beta f_m / sqrt 2, so f_tt^2 = beta^2 f_m^2 / 2. Carson's rule (eq. (4), with the peak deviation) gives B_RF = 2 (beta f_m + f_m) = 2 (beta + 1) f_m. Then s/n = (c/n) 3 (beta^2 f_m^2 / 2) 2 (beta + 1) f_m / f_m^3 = (c/n) 3 beta^2 (beta + 1) for p = w = 1. The test integrates the discriminator noise density N0 f^2 / C (Hz^2/Hz, one-sided N0, carrier power C) over [0, f_m] numerically, which is a separate route: signal (beta f_m)^2 / 2 divided by N0 f_m^3 / (3 C), with C / N = C / (N0 B_RF).
+
+## apsk-union-bound
+
+AWGN gives each real coordinate of the received point the variance sigma^2 = N0 / 2 (Gallager 6.450 ch. 7). For two points a_j, a_k at distance d the ML decision is the perpendicular bisector, and the noise component along the line joining them is N(0, sigma^2), so the probability that the observation lies beyond the bisector given a_j is Q((d / 2) / sigma) = Q(d / (2 sigma)) (section 8.3 for the binary case). Given symbol j the error event is the union over k != j of these half-plane events (section 8.4.1), so P(e | j) <= sum_{k != j} Q(d_jk / (2 sigma)) by the union bound, and with equiprobable symbols SER <= (1/M) sum_j sum_{k != j} Q(d_jk / (2 sigma)). With unit mean symbol energy sigma^2 = 1 / (2 Es/N0), so d / (2 sigma) = d sqrt(Es / N0 / 2). The test checks the bound against the exact SER, computed independently as (1 / 2 pi) times the integral over the angle of exp(-r(theta)^2 / (2 sigma^2)) around each point, r(theta) the distance to the nearest bisector along the ray (the Voronoi cell is convex and contains the point), averaged over points; that integral is first checked against the closed-form exact SER of QPSK and 16-QAM.
+
+## analyzer-averaging
+
+For noise power x ~ Exp(1) (a Rayleigh envelope squared), Var(x) = 1 and Var(ln x) = polygamma(1, 1) = pi^2 / 6 (DLMF 5.15.1 and 25.6.1), so the variance of a log-averaged measurement exceeds that of a power-averaged one by pi^2 / 6 = 1.645 for the same independent samples (Keysight 5966-4008E p. 20 prints 1.64). Averaging the power of N samples gives a relative standard deviation 1 / sqrt(N); in dB (10 / ln 10) times that, to first order in 1 / sqrt(N), where the mean of N exponentials is Gamma(N, 1/N) and the exact dB standard deviation is (10 / ln 10) sqrt(polygamma(1, N)), larger by about 1 / (4 N). The preamplifier displayed noise is kT0 B times the Friis system noise factor F_pre + (F_SA - 1) / G_pre (existing `cascadeNoiseFigureDb`) plus the detector bias (existing `detectorNoiseBiasDb`); AN 150 p. 78 approximates this in two limiting regimes. Named tests: `test/analyzer-averaging-an1.test.ts`.
+
+## x-db-bandwidth
+
+ITU-R SM.328-12 1.8 defines the x dB bandwidth as the width of a band such that beyond its lower and upper limits any discrete component or continuous spectral power density is at least x dB below the 0 dB reference level. The Recommendation does not say how a sampled trace is evaluated. rftk uses the trace model of `traceOccupiedBandwidthHz` (a uniform power density in each cell): the smallest band of whole cells beyond which no cell is above reference - x, so the band runs from the lower edge of the lowest to the upper edge of the highest cell above the threshold and a spectrum with several peaks is measured outermost to outermost. Because the definition says "beyond its limits", the limits are the outermost components above the threshold, not the first crossing. A cell exactly x dB below the reference is outside ("at least x dB lower"). The reference level (x dBsd, x dBc, x dBpp) is a caller choice. Named tests: `test/x-db-bandwidth-an1.test.ts`.
+
+## am-dsb-sc-powers
+
+For s(t) = (A + m(t)) cos(2 pi fc t) with a zero-mean message and fc far above its bandwidth, the mean of s^2 is (A^2 + <m^2>) / 2 (the cross term 2 A m cos^2 averages to zero) and the carrier and sidebands are orthogonal, so the powers add; across a load R the mean power is divided by R (Stanford EE 179 lecture 6 p. 20). The tone m = mu A cos wm t has two sidebands of amplitude mu A / 2 each, 20 log10(mu / 2) relative to the carrier. The envelope is |A + m(t)|, so the peak envelope power is (A + m_max)^2 / (2 R) while A + m >= 0, and for DSB-SC the envelope is |m(t)| with mean power <m^2> / (2 R) and PEP max|m|^2 / (2 R). The sampled-waveform reference averages s^2 over whole periods. Named tests: `test/analog-am-an1.test.ts`.
+
+## analog-demodulator-output-snr
+
+Supporting derivation for the published relations of Mesiya chapter 7 and Couch 7-37 (the rows cite the publication; this section shows the factor-of-2 bookkeeping). Convention: gamma = P_r / (N0 W), P_r the received modulated power including any carrier, N0 the one-sided noise density (two-sided N0 / 2), W the one-sided message bandwidth. A product detector multiplies by 2 cos(2 pi fc t) and low-passes.
+
+DSB-SC. s = A m cos(2 pi fc t) with <m^2> = Ps. P_r = A^2 Ps / 2. Predetection band fc +- W is 2W wide, so the noise power there is (N0 / 2)(4W) = 2 N0 W. Write the noise as n_c cos - n_s sin with <n_c^2> = 2 N0 W. The detector output is A m + n_c: signal A^2 Ps, noise 2 N0 W. Equivalently, multiplying by 2 cos shifts the band-pass PSD down and up and adds the two images, so the output PSD is N0 / 2 + N0 / 2 = N0 over |f| < W, integral 2 N0 W. S/N = A^2 Ps / (2 N0 W) = P_r / (N0 W) = gamma. Each channel gets N0 / 2 from both sidebands, so the 2 in the noise cancels the 1/2 in P_r.
+
+SSB (upper). s = (A/2)(m cos - m^ sin), P_r = <s^2> = (A^2 / 4)(Ps / 2 + Ps / 2) = A^2 Ps / 4, because the Hilbert transform preserves power and the cos and sin terms are uncorrelated. The band fc to fc + W holds noise (N0 / 2)(2W) = N0 W. The output is (A / 2) m + n_c with the 2 cos product detector: signal A^2 Ps / 4, and the output PSD is N0 / 2 from the single image on each side of f = 0, so N0 W after integration over |f| < W. S/N = A^2 Ps / (4 N0 W) = P_r / (N0 W) = gamma.
+
+AM. s = A (1 + m_n) cos(2 pi fc t) with <m_n> = 0. P_r = (A^2 + A^2 <m_n^2>) / 2. The detector output after DC removal is A m_n + n_c: signal A^2 <m_n^2>, noise 2 N0 W as for DSB-SC. S/N = A^2 <m_n^2> / (2 N0 W) = [<m_n^2> / (1 + <m_n^2>)] P_r / (N0 W) = eta gamma, eta = amPowerEfficiency (tone: mu^2 / (2 + mu^2)). With mean-square message 0.08 (mu = 0.4): eta = 0.08 / 1.08 = 2/27 = 0.0741, -11.303 dB, matching Couch 7-37.
+
+Limits. Ideal filters, white Gaussian noise, ideal phase lock. Envelope detection matches coherent detection only when the carrier amplitude is much larger than the noise envelope (above threshold); below it the output S/N falls faster than linearly (threshold effect, not modelled). Converting an RF S/N measured in bandwidth B_RF: multiply by B_RF / W. The reference script `validation/reference/analog-snr-an1.py` does not use these results: it builds the waveforms, filters them and integrates the demodulated noise PSD numerically.
 ## tdoa-fdoa-forward-model
 
 Rows: `emitterRangeM`, `rangeDifferenceM`, `tdoaS`, `emitterRangeRateMPerS`, `rangeRateDifferenceMPerS`, `fdoaHz`. Published
