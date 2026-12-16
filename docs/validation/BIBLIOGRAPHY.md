@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-90 entries.
+91 entries.
 
 ## itu-r-p1510-1
 
@@ -308,8 +308,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 1: equivalent Earth radius 8 500 km when no other information is available
   - section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text: smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance
   - section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25): Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction
+  - sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129): rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend
 - Notes: Equations read from the rendered pages of the library PDF.
-- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`
+- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`
 
 ## itu-r-p618-14
 
@@ -326,8 +327,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3: sky noise temperature
   - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
   - section 2.2.1.3 equations (19)-(26); section 2.2.4.1 equations (27)-(36); section 2.2.4.2 equations (37)-(41); section 8: rain frequency scaling, site diversity outage probability and gain, non-GSO exceedance sum
+  - section 2.4.3, eq. (57)-(64): shallow-fade scintillation interpolation (printed pages 21 and 22 rendered and read; sentence under eq 57 cites eq 56 for nu, eq 55 defines it)
 - Notes: Section 2.2.4 and 2.2.1.3 equations read from the rendered pages of the library PDF.
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `scintillationShallowFadeP618`, `P618_SHALLOW_UPPER_ELEVATION_DEG`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -342,7 +344,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 1: line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
   - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2: statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
 
 ## itu-r-p835-6
 
@@ -1014,7 +1017,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - section 2, eq. (3): effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m
-- Rows: `effectiveEarthRadiusM`
+  - section 4.2 to 4.3, eq. (5)-(14): visibility of a space station and apparent elevation angle: eq 9 refraction fit, eq 10 and 11 visibility, eq 13 and 14 explicit apparent elevation
+- Rows: `effectiveEarthRadiusM`, `refractionCorrectionP834`, `minimumVisibleElevationP834`, `apparentElevationP834`, `P834_ALTITUDE_RANGE_KM`, `P834_MAX_ELEVATION_DEG`, `P834_EARTH_RADIUS_KM`
 
 ## itu-r-p2001-6
 
@@ -1260,8 +1264,22 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
+  - section 3.5.2.2 eq. (7)-(8); section 5.1 eq. (14)-(16); section 5.2.2 eq. (20)-(21), (23): higher-order F2 mode basic MUF beyond d_max, equivalent plane-mirror reflection height of F2 modes, D-layer absorption loss
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
-- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`
+
+## itu-r-p2145-0
+
+- Title: Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.2145-0 (08/2022)
+- Year: 2022
+- URL: https://www.itu.int/rec/R-REC-P.2145/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5: map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)
+- Rows: `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
 
 ## marki-mm1a-0622hpsm-2
 

@@ -11948,6 +11948,298 @@
       "defects": []
     },
     {
+      "id": "oxygenStatisticalAttenuationP676Annex2",
+      "kind": "export",
+      "export": "oxygenStatisticalAttenuationP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Oxygen slant-path attenuation exceeded for p % of the time: gamma_o at the mean surface conditions times h_o at the p-exceedance conditions over sin(theta)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 1.2 Slant path statistical oxygen gaseous attenuation prediction method",
+        "equation": "eq 32 to 34",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); gamma_o, h_o, A_o zenith and A_o of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; gamma_o to 1.2e-14, h_o-dependent outputs to the workbook's own 1.7e-10",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies",
+          "class": "analytical",
+          "origin": "40-digit mpmath reading the Part 1 data file and interpolating linearly in frequency, 72 seeded cases incl. 118.75 GHz and the band edges (script validation/reference/p676-annex2-statistical.py); the oxygen attenuation is checked as library gamma_o times the reference h_o",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)",
+          "class": "analytical",
+          "origin": "Contract of eq 32 and 34: changing the exceedance temperature must leave gamma_o unchanged and move h_o",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2: 1 to 350 GHz, 5 to 90 degrees",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13 annual (case 1) and monthly K_V, A_w; rel 1e-9 for the h_o-dependent monthly outputs (h_o, A_o, A_gas)",
+        "justification": "Case 1 agrees with the sheet to its 15-digit print: observed worst relative errors 3e-16 h_o, 8e-15 K_V and A_w, 1.3e-14 gamma_o, 1.5e-14 A_o, 1.2e-14 A_gas, bound 1e-13. In case 2 the sheet's own h_o differs from a_o + b_o T + c_o P + d_o rho evaluated on the inputs and coefficients printed in the same row by up to 1.7e-10 (56 of 77 rows exceed 1e-14) and the library value differs from the sheet by exactly that, so 1e-9 is the next decade above the workbook-internal inconsistency; its cause (suspected single-precision storage of the map-derived inputs) is not observed. The 40-digit reference agrees to 1e-13."
+      },
+      "gaps": [
+        "The mean and p-exceedance surface values are caller inputs; P.2145-0 supplies them as maps (surfaceMeanP2145, surfaceStatisticP2145) or the caller supplies local statistics. The height of the site (local data or P.1511) is not derived inside rftk."
+      ],
+      "deps": [
+        "specificGasAttenuationP676"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees; mean and p-exceedance surface pressure, temperature and water vapour density as inputs (P.2145-0 maps or local data); no restriction on p because the p-values are inputs",
+      "testedDomain": "ValEx: 154 rows (77 annual, 77 monthly), 14.5 to 94 GHz, elevations 20 to 90 degrees, p 0.01 to 10 %; reference: 72 frequencies across 1 to 350 GHz and 5 to 90 degrees.",
+      "limitations": [
+        "gamma_o is the library's line-by-line oxygen attenuation (eq 30); the reference does not recompute it, so the zenith oxygen value is checked against the published gamma_o only through the ValEx rows (1.3e-14).",
+        "The ValEx monthly h_o disagrees with its own printed inputs by up to 1.7e-10 (see tolerance); the bound there is the workbook's, not a looser library result.",
+        "The sheet has no rows above 94 GHz or below 20 degrees elevation; the 72 reference cases cover the whole domain for h_o only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "waterVapourStatisticalAttenuationP676Annex2",
+      "kind": "export",
+      "export": "waterVapourStatisticalAttenuationP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Water vapour slant-path attenuation exceeded for p % of the time: K_V at the mean surface conditions times the integrated water vapour V_s(p) over sin(theta)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 2.3 Slant path statistical water vapour gaseous attenuation prediction method",
+        "equation": "eq 40 and 41",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); K_V, A_w zenith and A_w of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; K_V, A_w zenith and A_w to 8e-15",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies",
+          "class": "analytical",
+          "origin": "40-digit mpmath reading the Part 2 data file and interpolating linearly in frequency, 72 seeded cases (script validation/reference/p676-annex2-statistical.py)",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)",
+          "class": "analytical",
+          "origin": "Contract of eq 41: K_V moves with the mean temperature; A_w zenith equals K_V times V_s(p)",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2: 1 to 350 GHz, 5 to 90 degrees; V_s(p) >= 0",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13",
+        "justification": "Observed worst relative error 8e-15 over the 154 ValEx rows (annual and monthly) and 1e-13 or better against the 40-digit reference; the sheet prints 15 significant digits."
+      },
+      "gaps": [
+        "The mean surface values and V_s(p) are caller inputs (P.2145-0 maps or local data)."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees, V_s(p) >= 0 kg/m2; the Part 2 coefficients are used as published (embedded in WATER_VAPOUR_KV_COEFFICIENTS, 699 rows)",
+      "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, V_s(p) 1.2 to 76 kg/m2; reference: 72 frequencies across 1 to 350 GHz.",
+      "limitations": [
+        "The Weibull approximation of section 2.4 (eq 42 and 43) is a separate method and is not implemented (matrix row PROP-GAS-MISS-03)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "slantPathGasAttenuationStatisticalP676Annex2",
+      "kind": "export",
+      "export": "slantPathGasAttenuationStatisticalP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Total (oxygen plus water vapour) slant-path gaseous attenuation exceeded for p % of the time, Annex 2 statistical method",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 sections 1.2 and 2.3 (total A_gas = A_o + A_w)",
+        "equation": "eq 32 to 34 and 40 to 41",
+        "refId": "itu-r-p676-13"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 1 (annual), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case1.json (row 24 agrees with Rev8.3.0); A_gas of every row",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.676-13 A_Gas_A2_STAT case 2 (monthly), 77 rows in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-stat-case2.json; A_gas within the workbook's h_o inconsistency",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-statistical.test.ts",
+          "testName": "rejects frequency, elevation and surface values outside the method",
+          "class": "analytical",
+          "origin": "Domain of Annex 2",
+          "independent": true,
+          "describe": [
+            "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13 annual (case 1) and monthly K_V, A_w; rel 1e-9 for the h_o-dependent monthly outputs (h_o, A_o, A_gas)",
+        "justification": "Case 1 agrees with the sheet to its 15-digit print: observed worst relative errors 3e-16 h_o, 8e-15 K_V and A_w, 1.3e-14 gamma_o, 1.5e-14 A_o, 1.2e-14 A_gas, bound 1e-13. In case 2 the sheet's own h_o differs from a_o + b_o T + c_o P + d_o rho evaluated on the inputs and coefficients printed in the same row by up to 1.7e-10 (56 of 77 rows exceed 1e-14) and the library value differs from the sheet by exactly that, so 1e-9 is the next decade above the workbook-internal inconsistency; its cause (suspected single-precision storage of the map-derived inputs) is not observed. The 40-digit reference agrees to 1e-13."
+      },
+      "gaps": [],
+      "deps": [
+        "oxygenStatisticalAttenuationP676Annex2",
+        "waterVapourStatisticalAttenuationP676Annex2"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees",
+      "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, elevations 20 to 90 degrees.",
+      "limitations": [
+        "Sum of the two verified terms; the sheet's A_gas column is the sum. Section 2.4 Weibull is not included."
+      ],
+      "defects": []
+    },
+    {
+      "id": "PROP-GAS-MISS-03",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Weibull approximation of statistical water vapour attenuation",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.676-13",
+        "revision": "P.676-13",
+        "section": "Annex 2 section 2.4 Weibull approximation to the slant path statistical water vapour gaseous attenuation",
+        "equation": "eq 42 and 43"
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Needs the P.2145-0 Weibull maps (lambdaV.TXT, kV.TXT in Weibull_Annual.zip) and the ValEx sheets A_Gas_A2_Weib and P.2145 case 2 (fixture validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-weibull.json holds 11 rows). Eq 42 itself is closed form; open: whether P.2145-0 section 2.2 step e height scaling applies to the shape parameter k_V (dimensionless) and which scale height (vsch) applies to lambda_V is not stated for the Weibull maps."
+      ],
+      "deps": [
+        "surfaceMeanP2145"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "proposal": "(missing) P.676-13 Annex 2 section 2.4 Weibull approximation (A_Gas_A2_Weib)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
+    },
+    {
       "id": "specificGasAttenuationP676",
       "kind": "export",
       "export": "specificGasAttenuationP676",
@@ -14740,38 +15032,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-GAS-MISS-02",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Statistical gas attenuation for % time",
-      "units": null,
-      "source": {
-        "publication": "P.676-13 Annex 2 section 2; P.2145 maps",
-        "revision": "P.676-13",
-        "section": "Annex 2",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Needs P.2145-0 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT) and the P.676-13 Annex 2 section 2 statistical method, which is not implemented.",
-        "Map side prepared: ccdfMapValueP840 (generic over any CCDF map set) and gridValueBilinearP1144 already give steps b, c, g and h of P.2145-0 section 2.1. Open: the height scaling of steps d to f (equations printed as images in the PDF, with per-variable scale-height maps and the Z_ground map from the P.2145-0 supplement) and the P.1511 site height; the P_, RHO_, T_, V_ annual and monthly maps are nested ZIPs of the supplement, 14 archives of about 160 MB."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-GAS-MISS-02"
-      ],
-      "proposal": "(missing) P.676-13 Annex 2 statistical (A_Gas_A2_STAT, A_Gas_A2_Weib)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
-    },
-    {
       "id": "hopElevationAngleDegP533",
       "kind": "export",
       "export": "hopElevationAngleDegP533",
@@ -15151,6 +15411,17 @@
           "class": "analytical",
           "origin": "Contract.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Contract of the optional dMaxLimitKm parameter (caller limit equal to or above d_max leaves the value unchanged; a lower limit becomes the d_max used).",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -15167,7 +15438,7 @@
       "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6 MHz",
       "limitations": [
         "Equations 3 to 6 rest on an independent transcription plus the polynomial limits; the sine argument of equation 6 is taken in radians (7.854 = 5 pi / 2, 1.9635 = 5 pi / 8).",
-        "The cap d_max <= 4000 km for the basic MUF and higher-order mode scaling (equations 7 and 8) are the caller's.",
+        "The 4 000 km cap on d_max for the basic MUF is applied through the optional dMaxLimitKm parameter (P533_BASIC_MUF_DMAX_CAP_KM); higher-order mode scaling is higherOrderF2BasicMufP533.",
         "foF2, foE, M(3000)F2 and f_H come from P.1239 and a field model, which are not in rftk."
       ]
     },
@@ -15343,15 +15614,369 @@
       "limitations": []
     },
     {
+      "id": "f2MirrorHeightHopKmP533",
+      "kind": "export",
+      "export": "f2MirrorHeightHopKmP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Equivalent plane-mirror reflection height h_r of an F2 mode (with H and dM)",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(14), (15), (16)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription in all three printed cases (45 seeded cases plus the 800 km cap)",
+          "describe": [
+            "ITU-R P.533-14 F2 mirror height (equations 14 to 16)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on h_r and H, 1e-14 absolute on dM",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foF2, foE, M(3000)F2 > 0 with M + dM > 0; any R12; hop length >= 0; f > 0",
+      "testedDomain": "foE 1.5 to 4 MHz, x = foF2/foE 1.2 to 6, M(3000)F2 2.4 to 4.2, R12 0 to 150, x_r 0.3 to 4.5, d 100 to 4000 km; 15 cases per case a, b, c, 1 case at the 800 km cap",
+      "limitations": [
+        "Evaluated at one control point; for paths beyond d_max the Recommendation takes the mean over the control points of Table 1c), which is the caller's.",
+        "Equation 14 is printed for x_r >= 1, equation 15 for x_r < 1 (both for x > 3.33) and equation 16 for x <= 3.33, so the cases are exhaustive and the function selects by those tests.",
+        "The printed text has no lower bound on h_r. The SG3 reference code (P.533-12 era, MUFBasic.c and the field-strength files) does not implement equations 14 to 16 at all and uses equation 2 (1490/M - 176, at most 500 km) everywhere, so it is not a reference for this row.",
+        "foF2, foE, M(3000)F2 and R12 come from P.1239 and a field model, not rftk."
+      ]
+    },
+    {
+      "id": "higherOrderF2BasicMufP533",
+      "kind": "export",
+      "export": "higherOrderF2BasicMufP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Basic MUF of an n-hop F2 mode on a path longer than d_max at one control point",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.2.2 Higher-order modes, paths longer than d_max",
+        "equation": "(7), (8)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription (25 seeded cases, D 4 000 to 9 000 km, n0 to n0 + 3 hops)",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [
+        "Readings (1) and (2) are unconfirmed against a second source; the SG3 code (P.533-12) differs from the -14 text (see the matrix row PROP-HF-02-b), so there is no published test value to settle them. Owner decision needed to upgrade to Verified."
+      ],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
+      "limitations": [
+        "Two readings of the text are used and tested only against a script that makes the same readings: (1) \"d_max is restricted to 4 000 km for the basic MUF\" is taken as replacing d_max by min(d_max, 4000) in equations 3 and 4, and n0 F2(d_max) MUF is equation 3 at hop length d_max; (2) the ratio Mn/Mn0 uses the unrestricted d_max (\"can be larger than 4 000 km\"), and the value is formed at each control point (equation 7) before the lower of the two is taken.",
+        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0."
+      ]
+    },
+    {
+      "id": "diurnalAbsorptionFactorP533",
+      "kind": "export",
+      "export": "diurnalAbsorptionFactorP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Diurnal absorption factor F(chi) = cos^p(0.881 chi), at least 0.02",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(21)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 21 floor of 0.02 and the exponent: hand values",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "published",
+          "origin": "Hand evaluation of the printed formula (cos 0 = 1, the 0.02 floor, cos^2 at 60 degrees).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 20 sum matches the 40-digit transcription (20 seeded cases, 1 to 6 penetration points, chi up to 125 deg)",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact at chi = 0 and at the floor; 1e-12 relative against the 40-digit script",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "0 <= chi <= 102 deg (the Recommendation caps chi at 102), any finite p",
+      "testedDomain": "chi 0 to 102 deg, p 0.5 to 1.5",
+      "limitations": [
+        "The exponent p comes from Figure 3 (modified magnetic dip and month); the chart is not in rftk."
+      ]
+    },
+    {
+      "id": "longitudinalGyrofrequencyMHzP533",
+      "kind": "export",
+      "export": "longitudinalGyrofrequencyMHzP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Longitudinal gyrofrequency f_L = |f_H sin I| at 100 km",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(23)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 23: f_L = |f_H sin I|, 0 at the dip equator and f_H at the poles",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "published",
+          "origin": "Hand values: sin 0 = 0, sin 90 = 1, sin 30 = 0.5.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 absolute",
+        "justification": "one multiplication and one sine in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f_H > 0, dip in [-90, 90] deg",
+      "testedDomain": "dip 0, 30, -90 deg",
+      "limitations": [
+        "A one-line closed form checked at three hand values; f_H and the dip come from a geomagnetic field model, not rftk."
+      ]
+    },
+    {
+      "id": "absorptionLossDbP533",
+      "kind": "export",
+      "export": "absorptionLossDbP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "D-layer absorption loss L_i of an n-hop mode",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(20), (21), (22)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 20 sum matches the 40-digit transcription (20 seeded cases, 1 to 6 penetration points, chi up to 125 deg)",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, 0 <= i < 90 deg, AT_noon and phi_n >= 0, f + f_L > 0, at least one penetration point",
+      "testedDomain": "f 3 to 28 MHz, i 0 to 80 deg, R12 0 to 150, 1 to 6 points, AT 40 to 360, p 0.5 to 1.5, chi up to 125 deg (capped at 102 as printed)",
+      "limitations": [
+        "AT_jnoon (Figure 1), phi_n (Figure 2) and p (Figure 3) are charts and are inputs of each penetration point; the penetration-point positions (300 km reflection, 90 km penetration height, two per hop), the solar zenith angles and f_Lj are the caller's.",
+        "Equation 20 sums over penetration points with f_Lj inside the sum. The SG3 code (P.533-12) instead averages f_L over the control points, multiplies by (n+1) and uses its own control-point or penetration-point switch; it was not used as an oracle."
+      ]
+    },
+    {
+      "id": "P533_BASIC_MUF_DMAX_CAP_KM",
+      "kind": "export",
+      "export": "P533_BASIC_MUF_DMAX_CAP_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on d_max for the basic MUF",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "text after (6): \"dmax is restricted to be no greater than 4 000 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "4000",
+      "limitations": []
+    },
+    {
+      "id": "P533_F2_MIRROR_HEIGHT_CAP_KM",
+      "kind": "export",
+      "export": "P533_F2_MIRROR_HEIGHT_CAP_KM",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on the F2 mirror height in equations 14 to 16",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(14), (15), (16): \"or 800 km, whichever is the smaller\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription in all three printed cases (45 seeded cases plus the 800 km cap)",
+          "describe": [
+            "ITU-R P.533-14 F2 mirror height (equations 14 to 16)"
+          ],
+          "class": "published",
+          "origin": "Printed constant; the case at the cap is in the reference file.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "800",
+      "limitations": []
+    },
+    {
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Remaining analytical HF pieces: F2 mirror height of equation 14 onward, higher-order mode scaling, absorption, P.368 ground wave",
+      "quantity": "Remaining analytical HF pieces: P.368 ground wave, above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
         "revision": "P.533-14",
-        "section": "5.2.2, 3.5.2, 5.1; P.368-10",
+        "section": "5.2.2; P.368-10",
         "equation": ""
       },
       "status": "Missing",
@@ -15361,13 +15986,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Closed-form MUF geometry, E screening and decile probability are Verified. Not done: equations 7 and 8 (higher-order mode scaling, trivial but needs control-point logic), equation 14 onward (F2 mirror height, long piecewise polynomial set), equations 15 to 21 (D-layer absorption needs the P.533 Figure 1 absorption factor and solar zenith angle), and P.368-10 ground wave (the text defers to the GRWAVE program; the library copy gives no closed form)."
+        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Implemented pending two readings).",
+        "Not done: P.368-10 ground wave (the text defers to the GRWAVE program; no closed form). Proposal for the owner: Excluded (GRWAVE numerical method). Equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf (continued)",
+      "proposal": "propagation/hf (continued); P.368 ground wave: Excluded (GRWAVE numerical method), owner decision",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -15800,15 +16426,559 @@
       ]
     },
     {
+      "id": "roundedObstacleDiffractionLoss",
+      "kind": "export",
+      "export": "roundedObstacleDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Single rounded obstacle diffraction loss A = J(nu) + T(m,n)",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.2 Single rounded obstacle",
+        "equation": "(32) to (36)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 32 to 36 match the independent evaluation of the printed formulas",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "a zero radius gives the knife-edge loss",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "R >= 0, positive distances and wavelength, any real h; as printed T is meant for obstructions with positive nu",
+      "testedDomain": "7 cases: h -5 to 80, d 1 to 20 km, lambda 0.03 to 3, R 1e-3 to 800 (both branches of equation 34)",
+      "limitations": [
+        "Equation 34a/34b branch on m n = 4 is evaluated as printed; the two branches are not required to join continuously.",
+        "Radius of curvature is a caller input (equations 37 and 38 give it from a profile)."
+      ]
+    },
+    {
+      "id": "obstacleRadiusOfCurvature",
+      "kind": "export",
+      "export": "obstacleRadiusOfCurvature",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Median obstacle radius of curvature r = (1/N) sum x_i^2 / 2 y_i",
+      "units": "length unit",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.2 Single rounded obstacle",
+        "equation": "(37), (38)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equation 38 median radius matches the independent mean of x^2 / 2y",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "closed-form average, double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "y_i > 0 any finite x_i",
+      "testedDomain": "one 4-sample set",
+      "limitations": [
+        "The Recommendation calls the mean the median radius; it prints a mean and the function computes it."
+      ]
+    },
+    {
+      "id": "doubleKnifeEdgeSimilarLoss",
+      "kind": "export",
+      "export": "doubleKnifeEdgeSimilarLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double isolated edges of similar loss L = L1 + L2 + Lc",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.3 Double isolated edges",
+        "equation": "(39), (40)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 39 and 40 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 double isolated edges (section 4.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "a, b, c, lambda > 0, finite edge heights; Lc is valid when L1 and L2 exceed about 15 dB (flagged in the result)",
+      "testedDomain": "5 geometries, a/b/c 1 to 20 km, h 15 to 120",
+      "limitations": [
+        "h1' and h2' are derived from the edge heights above the direct path by similar triangles; the Recommendation draws them in Figure 11 without printing the relation.",
+        "Equation 39 is outside its stated validity when L1 or L2 is below about 15 dB; the result carries lcValid."
+      ]
+    },
+    {
+      "id": "doubleKnifeEdgeDominantLoss",
+      "kind": "export",
+      "export": "doubleKnifeEdgeDominantLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double isolated edges, one predominant: L = L1 + L2 - Tc",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.3 Double isolated edges",
+        "equation": "(41) to (43)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 41 to 43 match the independent evaluation, including the mirrored main edge",
+          "describe": [
+            "ITU-R P.526-16 double isolated edges (section 4.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "a, b, c, lambda > 0, h1 > 0, h2 > 0 (q/p raised to 2p)",
+      "testedDomain": "5 geometries, main edge 1 and 2, h 15 to 120",
+      "limitations": [
+        "Main edge is chosen by the larger h/r with r the first Fresnel radius; when it is edge 2 the geometry is mirrored. The Recommendation prints equations 41 to 42c for edge 1 as the main edge only.",
+        "h2' is derived by similar triangles from the sub-path M to Rx."
+      ]
+    },
+    {
+      "id": "cascadedCylinderCorrectionFactor",
+      "kind": "export",
+      "export": "cascadedCylinderCorrectionFactor",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Spreading correction C_N for cascaded cylinders",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders",
+        "equation": "(46) to (48)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 46 to 48 match the independent evaluation and a single cylinder gives 1",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "two cylinders over consecutive spans 2, 3 and 5 give sqrt(3 (2+3+5) / ((2+3)(3+5))) = sqrt(0.75), in either direction (owner-approved reading of equation 47)",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Hand evaluation of equations 46 to 48 for spans 2, 3, 5 (Pa = 300, Pb = 400).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "s1, s2 > 0 per cylinder",
+      "testedDomain": "3 cylinder sets",
+      "limitations": [
+        "Equation 47 prints a bare s1 outside the product. Owner-approved geometric interpretation (2026-12-16): both bare s_1 terms are (s_1)_1, the first path segment (Figure 13); the printed equation omits the index and dimensional analysis alone does not settle it. Checked by hand values (spans 2, 3, 5 give sqrt(0.75) in either direction) and by the independent script."
+      ]
+    },
+    {
+      "id": "cascadedCylinderDiffractionLoss",
+      "kind": "export",
+      "export": "cascadedCylinderDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Multiple-cylinder diffraction loss L_d",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders",
+        "equation": "(45)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equation 45 sums the terms and subtracts 20 log10 C_N",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-10 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as cascadedCylinderCorrectionFactor",
+      "testedDomain": "one 3-cylinder set",
+      "limitations": [
+        "The stretched-string selection of equation 44 and the grouping of string points are not implemented; the caller supplies cylinders and sub-path losses.",
+        "Depends on the owner-approved equation 47 reading of cascadedCylinderCorrectionFactor (2026-12-16)."
+      ]
+    },
+    {
+      "id": "cylinderParameters",
+      "kind": "export",
+      "export": "cylinderParameters",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cylinder parameters (vertex, s1, s2, h, radius) of one obstruction",
+      "units": "m (lengths), rad (theta)",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 and Annex 1 Attachment 1",
+        "equation": "(107) to (123)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 107 to 123 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative on R, 1e-9 m on h",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "dwx, dyz, dwz > 0; theta != 0 for multi-point obstructions; approximations are valid within about 5 degrees of horizontal (printed)",
+      "testedDomain": "3 obstructions (single point, two multi-point, one with theta ae < dxy not exercised)",
+      "limitations": [
+        "Equation 112b (theta ae < dxy) is implemented but not exercised by a test case.",
+        "Valid for rays within about 5 degrees of the horizontal, as the Recommendation states."
+      ]
+    },
+    {
+      "id": "subPathDiffractionLoss",
+      "kind": "export",
+      "export": "subPathDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Sub-path diffraction loss L'' of a LoS section",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "Annex 1 Attachment 2 Sub-path diffraction losses",
+        "equation": "(124) to (129)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 124 to 129 sub-path loss match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "p, q within the interior samples, positive Earth radius and wavelength",
+      "testedDomain": "5 profiles including p = q (0 dB) and a flat path",
+      "limitations": [
+        "The selection of p and q (step 2 of the Attachment) is a caller input."
+      ]
+    },
+    {
+      "id": "slantPathEffectivePlaneEarthLossDb",
+      "kind": "export",
+      "export": "slantPathEffectivePlaneEarthLossDb",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective plane-Earth obstruction loss Le of a slant path",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6.2 Effective plane-Earth model",
+        "equation": "(67)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 67 and 68 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "positive angles, path length and wavelength",
+      "testedDomain": "6 geometries, alpha1 0.002 to 0.5 rad, d 4e4 m to 1e9 m",
+      "limitations": [
+        "The terrain raising by R(1/pi) and the tangent-ray construction of Figure 16 are caller inputs."
+      ]
+    },
+    {
+      "id": "slantPathEffectivePlaneEarthLossApproxDb",
+      "kind": "export",
+      "export": "slantPathEffectivePlaneEarthLossApproxDb",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Long-path approximation of Le with h = alpha2 d",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6.2 Effective plane-Earth model",
+        "equation": "(68)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 67 and 68 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "positive angle, height and wavelength",
+      "testedDomain": "3 cases",
+      "limitations": [
+        "An approximation printed by the Recommendation; no bound on its distance from equation 67 is claimed."
+      ]
+    },
+    {
+      "id": "slantPathDiffractionLoss",
+      "kind": "export",
+      "export": "slantPathDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Complete slant-path diffraction loss Leb",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6 Method for a general Earth-space slant path",
+        "equation": "(26), (31), (67) to (70)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 69 and 70 blend and the nu <= -0.78 zero rule match the independent evaluation (Le up to 96 dB)",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as printed for Le <= 96 dB (kb <= 1); above that kb is not bounded as printed",
+      "testedDomain": "4 geometries with kb 0.6 to 0.97 and one nu <= -0.78 zero case",
+      "limitations": [
+        "Equation 70 is printed as max((Le-26)/70, 0) with no upper bound, so kb > 1 for Le > 96 dB and the blend can go negative (checked: Le 167 dB gives -125 dB). It is implemented as printed; the printed form looks like a likely omission of a minimum with 1, but that is not stated, so the domain is limited to kb <= 1."
+      ]
+    },
+    {
       "id": "PROP-MISS-DIFF-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Other P.526-16 obstacle models: rounded obstacle (4.2), double edges (4.3), multiple cylinders (4.4), Earth-space slant path (4.6), equations 27 to 29",
+      "quantity": "Remaining P.526-16 section 4.4 selection steps: stretched-string identification (equation 44) and grouping of string points into obstructions",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
         "revision": "P.526-16",
-        "section": "4.2 to 4.4, 4.6",
+        "section": "4.4 (equation 44)",
         "equation": ""
       },
       "status": "Missing",
@@ -15818,7 +16988,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Knife edge (4.1), Bullington and delta-Bullington (4.5) are Verified. The rounded obstacle, double isolated edges, multiple cylinders and slant-path method remain to be implemented."
+        "Rounded obstacle, double edges, cylinder building blocks and the slant path (4.6) are implemented. The stretched-string selection and obstruction grouping rules are not (not required by the equations; caller supplies string points)."
       ],
       "deps": [],
       "auditRows": [
@@ -16646,37 +17816,6 @@
         "PROP-RAIN-MISS-01"
       ],
       "proposal": "P.618-14 section 8 orbit statistics",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
-    },
-    {
-      "id": "PROP-SCINT-MISS-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Shallow fading (P.618-14 section 2.4.3)",
-      "units": null,
-      "source": {
-        "publication": "P.618-14 2.4.3",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Deep fading (scintillationDeepFadeP618), total attenuation and XPD are now exports. Shallow fading is deferred: its equations are garbled in the available PDF text, it needs the P.834 elevation correction which rftk does not have, and the g(x) derivative would be reconstructed from the workbook sheet. Needs the typeset P.618-14 section 2.4.3 pages and P.834-10."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-SCINT-MISS-01"
-      ],
-      "proposal": "(missing) P.618-14 2.4.3 shallow fading, with P.834 apparent elevation",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -21552,6 +22691,447 @@
       "defects": []
     },
     {
+      "id": "scintillationShallowFadeP618",
+      "kind": "export",
+      "export": "scintillationShallowFadeP618",
+      "module": "src/propagation/scintillation-shallow.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Shallow-fade scintillation depth exceeded for p % between 25 dB and the 5 degree scintillation fade",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.3 Shallow fading part of the scintillation/multipath fading distribution at elevation angles less than 5 degrees",
+        "equation": "eq 57 to 64",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "sheet A_Scint_Shallow cell AA28 = 24.3599580296861 dB (68.4 N, 14.5 GHz, p = 1 %)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Scint_Shallow sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-shallow.json",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "row %i",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Scint_Shallow sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-shallow.json; theta_1, A_1', A_2, A_2', dx/dtheta, theta_2, alpha, beta, gamma and A(p) of every row",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "reference case %i: theta_1, A_1', A_2, A_2', theta_2 and A(theta)",
+          "class": "analytical",
+          "origin": "40-digit mpmath: theta_1 by root finding A(theta)=25, A_1' and A_2' by numerical differentiation, eq 64 as the cubic Hermite interpolant of ln A; script validation/reference/p618-scint-shallow.py",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 57-64 against the independent mpmath/scipy reference (validation/reference/p618-scint-shallow.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "reference script confirmed eq 61 against the numerical derivative of ln g(x) to 1e-30",
+          "class": "analytical",
+          "origin": "mpmath diff of ln g(x), 120 cases, max error 1.8e-39 (script validation/reference/p618-scint-shallow.py)",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 57-64 against the independent mpmath/scipy reference (validation/reference/p618-scint-shallow.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "domain: transition region, frequency 4 to 45 GHz, p 0.01 to 50 %, altitude 0 to 3 km; rejects outside",
+          "class": "analytical",
+          "origin": "Domain edges from P.618-14 section 2.4.1 (4 to 55 GHz), 2.4.2 (1 to 45 GHz), 2.4.3 (theta_1 <= theta <= theta_2) and P.834-9 section 4.2",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 57-64 against the independent mpmath/scipy reference (validation/reference/p618-scint-shallow.py)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 on end-point quantities; 2e-9 beta, 5e-8 gamma, 1e-9 A(p) against ValEx; 1e-10 end points and 1e-8 A(p) against the mpmath reference",
+        "justification": "Observed worst relative errors over 54 ValEx rows: 2.2e-11 for A_1' and alpha, 2.0e-10 beta, 4.4e-9 gamma, 1.3e-11 A(p). Beta and gamma are differences of near-equal terms (eq 64 coefficients), which amplify the workbook's last-digit rounding; the bounds keep about one order of magnitude over the observation. Reference cases agree to double precision."
+      },
+      "gaps": [
+        "p_L (P.453), C0, N_wet (P.453) and the station altitude (for P.834; P.1511) are caller inputs; none is derived inside rftk."
+      ],
+      "deps": [
+        "scintillationDeepFadeP618",
+        "scintillationFadeP618",
+        "apparentElevationP834"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "Average year and average annual worst month; 4 to 45 GHz (intersection of sections 2.4.1 and 2.4.2), p 0.01 to 50 %, station altitude 0 to 3 km, theta_1 <= apparent elevation <= theta_2",
+      "testedDomain": "ValEx: average year only, 3 sites (68.4 N, 18.4 S, 23.4 N), 14.5 and 20 GHz, p 0.01 to 1 %, 1 m antenna. Reference: 119 random cases, both forms, 4 to 45 GHz, 0.01 to 50 %, altitude 0 to 3 km.",
+      "limitations": [
+        "The ValEx sheet tabulates neither the station altitude nor N_wet; both were recovered from the published theta_2 and A_2 cells (spread 0 and 3e-13 over the rows of a site), so those two cells are consistency checks of the recovery. The apparent-elevation column and every other intermediate are independent checks.",
+        "The worst-month form has no ValEx rows; its evidence is the independent reference.",
+        "The sentence under eq 57 cites eq 56 for nu; nu is defined in eq 55 and eq 55 is used (the printed cross-reference is a typo in the Recommendation).",
+        "Percent range is that of the 2.4.1 scintillation fade (0.01 to 50); the shallow equations say 0 to 50."
+      ],
+      "defects": []
+    },
+    {
+      "id": "refractionCorrectionP834",
+      "kind": "export",
+      "export": "refractionCorrectionP834",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Refraction correction tau_s(h, theta_0) at the Earth's surface",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.3 Estimation of the apparent elevation angle",
+        "equation": "eq 14",
+        "refId": "itu-r-p834-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "h = 0 km, theta_0 = 5 deg: tau_s = 1/(1.728 + 5 x 0.5411 + 25 x 0.03723) = 1/5.36425 (hand value), 90.52009405 mrad",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed eq 14",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "h = 2 km, theta_0 = 2 deg: hand evaluation of eq 14",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed eq 14",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-15 deg",
+        "justification": "Closed-form rational function of printed coefficients; double-precision arithmetic"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "As printed for 0 <= h <= 3 km and apparent elevation theta_m <= theta <= 10 deg; the function itself does not range-check",
+      "testedDomain": "h = 0 and 2 km at theta_0 = 5 and 2 deg (hand values); ValEx apparent-elevation column through apparentElevationP834.",
+      "limitations": [
+        "Unchecked function: no domain validation (apparentElevationP834 validates). Not compared with the physical integral of eq 5 to 8; the Recommendation presents eq 14 as the approximation."
+      ],
+      "defects": []
+    },
+    {
+      "id": "minimumVisibleElevationP834",
+      "kind": "export",
+      "export": "minimumVisibleElevationP834",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Smallest free-space elevation at which a space station is visible",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.2 Visibility of space station",
+        "equation": "eq 9 to 11",
+        "refId": "itu-r-p834-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "visibility: threshold from eq 10-11 is about -0.76 deg at sea level and decreases with altitude; rejects below it",
+          "class": "analytical",
+          "origin": "theta_m = 0 at h = 0 so the limit is -tau(0,0) = -1/1.314 (eq 9), hand value",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 deg at h = 0",
+        "justification": "Closed form; at h = 0 the limit reduces to -1/1.314 exactly. Altitudes above 0 are checked for ordering and the printed -0.875 sqrt(h) approximation only."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0 to 3 km",
+      "testedDomain": "h = 0 exact value; h = 1 and 3 km by inequality",
+      "limitations": [
+        "Altitudes above 0 km have no numeric independent value in the Recommendation; only monotonicity and the bound against theta_m = -0.875 sqrt(h) are tested."
+      ],
+      "defects": []
+    },
+    {
+      "id": "apparentElevationP834",
+      "kind": "export",
+      "export": "apparentElevationP834",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Apparent elevation angle of a space station from its free-space elevation",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.3 Estimation of the apparent elevation angle",
+        "equation": "eq 13 and 14",
+        "refId": "itu-r-p834-9"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "h = 0 km, theta_0 = 5 deg: tau_s = 1/(1.728 + 5 x 0.5411 + 25 x 0.03723) = 1/5.36425 (hand value), 90.52009405 mrad",
+          "class": "analytical",
+          "origin": "Hand evaluation of eq 13 and 14",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "row %i",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Scint_Shallow sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-shallow.json; apparent elevation column M (degrees) at three sites",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "domain: altitude 0 to 3 km, free-space elevation up to 10 deg",
+          "class": "analytical",
+          "origin": "Printed ranges of section 4.2",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 deg hand value; rel 1e-10 ValEx",
+        "justification": "Closed-form; observed ValEx error 2.6e-15 relative"
+      },
+      "gaps": [],
+      "deps": [
+        "refractionCorrectionP834",
+        "minimumVisibleElevationP834"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "0 to 3 km altitude, free-space elevation from the visibility limit to 10 degrees",
+      "testedDomain": "h = 0 (hand); ValEx three altitudes (0.33, 0.37, 0.60 km, recovered from published theta_2) at free-space elevations 0.5 to 5 degrees.",
+      "limitations": [
+        "Free-space elevations below 0 degrees are accepted down to the visibility limit but are not independently tested."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P834_ALTITUDE_RANGE_KM",
+      "kind": "export",
+      "export": "P834_ALTITUDE_RANGE_KM",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Station altitude range of the refraction fits",
+      "units": "km",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.2 Visibility of space station",
+        "equation": null,
+        "refId": "itu-r-p834-9",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "constants: 5 degrees (P.618-14 step 3), 0 to 3 km, 10 degrees and 6370 km (P.834-9 section 4.2) as printed",
+          "class": "analytical",
+          "origin": "Constants against printed values",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0 to 3 km",
+      "testedDomain": "Constant equality",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P834_MAX_ELEVATION_DEG",
+      "kind": "export",
+      "export": "P834_MAX_ELEVATION_DEG",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper elevation bound of the refraction fits",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.2 Visibility of space station",
+        "equation": null,
+        "refId": "itu-r-p834-9",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "constants: 5 degrees (P.618-14 step 3), 0 to 3 km, 10 degrees and 6370 km (P.834-9 section 4.2) as printed",
+          "class": "analytical",
+          "origin": "Constants against printed values",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "10 degrees",
+      "testedDomain": "Constant equality",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P834_EARTH_RADIUS_KM",
+      "kind": "export",
+      "export": "P834_EARTH_RADIUS_KM",
+      "module": "src/propagation/refraction-p834.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Earth radius used by P.834 section 4.2",
+      "units": "km",
+      "source": {
+        "publication": "ITU-R P.834-9",
+        "revision": "P.834-9",
+        "section": "4.2 Visibility of space station",
+        "equation": null,
+        "refId": "itu-r-p834-9",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "constants: 5 degrees (P.618-14 step 3), 0 to 3 km, 10 degrees and 6370 km (P.834-9 section 4.2) as printed",
+          "class": "analytical",
+          "origin": "Constants against printed values",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "6370 km",
+      "testedDomain": "Constant equality",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_SHALLOW_UPPER_ELEVATION_DEG",
+      "kind": "export",
+      "export": "P618_SHALLOW_UPPER_ELEVATION_DEG",
+      "module": "src/propagation/scintillation-shallow.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Free-space elevation of the upper end point of the shallow-fade interpolation",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.3 Shallow fading part of the scintillation/multipath fading distribution at elevation angles less than 5 degrees",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "constants: 5 degrees (P.618-14 step 3), 0 to 3 km, 10 degrees and 6370 km (P.834-9 section 4.2) as printed",
+          "class": "analytical",
+          "origin": "Constants against printed values",
+          "independent": true,
+          "describe": [
+            "analytical: P.834-9 eq 13-14 apparent elevation and visibility"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "5 degrees",
+      "testedDomain": "Constant equality",
+      "limitations": [],
+      "defects": []
+    },
+    {
       "id": "deepFadeC0P618",
       "kind": "export",
       "export": "deepFadeC0P618",
@@ -25928,6 +27508,262 @@
         "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations.",
         "No bicubic option (P.1511 uses it; not implemented here)."
       ]
+    },
+    {
+      "id": "gridCellP1144",
+      "kind": "export",
+      "export": "gridCellP1144",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "The four grid points surrounding a location and their bilinear weights",
+      "units": "1",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 step g and 2.2 step f (citing Annex 1 of ITU-R P.1144)",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1 and prints no formula; the standard bilinear weights are used."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "gridCellP1144 gives the four surrounding points and bilinear weights (hand calculation)",
+          "class": "analytical",
+          "origin": "Hand calculation of the weights 0.48, 0.12, 0.32, 0.08 and the cell indices",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual mean maps (2.2) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 (hand calculation), rel 1e-12 (workbook)",
+        "justification": "Inputs such as 10.1 are not exact doubles; the weights differ from the decimal hand values by about 3e-14."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any regular lat/lon grid of at least 2 x 2 points; same domain rules as gridValueBilinearP1144",
+      "testedDomain": "A 2 x 3 hand-built grid and the 0.25 degree P.2145-0 cells at 17 ValEx sites.",
+      "limitations": [
+        "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations."
+      ],
+      "defects": []
+    },
+    {
+      "id": "surfaceStatisticP2145",
+      "kind": "export",
+      "export": "surfaceStatisticP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Surface pressure, temperature, water vapour density or integrated water vapour exceeded for p % of the time at a location and height from the P.2145-0 CCDF maps",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 Spatial and statistical (CCDF) interpolation, steps b to h",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py); columns K to N (rho_ws(p), P_s(p), T_s(p), V_s(p))",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed step f relations",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "rejects a probability outside the tabulated range and an empty level set",
+          "class": "analytical",
+          "origin": "Contract: the method is defined only within the tabulated probability range",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "Observed worst relative error 4.9e-15 (CCDF) and 2.5e-15 (mean) over 79 rows x 4 quantities; the sheet prints 15 significant digits, so 1e-12 leaves a 200-fold margin for operation order."
+      },
+      "gaps": [
+        "Site height is a caller input (local data or P.1511); rftk does not derive it."
+      ],
+      "deps": [
+        "gridCellP1144"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "p within the tabulated range of the supplied map set (annual 0.01 to 99 %, monthly 0.1 to 99 %), any location within the map span, any height; scale-height and Z_ground maps on the same grid as the quantity map",
+      "testedDomain": "Annual maps only: 17 sites, p 0.01 to 10 %, heights 0 to 2.9 km, latitudes -89.5 to 89.5. Monthly maps use the same code path and are not tested.",
+      "limitations": [
+        "Monthly statistics (ValEx case 3) are not in the fixtures.",
+        "The scaling relations of step f were read from the rendered PDF page (printed as images); the ValEx rows confirm them for all four quantities."
+      ],
+      "defects": []
+    },
+    {
+      "id": "surfaceMeanP2145",
+      "kind": "export",
+      "export": "surfaceMeanP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean (or standard deviation) of a surface quantity at a location and height from the P.2145-0 annual or monthly maps",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.2 Spatial and statistical (mean and standard deviation) interpolation, steps a to f",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual mean maps (2.2) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py); columns G to J (mean rho_ws, P_s, T_s, V_s)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation of the printed step f relations",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "Observed worst relative error 4.9e-15 (CCDF) and 2.5e-15 (mean) over 79 rows x 4 quantities; the sheet prints 15 significant digits, so 1e-12 leaves a 200-fold margin for operation order."
+      },
+      "gaps": [
+        "Site height is a caller input (local data or P.1511)."
+      ],
+      "deps": [
+        "gridCellP1144"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any location within the map span and any height; scale-height and Z_ground maps on the quantity map's grid",
+      "testedDomain": "Annual mean maps only: 17 sites, heights 0 to 2.9 km. Standard deviation maps and the Weibull lambda and k maps use the same function and are not tested (no ValEx rows for the scaled sigma).",
+      "limitations": [
+        "Whether step f applies to the Weibull shape parameter k_V (dimensionless) is not stated; ValEx case 2 (lambda_V and k_V) is not used here."
+      ],
+      "defects": []
+    },
+    {
+      "id": "scaleToHeightP2145",
+      "kind": "export",
+      "export": "scaleToHeightP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Scale a P.2145-0 grid-point value from the height of the grid point to the height of the location",
+      "units": "hPa, K, g/m3 or kg/m2",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.1 step f (and 2.2 step e): scaling of X_i' to the desired height",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2 gives the interpolation as lettered steps; the scaling relations of step f are printed as displayed equations without numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "height scaling step f: exponential for pressure and vapour, linear lapse for temperature",
+          "class": "analytical",
+          "origin": "Hand evaluation: exp(-1), exp(0.5) and 280 + (-6.5 x 2)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p2145.test.ts",
+          "testName": "annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1",
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 1 (annual), 79 rows, 17 sites; 2 x 2 grid cells from the P.2145-0 annual supplement maps in validation/fixtures/itu-maps/p2145-0-gas-tiles.json (1492 map numbers, built by validation/scripts/extract_p2145_tiles.py)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2 gas-attenuation map interpolation"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 (hand values), rel 1e-12 (ValEx)",
+        "justification": "Closed forms; hand values to 12 digits, workbook to its 15-digit print."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "any finite scale height not zero (water vapour and pressure: km; temperature: K/km)",
+      "testedDomain": "Hand values and the 17 ValEx sites.",
+      "limitations": [
+        "Unchecked function: no validation of the scale height (zero gives infinity or NaN)."
+      ],
+      "defects": []
     },
     {
       "kind": "export",
