@@ -9083,6 +9083,17 @@
           "describe": [
             "p2 modem DVB-S2 Table 13 and mapping"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-modcod-short-frame.test.ts",
+          "testName": "adds the caller allowance of 0.2 and 0.3 dB to the printed value",
+          "class": "analytical",
+          "origin": "Printed Table 13 values typed in the test; expected = printed value + caller allowance (one addition, clause 6 gives only the range 0.2 to 0.3 dB). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "dvbS2QefEsN0Db optional short-frame allowance (EN 302 307-1 V1.4.1 clause 6)"
+          ]
         }
       ],
       "tolerance": {
@@ -9100,7 +9111,7 @@
       "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
       "defects": [],
-      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss). Policy (owner decision 2026-12-16): the short-frame allowance (EN 302 307-1 clause 6 gives only a range of 0.2 to 0.3 dB) is an explicit caller input, shortFrameAllowanceDb; rftk holds no default value and the choice within the range is a simulation choice."
     },
     {
       "id": "informationRateBpsAtEfficiency",
@@ -14461,12 +14472,12 @@
       "id": "RFTK-MODEM-MODCOD-01-MISSING-2",
       "kind": "missing",
       "area": "modem",
-      "quantity": "QEF thresholds for short frames, S2X MODCODs",
+      "quantity": "QEF thresholds for DVB-S2X MODCODs (EN 302 307-2)",
       "units": null,
       "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 6 (short frame +0.2 to 0.3 dB, no per-MODCOD figures); ETSI EN 302 307-2 Table 20a/b for S2X (not in library; not fetched)",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 6",
+        "publication": "ETSI EN 302 307-2 Table 20a/b for S2X (not in library; not fetched)",
+        "revision": "EN 302 307-2",
+        "section": "Table 20a/b",
         "equation": ""
       },
       "status": "Missing",
@@ -14476,13 +14487,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Decide scope: add a documented flat 0.2 to 0.3 dB allowance option for short frames; add S2X table (EN 302 307-2) if a consuming simulator or others use it."
+        "DVB-S2X MODCOD thresholds (ETSI EN 302 307-2) are not implemented; the standard is not in the library. The short-frame allowance for DVB-S2 is now the caller input shortFrameAllowanceDb on dvbS2QefEsN0Db."
       ],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-MODCOD-01"
       ],
-      "proposal": "[not exported] DVB-S2 short FECFRAME (16 200) penalty, pilots, VCM, DVB-S2X (EN 302 307-2)",
+      "proposal": "[not exported] DVB-S2X (EN 302 307-2) MODCOD table",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
