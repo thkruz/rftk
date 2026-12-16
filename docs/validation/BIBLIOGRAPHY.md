@@ -941,8 +941,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
   - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
-- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
-- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+  - section 7.2 Nonlinear Distortion of a Cascaded System, eqs. 7.2.10 to 7.2.20 and Example 7.2.3: organized (coherent) and unorganized (incoherent) cascade third-order intercept, printed worked example
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references. Section 7.2 equations were read from a rendering of the PDF pages, because text extraction drops them.
+- Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`, `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
 
 ## gallager-6-450-ch7
 

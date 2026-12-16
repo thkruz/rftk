@@ -20,6 +20,7 @@ export * from './instruments/spectrum-analyzer';
 export * from './link/doppler';
 export * from './link/flux-density';
 export * from './link/interference';
+export * from './link/intercept-cascade';
 export * from './link/jamming';
 export * from './link/noise';
 export * from './link/passive';

@@ -1452,9 +1452,13 @@
         {
           "where": "section 4.5 Nonlinear Distortion",
           "used": "third-order intercept point, 1 dB compression point"
+        },
+        {
+          "where": "section 7.2 Nonlinear Distortion of a Cascaded System, eqs. 7.2.10 to 7.2.20 and Example 7.2.3",
+          "used": "organized (coherent) and unorganized (incoherent) cascade third-order intercept, printed worked example"
         }
       ],
-      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references. Section 7.2 equations were read from a rendering of the PDF pages, because text extraction drops them."
     },
     {
       "id": "gallager-6-450-ch7",

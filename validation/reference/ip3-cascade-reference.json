@@ -1,0 +1,161 @@
+{
+ "cases": [
+  {
+   "stages": [
+    [
+     20.0,
+     30.0
+    ],
+    [
+     20.0,
+     40.0
+    ]
+   ],
+   "gainDb": 40.0,
+   "organizedIip3Dbm": -2.386620961321891,
+   "organizedOip3Dbm": 37.61337903867811,
+   "unorganizedIip3Dbm": -0.4139268515822504,
+   "unorganizedOip3Dbm": 39.586073148417746
+  },
+  {
+   "stages": [
+    [
+     15.0,
+     25.0
+    ]
+   ],
+   "gainDb": 15.0,
+   "organizedIip3Dbm": 10.0,
+   "organizedOip3Dbm": 25.0,
+   "unorganizedIip3Dbm": 10.0,
+   "unorganizedOip3Dbm": 25.0
+  },
+  {
+   "stages": [
+    [
+     -3.0,
+     100.0
+    ],
+    [
+     20.0,
+     15.0
+    ],
+    [
+     10.0,
+     30.0
+    ]
+   ],
+   "gainDb": 27.0,
+   "organizedIip3Dbm": -5.875549670625614,
+   "organizedOip3Dbm": 21.124450329374387,
+   "unorganizedIip3Dbm": -3.193310480765286,
+   "unorganizedOip3Dbm": 23.806689519234713
+  },
+  {
+   "stages": [
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ],
+    [
+     10.0,
+     20.0
+    ]
+   ],
+   "gainDb": 40.0,
+   "organizedIip3Dbm": -23.214474664486392,
+   "organizedOip3Dbm": 16.785525335513608,
+   "unorganizedIip3Dbm": -20.457140589408677,
+   "unorganizedOip3Dbm": 19.542859410591323
+  },
+  {
+   "stages": [
+    [
+     25.0,
+     35.0
+    ],
+    [
+     -6.0,
+     20.0
+    ],
+    [
+     18.0,
+     28.0
+    ],
+    [
+     12.0,
+     33.0
+    ],
+    [
+     -1.5,
+     45.0
+    ]
+   ],
+   "gainDb": 47.5,
+   "organizedIip3Dbm": -21.34064042651623,
+   "organizedOip3Dbm": 26.15935957348377,
+   "unorganizedIip3Dbm": -17.02659747651832,
+   "unorganizedOip3Dbm": 30.47340252348168
+  },
+  {
+   "stages": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     0.0,
+     10.0
+    ]
+   ],
+   "gainDb": 0.0,
+   "organizedIip3Dbm": 3.9794000867203763,
+   "organizedOip3Dbm": 3.9794000867203763,
+   "unorganizedIip3Dbm": 6.989700043360188,
+   "unorganizedOip3Dbm": 6.989700043360188
+  },
+  {
+   "stages": [
+    [
+     30.0,
+     40.0
+    ],
+    [
+     30.0,
+     10.0
+    ]
+   ],
+   "gainDb": 60.0,
+   "organizedIip3Dbm": -50.00868154958637,
+   "organizedOip3Dbm": 9.991318450413628,
+   "unorganizedIip3Dbm": -50.000004342942646,
+   "unorganizedOip3Dbm": 9.999995657057353
+  }
+ ],
+ "example": {
+  "stages": [
+   [
+    20.0,
+    30.0
+   ],
+   [
+    20.0,
+    40.0
+   ]
+  ],
+  "printedOrganizedOip3Mw": 5772,
+  "printedOrganizedOip3Dbm": 37.6,
+  "printedUnorganizedOip3Mw": 9091,
+  "printedUnorganizedOip3Dbm": 39.6,
+  "computedOrganizedOip3Mw": 5772.153925510178,
+  "computedUnorganizedOip3Mw": 9090.909090909085
+ }
+}

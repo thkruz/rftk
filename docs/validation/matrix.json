@@ -18567,36 +18567,152 @@
       "defects": []
     },
     {
-      "id": "NOISE-IP3-CASCADE",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Cascaded input and output third-order intercept of several stages",
-      "units": null,
-      "source": {
-        "publication": "Steer, Microwave and RF Design IV: Modules, section 7.2 Nonlinear Distortion of a Cascaded System",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Deferred: the physics is ambiguous. Two defensible models exist: coherent (worst case) addition of the third-order products, 1/IIP3 = sum of G-weighted 1/IIP3_i, and incoherent (random-phase) power addition, 1/IIP3^2 form. Choose one with an owner decision before implementing; the 1 dB compression to IP3 offset is exported separately for the cubic model."
-      ],
+      "kind": "export",
+      "gaps": [],
       "deps": [],
+      "defects": [],
+      "units": "dBm",
+      "id": "cascadeThirdOrderInterceptCoherent",
+      "export": "cascadeThirdOrderInterceptCoherent",
+      "module": "src/link/intercept-cascade.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascaded output and input third-order intercept point, coherent model (stage gain and OIP3 in, total gain, OIP3 and IIP3 out)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 7.2 Nonlinear Distortion of a Cascaded System, Organized Cascade Intercept Method",
+        "equation": "(OIP3_T)^(-1/2) = (G_m ... G_2 OIP3_1)^(-1/2) + ... + (OIP3_m)^(-1/2) (7.2.12); (1/IIP3_T)^(1/2) = ... (7.2.13)",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "cascadeThirdOrderInterceptCoherent matches the input-referred 60-digit eq. 7.2.13 within 1e-11 dB",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the source text. It evaluates the input-referred form (1/IIP3_T)^(1/2) = sum (G_(i-1)...G_1/IIP3_i)^(1/2) (eq. 7.2.13) with IIP3_i = OIP3_i/G_i; rftk evaluates the output-referred form (OIP3_T)^(-1/2) = sum (G_m...G_(i+1) OIP3_i)^(-1/2) (eq. 7.2.12), so the two forms check each other.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "reproduces the printed Steer Example 7.2.3 (5772 mW organized, 9091 mW unorganized)",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "published",
+          "origin": "Steer Example 7.2.3 (eqs. 7.2.17 to 7.2.20): G1 = G2 = 20 dB, OIP3_1 = 30 dBm, OIP3_2 = 40 dBm; printed OIP3_T = 5772 mW = 37.6 dBm.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "rejects an empty cascade and non-finite stage values",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 dB against the 60-digit reference; printed example within its rounding (0.5 mW, 0.05 dB)",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the book prints four significant digits"
+      },
       "auditRows": [
         "NOISE-IP3-CASCADE"
       ],
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage OIP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage OIP3 10 to 100 dBm; empty list and non-finite values throw",
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
+      },
       "limitations": [
-        "Noise figure cascade is done (cascadeNoiseFigureDb)."
+        "Steer calls this the worst case (distortion voltages add in phase) and notes it is often far too conservative. The equation is the book's estimate (a good estimate from refs [3, 4]), not a derivation: a strict in-phase voltage sum of cubic stages gives the linear form of eq. 7.2.15 instead. Choose the model deliberately.",
+        "Small-signal intercepts only; compression and saturation of the stages are not modelled. Stage mismatch and the phase of the distortion products are not inputs."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dBm",
+      "id": "cascadeThirdOrderInterceptIncoherent",
+      "export": "cascadeThirdOrderInterceptIncoherent",
+      "module": "src/link/intercept-cascade.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascaded output and input third-order intercept point, incoherent model (stage gain and OIP3 in, total gain, OIP3 and IIP3 out)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 7.2 Nonlinear Distortion of a Cascaded System, Unorganized Cascade Intercept Method",
+        "equation": "(OIP3_T)^(-1) = (G_m ... G_2 OIP3_1)^(-1) + ... + (OIP3_m)^(-1) (7.2.15); 1/IIP3_T = ... (7.2.16)",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "cascadeThirdOrderInterceptIncoherent matches the input-referred 60-digit eq. 7.2.16 within 1e-11 dB",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the source text. It evaluates the input-referred form 1/IIP3_T = sum G_(i-1)...G_1/IIP3_i (eq. 7.2.16) with IIP3_i = OIP3_i/G_i; rftk evaluates the output-referred form (OIP3_T)^(-1) = sum (G_m...G_(i+1) OIP3_i)^(-1) (eq. 7.2.15), so the two forms check each other.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "reproduces the printed Steer Example 7.2.3 (5772 mW organized, 9091 mW unorganized)",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "published",
+          "origin": "Steer Example 7.2.3 (eqs. 7.2.17 to 7.2.20): G1 = G2 = 20 dB, OIP3_1 = 30 dBm, OIP3_2 = 40 dBm; printed OIP3_T = 9091 mW = 39.6 dBm.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "rejects an empty cascade and non-finite stage values",
+          "describe": [
+            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
+          "independent": true
+        }
       ],
-      "defects": []
+      "tolerance": {
+        "value": "abs 1e-11 dB against the 60-digit reference; printed example within its rounding (0.5 mW, 0.05 dB)",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the book prints four significant digits"
+      },
+      "auditRows": [
+        "NOISE-IP3-CASCADE"
+      ],
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage OIP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage OIP3 10 to 100 dBm; empty list and non-finite values throw",
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
+      },
+      "limitations": [
+        "Steer labels this the random-phase estimate (powers of distortion terms added). The printed equation is linear in 1/OIP3, which a strict in-phase voltage sum of cubic stages also gives; a power sum of the third-order products would be a 1/OIP3^2 form that Steer does not print and rftk does not implement. Choose the model deliberately.",
+        "Small-signal intercepts only; compression and saturation of the stages are not modelled. Stage mismatch and the phase of the distortion products are not inputs."
+      ]
     },
     {
       "id": "RF-PASSIVE-SPARAM-01",
@@ -18728,7 +18844,7 @@
       "mathematicalDomain": "at least one stage, finite gain, noise figure >= 0 dB",
       "testedDomain": "one to four stages, gains -20 to 60 dB, noise figures 0 to 20 dB; empty list and negative noise figure throw",
       "limitations": [
-        "Matched stages at one reference temperature: no mismatch between stages, no bandwidth differences. Cascaded intercept points are not provided (NOISE-IP3-CASCADE)."
+        "Matched stages at one reference temperature: no mismatch between stages, no bandwidth differences. Cascaded intercept points are in cascadeThirdOrderInterceptCoherent and cascadeThirdOrderInterceptIncoherent."
       ]
     },
     {
