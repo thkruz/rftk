@@ -2026,6 +2026,64 @@
         }
       ],
       "notes": "Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images."
+    },
+    {
+      "id": "loyka-kostina-gagnon-1304-8102",
+      "type": "journal-article",
+      "title": "Error Rates of the Maximum-Likelihood Detector for Arbitrary Constellations: Convex/Concave Behavior and Applications",
+      "authors": [
+        "S. Loyka",
+        "V. Kostina",
+        "F. Gagnon"
+      ],
+      "edition": "arXiv:1304.8102 (revised November 2024 draft)",
+      "year": 2024,
+      "url": "https://arxiv.org/abs/1304.8102",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section II, equations (6) to (9), pages 7 and 8",
+          "used": "decision region of the min-distance detector, pairwise error probability as the Gaussian mass of the decision region of j, SER as the sum of pairwise probabilities, BER as the Hamming-weighted sum divided by log2 M"
+        }
+      ],
+      "notes": "Rendered pages 7 and 8 read 2026-12-16. Equation (4) there is the averaged SER 1 - Pc; the pairwise forms used here are (7) to (9)."
+    },
+    {
+      "id": "adi-basic-linear-design-ch8",
+      "type": "handbook",
+      "title": "Basic Linear Design, chapter 8: Analog Filters",
+      "organisation": "Analog Devices",
+      "edition": "Hank Zumbahlen (ed.), 2007",
+      "year": 2007,
+      "url": "https://www.analog.com/en/education/education-library/linear-circuit-design-handbook.html",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "ch. 8 low-pass families: inverse Chebyshev (Eq. 8-45), Bessel, elliptic",
+          "used": "family definitions and the Chebyshev II construction; the printed lobe magnitude of Eq. 8-45 is ambiguous and was not used as a test value"
+        }
+      ],
+      "notes": "Figure 8.32 (Bessel pole table, p. 52) is a rotated image and was not used."
+    },
+    {
+      "id": "scipy-signal-1.15.3",
+      "type": "software-documentation",
+      "title": "SciPy documentation, scipy.signal.cheby2, bessel and ellip",
+      "organisation": "SciPy developers",
+      "edition": "SciPy 1.15.x (reference runs used 1.15.1)",
+      "year": 2025,
+      "url": "https://docs.scipy.org/doc/scipy-1.15.3/reference/signal.html",
+      "retrievedDate": "2026-12-16",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk",
+          "used": "independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested"
+        }
+      ],
+      "notes": "The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3."
     }
   ]
 }

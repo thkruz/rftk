@@ -14319,7 +14319,7 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Other filter families (Chebyshev II, Bessel, elliptic), exact band-stop transform, LC filters with finite Q",
+      "quantity": "Exact band-stop transform, LC filters with finite Q (Chebyshev II, Bessel and elliptic low-pass are now implemented)",
       "units": null,
       "source": {
         "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis (neither is in the local source library)",
@@ -14334,15 +14334,15 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Butterworth band-pass and Chebyshev type I (low-pass and band-pass, Steer Microwave and RF Design IV sec. 2.5) magnitude, phase and group delay are implemented.",
-        "Deferred, source needed: Chebyshev type II and elliptic (Zverev or Pozar, not in the library; elliptic also needs Jacobi elliptic functions); Bessel (Steer prints prose only, no pole polynomial); exact band-stop transform (not printed in any library source).",
+        "Butterworth, Chebyshev type I, Chebyshev type II, Bessel and elliptic low-pass magnitude, phase and group delay are implemented (Chebyshev II, Bessel and elliptic in batch PF1). Band-pass and band-stop transforms exist for Butterworth and Chebyshev I only.",
+        "Deferred, source needed: exact band-stop transform (not printed in any library source). Chebyshev II, Bessel and elliptic band-pass are not implemented.",
         "Deferred, owner decision: finite-Q LC. Two defensible models: per-element dissipation 1/Q_L and 1/Q_C in a ladder, or a uniform pole shift s -> s + w0/(2 Q); they give different responses."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Chebyshev II, Bessel, elliptic, exact band-stop transformation, LC with finite Q",
+      "proposal": "Exact band-stop transformation, LC with finite Q",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -14421,39 +14421,6 @@
       "exclusionReason": "Owner decision: no universal prediction of an absolute spur level from frequency or order alone; levels are properties of a specific mixer and operating point, and no default spur tables are kept in rftk. Only the conditional drive scaling documented in a data sheet is implemented, with a caller-supplied reference level. Conversion loss is likewise a data-sheet property of the mixer in use.",
       "ownerDecisionDate": "2026-12-16",
       "consumerRequested": true
-    },
-    {
-      "id": "RFTK-MODEM-BER-01-MISSING-3",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "Exact uncoded SER and any BER of APSK rings (DVB-S2 16APSK, 32APSK)",
-      "units": null,
-      "source": {
-        "publication": "DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate)",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "sec. 5.4.3",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Union upper bound on the SER is implemented (constellationUnionBoundSymbolErrorRate, dvbs2ApskPoints). Remaining: the exact SER (needs a numerical integral over the Voronoi cells; no closed form in any local source) and any BER (the DVB-S2 APSK mapping is not Gray and no local source prints a BER formula). Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "RFTK-MODEM-BER-01"
-      ],
-      "proposal": "[not exported] exact 16/32APSK SER and BER",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
-      ],
-      "defects": []
     },
     {
       "id": "RFTK-MODEM-BER-01-MISSING-3-SIM",
@@ -28025,6 +27992,864 @@
         "Map data is supplied by the caller; rftk ships none.",
         "No ValEx table prints the interpolated map value itself. With the P.1510-1 T maps wired, the full P.837-8 method reproduces the ValEx R_p (see surfaceTemperatureMapValueP1510), but the map value is still compared with it only inside the 0.3 mm/h of note 1, wider than the measured 0.022 mm/h, so Verified is withheld (Implemented)."
       ]
+    },
+    {
+      "kind": "export",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "units": null,
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "defects": [],
+      "id": "constellationExactErrorRates",
+      "export": "constellationExactErrorRates",
+      "module": "src/modem/apsk-exact-error-rate.ts",
+      "quantity": "Exact uncoded SER and BER of an arbitrary labelled constellation (coherent nearest-point detection, AWGN)",
+      "source": {
+        "publication": "S. Loyka, V. Kostina and F. Gagnon, Error Rates of the Maximum-Likelihood Detector for Arbitrary Constellations (arXiv:1304.8102)",
+        "revision": "arXiv:1304.8102 (November 2024 draft)",
+        "section": "section II (page 7 to 8)",
+        "equation": "(6), (7), (8), (9)",
+        "sourceClass": "published-equation",
+        "refId": "loyka-kostina-gagnon-1304-8102"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "DVB-S2 16APSK and 32APSK SER and BER match the angular-integration reference",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-exact-an1.py -> apsk-exact-an1-reference.json: angular integration (scipy.integrate.quad between cell-vertex angles) of the exact radial Gaussian mass over each convex decision cell, a different method from the implementation (vertical slices with Gauss-Legendre); labels typed from ETSI EN 302 307-1 figures 11 and 12",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "synthetic 4 + 12 ring constellation reproduces the printed check values at 10 dB",
+          "class": "analytical",
+          "origin": "value printed in the evidence guide (propagation-filters-apsk), from an independent vertical-slice script; agreement to 1e-12 absolute",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "Gray QPSK and Gray 16-QAM agree with their closed forms",
+          "class": "analytical",
+          "origin": "closed forms 2Q - Q^2, Q(sqrt(Es/N0)) and 1 - (1 - 1.5 Q(sqrt(Es/(5 N0))))^2 evaluated with scipy.stats.norm.sf in validation/reference/apsk-exact-an1.py",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "exact SER does not exceed the union bound and approaches it at high Es/N0",
+          "class": "analytical",
+          "origin": "inequality SER <= union bound (Gallager 6.450 8.4.1), ratio > 0.99 at 25 dB; the bound is a separate Verified row",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-11",
+        "justification": "Observed worst relative difference 2.4e-13 over 20 DVB-S2 cases (reference quad epsrel 1e-13, implementation 12-node panels of 1 sigma); 1e-11 leaves a factor 40."
+      },
+      "mathematicalDomain": "any finite Es/N0 in dB; M a power of two (at least 2) distinct points; labels unique integers 0 .. M-1; truncation error of window and box below 1e-30",
+      "testedDomain": "Es/N0 0 to 18 dB for DVB-S2 16APSK (gamma 2.57, 3.15) and 32APSK (2.84/5.27, 2.53/4.30); 0 to 15 dB for QPSK and 16-QAM; 10 dB for the synthetic 16-point set; union-bound ordering 0 to 25 dB. Not tested: Es/N0 below 0 dB, M = 64 or larger.",
+      "limitations": [
+        "Ideal coherent detection, perfect synchronisation, equiprobable points, no FEC, no non-linear channel; coded performance (EN 302 307-1 Table 13) is separate.",
+        "Cost grows as M^2 times the cell vertex count; 32 points take about 0.2 s."
+      ]
+    },
+    {
+      "kind": "export",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "units": null,
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "defects": [],
+      "id": "dvbs2ApskLabels",
+      "export": "dvbs2ApskLabels",
+      "module": "src/modem/apsk-exact-error-rate.ts",
+      "quantity": "DVB-S2 16APSK and 32APSK bit labels in the point order of dvbs2ApskPoints",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "sec. 5.4.3 figure 11 (16APSK) and sec. 5.4.4 figure 12 (32APSK)",
+        "equation": null,
+        "sourceException": "The labels are printed in the two constellation figures; there is no equation.",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-1"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "printed labels are unique 4-bit and 5-bit words and BER lies between SER / b and SER",
+          "class": "analytical",
+          "origin": "Uniqueness and word width are properties of the standard (each point carries a distinct b-bit label); the label-to-point association was read from the rendered figures. The 20 exact-rate cases that use them agree with validation/reference/apsk-exact-an1.py, whose label tables were typed separately from the same figures.",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (integers)",
+        "justification": "Integer labels."
+      },
+      "mathematicalDomain": "family 16APSK or 32APSK",
+      "testedDomain": "both families",
+      "limitations": [
+        "The point-to-label association is read from figures; a transposed figure label would be caught only by comparison with the figure (review)."
+      ]
+    },
+    {
+      "kind": "export",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "units": null,
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "defects": [],
+      "id": "dvbs2ApskExactErrorRates",
+      "export": "dvbs2ApskExactErrorRates",
+      "module": "src/modem/apsk-exact-error-rate.ts",
+      "quantity": "Exact uncoded SER and BER of DVB-S2 16APSK and 32APSK with the printed labels",
+      "source": {
+        "publication": "S. Loyka, V. Kostina and F. Gagnon, Error Rates of the Maximum-Likelihood Detector for Arbitrary Constellations (arXiv:1304.8102); labels and constellations from ETSI EN 302 307-1 V1.4.1 sec. 5.4.3 and 5.4.4",
+        "revision": "arXiv:1304.8102 (November 2024 draft)",
+        "section": "section II (page 7 to 8)",
+        "equation": "(6), (7), (8), (9)",
+        "sourceClass": "published-equation",
+        "refId": "loyka-kostina-gagnon-1304-8102"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-exact-an1.test.ts",
+          "testName": "DVB-S2 16APSK and 32APSK SER and BER match the angular-integration reference",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-exact-an1.py -> apsk-exact-an1-reference.json: angular integration (scipy.integrate.quad between cell-vertex angles) of the exact radial Gaussian mass over each convex decision cell, a different method from the implementation (vertical slices with Gauss-Legendre); labels typed from ETSI EN 302 307-1 figures 11 and 12",
+          "independent": true,
+          "describe": [
+            "exact APSK error rates (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-11",
+        "justification": "Same as constellationExactErrorRates; worst observed 2.4e-13."
+      },
+      "mathematicalDomain": "family 16APSK or 32APSK, positive ring ratios, any finite Es/N0 in dB",
+      "testedDomain": "Es/N0 0 to 18 dB; 16APSK gamma 2.57 and 3.15; 32APSK gamma1/gamma2 2.84/5.27 and 2.53/4.30 (Tables 9 and 10 extremes)",
+      "limitations": [
+        "Ring ratios are caller inputs (they depend on code rate); uncoded, linear channel."
+      ]
+    },
+    {
+      "id": "chebyshevIILowpassPowerRatio",
+      "kind": "export",
+      "export": "chebyshevIILowpassPowerRatio",
+      "module": "src/filters/chebyshev2.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |T|^2 of a Chebyshev type II low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Chebyshev type II (inverse Chebyshev) low-pass",
+        "equation": "Eq. 8-45 family; |H|^2 = eps^2 T_n(1/w)^2 / (1 + eps^2 T_n(1/w)^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.cheby2 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.cheby2(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band edge has exactly Rs of attenuation and the transmission zeros match SciPy",
+          "class": "analytical",
+          "origin": "closed form: |H|^2 at the edge = 10^(-Rs/10); zeros 1 / cos((2i-1) pi / 2n)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band lobes peak at eps^2 / (1 + eps^2) and the pass-band is monotonic",
+          "class": "analytical",
+          "origin": "closed form lobe peak at 1/w = cos(k pi / n)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 on |T|^2 (abs 1e-14 near zeros)",
+        "justification": "closed-form construction against the SciPy zpk response; lobe peaks 1e-12"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, integer order >= 1, stop-band attenuation > 0 dB",
+      "testedDomain": "orders 1 to 8; Rs 20, 40, 60 dB; w 0 to 5 of the edge",
+      "limitations": [
+        "Lossless prototype with all poles in the left half plane. ADI Eq. 8-45 prints the lobe magnitude as eps^2/(1-eps), which does not match the defining |H|^2 and was not used. Stop-band edge, not the 3 dB point, is the frequency reference."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevIILowpassPhaseRad",
+      "kind": "export",
+      "export": "chebyshevIILowpassPhaseRad",
+      "module": "src/filters/chebyshev2.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of a Chebyshev type II low-pass",
+      "units": "rad",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Chebyshev type II (inverse Chebyshev) low-pass",
+        "equation": "Eq. 8-45 family; |H|^2 = eps^2 T_n(1/w)^2 / (1 + eps^2 T_n(1/w)^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.cheby2 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.cheby2(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band edge has exactly Rs of attenuation and the transmission zeros match SciPy",
+          "class": "analytical",
+          "origin": "closed form: |H|^2 at the edge = 10^(-Rs/10); zeros 1 / cos((2i-1) pi / 2n)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band lobes peak at eps^2 / (1 + eps^2) and the pass-band is monotonic",
+          "class": "analytical",
+          "origin": "closed form lobe peak at 1/w = cos(k pi / n)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 on cos and sin of the phase",
+        "justification": "compared through cos and sin to avoid branch cuts; same construction as the magnitude"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, integer order >= 1",
+      "testedDomain": "orders 1 to 8; w 0 to 5",
+      "limitations": [
+        "Lossless prototype with all poles in the left half plane. ADI Eq. 8-45 prints the lobe magnitude as eps^2/(1-eps), which does not match the defining |H|^2 and was not used. Stop-band edge, not the 3 dB point, is the frequency reference."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevIILowpassGroupDelayS",
+      "kind": "export",
+      "export": "chebyshevIILowpassGroupDelayS",
+      "module": "src/filters/chebyshev2.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of a Chebyshev type II low-pass",
+      "units": "s",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Chebyshev type II (inverse Chebyshev) low-pass",
+        "equation": "Eq. 8-45 family; |H|^2 = eps^2 T_n(1/w)^2 / (1 + eps^2 T_n(1/w)^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.cheby2 (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.cheby2(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the independently checked phase, rel 1e-6 (h = 1e-5)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 + abs 1e-11 s against SciPy; rel 1e-6 against the numerical derivative",
+        "justification": "pole-sum form; the central difference has O(h^2) truncation"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, integer order >= 1",
+      "testedDomain": "orders 1 to 8; w 0 to 5",
+      "limitations": [
+        "Lossless prototype with all poles in the left half plane. ADI Eq. 8-45 prints the lobe magnitude as eps^2/(1-eps), which does not match the defining |H|^2 and was not used. Stop-band edge, not the 3 dB point, is the frequency reference."
+      ],
+      "defects": []
+    },
+    {
+      "id": "chebyshevIIZeroFrequencyRatios",
+      "kind": "export",
+      "export": "chebyshevIIZeroFrequencyRatios",
+      "module": "src/filters/chebyshev2.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Transmission-zero frequencies of a Chebyshev type II low-pass, as ratios to the stop-band edge",
+      "units": "ratio",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Chebyshev type II (inverse Chebyshev) low-pass",
+        "equation": "Eq. 8-45 family; |H|^2 = eps^2 T_n(1/w)^2 / (1 + eps^2 T_n(1/w)^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band edge has exactly Rs of attenuation and the transmission zeros match SciPy",
+          "class": "analytical",
+          "origin": "closed form: |H|^2 at the edge = 10^(-Rs/10); zeros 1 / cos((2i-1) pi / 2n)",
+          "independent": true,
+          "describe": [
+            "Chebyshev type II (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form 1 / cos((2i-1) pi / 2n) against SciPy zeros"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "integer order >= 1",
+      "testedDomain": "orders 1 to 8",
+      "limitations": [
+        "Zeros at infinity (odd order) are not listed."
+      ],
+      "defects": []
+    },
+    {
+      "id": "besselLowpassPowerRatio",
+      "kind": "export",
+      "export": "besselLowpassPowerRatio",
+      "module": "src/filters/bessel.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |T|^2 of a Bessel low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Bessel (Thomson) low-pass",
+        "equation": "H = theta_n(0) / theta_n(s), reverse Bessel polynomial",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.bessel (analog zpk) in all three normalisations",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.bessel(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "second-order hand checks: 3 / sqrt 13 (unit delay), 1 / sqrt 2 (magnitude), unit delay at DC",
+          "class": "analytical",
+          "origin": "hand calculation from theta_2 = s^2 + 3s + 3 (derivations.md)",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "delay is maximally flat: 1 - tau(w) scales as w^(2n) at small w",
+          "class": "analytical",
+          "origin": "maximal-flatness property of the Bessel delay",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 on |T|^2; hand checks rel 1e-12",
+        "justification": "pole roots found iteratively; SciPy uses a different root finder"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 20, normalisation delay, phase or magnitude",
+      "testedDomain": "orders 1 to 12 (SciPy), 1 to 8 (hand and delay); w 0 to 8",
+      "limitations": [
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+      ],
+      "defects": []
+    },
+    {
+      "id": "besselLowpassPhaseRad",
+      "kind": "export",
+      "export": "besselLowpassPhaseRad",
+      "module": "src/filters/bessel.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of a Bessel low-pass",
+      "units": "rad",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Bessel (Thomson) low-pass",
+        "equation": "H = theta_n(0) / theta_n(s), reverse Bessel polynomial",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.bessel (analog zpk) in all three normalisations",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.bessel(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 on cos and sin of the phase",
+        "justification": "iterative roots for high orders"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 20",
+      "testedDomain": "orders 1 to 12; w 0 to 8",
+      "limitations": [
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+      ],
+      "defects": []
+    },
+    {
+      "id": "besselLowpassGroupDelayS",
+      "kind": "export",
+      "export": "besselLowpassGroupDelayS",
+      "module": "src/filters/bessel.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of a Bessel low-pass",
+      "units": "s",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Bessel (Thomson) low-pass",
+        "equation": "H = theta_n(0) / theta_n(s), reverse Bessel polynomial",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.bessel (analog zpk) in all three normalisations",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.bessel(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "second-order hand checks: 3 / sqrt 13 (unit delay), 1 / sqrt 2 (magnitude), unit delay at DC",
+          "class": "analytical",
+          "origin": "hand calculation from theta_2 = s^2 + 3s + 3 (derivations.md)",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "delay is maximally flat: 1 - tau(w) scales as w^(2n) at small w",
+          "class": "analytical",
+          "origin": "maximal-flatness property of the Bessel delay",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the independently checked phase, rel 1e-6",
+          "independent": true,
+          "describe": [
+            "Bessel (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 + abs 1e-10 s against SciPy; unit delay at DC rel 1e-11",
+        "justification": "pole-sum form"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 20",
+      "testedDomain": "orders 1 to 12; w 0 to 8",
+      "limitations": [
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ellipticLowpassPowerRatio",
+      "kind": "export",
+      "export": "ellipticLowpassPowerRatio",
+      "module": "src/filters/elliptic.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |T|^2 of an elliptic low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Elliptic (Cauer) low-pass",
+        "equation": "|H|^2 = 1 / (1 + eps^2 R_n(w)^2), degree equation n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.ellip (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.ellip(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band edge matches the mpmath degree-equation solution and the zeros match SciPy",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: mpmath 40 digit bisection of n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "meets its specification: ripple band, exact -Rp at the corner, -Rs from the stop-band edge, equiripple, DC gain",
+          "class": "analytical",
+          "origin": "specification properties of the elliptic response (corner and edge gains, bounds, equiripple)",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 on |T|^2 against SciPy; spec checks abs 1e-8 dB",
+        "justification": "Jacobi functions via AGM against SciPy Cephes; spec checks sample a 400-point grid per lobe"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 30, ripple > 0 dB, stop-band attenuation > ripple",
+      "testedDomain": "orders 1 to 10; Rp 0.01 to 3 dB; Rs 30 to 80 dB; w 0 to 10",
+      "limitations": [
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ellipticLowpassPhaseRad",
+      "kind": "export",
+      "export": "ellipticLowpassPhaseRad",
+      "module": "src/filters/elliptic.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of an elliptic low-pass",
+      "units": "rad",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Elliptic (Cauer) low-pass",
+        "equation": "|H|^2 = 1 / (1 + eps^2 R_n(w)^2), degree equation n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.ellip (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.ellip(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 on cos and sin of the phase",
+        "justification": "same construction"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 30",
+      "testedDomain": "orders 1 to 10; w 0 to 10",
+      "limitations": [
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ellipticLowpassGroupDelayS",
+      "kind": "export",
+      "export": "ellipticLowpassGroupDelayS",
+      "module": "src/filters/elliptic.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of an elliptic low-pass",
+      "units": "s",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Elliptic (Cauer) low-pass",
+        "equation": "|H|^2 = 1 / (1 + eps^2 R_n(w)^2), degree equation n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "power ratio, phase and group delay match scipy.signal.ellip (analog zpk)",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: scipy.signal.ellip(analog=True, output=zpk), freqs_zpk response, zpk pole sum for the delay",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference)",
+          "class": "analytical",
+          "origin": "central difference of the independently checked phase, rel 1e-6",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 + abs 1e-9 s against SciPy",
+        "justification": "pole-sum form"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequency >= 0, order 1 to 30",
+      "testedDomain": "orders 1 to 10; w 0 to 10",
+      "limitations": [
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ellipticLowpassStopbandGeometry",
+      "kind": "export",
+      "export": "ellipticLowpassStopbandGeometry",
+      "module": "src/filters/elliptic.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Stop-band edge and transmission-zero frequency ratios of an elliptic low-pass",
+      "units": "ratio",
+      "source": {
+        "publication": "Analog Devices, Basic Linear Design, ch. 8 Analog Filters (family definitions); numerical construction derived here",
+        "revision": "2007",
+        "section": "Elliptic (Cauer) low-pass",
+        "equation": "|H|^2 = 1 / (1 + eps^2 R_n(w)^2), degree equation n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+        "sourceException": "The library source gives the family definitions and plots but no pole or pole-polynomial table that can be read as text; the responses are derived in derivations.md and checked against SciPy and closed forms.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#analog-prototypes-pf1",
+        "refId": "adi-basic-linear-design-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-prototypes-pf1.test.ts",
+          "testName": "stop-band edge matches the mpmath degree-equation solution and the zeros match SciPy",
+          "class": "analytical",
+          "origin": "validation/reference/analog-prototypes-pf1.py: mpmath 40 digit bisection of n K'(m)/K(m) = K'(k1^2)/K(k1^2)",
+          "independent": true,
+          "describe": [
+            "elliptic (batch PF1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-11 on the edge, rel 1e-10 on zeros",
+        "justification": "mpmath 40 digit degree equation against a nome-series solution"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "order 2 to 30, ripple > 0 dB, stop-band attenuation > ripple",
+      "testedDomain": "orders 2 to 10",
+      "limitations": [
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [
