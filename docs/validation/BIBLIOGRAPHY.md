@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-85 entries.
+87 entries.
 
 ## itu-r-p1510-1
 
@@ -1231,7 +1231,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - URL: https://www.couch.ece.ufl.edu/
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
-  - problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98)): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
+  - problem 7-37, printed p. 130 (independent numerical validation, not an equation source): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
 - Notes: Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library.
 - Rows: none cite this entry by refId
 
@@ -1262,4 +1262,34 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
 - Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
+
+## marki-mm1a-0622hpsm-2
+
+- Title: MM1A-0622HPSM-2 Double Balanced Mixer/LO Amplifier, data sheet with spur table
+- Type: application-note
+- Organisation: Marki Microwave
+- Edition or revision: Rev -
+- Year: 2022
+- URL: https://www.markimicrowave.com
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - p. 8, Typical Spurious Performance: Down-Conversion: spur suppression scales with RF input power by (n - 1) per dB, n the RF spur order; 2RF x 2LO example 75 dBc at -10 dBm becomes 85 dBc at -20 dBm
+- Notes: Device-specific typical data; only the scaling rule is used, no spur table values.
+- Rows: `mixerSpurLevelDbcAtRfDrive`
+
+## ku-stiles-dividers-couplers
+
+- Title: EECS 622 Microwave Engineering lecture notes, section 3G, Dividers and Couplers
+- Type: online-reference
+- Organisation: University of Kansas, Dept. of EECS (J. Stiles)
+- Edition or revision: lecture notes dated 9/25/2007
+- Year: 2007
+- URL: https://www.ittc.ku.edu
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - The Directional Coupler, PDF p. 13: ideal lossless reciprocal matched coupler S = [[0,a,jb,0],[a,0,0,jb],[jb,0,0,a],[0,jb,a,0]], b = c, a = sqrt(1-c^2), 0 <= c <= 1/sqrt(2)
+  - The 90 Degree Hybrid Coupler, PDF p. 23: quadrature hybrid, a = b = 1/sqrt(2), printed matrix
+  - The 180 Degree Hybrid Coupler, PDF p. 25: anti-symmetric form, a = b = 1/sqrt(2), printed matrix
+- Notes: Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images.
+- Rows: `directionalCouplerSMatrix`, `quadratureHybridSMatrix`, `hybrid180SMatrix`
 

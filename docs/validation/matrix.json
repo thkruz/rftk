@@ -8948,7 +8948,7 @@
       "source": {
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
-        "section": "Table 13",
+        "section": "Table 13, p. 36",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
         "sourceClass": "published-definition",
@@ -9017,7 +9017,8 @@
       "limitations": [
         "Ideal figures (no implementation loss, perfect sync, 50 LDPC iterations). EN says short FECFRAMEs need a further 0.2 to 0.3 dB; not modelled (see Missing row). Table is the AWGN requirement, not a link-budget margin."
       ],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "dvbS2QefEsN0Db",
@@ -9031,7 +9032,7 @@
       "source": {
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
-        "section": "Table 13",
+        "section": "Table 13, p. 36",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
         "sourceClass": "published-definition",
@@ -9098,7 +9099,8 @@
       "mathematicalDomain": "Family x code rate pairs in Table 13; others throw RangeError",
       "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "informationRateBpsAtEfficiency",
@@ -9673,7 +9675,8 @@
       "mathematicalDomain": "finite Es/N0, B > 0, Rs > 0 else throws.",
       "testedDomain": "Six cases: Es/N0 -2.35 to 16.05 dB, B/Rs 1 to 5.",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "bpskBitErrorRate",
@@ -14103,26 +14106,29 @@
         "section": "Table 1",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Spur frequencies and image rejection are implemented (mixerSpurTable, imageRejectionRatioDb). Levels and conversion loss are mixer properties from a data sheet; NAWCWD TP 8347 Table 1 is qualitative only, so a chart source is needed (Maas, Nonlinear Microwave and RF Circuits, or Pozar mixer chapter; not in the library)."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. Spur frequencies are mixerSpurTable; the documented conditional drive scaling is mixerSpurLevelDbcAtRfDrive."
       ],
       "deps": [],
       "auditRows": [
         "MIX-SPUR-01"
       ],
-      "proposal": "spur level chart, conversion loss",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "proposal": "(excluded) universal spur level prediction",
+      "mathematicalDomain": "no rftk domain (not in rftk)",
+      "testedDomain": "no (not in rftk)",
       "limitations": [
         "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: no universal prediction of an absolute spur level from frequency or order alone; levels are properties of a specific mixer and operating point, and no default spur tables are kept in rftk. Only the conditional drive scaling documented in a data sheet is implemented, with a caller-supplied reference level. Conversion loss is likewise a data-sheet property of the mixer in use.",
+      "ownerDecisionDate": "2026-12-16",
+      "consumerRequested": true
     },
     {
       "id": "RFTK-MODEM-BER-01-MISSING-3",
@@ -14744,24 +14750,27 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "The forward model is Verified (derived, independent numerical checks). The estimator, grading and 95 percent confidence scaling (2.4477 = sqrt(chi-square_2dof 0.95)) stay in the consumer by owner rule. The three source papers are not in the library, so the model rests on TP 8347 p. 5-8.6 plus a derivation; a printed-equation check needs those papers."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
         "PROP-DOPPLER-02"
       ],
-      "proposal": "measurement/geolocation (estimator out of scope)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "proposal": "(excluded) TDOA/FDOA estimator, grading, confidence scaling",
+      "mathematicalDomain": "no rftk domain (estimation is not in rftk)",
+      "testedDomain": "no (not in rftk)",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision: estimation stays out of rftk. The TDOA/FDOA forward model remains in rftk and Verified; the estimator, accuracy grading and confidence-region scaling stay in the consuming application.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-GAS-MISS-02",
@@ -18713,6 +18722,64 @@
       "defects": []
     },
     {
+      "id": "mixerSpurLevelDbcAtRfDrive",
+      "kind": "export",
+      "export": "mixerSpurLevelDbcAtRfDrive",
+      "module": "src/mixers/spur-drive-scaling.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Spur level relative to the desired IF output after an RF input power change, from a caller-supplied reference level: L = L_ref + (n - 1) (P - P_ref)",
+      "units": "dBc",
+      "source": {
+        "publication": "Marki Microwave, MM1A-0622HPSM-2 Double Balanced Mixer/LO Amplifier data sheet, Spur Table",
+        "revision": "Rev -, 2022",
+        "section": "p. 8, Typical Spurious Performance: Down-Conversion",
+        "equation": "suppression scaled by (n-1) per dB of RF input change, n the RF spur order; unnumbered; example 75 dBc at -10 dBm becomes 85 dBc at -20 dBm",
+        "sourceClass": "published-equation",
+        "refId": "marki-mm1a-0622hpsm-2"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/mixer-spur-drive-scaling.test.ts",
+          "testName": "reproduces the printed example: 2RF x 2LO spur 75 dBc at -10 dBm becomes 85 dBc at -20 dBm",
+          "class": "published",
+          "origin": "Printed example, data sheet p. 8, typed in the test.",
+          "independent": true,
+          "describe": [
+            "mixer spur level versus RF drive (Marki MM1A-0622HPSM-2 data sheet p. 8)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mixer-spur-drive-scaling.test.ts",
+          "testName": "matches the exact-arithmetic polynomial-nonlinearity reference for RF orders 2 to 6",
+          "class": "analytical",
+          "origin": "validation/reference/mixer-spur-scaling.py: exact rational expansion of a degree-7 memoryless nonlinearity driven by LO and RF tones at RF amplitudes 1e-4 and 1e-5; no rftk code.",
+          "independent": true,
+          "describe": [
+            "mixer spur level versus RF drive (Marki MM1A-0622HPSM-2 data sheet p. 8)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-6 dB against the reference; 1e-12 dB against the printed example",
+        "justification": "The reference lines differ from the rule only by terms of relative order A^2 (A = 1e-4, 1e-5); the worst residual over 18 spur lines is 9.5e-8 dB, recorded in the reference JSON. The printed example is exact arithmetic."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MIX-SPUR-01"
+      ],
+      "mathematicalDomain": "Integer RF order n >= 1, finite levels and powers; valid for the cited device in its small-signal regime (no compression), by the data sheet; order 0 (LO-only products) throws.",
+      "testedDomain": "RF orders 1 to 6, RF drive changes of -20 dB (reference) and the printed -10 dB; no large-signal or compression behaviour.",
+      "limitations": [
+        "Conditional rule from one data sheet; the reference spur level is the caller's. No spur table, no conversion loss, no prediction of an absolute level from frequency or order."
+      ],
+      "defects": []
+    },
+    {
       "id": "imageRejectionRatioDb",
       "kind": "export",
       "export": "imageRejectionRatioDb",
@@ -19591,7 +19658,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "section": "slides 3 to 18; slides 5 and 7, DSB-SC receiver input CNR",
         "equation": "unnumbered (CNR in the message bandwidth)",
         "sourceClass": "published-equation"
       },
@@ -19649,7 +19716,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "section": "slides 3 to 18; slides 5 and 7, DSB-SC receiver input CNR",
         "equation": "unnumbered (CNR in the message bandwidth)",
         "sourceClass": "published-equation"
       },
@@ -19707,7 +19774,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "section": "slides 3 to 18; slide 7, output SNR of DSB-SC",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19765,7 +19832,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "section": "slides 3 to 18; slide 7, output SNR of DSB-SC",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19823,7 +19890,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 11, output SNR of SSB-AM",
+        "section": "slides 3 to 18; slide 11, output SNR of SSB-AM",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19881,7 +19948,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 11, output SNR of SSB-AM",
+        "section": "slides 3 to 18; slide 11, output SNR of SSB-AM",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19939,7 +20006,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "section": "slides 3 to 18; slide 14, output SNR of conventional AM",
         "equation": "SNR_out = eta CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19997,7 +20064,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "section": "slides 3 to 18; slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
         "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
         "sourceClass": "published-equation"
       },
@@ -20055,7 +20122,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "section": "slides 3 to 18; slide 14, output SNR of conventional AM",
         "equation": "SNR_out = eta CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -20113,7 +20180,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "section": "slides 3 to 18; slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
         "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
         "sourceClass": "published-equation"
       },
@@ -23117,10 +23184,173 @@
       ]
     },
     {
-      "id": "RF-PASSIVE-SPARAM-01",
+      "id": "directionalCouplerSMatrix",
+      "kind": "export",
+      "export": "directionalCouplerSMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal directional coupler 4x4 S matrix from the voltage coupling coefficient c",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 13, The Directional Coupler",
+        "equation": "S = [[0,sqrt(1-c^2),jc,0],[sqrt(1-c^2),0,0,jc],[jc,0,0,sqrt(1-c^2)],[0,jc,sqrt(1-c^2),0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "directional coupler equals the p. 13 form sqrt(1-c^2), jc for the NumPy reference couplings",
+          "class": "analytical",
+          "origin": "validation/reference/passive-sparam.py: NumPy construction of the printed structural form, asserted matched, reciprocal and unitary; no rftk code.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "are matched, reciprocal and unitary (the properties the source states)",
+          "class": "analytical",
+          "origin": "Unitarity S^H S = I, S = S^T and zero diagonal written out in the test (the properties the source states).",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "port 1 of the directional coupler: through sqrt(1-c^2) at 2, +jc at 3, isolation at 4",
+          "class": "published",
+          "origin": "Printed port-1 excitation: through sqrt(1-c^2), coupled +jc, isolation 0 (source p. 13).",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "0 <= c <= 1/sqrt(2) (the source's directional coupler range); other values throw",
+      "testedDomain": "c = 0, 0.1, 0.25, 0.5 and 1/sqrt(2)",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "quadratureHybridSMatrix",
+      "kind": "export",
+      "export": "quadratureHybridSMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal 90 degree (quadrature) hybrid 4x4 S matrix",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 23, The 90 Degree Hybrid Coupler",
+        "equation": "S = (1/sqrt2) [[0,1,j,0],[1,0,0,j],[j,0,0,1],[0,j,1,0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "quadrature hybrid equals the printed p. 23 matrix, entry by entry (1/sqrt2 and j/sqrt2)",
+          "class": "published",
+          "origin": "Printed matrix typed in the test from the source page image. Also compared with the NumPy reference.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "fixed ideal device, no inputs",
+      "testedDomain": "the single matrix",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "hybrid180SMatrix",
+      "kind": "export",
+      "export": "hybrid180SMatrix",
+      "module": "src/link/passive-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ideal 180 degree (rat-race) hybrid 4x4 S matrix",
+      "units": null,
+      "source": {
+        "publication": "J. Stiles, EECS 622 lecture notes, University of Kansas, section 3G, Dividers and Couplers",
+        "revision": "lecture notes dated 9/25/2007",
+        "section": "PDF p. 25, The 180 Degree Hybrid Coupler",
+        "equation": "S = (1/sqrt2) [[0,1,1,0],[1,0,0,-1],[1,0,0,1],[0,-1,1,0]]; unnumbered",
+        "sourceClass": "published-equation",
+        "refId": "ku-stiles-dividers-couplers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/passive-sparam.test.ts",
+          "testName": "180 degree hybrid equals the printed p. 25 matrix including the two minus signs",
+          "class": "published",
+          "origin": "Printed matrix typed in the test from the source page image. Also compared with the NumPy reference.",
+          "independent": true,
+          "describe": [
+            "ideal passive four-port S matrices (J. Stiles, Univ. of Kansas, section 3G pp. 13, 23, 25)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "2.5e-16 absolute per real and imaginary part",
+        "justification": "Entries are 0, 1/sqrt(2) or sqrt(1-c^2) in float64; 2.5e-16 is about two ulp, covering Math.SQRT1_2 against 1/sqrt(2) computed separately."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "fixed ideal device, no inputs",
+      "testedDomain": "the single matrix",
+      "limitations": [
+        "Ideal lossless matched reciprocal device only, no frequency dependence, insertion loss or mismatch; port order and phase convention are the source's (Steer prints a different convention)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "RF-PASSIVE-SPARAM-01-MISSING-2",
       "kind": "missing",
       "area": "link",
-      "quantity": "Scattering-parameter models of couplers, hybrids, splitters and lossy passive parts",
+      "quantity": "Lossy and non-ideal passive S models (Stiles p. 17 non-ideal coupler example, splitters, resistive networks), other port conventions (Steer)",
       "units": null,
       "source": {
         "publication": "Pozar, Microwave Engineering (not read); Steer III: Networks chapters 2 and 5",
@@ -23135,7 +23365,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Deferred remainder of RF-ATTEN-01: matched pad resistors, coupler through loss and equal split are exported; phased S matrices of hybrids and couplers and lossy models need a model choice (ideal versus lossy, phase conventions) and a published S-matrix source per device."
+        "Not implemented: the source's non-ideal example and other conventions need a model choice (loss and directivity parameterisation, port order, phase convention); deferred with options in the batch result."
       ],
       "deps": [],
       "auditRows": [
@@ -23146,7 +23376,8 @@
       "limitations": [
         "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb."
       ],
-      "defects": []
+      "defects": [],
+      "proposal": "non-ideal coupler, other conventions"
     },
     {
       "kind": "export",

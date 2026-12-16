@@ -8,7 +8,7 @@
  * m(t) in volts across a load R. Powers are mean powers in the load, A^2 / (2 R) for the carrier.
  *
  * Demodulator output signal-to-noise ratio of AM, DSB-SC and SSB (Mesiya, Contemporary Communication Systems, chapter 7,
- * slides 7, 11 and 14; Couch problem 7-37 citing textbook eqs. (7-90) and (7-98)). Convention, the "baseband reference
+ * slides 3 to 18, equations on slides 7, 11 and 14; Couch problem 7-37 is independent numerical validation, not the equation source). Convention, the "baseband reference
  * ratio": gamma = P_r / (N0 W), with P_r the total received modulated signal power at the demodulator input (carrier
  * included for AM), N0 the one-sided noise power spectral density in W/Hz (two-sided N0 / 2) and W the one-sided message
  * bandwidth in Hz, not the RF bandwidth. Ideal coherent detection of a zero-mean message in white Gaussian noise gives
@@ -106,7 +106,7 @@ export function analogBasebandSnrDb(params: { receivedPowerW: number; noiseDensi
   return toDb(basebandGamma(params));
 }
 
-/** Output S/N of a coherently demodulated DSB-SC signal, linear: equal to gamma (Mesiya chapter 7, slide 7; Couch eq. (7-98)). Above threshold only. */
+/** Output S/N of a coherently demodulated DSB-SC signal, linear: equal to gamma (Mesiya chapter 7, slide 7). Above threshold only. */
 export function dsbScOutputSnr(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
   return basebandGamma(params);
 }
@@ -128,7 +128,7 @@ export function ssbOutputSnrDb(params: { receivedPowerW: number; noiseDensityWPe
 
 /**
  * Output S/N of conventional AM (DSB with carrier), linear: eta gamma with eta = {@link amPowerEfficiency} (Mesiya chapter 7,
- * slide 14; Couch eq. (7-90)). Coherent detection, or envelope detection above threshold with no envelope reversal; the
+ * slide 14). Coherent detection, or envelope detection above threshold with no envelope reversal; the
  * envelope-detector threshold effect is not modelled. `carrierAmplitudeV` and `messageMeanSquareV2` fix eta.
  */
 export function amOutputSnr(params: {

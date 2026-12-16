@@ -1,0 +1,170 @@
+{
+  "dpDb": -20.0,
+  "a1": 0.0001,
+  "a2": 1e-05,
+  "worstRuleResidualDb": 9.50419121181767e-08,
+  "cases": [
+    {
+      "m": 1,
+      "n": 2,
+      "sign": 1,
+      "levelAtA1Dbc": -80.71431104702869,
+      "levelAtA2Dbc": -100.71431104534767,
+      "ruleDeltaDb": -20.0,
+      "observedDeltaDb": -19.999999998318984
+    },
+    {
+      "m": 1,
+      "n": 2,
+      "sign": -1,
+      "levelAtA1Dbc": -80.71431104702869,
+      "levelAtA2Dbc": -100.71431104534767,
+      "ruleDeltaDb": -20.0,
+      "observedDeltaDb": -19.999999998318984
+    },
+    {
+      "m": 2,
+      "n": 2,
+      "sign": 1,
+      "levelAtA1Dbc": -87.51327232093283,
+      "levelAtA2Dbc": -107.51327227963486,
+      "ruleDeltaDb": -20.0,
+      "observedDeltaDb": -19.999999958702034
+    },
+    {
+      "m": 2,
+      "n": 2,
+      "sign": -1,
+      "levelAtA1Dbc": -87.51327232093283,
+      "levelAtA2Dbc": -107.51327227963486,
+      "ruleDeltaDb": -20.0,
+      "observedDeltaDb": -19.999999958702034
+    },
+    {
+      "m": 0,
+      "n": 3,
+      "sign": 1,
+      "levelAtA1Dbc": -163.40828256175183,
+      "levelAtA2Dbc": -203.40828252366452,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.99999996191269
+    },
+    {
+      "m": 0,
+      "n": 3,
+      "sign": -1,
+      "levelAtA1Dbc": -163.40828256175183,
+      "levelAtA2Dbc": -203.40828252366452,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.99999996191269
+    },
+    {
+      "m": 2,
+      "n": 3,
+      "sign": 1,
+      "levelAtA1Dbc": -168.67311126824183,
+      "levelAtA2Dbc": -208.67311121926616,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.999999951024336
+    },
+    {
+      "m": 2,
+      "n": 3,
+      "sign": -1,
+      "levelAtA1Dbc": -168.67311126824183,
+      "levelAtA2Dbc": -208.67311121926616,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.999999951024336
+    },
+    {
+      "m": 3,
+      "n": 3,
+      "sign": 1,
+      "levelAtA1Dbc": -181.13809712273138,
+      "levelAtA2Dbc": -221.13809702768947,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.99999990495809
+    },
+    {
+      "m": 3,
+      "n": 3,
+      "sign": -1,
+      "levelAtA1Dbc": -181.13809712273138,
+      "levelAtA2Dbc": -221.13809702768947,
+      "ruleDeltaDb": -40.0,
+      "observedDeltaDb": -39.99999990495809
+    },
+    {
+      "m": 1,
+      "n": 4,
+      "sign": 1,
+      "levelAtA1Dbc": -252.04119989513205,
+      "levelAtA2Dbc": -312.04119982724495,
+      "ruleDeltaDb": -60.0,
+      "observedDeltaDb": -59.9999999321129
+    },
+    {
+      "m": 1,
+      "n": 4,
+      "sign": -1,
+      "levelAtA1Dbc": -252.04119989513205,
+      "levelAtA2Dbc": -312.04119982724495,
+      "ruleDeltaDb": -60.0,
+      "observedDeltaDb": -59.9999999321129
+    },
+    {
+      "m": 2,
+      "n": 4,
+      "sign": 1,
+      "levelAtA1Dbc": -263.6368718548974,
+      "levelAtA2Dbc": -323.63687175985547,
+      "ruleDeltaDb": -60.0,
+      "observedDeltaDb": -59.99999990495809
+    },
+    {
+      "m": 2,
+      "n": 4,
+      "sign": -1,
+      "levelAtA1Dbc": -263.6368718548974,
+      "levelAtA2Dbc": -323.63687175985547,
+      "ruleDeltaDb": -60.0,
+      "observedDeltaDb": -59.99999990495809
+    },
+    {
+      "m": 1,
+      "n": 5,
+      "sign": 1,
+      "levelAtA1Dbc": -351.59567202833813,
+      "levelAtA2Dbc": -431.5956719332962,
+      "ruleDeltaDb": -80.0,
+      "observedDeltaDb": -79.99999990495809
+    },
+    {
+      "m": 1,
+      "n": 5,
+      "sign": -1,
+      "levelAtA1Dbc": -351.59567202833813,
+      "levelAtA2Dbc": -431.5956719332962,
+      "ruleDeltaDb": -80.0,
+      "observedDeltaDb": -79.99999990495809
+    },
+    {
+      "m": 1,
+      "n": 6,
+      "sign": 1,
+      "levelAtA1Dbc": -437.61627194161775,
+      "levelAtA2Dbc": -537.6162718465758,
+      "ruleDeltaDb": -100.0,
+      "observedDeltaDb": -99.99999990495809
+    },
+    {
+      "m": 1,
+      "n": 6,
+      "sign": -1,
+      "levelAtA1Dbc": -437.61627194161775,
+      "levelAtA2Dbc": -537.6162718465758,
+      "ruleDeltaDb": -100.0,
+      "observedDeltaDb": -99.99999990495809
+    }
+  ]
+}

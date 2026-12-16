@@ -4,9 +4,9 @@ import * as rf from '../src';
 
 /**
  * Matrix batch AN1: AM, DSB-SC and SSB demodulator output S/N. Printed values: Couch, Digital and Analog Communication
- * Systems, 8th ed., Student Solutions Manual chapter 7, problem 7-37 (printed p. 130, textbook eqs. (7-90) and (7-98)):
+ * Systems, 8th ed., Student Solutions Manual chapter 7, problem 7-37 (printed p. 130), independent numerical validation:
  * AM at tone index 0.4 gives (S/N)out / (S/N)base = 0.08 / 1.08 = 0.0741, -11.3 dB; DSB-SC gives 1, 0 dB. Equations:
- * Mesiya, Contemporary Communication Systems, chapter 7 slides 7, 11 and 14. Reference:
+ * Mesiya, Contemporary Communication Systems, chapter 7 slides 3 to 18 (equations on slides 7, 11 and 14). Reference:
  * validation/reference/analog-snr-an1.py (waveform signal power over numerically integrated demodulated noise PSD).
  */
 interface Scheme {
