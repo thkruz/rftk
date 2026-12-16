@@ -19,22 +19,18 @@ describe('dvbS2QefEsN0Db optional short-frame allowance (EN 302 307-1 V1.4.1 cla
     }
   });
 
-  it('an allowance of 0 returns the printed value exactly', () => {
+  it('adds the caller allowance of 0.2, 0.25 and 0.3 dB to the printed value', () => {
     for (const [family, codeRate, esN0] of SAMPLE) {
-      expect(rf.dvbS2QefEsN0Db({ family, codeRate, shortFrameAllowanceDb: 0 })).toBe(esN0);
-    }
-  });
-
-  it('adds the caller allowance of 0.2 and 0.3 dB to the printed value', () => {
-    for (const [family, codeRate, esN0] of SAMPLE) {
-      for (const allowance of [0.2, 0.3]) {
+      for (const allowance of [0.2, 0.25, 0.3]) {
         expect(rf.dvbS2QefEsN0Db({ family, codeRate, shortFrameAllowanceDb: allowance })).toBeCloseTo(esN0 + allowance, 12);
       }
     }
   });
 
-  it('rejects a negative or non-finite allowance and still throws for an unlisted MODCOD', () => {
-    expect(() => rf.dvbS2QefEsN0Db({ family: 'QPSK', codeRate: '1/2', shortFrameAllowanceDb: -0.1 })).toThrow(RangeError);
+  it('rejects an allowance outside the printed 0.2 to 0.3 dB range, or non-finite, and still throws for an unlisted MODCOD', () => {
+    expect(() => rf.dvbS2QefEsN0Db({ family: 'QPSK', codeRate: '1/2', shortFrameAllowanceDb: 0.19 })).toThrow(RangeError);
+    expect(() => rf.dvbS2QefEsN0Db({ family: 'QPSK', codeRate: '1/2', shortFrameAllowanceDb: 0.31 })).toThrow(RangeError);
+    expect(() => rf.dvbS2QefEsN0Db({ family: 'QPSK', codeRate: '1/2', shortFrameAllowanceDb: 0 })).toThrow(RangeError);
     expect(() => rf.dvbS2QefEsN0Db({ family: 'QPSK', codeRate: '1/2', shortFrameAllowanceDb: Number.NaN })).toThrow(RangeError);
     expect(() => rf.dvbS2QefEsN0Db({ family: '8PSK', codeRate: '1/2', shortFrameAllowanceDb: 0.2 })).toThrow(RangeError);
   });
