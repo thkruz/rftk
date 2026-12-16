@@ -46,6 +46,28 @@ Checks are grouped, and the groups are read separately:
 * `consistency`: the recording agrees with itself (Hann against rectangular window, Parseval, the ITU-R BS.450-4 pilot rule on stereo broadcasts, gain sweep).
 * `truth`: only for synthetic recordings with a `.truth.json`.
 
+## Sample rate
+
+The channel extraction follows the sample rate. The configured decimation (8) is a ceiling: it is reduced so that the decimated rate stays at
+or above 2.32 x the 110 kHz filter cutoff (255.2 kHz), so 2.048 MS/s and above decimate by 8 as before and 1.024 MS/s decimates by 4.
+With a fixed 8 at 1.024 MS/s the decimated rate is 128 kHz, below the 220 kHz the filter passes, the pass band folds onto itself, and
+the measured stereo pilot deviation read 4402 Hz against 7252 Hz at 2.048 MS/s on a live 107.9 MHz station (6141 Hz on a second capture
+the next day; the size of the loss depends on how much of the signal lies outside plus or minus 64 kHz). After the change, the same
+recordings read 7314 Hz at 1.024 and 7306 Hz at 2.048 MS/s, and the peak swing 88.0 kHz against 88.8 kHz.
+
+Metrics that the rate cannot support are reported as not applicable with the reason, never graded: the adjacent-channel ratios when the
+adjacent channel (offset plus 1.5 channel widths) lies outside the band (550 kHz against 512 kHz at 1.024 MS/s with the 250 kHz offset),
+and every FM metric when the channel plus filter cutoff does not fit in the band or no decimation holds the channel (below 255.2 kS/s,
+or offset plus cutoff above fs/2; 512 kS/s with a 250 kHz offset).
+
+The receiver noise floor is not independent of the rate. Eight-second terminated-style captures at one gain (20.7 dB, quiet frequency,
+dipole) read, in the harness band (0.1 to 0.8 of fs/2), -104.01 and -104.00 dBFS/Hz at 1.024 MS/s (two captures), -104.45 and -104.61 at
+2.048, and -104.71 at 2.4 MS/s. At equal normalised frequency the 1.024 MS/s floor sits 0.3 dB (at 0.2 of fs/2) to 0.6 dB (at 0.73 of
+fs/2) above the 2.048 MS/s floor and rises toward the edge before the decimator roll-off (from about 0.73 of fs/2), which is the signature of
+out-of-band noise folded in by the finite stop band of the RTL2832 decimator (suspected mechanism; the folded path was not isolated with a
+generator). On synthetic white noise at 1.024, 2.048 and 2.4 MS/s the harness reads the known PSD to within 0.012 dB, so the 0.4 to 0.6 dB
+is in the hardware, not in the harness. A gain sweep therefore compares only recordings of one sample rate. The noise floor is not graded across rates.
+
 ## What round 1 can and cannot validate
 
 Round 1 records broadcast FM and a terminated input. Neither has an exact ground truth.

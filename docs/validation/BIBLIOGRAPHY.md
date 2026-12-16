@@ -7,7 +7,20 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-50 entries.
+76 entries.
+
+## itu-r-p1510-1
+
+- Title: Recommendation ITU-R P.1510-1, Mean surface temperature
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.1510-1 (06/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.1510/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1 steps a to c; supplement (T_Annual.TXT, T_Month01..12.TXT): map layout (241 x 481, 0.75 degree) and bilinear interpolation of annual and monthly mean surface temperature on the four surrounding grid points
+- Rows: `surfaceTemperatureMapValueP1510`
 
 ## rapp-1991
 
@@ -41,7 +54,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.1, eq. (11)-(12): L(f) = S_phi/2 = phi_peak^2/(4 BW) = P_SSB/Pc
   - section 2.1, eq. (13): the small-angle condition (integrated PM noise well below 0.01 rad^2)
 - Notes: Text extractable. Year 2007 as recorded in the matrix revision field.
-- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseResidualJitterRad2`
+- Rows: `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
 
 ## nist-1840-howe-2002
 
@@ -89,7 +102,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section "SNR degradation caused by clock jitter", eq. (2): SNR_jitter(dBc) = -20 log10(2 pi f_in t_jitter)
 - Notes: The note prints the relation without its limits (sinusoid, jitter only, small error); the limits are in derivations.md#phase-noise. The relation is not implemented in src/modem/adc.ts; it is the independent reference for phaseNoiseSnrLimitDb with sigma_phi = 2 pi f_in t_jitter.
-- Rows: `phaseNoiseSnrLimitDb`
+- Rows: none cite this entry by refId
 
 ## gbt-memo-302
 
@@ -149,8 +162,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
+  - section 2.1.4.3, eq. (22): antenna noise temperature as the gain-weighted integral of brightness temperature
+  - section 2.1.4.4, eq. (23): system noise temperature through an attenuating section; about 7 K per 0.1 dB
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `antennaTemperatureFromRegionsK`, `antennaTemperatureAtReceiverInputK`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
 
 ## itu-r-p525-4
 
@@ -174,11 +189,13 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.672-4 (09/1997)
 - Year: 1997
 - URL: https://www.itu.int/rec/R-REC-S.672/en
-- Retrieved: 2026-12-14 (downloaded)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
-- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
-- Rows: `dishMainLobeGainDbi`
+  - recommends 1, Table 1: edge factor a for z > 1
+  - recommends 2.1, 2.2, 2.3: multiple-feed class A and class B patterns
+- Notes: PDF read in full 2026-12-14 (dish Phase 3); equations of recommends 2 and Table 1 read from rendered pages 2026-12-16.
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`, `s672EdgeFactorA`, `s672MultiFeedPatternDbi`
 
 ## itu-r-s580-6
 
@@ -259,7 +276,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - section 1.2.1, eq. (2) and text beneath: external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations
-- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`
+  - section 1.2.3, eq. (9): Ta = T0 fa, effective antenna temperature from external noise factor
+  - Part 4 (4.1), eqs. (13) and (14): median galactic noise figure Fam = 52 - 23 log f up to about 100 MHz; frequency scaling of galactic brightness with exponent -2.75 and the worked 19.7 K example
+  - Part 6.1.1, eq. (15), Table 1: outdoor man-made noise Fam = c - d log f, constants for city, residential, rural, quiet rural, 0.3 to 250 MHz
+- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `externalNoiseFigureDbToTemperatureK`, `externalNoiseTemperatureKToFigureDb`, `galacticNoiseFigureDb`, `galacticBrightnessTemperatureK`, `manMadeNoiseFigureDb`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`
 
 ## itu-r-p453-14
 
@@ -301,7 +321,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`
+  - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -311,11 +332,12 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.676-13 (08/2022)
 - Year: 2022
 - URL: https://www.itu.int/rec/R-REC-P.676/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1: line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
 
 ## itu-r-p835-6
 
@@ -359,8 +381,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4-3, pp. 4-3.3 to 4-3.4, eq. [9], [11]: free-space loss
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
+  - section 2-6, Doppler: one-way f_D = V f / c; two-way f_D = 2 V f / c; 67 Hz per m/s at 10 GHz
+  - mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz): IF = RF - LO; a 9.5 GHz input also reaches 2.5 GHz as 2 LO - RF
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
 
 ## keysight-an150
 
@@ -376,8 +400,12 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 5, p. 77: NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) (unnumbered); displayed average noise level
   - chapter 5, p. 84: noise power bandwidth of near-Gaussian filters 1.05 to 1.13 times the 3 dB width; log-detected noise reads 2.5 dB low
   - chapter 6: dynamic range, third-order distortion and TOI
+  - chapter 2, sweep time: ST = k Span / RBW^2, k in the 2 to 3 range for near-Gaussian synchronously tuned filters; ST ~ k Span / (RBW VBW) when VBW < RBW; text read from the 15 Feb 2015 print (the 2026 print was not checked for page changes)
+  - chapter 3, digital filters: H(f) = -3.01 dB x (f / (RBW / 2))^alpha, alpha 2 (Gaussian) or 2.12, 60 dB / 3 dB selectivity 4.1:1, 3 kHz filter 24.1 dB down at 4 kHz (2015 print)
+  - chapter 5, noise: input and internal noise add to raise the displayed noise by 3 dB (2015 print)
+  - chapter 6, adjacent channel power: ACP is the relative difference between main and adjacent channel power (2015 print)
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `noiseDensityFromReadingDbmPerHz`
+- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 
@@ -474,7 +502,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - Notes: exact low-pass to band-pass substitution Omega = (f^2 - f0^2)/(B f), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n)
-- Rows: `bandpassEdges`, `bandpassFromEdges`, `butterworthBandpassAttenuationDb`, `butterworthBandpassPowerRatio`, `prepareButterworthBandpass`
+- Rows: `bandpassEdges`, `bandpassFromEdges`, `butterworthBandpassAttenuationDb`, `butterworthBandpassPowerRatio`, `prepareButterworthBandpass`, `butterworthBandpassPhaseRad`, `butterworthBandpassGroupDelayS`
 
 ## scipy-signal-1.15.1
 
@@ -630,20 +658,6 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Notes: Cited by the matrix; not read.
 - Rows: none cite this entry by refId
 
-## ieee-1139-2008
-
-- Title: IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities
-- Type: standard
-- Organisation: IEEE
-- Edition or revision: IEEE Std 1139-2008
-- Year: 2008
-- URL: none recorded
-- Retrieved: never read (not-read)
-- Locations used:
-  - as cited: phase noise definitions; not read
-- Notes: Cited by the matrix; not read.
-- Rows: none cite this entry by refId
-
 ## ieee-1241-2010
 
 - Title: IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters
@@ -730,4 +744,379 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
 - Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
 - Rows: `ebN0Db`
+
+## itu-r-p372-18
+
+- Title: Recommendation ITU-R P.372-18, Radio noise
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.372-18 (09/2026)
+- Year: 2026
+- URL: https://www.itu.int/rec/R-REC-P.372/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
+- Notes: Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder.
+- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`
+
+## mit-ocw-6661-staelin
+
+- Title: Receivers, Antennas, and Signals (6.661), Lecture 9, Receiving Properties of Antennas
+- Type: online-reference
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare, Spring 2003
+- Year: 2003
+- URL: https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Lecture 9, antenna temperature and small thermal sources: kT_A = (1/2) integral A I dOmega, I = 2kT/lambda^2, T_AS = G0 Tb_S Omega_S/(4 pi), flux density in jansky
+- Rows: `brightnessTemperatureToFluxDensityJy`, `sourceAntennaTemperatureK`
+
+## itu-r-p840-9
+
+- Title: Recommendation ITU-R P.840-9, Attenuation due to clouds and fog
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.840-9 (08/2023)
+- Year: 2023
+- URL: https://www.itu.int/rec/R-REC-P.840/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1 sections 2 and 3, eq. (2)-(16): liquid water permittivity, K_L, cloud attenuation, log-normal statistic
+  - 4.2.1 steps a to d and 4.2.2; supplement readme Tables 1 to 3: map grid layout, bilinear spatial and log10 p interpolation of L(p)
+- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`, `ccdfMapValueP840`, `gridValueBilinearP1144`, `parseItuMapText`
+
+## itu-r-p837-8
+
+- Title: Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.837-8 (09/2025)
+- Year: 2025
+- URL: https://www.itu.int/rec/R-REC-P.837/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1 steps 1 to 8: rainfall rate exceeded for p% of an average year from monthly rainfall and temperature
+  - Annex 1 step 3 and note 1; supplement readmes (MT_MonthII.TXT, R001.TXT): map layouts, bilinear interpolation of MT_ii and R_0.01
+- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`, `monthlyRainfallMapValueP837`, `rainRate001MapValueP837`
+
+## itu-r-p839-4
+
+- Title: Recommendation ITU-R P.839-4, Rain height model for prediction methods
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.839-4 (09/2013)
+- Year: 2013
+- URL: https://www.itu.int/rec/R-REC-P.839/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2: rain height = mean annual 0 C isotherm height + 0.36 km
+  - recommends 1 and interpolation paragraph; supplement readme (h0.txt): h0 map layout and bilinear interpolation on the four closest grid points
+- Rows: `rainHeightKmP839`, `isothermHeightKmP839`
+
+## itu-r-s1528-1
+
+- Title: Recommendation ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1528-1 (library copy marks the revision 08/2026 beside the original 2001 text)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1528/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1.2, Table 1 (a, b, alpha, k): the S.672 form with alpha = 1.5 and a = 2.58 sqrt(1 - k log z), b = 6.32, LF = 0 dBi
+  - Annex 1, recommends 1.3: non-GSO mask: Gm - 3 (psi/psi_b)^2, Gm + Ls - 25 log(psi/Y), LF; Ls = -12 (MEO) and -6.75 (LEO); Y and Z
+  - Annex 1, recommends 1.4: Taylor circular illumination pattern, A = arccosh(10^(SLR/20)) / pi, sigma, and the printed check SLR 20 dB, l = 4
+  - Annex 1 worked examples (MEO, LEO, using S.672): Y = 3.2 and 2.4 deg, Z = 20.4 deg (LEO), 35.1 - 25 log psi, a = 2.887 for LN = -25 dB
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16 with a text extractor that keeps the square-root glyph. The MEO example prints Z = 20.0 deg where the formula Y 10^(0.04 (Gm + Ls - LF)) gives 20.19 deg. The text states the mask for D/lambda >= 35 while its MEO example uses D/lambda = 22.6. The Taylor product limits (l - 1) are inferred from the garbled equation text, and agree with the printed A and sigma only for the coefficients.
+- Rows: `s1528ReferencePatternDbi`, `s1528MaskPatternDbi`, `s1528TaylorCoefficients`, `s1528TaylorPatternDb`, `s1528TaylorArgument`
+
+## itu-r-s1428-1
+
+- Title: Recommendation ITU-R S.1428-1, Reference FSS earth-station radiation patterns for use in interference assessment involving non-GSO satellites in frequency bands between 10.7 GHz and 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1428-1 (2000-2001)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1428/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1, D/lambda <= 100 and > 100: Gmax = 20 log(D/lambda) + 7.7 or + 8.4, G1, psi_m, psi_r and the piecewise pattern
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The extracted text drops the Greek letters and the relational signs between some ranges; the range boundaries used are those the retained symbols and the continuity of the pattern allow (see the docstring of s1428PatternDbi).
+- Rows: `s1428PatternDbi`
+
+## staelin-6013
+
+- Title: Electromagnetics and Applications (MIT 6.013), chapter 10 Antennas and Radiation and chapter 11 Common Antennas and Applications
+- Type: book
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare 6.013 course text, Spring 2009
+- Year: 2009
+- URL: https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - section 10.4 Antenna arrays, eq. 10.4.5 to 10.4.14, Example 10.4D: array factor sin^2(N psi/2) / sin^2(psi/2), first null, steering sin(beta) = delta/(k a), N = 100, a = 2 lambda maxima at 0, 30, 90, 150, 180 deg
+  - section 11.2, eq. 11.2.7 and 11.2.8: dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta
+- Notes: Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material.
+- Rows: `dipoleFieldPattern`, `uniformLinearArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`
+
+## jpl-descanso-coupled-oscillator
+
+- Title: Coupled-Oscillator Based Active-Array Antennas (Deep Space Communications and Navigation Series)
+- Type: book
+- Authors: Ronald J. Pogorzelski, Apostolos Georgiadis
+- Edition or revision: JPL DESCANSO series, June 2011
+- Year: 2011
+- URL: https://descanso.jpl.nasa.gov/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 4, section 4.1, text after Fig. 4-3: "projected aperture loss" of a scanned large array is quite accurately approximated by the cosine of the beam-steering angle from normal
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The statement is a sentence, not a numbered equation, and covers large arrays of isotropic radiators; other element exponents are not supported by this source.
+- Rows: `phasedArrayScanLossDb`
+
+## steer-transmission-lines
+
+- Title: Microwave and RF Design II - Transmission Lines
+- Type: online-reference
+- Authors: Michael Steer
+- Edition or revision: LibreTexts online text, chapter 2 (transmission-line theory and the coaxial line)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 2 sections on the RLGC model, skin depth and the coaxial line: structure of the lossy-line model (series R and L, shunt G and C, loss tangent, skin effect)
+- Notes: The library text extract carries no readable equations, so the formulas are derived in docs/validation/derivations.md#coax-attenuation; this entry backs the model structure only.
+- Rows: `coaxialLineAttenuation`, `scaleLineLossDb`
+
+## steer-rf-i-radio-systems
+
+- Title: Microwave and RF Design I: Radio Systems
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_I_-_Radio_Systems_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.5 Antenna Parameters, subsection Effective Aperture Size: effective aperture A_e = G lambda^2 / (4 pi); received power is the power density times A_e; isotropic G = 1
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `isotropicApertureDbM2`, `fluxDensityToIsotropicPowerDbw`, `isotropicPowerToFluxDensityDbwPerM2`
+
+## steer-rf-ii-transmission-lines
+
+- Title: Microwave and RF Design II: Transmission Lines
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - sections 2.3.1 and 2.3.5: reflection coefficient Gamma = (ZL - Z0)/(ZL + Z0); VSWR = (1 + |Gamma|)/(1 - |Gamma|)
+  - sections 2.5.1, 2.5.3 and 2.5.5: input reflection coefficient and input impedance of a lossy line; power flow on a terminated lossy line
+  - section 2.6.1: power flow, return loss
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`, `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`
+
+## steer-rf-iii-networks
+
+- Title: Microwave and RF Design III: Networks
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_III_-_Networks_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.6 Passivity in Terms of Scattering Parameters: a lossless network has a unitary scattering matrix
+  - section 5.5.2 Attenuators: resistor values of matched T and Pi attenuator pads
+  - section 5.11.1 Wilkinson Combiner and Divider: two-way power divider, 3 dB per output
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
+
+## steer-rf-iv-modules
+
+- Title: Microwave and RF Design IV: Modules
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_IV%3A_Modules_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
+  - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+
+## gallager-6-450-ch7
+
+- Title: Principles of Digital Communication, chapter 7 (Random processes and noise)
+- Type: book
+- Authors: Robert G. Gallager
+- Edition or revision: MIT 6.450 course manuscript, Fall 2006
+- Year: 2006
+- URL: https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/49163236e20779bae41639ff9dec1ac4_book_7.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 7.7 eq. (7.65) and section 7.9 eq. (7.79): white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0
+- Notes: Read from the HQ library copy (hq/references/rf).
+- Rows: `constellationNoiseSigmaPerAxis`, `constellationNoiseSigmaPerAxisFromDb`
+
+## fixsen-2009-cmb
+
+- Title: The Temperature of the Cosmic Microwave Background
+- Type: journal-article
+- Authors: D. J. Fixsen
+- Edition or revision: The Astrophysical Journal 707 (2009) 916-920
+- Year: 2009
+- URL: https://arxiv.org/abs/0911.1955
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - abstract: T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements
+- Notes: Only the abstract page was read; the full paper is not in the HQ library.
+- Rows: `CMB_TEMPERATURE_K`
+
+## itu-r-p834-9
+
+- Title: Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.834-9 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.834/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2, eq. (3): effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m
+- Rows: `effectiveEarthRadiusM`
+
+## itu-r-p2001-6
+
+- Title: Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.2001-6 (09/2025)
+- Year: 2025
+- URL: https://www.itu.int/rec/R-REC-P.2001/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Attachment A, A.2 Spherical-Earth diffraction loss, eq. (A.2) (printed page 23): marginal line-of-sight distance for a smooth path d_los = sqrt(2 a_p)(sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the sum of the two terminal horizon distances
+- Notes: The equation was read from a rendering of the page, because text extraction drops it.
+- Rows: `radioHorizonDistanceM`, `maxLineOfSightDistanceM`
+
+## agilent-spectrasys-ip3-2007
+
+- Title: Practical Intercept Measurements and Cascaded Intermod Equations (white paper, Genesys Spectrasys W1601L)
+- Type: application-note
+- Authors: Rulon VanDyke
+- Edition or revision: May 2007
+- Year: 2007
+- URL: https://hpwiki.org/_media/application_notes%3Awp2007-05-14.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
+- Notes: The equations are printed unnumbered. The page also lists the assumptions of the cascade equations.
+- Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`
+
+## itu-r-s1855-0
+
+- Title: Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geostationary-satellite orbit for use in interference assessment involving a large number of distributed earth stations
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1855-0 (01/2010)
+- Year: 2010
+- URL: https://www.itu.int/rec/R-REC-S.1855/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1, 2.2, Notes 3 and 7: phi_min, the G(phi) ranges and the D/lambda split at 46.8
+  - Annex 1, equations (1) and (2): equivalent diameter and aperture dimension
+- Notes: Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols).
+- Rows: `s1855MinimumAngleDeg`, `s1855EquivalentDiameterM`, `s1855ApertureDimensionM`, `s1855EarthStationPatternDbi`
+
+## itu-r-f699-9
+
+- Title: Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: F.699-9 (09/2021)
+- Year: 2021
+- URL: https://www.itu.int/rec/R-REC-F.699/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1.1 to 2.4: G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz
+- Notes: Equations read from the rendered pages of the library PDF.
+- Rows: `f699ReferencePatternDbi`
+
+## itu-r-p530-17
+
+- Title: Recommendation ITU-R P.530-17, Propagation data and prediction methods required for the design of terrestrial line-of-sight systems
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.530-17 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.530/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.1, equations 32 to 36: rain distance factor and time-percentage scaling
+  - P.530-19 (2023) section 2.4.1: limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz
+- Notes: Equations read from the rendered pages of both library PDFs.
+- Rows: `terrestrialRainDistanceFactorP530`, `terrestrialRainTimeScalingP530`, `terrestrialRainAttenuationP530`
+
+## ieee-1139-2022
+
+- Title: IEEE Standard for Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities, with the correction sheet of 3 January 2023
+- Type: standard
+- Organisation: IEEE
+- Edition or revision: IEEE Std 1139-2022; correction sheet STD25524 (2023-01-03)
+- Year: 2022
+- URL: https://standards.ieee.org/ieee/1139/7181/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex A, Table A.1 (printed p. 20), rows L(f): L(f) = (1/2) S_phi,1-sided(f) = S_phi,2-sided(f) for f > 0, and the classical variance int_0^inf 2 L(f) df; the correction sheet changes only the lower limit (minus infinity) of the two-sided variance integral and leaves the L(f) row as printed
+- Notes: Table read from a page image. No numeric worked example is printed in Table A.1.
+- Rows: none cite this entry by refId
+
+## nist-sp1065
+
+- Title: Handbook of Frequency Stability Analysis
+- Type: handbook
+- Authors: W. J. Riley
+- Edition or revision: NIST Special Publication 1065
+- Year: 2008
+- URL: https://www.nist.gov/publications/handbook-frequency-stability-analysis
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 5.2.19, pp. 34-35, eqs. (38)-(41): S_phi(f) = K f^x; x from two points of a dB-against-log f line; K; integral of K f^x over [f1, f2]
+  - p. 35, last paragraph: S_phi in dB is L(f) plus 3 dB; the ratio of total phase noise to signal power in the integration bandwidth is 10 log of the integrated phase variance
+- Notes: Equations read from page images. Eq. (41) prints its logarithmic special case as x = 1 with a log of unstated base; the case belongs at x = -1 and is the natural logarithm. The x != -1 branch is printed correctly. The page prints no numeric worked example.
+- Rows: `phaseNoiseResidualJitterRad2`, `phaseNoiseSnrLimitDb`, `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2`
+
+## adi-an1386
+
+- Title: Understanding Phase Noise Needs and Choices in Signal Generation
+- Type: report
+- Authors: Analog Devices
+- Edition or revision: Application Note AN-1386 Rev. 0
+- Year: 2016
+- URL: https://www.analog.com/media/en/technical-documentation/application-notes/AN-1386.pdf
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - page 9, Analog Input, right column (no equation number): uncorrelated portions add in power: sigma_OUT(w) ~ sigma_IN(w) + eps_c(w) + eps_s(w), a linear sum of spectral densities
+- Notes: Rendered page read 2026-12-16. The page prints the linear sum only; the dBc/Hz conversion is the dB definition. Year from the revision history (Rev. 0, 6/16).
+- Rows: none cite this entry by refId
+
+## spectrum-control-system-phase-noise
+
+- Title: System Phase Noise Calculations
+- Type: report
+- Authors: Spectrum Control
+- Edition or revision: RF Amplifiers application note
+- Year: 2020
+- URL: https://www.spectrumcontrol.com
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - page 1, calculations A and B (labelled, no equation numbers): A = 10 log(10^(D1/10) + 10^(A1/10)) = -154.586; B = 10 log(10^((D2+20 log 2)/10) + 10^(D3/10) + 10^(A2/10)) = -147.924 dBc/Hz
+- Notes: Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22).
+- Rows: `combinePhaseNoiseDbcHz`
 

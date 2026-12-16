@@ -67,3 +67,12 @@ describe('phase-noise combination [analytical]', () => {
     expect(() => combinePhaseNoiseDbcHz([-90, Number.NaN])).toThrow(RftkDomainError);
   });
 });
+
+describe('combinePhaseNoiseDbcHz: Spectrum Control worked examples [published]', () => {
+  // Spectrum Control, "System Phase Noise Calculations", page 1, calculations A and B (printed to 0.001 dB).
+  // Allowance: half the last printed digit, 5e-4 dB.
+  it('reproduces printed calculations A (-154.586) and B (-147.924)', () => {
+    expect(Math.abs(combinePhaseNoiseDbcHz([-155, -165]) - -154.586)).toBeLessThanOrEqual(5e-4);
+    expect(Math.abs(combinePhaseNoiseDbcHz([-155 + 20 * Math.log10(2), -155, -165]) - -147.924)).toBeLessThanOrEqual(5e-4);
+  });
+});

@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 579fa94-dirty, 2026-12-16T02:38:26.045Z, Node v24.22.1. 10107 recorded checks.
+Version 0.0.0-development, revision cc6e6e2, 2026-12-16T21:37:00.946Z, Node v24.22.1. 11171 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -28,6 +28,14 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | ANT-GAIN-01 | partially-validated | G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency | 1 | 1 | 0 | Ruze and blockage | shaped reflectors; near-field gain |
 | ANT-PAT-01 | partially-validated | parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes | 1 | 1 | 0 | S.465-6 envelope | cross-polar patterns (S.1428, S.731); Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope |
 | PROP-SCINT-P618 | validated | ITU-R P.618-14 section 2.4.1 | 6 | 288 | 0 | elevation < 20 deg or other antenna sizes | P.453 Nwet map; frequencies outside 4-20 GHz |
+| PROP-CLOUD-P840 | validated | ITU-R P.840-9 Annex 1 eq. (2)-(13) | 5 | 160 | 0 | none | L_red digital map lookup (caller supplies L_red) |
+| PROP-CLOUD-P840-LN | validated | ITU-R P.840-9 Annex 1 eq. (15) | 1 | 32 | 0 | none | m_L, sigma_L, P_L digital map lookup (caller supplies them) |
+| PROP-RAIN-P837 | validated | ITU-R P.837-8 Annex 1 steps 1-8 (checked against P.837-7 workbook) | 2 | 70 | 0 | none | MT and temperature digital map lookup (caller supplies monthly values); P.837-8 monthly-statistics variant |
+| PROP-RAIN-P839 | validated | ITU-R P.839-4 hR = h0 + 0.36 km | 1 | 8 | 0 | none | h0 digital map lookup (caller supplies h0) |
+| PROP-TOTAL-P618 | validated | ITU-R P.618-14 section 2.5, eq 65-66 | 1 | 68 | 0 | none | none |
+| PROP-DEPOL-P618 | validated | ITU-R P.618-14 section 4.1, eq 71-78 | 9 | 504 | 0 | none | none |
+| PROP-SCINT-DEEP-P618 | validated | ITU-R P.618-14 section 2.4.2, eq 50-56 | 3 | 162 | 0 | none | none |
+| LINK-AVAIL-P618 | validated | ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p | 1 | 60 | 0 | none | none |
 
 ## Outputs
 
@@ -263,12 +271,28 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | FUND-MISMATCH | gamma | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | FUND-MISMATCH | reflectedFraction | 1 | 1 | 1 | 1 | 0 | 6.94e-18 | 1.73e-16 | 6.94e-18 | 6.94e-18 | independent-benchmark |  |
 | FUND-MISMATCH | vswr | 1 | 1 | 1 | 1 | 0 | 2.22e-16 | 1.48e-16 | -2.22e-16 | 2.22e-16 | independent-benchmark |  |
+| LINK-AVAIL-P618 | p | % | 60 | 60 | 60 | 0 | 6.22e-15 | 1.65e-14 | 8.89e-17 | 4.66e-15 | published-vector |  |
 | LINK-COMBINE | CNI | dB | 1 | 1 | 1 | 0 | 1.78e-15 | 1.29e-16 | 1.78e-15 | 1.78e-15 | independent-benchmark |  |
 | NOISE-CASCADE | Te | K | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-NF | Te | K | 1 | 1 | 1 | 0 | 1.42e-14 | 2.42e-16 | 1.42e-14 | 1.42e-14 | independent-benchmark |  |
 | NOISE-SKY | Tsky | K | 1 | 1 | 1 | 0 | 2.84e-14 | 2.05e-16 | 2.84e-14 | 2.84e-14 | independent-benchmark |  |
 | NOISE-THERMAL | kDb | dBW/K/Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-THERMAL | kTB | dBm | 1 | 1 | 1 | 0 | 1.42e-14 | 1.25e-16 | -1.42e-14 | 1.42e-14 | independent-benchmark |  |
+| PROP-CLOUD-P840-LN | Ac | dB | 32 | 32 | 32 | 0 | 1.11e-16 | 1.15e-15 | 4.66e-18 | 1.11e-16 | published-vector | f 6..45; el 15..90; p 0.015..65; mL -3.334..0; sL 0..0.888; pL 0.008..88.49 |
+| PROP-CLOUD-P840 | Ac | dB | 32 | 28 | 32 | 0 | 2.78e-17 | 2.19e-16 | 4.12e-18 | 2.78e-17 | published-vector | f 6..45; el 15..90; Lred 0..1.341 |
+| PROP-CLOUD-P840 | epsIm | 1 | 32 | 28 | 32 | 0 | 3.55e-15 | 1.55e-16 | 8.88e-16 | 3.55e-15 | published-vector | f 6..45; el 15..90; Lred 0..1.341 |
+| PROP-CLOUD-P840 | epsRe | 1 | 32 | 28 | 32 | 0 | 0 | 0 | 0 | 0 | published-vector | f 6..45; el 15..90; Lred 0..1.341 |
+| PROP-CLOUD-P840 | eta | 1 | 32 | 28 | 32 | 0 | 1.11e-16 | 1.72e-16 | -2.78e-17 | 1.11e-16 | published-vector | f 6..45; el 15..90; Lred 0..1.341 |
+| PROP-CLOUD-P840 | KL | dB/(kg/m2) | 32 | 28 | 32 | 0 | 0 | 0 | 0 | 0 | published-vector | f 6..45; el 15..90; Lred 0..1.341 |
+| PROP-DEPOL-P618 | CA | dB | 56 | 56 | 56 | 0 | 4.80e-14 | 3.06e-15 | -3.82e-15 | 4.26e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Cf | dB | 56 | 56 | 56 | 0 | 4.26e-14 | 1.25e-15 | -4.26e-14 | 4.26e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Cice | dB | 56 | 56 | 56 | 0 | 8.88e-15 | 2.08e-15 | 4.96e-17 | 5.33e-15 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Csigma | dB | 56 | 56 | 56 | 0 | 2.22e-16 | 1.86e-16 | 5.55e-17 | 2.22e-16 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Ctau | dB | 56 | 56 | 56 | 0 | 3.73e-14 | 2.50e-15 | 3.73e-14 | 3.73e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Ctheta | dB | 56 | 56 | 56 | 0 | 1.42e-14 | 4.46e-15 | 2.22e-15 | 1.42e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | Vf | 1 | 56 | 56 | 56 | 0 | 3.55e-15 | 1.68e-16 | 1.78e-15 | 3.55e-15 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | XPDp | dB | 56 | 56 | 56 | 0 | 4.97e-14 | 1.91e-15 | 5.71e-16 | 4.26e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
+| PROP-DEPOL-P618 | XPDrain | dB | 56 | 56 | 56 | 0 | 5.68e-14 | 1.96e-15 | 8.88e-16 | 4.97e-14 | published-vector | p 0.001..1; f 14.25..29; el 20.14..52.68; tau 0..90; Ap 0.421..93.4 |
 | PROP-GAS-P676-A1-SLANT | Agas | dB | 1 | 1 | 1 | 0 | 7.74e-13 | 1.64e-12 | 7.74e-13 | 7.74e-13 | published-vector | f 28..28; el 30..30; h 0..0 |
 | PROP-GAS-P676-A1-SLANT | Agas_dB | dB | 2 | 2 | 2 | 0 | 1.76e-13 | 6.33e-13 | 8.98e-14 | 1.76e-13 | published-vector | f_GHz 28..28; hLower_km 1.3..1.3; hUpper_km 8..100; el_deg 30..30 |
 | PROP-GAS-P676-A1-SLANT | bending | rad | 1 | 1 | 1 | 0 | 3.77e-15 | 6.89e-12 | 3.77e-15 | 3.77e-15 | published-vector | f 28..28; el 30..30; h 0..0 |
@@ -309,6 +333,8 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-RAIN-P618 | Ls | km | 64 | 64 | 64 | 0 | 4.09e-14 | 3.72e-15 | -4.66e-15 | 4.09e-14 | published-vector | lat 3.133..51.5; hs 0..2.54; f 14.25..29; el 20.14..85.8; tau 0..90; p 0.001..1; hR 2.453..5.258; R001 26.48..99.15 |
 | PROP-RAIN-P618 | nu001 | 1 | 64 | 64 | 64 | 0 | 4.66e-15 | 4.46e-15 | 4.09e-16 | 4.66e-15 | published-vector | lat 3.133..51.5; hs 0..2.54; f 14.25..29; el 20.14..85.8; tau 0..90; p 0.001..1; hR 2.453..5.258; R001 26.48..99.15 |
 | PROP-RAIN-P618 | r001 | 1 | 64 | 64 | 64 | 0 | 7.77e-16 | 9.16e-16 | -3.82e-17 | 7.77e-16 | published-vector | lat 3.133..51.5; hs 0..2.54; f 14.25..29; el 20.14..85.8; tau 0..90; p 0.001..1; hR 2.453..5.258; R001 26.48..99.15 |
+| PROP-RAIN-P837 | P0annual | % | 35 | 35 | 35 | 0 | 6.22e-15 | 2.26e-15 | -9.20e-16 | 6.22e-15 | cross-edition-regression | p 0.01..0.35; mt01 20.34..152.8; mt02 15.26..149.9; mt03 11.21..221.9; mt04 6.149..263.5; mt05 6.242..211.8; mt06 1.607..214.5; mt07 0.8997..202.4; mt08 2.518..194.5; mt09 15.26..221.9; mt10 22.87..268.2; mt11 2.546..282.3; mt12 4.39..236.4; t01 4.762..25.96; t02 4.728..26.48; t03 6.635..26.79; t04 8.796..29.17; t05 11.98..32.85; t06 14.95..33.29; t07 17.17..30.44; t08 17..29.49; t09 14.59..28.6; t10 11.37..26.23; t11 7.748..26.01; t12 5.438..25.8 |
+| PROP-RAIN-P837 | Rp | mm/h | 35 | 35 | 35 | 0 | 2.97e-4 | 8.92e-6 | 4.10e-6 | 2.73e-4 | cross-edition-regression | p 0.01..0.35; mt01 20.34..152.8; mt02 15.26..149.9; mt03 11.21..221.9; mt04 6.149..263.5; mt05 6.242..211.8; mt06 1.607..214.5; mt07 0.8997..202.4; mt08 2.518..194.5; mt09 15.26..221.9; mt10 22.87..268.2; mt11 2.546..282.3; mt12 4.39..236.4; t01 4.762..25.96; t02 4.728..26.48; t03 6.635..26.79; t04 8.796..29.17; t05 11.98..32.85; t06 14.95..33.29; t07 17.17..30.44; t08 17..29.49; t09 14.59..28.6; t10 11.37..26.23; t11 7.748..26.01; t12 5.438..25.8 |
 | PROP-RAIN-P838 | alpha | 1 | 64 | 16 | 64 | 0 | 4.66e-15 | 4.13e-15 | 1.73e-16 | 4.66e-15 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
 | PROP-RAIN-P838 | alphaH | 1 | 64 | 16 | 64 | 0 | 1.33e-15 | 1.17e-15 | -6.66e-16 | 1.33e-15 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
 | PROP-RAIN-P838 | alphaV | 1 | 64 | 16 | 64 | 0 | 6.66e-16 | 6.29e-16 | -3.33e-16 | 6.66e-16 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
@@ -316,12 +342,17 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-RAIN-P838 | k | 1 | 64 | 16 | 64 | 0 | 5.83e-16 | 2.65e-15 | -2.60e-17 | 5.83e-16 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
 | PROP-RAIN-P838 | kH | 1 | 64 | 16 | 64 | 0 | 1.11e-16 | 5.31e-16 | -4.51e-17 | 1.11e-16 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
 | PROP-RAIN-P838 | kV | 1 | 64 | 16 | 64 | 0 | 2.78e-16 | 1.31e-15 | 1.28e-16 | 2.78e-16 | published-vector | el 20.14..85.8; f 14.25..29; R 26.48..99.14; tau 0..90 |
+| PROP-RAIN-P839 | hR | km | 8 | 8 | 8 | 0 | 9.77e-15 | 2.14e-15 | -2.39e-15 | 9.77e-15 | published-vector | h0 2.093..4.898 |
+| PROP-SCINT-DEEP-P618 | As | dB | 54 | 54 | 54 | 0 | 9.95e-14 | 3.52e-15 | 3.36e-15 | 8.88e-14 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; p 0.01..1; thetaMrad 11.27..74.79; C0 76..82 |
+| PROP-SCINT-DEEP-P618 | Kw | 1 | 54 | 54 | 54 | 0 | 2.29e-5 | 2.20e-15 | 9.30e-6 | 2.29e-5 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; p 0.01..1; thetaMrad 11.27..74.79; C0 76..82 |
+| PROP-SCINT-DEEP-P618 | nu | dB | 54 | 54 | 54 | 0 | 4.44e-15 | 1.74e-15 | -1.11e-15 | 4.44e-15 | published-vector | lat -18.41..68.44; pL 2.878..28.79; f 14.5..20; p 0.01..1; thetaMrad 11.27..74.79; C0 76..82 |
 | PROP-SCINT-P618 | As | dB | 48 | 48 | 48 | 0 | 4.66e-15 | 4.21e-15 | 2.01e-16 | 1.67e-15 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | gx | 1 | 48 | 48 | 48 | 0 | 5.55e-16 | 5.77e-16 | -1.53e-16 | 5.55e-16 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | L | m | 48 | 48 | 48 | 0 | 6.82e-12 | 4.54e-15 | 1.28e-12 | 6.82e-12 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | sigma | dB | 48 | 48 | 48 | 0 | 3.61e-16 | 3.37e-15 | 1.91e-17 | 3.61e-16 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | sigmaRef | dB | 48 | 48 | 48 | 0 | 3.99e-17 | 3.44e-15 | 8.67e-19 | 3.99e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | x | 1 | 48 | 48 | 48 | 0 | 4.86e-17 | 4.31e-15 | 3.06e-18 | 4.86e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
+| PROP-TOTAL-P618 | AT | dB | 68 | 68 | 68 | 0 | 7.11e-15 | 2.16e-16 | 3.71e-16 | 3.55e-15 | published-vector | p 0.001..50; AG 0.1353..1.66; AC 0.01275..0.2536; AR 0..43.01; AS 0.0002678..1.8 |
 
 ## Physical model validity
 
@@ -332,6 +363,8 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 | --- | --- | --- | --- |
 | apertureGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | blockageEfficiency | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| cascadeThirdOrderInterceptCoherent | Verified | unvalidated | A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made. |
+| cascadeThirdOrderInterceptIncoherent | Verified | unvalidated | A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made. |
 | dishMainLobeGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | dishPatternGainDbi | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
 | dishPointingLossDb | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
@@ -356,3 +389,4 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 - itu-r-s580-6 S.580-6
 - rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1
 - itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0
+- itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1
