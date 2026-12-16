@@ -113,7 +113,7 @@ production demod kernel (`increments` in `measurements.ts`) is not exported; the
 
 ## 7. Broadcast pilot rule (`pilot_deviation_hz`, `pilot_frequency_hz`)
 
-Source: ITU-R BS.450 (transmission standards for FM sound broadcasting at VHF): the pilot is 19 kHz +/- 2 Hz and it deviates the carrier 8 to 10 % of the
+Source: Recommendation ITU-R BS.450-4 (10/2019), Transmission standards for FM sound broadcasting at VHF, https://www.itu.int/rec/R-REC-BS.450 . Section 2.2.2.3 gives the 38 kHz sub-carrier at +/- 4 Hz and the pilot at exactly one half of it, so the pilot is 19 kHz +/- 2 Hz; section 2.2.2.4 gives the pilot amplitude as 8 to 10 % of the multiplex maximum; section 2.2.1 gives the 75 kHz maximum deviation. In short, the pilot is 19 kHz +/- 2 Hz and it deviates the carrier 8 to 10 % of the
 maximum (75 kHz) deviation, i.e. 6.0 to 7.5 kHz. The window is a regulatory limit, not a tolerance, so the check is the rule; the only allowance is the
 uncertainty of the estimator.
 
