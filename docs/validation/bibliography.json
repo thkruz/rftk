@@ -736,6 +736,23 @@
       "notes": "The roll-off 0 case is not covered by the printed formula (division by a)."
     },
     {
+      "id": "etsi-en302307-2",
+      "type": "standard",
+      "title": "Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X)",
+      "organisation": "ETSI",
+      "edition": "EN 302 307-2 V1.4.1 (2024-08)",
+      "year": 2024,
+      "url": "https://www.etsi.org/deliver/etsi_en/302300_302399/30230702/01.04.01_60/en_30230702v010401p.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "clause 6, Tables 20a to 20c",
+          "used": "ideal Es/N0 at QEF FER = 10^-5 for the S2X MODCODs, frame lengths and notes"
+        }
+      ]
+    },
+    {
       "id": "neets-module-12",
       "type": "handbook",
       "title": "Navy Electricity and Electronics Training Series, Module 12: Modulation Principles",

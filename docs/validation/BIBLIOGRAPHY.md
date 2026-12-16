@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-91 entries.
+92 entries.
 
 ## itu-r-p1510-1
 
@@ -435,6 +435,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
 - Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `dvbs2ApskPoints`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`, `dvbs2ApskLabels`
+
+## etsi-en302307-2
+
+- Title: Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X)
+- Type: standard
+- Organisation: ETSI
+- Edition or revision: EN 302 307-2 V1.4.1 (2024-08)
+- Year: 2024
+- URL: https://www.etsi.org/deliver/etsi_en/302300_302399/30230702/01.04.01_60/en_30230702v010401p.pdf
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - clause 6, Tables 20a to 20c: ideal Es/N0 at QEF FER = 10^-5 for the S2X MODCODs, frame lengths and notes
+- Rows: `DVB_S2X_QEF_ES_N0_DB`, `dvbS2xQefEsN0Db`, `dvbS2xFecFrameBits`, `DVB_S2X_QEF_CRITERION`
 
 ## neets-module-12
 

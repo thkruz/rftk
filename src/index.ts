@@ -49,6 +49,7 @@ export * from './modem/apsk-union-bound';
 export * from './modem/constellation';
 export * from './modem/demod-filter';
 export * from './modem/dvbs2-modcod';
+export * from './modem/dvbs2x-modcod';
 export * from './modem/error-rate';
 export * from './modem/pulse-shaping';
 export * from './modem/reed-solomon';

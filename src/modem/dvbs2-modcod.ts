@@ -7,7 +7,7 @@
  * adds an implementation loss that this table does not contain; the caller states it.
  * Only the printed entries exist: there is no interpolation for code rates the standard does not list.
  */
-import { requireFinite, requirePositive } from '../core/validate';
+import { requireFinite, requirePositive, requireRange } from '../core/validate';
 
 export type Dvbs2Family = 'QPSK' | '8PSK' | '16APSK' | '32APSK';
 export type Dvbs2CodeRate = '1/4' | '1/3' | '2/5' | '1/2' | '3/5' | '2/3' | '3/4' | '4/5' | '5/6' | '8/9' | '9/10';
@@ -69,14 +69,23 @@ export function codeRateValue(rate: Dvbs2CodeRate): number {
   return num / den;
 }
 
-/** The printed Table 13 Es/N0 (dB) for a MODCOD; throws if the standard lists no such MODCOD. */
-export function dvbS2QefEsN0Db(params: { family: Dvbs2Family; codeRate: Dvbs2CodeRate }): number {
+/**
+ * The printed Table 13 Es/N0 (dB) for a MODCOD; throws if the standard lists no such MODCOD.
+ *
+ * `shortFrameAllowanceDb` (optional, dB) is added to the printed value for a short FECFRAME. EN 302 307-1 V1.4.1 clause 6
+ * (p. 36) prints a range of 0.2 to 0.3 dB and no per-MODCOD figures, so the input is validated to that printed range
+ * [0.2, 0.3] (a RangeError outside it) and rftk holds no default: the choice within the range is the caller's. Omitted,
+ * the result is the printed normal-frame value exactly.
+ */
+export function dvbS2QefEsN0Db(params: { family: Dvbs2Family; codeRate: Dvbs2CodeRate; shortFrameAllowanceDb?: number }): number {
   const row = DVB_S2_QEF_ES_N0_DB[params.family];
   const v = row?.[params.codeRate];
   if (v === undefined) {
     throw new RangeError(`ETSI EN 302 307-1 Table 13 has no entry for ${params.family} ${params.codeRate}`);
   }
-  return v;
+  if (params.shortFrameAllowanceDb === undefined) return v;
+  requireRange('shortFrameAllowanceDb', params.shortFrameAllowanceDb, 0.2, 0.3, 'dB');
+  return v + params.shortFrameAllowanceDb;
 }
 
 /**
