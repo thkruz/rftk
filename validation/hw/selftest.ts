@@ -148,7 +148,7 @@ const allGroups = ['backend-vs-ts', 'reference-matched', 'reference-independent'
 // Mutations of the multiplex: pilot injection +10 % (9.5 % -> 10.45 %, outside the 8-10 % rule), pilot 5 Hz off, programme swing x1.25.
 await scenario(
   'mutation-pilot-injection-plus-10pct',
-  mpx('fm-mpx-inj', { pilotDevHz: 1.1 * 0.095 * 75_000 }, { peakDevHz: mpxNominal.peakDevHz as number }),
+  mpx('fm-mpx-inj', { pilotDevHz: 1.1 * 0.095 * 75_000 }, { pilotDevHz: mpxNominal.pilotDevHz as number }),
   undefined,
   ['truth', 'consistency'],
   ['backend-vs-ts', 'reference-matched'],
@@ -156,11 +156,11 @@ await scenario(
 );
 await scenario(
   'mutation-pilot-frequency-5Hz',
-  mpx('fm-mpx-f', { pilotHz: 19_005 }, { modHz: 19_000 }),
+  mpx('fm-mpx-f', { pilotHz: 19_005 }, { pilotHz: 19_000 }),
   undefined,
   ['truth', 'consistency'],
   ['backend-vs-ts', 'reference-matched'],
-  ['pilot_frequency_hz', 'mod_freq_hz'],
+  ['pilot_frequency_hz'],
 );
 await scenario(
   'mutation-multiplex-swing-x1.25',
@@ -169,6 +169,41 @@ await scenario(
   ['truth'],
   ['backend-vs-ts', 'reference-matched', 'reference-independent'],
   ['peak_dev_empirical_hz'],
+);
+
+// Strong low-frequency programme (65 Hz, 30 kHz deviation) out-weighs the 7.1 kHz pilot as the dominant tone, as on a real 105.7 MHz capture
+// where the single-tone estimator locked onto a 65.4 Hz programme tone. The pilot metrics are measured in a window about 19 kHz, so they
+// must stay correct and graded, and the same pilot injection and frequency mutations must still fail them.
+{
+  const low = { lowToneHz: 65, lowToneDevHz: 30_000 };
+  const r = await scenario('baseline-fm-multiplex-low-tone', mpx('fm-mpx-low', low), undefined, [], allGroups);
+  const tone = r.metrics.find((m) => m.id === 'mod_freq_hz')!.values.ts as number;
+  const rule = r.metrics.filter((m) => m.checks.some((c) => c.group === 'consistency' && c.status === 'pass')).map((m) => m.id);
+  const okLow = Math.abs(tone - 65) < 5 && rule.includes('pilot_deviation_hz') && rule.includes('pilot_frequency_hz');
+  summary['low-tone-dominates-pilot-rule-graded'] = { ok: okLow, dominantToneHz: tone, graded: rule };
+  console.log(`${okLow ? 'ok  ' : 'BAD '} low tone dominates (${tone.toFixed(1)} Hz) and the pilot rule is still graded and passing`);
+  if (!okLow) ok = false;
+}
+const lowNominal = synthesize({ ...mpxBase, multiplex: { lowToneHz: 65, lowToneDevHz: 30_000 } }).truth;
+await scenario(
+  'mutation-low-tone-pilot-injection-plus-10pct',
+  mpx(
+    'fm-mpx-low-inj',
+    { lowToneHz: 65, lowToneDevHz: 30_000, pilotDevHz: 1.1 * 0.095 * 75_000 },
+    { pilotDevHz: lowNominal.pilotDevHz as number },
+  ),
+  undefined,
+  ['truth', 'consistency'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['pilot_deviation_hz'],
+);
+await scenario(
+  'mutation-low-tone-pilot-frequency-5Hz',
+  mpx('fm-mpx-low-f', { lowToneHz: 65, lowToneDevHz: 30_000, pilotHz: 19_005 }, { pilotHz: 19_000 }),
+  undefined,
+  ['truth', 'consistency'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['pilot_frequency_hz'],
 );
 
 // Chunked == one-shot: a small chunk size (non-multiple of the FIR block, odd frame count) must reproduce every value of the default run.
@@ -242,7 +277,7 @@ await scenario(
   undefined,
   ['truth'],
   ['backend-vs-ts', 'reference-matched'],
-  ['pilot_deviation_hz'],
+  ['tone_deviation_hz'],
 );
 await scenario(
   'mutation-carrier-offset-1kHz',

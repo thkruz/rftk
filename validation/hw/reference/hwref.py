@@ -134,13 +134,18 @@ def ls_sinusoid(inc, f):
     return float(sol[0]), float(np.hypot(sol[1], sol[2]))
 
 
-def dominant_frequency(inc):
-    """Peak of the Hann periodogram of the mean-removed increments (zero padded 4x), refined by golden-section on the LS amplitude."""
+def line_frequency(inc, lo_cps=None, hi_cps=None):
+    """Peak of the Hann periodogram of the mean-removed increments (zero padded 4x), refined by golden-section on the LS amplitude.
+    The peak is searched in [lo_cps, hi_cps] cycles per sample (default: everything above the three lowest resolution cells)."""
     d = inc - inc.mean()
     m = 1 << int(np.ceil(np.log2(4 * d.size)))
     spec = np.abs(np.fft.rfft(d * hann(d.size), m)) ** 2
     lo = 3 * 4  # ignore the three lowest resolution cells (zero padding 4x)
-    k = lo + int(np.argmax(spec[lo:]))
+    hi = spec.size
+    if lo_cps is not None:
+        lo = max(lo, int(np.floor(lo_cps * m)))
+        hi = min(hi, int(np.ceil(hi_cps * m)) + 1)
+    k = lo + int(np.argmax(spec[lo:hi]))
     f0 = k / m
     step = 1.0 / m * 2
     a, b = f0 - step, f0 + step
@@ -157,6 +162,11 @@ def dominant_frequency(inc):
             dd = a + g * (b - a)
             fd = ls_sinusoid(inc, dd)[1]
     return (a + b) / 2
+
+
+def dominant_frequency(inc):
+    """Dominant tone of the increments (what the single-tone estimator reports)."""
+    return line_frequency(inc)
 
 
 def main():
@@ -216,7 +226,14 @@ def main():
         c, amp = ls_sinusoid(inc, f_use_cps)
         m["mod_freq_hz"] = {"independent": f_own * fs_dec}
         m["cfo_hz"] = {"matched": c * fs_dec}
-        m["pilot_deviation_hz"] = {"matched": amp * fs_dec}
+        m["tone_deviation_hz"] = {"matched": amp * fs_dec}
+        # Stereo pilot: the line inside pilot_window_hz about pilot_centre_hz, found and fitted here with no use of the dominant tone.
+        pil_c, half = cfg["pilot_centre_hz"], cfg["pilot_window_hz"]
+        f_pil = line_frequency(inc, (pil_c - half) / fs_dec, (pil_c + half) / fs_dec)
+        m["pilot_frequency_hz"] = {"independent": f_pil * fs_dec}
+        pil_use = cfg.get("pilot_hz")
+        _, amp_pil = ls_sinusoid(inc, f_pil if pil_use is None else pil_use / fs_dec)
+        m["pilot_deviation_hz"] = {"matched": amp_pil * fs_dec}
 
         def swing(v):
             # 99.9th percentile of |f - median f| in Hz (NumPy linear interpolation between order statistics).

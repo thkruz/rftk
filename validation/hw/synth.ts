@@ -35,6 +35,14 @@ export interface SynthOptions {
     pilotDevHz?: number;
     /** Scale of the audio and stereo-difference deviations (default 1). */
     programmeScale?: number;
+    /**
+     * Peak limit in Hz: the audio and stereo-difference deviations are scaled (programmeScale is ignored) until the largest
+     * |instantaneous frequency| of the noise-free multiplex over the record is exactly this value (the pilot stays at its own deviation).
+     */
+    peakLimitHz?: number;
+    /** Strong low-frequency programme tone (bass, hum): frequency and deviation in Hz. It can out-weigh the pilot as the dominant line. */
+    lowToneHz?: number;
+    lowToneDevHz?: number;
   };
 }
 
@@ -57,6 +65,9 @@ export interface SynthTruth {
   peakDevHz?: number;
   /** Fraction of the carrier power (A^2) inside the 200 kHz channel, from the Bessel line amplitudes. */
   carrierInChannel?: number;
+  /** Multiplex only: the pilot line, whether or not it is the dominant tone. */
+  pilotHz?: number;
+  pilotDevHz?: number;
   /** 99.9th percentile of |f - median| of the noise-free increments at the decimated rate (multiplex only), Hz. */
   peakSwingHz?: number;
 }
@@ -80,6 +91,7 @@ function multiplexComponents(m: NonNullable<SynthOptions['multiplex']>): Compone
   const c: Component[] = [];
   for (const [i, hz] of AUDIO_HZ.entries()) c.push({ hz, devHz: AUDIO_DEV_HZ * k, phase: 0.7 * (i + 1) });
   c.push({ hz: m.pilotHz ?? PILOT_NOMINAL_HZ, devHz: m.pilotDevHz ?? PILOT_NOMINAL_DEV_HZ, phase: 0 });
+  if (m.lowToneHz !== undefined) c.push({ hz: m.lowToneHz, devHz: m.lowToneDevHz ?? 30_000, phase: 0.3 });
   for (const d of DIFF_HZ) {
     c.push({ hz: SUBCARRIER_HZ + d, devHz: DIFF_LINE_DEV_HZ * k, phase: 0 });
     c.push({ hz: SUBCARRIER_HZ - d, devHz: DIFF_LINE_DEV_HZ * k, phase: 0 });
@@ -139,7 +151,35 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
   const fc = (o.stationOffsetHz ?? 250_000) + (o.cfoHz ?? 3200);
   const fm = o.modHz ?? 2000;
   const beta = (o.devHz ?? 25_000) / fm;
-  const comps = o.multiplex ? multiplexComponents(o.multiplex) : [];
+  let comps = o.multiplex ? multiplexComponents(o.multiplex) : [];
+  const limit = o.multiplex?.peakLimitHz;
+  if (o.multiplex && limit !== undefined) {
+    // Every frequency is a whole Hz, so one second holds the whole record's extremes. P: the pilot, Q: the unit-scale programme, sampled at the file rate.
+    const m = Math.min(n, Math.round(fs));
+    const pilotOnly = multiplexComponents({ ...o.multiplex, programmeScale: 0 });
+    const unit = multiplexComponents({ ...o.multiplex, programmeScale: 1 });
+    const wave = (cs: Component[]) => {
+      const w = new Float64Array(m);
+      for (const k of cs) for (let i = 0; i < m; i++) w[i]! += k.devHz * Math.cos(2 * Math.PI * wrap1((k.hz / fs) * i) + k.phase);
+      return w;
+    };
+    const wp = wave(pilotOnly);
+    const wu = wave(unit);
+    // The scale is a bisection on max |wp + k (wu - wp)|, increasing in k for k above the pilot-only peak.
+    const peakAt = (k: number) => {
+      let pk = 0;
+      for (let i = 0; i < m; i++) pk = Math.max(pk, Math.abs(wp[i]! + k * (wu[i]! - wp[i]!)));
+      return pk;
+    };
+    let lo = 0;
+    let hi = (4 * limit) / AUDIO_DEV_HZ;
+    for (let it = 0; it < 40; it++) {
+      const mid = (lo + hi) / 2;
+      if (peakAt(mid) < limit) lo = mid;
+      else hi = mid;
+    }
+    comps = multiplexComponents({ ...o.multiplex, programmeScale: lo });
+  }
   const q = (v: number) => Math.min(255, Math.max(0, Math.round(v * 127.5 + 127.5)));
   for (let i = 0; i < n; i++) {
     const u1 = Math.max(rand(), 1e-300);
@@ -197,9 +237,15 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
         inc.push((d * fs) / decim);
       }
       const pilot = comps.find((k) => k.hz < 20_000 && k.hz > 18_000)!;
+      // The dominant tone is the component with the largest demodulated amplitude: deviation times the one-sample gain sin(x)/x.
+      const fsDec = fs / decim;
+      const gainAt = (hz: number) => Math.sin((Math.PI * hz) / fsDec) / ((Math.PI * hz) / fsDec);
+      const dom = comps.reduce((a, b) => (b.devHz * gainAt(b.hz) > a.devHz * gainAt(a.hz) ? b : a));
       Object.assign(truth, {
-        modHz: pilot.hz,
-        peakDevHz: pilot.devHz,
+        modHz: dom.hz,
+        peakDevHz: dom.devHz,
+        pilotHz: pilot.hz,
+        pilotDevHz: pilot.devHz,
         carrierInChannel: undefined,
         peakSwingHz: quantileAbsDev(inc, 0.999),
       });
