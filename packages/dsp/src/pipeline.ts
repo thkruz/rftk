@@ -66,7 +66,8 @@ export class Pipeline {
   private readonly decBuf: Float32Array;
   private readonly nco: Nco;
   private readonly fir: Fir;
-  private readonly spectrum: Spectrum;
+  /** TS-path kernel only: engine backends may support FFT sizes the radix-2 kernel cannot (fftSizes 'any'). */
+  private readonly spectrum!: Spectrum;
   private readonly binWidthHz: number;
   private readonly enbw: number;
   private readonly captured: number[] | null;
@@ -125,7 +126,7 @@ export class Pipeline {
     this.decBuf = new Float32Array(2 * (Math.floor(p.blockSamples / p.decimation) + 1));
     this.nco = new Nco(p.mixHz / info.sampleRateHz, p.mixPhaseCycles);
     this.fir = new Fir(p.taps, p.decimation, p.highPrecisionFir, p.blockSamples);
-    this.spectrum = new Spectrum(p.fftSize, p.window, p.averages);
+    if (!this.engine) this.spectrum = new Spectrum(p.fftSize, p.window, p.averages);
     this.binWidthHz = p.outputRateHz / p.fftSize;
     this.enbw = enbwBins(windowCoefficients(p.window, p.fftSize));
     this.captured = options.captureDecimated ? [] : null;
@@ -309,8 +310,10 @@ export class Pipeline {
 
   /** What a reset throws away right now. */
   private discardPending(): SegmentRecord['discarded'] {
+    const seg = this.segLog[this.segLog.length - 1];
+    // A stream that ends before its first sample has no open segment and nothing to discard.
+    if (seg === undefined) return { spectra: 0, fftFrames: 0, windowSamples: 0, inputSamples: 0n };
     const pend = this.spectrum.pending();
-    const seg = this.segLog[this.segLog.length - 1] as SegmentRecord;
     const open = pend.fftFrames > 0 || pend.windowSamples > 0;
     const D = BigInt(this.plan.decimation);
     // The unfinished average started at the decimated index decIndex - (frames * N + fill).
