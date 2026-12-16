@@ -12,6 +12,7 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- ITU-R P.618-14 combination, depolarisation and deep-fade functions, each Verified against the SG3 validation workbook rev 8.3.0 and an independent Python transcription: `totalAttenuationP618` (section 2.5, eq 65-66, with `P618_TOTAL_PERCENT_RANGE` and `P618_TOTAL_RAIN_MAX_PERCENT`); `crossPolarizationDiscriminationP618` and `cantingAngleSigmaDegP618` (section 4.1, eq 71-78, with `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`); `scintillationDeepFadeP618` and `deepFadeC0P618` (section 2.4.2, eq 50-56, with `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`); `rainExceedanceP618` (numerical inverse of eq 8: outage and availability for a rain-fade margin; throws where eq 8 is not monotone).
 - Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
   (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
   physical model, as opposed to the implementation, has been checked against measurements. Rows without it are unchanged.

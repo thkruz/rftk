@@ -92,6 +92,58 @@
     { "id": "AMP-IM3", "title": "Two-tone third-order intermodulation (C/IM3)", "status": "validated", "method": "two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line", "domain": "two equal tones, memoryless amplifier", "approximations": ["memoryless model; IM products beyond third order and spectral regrowth of modulated carriers are not modelled"], "unsupported": ["unequal tones", "modulated multi-carrier loading"], "branches": [{ "id": "curve-based C/IM3", "coveredBy": "mpmath Fourier quadrature (amplifier.py)" }, { "id": "small-signal 3:1 slope", "coveredBy": "analytical limit" }, { "id": "OIP3 line", "coveredBy": "analytical" }] },
     { "id": "ANT-GAIN-01", "title": "Parabolic dish boresight gain with Ruze and blockage", "status": "partially-validated", "method": "G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency", "domain": "far-field dish, caller-supplied efficiency", "approximations": ["efficiency is an input; the library does not predict aperture efficiency from feed taper or spillover"], "unsupported": ["shaped reflectors", "near-field gain"], "branches": [{ "id": "aperture gain, one datasheet point", "coveredBy": "CPI 655-0025C 9 m C-band receive gain" }, { "id": "Ruze and blockage", "coveredBy": "" }] },
     { "id": "ANT-PAT-01", "title": "Dish off-axis pattern and ITU sidelobe envelopes", "status": "partially-validated", "method": "parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes", "domain": "co-polar, far field", "approximations": ["envelopes are regulatory maxima, not measured patterns; the composite is an engineering pattern"], "unsupported": ["cross-polar patterns (S.1428, S.731)", "Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope"], "branches": [{ "id": "S.580-6 envelope breakpoint at 20 deg", "coveredBy": "ITU-R S.580-6 (-3.5 dBi at 20 deg)" }, { "id": "S.465-6 envelope", "coveredBy": "" }, { "id": "main lobe and composite", "coveredBy": "test/antenna.test.ts analytical limits" }] },
-    { "id": "PROP-SCINT-P618", "title": "Tropospheric scintillation fade depth", "status": "validated", "method": "ITU-R P.618-14 section 2.4.1", "domain": "14.25-20 GHz, elevation 20-86 deg, D = 1 m, eta = 0.65, p 0.01-1 % (validated vectors only; P.618 states 4-20 GHz, el >= 5 deg)", "approximations": ["P.618 is a statistical prediction; Nwet is supplied by the caller (P.453 median)"], "unsupported": ["P.453 Nwet map", "frequencies outside 4-20 GHz"], "branches": [{ "id": "reference sigma, L, x, g(x), sigma, A_s", "coveredBy": "SG3 8.3.0 P.618-14 A_Scint rows" }, { "id": "elevation < 20 deg or other antenna sizes", "coveredBy": "" }] }
+    { "id": "PROP-SCINT-P618", "title": "Tropospheric scintillation fade depth", "status": "validated", "method": "ITU-R P.618-14 section 2.4.1", "domain": "14.25-20 GHz, elevation 20-86 deg, D = 1 m, eta = 0.65, p 0.01-1 % (validated vectors only; P.618 states 4-20 GHz, el >= 5 deg)", "approximations": ["P.618 is a statistical prediction; Nwet is supplied by the caller (P.453 median)"], "unsupported": ["P.453 Nwet map", "frequencies outside 4-20 GHz"], "branches": [{ "id": "reference sigma, L, x, g(x), sigma, A_s", "coveredBy": "SG3 8.3.0 P.618-14 A_Scint rows" }, { "id": "elevation < 20 deg or other antenna sizes", "coveredBy": "" }] },
+    {
+      "id": "PROP-TOTAL-P618",
+      "title": "Total tropospheric attenuation combination",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.5, eq 65-66",
+      "domain": "0.001-50 %, components supplied by the caller",
+      "approximations": ["Combination only; A_C and A_G fixed at 5 % values for p < 5 % are caller inputs"],
+      "unsupported": [],
+      "branches": [
+        { "id": "p <= 5 % (rain included)", "coveredBy": "SG3 8.3.0 Att_Tot rows and p = 5 % edge" },
+        { "id": "p > 5 % (rain dropped)", "coveredBy": "SG3 8.3.0 Att_Tot p = 50 % row" }
+      ]
+    },
+    {
+      "id": "PROP-DEPOL-P618",
+      "title": "Rain and ice cross-polarization discrimination",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 4.1, eq 71-78",
+      "domain": "6-55 GHz, elevation up to 60 deg, 0.001-1 %",
+      "approximations": ["Band edges printed in both neighbouring ranges; lower band below the edge, upper band at the edge"],
+      "unsupported": [],
+      "branches": [
+        { "id": "elevation above 60 deg", "coveredBy": "SG3 8.3.0 XPD rows at 85.8 deg are rejected by rftk (test/p618-b1.test.ts)" },
+        { "id": "frequency bands 6-9, 9-36, 36-55 GHz", "coveredBy": "validation/reference/p618-b1.py" }
+      ]
+    },
+    {
+      "id": "PROP-SCINT-DEEP-P618",
+      "title": "Deep fading, average year and worst month",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.4.2, eq 50-56",
+      "domain": "1-45 GHz, apparent elevation 0.5-5 deg, 0.001-50 %, fade of 25 dB or more",
+      "approximations": ["Apparent elevation (P.834), pL (P.453) and C0 are caller inputs"],
+      "unsupported": [],
+      "branches": [
+        { "id": "average year", "coveredBy": "SG3 8.3.0 A_scint_Deep rows" },
+        { "id": "worst month", "coveredBy": "validation/reference/p618-b1.py only; no workbook row" }
+      ]
+    },
+    {
+      "id": "LINK-AVAIL-P618",
+      "title": "Rain exceedance of a fade margin (inverse of eq 8)",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p",
+      "domain": "margin between A(5 %) and A(0.001 %)",
+      "approximations": ["Not a published formula; a numerical inverse of the published forward model"],
+      "unsupported": [],
+      "branches": [
+        { "id": "unique root", "coveredBy": "SG3 8.3.0 A_Rain rows invert to the published p" },
+        { "id": "eq 8 non-monotone (A_0.01 of about 80 dB)", "coveredBy": "throws; asserted in test/p618-b1.test.ts" }
+      ]
+    }
   ]
 }

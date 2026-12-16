@@ -301,7 +301,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`
+  - section 2.4.2, eq. (50)-(56), Table 3: deep fading, average year and worst month
+  - section 2.5, eq. (65)-(68): total attenuation combination
+  - section 4.1, eq. (71)-(78): rain and ice cross-polarization discrimination
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 

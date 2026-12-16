@@ -13664,40 +13664,6 @@
       "consumerRequested": true
     },
     {
-      "id": "LINK-AVAIL-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Availability and outage from rain statistics",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618-14 sec 2.2.1 (attenuation exceeded for p percent); inverse solves p for a given fade margin",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement exceedance-probability inversion and test against P.618 ValEx values; add P.1623 fade dynamics if needed."
-      ],
-      "deps": [],
-      "auditRows": [
-        "LINK-AVAIL-01"
-      ],
-      "proposal": "propagation/availability",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "rftk percent domain is 0.001 to 5 percent; availability beyond it is undefined there."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "NOISE-GAL-01",
       "kind": "missing",
       "area": "link",
@@ -14402,40 +14368,6 @@
       "consumerRequested": true
     },
     {
-      "id": "PROP-DEPOL-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Rain and ice depolarisation XPD",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618-14 sec 4.1",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement P.618 sec 4.1 with test values."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-DEPOL-01"
-      ],
-      "proposal": "propagation/depolarization",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Rain-induced XPD is not modelled in SR, so rain does not degrade polarization isolation."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "PROP-DOPPLER-02",
       "kind": "missing",
       "area": "propagation",
@@ -14683,7 +14615,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rftk takes R0.01, hR, Nwet as caller inputs."
+        "rftk takes R0.01, hR, Nwet as caller inputs. Frequency scaling (2.2.1.3), site diversity (2.2.4, workbook sheets SD-JP and SD-Gain) and the non-GSO A_Rain path are not implemented in batch B1."
       ],
       "deps": [],
       "auditRows": [
@@ -14699,10 +14631,10 @@
       "id": "PROP-SCINT-MISS-01",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Multipath/shallow fading, total attenuation 2.5, cross-polarisation",
+      "quantity": "Shallow fading (P.618-14 section 2.4.3)",
       "units": null,
       "source": {
-        "publication": "P.618-14 2.4.2, 2.5, 4.1",
+        "publication": "P.618-14 2.4.3",
         "revision": "P.618-14",
         "section": "",
         "equation": ""
@@ -14714,13 +14646,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Inventory PROP-TOTAL-01 and PROP-DEPOL-01 are marked missing too."
+        "Deep fading (scintillationDeepFadeP618), total attenuation and XPD are now exports. Shallow fading is deferred: its equations are garbled in the available PDF text, it needs the P.834 elevation correction which rftk does not have, and the g(x) derivative would be reconstructed from the workbook sheet. Needs the typeset P.618-14 section 2.4.3 pages and P.834-10."
       ],
       "deps": [],
       "auditRows": [
         "PROP-SCINT-MISS-01"
       ],
-      "proposal": "(missing) P.618-14 2.4.2 deep fading, shallow fading, Att_Tot, XPD",
+      "proposal": "(missing) P.618-14 2.4.3 shallow fading, with P.834 apparent elevation",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
@@ -14756,40 +14688,6 @@
       "testedDomain": "no (not in rftk)",
       "limitations": [
         "Spot check: sqrt(2*(4/3)*6371000*1)=4.122 km, so 4.12 is right for k=4/3. The beyond-horizon loss is a linear authored ramp (policy), not P.526."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "PROP-TOTAL-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Total tropospheric attenuation",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618-14 sec 2.5 (A_T = A_G + sqrt((A_R + A_C)^2 + A_S^2) with a common exceedance probability)",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement the P.618 sec 2.5 combination in rftk. SR adds gas and rain linearly in dB and uses a random +/- power variation in place of scintillation."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-TOTAL-01"
-      ],
-      "proposal": "propagation/total",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "rftk scintillationFadeP618 exists but SR does not call it (satellite.ts:312 uses an authored power variation range). The linear dB sum overestimates the ITU combination when scintillation and rain both apply."
       ],
       "defects": [],
       "consumerRequested": true
@@ -14986,6 +14884,819 @@
         "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
         "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
       ],
+      "defects": []
+    },
+    {
+      "id": "totalAttenuationP618",
+      "kind": "export",
+      "export": "totalAttenuationP618",
+      "module": "src/propagation/total.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Total tropospheric attenuation A_T from rain, cloud, gas and scintillation at one exceedance probability",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.5 Total attenuation",
+        "equation": "eq 65, 66",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet Att_Tot cell S29 = 2.371148082600565 dB (London, 13.75 GHz, p = 0.1 %)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet; 48 rows plus a 20-row percent sweep in validation/fixtures/sg3-valex-8.3.0/p618-14-total-attenuation*.json",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet Att_Tot cell K92 = 1.210194016028658 dB at p = 5 % (eq 65 includes rain at the 5 % edge)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet, p = 5 % edge",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet Att_Tot cell K88 = 0.37420468774569243 dB at p = 50 % (eq 66, no rain term)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet, p = 50 % branch",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "hand values: only rain gives A_R; rain 3, cloud 1, scintillation 4 gives sqrt(16 + 16) with gas 0.5",
+          "class": "analytical",
+          "origin": "Hand arithmetic of eq 65, and validation/reference/p618-b1.py (28 total-attenuation cases)",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 65-66 combination (validation/reference/p618-b1.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "p > 5 % ignores the rain input (eq 66) and the 5 % edge keeps it (eq 65)",
+          "class": "analytical",
+          "origin": "Eq 66 against eq 65 branch",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 65-66 combination (validation/reference/p618-b1.py)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 or rel 1e-10",
+        "justification": "Workbook values are double precision; the implementation reproduces them to double rounding (observed far below 1e-12). 1e-10 relative is the same budget as the existing rain rows and leaves margin for the pow and log10 library differences. Python reference: rel 1e-12."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-TOTAL-01"
+      ],
+      "mathematicalDomain": "Exceedance 0.001 to 50 %; components A_R, A_C, A_G, A_S are caller inputs, each at least 0 dB",
+      "testedDomain": "SG3 ValEx Att_Tot rows (48) and a 20-row percent sweep, 0.001 to 50 %; 28 independent reference cases.",
+      "limitations": [
+        "The caller must supply A_C and A_G at their 5 % values for p < 5 % (eq 67, 68); the function does not compute them. A_S is the caller's scintillation at the same p (use scintillationFadeP618 or the deep-fade form).",
+        "Combination only: its accuracy depends on the component values passed in."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P618_TOTAL_PERCENT_RANGE",
+      "kind": "export",
+      "export": "P618_TOTAL_PERCENT_RANGE",
+      "module": "src/propagation/total.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted exceedance range [0.001, 50] percent for total attenuation",
+      "units": "%",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.5 Total attenuation",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "total attenuation constants: 0.001 to 50 % and the 5 % rain limit (eq 65 and 66)",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0.001 to 50 percent",
+      "testedDomain": "Constant equality and the 5 % branch edge in the published rows.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_TOTAL_RAIN_MAX_PERCENT",
+      "kind": "export",
+      "export": "P618_TOTAL_RAIN_MAX_PERCENT",
+      "module": "src/propagation/total.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Largest percentage at which the rain term enters the total (eq 65 against eq 66)",
+      "units": "%",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.5 Total attenuation",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "total attenuation constants: 0.001 to 50 % and the 5 % rain limit (eq 65 and 66)",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0.001 to 50 percent",
+      "testedDomain": "Constant equality and the 5 % branch edge in the published rows.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "crossPolarizationDiscriminationP618",
+      "kind": "export",
+      "export": "crossPolarizationDiscriminationP618",
+      "module": "src/propagation/depolarization.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Long-term XPD exceeded for p % from co-polar rain attenuation (rain plus ice crystal term)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "4.1 Cross-polarization discrimination (XPD) statistics",
+        "equation": "eq 71 to 78",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet XPD cell T24 = 40.203026378451234 dB (London, 14.25 GHz, p = 0.1 %)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 XPD sheet; 56 rows with elevation 60 degrees or lower in validation/fixtures/sg3-valex-8.3.0/p618-14-xpd.json",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "hand values: C_tau is 0 at 45 deg and 14.9485 dB at 0 and 90 deg; C_theta is 0 at 0 deg; sigma table is 0, 5, 10, 15 deg",
+          "class": "analytical",
+          "origin": "Hand values of eq 74-77",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 71-78 across 6-55 GHz (validation/reference/p618-b1.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "ice lowers XPD: C_ice is 0 at p = 0.001 % and grows with p; XPD_p = XPD_rain - C_ice",
+          "class": "analytical",
+          "origin": "Eq 77 and 78 properties",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 71-78 across 6-55 GHz (validation/reference/p618-b1.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "the 8 sheet rows above 60 deg elevation are rejected as outside the method",
+          "class": "analytical",
+          "origin": "The sheet evaluates 85.8 degrees; the text limits the method to 60 degrees, so rftk throws",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 or rel 1e-10",
+        "justification": "Workbook values are double precision; the implementation reproduces them to double rounding (observed far below 1e-12). 1e-10 relative is the same budget as the existing rain rows and leaves margin for the pow and log10 library differences. Python reference across all four frequency bands: rel 1e-12."
+      },
+      "gaps": [
+        "The 8 workbook rows at 85.8 degrees elevation lie outside the stated theta <= 60 degrees and are not used as evidence.",
+        "Band edges at 9 and 36 GHz (C_f) and 20 and 40 GHz (V) are printed in both neighbouring ranges; the lower band is used below the edge and the upper band at the edge."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-DEPOL-01"
+      ],
+      "mathematicalDomain": "6 to 55 GHz, elevation 0 to 60 degrees, p 0.001 to 1 % (the percentages with a tabulated canting sigma, or a caller-supplied sigma)",
+      "testedDomain": "56 SG3 ValEx XPD rows at 14.25 and other frequencies, elevation up to 60 degrees; 61 independent reference cases across all frequency bands.",
+      "limitations": [
+        "Input is the co-polar rain attenuation A_p at the same exceedance; the inherited rain attenuation caller must supply it.",
+        "Valid only to 60 degrees elevation."
+      ],
+      "defects": []
+    },
+    {
+      "id": "cantingAngleSigmaDegP618",
+      "kind": "export",
+      "export": "cantingAngleSigmaDegP618",
+      "module": "src/propagation/depolarization.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective raindrop canting-angle standard deviation sigma for p = 1, 0.1, 0.01, 0.001 %",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "4.1 Cross-polarization discrimination (XPD) statistics",
+        "equation": "eq 71 to 78",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "hand values: C_tau is 0 at 45 deg and 14.9485 dB at 0 and 90 deg; C_theta is 0 at 0 deg; sigma table is 0, 5, 10, 15 deg",
+          "class": "analytical",
+          "origin": "Table of sigma against the printed values (eq 76)",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 71-78 across 6-55 GHz (validation/reference/p618-b1.py)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Tabulated values 0, 5, 10, 15 degrees"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "p of 1, 0.1, 0.01 or 0.001 percent exactly; other values throw",
+      "testedDomain": "The four tabulated percentages.",
+      "limitations": [
+        "Other percentages need the caller to pass cantingSigmaDeg to crossPolarizationDiscriminationP618."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P618_XPD_FREQUENCY_RANGE_GHZ",
+      "kind": "export",
+      "export": "P618_XPD_FREQUENCY_RANGE_GHZ",
+      "module": "src/propagation/depolarization.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted frequency range [6, 55] GHz for the XPD method",
+      "units": "GHz",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "4.1 Cross-polarization discrimination (XPD) statistics",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "cross-polarization constants: 6 to 55 GHz, 0 to 60 deg, 0.001 to 1 %",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "6 to 55 GHz",
+      "testedDomain": "Constant equality against the printed range.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_XPD_ELEVATION_RANGE_DEG",
+      "kind": "export",
+      "export": "P618_XPD_ELEVATION_RANGE_DEG",
+      "module": "src/propagation/depolarization.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted elevation range [0, 60] degrees for the XPD method",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "4.1 Cross-polarization discrimination (XPD) statistics",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "cross-polarization constants: 6 to 55 GHz, 0 to 60 deg, 0.001 to 1 %",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0 to 60 degrees",
+      "testedDomain": "Constant equality against the printed range.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_XPD_PERCENT_RANGE",
+      "kind": "export",
+      "export": "P618_XPD_PERCENT_RANGE",
+      "module": "src/propagation/depolarization.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted exceedance range [0.001, 1] percent for the XPD method",
+      "units": "%",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "4.1 Cross-polarization discrimination (XPD) statistics",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "cross-polarization constants: 6 to 55 GHz, 0 to 60 deg, 0.001 to 1 %",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0.001 to 1 percent",
+      "testedDomain": "Constant equality against the printed range.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "rainExceedanceP618",
+      "kind": "export",
+      "export": "rainExceedanceP618",
+      "module": "src/propagation/availability.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Exceedance percentage of a rain-fade margin (outage) and availability, by inverting the P.618-14 rain attenuation",
+      "units": "%",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.2.1.1 Rain attenuation exceeded for p % (inverse of eq 8 for the exceedance of a fade margin)",
+        "equation": "eq 8 and step 10, solved numerically for p",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet A_Rain cell U29 = 6.79807226654774 dB at p = 0.01 % inverts to p = 0.01 %",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 A_Rain sheet: the published A_p used as the margin returns the published p (60 usable rows in the fixture)",
+          "independent": true,
+          "describe": [
+            "published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "inverts the forward model at six percentages to the percentage given, and availability is 100 - p",
+          "class": "analytical",
+          "origin": "Round trip through rainAttenuationP618",
+          "independent": true,
+          "describe": [
+            "analytical: rain exceedance properties and domain"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "A_p falls with p across 0.001-5 % on a 200-point log grid (the solution is unique)",
+          "class": "analytical",
+          "origin": "Monotonicity of eq 8 on the usable domain",
+          "independent": true,
+          "describe": [
+            "analytical: rain exceedance properties and domain"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "rows whose A_p has a maximum inside 0.001-5 % (A_0.01 of about 80 dB) are refused as ambiguous",
+          "class": "published",
+          "origin": "19 SG3 A_Rain rows with very deep fades, where eq 8 is not monotone, throw instead of choosing a root",
+          "independent": true,
+          "describe": [
+            "published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 on p",
+        "justification": "Forward A_p is verified to 1e-10 relative; the smallest slope |d ln A / d ln p| over the usable published rows is 0.18 (measured), so the inverted p carries up to 5.5e-10 relative error and 1e-9 leaves a margin of 1.8. Observed maximum 1.6e-14."
+      },
+      "gaps": [
+        "Not a P.618 numbered formula: P.618-14 gives A_p for p, not p for A. The inverse is a numerical root of eq 8.",
+        "Where A_0.01 is near 80 dB or more, eq 8 has a maximum within 0.001 to 5 % and the exceedance is ambiguous; the function throws."
+      ],
+      "deps": [
+        "rainAttenuationP618"
+      ],
+      "auditRows": [
+        "LINK-AVAIL-01"
+      ],
+      "mathematicalDomain": "Margin between A(5 %) and A(0.001 %) of the supplied path; otherwise throws (no extrapolation)",
+      "testedDomain": "60 SG3 A_Rain rows (fades 1 to about 60 dB) invert to the published p; 19 ambiguous rows asserted to throw.",
+      "limitations": [
+        "Outage is rain-only: gas, cloud and scintillation margins are not combined (total attenuation exceedance would need an inversion of eq 65).",
+        "Annual exceedance only; no P.1623 fade dynamics."
+      ],
+      "defects": []
+    },
+    {
+      "id": "scintillationDeepFadeP618",
+      "kind": "export",
+      "export": "scintillationDeepFadeP618",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Deep fade depth exceeded for p % at low elevation (average year or worst month)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": "eq 50 to 56",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "sheet A_scint_Deep cell O23 = 34.4047692214991 dB (68.4 N, 14.5 GHz, p = 1 %)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 A_scint_Deep sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-deep.json",
+          "independent": true,
+          "describe": [
+            "published: P.618-14 section 2.4.2 deep fading against SG3 ValEx rev 8.3.0 (same edition)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "Table 3 C0: 76 land, 70 high land, 76 + 6 r over water",
+          "class": "analytical",
+          "origin": "Table 3 values",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 50-56 across latitude bands, both forms (validation/reference/p618-b1.py)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "domain: 1-45 GHz, 0.5-5 deg apparent elevation, p 0.001-50 %; rejects outside",
+          "class": "analytical",
+          "origin": "Domain edges accepted, outside rejected",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 50-56 across latitude bands, both forms (validation/reference/p618-b1.py)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 or rel 1e-10",
+        "justification": "Workbook values are double precision; the implementation reproduces them to double rounding (observed far below 1e-12). 1e-10 relative is the same budget as the existing rain rows and leaves margin for the pow and log10 library differences. Python reference over 70 cases, both forms and all latitude bands: rel 1e-12."
+      },
+      "gaps": [
+        "Apparent elevation (P.834), the point refractivity gradient pL (P.453) and the C0 land/water classification are caller inputs; none is derived inside rftk.",
+        "The result is only meaningful at 25 dB or more; withinValidFadeDepth reports this and the value is not clamped."
+      ],
+      "deps": [
+        "deepFadeC0P618"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "1 to 45 GHz, apparent elevation 0.5 to 5 degrees (as mrad), p 0.001 to 50 %",
+      "testedDomain": "54 SG3 ValEx rows (latitudes including above 60 degrees) plus 70 independent reference cases; worst-month form is covered by the reference only.",
+      "limitations": [
+        "The worst-month form has no published worksheet row; its evidence is the independent transcription."
+      ],
+      "defects": []
+    },
+    {
+      "id": "deepFadeC0P618",
+      "kind": "export",
+      "export": "deepFadeC0P618",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Table 3 coefficient C0 for deep fading by terrain class",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": "eq 50 to 56",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "Table 3 C0: 76 land, 70 high land, 76 + 6 r over water",
+          "class": "analytical",
+          "origin": "Table 3 printed values",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 eq 50-56 across latitude bands, both forms (validation/reference/p618-b1.py)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Tabulated values"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "land-low, land-high or water with a water fraction r in [0, 1]",
+      "testedDomain": "The three classes at r values in the test.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_DEEP_FADE_FREQUENCY_RANGE_GHZ",
+      "kind": "export",
+      "export": "P618_DEEP_FADE_FREQUENCY_RANGE_GHZ",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted frequency range [1, 45] GHz for deep fading",
+      "units": "GHz",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "deep fading constants: 1 to 45 GHz, 0.5 to 5 deg as mrad, 0.001 to 50 %, 25 dB; both elevation edges accepted",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "1 to 45 GHz",
+      "testedDomain": "Constant equality; elevation edges accepted.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_DEEP_FADE_ELEVATION_RANGE_MRAD",
+      "kind": "export",
+      "export": "P618_DEEP_FADE_ELEVATION_RANGE_MRAD",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted apparent elevation range 0.5 to 5 degrees expressed in mrad",
+      "units": "mrad",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "deep fading constants: 1 to 45 GHz, 0.5 to 5 deg as mrad, 0.001 to 50 %, 25 dB; both elevation edges accepted",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0.5 to 5 degrees",
+      "testedDomain": "Constant equality; elevation edges accepted.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_DEEP_FADE_PERCENT_RANGE",
+      "kind": "export",
+      "export": "P618_DEEP_FADE_PERCENT_RANGE",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Accepted exceedance range [0.001, 50] percent for deep fading",
+      "units": "%",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "deep fading constants: 1 to 45 GHz, 0.5 to 5 deg as mrad, 0.001 to 50 %, 25 dB; both elevation edges accepted",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "0.001 to 50 percent",
+      "testedDomain": "Constant equality; elevation edges accepted.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "P618_DEEP_FADE_MIN_DB",
+      "kind": "export",
+      "export": "P618_DEEP_FADE_MIN_DB",
+      "module": "src/propagation/scintillation-deep.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Smallest fade depth for which the deep-fade formula applies, 25 dB",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.618-14",
+        "revision": "P.618-14",
+        "section": "2.4.2 Deep fading (multipath, worst month and average year)",
+        "equation": null,
+        "refId": "itu-r-p618-14",
+        "sourceException": "a numeric range or parameter stated in the Recommendation text; no numbered equation",
+        "sourceClass": "published-definition"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/p618-b1.test.ts",
+          "testName": "deep fading constants: 1 to 45 GHz, 0.5 to 5 deg as mrad, 0.001 to 50 %, 25 dB; both elevation edges accepted",
+          "class": "analytical",
+          "origin": "Constant against the printed range read from the P.618-14 text",
+          "independent": true,
+          "describe": [
+            "analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 against the printed values"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "25 dB",
+      "testedDomain": "Constant equality; elevation edges accepted.",
+      "limitations": [],
       "defects": []
     }
   ],
