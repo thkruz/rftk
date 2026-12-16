@@ -60,6 +60,7 @@ const hex = (s: string): Uint8Array => {
 const f64s = (b: Uint8Array): Float64Array => new Float64Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 const BPS: Record<string, number> = { cf32: 8, cs16: 4, cs8: 2, cu8: 2 };
 
+// biome-ignore lint/suspicious/noExplicitAny: the fixture is an external untyped JSON document read by property path
 type Json = any; // the fixture is an external untyped document
 
 interface Run {

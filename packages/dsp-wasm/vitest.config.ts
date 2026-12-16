@@ -6,6 +6,7 @@ export default defineConfig({
     alias: {
       '@rftk/dsp': fileURLToPath(new URL('../dsp/src/index.ts', import.meta.url)),
       '@rftk/dsp-types': fileURLToPath(new URL('../dsp-types/src/index.ts', import.meta.url)),
+      '@rftk/dsp-wasm': fileURLToPath(new URL('./src/index.ts', import.meta.url)),
     },
   },
   test: { include: ['test/**/*.test.ts'], testTimeout: 120000 },

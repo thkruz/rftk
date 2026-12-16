@@ -259,7 +259,14 @@ describe('RunSource', () => {
       pressure: 'full',
       whenReady: async () => {},
       fail: () => {},
-      push: (f) => ({ accepted: f.count === 8 && k === 0 ? (k++, accepted[0] as number) : f.count, droppedSamples: 0n }),
+      push: (f) => {
+        let n = f.count;
+        if (f.count === 8 && k === 0) {
+          k++;
+          n = accepted[0] as number;
+        }
+        return { accepted: n, droppedSamples: 0n };
+      },
     });
     await s.completed;
     expect(s.stats.samplesLost).toBe(8n);

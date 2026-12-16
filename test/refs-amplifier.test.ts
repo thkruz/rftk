@@ -64,7 +64,7 @@ describe('Rapp 1991 SSPA AM/AM, eq. (14) and limit (15)', () => {
     rel(rappAmplitude(0.1, 1, 1, 1), 0.09950371902099892);
     rel(rappAmplitude(0.25, 1, 1, 1), 0.24253562503633297);
     rel(rappAmplitude(0.5, 1, 1, 1), 0.4472135954999579);
-    rel(rappAmplitude(1, 1, 1, 1), 0.7071067811865476);
+    rel(rappAmplitude(1, 1, 1, 1), Math.SQRT1_2);
     rel(rappAmplitude(2, 1, 1, 1), 0.8944271909999159);
     rel(rappAmplitude(4, 1, 1, 1), 0.9701425001453319);
     rel(rappAmplitude(0.1, 1, 1, 2), 0.09999750015623828);

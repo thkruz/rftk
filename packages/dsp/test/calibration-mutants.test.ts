@@ -26,9 +26,9 @@ const msg = (c: unknown): string => {
   }
   return 'no error';
 };
-type Mut = (c: Record<string, any>) => void;
+type Mut = (c: Record<string, unknown>) => void;
 const mutated = (f: Mut): unknown => {
-  const c = good() as unknown as Record<string, any>;
+  const c = good() as unknown as Record<string, unknown>;
   f(c);
   return c;
 };

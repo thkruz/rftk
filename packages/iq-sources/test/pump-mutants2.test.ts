@@ -3,7 +3,7 @@
 import type { IqFrame, StreamEvent } from '@rftk/dsp-types';
 import { describe, expect, it, vi } from 'vitest';
 import { type IqSink, type PumpConfig, type Run, RunSource, type SourceInfo } from '../src/index.js';
-import { code, collector } from './util.js';
+import { collector } from './util.js';
 
 const info = (over: Partial<SourceInfo['capabilities']> = {}, centre: number | null = 100): SourceInfo => ({
   format: 'cf32',
@@ -198,9 +198,15 @@ describe('RunSource: sink handshake', () => {
     const s = make([run(0n, 8)], { frameSamples: 4 });
     const pushes: IqFrame[] = [];
     await s.start(
-      sinkOf((f) => (pushes.push(f), { accepted: f.count, droppedSamples: 0n }), {
-        whenReady: async () => void s.stop(),
-      }),
+      sinkOf(
+        (f) => {
+          pushes.push(f);
+          return { accepted: f.count, droppedSamples: 0n };
+        },
+        {
+          whenReady: async () => void s.stop(),
+        },
+      ),
     );
     await s.completed;
     expect(pushes).toEqual([]);

@@ -1,5 +1,5 @@
 import { DspWorkerClient } from '../../packages/dsp/src/transport/client.js';
-import type { PipelineInit, TransportMode, WasmVariantId } from '../../packages/dsp/src/transport/protocol.js';
+import type { PipelineInit, TransportMode, WasmVariantId, WorkerLike } from '../../packages/dsp/src/transport/protocol.js';
 
 interface Manifest {
   artifacts: Record<WasmVariantId, { file: string; sha256: string; bytes: number }>;
@@ -17,7 +17,7 @@ function conformanceInWorker(variant: WasmVariantId) {
     const { bytes, sha256 } = await loadWasm(variant);
     const fixture = await (await fetch('phase1-cases.json')).text();
     const w = new Worker('conf-worker.js', { type: 'module' });
-    const msg = await new Promise<any>((res, rej) => {
+    const msg = await new Promise<Record<string, unknown>>((res, rej) => {
       w.onmessage = (e) => res(e.data);
       w.onerror = (e) => rej(new Error(`worker error: ${e.message}`));
       const copy = bytes.slice().buffer;
@@ -59,7 +59,12 @@ function toneFrame(index: number): Uint8Array {
 async function makeClient(
   mode: TransportMode,
   variant: WasmVariantId,
-  extra: { slots?: number; debug?: any; ringStartSeq?: number; wasm?: Uint8Array } = {},
+  extra: {
+    slots?: number;
+    debug?: { delayMs?: number; skipOutputEvery?: number; crashAfterFrames?: number };
+    ringStartSeq?: number;
+    wasm?: Uint8Array;
+  } = {},
 ) {
   const { bytes, sha256 } = await loadWasm(variant);
   return new DspWorkerClient({
@@ -68,7 +73,7 @@ async function makeClient(
     wasmBytes: extra.wasm ?? bytes,
     ...(extra.wasm ? {} : { expectedSha256: sha256 }),
     pipeline,
-    createWorker: () => new Worker('worker.js', { type: 'module' }) as any,
+    createWorker: () => new Worker('worker.js', { type: 'module' }) as unknown as WorkerLike,
     ...(extra.slots ? { slots: extra.slots } : {}),
     ...(extra.debug ? { debug: extra.debug } : {}),
     ...(extra.ringStartSeq !== undefined ? { ringStartSeq: extra.ringStartSeq } : {}),
@@ -265,11 +270,11 @@ const scenarios: Record<string, Scenario> = {
     const { bytes } = await loadWasm(variant);
     const bad = bytes.slice(0, 200);
     const c = await makeClient(mode, variant, { wasm: bad });
-    let err: any = null;
+    let err: Error | null = null;
     try {
       await c.start();
     } catch (e) {
-      err = e;
+      err = e as Error;
     }
     t.check(
       'start rejects with a DspError and nothing falls back',
@@ -309,7 +314,7 @@ async function sabInNonIsolatedPage() {
   }
 }
 
-(window as any).rftk = {
+(window as unknown as { rftk: unknown }).rftk = {
   env: () => ({
     crossOriginIsolated: self.crossOriginIsolated,
     sab: typeof SharedArrayBuffer !== 'undefined',
