@@ -16667,6 +16667,17 @@
           "class": "analytical",
           "origin": "Hand evaluation of equations 46 to 48 for spans 2, 3, 5 (Pa = 300, Pb = 400).",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/cascaded-cylinder-log.test.ts",
+          "testName": "80 identical cylinders give 9/2^40 for spans of 10 km and of 10000 m (relative 1e-12)",
+          "describe": [
+            "P.526-16 cascaded cylinders: log-form evaluation (no overflow)"
+          ],
+          "class": "analytical",
+          "origin": "Closed form sqrt(81/2^80) = 9/2^40 for 81 equal spans; long chains in validation/reference/p526-cylinder-log.py (60-digit mpmath, no rftk import).",
+          "independent": true
         }
       ],
       "tolerance": {

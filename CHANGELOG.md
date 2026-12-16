@@ -10,6 +10,10 @@
   ignored. Callers who passed an inconsistent `psatDbm` must remove it or use `kind: 'rapp'`; omitting `psatDbm` and
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
+### Fixed
+
+- `cascadedCylinderCorrectionFactor` and `cascadedCylinderDiffractionLoss` (P.526-16 eqs 46 to 48) evaluate C_N as a sum of logarithms (scaled by the largest span, compensated sum). Long chains of large spans no longer overflow the products to NaN: 80 identical cylinders with spans of 10000 m returned NaN and now return 9/2^40 like spans of 10 km. Results for ordinary inputs are unchanged to about 1e-15 relative.
+
 ### Added (additive; no existing behaviour changes)
 - Exact uncoded APSK error rates (`src/modem/apsk-exact-error-rate.ts`, matrix row RFTK-MODEM-BER-01-MISSING-3 closed): `constellationExactErrorRates` (exact SER and Hamming-weighted BER of any labelled constellation, Loyka, Kostina and Gagnon arXiv:1304.8102 eqs. (6) to (9), by integrating the noise over each decision cell), `dvbs2ApskLabels` (labels printed in ETSI EN 302 307-1 figures 11 and 12, not Gray) and `dvbs2ApskExactErrorRates`; ring ratios are caller inputs. The exact SER is below `constellationUnionBoundSymbolErrorRate`.
 - Analog low-pass families (matrix row FILT-BUTTER-01-MISSING-6 narrowed to band-stop and finite-Q LC): Chebyshev type II (`chebyshevIILowpassPowerRatio`, `chebyshevIILowpassPhaseRad`, `chebyshevIILowpassGroupDelayS`, `chebyshevIIZeroFrequencyRatios`), Bessel with delay, phase or magnitude normalisation (`besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`, type `BesselNormalization`) and elliptic (`ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`), in the style of the Chebyshev I functions. Checked against SciPy zpk responses, closed forms and an mpmath degree equation.

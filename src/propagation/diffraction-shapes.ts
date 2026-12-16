@@ -180,24 +180,40 @@ export interface Cylinder {
  * makes a single cylinder give C_N = 1).
  */
 export function cascadedCylinderCorrectionFactor(cylinders: readonly Cylinder[]): number {
+  return Math.exp(cascadedCylinderLogCorrection(cylinders));
+}
+
+/**
+ * Natural log of C_N, evaluated as sums of logarithms so that long chains of large spans cannot overflow the products of
+ * equations 47 and 48: ln C_N = 0.5 [ln s1_1 + sum ln s2_i + ln(s1_1 + sum s2_j) - ln s1_1 - ln s2_N - sum ln(s1_i + s2_i)].
+ */
+function cascadedCylinderLogCorrection(cylinders: readonly Cylinder[]): number {
   if (cylinders.length === 0) throw new RftkDomainError('at least one cylinder is required');
   for (const c of cylinders) {
     requirePositive('s1', c.s1, 'length unit');
     requirePositive('s2', c.s2, 'length unit');
   }
+  // Pa and Pb have the same degree in length, so the common scale cancels; dividing by the largest span keeps every
+  // logarithm small and the compensated sum keeps the rounding error of a long chain near one ulp of the result.
+  let scale = 0;
+  for (const c of cylinders) scale = Math.max(scale, c.s1, c.s2);
   const first = cylinders[0] as Cylinder;
   const last = cylinders[cylinders.length - 1] as Cylinder;
-  let prodS2 = 1;
+  const terms: number[] = [];
   let sumS2 = 0;
-  let prodSum = 1;
   for (const c of cylinders) {
-    prodS2 *= c.s2;
-    sumS2 += c.s2;
-    prodSum *= c.s1 + c.s2;
+    terms.push(Math.log(c.s2 / scale), -Math.log((c.s1 + c.s2) / scale));
+    sumS2 += c.s2 / scale;
   }
-  const pa = first.s1 * prodS2 * (first.s1 + sumS2);
-  const pb = first.s1 * last.s2 * prodSum;
-  return Math.sqrt(pa / pb);
+  terms.push(Math.log(first.s1 / scale + sumS2), -Math.log(last.s2 / scale));
+  let total = 0;
+  let comp = 0;
+  for (const t of terms) {
+    const next = total + t;
+    comp += Math.abs(total) >= Math.abs(t) ? total - next + t : t - next + total;
+    total = next;
+  }
+  return 0.5 * (total + comp);
 }
 
 /**
@@ -218,7 +234,7 @@ export function cascadedCylinderDiffractionLoss(params: {
   }
   requireFinite('subPathWxDb', subPathWxDb);
   const sum = (v: readonly number[]) => v.reduce((acc, x) => acc + x, 0);
-  return sum(cylinderLossesDb) + subPathWxDb + sum(subPathYzDb) - 20 * Math.log10(cascadedCylinderCorrectionFactor(cylinders));
+  return sum(cylinderLossesDb) + subPathWxDb + sum(subPathYzDb) - (20 * cascadedCylinderLogCorrection(cylinders)) / Math.LN10;
 }
 
 /** Profile point of Attachment 1: distance from the transmitter and height above sea level. */
