@@ -24923,7 +24923,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Not implemented: the source's non-ideal example and other conventions need a model choice (loss and directivity parameterisation, port order, phase convention); deferred with options in the batch result."
+        "Not implemented: parameterized non-ideal networks (loss, directivity, port and phase conventions); deferred with options in the batch result."
       ],
       "deps": [],
       "auditRows": [
