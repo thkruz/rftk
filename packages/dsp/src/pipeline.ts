@@ -66,7 +66,8 @@ export class Pipeline {
   private readonly decBuf: Float32Array;
   private readonly nco: Nco;
   private readonly fir: Fir;
-  private readonly spectrum: Spectrum;
+  /** TS-path kernel only: engine backends may support FFT sizes the radix-2 kernel cannot (fftSizes 'any'). */
+  private readonly spectrum!: Spectrum;
   private readonly binWidthHz: number;
   private readonly enbw: number;
   private readonly captured: number[] | null;
@@ -125,7 +126,7 @@ export class Pipeline {
     this.decBuf = new Float32Array(2 * (Math.floor(p.blockSamples / p.decimation) + 1));
     this.nco = new Nco(p.mixHz / info.sampleRateHz, p.mixPhaseCycles);
     this.fir = new Fir(p.taps, p.decimation, p.highPrecisionFir, p.blockSamples);
-    this.spectrum = new Spectrum(p.fftSize, p.window, p.averages);
+    if (!this.engine) this.spectrum = new Spectrum(p.fftSize, p.window, p.averages);
     this.binWidthHz = p.outputRateHz / p.fftSize;
     this.enbw = enbwBins(windowCoefficients(p.window, p.fftSize));
     this.captured = options.captureDecimated ? [] : null;
