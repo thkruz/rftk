@@ -778,10 +778,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.840-9 (08/2023)
 - Year: 2023
 - URL: https://www.itu.int/rec/R-REC-P.840/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Annex 1 sections 2 and 3, eq. (2)-(16): liquid water permittivity, K_L, cloud attenuation, log-normal statistic
-- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`
+  - 4.2.1 steps a to d and 4.2.2; supplement readme Tables 1 to 3: map grid layout, bilinear spatial and log10 p interpolation of L(p)
+- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`, `ccdfMapValueP840`, `gridValueBilinearP1144`, `parseItuMapText`
 
 ## itu-r-p837-8
 

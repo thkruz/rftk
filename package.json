@@ -10,6 +10,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./itu-maps-node": {
+      "types": "./dist/node/itu-maps-node.d.ts",
+      "import": "./dist/node/itu-maps-node.js",
+      "require": "./dist/node/itu-maps-node.cjs"
     }
   },
   "main": "dist/index.cjs",

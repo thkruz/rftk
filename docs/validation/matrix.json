@@ -13985,39 +13985,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-CLOUD-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Cloud attenuation: digital map lookup of L_red(p), m_L, sigma_L, P_L",
-      "units": null,
-      "source": {
-        "publication": "P.840-9",
-        "revision": "P.840-9",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "The P.840-9 formulas are implemented (cloudAttenuationP840, cloudAttenuationLogNormalP840) with the map values as caller inputs.",
-        "Map lookup deferred: needs the P.840-9 digital map files (L_red, m_L, sigma_L, P_L; ITU supplement archive for Recommendation P.840-9, section 4 of the Recommendation) and bilinear interpolation from P.1144."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-CLOUD-01"
-      ],
-      "proposal": "(missing) P.840-9 digital map lookup",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "PROP-DOPPLER-02",
       "kind": "missing",
       "area": "propagation",
@@ -20621,6 +20588,219 @@
       "testedDomain": "N = 1, 2, 3, 4, 8, 16, 64",
       "limitations": [
         "Power division only. A lossless matched N > 2 splitter is not realisable, so a practical divider has more loss."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "kg/m2",
+      "id": "ccdfMapValueP840",
+      "export": "ccdfMapValueP840",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Map value at a location and exceedance probability p: bilinear interpolation on the two bracketing probability maps, then linear in log10 p (integrated cloud liquid water L(p))",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "4.2.1 Spatial and statistical (CCDF) interpolation, steps a to d",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceClass": "published-definition",
+        "sourceException": "The interpolation is a procedure in steps a to d with no numbered equation; the spatial step is the bilinear method of P.1144 Annex 1."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "annual L(p) matches SG3 ValEx P840_9_L case 1",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 column G; grid cells from the P.840-9 supplement maps via validation/reference/itu-maps-p840.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "monthly L(p) matches SG3 ValEx P840_9_L case 2",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 columns P to S (months 2, 5, 8, 11)",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "off-node points match scipy bilinear plus numpy log10 interpolation",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator and numpy log10 interpolation in validation/reference/itu-maps-p840.py, written from the 4.2.1 text",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "rejects a probability outside the tabulated range and a location outside the tile",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "Contract: the method is defined only within the tabulated probability range and the map span.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "annual abs 1e-10; monthly abs 1e-7 kg/m2",
+        "justification": "Annual cases agree with the workbook to 1e-10 (double precision, bilinear plus log10). Monthly workbook values deviate by up to 2.9e-8 from a double-precision evaluation of the published maps, random in sign; the cause (single-precision map storage in the workbook) is suspected, not observed. 1e-7 is the smallest round bound above the measured deviation."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "p within the tabulated range of the map set (annual 0.01 to 100 %, monthly 0.1 to 100 %), any latitude and longitude within the map span; the function is generic over any ItuCcdfMapLevel set (also P.2145-0 2.1 without height scaling)",
+      "testedDomain": "eight ValEx locations (0, +-45, +-87.5 N; 0, +-90, 90 E), annual p 0.015 to 65 %, monthly p 0.15 to 75 % for February, May, August and November; the ValEx locations are all grid nodes, so off-node bilinear weights are tested against scipy on the same cells",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "Only the L(p) maps are exercised; the P.840-9 mean, standard deviation, m_L, sigma_L and P_L maps use gridValueBilinearP1144 alone (4.2.2) and were not compared with the workbook.",
+        "P.1144 itself was not read; the bilinear form follows the P.837-8, P.839-4, P.840-9 and P.2145-0 citations of it."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "gridValueBilinearP1144",
+      "export": "gridValueBilinearP1144",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Bilinear interpolation of an ITU digital map at a latitude and longitude from the four surrounding grid points",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "4.2.1 step c and 4.2.2 (citing Annex 1 of ITU-R P.1144)",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceClass": "published-definition",
+        "sourceException": "P.840-9 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1 and prints no formula; the standard bilinear weights are used."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "off-node points match scipy bilinear plus numpy log10 interpolation",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p840.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "returns grid values at nodes and the exact bilinear value inside a cell (hand calculation)",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "analytical",
+          "origin": "Hand calculation of the four weights on a 2 x 3 grid with a descending latitude axis.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "annual L(p) matches SG3 ValEx P840_9_L case 1",
+          "describe": [
+            "P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 sheet P840_9_L",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "wraps longitude modulo 360 and rejects points outside the span",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: longitude is periodic; points outside the latitude span or an incomplete longitude span throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14 (hand calculation), abs 1e-10 (scipy, workbook)",
+        "justification": "Eight multiplications and additions of values near 1; rounding of order 1e-16."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01",
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "any regular lat/lon grid of at least 2 x 2 points; latitude within the span, longitude periodic",
+      "testedDomain": "0.25 degree P.840-9 cells at eight locations including both poles-near latitudes (87.5, -87.5); a 2 x 3 hand-built grid with descending latitude",
+      "limitations": [
+        "P.1144 Annex 1 was not read; weights follow standard bilinear interpolation as cited by the host Recommendations.",
+        "No bicubic option (P.1511 uses it; not implemented here)."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "parseItuMapText",
+      "export": "parseItuMapText",
+      "module": "src/propagation/itu-maps.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse an ITU map text file into a grid (file layout only, no mathematics)",
+      "source": {
+        "publication": "Recommendation ITU-R P.840-9, Attenuation due to clouds and fog",
+        "revision": "P.840-9",
+        "section": "supplement readme Table 1",
+        "equation": null,
+        "refId": "itu-r-p840-9",
+        "sourceException": "A file layout (Table 1 of the supplement readme), not an equation."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p840.test.ts",
+          "testName": "parses an ITU text map and rejects a short or malformed file",
+          "describe": [
+            "bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839-4, P.840-9, P.2145-0)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of a hand-typed 2 x 3 file; the optional full-map test reads the real ITU files.",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion."
+      },
+      "auditRows": [
+        "PROP-CLOUD-01"
+      ],
+      "mathematicalDomain": "whitespace separated finite numbers, rows * cols values",
+      "testedDomain": "CRLF and tab separators, a short file, a non-numeric token; the full 721 x 1441 P.840-9 maps through the optional env-var test",
+      "limitations": [
+        "A parser, not mathematics: no independent numerical evidence applies."
       ]
     }
   ],
