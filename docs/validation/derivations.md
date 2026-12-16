@@ -620,3 +620,140 @@ F.699 could not be downloaded; the F.699 values quoted above come from the earli
   side-lobe peaks", and S.465-6 considering (b) speaks of the level exceeded by a small percentage of side-lobe peaks, so neither is a
   strict maximum; the docstring's "regulatory MAXIMUM envelope" overstates this (documentation point, no code change made).
 - What is not shown: agreement with any measured pattern. Without that, "the composite matches real dishes" is unsupported.
+
+## ula-lobes-and-grating-limit
+
+`src/antenna/array.ts`: `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`. Source for the array factor: MIT 6.013
+(Staelin) section 10.4, equation 10.4.11.
+
+1. N equal-amplitude isotropic elements on a line, spacing `a`, phase step `delta`, theta from the array axis. The array factor is
+   `sum_{n=0}^{N-1} exp(j n psi)`, `psi = delta + k a cos(theta)`, `k = 2 pi / lambda`, so its power relative to the peak is
+   `sin^2(N psi / 2) / (N^2 sin^2(psi / 2))` (10.4.11 divided by `N^2`).
+2. The ratio has full strength (equal to 1) exactly where the denominator zero is also a numerator zero, `psi = 2 pi m`, m an integer.
+   Lobes are at `cos(theta_m) = (2 pi m - delta) / (k a)` for every integer m with `|cos(theta_m)| <= 1`. m = 0 is the main lobe; the
+   others are grating lobes. This is the function `uniformLinearArrayLobeAnglesDeg`.
+3. Steering. The main lobe at `theta0 = 90 deg - s` (s the angle off broadside) needs `delta + k a sin(s) = 0`, so `delta = -k a sin(s)`
+   (equation 10.4.14 with `theta = 90 deg + beta`, `sin(beta) = delta / (k a)`).
+4. A first grating lobe (m = -1 or +1) becomes visible when `|cos(theta_m)|` reaches 1 at the end-fire direction. For the steered array,
+   `cos(theta_m) = (2 pi m + k a sin(s)) / (k a) = m lambda / a + sin(s)`. The nearest grating lobe is m = -1 (for s > 0), so it is
+   invisible while `lambda / a - sin(s) > 1`, which is `a / lambda < 1 / (1 + sin(s))`. By symmetry the limit is
+   `1 / (1 + |sin s|)`. At s = 0 this is one wavelength; at s = 90 deg it is half a wavelength, the usual rule that a scanned array wants
+   `a < lambda / 2` (printed in Staelin section 10.4.3 as a text rule, without the formula).
+5. Edge case: at `a / lambda` exactly equal to the limit the lobe sits on the end-fire axis; the function counts lobes with
+   `|cos| <= 1` inclusive, so it appears from that spacing.
+
+## polarization-efficiency-poincare
+
+`src/antenna/polarization-general.ts`: `polarizationEfficiency`, `polarizationLossDb`.
+
+1. For unit Jones vectors `e1`, `e2`, the power coupling is `rho = |e1^H e2|^2` (a received amplitude is the inner product of the incident
+   field with the polarization the antenna would transmit; the matched case is 1, the orthogonal case 0).
+2. The density matrix of a unit Jones vector is `P = e e^H = (I + p . sigma) / 2`, sigma the Pauli matrices and `p` the Stokes vector divided
+   by S0 (the Poincare sphere point). Then `|e1^H e2|^2 = tr(P1 P2) = (1 + p1 . p2) / 2`, because `tr(sigma_i) = 0` and
+   `tr(sigma_i sigma_j) = 2 delta_ij`.
+3. An ellipse with linear axial ratio r >= 1, major-axis tilt `tau` and ellipticity angle `epsilon` (`tan epsilon = 1 / r`, positive for one
+   hand and negative for the other) is the point `(cos 2 epsilon cos 2 tau, cos 2 epsilon sin 2 tau, sin 2 epsilon)`. Linear is the
+   equator (`epsilon = 0`), circular the poles.
+4. Which hand is positive is a convention; both ellipses must use the same viewing convention, and the antenna ellipse is the polarization of
+   the wave it would transmit. The loss is `-10 log10 rho`, +Infinity for the exact orthogonal pair.
+5. The check in `test/antenna-matrix-d.test.ts` builds the Jones vectors directly (numpy) and takes `|e1^H e2|^2`, so it does not use the
+   Poincare form.
+
+## coax-attenuation
+
+`src/antenna/feed-line.ts`: `coaxialLineAttenuation`, `scaleLineLossDb`. Background: Steer, Microwave and RF Design II, Transmission Lines,
+chapter 2 (RLGC line model, skin depth, loss tangent). The text printed in the library copy has no readable equations, so the
+expressions are derived here.
+
+1. Telegrapher model: `gamma = alpha + j beta = sqrt((R + j w L)(G + j w C))` per unit length.
+2. Coax, inner radius `a`, outer radius `b`, relative permittivity `er`, loss tangent `tan d`, conductivity `sigma`, both conductors
+   nonmagnetic. External inductance and capacitance per metre are `L = mu0 ln(b/a) / (2 pi)` and `C = 2 pi eps0 er / ln(b/a)`.
+3. Skin effect: surface resistance `Rs = 1 / (sigma delta_s)` with `delta_s = sqrt(2 / (w mu0 sigma))`, so `Rs = sqrt(pi f mu0 / sigma)`.
+   Current flows on the inner conductor of circumference `2 pi a` and the outer of `2 pi b`, in series: `R = Rs (1/a + 1/b) / (2 pi)`.
+4. Dielectric: `G = w C tan d`. `Z0 = sqrt(L / C)` (the lossless value).
+5. Low-loss split: for `R << w L` and `G << w C`, `alpha ~ R / (2 Z0) + G Z0 / 2`. The function returns these two terms and also the exact
+   `alpha = Re gamma`; the exact value is what `attenuationNpPerM` reports. dB per metre = `alpha x 20 / ln 10`.
+6. Scaling. `Rs` is proportional to `sqrt f` and `Z0` does not depend on f, so the conductor term is proportional to `sqrt f`; `G` is
+   proportional to `f` at constant `tan d`, so the dielectric term is proportional to `f`. `scaleLineLossDb` applies those two exponents to
+   datasheet values given at a reference frequency. Not modelled: conductor internal inductance, surface roughness, the frequency
+   dependence of `tan d` and `er`, and connector or bend loss.
+
+## noise-temperature-rise
+
+Rows: `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`. Published support
+(read 2026-12-16): ITU-R P.372-16 section 1.2.1 eq. (2) prints the available noise power of a receiving system,
+`pn = fa k T0 b` (`k` Boltzmann's constant, `b` the noise power bandwidth); eq. (1) and (5) show that external and
+internal noise add as powers in one bandwidth. The rows apply that to a second, uncorrelated noise source.
+
+**Noise rise.** A receiver with system noise temperature `T` in noise bandwidth `B` has noise power `N = k T B`. An
+additional uncorrelated source of equivalent temperature `dT` adds power, so the total is `k (T + dT) B` and the rise in
+dB is `10 log10(1 + dT/T)`. Inverting, a rise of `r` dB needs `dT = T (10^(r/10) - 1)`. Both are independent of `B` and
+`k`. Assumption: one reference plane and one bandwidth for `T` and `dT`; uncorrelated sources.
+
+**Interference temperature.** Interference power `P_i` received in noise bandwidth `B` is equivalent to a temperature
+`T_i` with `P_i = k T_i B` (the definition of equivalent noise temperature of a power in a bandwidth), so
+`T_i = P_i / (k B)`. The ratio `dT/T = T_i / T_sys` is the dimensionless quantity coordination criteria are written in;
+rftk computes the ratio only. Any threshold applied to it is policy and stays in the caller. Assumption: the
+interference is noise-like (its power is what adds), measured at the same reference plane as `T_sys`.
+
+## db-power-sum
+
+Row: `sumPowersDb`. The decibel level of a power is defined as `x_dB = 10 log10(P / P_ref)` (a definition; the reference power is the unit
+of the result, 1 mW for dBm and 1 W for dBW). Uncorrelated signals add in power (their cross terms average to
+zero), so the level of the sum is `10 log10( sum_i 10^(x_i/10) )` in the unit of the inputs. Computing it as
+`m + 10 log10(1 + sum_{i != max} 10^((x_i - m)/10))` with `m` the largest level is algebraically identical and avoids
+overflow of `10^(x/10)` for levels above 3000 dB and the loss of the small excess to rounding (`log1p` form). A level
+of `-Infinity` is zero power. Assumption: incoherent signals; coherent signals of equal frequency add in amplitude and
+are outside the row.
+
+## reed-solomon-block-failure
+
+Rows: `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`.
+Published support (read 2026-12-16): ITU-R Handbook on Satellite Communications (FSS), 3rd edition (2002), Appendix 3.2,
+section AP3.2-3.2: an RS code has `k = n - 2t` information symbols out of `n`, minimum distance `d = n - k + 1 = 2t + 1`,
+and corrects up to `t` symbol errors; symbol errors are taken as independent and equally likely. The handbook does not
+print the block failure sum, so the rows are independently derived.
+
+**Block failure.** With independent symbol errors of probability `p`, the number of errors in a block of `n` symbols
+is binomial `(n, p)`. A bounded-distance decoder succeeds exactly when that number is at most `t = floor((n - k)/2)`, so
+`P_fail = sum_{j = t+1}^{n} C(n, j) p^j (1 - p)^(n - j)`. Terms are evaluated as
+`exp(ln n! - ln j! - ln (n-j)! + j ln p + (n-j) ln(1-p))`. The function increases strictly with `p` on (0, 1), from 0 to 1,
+so the inverse exists and is found by bisection on `ln p`. Assumptions: independent equiprobable symbol errors (ideal
+interleaving, memoryless channel); bounded-distance decoding; a decoded block with more than `t` errors counts as failed
+whether detected or miscorrected.
+
+## cubic-ip3-compression
+
+Rows: `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`. Memoryless cubic nonlinearity
+`y = a1 x - a3 x^3` with `a1, a3 > 0`. Single tone `x = A cos(w t)`: the fundamental output amplitude is
+`a1 A - (3/4) a3 A^3`, which relative to the linear `a1 A` is `1 - (3/4)(a3/a1) A^2`. At `c` dB of compression this ratio is
+`10^(-c/20)`, so `A_c^2 = (4/3)(a1/a3)(1 - 10^(-c/20))`. Two tones of amplitude `A`: the third-order product at
+`2 w1 - w2` has amplitude `(3/4) a3 A^3`, and its extrapolated intersection with the linear output `a1 A` is at
+`A_ip3^2 = (4/3) a1/a3`. Hence `A_ip3^2 / A_c^2 = 1 / (1 - 10^(-c/20))` and the input distance is
+`20 log10(A_ip3/A_c) = -10 log10(1 - 10^(-c/20))`, which is 9.636 dB for `c = 1`. The output distance adds the
+compression: at `A_c` the output is `c` dB below its linear extrapolation, so `OIP3 - OP_c = (IIP3 - IP_c) + c`, 10.636 dB for
+`c = 1`. Valid for this model only (no `x^5` term, no memory, no saturation). The common rule of thumb "IP3 is about 10 dB
+above P1dB" is this result rounded.
+
+## self-screening-burn-through
+
+Row: `selfScreeningBurnThroughRangeM`. TP 8347 section 4-7 eq. [5] gives the self-screening `J/S` in dB with a range
+term `+20 log10(R)` and every other term independent of range. Setting `J/S = J/S_req` and solving gives
+`20 log10 R = J/S_req - J/S(1 m)`, so `R = 10^((J/S_req - J/S(R = 1 m))/20)`, the range at which the radar echo has grown
+to the required margin over the jammer (section 4-8 defines the burn-through range as that crossover). The required
+`J/S` is an input: its value depends on the radar and processing and is policy.
+
+## passive-coupler-split
+
+Rows: `couplerThroughLossDb`, `equalSplitLossDb`. Published support (read 2026-12-16): Steer, Microwave and RF Design III:
+Networks, 3rd ed., section 2.4.6 (the scattering matrix of a lossless network is unitary) and section 5.11.1
+(the two-way Wilkinson divider, 3 dB per output).
+
+**Coupler.** A lossless, matched, perfectly isolated four-port has `|S21|^2 + |S31|^2 = 1` for the through and coupled
+paths (a column of a unitary S matrix has unit norm). With coupling `C` dB, `|S31|^2 = 10^(-C/10)`, so the through loss is
+`-10 log10(1 - 10^(-C/10))`; 3 dB coupling gives 3.02 dB. Dissipative loss of a real coupler is separate and added by
+the caller.
+
+**Equal split.** A lossless split of power `P` into `N` equal outputs gives `P/N` each, a loss of `10 log10 N` dB. A
+lossless, matched, reciprocal three-port does not exist, so for `N > 2` this is a lower bound a practical divider cannot
+reach; for the Wilkinson divider with its isolation resistor the ideal matched case has `|S21|^2 = 1/2`.
