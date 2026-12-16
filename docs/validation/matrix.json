@@ -14252,15 +14252,405 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-MISS-DIFF",
-      "kind": "missing",
+      "id": "fresnelIntegralsCS",
+      "kind": "export",
+      "export": "fresnelIntegralsCS",
+      "module": "src/propagation/diffraction-obstacles.ts",
       "area": "propagation",
-      "quantity": "Terrain diffraction",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Fresnel cosine and sine integrals C(x), S(x)",
       "units": null,
       "source": {
-        "publication": "P.526-16 sections 4-5; P.1812, P.452",
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "2.7 Fresnel integrals",
+        "equation": "(7a), (7b)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 30 matches 40-digit mpmath Fresnel integrals within 1e-11 dB for nu from -5 to 30",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "J(nu) built from mpmath.fresnelc and fresnels (40 digits) in validation/reference/p526-diffraction.py; a 1e-11 dB match of J constrains C and S.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "J(0) is 6.0206 dB (a ray grazing the edge loses half the field amplitude) and C, S obey eq 7 limits",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Closed forms: C(0)=S(0)=0, C and S odd, C(inf)=S(inf)=1/2 (limit to 4e-3 at x=100 from the 1/(pi x) tail).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 dB on J(nu) (implies about 1e-12 on C, S); 4e-3 on the x = 100 limit",
+        "justification": "composite 16-point Gauss-Legendre in double precision; the tail bound is the known asymptotic offset 1/(pi x)"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "x real; the quadrature is implemented for |x| <= 100 (larger throws)",
+      "testedDomain": "x from -5 to 30 through J(nu), 1.3, -1.3 and 100",
+      "limitations": [
+        "Computed by quadrature, not by the printed approximation of equation 8 (which is valid for 0 <= x < 4 only)."
+      ]
+    },
+    {
+      "id": "knifeEdgeNu",
+      "kind": "export",
+      "export": "knifeEdgeNu",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge diffraction parameter nu",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(26)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 26 nu matches the typed formula",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 26 evaluated at 40 digits in validation/reference/p526-diffraction.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "one square root and divisions in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "h any real, d1, d2, lambda > 0 in one unit; equations 27 to 29 (angle forms) are not implemented",
+      "testedDomain": "h from -3 to 25 m, d1, d2 from 0.8 to 12 km, lambda 0.05 to 2 m",
+      "limitations": [
+        "Equation 26 only; the equivalent forms 27 to 29 are not provided."
+      ]
+    },
+    {
+      "id": "knifeEdgeLossExactDb",
+      "kind": "export",
+      "export": "knifeEdgeLossExactDb",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge loss J(nu) from the Fresnel integrals",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(30)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 30 matches 40-digit mpmath Fresnel integrals within 1e-11 dB for nu from -5 to 30",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 30 at 40 digits with mpmath fresnelc and fresnels in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "J(0) is 6.0206 dB (a ray grazing the edge loses half the field amplitude) and C, S obey eq 7 limits",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Closed form J(0) = 20 log10(2).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 dB absolute",
+        "justification": "double-precision quadrature of C and S (about 1e-14) through a logarithm; cancellation near nu = -inf amplifies by at most 1e2"
+      },
+      "gaps": [],
+      "deps": [
+        "fresnelIntegralsCS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "any real nu; quadrature limit |nu| <= 100",
+      "testedDomain": "nu -5 to 30",
+      "limitations": []
+    },
+    {
+      "id": "knifeEdgeLossDb",
+      "kind": "export",
+      "export": "knifeEdgeLossDb",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Knife-edge loss J(nu), approximation",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 Single knife-edge obstacle",
+        "equation": "(31)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 matches the printed expression at 40 digits within 1e-12 dB and is zero at and below -0.78",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 31 evaluated at 40 digits in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 stays within 0.13 dB of eq 30 for nu above -0.78 (the Recommendation calls it an approximation)",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "analytical",
+          "origin": "Equation 30 via the independent mpmath Fresnel integrals (same script); the printed approximation is accurate to this level.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 dB against eq 31; 0.13 dB against eq 30",
+        "justification": "eq 31 is an approximation of eq 30; the bound is the worst case measured on a 0.001 grid for nu from -0.78 to 30 (0.123 dB at nu = 4.57) and is not a tolerance on eq 31 itself"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "any real nu; zero for nu <= -0.78 as printed",
+      "testedDomain": "nu -5 to 30",
+      "limitations": [
+        "Returns 0 at and below -0.78 as the Recommendation prescribes for its use in the Bullington method; eq 30 gives a small non-zero loss there."
+      ]
+    },
+    {
+      "id": "KNIFE_EDGE_NU_LIMIT",
+      "kind": "export",
+      "export": "KNIFE_EDGE_NU_LIMIT",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "nu limit below which J(nu) is taken as zero",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.1 and 4.5.1, text after equations 31 and 52",
+        "equation": "(31) validity limit nu > -0.78 (printed in the text of 4.1 and 4.5.1)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "eq 31 matches the printed expression at 40 digits within 1e-12 dB and is zero at and below -0.78",
+          "describe": [
+            "ITU-R P.526-16 knife edge (section 4.1)"
+          ],
+          "class": "published",
+          "origin": "Printed constant -0.78 typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "-0.78 and -3",
+      "limitations": []
+    },
+    {
+      "id": "bullingtonDiffractionLoss",
+      "kind": "export",
+      "export": "bullingtonDiffractionLoss",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Bullington diffraction loss of a terrain profile",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.5.1 Bullington model",
+        "equation": "(49) to (57)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "Bullington eqs 49 to 57 match the 40-digit transcription on 70 profiles (LoS and trans-horizon)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 49 to 57 typed from the Recommendation pages and evaluated with mpmath at 40 digits on 70 seeded random profiles in validation/reference/p526-diffraction.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "a single peak with Ce = 0 limit reduces to eq 26 and eq 31 (closed form, flat Earth)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Closed form: one peak is its own Bullington point, so L_uc = J(nu) from eq 26 and eq 31 with h the peak above the line of sight (hand derivation in the test, flat-Earth limit r_e = 1e12 km).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB absolute against the 40-digit transcription; 1e-6 dB against the closed form",
+        "justification": "double-precision slopes of 1e2 to 1e3 m/km through a square root and a logarithm; the closed-form case carries 1e-12 relative curvature residue from r_e = 1e12 km"
+      },
+      "gaps": [],
+      "deps": [
+        "knifeEdgeLossDb"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "profile with at least 3 points starting at 0 km, strictly increasing distances, r_e > 0 caller supplied, f > 0; the Recommendation says the method is for f > 30 MHz (section 4) but sets no hard limit",
+      "testedDomain": "d 8 to 160 km, f 100 MHz to 6 GHz, r_e 8500 km, antenna heights 5 to 250 m, terrain 0 to 400 m, both LoS and trans-horizon (32 LoS, 38 trans-horizon)",
+      "limitations": [
+        "Profile must start at 0 km; the Recommendation does not say whether d_1 may differ.",
+        "No default effective Earth radius.",
+        "Profile heights are used as given; clutter is the caller's choice (section 4.5 text)."
+      ]
+    },
+    {
+      "id": "deltaBullingtonDiffractionLoss",
+      "kind": "export",
+      "export": "deltaBullingtonDiffractionLoss",
+      "module": "src/propagation/diffraction-obstacles.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Delta-Bullington diffraction loss for a general terrestrial path",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.5.2 Complete method",
+        "equation": "(58) to (66)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "delta-Bullington eqs 58 to 66 match the transcription on 70 profiles within 1e-8 dB",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 58 to 66 typed from the Recommendation and evaluated at 40 digits with the section 3.2 term (eqs 21 to 25) written separately in validation/reference/p526-diffraction.py on the standard-library section 3.1.1 transcription validation/benchmarks/smooth-earth-p526.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-obstacles.test.ts",
+          "testName": "a flat profile gives the spherical-Earth loss when it exceeds the Bullington loss (smooth path limit)",
+          "describe": [
+            "ITU-R P.526-16 Bullington and delta-Bullington (section 4.5)"
+          ],
+          "class": "analytical",
+          "origin": "Property from eq 66: with all h_i = 0 the actual and smooth Bullington losses are identical, so L = max(L_sph, L_bs).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 dB absolute",
+        "justification": "the section 3.2 and 3.1.1 terms are evaluated in double precision in both implementations (their own agreement is 5e-9 relative in the smooth-earth rows)"
+      },
+      "gaps": [],
+      "deps": [
+        "bullingtonDiffractionLoss",
+        "smoothEarthDiffractionLossDb"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as bullingtonDiffractionLoss plus the section 3.2 limits: f >= 10 MHz, K <= 1, at least one antenna height above the fitted smooth surface greater than 0",
+      "testedDomain": "70 profiles, f 100 MHz to 6 GHz, land, sea and dry ground, both polarizations, r_e = 8500 km",
+      "limitations": [
+        "Spherical-Earth term uses the existing smoothEarthDiffractionLossDb unchanged (section 3.2, equation 25).",
+        "Sections 4.2 to 4.4 and 4.6 are not covered (PROP-MISS-DIFF-b)."
+      ]
+    },
+    {
+      "id": "PROP-MISS-DIFF-b",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Other P.526-16 obstacle models: rounded obstacle (4.2), double edges (4.3), multiple cylinders (4.4), Earth-space slant path (4.6), equations 27 to 29",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
         "revision": "P.526-16",
-        "section": "sections",
+        "section": "4.2 to 4.4, 4.6",
         "equation": ""
       },
       "status": "Missing",
@@ -14270,13 +14660,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Owner decision 2026-12-16: preserve the existing smooth-Earth calculation (smoothEarth*) and its tests exactly. Delta-Bullington and the other analytical P.526 parts (knife edge, Bullington) stay eligible and stay Missing."
+        "Knife edge (4.1), Bullington and delta-Bullington (4.5) are Verified. The rounded obstacle, double isolated edges, multiple cylinders and slant-path method remain to be implemented."
       ],
       "deps": [],
       "auditRows": [
         "PROP-MISS-DIFF"
       ],
-      "proposal": "(missing) knife-edge / Bullington / delta-Bullington diffraction (P.526 section 4+)",
+      "proposal": "P.526 sections 4.2, 4.3, 4.4, 4.6",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],

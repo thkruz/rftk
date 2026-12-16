@@ -471,7 +471,7 @@
       "year": 2025,
       "url": "https://www.itu.int/rec/R-REC-P.526/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "section 1",
@@ -480,8 +480,13 @@
         {
           "where": "section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text",
           "used": "smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance"
+        },
+        {
+          "where": "section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25)",
+          "used": "Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction"
         }
-      ]
+      ],
+      "notes": "Equations read from the rendered pages of the library PDF."
     },
     {
       "id": "itu-r-p618-14",
