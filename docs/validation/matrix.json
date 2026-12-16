@@ -19594,7 +19594,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "section": "slides 3 to 18; slides 5 and 7, DSB-SC receiver input CNR",
         "equation": "unnumbered (CNR in the message bandwidth)",
         "sourceClass": "published-equation"
       },
@@ -19652,7 +19652,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "section": "slides 3 to 18; slides 5 and 7, DSB-SC receiver input CNR",
         "equation": "unnumbered (CNR in the message bandwidth)",
         "sourceClass": "published-equation"
       },
@@ -19710,7 +19710,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "section": "slides 3 to 18; slide 7, output SNR of DSB-SC",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19768,7 +19768,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "section": "slides 3 to 18; slide 7, output SNR of DSB-SC",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19826,7 +19826,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 11, output SNR of SSB-AM",
+        "section": "slides 3 to 18; slide 11, output SNR of SSB-AM",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19884,7 +19884,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 11, output SNR of SSB-AM",
+        "section": "slides 3 to 18; slide 11, output SNR of SSB-AM",
         "equation": "SNR_out = CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -19942,7 +19942,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "section": "slides 3 to 18; slide 14, output SNR of conventional AM",
         "equation": "SNR_out = eta CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -20000,7 +20000,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "section": "slides 3 to 18; slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
         "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
         "sourceClass": "published-equation"
       },
@@ -20058,7 +20058,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "section": "slides 3 to 18; slide 14, output SNR of conventional AM",
         "equation": "SNR_out = eta CNR_IN (unnumbered)",
         "sourceClass": "published-equation"
       },
@@ -20116,7 +20116,7 @@
         "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
         "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
         "refId": "mesiya-ccs-ch7",
-        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "section": "slides 3 to 18; slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
         "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
         "sourceClass": "published-equation"
       },

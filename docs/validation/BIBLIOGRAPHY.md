@@ -1231,7 +1231,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - URL: https://www.couch.ece.ufl.edu/
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
-  - problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98)): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
+  - problem 7-37, printed p. 130 (independent numerical validation, not an equation source): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
 - Notes: Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library.
 - Rows: none cite this entry by refId
 

@@ -1904,7 +1904,7 @@
       "access": "hq-library",
       "locations": [
         {
-          "where": "problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98))",
+          "where": "problem 7-37, printed p. 130 (independent numerical validation, not an equation source)",
           "used": "AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB"
         }
       ],
