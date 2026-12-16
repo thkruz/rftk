@@ -1,5 +1,6 @@
 /**
- * Synthetic RTL-SDR style cu8 recordings with known truth, for the harness self-test.
+ * Synthetic RTL-SDR style cu8 recordings (and HackRF style ci8 with `datatype: 'ci8'`) with known truth, for the harness self-test.
+ * ci8 quantisation: two's complement, value = clamp(round(128 v)), decoded as value / 128; LSB options then mean 1/128.
  * Quantisation: 8-bit offset binary, byte = clamp(round(127.5 v + 127.5)), decoded as (byte - 127.5) / 127.5 (the same mapping
  * every RTL-SDR tool uses). Optional DC offset (in LSB, added before quantisation) and IQ imbalance
  * (q' = g (q cos(phi) + i sin(phi))). Deterministic: seeded generator, no wall clock.
@@ -8,6 +9,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 export interface SynthOptions {
   kind: 'noise' | 'fm';
+  /** Wire format, default cu8. */
+  datatype?: 'cu8' | 'ci8';
   seconds: number;
   fs?: number;
   /** Per-component Gaussian standard deviation in LSB (1 LSB = 1/127.5 of full scale). */
@@ -140,11 +143,13 @@ export function besselJ(k: number, x: number): number {
 export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTruth } {
   const fs = o.fs ?? 2_048_000;
   const n = Math.round(o.seconds * fs);
-  const sigma = (o.noiseSigmaLsb ?? 10) / 127.5;
+  const signed = o.datatype === 'ci8';
+  const scale = signed ? 128 : 127.5;
+  const sigma = (o.noiseSigmaLsb ?? 10) / scale;
   const g = o.iqGain ?? 1;
   const phi = o.iqPhaseRad ?? 0;
-  const dcI = (o.dcILsb ?? 0) / 127.5;
-  const dcQ = (o.dcQLsb ?? 0) / 127.5;
+  const dcI = (o.dcILsb ?? 0) / scale;
+  const dcQ = (o.dcQLsb ?? 0) / scale;
   const rand = rng(o.seed ?? 1);
   const bytes = new Uint8Array(2 * n);
   const amp = o.amplitude ?? 0.5;
@@ -180,7 +185,9 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
     }
     comps = multiplexComponents({ ...o.multiplex, programmeScale: lo });
   }
-  const q = (v: number) => Math.min(255, Math.max(0, Math.round(v * 127.5 + 127.5)));
+  const q = signed
+    ? (v: number) => Math.min(127, Math.max(-128, Math.round(v * 128))) & 0xff
+    : (v: number) => Math.min(255, Math.max(0, Math.round(v * 127.5 + 127.5)));
   for (let i = 0; i < n; i++) {
     const u1 = Math.max(rand(), 1e-300);
     const u2 = rand();
@@ -201,7 +208,7 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
     bytes[2 * i] = q(vi + dcI);
     bytes[2 * i + 1] = q(qq + dcQ);
   }
-  const lsb2 = (1 / 127.5) ** 2 / 12;
+  const lsb2 = (1 / scale) ** 2 / 12;
   const noiseVar = sigma * sigma * (1 + g * g) + 2 * lsb2;
   const truth: SynthTruth = {
     kind: o.kind,
@@ -260,16 +267,17 @@ export interface MetaOptions {
   channelHz?: number;
   gainDb?: number;
   kind: 'noise' | 'fm';
+  datatype?: 'cu8' | 'ci8';
 }
 
 /** SigMF metadata for a recording written by `synthesize` (the core:sample_rate can be altered by the caller to inject an error). */
 export function sigmfMeta(m: MetaOptions): Record<string, unknown> {
   return {
     global: {
-      'core:datatype': 'cu8',
+      'core:datatype': m.datatype ?? 'cu8',
       'core:sample_rate': m.fs ?? 2_048_000,
       'core:version': '1.0.0',
-      'core:hw': 'synthetic RTL-SDR model (self-test)',
+      'core:hw': m.datatype === 'ci8' ? 'synthetic HackRF model (self-test)' : 'synthetic RTL-SDR model (self-test)',
       'core:description': m.kind === 'noise' ? 'Synthetic terminated input' : 'Synthetic FM carrier plus noise',
       'rftk:kind': m.kind,
       'rftk:tuner_gain_db': m.gainDb ?? 20,

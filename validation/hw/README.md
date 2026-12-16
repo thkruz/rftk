@@ -35,7 +35,7 @@ code is 0 only when every graded check passes. The vitest wrapper is `test/hw-va
 
 ## Report
 
-Per metric: pass, fail, not applicable, or reported (RTL artefacts: DC spike, IQ imbalance, which are measured and shown, never graded).
+Per metric: pass, fail, not applicable, or reported (front-end artefacts: DC spike, IQ imbalance, which are measured and shown, never graded).
 Checks are grouped, and the groups are read separately:
 
 * `backend-vs-ts`: every backend against the TypeScript backend on the same samples (numerical agreement of the implementations).

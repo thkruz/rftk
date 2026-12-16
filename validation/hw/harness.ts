@@ -1,5 +1,5 @@
 /**
- * Hardware validation harness, round 1: RTL-SDR cu8 recordings through the production DSP pipeline on every available backend,
+ * Hardware validation harness, round 1: RTL-SDR cu8 (or HackRF ci8) recordings through the production DSP pipeline on every available backend,
  * an independent NumPy reference, and (for synthetic files) known truth. Definitions and tolerance derivations:
  * validation/hw/TOLERANCES.md. Receive-only: this file only reads recordings.
  */
@@ -75,8 +75,15 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   pilotFreqTolHz: 2,
 };
 
+/** Wire format of a recording: SigMF `cu8` (RTL-SDR, offset binary) or SigMF `ci8` (HackRF, two's complement; rftk calls it cs8). */
+export type SampleFormat = 'cu8' | 'cs8';
+
 export interface Recording {
   name: string;
+  /** SigMF core:datatype as written in the metadata. */
+  datatype: 'cu8' | 'ci8';
+  /** The rftk IqFormat the bytes are converted with. */
+  format: SampleFormat;
   fs: number;
   kind: 'noise' | 'fm';
   centerHz: number;
@@ -156,7 +163,8 @@ export interface Report {
 export function readRecording(metaPath: string): Recording {
   const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
   const g = meta.global ?? {};
-  if (g['core:datatype'] !== 'cu8') throw new Error(`core:datatype must be cu8, got ${String(g['core:datatype'])}`);
+  const datatype = g['core:datatype'];
+  if (datatype !== 'cu8' && datatype !== 'ci8') throw new Error(`core:datatype must be cu8 or ci8, got ${String(datatype)}`);
   const fs = Number(g['core:sample_rate']);
   if (!(fs > 0)) throw new Error('core:sample_rate missing');
   const kind = g['rftk:kind'];
@@ -168,6 +176,8 @@ export function readRecording(metaPath: string): Recording {
   const cap = (meta.captures ?? [])[0] ?? {};
   return {
     name: basename(dataPath).replace(/\.sigmf-data$/, ''),
+    datatype,
+    format: datatype === 'ci8' ? 'cs8' : 'cu8',
     fs,
     kind,
     centerHz: Number(cap['core:frequency'] ?? 0),
@@ -209,24 +219,31 @@ export async function loadBackends(want: BackendId[]): Promise<{ ready: BackendI
 }
 
 /** One backend call on a bounded chunk (the wasm backend caps a single allocation at 128 MiB). */
-export function convertChunk(backend: BackendId, bytes: Uint8Array): Float32Array {
+export function convertChunk(backend: BackendId, bytes: Uint8Array, format: SampleFormat = 'cu8'): Float32Array {
   if (backend === 'ts') {
     const out = new Float32Array(bytes.length);
-    convertIq('cu8', bytes, out);
+    // convertIq reads element values: signed samples need a signed view of the same bytes.
+    convertIq(format, format === 'cs8' ? new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length) : bytes, out);
     return out;
   }
   const impl = (backend === 'native' ? registeredBackend('native')?.impl : getWasmBackend(backend)) as
     | { convert(f: string, w: Uint8Array): Float32Array }
     | undefined;
   if (!impl) throw new Error(`backend ${backend} is not loaded`);
-  return impl.convert('cu8', bytes);
+  return impl.convert(format, bytes);
 }
 
 /** Calls `fn(iq, firstSample)` for consecutive bounded chunks of the first `count` samples, converted by `backend`, in order. */
-function forEachConverted(backend: BackendId, bytes: Uint8Array, count: number, fn: (iq: Float32Array, first: number) => void): void {
+function forEachConverted(
+  backend: BackendId,
+  bytes: Uint8Array,
+  count: number,
+  format: SampleFormat,
+  fn: (iq: Float32Array, first: number) => void,
+): void {
   for (let s0 = 0; s0 < count; s0 += chunkSamples) {
     const c = Math.min(chunkSamples, count - s0);
-    fn(convertChunk(backend, bytes.subarray(2 * s0, 2 * (s0 + c))), s0);
+    fn(convertChunk(backend, bytes.subarray(2 * s0, 2 * (s0 + c)), format), s0);
   }
 }
 
@@ -238,6 +255,7 @@ export function pipelineSpectrum(
   window: WindowName,
   n: number,
   frames: number,
+  format: SampleFormat = 'cu8',
 ): { p: Float64Array; enbw: number } {
   const spec: GraphSpec = {
     schema: 'rftk-dsp-graph/1',
@@ -254,7 +272,9 @@ export function pipelineSpectrum(
     ],
     outputs: ['sp'],
   };
-  const pipe = new Pipeline(spec, { format: 'cu8', sampleRateHz: fs, centerFrequencyHz: null }, { backend });
+  // The engine checks the typed array against the format: signed samples go in as a signed view of the same bytes.
+  const view = format === 'cs8' ? new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length) : bytes;
+  const pipe = new Pipeline(spec, { format, sampleRateHz: fs, centerFrequencyHz: null }, { backend });
   try {
     const count = frames * n;
     // Push in whole-frame chunks: a full recording exceeds the engine's per-frame input limit.
@@ -262,7 +282,7 @@ export function pipelineSpectrum(
     const out = [];
     for (let s0 = 0; s0 < count; s0 += chunk) {
       const c = Math.min(chunk, count - s0);
-      out.push(...pipe.push({ data: bytes.subarray(2 * s0, 2 * (s0 + c)), count: c, startSample: BigInt(s0) }));
+      out.push(...pipe.push({ data: view.subarray(2 * s0, 2 * (s0 + c)), count: c, startSample: BigInt(s0) }));
     }
     if (out.length !== 1) throw new Error(`expected one spectrum, got ${out.length}`);
     const db = out[0]!.dbfs;
@@ -703,14 +723,14 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   const n = cfg.nSeg;
   const frames = Math.floor(bytes.length / 2 / n);
   const used = frames * n;
-  const hann = pipelineSpectrum(backend, bytes, fs, 'hann', n, frames);
-  const rect = pipelineSpectrum(backend, bytes, fs, 'rect', n, frames);
+  const hann = pipelineSpectrum(backend, bytes, fs, 'hann', n, frames, rec.format);
+  const rect = pipelineSpectrum(backend, bytes, fs, 'rect', n, frames, rec.format);
   // Streamed in bounded chunks; the running sums keep one accumulator each, so the result equals the one-shot loop bit for bit.
   const keepIq = rec.kind === 'fm' ? new Float32Array(2 * used) : null;
   let si = 0;
   let sq = 0;
   let pw = 0;
-  forEachConverted(backend, bytes, used, (iq, first) => {
+  forEachConverted(backend, bytes, used, rec.format, (iq, first) => {
     keepIq?.set(iq, 2 * first);
     for (let i = 0; i < iq.length / 2; i++) {
       const a = iq[2 * i]!;
@@ -725,7 +745,7 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   let vi = 0;
   let vq = 0;
   let cov = 0;
-  forEachConverted(backend, bytes, used, (iq) => {
+  forEachConverted(backend, bytes, used, rec.format, (iq) => {
     for (let i = 0; i < iq.length / 2; i++) {
       const a = iq[2 * i]! - dcI;
       const b = iq[2 * i + 1]! - dcQ;
@@ -824,6 +844,7 @@ function runReference(
   const channelOffset = rec.channelHz === null ? 0 : rec.channelHz - rec.centerHz;
   const c = {
     data: rec.dataPath,
+    datatype: rec.datatype,
     fs: rec.fs,
     kind: rec.kind,
     n_seg: cfg.nSeg,
@@ -897,7 +918,10 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
   let bytes = rec.bytes;
   if (o.inject?.productionScale !== undefined) {
     const s = o.inject.productionScale;
-    bytes = Uint8Array.from(rec.bytes, (b) => Math.min(255, Math.max(0, Math.round(127.5 + (b - 127.5) * s))));
+    bytes =
+      rec.format === 'cs8'
+        ? Uint8Array.from(rec.bytes, (b) => Math.min(127, Math.max(-128, Math.round(((b << 24) >> 24) * s))) & 0xff)
+        : Uint8Array.from(rec.bytes, (b) => Math.min(255, Math.max(0, Math.round(127.5 + (b - 127.5) * s))));
   }
   const prod: Record<string, Production> = {};
   for (const b of ready) {
@@ -1255,7 +1279,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
           r.values[b],
           r.values.truth,
           0,
-          'RTL artefact: reported, not used to fail',
+          'front-end artefact: reported, not used to fail',
         );
     if (r.checks.length === 0) {
       r.status = 'na';
@@ -1297,6 +1321,8 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       centerHz: rec.centerHz,
       channelHz: rec.channelHz,
       gainDb: rec.gainDb,
+      datatype: rec.datatype,
+      format: rec.format,
       hw: rec.hw,
       description: rec.description,
       sha256: rec.sha256,

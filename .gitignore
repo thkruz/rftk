@@ -5,3 +5,6 @@ coverage/
 reports/tmp/
 research/mutation/out/
 target/
+
+# Python reference environment for validation/hw (SETUP-WINDOWS.md step 2)
+.venv-hw/

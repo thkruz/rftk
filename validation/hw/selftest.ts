@@ -1,6 +1,6 @@
 /**
  * Synthetic self-test of the hardware validation harness (pnpm hw:selftest, needs RFTK_PY).
- * 1. Baseline: synthetic cu8 files with known truth (white noise at a known power with DC offset and IQ imbalance; an FM carrier of
+ * 1. Baseline: synthetic cu8 files (and ci8 files in the HackRF convention) with known truth (white noise at a known power with DC offset and IQ imbalance; an FM carrier of
  *    known deviation plus noise) must pass every graded check on every available backend.
  * 2. Mutations: each injected error must make the named check group fail, and a check group that the error does not touch must stay
  *    green (backend agreement is separate from agreement with the reference).
@@ -23,7 +23,14 @@ interface Rec {
   meta: string;
   truth: Truth;
 }
-function make(name: string, o: Parameters<typeof synthesize>[0], metaFs = FS, truthOverride: Partial<Truth> = {}): Rec {
+function make(
+  name: string,
+  o: Parameters<typeof synthesize>[0],
+  metaFs = FS,
+  truthOverride: Partial<Truth> = {},
+  /** Datatype written to the metadata; differs from the data only to inject an error. */
+  metaDatatype: 'cu8' | 'ci8' = o.datatype ?? 'cu8',
+): Rec {
   const { bytes, truth } = synthesize(o);
   const fm = o.kind === 'fm';
   const meta = sigmfMeta({
@@ -31,6 +38,7 @@ function make(name: string, o: Parameters<typeof synthesize>[0], metaFs = FS, tr
     centerHz: 99_750_000,
     kind: o.kind,
     gainDb: o.gainDb ?? 20,
+    datatype: metaDatatype,
     ...(fm ? { channelHz: 100_000_000 } : {}),
   });
   const path = writeRecording(`${out}/data`, name, bytes, meta);
@@ -292,6 +300,34 @@ await scenario(
 await scenario('mutation-production-input-scaled', nA, { productionScale: 1.05 }, ['reference-matched', 'truth'], ['backend-vs-ts']);
 await scenario('mutation-one-backend-biased', nA, { backendBiasDb: { wasm: 0.01 } }, ['backend-vs-ts'], ['consistency']);
 await scenario('mutation-fm-one-backend-biased', fmA, { backendBiasDb: { native: 0.01 } }, ['backend-vs-ts'], []);
+
+// HackRF style recordings (SigMF ci8, two's complement): the same checks must pass, and reading the bytes as the wrong
+// datatype or scaling the production input must fail.
+const hN = make('hackrf-noise', noise('hackrf-noise', { datatype: 'ci8', seed: 31 }));
+const hF = make('hackrf-fm', { ...fmBase, datatype: 'ci8', seed: 32 });
+await scenario(
+  'baseline-hackrf-noise',
+  hN,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario(
+  'baseline-hackrf-fm',
+  hF,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario(
+  'mutation-hackrf-read-as-cu8',
+  make('hackrf-noise-as-cu8', noise('hackrf-noise-as-cu8', { datatype: 'ci8', seed: 31 }), FS, {}, 'cu8'),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts'],
+  ['noise_psd_dbfs_hz'],
+);
+await scenario('mutation-hackrf-production-input-scaled', hN, { productionScale: 1.05 }, ['reference-matched', 'truth'], ['backend-vs-ts']);
 
 // Reported artefacts: the estimates must sit near the injected values (not graded by the harness, asserted here).
 {

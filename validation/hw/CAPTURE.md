@@ -1,4 +1,4 @@
-# Capture recipe: RTL-SDR recordings in cu8
+# Capture recipe: RTL-SDR recordings in cu8 (HackRF One in ci8: last section)
 
 For the person (or a later session) with receive-only access to an RTL-SDR dongle. Nothing here transmits, and the harness never
 touches hardware: it reads files. Round 1 needs two kinds of recording: a terminated input (noise floor) and a strong broadcast FM
@@ -87,3 +87,57 @@ record the station call sign or frequency, the antenna, and the date in `core:de
 ## Run
 
 See the commands in README.md. A report is written per recording; the verdict is the exit code.
+
+## HackRF One recordings in ci8
+
+The harness also reads HackRF One recordings. Everything above applies, with these differences.
+
+Tool: `hackrf_transfer` in receive mode (`-r`) from the HackRF host tools. Never pass `-t`. Output is signed 8-bit interleaved
+I,Q (SigMF `ci8`, two's complement), and the harness decodes `value / 128`.
+
+```
+hackrf_transfer -r <name>.raw.ci8 -f <centre_hz> -s 2048000 -b 1750000 -a 0 -l <lna_db> -g <vga_db> -n 22528000
+node -e "const fs=require('fs');fs.writeFileSync(process.argv[2],fs.readFileSync(process.argv[1]).subarray(4096000))" <name>.raw.ci8 <name>.ci8
+```
+
+| Setting | Value | Why |
+|---|---|---|
+| Sample rate `-s` | 2048000 | Same rate as the RTL-SDR recordings, so the harness settings and tolerances are unchanged. |
+| Baseband filter `-b` | 1750000 | The narrowest filter the HackRF offers; set it so the tool does not pick one from the sample rate. |
+| RF amplifier `-a` | 0 | Keep the front-end amplifier off. Do not enable antenna port power (`-p`). |
+| LNA gain `-l` | 0 to 40 in 8 dB steps | Fixed for the recording. |
+| VGA gain `-g` | 0 to 62 in 2 dB steps | Fixed for the recording. |
+| Samples `-n` | 22528000 (11 s) | The first second is removed (second line above), leaving 10 s as for the RTL-SDR. |
+
+* Start-up transient: a HackRF One recording can start with a burst near full scale (measured on firmware 2018.01.1: the first 100 ms
+  held 446 rail samples and read 12 dB above the steady level; a 1 s file failed the noise checks until its start was removed).
+  One recording on firmware 2026.01.3 showed no burst. Always remove the first second anyway, and say so in `core:description`.
+* Gain: choose it from the spread of the samples, not from the "average power" `hackrf_transfer` prints. The HackRF DC offset
+  (about 5 LSB on the board measured) dominates that figure at low gain: at `-l 16 -g 20` the terminated input spanned 0.2 LSB
+  rms (3 distinct values) while the tool reported -28 dBFS. Aim for a noise spread of at least 3 LSB rms. Measured on a
+  terminated input at `-l 32`: VGA 36 gave 1.2 LSB, VGA 46 gave 3.6 LSB, VGA 56 gave 10.9 LSB. Check a file with:
+
+  ```
+  node -e "const b=require('fs').readFileSync(process.argv[1]);let n=b.length/2,s=0,q=0;for(let i=0;i<b.length;i+=2){const v=b[i]<<24>>24;s+=v;q+=v*v}console.log('I: dc',(s/n).toFixed(2),'LSB, rms about dc',Math.sqrt(q/n-(s/n)**2).toFixed(2),'LSB')" <name>.ci8
+  ```
+
+* Terminated input: record at least two gains by changing the VGA gain only (for example `-l 32 -g 46` and `-l 32 -g 56`).
+* Periodic level bump (measured on one HackRF One compatible board, firmware 2026.01.3): with an antenna connected, everything
+  received through the antenna port rises by about 1 dB for roughly 0.25 ms once every 8192 samples (16384 bytes). It follows
+  the sample count, not time: at 2.5 MS/s it still repeats every 8192 samples. The station's own power shows it (+0.8 dB) as
+  do the bands beside it (+1.3 dB); bands where receiver noise dominates do not, and a terminated input does not. Moving the
+  antenna did not change it. Because the production Welch segments (4096 samples, no overlap) are aligned with it and the
+  independent reference overlaps its segments, the two weight the bump differently: on a recording at `-l 32 -g 36`,
+  `acr_upper_db` failed its reference-independent check by 0.14 dB against a 0.10 dB tolerance. The cause inside the board is
+  not established. Low-gain recordings hide it under quantisation noise; that is not a fix.
+* Broadcast FM: tune 250 kHz below the station as above. The HackRF DC spike at 0 Hz is larger than the RTL-SDR's and stays
+  outside the 200 kHz channel the same way.
+* Clipping check: fewer than 0.1 % of the bytes may sit at the rails, which for signed samples are 127 and 128 (128 is -128):
+
+```
+node -e "const b=require('fs').readFileSync(process.argv[1]);let c=0;for(const v of b)if(v===127||v===128)c++;console.log(c/b.length)" fm.ci8
+```
+
+Metadata: as above, with `"core:datatype": "ci8"`, `"core:hw": "HackRF One (board revision, serial last 4 digits, firmware)"`
+and `"rftk:tuner_gain_db"` set to LNA plus VGA gain in dB (the harness uses it only to order the noise recordings by gain).
+Record the two gains separately as `"rftk:lna_gain_db"` and `"rftk:vga_gain_db"`.
