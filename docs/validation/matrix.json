@@ -14219,7 +14219,7 @@
       "id": "PROP-RAIN-04",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Rain statistics map lookup: R0.01 (P.837-8 maps), 0 C isotherm height h_0 (P.839-4 H0.txt)",
+      "quantity": "Rain statistics map lookup, remaining part: P.1510 monthly mean surface temperature maps (R0.01, MT_ii and h_0 lookups are implemented)",
       "units": null,
       "source": {
         "publication": "ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity)",
@@ -14234,14 +14234,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rainRateExceededP837, rainRateMonthlyModelP837 and rainHeightKmP839 are implemented with the map values as caller inputs.",
-        "Map lookup deferred: needs P-REC-P.837-8-Maps.zip (inside the P.837-8 supplement archive) with MT_ii and the P.1510 monthly temperature maps, and R-REC-P.839-4-201309-I!!ZIP-E.zip (H0.txt); bilinear interpolation per P.1144 Annex 1."
+        "monthlyRainfallMapValueP837, rainRate001MapValueP837 and isothermHeightKmP839 read the P.837-8 and P.839-4 maps from caller-supplied grids (Verified).",
+        "Still Missing: the P.1510 monthly temperature maps that P.837-8 Annex 1 step 2 uses. The P.1510 map archive is not in the local library (no P.1510 text or maps); needed: Recommendation ITU-R P.1510 and its supplement (T_Month01..12 maps)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-04"
       ],
-      "proposal": "(missing) rain map lookups",
+      "proposal": "(missing) P.1510 monthly surface temperature map lookup",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -20861,6 +20861,127 @@
       "limitations": [
         "Map data is supplied by the caller; rftk ships none.",
         "P.1144 Annex 1 was not read; bilinear weights follow the P.839-4 wording."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "mm",
+      "id": "monthlyRainfallMapValueP837",
+      "export": "monthlyRainfallMapValueP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Monthly mean total rainfall MT_ii at a location, bilinear interpolation of a P.837-8 MT map",
+      "source": {
+        "publication": "Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling",
+        "revision": "P.837-8",
+        "section": "Annex 1 step 3 a to c",
+        "equation": null,
+        "refId": "itu-r-p837-8",
+        "sourceClass": "published-definition",
+        "sourceException": "Step 3 prescribes bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1; no equation is printed."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "MT_ii matches SG3 ValEx at the eight sites for all twelve months",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.837-7 Rp, columns F to Q; grid cells from MT_Month01..12.TXT via validation/reference/itu-maps-p837.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 mm",
+        "justification": "Measured maximum deviation from the workbook is 3.4e-12 mm over 96 values of 0 to 300 mm; double-precision bilinear against an Excel-evaluated workbook."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90.125 to 90.125, longitude periodic, on the 0.25 degree MT grids (offset by 0.125 degree from the node lattice)",
+      "testedDomain": "eight ValEx sites (3.1 to 51.5 N, -80 to 101.7 E), twelve months, MT from 0 to 300 mm plus 5 off-node probes; southern hemisphere, poles and the date line are not covered.",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "The workbook sheet is titled P.837-7; the MT values match the P.837-8 supplement maps to 3.4e-12 mm.",
+        "P.1144 Annex 1 was not read."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "mm/h",
+      "id": "rainRate001MapValueP837",
+      "export": "rainRate001MapValueP837",
+      "module": "src/propagation/rain-rate.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rainfall rate exceeded for 0.01 % of an average year at a location, bilinear interpolation of the P.837-8 R001 map",
+      "source": {
+        "publication": "Recommendation ITU-R P.837-8, Characteristics of precipitation for propagation modelling",
+        "revision": "P.837-8",
+        "section": "Annex 1 note 1",
+        "equation": null,
+        "refId": "itu-r-p837-8",
+        "sourceClass": "published-definition",
+        "sourceException": "Note 1 prescribes bilinear interpolation of the precomputed R0.01 map by reference to P.1144 Annex 1 and states its agreement with the full method; no equation is printed."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p837.test.ts",
+          "testName": "R_0.01 map value agrees with the ValEx full-method R_p within the P.837-8 note 1 bound",
+          "describe": [
+            "P.837-8 map lookups"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.837-7 Rp column AQ at p = 0.01 %, full-method values; bound 0.3 mm/h from P.837-8 Annex 1 note 1",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 0.3 mm/h against ValEx (note 1 bound); abs 1e-9 against scipy",
+        "justification": "The ValEx value is the full bisection method, the map is a precomputed approximation of it; the Recommendation itself states less than 0.3 mm/h difference over 99.9 % of the Earth. Measured difference at the eight sites is at most 0.022 mm/h."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90 to 90, longitude periodic, on the 0.125 degree R001 grid",
+      "testedDomain": "eight ValEx sites, R_0.01 from 0 to 99 mm/h plus 4 off-node probes",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "No ValEx table prints the interpolated map value itself; the comparison with the full method is bounded by the 0.3 mm/h of note 1, which is wider than the measured 0.022 mm/h, so Verified is withheld (Implemented)."
       ]
     }
   ],

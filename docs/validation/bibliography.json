@@ -1220,11 +1220,15 @@
       "year": 2025,
       "url": "https://www.itu.int/rec/R-REC-P.837/en",
       "retrievedDate": "2026-12-16",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1 steps 1 to 8",
           "used": "rainfall rate exceeded for p% of an average year from monthly rainfall and temperature"
+        },
+        {
+          "where": "Annex 1 step 3 and note 1; supplement readmes (MT_MonthII.TXT, R001.TXT)",
+          "used": "map layouts, bilinear interpolation of MT_ii and R_0.01"
         }
       ]
     },

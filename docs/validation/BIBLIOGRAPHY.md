@@ -792,10 +792,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.837-8 (09/2025)
 - Year: 2025
 - URL: https://www.itu.int/rec/R-REC-P.837/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Annex 1 steps 1 to 8: rainfall rate exceeded for p% of an average year from monthly rainfall and temperature
-- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`
+  - Annex 1 step 3 and note 1; supplement readmes (MT_MonthII.TXT, R001.TXT): map layouts, bilinear interpolation of MT_ii and R_0.01
+- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`, `monthlyRainfallMapValueP837`, `rainRate001MapValueP837`
 
 ## itu-r-p839-4
 

@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- `monthlyRainfallMapValueP837` and `rainRate001MapValueP837` (matrix row PROP-RAIN-04, P.837-8 MT and R0.01 maps): bilinear lookups on caller-supplied grids; `P837_MT_MAP_SPEC` and `P837_R001_MAP_SPEC` in `rftk/itu-maps-node`.
 - `isothermHeightKmP839` (matrix row PROP-RAIN-04, P.839-4 h_0 map): bilinear lookup on a caller-supplied `h0.txt` grid; `P839_MAP_SPEC` and `readItuMapFile` in `rftk/itu-maps-node`.
 - ITU map lookups (`src/propagation/itu-maps.ts`, matrix rows PROP-CLOUD-01): `gridValueBilinearP1144`, `ccdfMapValueP840` (bilinear plus linear-in-log10-p interpolation of P.840-9 L(p) maps) and `parseItuMapText`, over a caller-supplied `ItuMapGrid`. rftk ships no ITU map data. New node-only subpath `rftk/itu-maps-node` (`readItuMapFile`, map layout constants) so `node:fs` stays out of the main bundle.
 - Radio horizon (`src/propagation/radio-horizon.ts`, matrix row PROP-TERR-01): `effectiveEarthRadiusM`, `radioHorizonDistanceM` (d = sqrt(2 k a h), ITU-R P.2001-6 eq. A.2) and `maxLineOfSightDistanceM`. The effective Earth radius factor `k` is a required input with no default; the geometric Earth radius is an optional parameter (6371 km).
