@@ -43,6 +43,15 @@ export const P837_MT_MAP_SPEC: ItuMapTextSpec = {
   rows: 722,
   cols: 1442,
 };
+/** Layout of the P.1510-1 T_Annual.TXT and T_Month01..12.TXT maps: 241 x 481, -90 to 90 N, -180 to 180 E, 0.75 degree, K. */
+export const P1510_T_MAP_SPEC: ItuMapTextSpec = {
+  latStartDeg: -90,
+  latStepDeg: 0.75,
+  lonStartDeg: -180,
+  lonStepDeg: 0.75,
+  rows: 241,
+  cols: 481,
+};
 
 /** Exceedance probabilities of the P.840-9 L(p) annual maps, percent, with the file name stems L_<stem>.TXT. */
 export const P840_ANNUAL_LEVELS: readonly { readonly percent: number; readonly file: string }[] = [

@@ -3,6 +3,23 @@
   "retrievedDefault": "2026-12-14",
   "entries": [
     {
+      "id": "itu-r-p1510-1",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.1510-1, Mean surface temperature",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.1510-1 (06/2017)",
+      "year": 2017,
+      "url": "https://www.itu.int/rec/R-REC-P.1510/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "Annex 1 steps a to c; supplement (T_Annual.TXT, T_Month01..12.TXT)",
+          "used": "map layout (241 x 481, 0.75 degree) and bilinear interpolation of annual and monthly mean surface temperature on the four surrounding grid points"
+        }
+      ]
+    },
+    {
       "id": "rapp-1991",
       "type": "conference-paper",
       "title": "Effects of HPA-nonlinearity on a 4-DPSK/OFDM-signal for a digital sound broadcasting system",

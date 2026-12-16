@@ -14255,39 +14255,75 @@
       "defects": []
     },
     {
-      "id": "PROP-RAIN-04",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Rain statistics map lookup, remaining part: P.1510 monthly mean surface temperature maps (R0.01, MT_ii and h_0 lookups are implemented)",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity)",
-        "revision": "P.837-7",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "monthlyRainfallMapValueP837, rainRate001MapValueP837 and isothermHeightKmP839 read the P.837-8 and P.839-4 maps from caller-supplied grids (Verified).",
-        "Still Missing: the P.1510 monthly temperature maps that P.837-8 Annex 1 step 2 uses. The P.1510 map archive is not in the local library (no P.1510 text or maps); needed: Recommendation ITU-R P.1510 and its supplement (T_Month01..12 maps)."
-      ],
+      "kind": "export",
+      "gaps": [],
       "deps": [],
+      "defects": [],
+      "units": "K",
+      "id": "surfaceTemperatureMapValueP1510",
+      "export": "surfaceTemperatureMapValueP1510",
+      "module": "src/propagation/surface-temperature.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Annual or monthly mean surface temperature T at 2 m above the surface at a location, bilinear interpolation of a P.1510-1 map",
+      "source": {
+        "publication": "Recommendation ITU-R P.1510-1, Mean surface temperature",
+        "revision": "P.1510-1",
+        "section": "Annex 1 steps a to c",
+        "equation": null,
+        "refId": "itu-r-p1510-1",
+        "sourceClass": "published-definition",
+        "sourceException": "Annex 1 steps a to c prescribe bilinear interpolation of the four surrounding grid points by reference to P.1144 Annex 1; no equation is printed."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p1510.test.ts",
+          "testName": "annual and monthly T match SG3 ValEx at the fifteen sites (poles, date line and equator included)",
+          "describe": [
+            "P.1510-1 surface temperature map lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.1510 Surf_temp, columns E to Q; grid cells from T_Annual.TXT and T_Month01..12.TXT via validation/reference/itu-maps-p1510.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p1510.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.1510-1 surface temperature map lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p1510.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p1510.test.ts",
+          "testName": "MT maps (P.837-8) and T maps (P.1510-1) drive the P.837-8 method to the ValEx R_p at 0.01 % at the eight rain sites",
+          "describe": [
+            "P.1510-1 surface temperature map lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx sheet P.837-7 Rp: T_ii (columns R to AC) and R_p at p = 0.01 % (column AQ); cells from the P.837-8 and P.1510-1 supplement maps",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 K against ValEx and scipy; abs 1e-6 + 2e-5 relative mm/h for the end-to-end R_p",
+        "justification": "One bilinear combination of values of 200 to 310 K in double precision against a workbook printing 15 significant digits (measured maximum deviation is far below 1e-9 K). The end-to-end R_p tolerance is the workbook bisection stop criterion, 1e-5 relative in P divided by the tail slope (see test/rain-rate.test.ts); measured maximum deviation 3.0e-4 mm/h on values to 99 mm/h."
+      },
       "auditRows": [
         "PROP-RAIN-04"
       ],
-      "proposal": "(missing) P.1510 monthly surface temperature map lookup",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
+      "mathematicalDomain": "latitude -90 to 90, longitude periodic, on the 0.75 degree P.1510-1 grid (node lattice, 241 x 481)",
+      "testedDomain": "fifteen ValEx sites including both poles, the equator and the date line (89.5 and -89.5 N, 0 and +-179.5 E), annual map plus all twelve monthly maps, 20 off-node probes; T from 216 to 307 K. Eight of the sites also drive the P.837-8 R_p comparison.",
       "limitations": [
-        "rftk cannot reproduce a P.618 result from only lat/long. SR authors the inputs per scenario (policy)."
-      ],
-      "defects": [],
-      "consumerRequested": true
+        "Map data is supplied by the caller; rftk ships none.",
+        "P.1144 Annex 1 was not read; bilinear weights follow the P.1510-1 wording."
+      ]
     },
     {
       "id": "PROP-RAIN-MISS-01",
@@ -21766,7 +21802,7 @@
       "testedDomain": "eight ValEx sites, R_0.01 from 0 to 99 mm/h plus 4 off-node probes",
       "limitations": [
         "Map data is supplied by the caller; rftk ships none.",
-        "No ValEx table prints the interpolated map value itself; the comparison with the full method is bounded by the 0.3 mm/h of note 1, which is wider than the measured 0.022 mm/h, so Verified is withheld (Implemented)."
+        "No ValEx table prints the interpolated map value itself. With the P.1510-1 T maps wired, the full P.837-8 method reproduces the ValEx R_p (see surfaceTemperatureMapValueP1510), but the map value is still compared with it only inside the 0.3 mm/h of note 1, wider than the measured 0.022 mm/h, so Verified is withheld (Implemented)."
       ]
     }
   ],
