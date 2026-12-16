@@ -1,0 +1,307 @@
+{
+ "source": "ETSI EN 302 307-2 V1.4.1 (2024-08) Tables 20a, 20b, 20c, clause 6",
+ "tables": {
+  "medium": {
+   "BPSK 1/3": {
+    "esN0Db": -4.0,
+    "printedDecimals": 2
+   },
+   "BPSK 1/5": {
+    "esN0Db": -6.85,
+    "printedDecimals": 2
+   },
+   "BPSK 11/45": {
+    "esN0Db": -5.5,
+    "printedDecimals": 2
+   }
+  },
+  "normal": {
+   "128APSK 3/4": {
+    "esN0Db": 17.73,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.163248
+   },
+   "128APSK 7/9": {
+    "esN0Db": 18.53,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.355556
+   },
+   "16APSK 1/2-L": {
+    "esN0Db": 5.97,
+    "printedDecimals": 2,
+    "spectralEfficiency": 1.972253
+   },
+   "16APSK 13/18": {
+    "esN0Db": 9.71,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.856231
+   },
+   "16APSK 2/3-L": {
+    "esN0Db": 8.43,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.635236
+   },
+   "16APSK 23/36": {
+    "esN0Db": 8.38,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.524739
+   },
+   "16APSK 25/36": {
+    "esN0Db": 9.27,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.745734
+   },
+   "16APSK 26/45": {
+    "esN0Db": 7.51,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.281645
+   },
+   "16APSK 28/45": {
+    "esN0Db": 8.1,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.458441
+   },
+   "16APSK 3/5": {
+    "esN0Db": 7.8,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.370043
+   },
+   "16APSK 3/5-L": {
+    "esN0Db": 7.41,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.370043
+   },
+   "16APSK 5/9-L": {
+    "esN0Db": 6.84,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.193247
+   },
+   "16APSK 7/9": {
+    "esN0Db": 10.65,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.077225
+   },
+   "16APSK 77/90": {
+    "esN0Db": 11.99,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.386618
+   },
+   "16APSK 8/15-L": {
+    "esN0Db": 6.55,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.10485
+   },
+   "256APSK 11/15-L": {
+    "esN0Db": 18.84,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.768987
+   },
+   "256APSK 2/3-L": {
+    "esN0Db": 17.24,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.241514
+   },
+   "256APSK 29/45-L": {
+    "esN0Db": 16.98,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.06569
+   },
+   "256APSK 3/4": {
+    "esN0Db": 19.57,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.900855
+   },
+   "256APSK 31/45-L": {
+    "esN0Db": 18.1,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.417338
+   },
+   "256APSK 32/45": {
+    "esN0Db": 18.59,
+    "printedDecimals": 2,
+    "spectralEfficiency": 5.593162
+   },
+   "32APSK 11/15": {
+    "esN0Db": 12.17,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.620536
+   },
+   "32APSK 2/3-L": {
+    "esN0Db": 11.1,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.291954
+   },
+   "32APSK 32/45": {
+    "esN0Db": 11.75,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.510192
+   },
+   "32APSK 7/9": {
+    "esN0Db": 13.05,
+    "printedDecimals": 2,
+    "spectralEfficiency": 3.841226
+   },
+   "64APSK 11/15": {
+    "esN0Db": 14.81,
+    "printedDecimals": 2,
+    "spectralEfficiency": 4.338659
+   },
+   "64APSK 32/45-L": {
+    "esN0Db": 13.98,
+    "printedDecimals": 2,
+    "spectralEfficiency": 4.206428
+   },
+   "64APSK 4/5": {
+    "esN0Db": 15.87,
+    "printedDecimals": 2,
+    "spectralEfficiency": 4.735354
+   },
+   "64APSK 5/6": {
+    "esN0Db": 16.55,
+    "printedDecimals": 2,
+    "spectralEfficiency": 4.936639
+   },
+   "64APSK 7/9": {
+    "esN0Db": 15.47,
+    "printedDecimals": 2,
+    "spectralEfficiency": 4.603122
+   },
+   "8APSK 26/45-L": {
+    "esN0Db": 5.13,
+    "printedDecimals": 2,
+    "spectralEfficiency": 1.713601
+   },
+   "8APSK 5/9-L": {
+    "esN0Db": 4.73,
+    "printedDecimals": 2,
+    "spectralEfficiency": 1.647211
+   },
+   "8PSK 13/18": {
+    "esN0Db": 7.49,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.145136
+   },
+   "8PSK 23/36": {
+    "esN0Db": 6.12,
+    "printedDecimals": 2,
+    "spectralEfficiency": 1.896173
+   },
+   "8PSK 25/36": {
+    "esN0Db": 7.02,
+    "printedDecimals": 2,
+    "spectralEfficiency": 2.062148
+   },
+   "QPSK 11/20": {
+    "esN0Db": 1.45,
+    "printedDecimals": 2,
+    "spectralEfficiency": 1.088581
+   },
+   "QPSK 13/45": {
+    "esN0Db": -2.03,
+    "printedDecimals": 2,
+    "spectralEfficiency": 0.567805
+   },
+   "QPSK 2/9": {
+    "esN0Db": -2.85,
+    "note": 3,
+    "printedDecimals": 2,
+    "spectralEfficiency": 0.434841
+   },
+   "QPSK 9/20": {
+    "esN0Db": 0.22,
+    "printedDecimals": 2,
+    "spectralEfficiency": 0.889135
+   }
+  },
+  "short": {
+   "16APSK 26/45": {
+    "esN0Db": 7.66,
+    "printedDecimals": 2
+   },
+   "16APSK 3/5": {
+    "esN0Db": 8.1,
+    "printedDecimals": 2
+   },
+   "16APSK 32/45": {
+    "esN0Db": 9.81,
+    "printedDecimals": 2
+   },
+   "16APSK 7/15": {
+    "esN0Db": 5.99,
+    "printedDecimals": 2
+   },
+   "16APSK 8/15": {
+    "esN0Db": 6.93,
+    "printedDecimals": 2
+   },
+   "32APSK 2/3": {
+    "esN0Db": 11.41,
+    "printedDecimals": 2
+   },
+   "32APSK 32/45": {
+    "esN0Db": 12.18,
+    "printedDecimals": 2
+   },
+   "8PSK 26/45": {
+    "esN0Db": 5.52,
+    "printedDecimals": 2
+   },
+   "8PSK 32/45": {
+    "esN0Db": 7.54,
+    "printedDecimals": 2
+   },
+   "8PSK 7/15": {
+    "esN0Db": 3.83,
+    "printedDecimals": 2
+   },
+   "8PSK 8/15": {
+    "esN0Db": 4.71,
+    "printedDecimals": 2
+   },
+   "BPSK 1/3": {
+    "esN0Db": -3.72,
+    "printedDecimals": 2
+   },
+   "BPSK 1/5": {
+    "esN0Db": -6.1,
+    "printedDecimals": 1
+   },
+   "BPSK 4/15": {
+    "esN0Db": -4.9,
+    "printedDecimals": 1
+   },
+   "BPSK-S 1/5": {
+    "esN0Db": -9.9,
+    "printedDecimals": 1
+   },
+   "BPSK-S 11/45": {
+    "esN0Db": -8.3,
+    "printedDecimals": 1
+   },
+   "QPSK 11/45": {
+    "esN0Db": -2.5,
+    "printedDecimals": 2
+   },
+   "QPSK 14/45": {
+    "esN0Db": -1.46,
+    "printedDecimals": 2
+   },
+   "QPSK 32/45": {
+    "esN0Db": 3.66,
+    "printedDecimals": 2
+   },
+   "QPSK 4/15": {
+    "esN0Db": -2.24,
+    "printedDecimals": 2
+   },
+   "QPSK 7/15": {
+    "esN0Db": 0.6,
+    "printedDecimals": 2
+   },
+   "QPSK 8/15": {
+    "esN0Db": 1.45,
+    "printedDecimals": 2
+   }
+  }
+ }
+}

@@ -9083,6 +9083,17 @@
           "describe": [
             "p2 modem DVB-S2 Table 13 and mapping"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-modcod-short-frame.test.ts",
+          "testName": "adds the caller allowance of 0.2, 0.25 and 0.3 dB to the printed value",
+          "class": "analytical",
+          "origin": "Printed Table 13 values typed in the test; expected = printed value + caller allowance (one addition); the allowance is validated to the printed 0.2 to 0.3 dB range of clause 6. Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "dvbS2QefEsN0Db optional short-frame allowance (EN 302 307-1 V1.4.1 clause 6)"
+          ]
         }
       ],
       "tolerance": {
@@ -9100,7 +9111,266 @@
       "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
       "defects": [],
-      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss). Policy: the short-frame allowance is an explicit caller input, shortFrameAllowanceDb, validated to the printed 0.2 to 0.3 dB range (EN 302 307-1 V1.4.1 clause 6, p. 36); rftk holds no default value and any value chosen within the range is a simulation choice."
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "DVB_S2X_QEF_ES_N0_DB",
+      "export": "DVB_S2X_QEF_ES_N0_DB",
+      "exportKind": "const",
+      "quantity": "DVB-S2X ideal QEF Es/N0 (dB), FER 1e-5, AWGN linear channel, normal (39), medium (3) and short (22) XFECFRAME MODCODs",
+      "units": "dB",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "has exactly the 39 + 3 + 22 printed entries and no others",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every normal-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every medium-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every short-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "half the last printed digit (0.005 dB; 0.05 dB for the four one-decimal entries)",
+        "justification": "A printed value is known to half its last digit; the stored constants are the printed decimals, so the real difference is 0."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "All 64 entries, each compared individually, plus entry counts per frame class.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable. Ideal figures: no implementation loss, perfect synchronisation. The informative Csat/(N0 Rs) hard-limiter column and the printed spectral efficiencies are not tabulated."
+      ],
+      "policyNotes": "Implementation loss is not in this table; a caller that adds it passes it explicitly. rftk holds no default."
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "dvbS2xQefEsN0Db",
+      "export": "dvbS2xQefEsN0Db",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2X Tables 20a to 20c Es/N0 lookup for a MODCOD and FECFRAME class",
+      "units": "dB",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every normal-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every medium-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every short-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "states the FER criterion apart from the DVB-S2 PER 1e-7 table, and throws for unlisted entries",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "half the last printed digit (0.005 dB; 0.05 dB for the four one-decimal entries)",
+        "justification": "A printed value is known to half its last digit; the stored constants are the printed decimals, so the real difference is 0."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "All 64 entries; unlisted names and an unknown frame throw a RangeError.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "dvbS2xFecFrameBits",
+      "export": "dvbS2xFecFrameBits",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "FECFRAME length n_ldpc the printed S2X threshold refers to",
+      "units": "bits",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "reports the FECFRAME length of each class and of the table-note exceptions",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "Integer bit counts printed in the table headers and notes 1 to 3."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "One entry per class and each of the three note exceptions (61 560; 15 390; 14 976).",
+      "limitations": [
+        "Table 20c prints the 75/50 iteration split by mode in a header; only the frame length is returned here."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "DVB_S2X_QEF_CRITERION",
+      "export": "DVB_S2X_QEF_CRITERION",
+      "exportKind": "const",
+      "quantity": "Error criterion of Tables 20a to 20c: FER 1e-5, with the stated iteration counts",
+      "units": null,
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "states the FER criterion apart from the DVB-S2 PER 1e-7 table, and throws for unlisted entries",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "Printed constants."
+      },
+      "mathematicalDomain": "n/a (metadata of the table)",
+      "testedDomain": "Criterion name and error ratio; the iteration strings are the printed table headers.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable."
+      ]
     },
     {
       "id": "informationRateBpsAtEfficiency",
@@ -10109,7 +10379,7 @@
       "mathematicalDomain": "positive ring ratios; 1 for 16APSK, 2 for 32APSK",
       "testedDomain": "table 9 gamma 2.57 to 3.15; table 10 gamma1 2.53 to 2.84, gamma2 4.30 to 5.27",
       "limitations": [
-        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12; only positions are returned, not the bit labels."
+        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12. dvbs2ApskPoints returns positions only; the bit labels of figures 11 and 12 are returned by the exact APSK error-rate exports (see constellationExactErrorRates and its dvbs2 wrappers)."
       ],
       "defects": []
     },
@@ -14456,39 +14726,6 @@
       "defects": [],
       "exclusionReason": "Owner decision: simulated BER is excluded; only closed-form BER stays eligible (row RFTK-MODEM-BER-01-MISSING-3).",
       "ownerDecisionDate": "2026-12-16"
-    },
-    {
-      "id": "RFTK-MODEM-MODCOD-01-MISSING-2",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "QEF thresholds for short frames, S2X MODCODs",
-      "units": null,
-      "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 6 (short frame +0.2 to 0.3 dB, no per-MODCOD figures); ETSI EN 302 307-2 Table 20a/b for S2X (not in library; not fetched)",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 6",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Decide scope: add a documented flat 0.2 to 0.3 dB allowance option for short frames; add S2X table (EN 302 307-2) if a consuming simulator or others use it."
-      ],
-      "deps": [],
-      "auditRows": [
-        "RFTK-MODEM-MODCOD-01"
-      ],
-      "proposal": "[not exported] DVB-S2 short FECFRAME (16 200) penalty, pilots, VCM, DVB-S2X (EN 302 307-2)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "a consuming simulator MODCOD tables beyond the 28 DVB-S2 entries were not audited here."
-      ],
-      "defects": []
     },
     {
       "id": "RFTK-MODEM-PER-01-MISSING-4",
@@ -24912,7 +25149,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Not implemented: the source's non-ideal example and other conventions need a model choice (loss and directivity parameterisation, port order, phase convention); deferred with options in the batch result."
+        "Not implemented: parameterized non-ideal networks (loss, directivity, port and phase conventions); deferred with options in the batch result."
       ],
       "deps": [],
       "auditRows": [
