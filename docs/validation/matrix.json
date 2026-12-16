@@ -8948,7 +8948,7 @@
       "source": {
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
-        "section": "Table 13",
+        "section": "Table 13, p. 36",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
         "sourceClass": "published-definition",
@@ -9017,7 +9017,8 @@
       "limitations": [
         "Ideal figures (no implementation loss, perfect sync, 50 LDPC iterations). EN says short FECFRAMEs need a further 0.2 to 0.3 dB; not modelled (see Missing row). Table is the AWGN requirement, not a link-budget margin."
       ],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "dvbS2QefEsN0Db",
@@ -9031,7 +9032,7 @@
       "source": {
         "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems; Part 1: DVB-S2. Table 13: Es/No performance at Quasi Error Free PER = 10^-7 (AWGN channel), FECFRAME length 64 800, read 2026-12-14.",
         "revision": "EN 302 307-1 V1.4.1 (2014-11)",
-        "section": "Table 13",
+        "section": "Table 13, p. 36",
         "equation": null,
         "sourceException": "Printed table of constants (28 MODCODs); no equation. Values equal to the printed two decimals.",
         "sourceClass": "published-definition",
@@ -9098,7 +9099,8 @@
       "mathematicalDomain": "Family x code rate pairs in Table 13; others throw RangeError",
       "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "informationRateBpsAtEfficiency",
@@ -9673,7 +9675,8 @@
       "mathematicalDomain": "finite Es/N0, B > 0, Rs > 0 else throws.",
       "testedDomain": "Six cases: Es/N0 -2.35 to 16.05 dB, B/Rs 1 to 5.",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
     },
     {
       "id": "bpskBitErrorRate",
