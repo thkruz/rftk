@@ -40,6 +40,8 @@ export interface MetricResult {
   status: Status;
   naReason?: string;
   values: Record<string, number | null>;
+  /** Predicted standard deviation of one recording of this metric, in the metric's unit, from the estimator statistics the tolerances use (TOLERANCES.md section 10). Absent where no formula exists. */
+  sd1?: number;
   checks: Check[];
 }
 
@@ -974,6 +976,31 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     sdPars = Math.sqrt((n * s2) / (s1 * s1) / (frames * n));
   }
 
+  const DB_PER_REL = 10 / Math.LN10;
+  /** One-recording standard deviation of each metric (small-sd limit of the dB conversion), the quantity the K = 5 tolerances multiply. */
+  const predictedSd = (id: string): number | undefined => {
+    switch (id) {
+      case 'noise_psd_dbfs_hz':
+        return DB_PER_REL * sdPsdProd;
+      case 'noise_psd_rect_dbfs_hz':
+        return DB_PER_REL * sdPsdRect;
+      case 'enbw_hann_vs_rect_db':
+        return DB_PER_REL * Math.hypot(sdPsdProd, sdPsdRect);
+      case 'parseval_total_power_db':
+        return DB_PER_REL * Math.SQRT2 * sdPars;
+      case 'channel_power_dbfs':
+        return DB_PER_REL * sdCh(centre);
+      case 'pilot_frequency_hz':
+        return ts.stats && ts.pilot ? pilotUncertainty(ts.stats, ts, fs, ts.pilot.ampHz, numFreq).sdF : undefined;
+      case 'pilot_deviation_hz':
+        return ts.stats && ts.pilot ? pilotUncertainty(ts.stats, ts, fs, ts.pilot.ampHz, numFreq).sdAmp : undefined;
+      case 'peak_dev_empirical_hz':
+        return ts.stats?.sdSwingHz;
+      default:
+        return undefined;
+    }
+  };
+
   const results: MetricResult[] = [];
   const sources = (id: string): Record<string, number | null> => {
     const v: Record<string, number | null> = {};
@@ -1128,6 +1155,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       default:
         tolBackend = tolRefMatched = numDb; // reported metrics: tolerance shown for information only
     }
+    r.sd1 = predictedSd(id);
     if (id === 'enbw_hann_vs_rect_db') {
       // Self-consistency: the same noise must give the same PSD with either window once the ENBW is divided out.
       const v = r.values.ts as number;
@@ -1304,7 +1332,13 @@ function pilotNa(st: FmStats, fit: PilotFit): string | null {
 }
 
 /** Estimator uncertainty (Hz) of the pilot frequency and amplitude: 5 sigma, noise from the guard bands of the increments' periodogram. */
-function pilotUncertainty(st: FmStats, ts: Production, fsIn: number, devHz: number, numFreq: number): { freq: number; ampRaw: number } {
+function pilotUncertainty(
+  st: FmStats,
+  ts: Production,
+  fsIn: number,
+  devHz: number,
+  numFreq: number,
+): { freq: number; ampRaw: number; sdF: number; sdAmp: number } {
   const n = ts.fmLen - 1;
   const s2 = st.noiseSdHz * st.noiseSdHz;
   const sdAmp = Math.sqrt((2 * s2) / n);
@@ -1312,7 +1346,7 @@ function pilotUncertainty(st: FmStats, ts: Production, fsIn: number, devHz: numb
   const sdF = ts.fsDec * Math.sqrt((24 * s2) / ((2 * Math.PI) ** 2 * devHz * devHz * n * (n * n - 1)));
   const fir = ts.fir;
   const gainErr = fir ? firGainError(fir.h, fsIn, PILOT_HZ) : 0;
-  return { freq: K_SIGMA * sdF + numFreq, ampRaw: K_SIGMA * sdAmp + gainErr * devHz + numFreq };
+  return { freq: K_SIGMA * sdF + numFreq, ampRaw: K_SIGMA * sdAmp + gainErr * devHz + numFreq, sdF, sdAmp };
 }
 
 function finish(r: MetricResult): void {

@@ -131,3 +131,20 @@ pnpm hw:tone-selftest                                                 # syntheti
 ```
 
 `rtl_sdr` is taken from `--rtl-sdr` or the environment variable `RTL_SDR_BIN`.
+
+## 10. Clock error cross-check against broadcast references (receive only)
+
+Independent of the tinySA: the dongle's sample-clock error (ppm) read from transmissions whose frequency is held tightly. Use it to cross-check the tinySA tone measurement. Sign convention: positive means the dongle clock is fast (tones read low).
+
+1. Find ATSC pilots. A pilot sits 309.441 kHz above the lower channel edge (channel 2 starts at 54 MHz, channel 7 at 174 MHz, channel 14 at 470 MHz, 6 MHz spacing). Scan the broadcast bands with `rtl_power -f 54M:216M:5k -g 29.7 -i 30 -1 vhf.csv` and `rtl_power -f 470M:608M:5k -g 29.7 -i 30 -1 uhf.csv`, then list bins that stand 8 dB or more above both neighbours 50 kHz away at the pilot offset. The scan bins are about 2.7 kHz wide, so it only finds candidates; it does not measure ppm.
+2. Capture each candidate for 4 s with the centre 100 kHz below the pilot, so the pilot is at +100 kHz and well away from the DC spike: `rtl_sdr -f <edge + 209441> -s 2048000 -g 29.7 -n 8192000 <name>.cu8`.
+3. Capture FM stations the same way (centre 250 kHz below the station, gain 20.7 or 29.7) with a SigMF meta carrying `rftk:kind` `fm`, `rftk:channel_hz` the station frequency, `core:frequency` the capture centre and `core:sample_rate` 2048000.
+4. Run `pnpm hw:clockmap -- --atsc <name>.cu8:<centreHz>:<lowerEdgeHz> ... --fm <meta> ... --out <dir>`. It prints a per-reference table and `clockmap.json`: ppm per ATSC pilot, a least-squares fit of the deviation (Hz) against frequency (slope = ppm, intercept = a fixed offset), and per-station FM carrier ppm and pilot ppm.
+5. Reading it. The slope is the clock error if the references are accurate, because a sample-clock error scales with frequency while a transmitter offset does not. Compare it with the tinySA result at the same dongle: both should agree within the combined uncertainty. Treat a reference as precise only if its rule is tight: the FM carrier rule is 2 kHz (about 19 ppm at 107.9 MHz) and the FM pilot rule is 2 Hz (105 ppm), so single FM stations are weak references and only their agreement across stations counts; ATSC pilot offsets are far tighter in practice (see the numbers in the night report) but the rule itself is looser than what was observed, so use the spread across several transmitters as the uncertainty.
+
+## 11. Overnight drift loop
+
+Short repeated recordings on a fixed schedule show how the noise PSD, FM channel power, pilot and the DC spike move over hours. The RTL-SDR has no temperature readout, so wall time is the axis.
+
+- Every 10 minutes: `rtl_sdr -f <FM centre> -s 2048000 -g 20.7 -n 4096000 fm.cu8` and the same at a quiet frequency (no station, terminated or on a short antenna), then `pnpm hw:drift -- analyse --fm fm.cu8 --quiet quiet.cu8 --fm-centre <Hz> --fm-channel <station Hz> --quiet-centre <Hz> --gain 20.7 --append records.jsonl`, then delete the raw files.
+- Summary: `pnpm hw:drift -- summary records.jsonl --out summary.md` gives mean, sd, range, linear trend per hour (with its standard error) and first-third against last-third means for every field, and the predicted one-recording sd for the noise PSD to compare with the observed sd.

@@ -13,6 +13,9 @@ compares. Receive-only: the harness reads files and never touches a radio.
 | `synth.ts`, `selftest.ts` | Synthetic cu8 generator with known truth, and the self-test with injected errors. |
 | `ROUND2.md`, `tone.ts`, `reference/toneref.py`, `tone-synth.ts`, `tone-selftest.ts`, `tone-run.ts` | Round 2 (CW tone, generator through attenuators): plan, safety limits, acceptance criteria, the tone harness with its NumPy reference and self-test. |
 | `tinysa.ts`, `tinysa-port.ts`, `round2.ts`, `round2-run.ts` | tinySA control with safety guard, the plan and the capture runner (`pnpm hw:round2`). |
+| `coverage.ts` | Estimator coverage test (section 10 of `TOLERANCES.md`): repeated recordings against the predicted one-recording standard deviation (`pnpm hw:coverage`). |
+| `clockmap.ts` | Clock error (ppm) from ATSC pilots and FM stations, with a per-reference table and a fit against frequency (`pnpm hw:clockmap`, `ROUND2.md` section 10). |
+| `drift.ts` | One analysis record per FM plus quiet recording pair, and a summary over many (`pnpm hw:drift`, `ROUND2.md` section 11). |
 | `out/` | Reports (git-ignored). |
 
 ## Run

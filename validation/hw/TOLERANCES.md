@@ -251,3 +251,47 @@ it cannot show that any frequency is right, only that the one error is the same 
 | One frequency 3 ppm off the others | ppm consistency (that recording) | every per-recording check (truth carries the injected ppm), the level sweep |
 | Image rejection 20 dB instead of 45 dB | `image_rejection_db` acceptance | all other checks, both group checks |
 | A spur 25 dB below the tone at +300 kHz | `sfdr_db` acceptance | all other checks, both group checks |
+
+## 10. Estimator coverage (`coverage.ts`, `pnpm hw:coverage`)
+
+Every tolerance above is K = 5 times a predicted standard deviation of one recording. This section checks that prediction against
+reality: record the same source many times, and compare the scatter of each metric across the repeats with the standard deviation
+the harness predicts for one recording. Nothing is fitted. The predicted value `sd1` is written into every metric of the report
+(`MetricResult.sd1`) from the formulas of sections 4, 6 and 7, from each recording's own spectrum:
+
+| Metric | `sd1` |
+| --- | --- |
+| `noise_psd_dbfs_hz`, `noise_psd_rect_dbfs_hz` | 10 / ln 10 times the relative Welch band-mean standard deviation (section 4) |
+| `enbw_hann_vs_rect_db` | 10 / ln 10 times the root of the two squared relative standard deviations (the section 4 rule: independent, conservative) |
+| `parseval_total_power_db` | 10 / ln 10 times sqrt 2 times the relative standard deviation of a mean power over L samples (section 4) |
+| `channel_power_dbfs` | 10 / ln 10 times the relative Welch band-mean standard deviation over the channel bins |
+| `pilot_frequency_hz`, `pilot_deviation_hz` | the Cramer-Rao frequency and the amplitude standard deviation of section 7 (the uncertainty without K and the allowances) |
+| `peak_dev_empirical_hz` | `sdSwingHz`, the order-statistic standard deviation of section 6 |
+
+For n repeats the script reports the empirical standard deviation s, the ratio s / sd1 (sd1 as the root mean square of the per-recording
+predictions), the two-sided chi-square p-value of (n - 1) s^2 / sd1^2, the fraction of repeats farther than K sd1 from the group mean,
+K sd1 divided by s (how many times larger the tolerance is than the real scatter), the lag-1 autocorrelation of the series and the
+ratio again from successive differences (slow drift cancels). A lag-1 value near 1 means the repeats are not independent (drift of
+the receiver or of the source), so the chi-square p-value then tests drift as much as the estimator.
+
+Command: `pnpm hw:coverage -- --group <label>:<dir>:<noise|fm>:<centreHz>:<channelHz|->:<gainDb> ...`, where `<dir>` holds the raw
+`rtl_sdr` files whose names start with `<label>`, recorded as 1,024,000 samples at 2.048 MS/s. Output: `coverage.json` and `coverage.md`.
+
+### 10.1 First result (2026-12, one dongle, 100 repeats per group, 0.5 s each, consecutive recordings)
+
+Terminated input, tuner gain 20.7 dB: the noise PSD scatters 0.0063 dB against 0.0072 dB predicted (ratio 0.88, p = 0.11, lag-1 -0.10, 0 %
+beyond 5 sd). The estimator statistics hold for stationary Gaussian noise.
+
+Terminated input, tuner gain 49.6 dB: ratio 6.6 (0.047 dB against 0.0072 dB), lag-1 0.92, 51 % beyond 5 sd. The scatter is a slow wander
+of the level across the run (the ratio from successive differences is 1.01); the cause is suspected to be tuner and converter drift
+with temperature, not measured. The tolerance is a single-recording statement and does not cover drift between recordings.
+
+`enbw_hann_vs_rect_db` and `parseval_total_power_db`: ratios 0.19 to 0.65, so their K = 5 tolerances are 5 to 26 times the real scatter.
+The two estimates in each pair are computed from the same samples and are strongly correlated, while the rule treats them as
+independent (stated in section 4 as conservative). Not changed; this is the size of the allowance.
+
+Broadcast FM (107.9 MHz, gain 20.7 dB): the pilot frequency ratio is 1.23 (p = 0.002) and the pilot amplitude 1.43, so those
+tolerances (K sd1 over s of 4.1 and 3.5) cover the repeats, with 0 % and 1 % beyond. Channel power (ratio 18.9, lag-1 0.90) and the
+empirical peak swing (ratio 10.1) scatter far outside the prediction because the signal itself changes between recordings (path
+fading and programme content, suspected, not separated); the Welch prediction assumes a stationary Gaussian process. Their
+tolerances are valid within one recording and are not an estimate of repeatability on a live signal.
