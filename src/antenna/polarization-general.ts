@@ -39,9 +39,11 @@ function poincarePoint(e: PolarizationEllipse): [number, number, number] {
 export function polarizationEfficiency(params: { wave: PolarizationEllipse; antenna: PolarizationEllipse }): number {
   const a = poincarePoint(params.wave);
   const b = poincarePoint(params.antenna);
-  const dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  // rounding can put (1 + dot) / 2 a few ulp outside [0, 1]
-  return Math.min(1, Math.max(0, (1 + dot) / 2));
+  // (1 + a.b) / 2 = |a + b|^2 / (|a + b|^2 + |a - b|^2) for unit a, b. The ratio of non-negative terms stays in [0, 1]
+  // in floating point without a clamp; (1 + dot) / 2 can land a few ulp outside it.
+  const s2 = (a[0] + b[0]) ** 2 + (a[1] + b[1]) ** 2 + (a[2] + b[2]) ** 2;
+  const d2 = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  return s2 / (s2 + d2);
 }
 
 /** Loss, dB (positive), of {@link polarizationEfficiency}; +Infinity when the efficiency is 0. */
