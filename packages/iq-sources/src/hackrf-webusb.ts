@@ -1,0 +1,383 @@
+/**
+ * Receive-only HackRF One source over WebUSB. Protocol numbers are checked against libhackrf (hackrf.c).
+ * This module never transmits: it defines no transmit mode, no TX gain request and no antenna power request, and
+ * every control transfer goes through `HackrfWebusbSource.out`, which refuses any request outside the receive set.
+ */
+import { DspError, type Hz, type IqFrame, type StreamEvent } from '@rftk/dsp-types';
+import type { HardwareSettings, IqSink, IqSource, SourceInfo, SourceStats } from './types.js';
+
+/** Pass to `navigator.usb.requestDevice({ filters: HACKRF_USB_FILTERS })`. */
+export const HACKRF_USB_FILTERS: ReadonlyArray<{ vendorId: number; productId: number }> = [{ vendorId: 0x1d50, productId: 0x6089 }];
+
+/** The WebUSB `USBDevice` members this source uses; a real `USBDevice` satisfies it structurally. */
+export interface UsbControlSetup {
+  requestType: 'vendor';
+  recipient: 'device';
+  request: number;
+  value: number;
+  index: number;
+}
+export interface UsbDeviceLike {
+  readonly opened: boolean;
+  readonly configuration?: unknown | null;
+  readonly vendorId: number;
+  readonly productId: number;
+  readonly productName?: string | undefined;
+  readonly serialNumber?: string | undefined;
+  open(): Promise<void>;
+  close(): Promise<void>;
+  selectConfiguration(configurationValue: number): Promise<void>;
+  claimInterface(interfaceNumber: number): Promise<void>;
+  releaseInterface(interfaceNumber: number): Promise<void>;
+  controlTransferOut(setup: UsbControlSetup, data?: BufferSource): Promise<{ status: string; bytesWritten?: number }>;
+  controlTransferIn(setup: UsbControlSetup, length: number): Promise<{ status: string; data?: DataView | undefined }>;
+  transferIn(endpointNumber: number, length: number): Promise<{ status: string; data?: DataView | undefined }>;
+}
+
+export interface HackrfWebusbOptions {
+  centerFrequencyHz: Hz;
+  /** Default 2_048_000. Integer rates from 1 to 20 MS/s. */
+  sampleRateHz?: Hz;
+  /** 0..40 in 8 dB steps. Default 16. */
+  lnaGainDb?: number;
+  /** 0..62 in 2 dB steps. Default 16. */
+  vgaGainDb?: number;
+  /** One of the HackRF filter widths. Default: the largest not above 0.75 x sample rate (smallest if none). */
+  basebandFilterHz?: Hz;
+  /** Bulk transfer size; a multiple of 512. Default 262144. */
+  transferBytes?: number;
+}
+
+export const HACKRF_BASEBAND_FILTERS_HZ: readonly number[] = [
+  1_750_000, 2_500_000, 3_500_000, 5_000_000, 5_500_000, 6_000_000, 7_000_000, 8_000_000, 9_000_000, 10_000_000, 12_000_000, 14_000_000,
+  15_000_000, 20_000_000, 24_000_000, 28_000_000,
+];
+
+// Receive-side vendor requests only (libhackrf HACKRF_VENDOR_REQUEST_*).
+const REQ_TRANSCEIVER_MODE = 1;
+const REQ_SAMPLE_RATE_SET = 6;
+const REQ_BASEBAND_FILTER_SET = 7;
+const REQ_BOARD_ID_READ = 14;
+const REQ_VERSION_STRING_READ = 15;
+const REQ_SET_FREQ = 16;
+const REQ_AMP_ENABLE = 17;
+const REQ_SET_LNA_GAIN = 19;
+const REQ_SET_VGA_GAIN = 20;
+const MODE_OFF = 0;
+const MODE_RECEIVE = 1;
+const ALLOWED_OUT = new Set([REQ_TRANSCEIVER_MODE, REQ_SAMPLE_RATE_SET, REQ_BASEBAND_FILTER_SET, REQ_SET_FREQ, REQ_AMP_ENABLE]);
+const ALLOWED_IN = new Set([REQ_BOARD_ID_READ, REQ_VERSION_STRING_READ, REQ_SET_LNA_GAIN, REQ_SET_VGA_GAIN]);
+
+const IN_ENDPOINT = 1;
+const BOARD_NAMES: Readonly<Record<number, string>> = {
+  0: 'Jellybean',
+  1: 'Jawbreaker',
+  2: 'HackRF One (r1-r4)',
+  3: 'Rad1o',
+  4: 'HackRF One',
+  5: 'HackRF Pro',
+};
+
+const bad = (msg: string) => new DspError('InvalidParameter', msg);
+const intIn = (name: string, v: number, lo: number, hi: number) => {
+  if (!Number.isInteger(v) || v < lo || v > hi) throw bad(`${name} must be an integer from ${lo} to ${hi}, got ${v}`);
+};
+
+/** libhackrf `compute_baseband_filter_bw`: the largest width not above `hz`, or the smallest when none fits. */
+export function defaultBasebandFilterHz(sampleRateHz: Hz): Hz {
+  const target = 0.75 * sampleRateHz;
+  let best = HACKRF_BASEBAND_FILTERS_HZ[0] as number;
+  for (const f of HACKRF_BASEBAND_FILTERS_HZ) if (f <= target) best = f;
+  return best;
+}
+
+function validateFrequency(hz: number): void {
+  intIn('centerFrequencyHz', hz, 1_000_000, 6_000_000_000);
+}
+function validateRate(hz: number): void {
+  intIn('sampleRateHz', hz, 1_000_000, 20_000_000);
+}
+function validateGain(lna: number, vga: number): void {
+  intIn('lnaGainDb', lna, 0, 40);
+  if (lna % 8 !== 0) throw bad(`lnaGainDb must be a multiple of 8, got ${lna}`);
+  intIn('vgaGainDb', vga, 0, 62);
+  if (vga % 2 !== 0) throw bad(`vgaGainDb must be a multiple of 2, got ${vga}`);
+}
+function validateFilter(hz: number): void {
+  if (!HACKRF_BASEBAND_FILTERS_HZ.includes(hz))
+    throw bad(`basebandFilterHz must be one of ${HACKRF_BASEBAND_FILTERS_HZ.join(', ')}, got ${hz}`);
+}
+
+export class HackrfWebusbSource implements IqSource {
+  readonly stats: SourceStats = { framesOut: 0n, samplesOut: 0n, samplesLost: 0n, deviceOverruns: 0n, truncatedBytes: 0n };
+  private freq: Hz;
+  private rate: Hz;
+  private lna: number;
+  private vga: number;
+  private filter: Hz;
+  private readonly autoFilter: boolean;
+  private readonly transferBytes: number;
+  private board: string | undefined;
+  private firmware: string | undefined;
+  private cachedInfo: SourceInfo | null = null;
+  private running = false;
+  private everStarted = false;
+  private disposed = false;
+  private loop: Promise<void> | null = null;
+  private pending: StreamEvent[] = [];
+  private nextIndex = 0n;
+  private resolveDone: () => void = () => {};
+  private done: Promise<void>;
+
+  constructor(
+    private readonly device: UsbDeviceLike,
+    options: HackrfWebusbOptions,
+  ) {
+    validateFrequency(options.centerFrequencyHz);
+    this.rate = options.sampleRateHz ?? 2_048_000;
+    validateRate(this.rate);
+    this.lna = options.lnaGainDb ?? 16;
+    this.vga = options.vgaGainDb ?? 16;
+    validateGain(this.lna, this.vga);
+    this.autoFilter = options.basebandFilterHz === undefined;
+    this.filter = options.basebandFilterHz ?? defaultBasebandFilterHz(this.rate);
+    validateFilter(this.filter);
+    this.transferBytes = options.transferBytes ?? 262144;
+    if (!Number.isInteger(this.transferBytes) || this.transferBytes < 512 || this.transferBytes % 512 !== 0)
+      throw bad(`transferBytes must be a positive multiple of 512, got ${this.transferBytes}`);
+    this.freq = options.centerFrequencyHz;
+    this.done = new Promise<void>((r) => (this.resolveDone = r));
+  }
+
+  get completed(): Promise<void> {
+    return this.done;
+  }
+
+  get info(): SourceInfo {
+    if (this.cachedInfo) return this.cachedInfo;
+    const hardware: Record<string, number | string | boolean> = {
+      lnaGainDb: this.lna,
+      vgaGainDb: this.vga,
+      ampEnabled: false,
+      basebandFilterHz: this.filter,
+    };
+    if (this.board !== undefined) hardware.board = this.board;
+    if (this.firmware !== undefined) hardware.firmware = this.firmware;
+    if (this.device.productName) hardware.product = this.device.productName;
+    if (this.device.serialNumber) hardware.serial = this.device.serialNumber;
+    const meta: Record<string, string> = {};
+    if (this.board !== undefined) meta.board = this.board;
+    if (this.firmware !== undefined) meta.firmware = this.firmware;
+    if (this.device.serialNumber) meta.serial = this.device.serialNumber;
+    this.cachedInfo = {
+      format: 'cs8',
+      sampleRateHz: this.rate,
+      centerFrequencyHz: this.freq,
+      label: this.device.productName ?? 'HackRF One',
+      centerFrequencyKnown: true,
+      calibration: { state: 'uncalibrated' },
+      hardware,
+      capabilities: { live: true, seekable: false, retunable: true, finite: false, exactLossCounts: false },
+      provenance: { kind: 'hackrf-webusb', meta },
+    };
+    return this.cachedInfo;
+  }
+
+  // ---- control transfers (the only place a request number is chosen) ------------------------------------------------
+  private async out(request: number, value: number, index: number, data?: Uint8Array): Promise<void> {
+    if (!ALLOWED_OUT.has(request)) throw new DspError('InternalError', `control request ${request} is not allowed (receive only)`);
+    if (request === REQ_TRANSCEIVER_MODE && value !== MODE_OFF && value !== MODE_RECEIVE)
+      throw new DspError('InternalError', `transceiver mode ${value} is not allowed (receive only)`);
+    if (request === REQ_AMP_ENABLE && value !== 0) throw new DspError('InternalError', 'the RF amp must stay off');
+    const setup: UsbControlSetup = { requestType: 'vendor', recipient: 'device', request, value, index };
+    const r = await (data ? this.device.controlTransferOut(setup, data) : this.device.controlTransferOut(setup));
+    if (r.status !== 'ok') throw new DspError('SourceFailed', `HackRF control request ${request} failed: ${r.status}`);
+  }
+  private async inn(request: number, value: number, index: number, length: number): Promise<DataView> {
+    if (!ALLOWED_IN.has(request)) throw new DspError('InternalError', `control request ${request} is not allowed (receive only)`);
+    const r = await this.device.controlTransferIn({ requestType: 'vendor', recipient: 'device', request, value, index }, length);
+    if (r.status !== 'ok' || !r.data) throw new DspError('SourceFailed', `HackRF control request ${request} failed: ${r.status}`);
+    return r.data;
+  }
+  private async applyRate(): Promise<void> {
+    const p = new Uint8Array(8);
+    const dv = new DataView(p.buffer);
+    dv.setUint32(0, this.rate, true);
+    dv.setUint32(4, 1, true);
+    await this.out(REQ_SAMPLE_RATE_SET, 0, 0, p);
+  }
+  private async applyFilter(): Promise<void> {
+    await this.out(REQ_BASEBAND_FILTER_SET, this.filter & 0xffff, this.filter >>> 16);
+  }
+  private async applyFrequency(): Promise<void> {
+    const mhz = Math.floor(this.freq / 1_000_000);
+    const p = new Uint8Array(8);
+    const dv = new DataView(p.buffer);
+    dv.setUint32(0, mhz, true);
+    dv.setUint32(4, this.freq - mhz * 1_000_000, true);
+    await this.out(REQ_SET_FREQ, 0, 0, p);
+  }
+  private async applyGain(): Promise<void> {
+    const l = await this.inn(REQ_SET_LNA_GAIN, 0, this.lna, 1);
+    if (l.byteLength < 1 || l.getUint8(0) === 0) throw new DspError('SourceFailed', `HackRF rejected LNA gain ${this.lna} dB`);
+    const v = await this.inn(REQ_SET_VGA_GAIN, 0, this.vga, 1);
+    if (v.byteLength < 1 || v.getUint8(0) === 0) throw new DspError('SourceFailed', `HackRF rejected VGA gain ${this.vga} dB`);
+  }
+
+  private hardwareNow(): HardwareSettings {
+    return this.info.hardware as HardwareSettings;
+  }
+  private emit(e: StreamEvent): void {
+    if (this.running) this.pending.push(e);
+  }
+
+  // ---- lifecycle ----------------------------------------------------------------------------------------------------
+  async start(sink: IqSink): Promise<void> {
+    if (this.disposed) throw new DspError('Disposed', 'source is disposed');
+    if (this.running) throw new DspError('UnsupportedOperation', 'source already started');
+    const d = this.device;
+    try {
+      if (!d.opened) await d.open();
+      if (d.configuration === null || d.configuration === undefined) await d.selectConfiguration(1);
+      await d.claimInterface(0);
+      this.running = true;
+      const bid = await this.inn(REQ_BOARD_ID_READ, 0, 0, 1);
+      const ver = await this.inn(REQ_VERSION_STRING_READ, 0, 0, 255);
+      const id = bid.getUint8(0);
+      this.board = BOARD_NAMES[id] ?? `board ${id}`;
+      this.firmware = new TextDecoder('ascii').decode(ver).replace(/\0+$/, '');
+      this.cachedInfo = null;
+      await this.applyRate();
+      await this.applyFilter();
+      await this.applyFrequency();
+      await this.out(REQ_AMP_ENABLE, 0, 0);
+      await this.applyGain();
+      await this.out(REQ_TRANSCEIVER_MODE, MODE_RECEIVE, 0);
+    } catch (e) {
+      this.running = false;
+      await this.shutdownQuietly();
+      throw e instanceof DspError ? e : new DspError('SourceFailed', (e as Error).message);
+    }
+    if (this.everStarted) this.pending.push({ kind: 'loss', count: 'unknown', cause: 'unknown' });
+    this.everStarted = true;
+    this.done = new Promise<void>((r) => (this.resolveDone = r));
+    this.loop = this.readLoop(sink).then(
+      () => this.resolveDone(),
+      (e) => {
+        this.running = false;
+        sink.fail(e instanceof DspError ? e : new DspError('SourceFailed', (e as Error).message));
+        this.resolveDone();
+      },
+    );
+  }
+
+  private async readLoop(sink: IqSink): Promise<void> {
+    while (this.running) {
+      const r = await this.device.transferIn(IN_ENDPOINT, this.transferBytes);
+      if (!this.running) return;
+      const ev = this.pending;
+      this.pending = [];
+      const bytes = r.status === 'ok' && r.data ? r.data.byteLength : 0;
+      if (r.status !== 'ok' || bytes < this.transferBytes) {
+        this.stats.deviceOverruns++;
+        ev.push({ kind: 'loss', count: 'unknown', cause: 'usb-drop' });
+      }
+      const count = bytes >> 1;
+      if (bytes & 1) this.stats.truncatedBytes += 1n;
+      if (count === 0 || !r.data) {
+        this.pending = ev; // no sample to carry them: keep for the next frame
+        continue;
+      }
+      // The WebUSB layer hands over a fresh buffer per transfer, so a view is safe and costs no copy.
+      const data = new Int8Array(r.data.buffer, r.data.byteOffset, count * 2);
+      const start = this.nextIndex;
+      this.nextIndex += BigInt(count);
+      let accepted = 0;
+      if (sink.pressure !== 'full') {
+        const frame: IqFrame = { data, count, startSample: start, ...(ev.length ? { events: ev } : {}) };
+        accepted = sink.push(frame).accepted;
+      } else {
+        this.pending = ev;
+      }
+      if (accepted < count) {
+        const lost = BigInt(count - accepted);
+        this.stats.samplesLost += lost;
+        // Dropped samples keep their index range, so the next frame's start shows the gap; the event says why.
+        this.pending.push({ kind: 'loss', count: 'known', lostSamples: lost, cause: 'overrun' });
+      }
+      this.stats.framesOut++;
+      this.stats.samplesOut += BigInt(accepted);
+    }
+  }
+
+  private async shutdownQuietly(): Promise<void> {
+    try {
+      await this.out(REQ_TRANSCEIVER_MODE, MODE_OFF, 0);
+    } catch {
+      /* device may be gone */
+    }
+    try {
+      await this.device.releaseInterface(0);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async stop(): Promise<void> {
+    if (this.running) {
+      this.running = false;
+      this.pending = [];
+      try {
+        await this.out(REQ_TRANSCEIVER_MODE, MODE_OFF, 0);
+      } catch {
+        /* device may be gone; carry on to release */
+      }
+      await this.loop;
+      try {
+        await this.device.releaseInterface(0);
+      } catch {
+        /* ignore */
+      }
+    } else await this.loop;
+    this.resolveDone();
+  }
+
+  async dispose(): Promise<void> {
+    await this.stop();
+    this.disposed = true;
+    if (this.device.opened) await this.device.close();
+  }
+
+  // ---- live changes -------------------------------------------------------------------------------------------------
+  async retune(centerFrequencyHz: Hz): Promise<void> {
+    validateFrequency(centerFrequencyHz);
+    this.freq = centerFrequencyHz;
+    this.cachedInfo = null;
+    if (!this.running) return;
+    await this.applyFrequency();
+    this.emit({ kind: 'retune', centerFrequencyHz });
+  }
+
+  async setSampleRate(hz: Hz): Promise<void> {
+    validateRate(hz);
+    this.rate = hz;
+    if (this.autoFilter) this.filter = defaultBasebandFilterHz(hz);
+    this.cachedInfo = null;
+    if (!this.running) return;
+    await this.applyRate();
+    await this.applyFilter();
+    this.emit({ kind: 'rate-change', sampleRateHz: hz });
+  }
+
+  async setGain(g: { lnaGainDb?: number; vgaGainDb?: number }): Promise<void> {
+    const lna = g.lnaGainDb ?? this.lna;
+    const vga = g.vgaGainDb ?? this.vga;
+    validateGain(lna, vga);
+    this.lna = lna;
+    this.vga = vga;
+    this.cachedInfo = null;
+    if (!this.running) return;
+    await this.applyGain();
+    this.emit({ kind: 'gain-change', hardware: this.hardwareNow() });
+  }
+}
