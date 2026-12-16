@@ -7,7 +7,20 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-72 entries.
+73 entries.
+
+## itu-r-p1510-1
+
+- Title: Recommendation ITU-R P.1510-1, Mean surface temperature
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.1510-1 (06/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.1510/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1 steps a to c; supplement (T_Annual.TXT, T_Month01..12.TXT): map layout (241 x 481, 0.75 degree) and bilinear interpolation of annual and monthly mean surface temperature on the four surrounding grid points
+- Rows: `surfaceTemperatureMapValueP1510`
 
 ## rapp-1991
 

@@ -4,8 +4,8 @@
  *
  * Inputs are the twelve monthly mean total rainfall amounts MT and the twelve monthly mean surface temperatures
  * at the site. They come from the P.837 and P.1510 digital maps. {@link monthlyRainfallMapValueP837} and
- * {@link rainRate001MapValueP837} read the P.837-8 maps from a caller-supplied grid; the P.1510 temperature maps are not
- * implemented.
+ * {@link rainRate001MapValueP837} read the P.837-8 maps from a caller-supplied grid, and
+ * {@link surfaceTemperatureMapValueP1510} reads the P.1510-1 monthly temperature maps likewise.
  */
 import { requireFinite, requireNonNegative, requireRange } from '../core/validate';
 import { qFunction } from '../modem/error-rate';
