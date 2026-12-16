@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 86c1212, 2026-12-16T20:58:13.384Z, Node v24.22.1. 11171 recorded checks.
+Version 0.0.0-development, revision 2eda161, 2026-12-16T21:05:01.626Z, Node v24.22.1. 11171 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.

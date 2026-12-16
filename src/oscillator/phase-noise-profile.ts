@@ -14,8 +14,8 @@
  * Beyond small angle. For a Gaussian phase error with variance sigma^2 about the mean phase, the coherent carrier keeps
  * the fraction exp(-sigma^2) of its power and the rms error vector magnitude against the mean-phase reference is
  * EVM = sqrt(2 - 2 exp(-sigma^2 / 2)); the small-angle limit is EVM = sigma. Derivation in
- * docs/validation/derivations.md#phase-noise-profile-and-exact-evm. The IEEE 1139 standard is not in the rftk
- * source library; the definitions used here are the NIST ones above.
+ * docs/validation/derivations.md#phase-noise-profile-and-exact-evm. The definitions are IEEE Std 1139-2022 Table A.1
+ * and NIST SP 1065 section 5.2.19 (eqs. 38-41).
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 

@@ -213,6 +213,7 @@ valid for small phase excursions (NIST SP 250-90 section 2.1, eq. (13): integrat
   is what is used, so shaped noise is fine, but the result is the in-band-only noise); small phase error
   (`sigma_phi^2` well below 0.01 rad^2; at 0.4 rad^2 the linearised result is no longer reliable); the noise lies in the
   signal band (the Nyquist-zone and aliasing behaviour of an ADC is not modelled here).
+- Sources now printed (read from page images): IEEE Std 1139-2022 Table A.1 (L(f) = S_phi,1-sided/2; variance int 2 L df; the 2023 correction sheet changes only the S2 integral limit) and NIST SP 1065 section 5.2.19 eqs. (38)-(41) and p. 35 (ratio of phase noise to signal 10 log delta phi^2). The x = -1 case of eq. (41) is printed as `x = 1` with an unbased log; the profile integrals use the direct integral K ln(f2/f1).
 - `combinePhaseNoiseDbcHz`: independent noise sources have uncorrelated phases, so their spectral densities add in
   linear units, `L = sum 10^(Li/10)`, and the total is `10 log10 L`.
 

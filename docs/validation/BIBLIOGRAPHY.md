@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-73 entries.
+74 entries.
 
 ## itu-r-p1510-1
 
@@ -54,7 +54,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.1, eq. (11)-(12): L(f) = S_phi/2 = phi_peak^2/(4 BW) = P_SSB/Pc
   - section 2.1, eq. (13): the small-angle condition (integrated PM noise well below 0.01 rad^2)
 - Notes: Text extractable. Year 2007 as recorded in the matrix revision field.
-- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseResidualJitterRad2`, `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2`, `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
+- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
 
 ## nist-1840-howe-2002
 
@@ -102,7 +102,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section "SNR degradation caused by clock jitter", eq. (2): SNR_jitter(dBc) = -20 log10(2 pi f_in t_jitter)
 - Notes: The note prints the relation without its limits (sinusoid, jitter only, small error); the limits are in derivations.md#phase-noise. The relation is not implemented in src/modem/adc.ts; it is the independent reference for phaseNoiseSnrLimitDb with sigma_phi = 2 pi f_in t_jitter.
-- Rows: `phaseNoiseSnrLimitDb`
+- Rows: none cite this entry by refId
 
 ## gbt-memo-302
 
@@ -658,20 +658,6 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Notes: Cited by the matrix; not read.
 - Rows: none cite this entry by refId
 
-## ieee-1139-2008
-
-- Title: IEEE Standard Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities
-- Type: standard
-- Organisation: IEEE
-- Edition or revision: IEEE Std 1139-2008
-- Year: 2008
-- URL: none recorded
-- Retrieved: never read (not-read)
-- Locations used:
-  - as cited: phase noise definitions; not read
-- Notes: Cited by the matrix; not read.
-- Rows: none cite this entry by refId
-
 ## ieee-1241-2010
 
 - Title: IEEE Standard for Terminology and Test Methods for Analog-to-Digital Converters
@@ -1076,4 +1062,33 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - P.530-19 (2023) section 2.4.1: limits on f, d and R_0.01 in equation 32, no r cap, validity to 175 GHz
 - Notes: Equations read from the rendered pages of both library PDFs.
 - Rows: `terrestrialRainDistanceFactorP530`, `terrestrialRainTimeScalingP530`, `terrestrialRainAttenuationP530`
+
+## ieee-1139-2022
+
+- Title: IEEE Standard for Definitions of Physical Quantities for Fundamental Frequency and Time Metrology - Random Instabilities, with the correction sheet of 3 January 2023
+- Type: standard
+- Organisation: IEEE
+- Edition or revision: IEEE Std 1139-2022; correction sheet STD25524 (2023-01-03)
+- Year: 2022
+- URL: https://standards.ieee.org/ieee/1139/7181/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex A, Table A.1 (printed p. 20), rows L(f): L(f) = (1/2) S_phi,1-sided(f) = S_phi,2-sided(f) for f > 0, and the classical variance int_0^inf 2 L(f) df; the correction sheet changes only the lower limit (minus infinity) of the two-sided variance integral and leaves the L(f) row as printed
+- Notes: Table read from a page image. No numeric worked example is printed in Table A.1.
+- Rows: none cite this entry by refId
+
+## nist-sp1065
+
+- Title: Handbook of Frequency Stability Analysis
+- Type: handbook
+- Authors: W. J. Riley
+- Edition or revision: NIST Special Publication 1065
+- Year: 2008
+- URL: https://www.nist.gov/publications/handbook-frequency-stability-analysis
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 5.2.19, pp. 34-35, eqs. (38)-(41): S_phi(f) = K f^x; x from two points of a dB-against-log f line; K; integral of K f^x over [f1, f2]
+  - p. 35, last paragraph: S_phi in dB is L(f) plus 3 dB; the ratio of total phase noise to signal power in the integration bandwidth is 10 log of the integrated phase variance
+- Notes: Equations read from page images. Eq. (41) prints its logarithmic special case as x = 1 with a log of unstated base; the case belongs at x = -1 and is the natural logarithm. The x != -1 branch is printed correctly. The page prints no numeric worked example.
+- Rows: `phaseNoiseResidualJitterRad2`, `phaseNoiseSnrLimitDb`, `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2`
 

@@ -1,0 +1,129 @@
+{
+  "tableA1": {
+    "S_phi_for_minus90_dBc": 2e-09,
+    "variance_flat_100_5000": 9.8e-06
+  },
+  "profile": {
+    "points": [
+      [
+        100,
+        -70
+      ],
+      [
+        1000,
+        -90
+      ],
+      [
+        10000,
+        -90
+      ],
+      [
+        100000,
+        -120
+      ]
+    ],
+    "cases": [
+      {
+        "lowerHz": 100,
+        "upperHz": 1000,
+        "varianceRad2": 1.8e-05,
+        "ssbPowerDbc": -50.45757490560675,
+        "snrCeilingDb": 47.44727494896694
+      },
+      {
+        "lowerHz": 200,
+        "upperHz": 700,
+        "varianceRad2": 7.142857142857143e-06,
+        "ssbPowerDbc": -54.471580313422194,
+        "snrCeilingDb": 51.46128035678238
+      },
+      {
+        "lowerHz": 1000,
+        "upperHz": 10000,
+        "varianceRad2": 1.8e-05,
+        "ssbPowerDbc": -50.45757490560675,
+        "snrCeilingDb": 47.44727494896694
+      },
+      {
+        "lowerHz": 3000,
+        "upperHz": 50000,
+        "varianceRad2": 2.36e-05,
+        "ssbPowerDbc": -49.28117992693875,
+        "snrCeilingDb": 46.270879970298935
+      },
+      {
+        "lowerHz": 100,
+        "upperHz": 100000,
+        "varianceRad2": 4.59e-05,
+        "ssbPowerDbc": -46.3921731012672,
+        "snrCeilingDb": 43.381873144627384
+      },
+      {
+        "lowerHz": 1000,
+        "upperHz": 100000,
+        "varianceRad2": 2.79e-05,
+        "ssbPowerDbc": -48.55425792390383,
+        "snrCeilingDb": 45.54395796726403
+      }
+    ],
+    "exponents": [
+      -2.0,
+      0.0,
+      -3.0
+    ],
+    "levels": [
+      {
+        "offsetHz": 100,
+        "levelDbcHz": -70.0
+      },
+      {
+        "offsetHz": 316.2277660168379,
+        "levelDbcHz": -80.0
+      },
+      {
+        "offsetHz": 1000,
+        "levelDbcHz": -90.0
+      },
+      {
+        "offsetHz": 5000,
+        "levelDbcHz": -90.0
+      },
+      {
+        "offsetHz": 10000,
+        "levelDbcHz": -90.0
+      },
+      {
+        "offsetHz": 20000,
+        "levelDbcHz": -99.03089986991944
+      },
+      {
+        "offsetHz": 100000,
+        "levelDbcHz": -120.0
+      }
+    ]
+  },
+  "x_minus_1": {
+    "points": [
+      [
+        1000,
+        -90
+      ],
+      [
+        10000,
+        -100
+      ]
+    ],
+    "cases": [
+      {
+        "lowerHz": 1000,
+        "upperHz": 10000,
+        "varianceRad2": 4.605170185988091e-06
+      },
+      {
+        "lowerHz": 2000,
+        "upperHz": 5000,
+        "varianceRad2": 1.8325814637483102e-06
+      }
+    ]
+  }
+}
