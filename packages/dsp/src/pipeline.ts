@@ -309,8 +309,10 @@ export class Pipeline {
 
   /** What a reset throws away right now. */
   private discardPending(): SegmentRecord['discarded'] {
+    const seg = this.segLog[this.segLog.length - 1];
+    // A stream that ends before its first sample has no open segment and nothing to discard.
+    if (seg === undefined) return { spectra: 0, fftFrames: 0, windowSamples: 0, inputSamples: 0n };
     const pend = this.spectrum.pending();
-    const seg = this.segLog[this.segLog.length - 1] as SegmentRecord;
     const open = pend.fftFrames > 0 || pend.windowSamples > 0;
     const D = BigInt(this.plan.decimation);
     // The unfinished average started at the decimated index decIndex - (frames * N + fill).
