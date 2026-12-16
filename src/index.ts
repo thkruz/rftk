@@ -62,4 +62,5 @@ export * from './propagation/scintillation-deep';
 export * from './propagation/smooth-earth';
 export * from './propagation/smooth-earth-link';
 export * from './propagation/surface-temperature';
+export * from './propagation/tdoa-fdoa';
 export * from './propagation/total';

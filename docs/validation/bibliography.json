@@ -623,6 +623,10 @@
         {
           "where": "mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz)",
           "used": "IF = RF - LO; a 9.5 GHz input also reaches 2.5 GHz as 2 LO - RF"
+        },
+        {
+          "where": "section 5-8.5 and 5-8.6, passive emitter location, TDOA method",
+          "used": "TDOA as arrival-time difference at separated receivers; emitter on a hyperbola of constant time difference (definition behind the forward model)"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."

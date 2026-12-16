@@ -14116,13 +14116,450 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "PROP-DOPPLER-02",
+      "id": "emitterRangeM",
+      "kind": "export",
+      "export": "emitterRangeM",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Straight-line range from a receiver to the emitter",
+      "units": "m",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form positions: on the baseline extension R1 - R2 equals the baseline, on the bisector plane it is exactly zero",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "3-4-5 and baseline geometries by hand.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit ranges in validation/reference/tdoa-fdoa.py (rangeDifferenceM)",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct positions",
+      "testedDomain": "LEO (up to 1e7 m) and airborne (1e5 m) geometries",
+      "limitations": [
+        "Straight line at the reception instant: no light-time iteration, atmosphere or Earth blockage check."
+      ]
+    },
+    {
+      "id": "rangeDifferenceM",
+      "kind": "export",
+      "export": "rangeDifferenceM",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range difference R1 - R2 of one emitter at two receivers",
+      "units": "m",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit ranges in validation/reference/tdoa-fdoa.py (rangeDifferenceM), 30 seeded geometries.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "points on a hyperboloid of two sheets with foci at the receivers have |R1 - R2| = 2a exactly (TP 8347 hyperbola of constant time difference)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Closed form: the defining property R1 - R2 = 2a of a hyperbola with foci at the receivers (rotated about the baseline, 20 points).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form positions: on the baseline extension R1 - R2 equals the baseline, on the bisector plane it is exactly zero",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Baseline extension (R1 - R2 = baseline) and bisector plane (0) by hand.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "emitter distinct from both receivers",
+      "testedDomain": "as emitterRangeM; hyperboloid a = 3e5 m, c = 5e5 m",
+      "limitations": [
+        "Sign convention R1 - R2 (positive: signal reaches receiver 2 first) is a documented choice."
+      ]
+    },
+    {
+      "id": "tdoaS",
+      "kind": "export",
+      "export": "tdoaS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Time difference of arrival t1 - t2",
+      "units": "s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "range difference and TDOA match 40-digit evaluation (30 LEO and airborne geometries)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit (R1 - R2) / c in validation/reference/tdoa-fdoa.py (tdoaS).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "points on a hyperboloid of two sheets with foci at the receivers have |R1 - R2| = 2a exactly (TP 8347 hyperbola of constant time difference)",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "TDOA = 2a / c on the hyperboloid.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Receiver swap flips the sign (exact).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "rangeDifferenceM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "as rangeDifferenceM",
+      "testedDomain": "as rangeDifferenceM",
+      "limitations": [
+        "Receiver clock offsets and signal-processing delay are not modelled."
+      ]
+    },
+    {
+      "id": "emitterRangeRateMPerS",
+      "kind": "export",
+      "export": "emitterRangeRateMPerS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range rate dR/dt of the emitter relative to a receiver (analytic derivative)",
+      "units": "m/s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit numerical derivative d|p_e(t) - p_r(t)|/dt (mpmath.diff) in validation/reference/tdoa-fdoa.py (rangeRate1, rangeRate2); LEO receivers at up to 7.5 km/s.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Approach gives -v, tangential gives 0, common velocity cancels (hand).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct positions; straight-line motion over the instant (no acceleration)",
+      "testedDomain": "receiver speeds up to 7.5 km/s, emitter speeds up to 400 m/s",
+      "limitations": [
+        "The range rate is the instantaneous geometric value; a finite-interval (central difference over 30 s) range rate is not modelled."
+      ]
+    },
+    {
+      "id": "rangeRateDifferenceMPerS",
+      "kind": "export",
+      "export": "rangeRateDifferenceMPerS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Range-rate difference dR1/dt - dR2/dt",
+      "units": "m/s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "40-digit numerical derivative difference in validation/reference/tdoa-fdoa.py (rangeRateDifference).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Galilean invariance under a common velocity (exact).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeRateMPerS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "as emitterRangeRateMPerS",
+      "testedDomain": "as emitterRangeRateMPerS",
+      "limitations": [
+        "Receiver 1 minus receiver 2 (documented convention)."
+      ]
+    },
+    {
+      "id": "fdoaHz",
+      "kind": "export",
+      "export": "fdoaHz",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Frequency difference of arrival f_D1 - f_D2 for a carrier f0",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, 4th edition (2013)",
+        "revision": "4th edition, October 2013",
+        "section": "p. 5-8.6 (TDOA emitter location); derived in derivations.md",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#tdoa-fdoa-forward-model",
+        "sourceException": "TP 8347 p. 5-8.6 describes TDOA as the arrival-time difference of one pulse at separated receivers, the emitter lying on a hyperbola T2 - T1 = constant. It prints no TDOA or FDOA equation, and the geolocation papers (Ho and Chan 1993, Torrieri 1984, Stein 1981) are not in the library. The formulas are derived in derivations.md from that definition and the one-way Doppler relation; the receiver order and range-rate sign are stated conventions."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "analytic range rate matches the 40-digit numerical derivative of the range, and so do the difference and FDOA",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "-(f0/c) x 40-digit range-rate difference in validation/reference/tdoa-fdoa.py (fdoaHz); f0 0.1 to 14 GHz.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "hand value: receiver 1 closing and receiver 2 opening at 7 km/s on a 1 GHz carrier give FDOA = 2 x 7000 x 1e9 / c",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic 2 x 7000 x 1e9 / c.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "closed-form velocities: approach gives -v, a tangential velocity gives 0, a common velocity cancels, swapping receivers flips the sign",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Receiver swap flips the sign.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "TDOA / FDOA straight-line forward model"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-8 m on hyperboloid and range differences (measured 4.7e-10 m); 1e-17 s on TDOA (1.7e-18); 1e-11 m/s on range rates (9e-13); 1e-9 Hz on FDOA (6e-11)",
+        "justification": "cancellation of two ranges of 1e6 to 1e7 m in double precision (eps x range); the reference is a 40-digit evaluation with a numerical derivative, so it does not share the analytic derivative"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeRateMPerS",
+        "dopplerShiftHz"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "f0 > 0, as emitterRangeRateMPerS",
+      "testedDomain": "f0 0.1 to 14 GHz, speeds up to 7.5 km/s",
+      "limitations": [
+        "Non-relativistic Doppler (relative error about v/2c, 1.7e-5 at 10 km/s, as for dopplerShiftHz); no oscillator offset or drift."
+      ]
+    },
+    {
+      "id": "PROP-DOPPLER-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "TDOA / FDOA forward model for two-satellite geolocation",
+      "quantity": "TDOA/FDOA geolocation estimator, accuracy grading and confidence-region scaling",
       "units": null,
       "source": {
-        "publication": "Ho & Chan, IEEE Trans. Signal Processing 1993 (TDOA/FDOA); Torrieri, IEEE Trans. AES 1984; Stein 1981",
+        "publication": "Ho & Chan, IEEE Trans. Signal Processing 1993; Torrieri, IEEE Trans. AES 1984; Stein 1981",
         "revision": "",
         "section": "",
         "equation": ""
@@ -14134,20 +14571,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement TDOA/FDOA forward model with analytic test cases; keep estimator, grading and 95 percent confidence scaling (2.4477) in SR."
+        "The forward model is Verified (derived, independent numerical checks). The estimator, grading and 95 percent confidence scaling (2.4477 = sqrt(chi-square_2dof 0.95)) stay in the consumer by owner rule. The three source papers are not in the library, so the model rests on TP 8347 p. 5-8.6 plus a derivation; a printed-equation check needs those papers."
       ],
       "deps": [],
       "auditRows": [
         "PROP-DOPPLER-02"
       ],
-      "proposal": "measurement/geolocation (forward model only)",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Straight-line path, no light-time iteration, FDOA by 30 s central-difference range rate (policy). 2.4477 is sqrt(chi-square_2dof 0.95) = 2.4477: checks."
-      ],
-      "defects": [],
-      "consumerRequested": true
+      "proposal": "measurement/geolocation (estimator out of scope)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
     },
     {
       "id": "PROP-GAS-MISS-02",
