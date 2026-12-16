@@ -58,7 +58,8 @@
     "hw:round2": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/round2-run.ts",
     "hw:coverage": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/coverage.ts",
     "hw:clockmap": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/clockmap.ts",
-    "hw:drift": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/drift.ts"
+    "hw:drift": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/drift.ts",
+    "hw:drift-loop": "tsx --tsconfig examples/dsp/tsconfig.json validation/hw/drift-loop.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
