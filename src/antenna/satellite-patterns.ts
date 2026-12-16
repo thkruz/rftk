@@ -8,6 +8,7 @@
  * antennas) is not.
  */
 import { RftkDomainError, requireFinite, requirePositive, requireRange } from '../core/validate';
+import { s672EdgeFactorA } from './s672-patterns';
 
 const log10 = Math.log10;
 
@@ -51,6 +52,12 @@ export interface S672SingleFeedParams {
    * example "Using Recommendation ITU-R S.672" uses a = sqrt(-LN / 3) so the main lobe meets the side-lobe level.
    */
   edgeFactorA?: number;
+  /**
+   * Axis ratio z (major over minor axis) of an elliptical beam, at least 1. Default 1 (circular). With z above 1 and no
+   * `edgeFactorA`, the Table 1 factor a(LN, z) of `s672EdgeFactorA` is used; z also enters eq. 2a and L_B.
+   * The Recommendation's Note 1 says elliptical-beam patterns need experimental verification.
+   */
+  axisRatioZ?: number;
 }
 
 /**
@@ -59,9 +66,8 @@ export interface S672SingleFeedParams {
  * Gm - 3 (psi / psi_b)^2 to a psi_b; Gm + LN to b psi_b; X - 25 log10(psi) to Y; 0 dBi to 90 deg; LB beyond, with
  * X = Gm + LN + 25 log10(b psi_b), Y = b psi_b 10^(0.04 (Gm + LN - LF)), LB = max(15 + LN + 0.25 Gm, 0).
  *
- * Only circular beams (axis ratio z = 1) are implemented: the Table 1 factor a for z > 1 is printed with a square-root
- * sign that the library copy does not preserve, and the Recommendation itself says elliptical-beam values need experimental
- * verification. The Recommendation prints the main-lobe equation from psi_b outward (outside the coverage area); the
+ * Elliptical beams (axis ratio z > 1, `axisRatioZ`) use the Table 1 factor a = 2.58 sqrt(1 - log z) (-20 dB) or
+ * 2.58 sqrt(1 - 0.8 log z) (-25 dB); the Recommendation says elliptical-beam values need experimental verification. The Recommendation prints the main-lobe equation from psi_b outward (outside the coverage area); the
  * expression is evaluated for any psi >= 0 here.
  */
 export function s672SingleFeedPatternDbi(params: S672SingleFeedParams): number {
@@ -73,13 +79,15 @@ export function s672SingleFeedPatternDbi(params: S672SingleFeedParams): number {
       `nearSidelobeLevelDb = ${String(params.nearSidelobeLevelDb)} must be -20 or -25 (Table 1 gives no values for -30 dB)`,
     );
   }
-  const a = params.edgeFactorA ?? 2.58;
+  const z = params.axisRatioZ ?? 1;
+  requireRange('axisRatioZ', z, 1, Number.POSITIVE_INFINITY, '');
+  const a = params.edgeFactorA ?? (z === 1 ? 2.58 : s672EdgeFactorA(params.nearSidelobeLevelDb, z));
   requirePositive('edgeFactorA', a, '');
   return singleBeamPatternDbi({
     gmDbi: params.gmDbi,
     psiBDeg: params.halfBeamwidthDeg,
     lnDb: params.nearSidelobeLevelDb,
-    z: 1,
+    z,
     a,
     b: 6.32,
     alpha: 2,

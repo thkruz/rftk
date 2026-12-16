@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- ITU-R S.672-4 (`src/antenna/s672-patterns.ts`, matrix row ANT-PAT-S672): `s672MultiFeedPatternDbi` (recommends 2.1 class A by scan ratio delta, 2.2 class A by S, 2.3 class B) and `s672EdgeFactorA` (Table 1). `s672SingleFeedPatternDbi` gains the optional `axisRatioZ` (default 1, behaviour unchanged); S.672-4 recommends 2.4 is under study and is not implemented.
 - ITU-R F.699-9 fixed wireless reference pattern (`src/antenna/f699-pattern.ts`, matrix row ANT-PAT-S672): `f699ReferencePatternDbi` (recommends 2.1.1 to 2.4, 100 MHz to 174.8 GHz). Peak gain is a caller input; exactly 70 GHz uses the 1 to 70 GHz clause.
 - ITU-R S.1855-0 earth-station reference pattern (`src/antenna/s1855-pattern.ts`, matrix row ANT-PAT-S672): `s1855MinimumAngleDeg`, `s1855EarthStationPatternDbi` (recommends 2.1 and 2.2, D/lambda 15 and above), `s1855EquivalentDiameterM` and `s1855ApertureDimensionM` (Annex 1 equations 1 and 2). Peak gain, efficiency and the rotation angle are caller inputs.
 - ITU-R P.676-13 Annex 1 section 2.2.2 (`src/propagation/gas-negative-elevation.ts`, matrix row PROP-GAS-MISS-01): `grazingHeightP676` (eq. 20) and `slantPathGasAttenuationP676Annex1NegativeElevation` (Path 1 + Path 2 about the grazing height). Mean annual global P.835-6 profile.

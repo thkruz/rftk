@@ -13097,39 +13097,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "ANT-PAT-S672",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Satellite and earth-station patterns still missing: S.672-4 recommends 2 (multiple-feed shaped beams), the S.672 elliptical-beam factor (z > 1), S.1855 and the F.699 composite as an independent check of dishMainLobeGainDbi",
-      "units": null,
-      "source": {
-        "publication": "Inventory ANT-PAT-02; I read F.699-6 and S.465/S.580.",
-        "revision": "F.699-6",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "S.672-4 recommends 2 and the S.672 z > 1 factor are not readable in the library copy (needs a clean copy or page images); F.699 and S.1855 are not in the library (F.699-6 is catalogue-entry only)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-S672"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
       "id": "externalNoiseFigureDbToTemperatureK",
       "kind": "export",
       "export": "externalNoiseFigureDbToTemperatureK",
@@ -17840,6 +17807,17 @@
           "describe": [
             "antenna matrix batch D"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "single-feed pattern including axis ratio z above 1 matches the printed equations 1 to 4b in 40 digits",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -17847,19 +17825,21 @@
         "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations; the worked example prints Y and the offset to three or four digits"
       },
       "gaps": [],
-      "deps": [],
+      "deps": [
+        "s672EdgeFactorA"
+      ],
       "auditRows": [
         "ANT-PAT-02",
         "ANT-PAT-S672"
       ],
-      "mathematicalDomain": "Gm finite, psi_b > 0, LN -20 or -25 dB, off-axis angle 0 to 180 deg, circular beam (z = 1).",
-      "testedDomain": "Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; off-axis angles at every breakpoint (+-1e-9 relative) and a log grid to 180 deg.",
+      "mathematicalDomain": "Gm finite, psi_b > 0, LN -20 or -25 dB, axis ratio z at least 1, off-axis angle 0 to 180 deg.",
+      "testedDomain": "Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; z 1 to 4 (axisRatioZ with the Table 1 factor, 120 points, 40-digit mpmath); off-axis angles at every breakpoint (+-1e-9 relative) and a log grid to 180 deg.",
       "limitations": [
-        "Circular beams only. The Table 1 factor a for z > 1 is printed with a square root that the library copy does not preserve; S.672-4 itself says elliptical-beam values need experimental verification.",
+        "Elliptical beams (axisRatioZ above 1) use the provisional Table 1 factor a; S.672-4 itself says elliptical-beam values need experimental verification. The z dependence of equations 2a and L_B is verified against the printed equations, not against a measured pattern.",
         "Table 1 prints a = 2.58 for both LN = -20 and -25 dB. For LN = -25 dB the main-lobe parabola then ends 0.54 dB above the side-lobe level (a step at a psi_b); continuity needs a = sqrt(-LN / 3) = 2.887, the value used in the S.1528-1 Annex 1 example. The default is the printed 2.58 and `edgeFactorA` overrides it.",
         "When Y exceeds 90 deg (large Gm + LN) the pattern steps from X - 25 log psi to LB between 90 deg and Y; the printed ranges overlap there, and the code takes (3) first.",
-        "S.672-4 recommends 2 (multiple-feed shaped-beam antennas, section 2) is not implemented: its equations are not readable in the library copy.",
-        "A design objective, not a measured antenna pattern."
+        "A design objective, not a measured antenna pattern.",
+        "Multiple-feed patterns (recommends 2) are in s672MultiFeedPatternDbi."
       ],
       "defects": []
     },
@@ -20989,6 +20969,126 @@
         "Recommends 3 (Gmax estimate 20 log(D/lambda) + 7.7 dBi) and recommends 4 (beamwidth estimates) are not exported: Gmax is a caller input.",
         "The pattern is for one polarization (Note 4) and is an envelope, not a measured pattern.",
         "Where Gmax is high enough that phi_m passes the next breakpoint, the first printed range applies (printed order)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s672EdgeFactorA",
+      "kind": "export",
+      "export": "s672EdgeFactorA",
+      "module": "src/antenna/s672-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Main-lobe edge factor a of the single-feed pattern for axis ratio z (Table 1)",
+      "units": "",
+      "source": {
+        "publication": "Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "recommends 1, Table 1",
+        "equation": "a = 2.58 sqrt(1 - log z) (LN -20 dB); a = 2.58 sqrt(1 - 0.8 log z) (LN -25 dB)",
+        "refId": "itu-r-s672-4",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "Table 1 edge factor a matches 2.58 sqrt(1 - k log z) in 40 digits",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "one log10, one sqrt and a product"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "LN of -20 or -25 dB; z at least 1 and below the radicand limit (10 at -20 dB, 17.78 at -25 dB)",
+      "testedDomain": "LN -20 and -25; z of 1, 1.2, 1.5, 2, 3, 5, 9 and 15 (-25 dB)",
+      "limitations": [
+        "Table 1 values are provisional (Note 1); elliptical-beam values need experimental verification (S.672-4 itself).",
+        "No value exists for LN = -30 dB."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s672MultiFeedPatternDbi",
+      "kind": "export",
+      "export": "s672MultiFeedPatternDbi",
+      "module": "src/antenna/s672-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Radiation pattern of a multiple-feed shaped-beam satellite antenna beyond the edge of the coverage contour (class A by scan ratio delta or S, class B by S)",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "recommends 2.1, 2.2 and 2.3",
+        "equation": "Gep + 0.256 - 13.065(...)^2; Gep - 25; Ge - B((1+x)^2-1); Ge - 17 + 18.7012 log cos; Ge - 22 + 20 log(...)",
+        "refId": "itu-r-s672-4",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "multiple-feed recommends 2.1, 2.2 and 2.3 match the printed equations in 40 digits within 1e-10 dB",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/s672-patterns.py: the printed equations of recommends 1 (Table 1, eqs 1 to 4b) and recommends 2.1, 2.2 and 2.3 evaluated in mpmath at 40 digits; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "multiple-feed patterns are continuous at the printed joints (22 dB and 17 dB steps, 2.5 dB at the cosine end)",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "Continuity of the printed pieces at C and C+4.5 (class A), C and C+1 (class B), evaluated at +-1e-9 around each joint",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/s672-patterns.test.ts",
+          "testName": "rejects scan ratios outside each clause and angles beyond 18 degrees",
+          "describe": [
+            "ITU-R S.672-4 patterns"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: delta above 3.5, S below 5 (class A) or below 0 (class B), angles above 18 deg throw",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB against mpmath; continuity 1e-6 dB at the joints (1e-4 dB at the class B cosine joint)",
+        "justification": "a few log10, power, sqrt and cos operations in double precision against 40-digit mpmath; magnitudes are tens of dB; the printed constant 18.7012 is rounded, so the class B cosine joint closes only to about 1e-5 dB (a property of the printed number, not loosened away)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "edge gain, D, lambda, F/D finite and positive; delta 0 to 3.5 (2.1), S at least 5 (2.2), S at least 0 (2.3); angle 0 to 18 deg off the contour edge",
+      "testedDomain": "D 2.5 m at 75 mm and 1.8 m at 26.8 mm; Ge 30 dBi; delta 0.5, 2, 3.5 with F/Dp 0.6 to 1.0; S 0, 1.5, 4, 5, 6, 7, 10 with F/D 0.8 to 1.2; 11 angles 0 to 18 deg",
+      "limitations": [
+        "The argument of the class B cosine is in radians ((x - C), x in units of psi_b); this reading is confirmed by continuity at C+1 (the cosine is -5.0 dB there).",
+        "Recommends 2.4 is marked under study in the Recommendation and is not implemented.",
+        "Annex 1 (derivation material) is not implemented.",
+        "A design objective, not a measured pattern; the angle is measured from the edge of coverage contour, supplied by the caller."
       ],
       "defects": []
     }

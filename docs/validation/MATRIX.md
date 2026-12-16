@@ -13,7 +13,7 @@ A defect with `inDomain` true blocks Verified.
 | Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
-| antenna | 44 | 0 | 0 | 3 | 0 | 3 | 50 |
+| antenna | 46 | 0 | 0 | 2 | 0 | 3 | 51 |
 | core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
 | filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
@@ -22,9 +22,9 @@ A defect with `inDomain` true blocks Verified.
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 59 | 0 | 0 | 10 | 0 | 1 | 70 |
-| **All** | 321 | 0 | 0 | 22 | 4 | 8 | 355 |
+| **All** | 323 | 0 | 0 | 21 | 4 | 8 | 356 |
 
-325 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+327 rows cover exports of `src/index.ts`; 29 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -129,7 +129,9 @@ definition. A row without the property has not been assessed. Setting it changes
 | `s1855MinimumAngleDeg` | Minimum off-axis angle phi_min from which the S.1855-0 pattern applies, the gre… | deg | Verified | Recommendation ITU-R S.1855-0, Alternative reference radiation pattern for earth station antennas used with satellites in the geo… [itu-r-s1855-0] | 1 named (0 / 1 / 0) | D/lambda above 0, any positive real | D/lambda 15, 25, 46.8, 80, 100, 500, 2000 (both branches of the maximum) | 0 | abs 1e-10 dB (phi_min and Annex 1 equations: rela… |
 | `s465EnvelopeDbi` | ITU-R S.465-6 earth-station reference pattern, dBi | dBi | Verified | ITU-R S.465-6, Reference radiation pattern for earth station antennas in the fixed-satellite service for use in coordination and … [itu-r-s465-6] | 2 named (1 / 1 / 0) | phi_min <= offAxis <= 180 deg with phi_min = max(1 deg, 100 lambda/D) for D/lambda >= 50,… | offAxis 10, 30 deg and the 48 deg breakpoint with values beyond it; D/lambda and frequenc… | 0 | 0.05 dB as for S.580. |
 | `s580EnvelopeDbi` | ITU-R S.580-6 co-polar sidelobe design-objective envelope, dBi | dBi | Verified | ITU-R S.580-6, Radiation diagrams for use as design objectives for antennas of earth stations operating with geostationary satell… [itu-r-s580-6] | 3 named (3 / 0 / 0) | max(1 deg, 100 lambda/D) <= offAxis (D/lambda >= 50) per the source; the function takes n… | offAxis 20 deg, 20 to 26.3 deg, 26.3 deg and 48 deg and beyond; D/lambda and frequency ar… | 0 | 0.05 dB: printed-value rounding (0.1 dB) plus bre… |
-| `s672SingleFeedPatternDbi` | Reference radiation pattern of a single-feed circular-beam satellite antenna (S… | dBi | Verified | ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostat… [itu-r-s672-4] | 3 named (1 / 2 / 0) | Gm finite, psi_b > 0, LN -20 or -25 dB, off-axis angle 0 to 180 deg, circular beam (z = 1… | Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; … | 0 | abs 1e-9 dB against 50-digit mpmath at the printe… |
+| `s672EdgeFactorA` | Main-lobe edge factor a of the single-feed pattern for axis ratio z (Table 1) |  | Verified | Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service em… [itu-r-s672-4] | 1 named (0 / 1 / 0) | LN of -20 or -25 dB; z at least 1 and below the radicand limit (10 at -20 dB, 17.78 at -2… | LN -20 and -25; z of 1, 1.2, 1.5, 2, 3, 5, 9 and 15 (-25 dB) | 0 | abs 1e-12 |
+| `s672MultiFeedPatternDbi` | Radiation pattern of a multiple-feed shaped-beam satellite antenna beyond the e… | dBi | Verified | Recommendation ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service em… [itu-r-s672-4] | 3 named (0 / 3 / 0) | edge gain, D, lambda, F/D finite and positive; delta 0 to 3.5 (2.1), S at least 5 (2.2), … | D 2.5 m at 75 mm and 1.8 m at 26.8 mm; Ge 30 dBi; delta 0.5, 2, 3.5 with F/Dp 0.6 to 1.0;… | 0 | abs 1e-10 dB against mpmath; continuity 1e-6 dB a… |
+| `s672SingleFeedPatternDbi` | Reference radiation pattern of a single-feed circular-beam satellite antenna (S… | dBi | Verified | ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostat… [itu-r-s672-4] | 4 named (1 / 3 / 0) | Gm finite, psi_b > 0, LN -20 or -25 dB, axis ratio z at least 1, off-axis angle 0 to 180 … | Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; … | 0 | abs 1e-9 dB against 50-digit mpmath at the printe… |
 | `scaleLineLossDb` | Line loss scaled from a reference frequency (conductor with sqrt f, dielectric … | dB | Verified | Independently derived: lossy coaxial transmission-line model; context Steer, Microwave and RF Design II - Transmission Lines, cha… [steer-transmission-lines] | 2 named (0 / 2 / 0) | f and reference frequency > 0; reference losses >= 0. | 100 MHz to 10 GHz in the model test; a four-fold ratio in the hand test. | 0 | rel 1e-12 |
 | `uniformLinearArrayLobeAnglesDeg` | Angles from the array axis of the full-strength (main and grating) lobes of a u… | deg | Verified | Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10; solution of the denominator zeros of eq. 10.4.11, Spring 2009… [staelin-6013] | 1 named (0 / 1 / 0) | a > 0, finite delta. | a 0.5 to 2 wavelengths, delta -2 to 1.3 rad. | 0 | abs 2e-3 deg against the grid scan; 1e-6 deg for … |
 | `uniformLinearArrayPowerPattern` | Array-factor power pattern of a uniform linear array of isotropic elements, rel… | dimensionless (1 at… | Verified | Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10, Spring 2009, 10.4.3 to 10.4.5, 10.4.11 divided by N^2 [staelin-6013] | 2 named (1 / 1 / 0) | N integer >= 1, a > 0, any finite phase step and angle; where sin(psi/2) is below 1e-12 t… | N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg. | 0 | abs 1e-10 against the phasor sum; first null belo… |
@@ -139,7 +141,6 @@ definition. A row without the property has not been assessed. Setting it changes
 | ANT-GAIN-02 | Gain from beamwidth, G ~ 41253 eta/(theta_az theta_el) and efficiency chain |  | Excluded | Standard antenna relation; no export found. |  | n/a | none | 0 | n/a |
 | ANT-PAT-03 (consumer request) | Yagi-Uda pattern by pattern multiplication with caller-supplied element current… |  | Missing | Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus, ch. 10 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | ANT-PAT-03-MOM (consumer request) | Yagi-Uda element currents from a method-of-moments solve |  | Excluded | Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus, ch. 10 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
-| ANT-PAT-S672 | Satellite and earth-station patterns still missing: S.672-4 recommends 2 (multi… |  | Missing | Inventory ANT-PAT-02; I read F.699-6 and S.465/S.580., F.699-6 |  | n/a | none | 0 | n/a |
 
 ## core
 

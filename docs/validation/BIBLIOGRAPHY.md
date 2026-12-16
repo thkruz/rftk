@@ -176,11 +176,13 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: S.672-4 (09/1997)
 - Year: 1997
 - URL: https://www.itu.int/rec/R-REC-S.672/en
-- Retrieved: 2026-12-14 (downloaded)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
-- Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
-- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`
+  - recommends 1, Table 1: edge factor a for z > 1
+  - recommends 2.1, 2.2, 2.3: multiple-feed class A and class B patterns
+- Notes: PDF read in full 2026-12-14 (dish Phase 3); equations of recommends 2 and Table 1 read from rendered pages 2026-12-16.
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`, `s672EdgeFactorA`, `s672MultiFeedPatternDbi`
 
 ## itu-r-s580-6
 
