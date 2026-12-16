@@ -13437,7 +13437,7 @@
       "limitations": [
         "P.618-14 prints no worked example of eq. (70); the values are from the printed equation.",
         "The printed fall-back, Tmr = 275 K \"in the absence of local data\", is a caller choice and is not built in.",
-        "ITU-R P.372-18 eqs (10) to (13) instead derive Tmr from frequency-dependent coefficients (data file Tmr_approx.txt, not in the library) plus surface pressure and water-vapour density, and use 275 K for rain. That method is not implemented."
+        "ITU-R P.372-18 eqs (10) to (13) instead derive Tmr from frequency-dependent coefficients (data file Tmr_approx.txt) plus surface pressure and water-vapour density, and use 275 K for rain. That method is implemented as meanRadiatingTemperatureP372."
       ],
       "defects": []
     },
@@ -18991,38 +18991,6 @@
       "defects": []
     },
     {
-      "id": "FUND-TMR-01",
-      "kind": "missing",
-      "area": "core",
-      "quantity": "Mean radiating temperature of the atmosphere and the duplicate local copies of the speed of light",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618 and P.372 (clause to be confirmed)",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Deferred remainder of FUND-CONST-01: T_CMB is exported. The mean radiating temperature is a model assumption that depends on climate and elevation, not a constant, so it needs a source clause and an owner decision on its form; duplicate copies of c live in the consumer."
-      ],
-      "deps": [],
-      "auditRows": [
-        "FUND-TMR-01"
-      ],
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "T_CMB_K is CMB_TEMPERATURE_K."
-      ],
-      "defects": []
-    },
-    {
       "kind": "export",
       "gaps": [],
       "deps": [],
@@ -21291,6 +21259,150 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "meanRadiatingTemperatureP372",
+      "kind": "export",
+      "export": "meanRadiatingTemperatureP372",
+      "module": "src/link/mean-radiating-temperature.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean radiating temperature of the atmosphere T_mr = a_t(f) + b_t(f) T_s + c_t(f) P_s + d_t(f) rho_ws (clear) or 275 K (rain)",
+      "units": "K",
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "the embedded table equals the Tmr_approx.txt data file: 399 rows, column sums and every tenth row",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear-sky T_mr with frequency interpolation matches 40-digit mpmath from the data file at 64 cases",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rain gives 275 K for 1 to 55 GHz and rejects frequencies outside each range",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "Contract of the printed ranges: 1 to 200 GHz clear, 1 to 55 GHz rain",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rejects non-positive surface temperature or pressure and negative water vapour",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: physical domain of the surface inputs",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 (64 cases); table columns relative 1e-12 and every tenth row exact",
+        "justification": "one linear interpolation of four coefficients and a four-term sum in double precision against 40-digit mpmath of the same printed 7-digit coefficients"
+      },
+      "gaps": [],
+      "deps": [
+        "P372_TMR_RAIN_K"
+      ],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "f 1 to 200 GHz (clear) or 1 to 55 GHz (rain); T_s, P_s above 0; rho_ws at least 0. The regression is valid only for the climates it was fitted to; the Recommendation states no surface range.",
+      "testedDomain": "f 1 to 200 GHz (16 frequencies including off-grid, 1 and 200), T_s 230 to 305 K, P_s 600 to 1013 hPa, rho_ws 0 to 25 g/m3",
+      "limitations": [
+        "Embeds the 399-row coefficient table of the Recommendation's data file Tmr_approx.txt (about 22 kB of source; sha256 in the file header). The table is an integral part of P.372-18.",
+        "T_s, P_s and rho_ws are caller inputs; whether they are instantaneous (eq. 11) or mean (eq. 13) is the caller's choice and the formula is identical.",
+        "Not clamped: the regression can leave the physical range far from its fitted climates.",
+        "The rain value 275 K is the printed constant; there is no per-climate choice. P.618-14 eq. 70 (meanRadiatingTemperatureK) is a different, frequency-independent estimate; the two are not interchangeable.",
+        "The brightness temperature of eqs. 10 and 12 reuses skyNoiseTemperatureK with the printed 2.73 K background."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P372_TMR_RAIN_K",
+      "kind": "export",
+      "export": "P372_TMR_RAIN_K",
+      "module": "src/link/mean-radiating-temperature.ts",
+      "area": "link",
+      "exportKind": "const",
+      "quantity": "Mean radiating temperature for rain, T_mr = 275 K",
+      "units": "K",
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceClass": "published-equation",
+        "sourceException": "a printed constant in equations 11 and 13; no derivation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+          "revision": "P.372-18",
+          "section": "3.1.1, equation (11); 3.1.2, equation (13)",
+          "value": "T_mr = 275 K for rain",
+          "origin": "Value read from the rendered equation (11) and (13) of the Recommendation; the exported value is 275",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "rain gives 275 K for 1 to 55 GHz and rejects frequencies outside each range",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "published",
+          "origin": "The function returns the exported constant for rain",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed integer"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "n/a (constant compared with the printed value)",
+      "limitations": [
+        "P.618-14 prints the same 275 K as a fall-back 'in the absence of local data'; that use is a caller choice in meanRadiatingTemperatureK."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [

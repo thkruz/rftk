@@ -757,8 +757,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
-  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, not in the library); sky brightness with 2.73 K background
-- Rows: none cite this entry by refId
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
+- Notes: Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder.
+- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`
 
 ## mit-ocw-6661-staelin
 

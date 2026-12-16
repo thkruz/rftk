@@ -14,17 +14,17 @@ A defect with `inDomain` true blocks Verified.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
 | antenna | 46 | 0 | 0 | 2 | 0 | 3 | 51 |
-| core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
+| core | 28 | 0 | 0 | 0 | 4 | 0 | 32 |
 | filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
-| link | 56 | 0 | 0 | 1 | 0 | 1 | 58 |
+| link | 58 | 0 | 0 | 1 | 0 | 1 | 60 |
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 62 | 0 | 0 | 10 | 0 | 1 | 73 |
-| **All** | 326 | 0 | 0 | 21 | 4 | 8 | 359 |
+| **All** | 328 | 0 | 0 | 20 | 4 | 8 | 360 |
 
-330 rows cover exports of `src/index.ts`; 29 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+332 rows cover exports of `src/index.ts`; 28 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -178,7 +178,6 @@ definition. A row without the property has not been assessed. Setting it changes
 | `wattsToDbm` | W to dBm (+30 dB offset) | dBm | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, p. 2-4.2 (dBm referen… [nawcwd-tp8347] | 1 named (1 / 0 / 0) | watts >= 0 | 1 mW, 1 W, 10 W, 100 W; 0 gives -Infinity; negative throws | 0 | published values: print resolution of the source;… |
 | `wattsToDbw` | W to dBW | dBW | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-4 Decibel, p. 2-4.2 (dBm referen… [nawcwd-tp8347] | 1 named (1 / 0 / 0) | watts >= 0 | 1 mW, 100 mW, 1 W, 100 W; 0 gives -Infinity; negative and NaN throw | 0 | published values: print resolution of the source;… |
 | `wavelengthM` | Free-space wavelength c/f, m | m | Verified | NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, 4th edition (October 2013), Section 2-3 (p. 2-3.1): f = c/lambda, lamb… [nawcwd-tp8347] | 2 named (1 / 1 / 0) | frequency > 0 Hz | 1 Hz, 1 GHz and 10 GHz; zero, negative and NaN throw | 0 | abs 1e-14 m for the c/f value; 1e-4 m against the… |
-| FUND-TMR-01 | Mean radiating temperature of the atmosphere and the duplicate local copies of … |  | Missing | ITU-R P.618 and P.372 (clause to be confirmed) |  | n/a | none | 0 | n/a |
 
 ## filters
 
@@ -269,10 +268,12 @@ definition. A row without the property has not been assessed. Setting it changes
 | `linkCarrierToNoiseDensityDbHz` | One-hop C/N0 = EIRP - L_path - L_other + G/T - 10 log10(k) | dB | Verified | ITU Radiocommunication Bureau, Handbook on Mobile-Satellite Service (MSS), 2002, section 4.5.3.4 (return link design example), 20… [itu-handbook-mss-2002] | 4 named (2 / 2 / 0) | path loss >= 0, other losses >= 0, finite EIRP and G/T. | Table 12 uplink and downlink; a 12 GHz GEO budget with and without other losses. | 0 | abs 1e-10 dB (rel 1e-12 for linear ratios) agains… |
 | `manMadeNoiseFigureDb` | Median outdoor man-made noise figure, Fam = c - d log10 f (f in MHz), city, res… | dB | Verified | ITU-R P.372-16, Radio noise, P.372-16 (08/2022), Part 6.1.1, eq. (15) and Table 1, (15): Fam = c - d log f [itu-r-p372-16] | 2 named (1 / 1 / 0) | 0.3 to 250 MHz for city, residential and rural (printed); 0.3 to 30 MHz for quiet rural (… | 0.3, 1, 10, 100 and 250 MHz for city, residential and rural; 0.3, 1, 10 and 30 MHz for qu… | 0 | rel 1e-12 |
 | `meanRadiatingTemperatureK` | Atmospheric mean radiating temperature from surface temperature, Tmr = 37.34 + … | K | Verified | ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems, P.618-1… [itu-r-p618-14] | 2 named (0 / 2 / 0) | Ts > 0 K; printed for clear and cloudy weather | Ts = 1, 250, 273.15, 288.15 and 300 K; 0, negative and NaN throw | 0 | rel 1e-12 |
+| `meanRadiatingTemperatureP372` | Mean radiating temperature of the atmosphere T_mr = a_t(f) + b_t(f) T_s + c_t(f… | K | Verified | Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt, P.372-18, 3.1.1 and 3.1.2, (11), (13) [itu-r-p372-18] | 4 named (0 / 4 / 0) | f 1 to 200 GHz (clear) or 1 to 55 GHz (rain); T_s, P_s above 0; rho_ws at least 0. The re… | f 1 to 200 GHz (16 frequencies including off-grid, 1 and 200), T_s 230 to 305 K, P_s 600 … | 0 | relative 1e-12 (64 cases); table columns relative… |
 | `noiseDensityDbwPerHz` | Noise spectral density kT, dBW/Hz | Hz | Verified | ITU-R P.372-16, Radio noise; NAWCWD TP 8347, EW and Radar Systems Engineering Handbook, P.372-16 (08/2022); 4th edition (October … [itu-r-p372-16] | 2 named (1 / 1 / 0) | T > 0 K | 290 K, 100 K, 2.7 K; zero, negative and NaN throw | 0 | published 0.03 dB (printed -204 is rounded from -… |
 | `noiseFigureDbToTemperatureK` | Noise figure to equivalent input noise temperature, Te = T0 (F - 1) | dB | Verified | ITU-R P.372-16, Radio noise, P.372-16 (08/2022), Section 1.2.1, eqs. (3), (4) and (9): f - 1 = Te/T0 with T0 = 290 K, (3)/(4): f … [itu-r-p372-16] | 3 named (1 / 2 / 0) | noise figure >= 0 dB | 0, 0.8, 1, 3.0103 and 10 dB; negative and NaN throw | 0 | abs 1e-10 K / rel 1e-12 (mpmath) |
 | `noiseRiseDb` | Noise power rise from an added noise temperature, 10 log10(1 + dT/T) | dB | Verified | ITU-R Recommendation P.372, Radio noise, P.372-16 (08/2022), Section 1.2.1, eq. (2) (noise power from an equivalent temperature),… [itu-r-p372-16] | 3 named (0 / 3 / 0) | base temperature > 0 K, added temperature >= 0 K | ratios 1e-5 to 1.3e4, including zero added noise | 0 | abs 5e-12 dB (rel 1e-12) |
 | `noiseTemperatureKToNoiseFigureDb` | Noise temperature to noise figure, 10 log10(1 + Te/T0) | dB | Verified | ITU-R P.372-16, Radio noise, P.372-16 (08/2022), Section 1.2.1, eqs. (3), (4) and (9): f = 1 + Te/T0 with T0 = 290 K, (3)/(4) inv… [itu-r-p372-16] | 2 named (0 / 2 / 0) | Te >= 0 K | 0, 50, 290 and 870 K; negative and NaN throw | 0 | abs 1e-12 dB (mpmath) |
+| `P372_TMR_RAIN_K` | Mean radiating temperature for rain, T_mr = 275 K | K | Verified | Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt, P.372-18, 3.1.1 and 3.1.2, (11), (13) [itu-r-p372-18] | 2 named (2 / 0 / 0) | constant | n/a (constant compared with the printed value) | 0 | exact |
 | `passiveLossNoiseTemperatureK` | Input-referred noise temperature of a matched passive loss, (L - 1) Tp |  | Verified | ITU-R P.372-16, Radio noise, P.372-16 (08/2022), Section 1.2.1, eq. (3) (feeder) and (4) (transmission line), (3): fc = 1 + (lc -… [itu-r-p372-16] | 2 named (1 / 1 / 0) | loss >= 0 dB, physical temperature >= 0 K | 0, 0.5, 1, 3 and 10 dB at 270 K and 290 K; zero loss; 0 K load; negative and NaN throw | 0 | abs 1e-10 K / rel 1e-12 (mpmath) |
 | `piAttenuatorPad` | Resistors of a matched symmetric Pi attenuator pad | ohm | Verified | Michael Steer, Microwave and RF Design III: Networks, 3rd edition (LibreTexts compilation, 2019), section 5.5.2 Attenuators, T: R… [steer-rf-iii-networks] | 2 named (0 / 2 / 0) | attenuation > 0 dB, impedance > 0 ohm | 1 to 30 dB at 50 and 75 ohm | 0 | rel 1e-9 |
 | `relativisticDopplerShiftHz` | Exact one-way Doppler shift f (sqrt((1 - beta)/(1 + beta)) - 1) | Hz | Verified | NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347, October 2013, Section 2-6, Doppler (fi… [nawcwd-tp8347] | 2 named (0 / 2 / 0) | \|range rate\| < c | range rate -30 000 km/s to 200 000 km/s, carriers 0.4 to 10 GHz | 0 | rel 1e-12 |
