@@ -21,10 +21,10 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 59 | 1 | 0 | 10 | 0 | 1 | 71 |
-| **All** | 316 | 1 | 0 | 22 | 4 | 8 | 351 |
+| propagation | 60 | 1 | 0 | 10 | 0 | 1 | 72 |
+| **All** | 317 | 1 | 0 | 22 | 4 | 8 | 352 |
 
-321 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+322 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -395,6 +395,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `deepFadeC0P618` | Table 3 coefficient C0 for deep fading by terrain class | dB | Verified | ITU-R P.618-14, P.618-14, 2.4.2 Deep fading (multipath, worst month and average year), eq 50 to 56 [itu-r-p618-14] | 1 named (0 / 1 / 0) | land-low, land-high or water with a water fraction r in [0, 1] | The three classes at r values in the test. | 0 | exact |
 | `effectiveEarthRadiusM` | Effective Earth radius R_e = k a, with the effective Earth radius factor k a re… | m | Verified | Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation, P.834-9, 2 Effective Earth radius, (3)… [itu-r-p834-9] | 2 named (0 / 2 / 0) | k > 0 finite, geometric radius > 0 km | k 0.8 to 3, radius 6371 km, plus an explicit 6378.137 km radius; zero, missing and non-fi… | 0 | relative 1e-12 |
 | `gridValueBilinearP1144` | Bilinear interpolation of an ITU digital map at a latitude and longitude from t… |  | Verified | Recommendation ITU-R P.840-9, Attenuation due to clouds and fog, P.840-9, 4.2.1 step c and 4.2.2 (citing Annex 1 of ITU-R P.1144)… [itu-r-p840-9] | 4 named (1 / 3 / 0) | any regular lat/lon grid of at least 2 x 2 points; latitude within the span, longitude pe… | 0.25 degree P.840-9 cells at eight locations including both poles-near latitudes (87.5, -… | 0 | abs 1e-14 (hand calculation), abs 1e-10 (scipy, w… |
+| `isothermHeightKmP839` | Mean annual 0 C isotherm height above mean sea level h_0 at a location, bilinea… | km | Verified | Recommendation ITU-R P.839-4, Rain height model for prediction methods, P.839-4, recommends 1, and the paragraph on interpolation… [itu-r-p839-4] | 2 named (1 / 1 / 0) | latitude -90 to 90, any longitude (periodic), on the 1.5 degree h0.txt grid | eight ValEx sites (3.1 to 51.5 N, -80 to 101.7 E) plus 14 off-node probes; h_0 from 2.1 t… | 0 | abs 1e-12 km |
 | `maxLineOfSightDistanceM` | Longest line-of-sight distance between two antennas over a smooth effective Ear… | m | Verified | Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz… [itu-r-p2001-6] | 2 named (0 / 2 / 0) | both heights >= 0 finite, k > 0 finite (small-height form, see radioHorizonDistanceM) | heights 1 to 1500 m, k 1 to 4/3 and 3; a negative height throws | 0 | relative 1e-12 |
 | `P618_DEEP_FADE_ELEVATION_RANGE_MRAD` | Accepted apparent elevation range 0.5 to 5 degrees expressed in mrad | mrad | Verified | ITU-R P.618-14, P.618-14, 2.4.2 Deep fading (multipath, worst month and average year), (no equation number) [itu-r-p618-14] | 1 named (0 / 1 / 0) | 0.5 to 5 degrees | Constant equality; elevation edges accepted. | 0 | exact |
 | `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ` | Accepted frequency range [1, 45] GHz for deep fading | GHz | Verified | ITU-R P.618-14, P.618-14, 2.4.2 Deep fading (multipath, worst month and average year), (no equation number) [itu-r-p618-14] | 1 named (0 / 1 / 0) | 1 to 45 GHz | Constant equality; elevation edges accepted. | 0 | exact |

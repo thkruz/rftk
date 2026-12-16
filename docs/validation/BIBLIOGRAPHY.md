@@ -805,10 +805,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.839-4 (09/2013)
 - Year: 2013
 - URL: https://www.itu.int/rec/R-REC-P.839/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - recommends 2: rain height = mean annual 0 C isotherm height + 0.36 km
-- Rows: `rainHeightKmP839`
+  - recommends 1 and interpolation paragraph; supplement readme (h0.txt): h0 map layout and bilinear interpolation on the four closest grid points
+- Rows: `rainHeightKmP839`, `isothermHeightKmP839`
 
 ## itu-r-s1528-1
 

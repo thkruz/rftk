@@ -16730,7 +16730,7 @@
       "mathematicalDomain": "any finite h_0",
       "testedDomain": "eight workbook sites, h_0 from 0 to about 5 km",
       "limitations": [
-        "h_0 must come from the P.839-4 map file H0.txt with bilinear interpolation; the lookup is not implemented."
+        "h_0 may come from isothermHeightKmP839 on a caller-supplied P.839-4 h0.txt grid; rftk ships no map data."
       ],
       "defects": []
     },
@@ -20801,6 +20801,66 @@
       "testedDomain": "CRLF and tab separators, a short file, a non-numeric token; the full 721 x 1441 P.840-9 maps through the optional env-var test",
       "limitations": [
         "A parser, not mathematics: no independent numerical evidence applies."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "km",
+      "id": "isothermHeightKmP839",
+      "export": "isothermHeightKmP839",
+      "module": "src/propagation/rain-height.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean annual 0 C isotherm height above mean sea level h_0 at a location, bilinear interpolation of the P.839-4 map",
+      "source": {
+        "publication": "Recommendation ITU-R P.839-4, Rain height model for prediction methods",
+        "revision": "P.839-4",
+        "section": "recommends 1, and the paragraph on interpolation after recommends 2",
+        "equation": null,
+        "refId": "itu-r-p839-4",
+        "sourceClass": "published-definition",
+        "sourceException": "P.839-4 defines the h_0 map and prescribes bilinear interpolation on the four closest grid points in words; no equation is printed."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p839.test.ts",
+          "testName": "h_0 and h_R match SG3 ValEx at the eight sites",
+          "describe": [
+            "P.839-4 h_0 map lookup"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.839-4 Rain_Height, columns F and G; grid cells from h0.txt via validation/reference/itu-maps-p839.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/itu-maps-p839.test.ts",
+          "testName": "off-node points match scipy bilinear interpolation of the same cells",
+          "describe": [
+            "P.839-4 h_0 map lookup"
+          ],
+          "class": "analytical",
+          "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p839.py",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 km",
+        "justification": "One bilinear combination of four values of 0 to 5 km in double precision against a workbook printing 15 significant digits."
+      },
+      "auditRows": [
+        "PROP-RAIN-04"
+      ],
+      "mathematicalDomain": "latitude -90 to 90, any longitude (periodic), on the 1.5 degree h0.txt grid",
+      "testedDomain": "eight ValEx sites (3.1 to 51.5 N, -80 to 101.7 E) plus 14 off-node probes; h_0 from 2.1 to 4.9 km. Southern latitudes, polar rows and the 0/360 seam are not covered by a workbook site.",
+      "limitations": [
+        "Map data is supplied by the caller; rftk ships none.",
+        "P.1144 Annex 1 was not read; bilinear weights follow the P.839-4 wording."
       ]
     }
   ],
