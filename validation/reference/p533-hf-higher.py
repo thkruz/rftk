@@ -158,7 +158,43 @@ for _ in range(20):
     r12 = rng.uniform(0, 150)
     ab.append({'f': f, 'inc': inc, 'r12': r12, 'points': pts, 'lossDb': str(absorption(f, inc, r12, pts))})
 
+# Two control points, owner-preferred reading of equations 7 and 8 (2026-12-16): the lower of the two basic MUFs
+# n0F2(dmax)MUF times the lower of the two ratios Mn/Mn0, min(B1,B2) * min(R1,R2), not min(B1*R1, B2*R2).
+rng2 = random.Random(5330)
+hi2 = []
+while len(hi2) < 20:
+    pts = []
+    for _ in range(2):
+        pts.append({'foF2': rng2.uniform(3.0, 16.0), 'foE': rng2.uniform(1.0, 4.0), 'm3000': rng2.uniform(2.2, 4.5),
+                    'fH': rng2.uniform(0.8, 1.6)})
+    ok = True
+    for q in pts:
+        b, dm = bdmax(mpf(q['foF2']), mpf(q['foE']), mpf(q['m3000']))
+        if b <= 0 or dm < 1500:
+            ok = False
+    if not ok:
+        continue
+    dms = [bdmax(mpf(q['foF2']), mpf(q['foE']), mpf(q['m3000']))[1] for q in pts]
+    lo = float(min(min(dms), 4000)) * 1.01
+    D = rng2.uniform(lo, 9000)
+    n0 = 1
+    while any(D / n0 > float(dm) for dm in dms):
+        n0 += 1
+    nn = n0 + rng2.randint(0, 3)
+    res = [higher(q['foF2'], q['foE'], q['m3000'], q['fH'], D, nn, n0) for q in pts]
+    bs = [r[2] for r in res]
+    rs = [r[1] for r in res]
+    combined = min(bs) * min(rs)
+    per_point = min(r[0] for r in res)
+    differs = abs(combined - per_point) > mpf('1e-6')
+    # keep a mix: at least the first 12 must be cases where the two formulas differ
+    if len(hi2) < 12 and not differs:
+        continue
+    hi2.append({'points': pts, 'D': D, 'n': nn, 'n0': n0, 'mufMHz': str(combined), 'minBase': str(min(bs)),
+                'minRatio': str(min(rs)), 'perPointMin': str(per_point), 'differs': bool(differs),
+                'splitMinima': bool(bs.index(min(bs)) != rs.index(min(rs)))})
+
 out = pathlib.Path(__file__).with_name('p533-hf-higher-reference.json')
-out.write_text(json.dumps({'mirror': mir, 'higher': hi, 'absorption': ab}, indent=1) + '\n')
+out.write_text(json.dumps({'mirror': mir, 'higher': hi, 'higher2': hi2, 'absorption': ab}, indent=1) + '\n')
 from collections import Counter
 print(Counter(c['branch'] for c in mir), 'cap hits', cap_hits, 'higher', len(hi), 'abs', len(ab))

@@ -22,7 +22,50 @@ import {
   uplinkCarrierToNoiseDensityFromPfdDbHz,
 } from '../src';
 
-type Json = Record<string, any>;
+interface Json {
+  mixerLines: { loHz: number; rfHz: number; linesByMaxOrder: Record<string, number[]> };
+  irr: { gainImbalanceDb: number; phaseErrorRad: number; irrDb: number }[];
+  fm: {
+    snr: {
+      cnDb: number;
+      rfBandwidthHz: number;
+      testToneRmsDeviationHz: number;
+      channelLowerHz: number;
+      channelUpperHz: number;
+      preEmphasisDb: number;
+      weightingDb: number;
+      snrEq1Db: number;
+      snrEq2Db: number;
+      snrEq3Db: number;
+    }[];
+    loading: { channels: number; loading: number }[];
+    peak: { testToneRmsDeviationHz: number; peakToRmsDb: number; channels: number; peakDeviationHz: number }[];
+    carson: { peakDeviationHz: number; maxModulatingFrequencyHz: number; bandwidthHz: number }[];
+  };
+  xpdr: {
+    aperture: { frequencyHz: number; dbM2: number }[];
+    uplink: { pfdDbwPerM2: number; gOverTDbPerK: number; frequencyHz: number; noiseFluxDbwM2Hz: number; cn0DbHz: number }[];
+    equal: { saturationLevelDb: number; backoffDb: number; carriers: number; levelDb: number }[];
+    unequal: { saturationLevelDb: number; backoffDb: number; otherCarrierLevelsDb: number[]; levelDb: number }[];
+  };
+  doppler: {
+    shift: {
+      carrierHz: number;
+      rangeRateMPerS: number;
+      oneWayHz: number;
+      twoWayHz: number;
+      oneWayFirstOrderHz: number;
+    }[];
+    rate: {
+      carrierHz: number;
+      rangeRateMPerS: number;
+      rangeAccelerationMPerS2: number;
+      oneWayHzPerS: number;
+      twoWayHzPerS: number;
+      oneWayFirstOrderHzPerS: number;
+    }[];
+  };
+}
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/matrix-e-reference.json', import.meta.url), 'utf8')) as Json;
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
@@ -77,6 +120,7 @@ describe('Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1
     }
     // f_m > 4 b: eq. (3) agrees with eq. (1) to 1e-6 dB for the 3.1 kHz channel at 2.2 MHz (the first and third cases).
     const first = ref.fm.snr[0];
+    if (!first) throw new Error('reference has no fm.snr case');
     expect(Math.abs(first.snrEq1Db - first.snrEq3Db)).toBeLessThan(1e-6);
   });
   it('fdmFmLoadingFactor follows eqs. (6) and (7) with the step at 240 channels as printed', () => {

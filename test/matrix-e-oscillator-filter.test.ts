@@ -13,7 +13,33 @@ import {
   RftkDomainError,
 } from '../src';
 
-type Json = Record<string, any>;
+interface LevelPoint {
+  offsetHz: number;
+  levelDbcHz: number;
+}
+interface Json {
+  phase: {
+    profiles: {
+      name: string;
+      points: LevelPoint[];
+      lowerHz: number;
+      upperHz: number;
+      ssbPowerDbc: number;
+      variance: number;
+    }[];
+    levels: { points: LevelPoint[]; values: LevelPoint[] };
+    evm: { variance: number; evm: number; retention: number; snrDb: number }[];
+  };
+  filter: {
+    order: number;
+    centreHz: number;
+    bandwidthHz: number;
+    frequencyHz: number;
+    cos: number;
+    sin: number;
+    groupDelayS: number;
+  }[];
+}
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/matrix-e-reference.json', import.meta.url), 'utf8')) as Json;
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 

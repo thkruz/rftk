@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-92 entries.
+93 entries.
 
 ## itu-r-p1510-1
 
@@ -329,7 +329,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.3 equations (19)-(26); section 2.2.4.1 equations (27)-(36); section 2.2.4.2 equations (37)-(41); section 8: rain frequency scaling, site diversity outage probability and gain, non-GSO exceedance sum
   - section 2.4.3, eq. (57)-(64): shallow-fade scintillation interpolation (printed pages 21 and 22 rendered and read; sentence under eq 57 cites eq 56 for nu, eq 55 defines it)
 - Notes: Section 2.2.4 and 2.2.1.3 equations read from the rendered pages of the library PDF.
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `scintillationShallowFadeP618`, `P618_SHALLOW_UPPER_ELEVATION_DEG`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `inverseQFunction`, `bivariateNormalUpperTail`, `rainFrequencyScalingP618`, `fitLogNormalRainP618`, `conditionalRainDistributionP618`, `conditionalRainExceedanceP618`, `conditionalRainAttenuationP618`, `siteDiversityGainP618`, `P618_DIVERSITY_GAIN_MAX_SEPARATION_KM`, `P618_RAIN_SCALING_FREQUENCY_RANGE_GHZ`, `siteDiversityJointProbabilityP618`, `nonGeostationaryExceedancePercentP618`, `nonGsoVisibilityStatisticsP618`, `nonGsoExceedancePercentP618`, `nonGsoRainExceedancePercentP618`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `scintillationShallowFadeP618`, `P618_SHALLOW_UPPER_ELEVATION_DEG`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -435,6 +435,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
 - Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `dvbs2ApskPoints`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`, `dvbs2ApskLabels`
+
+## etsi-en302307-2
+
+- Title: Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X)
+- Type: standard
+- Organisation: ETSI
+- Edition or revision: EN 302 307-2 V1.4.1 (2024-08)
+- Year: 2024
+- URL: https://www.etsi.org/deliver/etsi_en/302300_302399/30230702/01.04.01_60/en_30230702v010401p.pdf
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - clause 6, Tables 20a to 20c: ideal Es/N0 at QEF FER = 10^-5 for the S2X MODCODs, frame lengths and notes
+- Rows: `DVB_S2X_QEF_ES_N0_DB`, `dvbS2xQefEsN0Db`, `dvbS2xFecFrameBits`, `DVB_S2X_QEF_CRITERION`
 
 ## neets-module-12
 
@@ -1266,7 +1279,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
   - section 3.5.2.2 eq. (7)-(8); section 5.1 eq. (14)-(16); section 5.2.2 eq. (20)-(21), (23): higher-order F2 mode basic MUF beyond d_max, equivalent plane-mirror reflection height of F2 modes, D-layer absorption loss
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
-- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `higherOrderF2BasicMufControlPointsP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`
 
 ## itu-r-p2145-0
 

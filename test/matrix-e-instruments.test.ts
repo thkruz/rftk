@@ -12,7 +12,37 @@ import {
   traceOccupiedBandwidthHz,
 } from '../src';
 
-type Json = Record<string, any>;
+interface ObwCase {
+  binPowersDbm: number[];
+  binSpacingHz: number;
+  percent: number;
+  obwHz: number;
+  continuumHz: number;
+  continuumHz90: number;
+}
+interface Channel {
+  centreHz: number;
+  bandwidthHz: number;
+}
+interface Json {
+  rbw: {
+    skirt: { offsetHz: number; rbwHz: number; alpha: number; attenuationDb: number }[];
+    selectivity: { alpha: number; attenuationDb: number; ratio: number }[];
+    sweep: { spanHz: number; rbwHz: number; k: number; vbwHz: number | null; sweepTimeS: number }[];
+  };
+  obw: ObwCase[];
+  acpr: {
+    firstBinHz: number;
+    binSpacingHz: number;
+    noiseBandwidthHz: number;
+    binPowersDbm: number[];
+    main: Channel;
+    adjacent: Channel;
+    acprDb: number;
+    edgeCase: { centreHz: number; bandwidthHz: number; bins: number };
+  };
+  noise: { signalDbm: number; noiseDbm: number; readingDbm: number }[];
+}
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/matrix-e-reference.json', import.meta.url), 'utf8')) as Json;
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.abs(b);
 
@@ -58,14 +88,14 @@ describe('Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapte
 });
 
 describe('Matrix E instruments: channel measurements (definition and numpy/scipy references)', () => {
-  const cases: Json[] = ref.obw;
+  const cases = ref.obw;
   it('traceOccupiedBandwidthHz of a flat trace is 99 percent of its span', () => {
-    const c = cases[0] as Json;
+    const c = cases[0] as ObwCase;
     const v = traceOccupiedBandwidthHz({ binPowersDbm: c.binPowersDbm, binSpacingHz: c.binSpacingHz, percent: c.percent });
     expect(rel(v, 0.99 * 200 * 1e3)).toBeLessThan(1e-12);
   });
   it('traceOccupiedBandwidthHz of a Gaussian trace matches numpy.interp on the cumulative power, and the normal quantile to the bin resolution', () => {
-    const c = cases[1] as Json;
+    const c = cases[1] as ObwCase;
     const v = traceOccupiedBandwidthHz({ binPowersDbm: c.binPowersDbm, binSpacingHz: c.binSpacingHz, percent: 99 });
     expect(rel(v, c.obwHz)).toBeLessThan(1e-9);
     // 2 sigma z(0.995) from scipy.stats.norm.ppf; bin width 0.01 sigma and the uniform-in-bin model bound the difference to 2.5e-5.
@@ -74,7 +104,7 @@ describe('Matrix E instruments: channel measurements (definition and numpy/scipy
     expect(rel(v90, c.continuumHz90)).toBeLessThan(2.5e-5);
   });
   it('traceOccupiedBandwidthHz with 99 percent of the power in one bin returns the interpolated width', () => {
-    const c = cases[2] as Json;
+    const c = cases[2] as ObwCase;
     const v = traceOccupiedBandwidthHz({ binPowersDbm: c.binPowersDbm, binSpacingHz: c.binSpacingHz, percent: 99 });
     expect(rel(v, c.obwHz)).toBeLessThan(1e-12);
   });
@@ -83,7 +113,7 @@ describe('Matrix E instruments: channel measurements (definition and numpy/scipy
     expect(() => traceOccupiedBandwidthHz({ binPowersDbm: [-60, -60], binSpacingHz: 1, percent: 100 })).toThrow(RftkDomainError);
   });
   it('adjacentChannelPowerRatioDb equals the numpy channel-power difference (exactly -15 dB for a 15 dB step)', () => {
-    const a = ref.acpr as Json;
+    const a = ref.acpr;
     const v = adjacentChannelPowerRatioDb({
       binPowersDbm: a.binPowersDbm,
       firstBinHz: a.firstBinHz,
@@ -96,7 +126,7 @@ describe('Matrix E instruments: channel measurements (definition and numpy/scipy
     expect(Math.abs(v + 15)).toBeLessThan(1e-9);
   });
   it('adjacentChannelPowerRatioDb counts a bin on the lower channel edge and not one on the upper edge', () => {
-    const a = ref.acpr as Json;
+    const a = ref.acpr;
     expect(a.edgeCase.bins).toBe(20);
     // 100 bins of -50 dBm; main channel [30, 50) kHz holds 20 bins, a channel of 10 kHz holds 10: ratio is -10 log10(2).
     const flat = new Array(100).fill(-50);

@@ -5,6 +5,7 @@ import {
   diurnalAbsorptionFactorP533,
   f2BasicMufP533,
   f2MirrorHeightHopKmP533,
+  higherOrderF2BasicMufControlPointsP533,
   higherOrderF2BasicMufP533,
   longitudinalGyrofrequencyMHzP533,
   P533_BASIC_MUF_DMAX_CAP_KM,
@@ -36,11 +37,24 @@ type Hi = {
   base: string;
   dMax: string;
 };
+type Hi2 = {
+  points: { foF2: number; foE: number; m3000: number; fH: number }[];
+  D: number;
+  n: number;
+  n0: number;
+  mufMHz: string;
+  minBase: string;
+  minRatio: string;
+  perPointMin: string;
+  differs: boolean;
+  splitMinima: boolean;
+};
 type Pt = { at: number; chi: number; chiNoon: number; fL: number; phi: number; p: number };
 type Ab = { f: number; inc: number; r12: number; points: Pt[]; lossDb: string };
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/p533-hf-higher-reference.json', import.meta.url), 'utf8')) as {
   mirror: Mir[];
   higher: Hi[];
+  higher2: Hi2[];
   absorption: Ab[];
 };
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
@@ -111,6 +125,36 @@ describe('ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)'
     expect(capped.mufMHz).toBe(free.mufMHz);
     expect(f2BasicMufP533({ ...p, dMaxLimitKm: 2000 }).dMaxKm).toBe(2000);
     expect(P533_BASIC_MUF_DMAX_CAP_KM).toBe(4000);
+  });
+  it('two control points: min(B1,B2) * min(R1,R2) matches the 40-digit script, including cases where it differs from min(B1 R1, B2 R2)', () => {
+    let different = 0;
+    for (const c of ref.higher2) {
+      const r = higherOrderF2BasicMufControlPointsP533({
+        controlPoints: c.points.map((q) => ({ foF2MHz: q.foF2, foEMHz: q.foE, m3000F2: q.m3000, gyrofrequencyMHz: q.fH })),
+        pathLengthKm: c.D,
+        hops: c.n,
+        lowestOrderHops: c.n0,
+      });
+      expect(rel(r.mufMHz, Number(c.mufMHz)), JSON.stringify(c)).toBeLessThan(1e-12);
+      expect(rel(r.lowestOrderMufMHz, Number(c.minBase))).toBeLessThan(1e-12);
+      expect(rel(r.modeRatio, Number(c.minRatio))).toBeLessThan(1e-12);
+      if (c.differs && c.splitMinima) {
+        different++;
+        const perPointMin = Math.min(...r.perPoint.map((p) => p.mufMHz));
+        expect(rel(perPointMin, Number(c.perPointMin))).toBeLessThan(1e-12);
+        expect(Math.abs(r.mufMHz - perPointMin)).toBeGreaterThan(1e-6);
+      }
+    }
+    expect(different).toBeGreaterThanOrEqual(10);
+  });
+  it('a single control point reduces to the single-point function', () => {
+    const c = ref.higher[0]!;
+    const pt = { foF2MHz: c.foF2, foEMHz: c.foE, m3000F2: c.m3000, gyrofrequencyMHz: c.fH };
+    const r = higherOrderF2BasicMufControlPointsP533({ controlPoints: [pt], pathLengthKm: c.D, hops: c.n, lowestOrderHops: c.n0 });
+    expect(rel(r.mufMHz, Number(c.mufMHz))).toBeLessThan(1e-12);
+    expect(() =>
+      higherOrderF2BasicMufControlPointsP533({ controlPoints: [], pathLengthKm: c.D, hops: c.n, lowestOrderHops: c.n0 }),
+    ).toThrow(RftkDomainError);
   });
   it('rejects bad hop counts and paths above 9 000 km', () => {
     const p = { foF2MHz: 8, foEMHz: 2, m3000F2: 3.2, gyrofrequencyMHz: 1.2, pathLengthKm: 6000, hops: 2, lowestOrderHops: 2 };

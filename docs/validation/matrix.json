@@ -9083,6 +9083,17 @@
           "describe": [
             "p2 modem DVB-S2 Table 13 and mapping"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-modcod-short-frame.test.ts",
+          "testName": "adds the caller allowance of 0.2, 0.25 and 0.3 dB to the printed value",
+          "class": "analytical",
+          "origin": "Printed Table 13 values typed in the test; expected = printed value + caller allowance (one addition); the allowance is validated to the printed 0.2 to 0.3 dB range of clause 6. Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "dvbS2QefEsN0Db optional short-frame allowance (EN 302 307-1 V1.4.1 clause 6)"
+          ]
         }
       ],
       "tolerance": {
@@ -9100,7 +9111,266 @@
       "testedDomain": "All 28 listed MODCODs through the function; four unlisted pairs throw RangeError (8PSK 1/4, 16APSK 3/5, 32APSK 2/3, 32APSK 3/5).",
       "limitations": [],
       "defects": [],
-      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss)."
+      "policyNotes": "Policy (owner decision 2026-12-16): SignalRange's 1 dB implementation loss and its legacy MODCOD label mappings stay in the consuming application; rftk holds no implementation-loss constant. The ideal thresholds here are the printed Table 13 values; a caller that adds implementation loss passes it explicitly (requiredCnDb takes the already-adjusted requiredEsN0Db; no export applies a default loss). Policy: the short-frame allowance is an explicit caller input, shortFrameAllowanceDb, validated to the printed 0.2 to 0.3 dB range (EN 302 307-1 V1.4.1 clause 6, p. 36); rftk holds no default value and any value chosen within the range is a simulation choice."
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "DVB_S2X_QEF_ES_N0_DB",
+      "export": "DVB_S2X_QEF_ES_N0_DB",
+      "exportKind": "const",
+      "quantity": "DVB-S2X ideal QEF Es/N0 (dB), FER 1e-5, AWGN linear channel, normal (39), medium (3) and short (22) XFECFRAME MODCODs",
+      "units": "dB",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "has exactly the 39 + 3 + 22 printed entries and no others",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every normal-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every medium-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every short-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "half the last printed digit (0.005 dB; 0.05 dB for the four one-decimal entries)",
+        "justification": "A printed value is known to half its last digit; the stored constants are the printed decimals, so the real difference is 0."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "All 64 entries, each compared individually, plus entry counts per frame class.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable. Ideal figures: no implementation loss, perfect synchronisation. The informative Csat/(N0 Rs) hard-limiter column and the printed spectral efficiencies are not tabulated."
+      ],
+      "policyNotes": "Implementation loss is not in this table; a caller that adds it passes it explicitly. rftk holds no default."
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "dvbS2xQefEsN0Db",
+      "export": "dvbS2xQefEsN0Db",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2X Tables 20a to 20c Es/N0 lookup for a MODCOD and FECFRAME class",
+      "units": "dB",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every normal-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every medium-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "every short-frame entry equals the printed value to half the last printed digit",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "states the FER criterion apart from the DVB-S2 PER 1e-7 table, and throws for unlisted entries",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "half the last printed digit (0.005 dB; 0.05 dB for the four one-decimal entries)",
+        "justification": "A printed value is known to half its last digit; the stored constants are the printed decimals, so the real difference is 0."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "All 64 entries; unlisted names and an unknown frame throw a RangeError.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "dvbS2xFecFrameBits",
+      "export": "dvbS2xFecFrameBits",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "FECFRAME length n_ldpc the printed S2X threshold refers to",
+      "units": "bits",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "reports the FECFRAME length of each class and of the table-note exceptions",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "Integer bit counts printed in the table headers and notes 1 to 3."
+      },
+      "mathematicalDomain": "Only the printed MODCODs of each FECFRAME class; no interpolation.",
+      "testedDomain": "One entry per class and each of the three note exceptions (61 560; 15 390; 14 976).",
+      "limitations": [
+        "Table 20c prints the 75/50 iteration split by mode in a header; only the frame length is returned here."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/modem/dvbs2x-modcod.ts",
+      "area": "modem",
+      "source": {
+        "publication": "ETSI EN 302 307-2 V1.4.1 (2024-08), Digital Video Broadcasting (DVB); Second generation framing structure, channel coding and modulation systems for Broadcasting, Interactive Services, News Gathering and other broadband satellite applications; Part 2: DVB-S2 Extensions (DVB-S2X). Clause 6, Tables 20a, 20b, 20c: Es/N0 performance at Quasi Error Free FER = 10^-5 (AWGN linear channel).",
+        "revision": "EN 302 307-2 V1.4.1 (2024-08)",
+        "section": "clause 6, Tables 20a to 20c, pp. 53 to 55",
+        "equation": null,
+        "sourceException": "Printed tables of constants (39 + 3 + 22 MODCODs); no equation. Values equal to the printed decimals (two, except the four one-decimal entries of Table 20c).",
+        "sourceClass": "published-definition",
+        "refId": "etsi-en302307-2"
+      },
+      "status": "Verified",
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-MODCOD-01"
+      ],
+      "gaps": [],
+      "defects": [],
+      "id": "DVB_S2X_QEF_CRITERION",
+      "export": "DVB_S2X_QEF_CRITERION",
+      "exportKind": "const",
+      "quantity": "Error criterion of Tables 20a to 20c: FER 1e-5, with the stated iteration counts",
+      "units": null,
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-mc-dvbs2x-modcod.test.ts",
+          "testName": "states the FER criterion apart from the DVB-S2 PER 1e-7 table, and throws for unlisted entries",
+          "class": "published",
+          "origin": "Printed Tables 20a to 20c read from the text layer of the standard by validation/reference/modem-dvbs2x-table20.py (a parser separate from the implementation; entry counts asserted 39, 3, 22). Not computed from rftk.",
+          "independent": true,
+          "describe": [
+            "DVB-S2X QEF Es/N0 (EN 302 307-2 V1.4.1 Tables 20a to 20c, FER 1e-5)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (0)",
+        "justification": "Printed constants."
+      },
+      "mathematicalDomain": "n/a (metadata of the table)",
+      "testedDomain": "Criterion name and error ratio; the iteration strings are the printed table headers.",
+      "limitations": [
+        "Criterion: FER 1e-5 (frame error ratio), iterations 50 normal, 75 medium, 75 BPSK / 50 other short. Distinct from the DVB-S2 Table 13 criterion PER 1e-7 (dvbS2QefEsN0Db): the two are not interchangeable."
+      ]
     },
     {
       "id": "informationRateBpsAtEfficiency",
@@ -10109,7 +10379,7 @@
       "mathematicalDomain": "positive ring ratios; 1 for 16APSK, 2 for 32APSK",
       "testedDomain": "table 9 gamma 2.57 to 3.15; table 10 gamma1 2.53 to 2.84, gamma2 4.30 to 5.27",
       "limitations": [
-        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12; only positions are returned, not the bit labels."
+        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12. dvbs2ApskPoints returns positions only; the bit labels of figures 11 and 12 are returned by the exact APSK error-rate exports (see constellationExactErrorRates and its dvbs2 wrappers)."
       ],
       "defects": []
     },
@@ -14458,39 +14728,6 @@
       "ownerDecisionDate": "2026-12-16"
     },
     {
-      "id": "RFTK-MODEM-MODCOD-01-MISSING-2",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "QEF thresholds for short frames, S2X MODCODs",
-      "units": null,
-      "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) section 6 (short frame +0.2 to 0.3 dB, no per-MODCOD figures); ETSI EN 302 307-2 Table 20a/b for S2X (not in library; not fetched)",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "section 6",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Decide scope: add a documented flat 0.2 to 0.3 dB allowance option for short frames; add S2X table (EN 302 307-2) if a consuming simulator or others use it."
-      ],
-      "deps": [],
-      "auditRows": [
-        "RFTK-MODEM-MODCOD-01"
-      ],
-      "proposal": "[not exported] DVB-S2 short FECFRAME (16 200) penalty, pilots, VCM, DVB-S2X (EN 302 307-2)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "a consuming simulator MODCOD tables beyond the 28 DVB-S2 entries were not audited here."
-      ],
-      "defects": []
-    },
-    {
       "id": "RFTK-MODEM-PER-01-MISSING-4",
       "kind": "missing",
       "area": "modem",
@@ -15680,7 +15917,7 @@
         "refId": "itu-r-p533-14",
         "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -15690,7 +15927,7 @@
             "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
           ],
           "class": "analytical",
-          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code). Reading (a) of the 4 000 km cap confirmed by the owner 2026-12-16.",
           "independent": true
         },
         {
@@ -15701,7 +15938,7 @@
             "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
           ],
           "class": "analytical",
-          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "origin": "Contract of the optional dMaxLimitKm parameter and the n = n0 identity (ratio 1).",
           "independent": true
         }
       ],
@@ -15709,9 +15946,7 @@
         "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
         "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
       },
-      "gaps": [
-        "Readings (1) and (2) are unconfirmed against a second source; the SG3 code (P.533-12) differs from the -14 text (see the matrix row PROP-HF-02-b), so there is no published test value to settle them. Owner decision needed to upgrade to Verified."
-      ],
+      "gaps": [],
       "deps": [],
       "defects": [],
       "auditRows": [
@@ -15720,8 +15955,68 @@
       "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
       "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
       "limitations": [
-        "Two readings of the text are used and tested only against a script that makes the same readings: (1) \"d_max is restricted to 4 000 km for the basic MUF\" is taken as replacing d_max by min(d_max, 4000) in equations 3 and 4, and n0 F2(d_max) MUF is equation 3 at hop length d_max; (2) the ratio Mn/Mn0 uses the unrestricted d_max (\"can be larger than 4 000 km\"), and the value is formed at each control point (equation 7) before the lower of the two is taken.",
-        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0."
+        "Owner-confirmed interpretations (2026-12-16): (a) the 4 000 km cap replaces d_max in equations 3 and 4 for the basic MUF n0F2(d_max)MUF only, and the unrestricted d_max is recalculated at each control point for the ratio Mn/Mn0 of equation 8.",
+        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0.",
+        "Combining the two control points is done by higherOrderF2BasicMufControlPointsP533 (owner-preferred reading (b), min(B1,B2) * min(R1,R2)); this single-point function returns B * R of one control point."
+      ]
+    },
+    {
+      "id": "higherOrderF2BasicMufControlPointsP533",
+      "kind": "export",
+      "export": "higherOrderF2BasicMufControlPointsP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Basic MUF of an n-hop F2 mode on a path longer than d_max over the control points of Table 1a): min(B1,B2) * min(R1,R2)",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.2.2 Higher-order modes, paths longer than d_max",
+        "equation": "(7), (8)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "two control points: min(B1,B2) * min(R1,R2) matches the 40-digit script, including cases where it differs from min(B1 R1, B2 R2)",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p533-hf-higher.py (mpmath 40 digits, no rftk import, no ITU reference code): 20 seeded two-point cases, 16 of them with the two minima from different control points so that min(B1,B2) min(R1,R2) and min(B1 R1, B2 R2) differ by more than 1e-6 MHz.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "a single control point reduces to the single-point function",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Contract (one control point; empty list rejected).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
+      "limitations": [
+        "Owner-preferred interpretation (2026-12-16): min(B1,B2) * min(R1,R2), following the SG3 reference implementation (P533 MUFBasic.c, reference commit 82017594, around line 182), not min(B1 R1, B2 R2). The comments in the reference code cite P.533-12, not -14; the P.533-14 text alone reads as the lower of the per-control-point eq 7 values.",
+        "Cap and unrestricted d_max as in higherOrderF2BasicMufP533 (owner-confirmed 2026-12-16)."
       ]
     },
     {
@@ -15971,12 +16266,12 @@
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Remaining analytical HF pieces: P.368 ground wave, above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
+      "quantity": "Remaining analytical HF pieces: above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
       "units": null,
       "source": {
-        "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
+        "publication": "Recommendation ITU-R P.533-14",
         "revision": "P.533-14",
-        "section": "5.2.2; P.368-10",
+        "section": "5.2.2",
         "equation": ""
       },
       "status": "Missing",
@@ -15986,8 +16281,9 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Implemented pending two readings).",
-        "Not done: P.368-10 ground wave (the text defers to the GRWAVE program; no closed form). Proposal for the owner: Excluded (GRWAVE numerical method). Equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch."
+        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Verified 2026-12-16 with the owner interpretation).",
+        "Not done: equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch.",
+        "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
@@ -15998,6 +16294,42 @@
       "testedDomain": "",
       "limitations": [],
       "defects": []
+    },
+    {
+      "id": "PROP-HF-02-c",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Ground-wave field strength, full numerical propagation solver",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.368-10, Ground-wave propagation curves for frequencies between 10 kHz and 30 MHz",
+        "revision": "P.368-10",
+        "section": "Annex (computation of the curves)",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason. No independently supportable analytical conversion in P.368-10 has been identified, so none is named here and none is implemented."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "proposal": "(excluded) full ground-wave solver",
+      "mathematicalDomain": "no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Callers needing ground-wave curves must use the ITU software implementation."
+      ],
+      "defects": [],
+      "consumerRequested": false,
+      "exclusionReason": "Full numerical propagation solver; P.368-10 uses the integral LFMF software implementation.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-HF-02-P533",
@@ -17808,40 +18140,164 @@
       "mathematicalDomain": "each visible % and exceeded % in 0 to 100",
       "testedDomain": "85 increments from 5 to 90 degrees",
       "limitations": [
-        "Steps a to c (the elevation increments and visibility percentages from the orbit) and step d (the per-elevation exceedance from the single-path model) are the caller's inputs; the ValEx sheet's own link-margin adjustment for slant range is link-budget policy and is not part of this function.",
-        "The multi-satellite highest-elevation approximation is not implemented."
+        "Steps a to c (the elevation increments and visibility percentages) come from nonGsoVisibilityStatisticsP618 or from the caller's own orbit statistics, and step d (the per-elevation exceedance) from the single-path model; the ValEx sheet's own link-margin adjustment for slant range is link-budget policy and is not part of this function.",
+        "The highest-elevation multi-satellite approximation is nonGsoVisibilityStatisticsP618 with selection 'highest'."
       ]
     },
     {
-      "id": "PROP-RAIN-MISS-01-b",
-      "kind": "missing",
+      "kind": "export",
+      "module": "src/propagation/nongso-statistics.ts",
       "area": "propagation",
-      "quantity": "Non-GSO visibility statistics (section 8 steps a to c) and satellite path diversity approximation",
-      "units": null,
-      "source": {
-        "publication": "Recommendation ITU-R P.618-14",
-        "revision": "P.618-14",
-        "section": "8",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Frequency scaling (2.2.1.3), site diversity (2.2.4) and the exceedance sum of section 8 are Verified. The orbit-geometry elevation distribution (steps a to c) and the highest-elevation multi-satellite approximation are not implemented; the elevation-dependent exceedance can already be composed from rainExceedanceP618."
-      ],
+      "exportKind": "function-or-arrow-const",
       "deps": [],
+      "defects": [],
       "auditRows": [
         "PROP-RAIN-MISS-01"
       ],
-      "proposal": "P.618-14 section 8 orbit statistics",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
+      "gaps": [],
+      "id": "nonGsoVisibilityStatisticsP618",
+      "export": "nonGsoVisibilityStatisticsP618",
+      "quantity": "Percentage of time the satellite in use is visible per elevation increment, with highest-elevation satellite path diversity",
+      "units": "percent",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "8 Calculation of long-term statistics for non-GSO paths, steps a to c and the satellite path diversity sentence",
+        "equation": "text of section 8: increments of the operating elevation range; spacecraft with the highest elevation angle is used",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "matches the exact-rational script in 30 seeded records (1 to 5 satellites, boundary elevations, outside-range elevations)",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-nongso.py: exact Fraction arithmetic written from the section 8 text, 30 seeded records of 40 to 200 weighted time steps, 1 to 5 satellites, elevations on increment boundaries and limits and outside the operating range.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "hand values: two satellites, the higher one is used; 25 % of the time none is above the 5 degree minimum",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of steps a to c.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-12 percent on visibility, exact on increment edges",
+        "justification": "Sums of at most a few hundred weights in double precision against exact rational results; edges are exact in binary for the tested increments."
+      },
+      "mathematicalDomain": "0 <= min < max <= 90 degrees, increment > 0, weights > 0, any number of satellites per step",
+      "testedDomain": "min 0 to 20, max 60 to 90 degrees, increments 1 to 10 degrees, 0 to 5 satellites per step, 40 to 200 steps",
+      "limitations": [
+        "Orbit propagation is outside rftk (owner decision 2026-12-16, option 1): the elevations of the visible satellites at each time step and the time weights are caller inputs.",
+        "Increments are [lower, upper) with the last closed at the maximum; elevations outside the operating range are treated as unusable (the section does not say; boundary convention is this library's).",
+        "Percentages are of the whole time, as in the SG3 validation sheet (column L); time with no usable satellite is reported as unservedPercent."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/propagation/nongso-statistics.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "gaps": [],
+      "id": "nonGsoExceedancePercentP618",
+      "export": "nonGsoExceedancePercentP618",
+      "quantity": "Total exceedance percentage of an impairment level from visibility statistics and a per-increment exceedance function",
+      "units": "percent",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "8 Calculation of long-term statistics for non-GSO paths, steps d to f",
+        "equation": "text of section 8: sum over increments of (visible % x exceeded %) / 100",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "matches the exact-rational script in 30 seeded records (1 to 5 satellites, boundary elevations, outside-range elevations)",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-nongso.py: exact Fraction arithmetic, exceedance 100 / (1 + el / 10) at the increment mid-point, 30 seeded records.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "A sum of at most 90 products in double precision against an exact rational result."
+      },
+      "mathematicalDomain": "exceedance function returning 0 to 100 percent",
+      "testedDomain": "30 seeded records, increments of 1 to 10 degrees",
+      "limitations": [
+        "Delegates the sum to nonGeostationaryExceedancePercentP618 (Verified against the SG3 ValEx non-GSO sheet); the per-increment exceedance (step d) is the caller's function."
+      ]
+    },
+    {
+      "kind": "export",
+      "module": "src/propagation/nongso-statistics.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-RAIN-MISS-01"
+      ],
+      "gaps": [],
+      "id": "nonGsoRainExceedancePercentP618",
+      "export": "nonGsoRainExceedancePercentP618",
+      "quantity": "Total rain-fade exceedance percentage over the elevation increments of a non-GSO path",
+      "units": "percent",
+      "source": {
+        "publication": "Recommendation ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "8 Calculation of long-term statistics for non-GSO paths, steps d to f, with 2.2.1.1 equation 8 inverted",
+        "equation": "step d by rainExceedanceP618 at the increment mid-point (the SG3 validation sheet's convention), then the sum of steps e and f",
+        "refId": "itu-r-p618-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "rain exceedance of one increment at the SG3 ValEx point (6.79807226654774 dB at 0.01 %, 31.076991235657 degrees) is 0.01 %",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity"
+          ],
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Rain cell U29 (6.79807226654774 dB at p = 0.01 %, elevation 31.076991235657 degrees): one increment holding 100 % of the time gives 0.01 %.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-9",
+        "justification": "The bisection inversion of rainExceedanceP618 (same bound as its own ValEx test) plus a mid-point that differs from the elevation by round-off."
+      },
+      "mathematicalDomain": "margins between A(5 %) and A(0.001 %) at every increment with visibility; refused otherwise by rainExceedanceP618",
+      "testedDomain": "one ValEx point at 14.25 GHz, 51.5 degrees latitude",
+      "limitations": [
+        "Reuses rainExceedanceP618 and nonGeostationaryExceedancePercentP618 without duplicating them. Increments with no visibility are skipped, so a margin outside the range at an unvisited elevation does not throw.",
+        "Evaluating step d at the increment mid-point follows the SG3 validation sheet; the Recommendation does not state the elevation within an increment."
+      ]
     },
     {
       "kind": "export",
