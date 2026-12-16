@@ -235,6 +235,17 @@ describe('ITU-R P.526-16 Earth-space slant path (section 4.6)', () => {
     }
     expect(ref.slant.some((s) => s.loss === 0 && s.kb <= 1)).toBe(true);
   });
+  it('equation 70 is implemented as printed up to Le = 96 dB and throws a RangeError above it (no clamp)', () => {
+    // Le = 40 log10(sqrt(x+1) + sqrt(x)); Le = 96 dB at sqrt(x+1) + sqrt(x) = T = 10^2.4, i.e. x = ((T - 1/T) / 2)^2, x = pi a1 a2 d / lambda.
+    const t = 10 ** 2.4;
+    const x96 = ((t - 1 / t) / 2) ** 2;
+    const at = (scale: number) =>
+      slantPathDiffractionLoss({ height: 1, distance1: 1, alpha1Rad: 1, alpha2Rad: 1, pathLength: (x96 * scale) / Math.PI, wavelength: 1 });
+    const below = at(1 - 1e-9);
+    expect(below.kb).toBeCloseTo(1, 7);
+    expect(below.kb).toBeLessThanOrEqual(1);
+    expect(() => at(1 + 1e-9)).toThrow(RangeError);
+  });
   it('rejects non-positive angles', () => {
     expect(() => slantPathEffectivePlaneEarthLossDb({ alpha1Rad: 0, alpha2Rad: 1, pathLength: 1, wavelength: 1 })).toThrow(RftkDomainError);
   });

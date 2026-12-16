@@ -16962,6 +16962,17 @@
           "class": "analytical",
           "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equation 70 is implemented as printed up to Le = 96 dB and throws a RangeError above it (no clamp)",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Le = 96 dB geometry solved in closed form from equation 67 in the test (x = ((T - 1/T)/2)^2, T = 10^2.4); the thrown RangeError is the owner decision of 2026-12-16.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -16974,10 +16985,10 @@
       "auditRows": [
         "PROP-MISS-DIFF"
       ],
-      "mathematicalDomain": "as printed for Le <= 96 dB (kb <= 1); above that kb is not bounded as printed",
+      "mathematicalDomain": "as printed for Le <= 96 dB (kb <= 1); above that kb is not bounded as printed and the function throws",
       "testedDomain": "4 geometries with kb 0.6 to 0.97 and one nu <= -0.78 zero case",
       "limitations": [
-        "Equation 70 is printed as max((Le-26)/70, 0) with no upper bound, so kb > 1 for Le > 96 dB and the blend can go negative (checked: Le 167 dB gives -125 dB). It is implemented as printed; the printed form looks like a likely omission of a minimum with 1, but that is not stated, so the domain is limited to kb <= 1."
+        "Equation 70 is printed as max((Le-26)/70, 0) with no upper bound, so kb > 1 for Le > 96 dB and the blend can go negative (checked: Le 167 dB gives -125 dB). kb is implemented exactly as printed and an Le above 96 dB throws a RangeError (no clamp, no correction). The missing upper bound is recorded as a suspected publication issue, not confirmed. ITU-R reports reasonable accuracy only for excess diffraction losses up to 50 dB over irregular terrain (P.526-16 section 4.6.3)."
       ]
     },
     {

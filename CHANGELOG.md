@@ -12,6 +12,7 @@
 
 ### Fixed
 
+- `slantPathDiffractionLoss` (P.526-16 eq 70) now throws `RangeError` when the plane-Earth loss Le exceeds 96 dB, where the printed kb = max((Le-26)/70, 0) exceeds 1 and the blend turns negative. Previously it returned that value. kb is unchanged for Le up to 96 dB; no clamp or correction. The missing upper bound is a suspected publication issue; ITU-R reports reasonable accuracy only up to 50 dB of excess loss over irregular terrain (section 4.6.3).
 - `cascadedCylinderCorrectionFactor` and `cascadedCylinderDiffractionLoss` (P.526-16 eqs 46 to 48) evaluate C_N as a sum of logarithms (scaled by the largest span, compensated sum). Long chains of large spans no longer overflow the products to NaN: 80 identical cylinders with spans of 10000 m returned NaN and now return 9/2^40 like spans of 10 km. Results for ordinary inputs are unchanged to about 1e-15 relative.
 
 ### Added (additive; no existing behaviour changes)

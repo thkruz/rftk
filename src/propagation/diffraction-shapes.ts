@@ -400,8 +400,11 @@ export interface SlantPathDiffractionLoss {
 /**
  * Complete Earth-space slant-path diffraction loss, P.526-16 section 4.6, equations 26, 31 and 67 to 70:
  * Leb = kb J(nu) + (1 - kb) Le with kb = max((Le - 26) / 70, 0). When nu does not exceed -0.78 the diffraction loss is
- * zero (section 4.6.1). The Recommendation prints kb without an upper bound, so kb exceeds 1 for Le above 96 dB; it is
- * implemented as printed.
+ * zero (section 4.6.1). kb is implemented exactly as printed. The Recommendation prints no upper bound, so kb would
+ * exceed 1 for Le above 96 dB; that is suspected to be a publication omission (not confirmed). Such an Le throws a
+ * RangeError; no clamp or correction is applied. ITU-R reports reasonable accuracy only for excess diffraction losses up
+ * to 50 dB over irregular terrain (section 4.6.3).
+ * @throws {RangeError} when the effective plane-Earth loss Le exceeds 96 dB.
  */
 export function slantPathDiffractionLoss(params: SlantPathDiffractionParams): SlantPathDiffractionLoss {
   requireFinite('height', params.height);
@@ -411,6 +414,9 @@ export function slantPathDiffractionLoss(params: SlantPathDiffractionParams): Sl
   const inv2 = params.distance2 === undefined ? 0 : 1 / params.distance2;
   const nu = params.height * Math.sqrt((2 / params.wavelength) * (1 / params.distance1 + inv2));
   const planeEarthDb = slantPathEffectivePlaneEarthLossDb(params);
+  if (planeEarthDb > 96) {
+    throw new RangeError(`plane-Earth loss Le = ${planeEarthDb} dB exceeds 96 dB, where equation 70 gives kb > 1; no bound is printed`);
+  }
   const kb = Math.max((planeEarthDb - 26) / 70, 0);
   const bullingtonDb = knifeEdgeLossDb(nu);
   const lossDb = nu > -0.78 ? kb * bullingtonDb + (1 - kb) * planeEarthDb : 0;
