@@ -45,6 +45,7 @@ export * from './propagation/depolarization';
 export * from './propagation/gas';
 export * from './propagation/rain';
 export * from './propagation/rain-height';
+export * from './propagation/radio-horizon';
 export * from './propagation/rain-rate';
 export * from './propagation/scintillation';
 export * from './propagation/scintillation-deep';

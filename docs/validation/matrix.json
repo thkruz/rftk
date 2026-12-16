@@ -14346,13 +14346,213 @@
       "defects": []
     },
     {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "effectiveEarthRadiusM",
+      "export": "effectiveEarthRadiusM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective Earth radius R_e = k a, with the effective Earth radius factor k a required input",
+      "source": {
+        "publication": "Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation",
+        "revision": "P.834-9",
+        "section": "2 Effective Earth radius",
+        "equation": "(3) 1/(k a) = 1/a + dn/dh = 1/R_e",
+        "refId": "itu-r-p834-9",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "effectiveEarthRadiusM matches R_e = k a in 60 digits within 1e-12 relative",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a missing, zero or non-finite k, and a non-positive Earth radius, throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "one product of doubles against 60-digit mpmath"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "k > 0 finite, geometric radius > 0 km",
+      "testedDomain": "k 0.8 to 3, radius 6371 km, plus an explicit 6378.137 km radius; zero, missing and non-finite inputs throw",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Reference geometric radius a defaults to 6371 km (the average value P.452-18 and P.526-16 use) and is a parameter."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "radioHorizonDistanceM",
+      "export": "radioHorizonDistanceM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Distance from an antenna to the radio horizon over a smooth effective Earth, d = sqrt(2 k a h), k required",
+      "source": {
+        "publication": "D. Jenn, Propagation Near the Earth's Surface (Naval Postgraduate School EC3630)",
+        "revision": "v1.8.4",
+        "section": "slide \"Antennas Over a Spherical Earth\"",
+        "equation": "d_t = R_RH ~ sqrt(2 R_e' h_t) (unnumbered); R_e = k a (P.834-9 eq. 3)",
+        "refId": "nps-ec3630-near-surface",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "radioHorizonDistanceM matches sqrt(2 k a h) in 60 digits within 1e-12 relative",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "radioHorizonDistanceM stays within h/(4 R_e) of the exact tangent length of the sphere geometry",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Exact straight-line tangent length sqrt((R_e + h)^2 - R_e^2) of the sphere in validation/reference/radio-horizon.py (mpmath); the printed form is low by at most h/(4 R_e) relative.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "reproduces the printed rule d = sqrt(2 h) miles (h in feet) for k = 4/3 within its rounding of 2.0006 to 2",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "published",
+          "origin": "Jenn, EC3630: \"if h_t is in feet, d_t ~ sqrt(2 h_t) miles\", checked for 10 to 5000 ft with k = 4/3 and a = 6371 km.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a missing, zero or non-finite k, a negative or non-finite height throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 against the printed formula; h/(4 R_e) against the exact tangent geometry; 3e-4 against the printed miles rule",
+        "justification": "the printed formula is an approximation of the tangent length with a known first-order error bound h/(4 R_e); the rule of thumb rounds the constant 2.0006 to 2 (1.6e-4 in d)"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "h >= 0 finite, k > 0 finite. The formula is the small-height form: relative difference from the exact tangent length is at most h/(4 R_e) (below 1e-3 for h up to tens of km at k = 4/3).",
+      "testedDomain": "h 0 to 400 km (tangent bound checked up to 30 km), k 0.8 to 3; negative and non-finite heights and missing k throw",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Smooth sphere only: terrain, clutter and the obstacle profile are not modelled, and k is constant with height (P.834-9 section 2 says this is a good approximation below about 1000 m).",
+        "Radio horizon only: no beyond-horizon loss (PROP-TERR-01 keeps that as Missing)."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "maxLineOfSightDistanceM",
+      "export": "maxLineOfSightDistanceM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Longest line-of-sight distance between two antennas over a smooth effective Earth, sqrt(2 k a h1) + sqrt(2 k a h2), k required",
+      "source": {
+        "publication": "D. Jenn, Propagation Near the Earth's Surface (Naval Postgraduate School EC3630)",
+        "revision": "v1.8.4",
+        "section": "slide \"Antennas Over a Spherical Earth\"",
+        "equation": "d_max = d_t + d_r ~ sqrt(2 R_e' h_t) + sqrt(2 R_e' h_r) (unnumbered)",
+        "refId": "nps-ec3630-near-surface",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "maxLineOfSightDistanceM is the sum of the two horizon distances (60-digit reference, 1e-12 relative)",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a negative height or missing k throws.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "two square roots and a sum of doubles against 60-digit mpmath"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "both heights >= 0 finite, k > 0 finite (small-height form, see radioHorizonDistanceM)",
+      "testedDomain": "heights 1 to 1500 m, k 1 to 4/3 and 3; a negative height throws",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Smooth sphere only: no terrain or obstacle profile. Equal to the horizon distances summed; it does not include the diffraction region beyond."
+      ]
+    },
+    {
       "id": "PROP-TERR-01",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Terrestrial link: FSPL + radio horizon + beyond-horizon loss",
+      "quantity": "Terrestrial link beyond-horizon loss (the radio horizon distance is done: radioHorizonDistanceM)",
       "units": null,
       "source": {
-        "publication": "Radio horizon d = sqrt(2 k a h) (k = 4/3 gives 4.12 km per sqrt(m)); diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
+        "publication": "Diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
         "revision": "P.526-16",
         "section": "",
         "equation": ""
@@ -14364,13 +14564,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rftk: add radio-horizon helper (P.2001/P.452 effective earth radius). SR: replace the authored 20 dB + 0.5 dB/km with rftk smooth-earth diffraction."
+        "Radio-horizon helper added 2026-12-16 (radioHorizonDistanceM, k required). Open: a beyond-horizon loss that composes it with rftk smooth-earth diffraction; the consuming simulator's linear ramp is policy, not P.526. Not changed here (SignalRange untouched)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-TERR-01"
       ],
-      "proposal": "propagation/terrestrial",
+      "proposal": "(missing) beyond-horizon loss composition",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [

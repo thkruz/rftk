@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-66 entries.
+68 entries.
 
 ## rapp-1991
 
@@ -972,4 +972,31 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - abstract: T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements
 - Notes: Only the abstract page was read; the full paper is not in the HQ library.
 - Rows: `CMB_TEMPERATURE_K`
+
+## itu-r-p834-9
+
+- Title: Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.834-9 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.834/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2, eq. (3): effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m
+- Rows: `effectiveEarthRadiusM`
+
+## nps-ec3630-near-surface
+
+- Title: Propagation Near the Earth's Surface (EC3630 Radiowave Propagation lecture notes)
+- Type: report
+- Authors: David Jenn
+- Edition or revision: version 1.8.4
+- Year: 2012
+- URL: https://faculty.nps.edu/jenn/EC3630/NearSurface%28v1.8.4%29.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - slide "Antennas Over a Spherical Earth" (PDF page 34) and the multipath slide that defines d_RH (page 37): distance to the radio horizon d = sqrt(2 R_e h), the feet-and-miles rule sqrt(2 h), and the maximum line-of-sight distance d_t + d_r
+- Notes: Lecture notes, not a standard. The formula is printed without an equation number. The year is the creation date of the PDF file; the slides print only the version number.
+- Rows: `radioHorizonDistanceM`, `maxLineOfSightDistanceM`
 

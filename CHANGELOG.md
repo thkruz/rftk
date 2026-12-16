@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- Radio horizon (`src/propagation/radio-horizon.ts`, matrix row PROP-TERR-01): `effectiveEarthRadiusM`, `radioHorizonDistanceM` (d = sqrt(2 k a h)) and `maxLineOfSightDistanceM`. The effective Earth radius factor `k` is a required input with no default; the geometric Earth radius is an optional parameter (6371 km).
 - Cascaded third-order intercept (`src/link/intercept-cascade.ts`, matrix row NOISE-IP3-CASCADE): `cascadeThirdOrderInterceptCoherent` (worst case, Steer eq. 7.2.12) and `cascadeThirdOrderInterceptIncoherent` (random phase, eq. 7.2.15), and the `InterceptStage` and `CascadeIntercept` types. Stage gain and OIP3 in; total gain, OIP3 and IIP3 out.
 - ITU-R P.840-9 cloud attenuation (`src/propagation/cloud.ts`): `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`. L_red and the log-normal parameters are caller inputs; the digital map lookup is not implemented. Verified against the SG3 validation workbook (rev 8.3.1).
 - ITU-R P.837-8 Annex 1 rainfall rate from monthly rainfall and temperature (`src/propagation/rain-rate.ts`): `rainRateMonthlyModelP837`, `rainRateExceededP837`. Monthly maps are caller inputs.
