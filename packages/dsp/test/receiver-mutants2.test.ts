@@ -171,6 +171,79 @@ describe('run lifecycle', () => {
     );
     expect(outputs.map((o) => o.centerFrequencyHz)).toEqual([100, 100]);
   });
+  // The finish-status rule: a stop or abort request relabels a run as 'stopped' or 'aborted' only when the run was neither
+  // 'failed' (a source error, API.md 8.1) nor 'completed' (the source ended by itself). A request that arrives while the source
+  // iterator is still unwinding must not rewrite the outcome that was already decided.
+  it('a source error that surfaces after stop() was requested still reports failed', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const src = source([], {
+      frames: () => ({
+        [Symbol.asyncIterator]: () => ({
+          next: async () => {
+            await gate;
+            throw new Error('device lost');
+          },
+        }),
+      }),
+    });
+    const h = compileReceiver(graph, info).start(src);
+    const collecting = h.collect().catch((e: unknown) => e);
+    await tick();
+    const stopping = h.stop();
+    release();
+    const r = await stopping;
+    expect(r.status).toBe('failed');
+    expect(r.error?.code).toBe('SourceFailed');
+    expect(((await collecting) as { code?: string }).code).toBe('SourceFailed');
+  });
+  it('a source that ended by itself still reports completed when stop() arrives while its iterator is closing', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const src = source([], {
+      frames: () => ({
+        [Symbol.asyncIterator]: () => ({
+          next: async () => ({ done: true, value: undefined }),
+          return: async () => {
+            await gate;
+            return { done: true, value: undefined };
+          },
+        }),
+      }),
+    });
+    const h = compileReceiver(graph, info).start(src);
+    const collecting = h.collect();
+    await tick();
+    const stopping = h.stop();
+    release();
+    expect((await stopping).status).toBe('completed');
+    expect((await collecting).result.status).toBe('completed');
+  });
+  it('a user abort that arrives while the source iterator is closing after a failure still reports failed', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const ctl = new AbortController();
+    const src = source([], {
+      frames: () => ({
+        [Symbol.asyncIterator]: () => ({
+          next: async () => {
+            throw new Error('device lost');
+          },
+          return: async () => {
+            await gate;
+            return { done: true, value: undefined };
+          },
+        }),
+      }),
+    });
+    const h = compileReceiver(graph, info).start(src, { signal: ctl.signal });
+    const collecting = h.collect().catch((e: unknown) => e);
+    await tick();
+    ctl.abort();
+    release();
+    expect((await h.result).status).toBe('failed');
+    await collecting;
+  });
 });
 
 describe('source access and backend choice', () => {
