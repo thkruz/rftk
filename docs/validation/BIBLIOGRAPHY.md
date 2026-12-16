@@ -782,10 +782,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.840-9 (08/2023)
 - Year: 2023
 - URL: https://www.itu.int/rec/R-REC-P.840/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Annex 1 sections 2 and 3, eq. (2)-(16): liquid water permittivity, K_L, cloud attenuation, log-normal statistic
-- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`
+  - 4.2.1 steps a to d and 4.2.2; supplement readme Tables 1 to 3: map grid layout, bilinear spatial and log10 p interpolation of L(p)
+- Rows: `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`, `ccdfMapValueP840`, `gridValueBilinearP1144`, `parseItuMapText`
 
 ## itu-r-p837-8
 
@@ -795,10 +796,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.837-8 (09/2025)
 - Year: 2025
 - URL: https://www.itu.int/rec/R-REC-P.837/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Annex 1 steps 1 to 8: rainfall rate exceeded for p% of an average year from monthly rainfall and temperature
-- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`
+  - Annex 1 step 3 and note 1; supplement readmes (MT_MonthII.TXT, R001.TXT): map layouts, bilinear interpolation of MT_ii and R_0.01
+- Rows: `rainRateMonthlyModelP837`, `rainRateExceededP837`, `monthlyRainfallMapValueP837`, `rainRate001MapValueP837`
 
 ## itu-r-p839-4
 
@@ -808,10 +810,11 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.839-4 (09/2013)
 - Year: 2013
 - URL: https://www.itu.int/rec/R-REC-P.839/en
-- Retrieved: 2026-12-16 (catalogue-entry)
+- Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - recommends 2: rain height = mean annual 0 C isotherm height + 0.36 km
-- Rows: `rainHeightKmP839`
+  - recommends 1 and interpolation paragraph; supplement readme (h0.txt): h0 map layout and bilinear interpolation on the four closest grid points
+- Rows: `rainHeightKmP839`, `isothermHeightKmP839`
 
 ## itu-r-s1528-1
 
