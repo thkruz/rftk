@@ -4,6 +4,7 @@ Scripts here produce expected values from SciPy (not from rftk) and write them t
 Run with `python -I validation/reference/<script>.py` in the pinned environment of `validation/README.md` (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; before 2026-12-14: SciPy 1.13.1, NumPy 1.26, same numbers; SciPy 1.12 with NumPy 2
 does not import). Regenerate and commit the JSON only when the script changes. The tests cite the script by name.
 
+- `matrix-e.py` -> `matrix-e-reference.json`: RBW skirt and sweep time (AN 150), trace OBW and ACPR (numpy, scipy.stats), phase-noise profile integrals and exact Gaussian-phase EVM (mpmath), Butterworth band-pass phase and delay (scipy zpk), mixer line sets (numpy.fft) and image rejection (time-domain simulation), FDM-FM and transponder relations (ITU Handbook FSS), relativistic Doppler (mpmath).
 - `filters.py` -> `filters-reference.json`: Butterworth band-pass |H|^2 (scipy.signal.butter analog zpk) and its
   numerically integrated equivalent noise bandwidth; ideal and finite-depth second-order notch (scipy.signal.freqs). Derivations: `docs/validation/filters-notes.md`.
 
@@ -15,3 +16,4 @@ The older closed-form benchmarks in `validation/benchmarks/` print values that a
 - modem-adc-p2.py: ADC SQNR, in-band share, clipped-Gaussian SDR by quadrature, SNR combination (mpmath).
 - modem-demod-filter-p2.py: time-domain pulse, ISI and Wiener-Hopf equaliser reference for demodFilterDistortion.
 - modem-precision-p3.py: 50 to 120 digit mpmath references for the QAM low-error-rate and RC/RRC near-singularity precision fixes.
+- `closed-form-a.py` -> `closed-form-a-reference.json`: independent references for the closed-form batch A (`test/closed-form-a.test.ts`): 60-digit Friis noise factors, noise rise, interference temperature, flux density, jammer-to-signal from separate one-way and echo link budgets with a root-found burn-through range, NumPy complex reflection and tanh lossy-line impedance and phasor powers, dB power sums, exact Reed-Solomon binomial tails (cross-checked with `scipy.stats.binom.sf`), a Monte Carlo constellation noise sigma, a simulated cubic IP3 versus compression, numerically solved T and Pi pads and a unitary coupler S matrix.

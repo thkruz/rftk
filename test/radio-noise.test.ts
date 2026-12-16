@@ -96,7 +96,7 @@ describe('P.372 man-made noise', () => {
     ['quiet-rural', 0.3, 68.55433211501766],
     ['quiet-rural', 1, 53.6],
     ['quiet-rural', 10, 25],
-    ['quiet-rural', 30, 11.354332115017654],
+    ['quiet-rural', 30, 11.354332115017653],
   ];
   it.each(table)('manMadeNoiseFigureDb: Fam = c - d log10 f, Table 1, %s at %d MHz', (environment, f, expected) => {
     near(manMadeNoiseFigureDb({ environment: environment as 'city', frequencyMhz: f }), expected);

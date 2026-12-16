@@ -3,6 +3,7 @@
  * Frequencies in Hz, powers in W (linear) unless the name carries a dB unit. Reference plane: the caller states
  * it; carrier, noise and interference must all be taken at the same plane.
  */
+import { BOLTZMANN_J_PER_K } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive } from '../core/validate';
 
 export interface SpectralBand {
@@ -68,4 +69,27 @@ export function carrierToNoisePlusInterference(params: { carrierW: number; noise
 export function carrierToNoisePlusInterferenceDb(params: { carrierW: number; noiseW: number; interferenceW?: readonly number[] }): number {
   requirePositive('carrierW', params.carrierW, 'W');
   return 10 * Math.log10(carrierToNoisePlusInterference(params));
+}
+
+/**
+ * Interference expressed as an equivalent noise temperature, K: Ti = P / (k B), the temperature of a thermal noise
+ * source that delivers the interference power `interferencePowerW` in the bandwidth `bandwidthHz` (flat power
+ * spectral density P/B, so Ti = (P/B)/k). Source: ITU-R P.372 section 1.2.1 eq. (2), pn = k T b, solved for T.
+ * Derivation: docs/validation/derivations.md#noise-temperature-rise.
+ */
+export function interferenceNoiseTemperatureK(params: { interferencePowerW: number; bandwidthHz: number }): number {
+  requireNonNegative('interferencePowerW', params.interferencePowerW, 'W');
+  requirePositive('bandwidthHz', params.bandwidthHz, 'Hz');
+  return params.interferencePowerW / (BOLTZMANN_J_PER_K * params.bandwidthHz);
+}
+
+/**
+ * Fractional increase of the system noise temperature caused by an interference source, Delta T / T = Ti / Tsys,
+ * dimensionless. The system temperature is the one without the interference. Both temperatures must be at the same
+ * plane. Any coordination threshold is a regulatory policy value and stays with the caller. Throws for Tsys <= 0 or Ti < 0.
+ */
+export function deltaTOverT(params: { interferenceTemperatureK: number; systemTemperatureK: number }): number {
+  requireNonNegative('interferenceTemperatureK', params.interferenceTemperatureK, 'K');
+  requirePositive('systemTemperatureK', params.systemTemperatureK, 'K');
+  return params.interferenceTemperatureK / params.systemTemperatureK;
 }

@@ -14,3 +14,10 @@ export const REFERENCE_TEMPERATURE_K = 290;
 
 /** Degrees to radians. */
 export const DEG_TO_RAD = Math.PI / 180;
+
+/**
+ * Temperature of the cosmic microwave background, K: 2.72548 (uncertainty 0.00057 K, 1 sigma).
+ * Source: D. J. Fixsen, "The Temperature of the Cosmic Microwave Background", The Astrophysical Journal 707 (2009) 916-920,
+ * abstract (arXiv:0911.1955): the combined result 2.72548 +/- 0.00057 K.
+ */
+export const CMB_TEMPERATURE_K = 2.72548;
