@@ -13,18 +13,18 @@ A defect with `inDomain` true blocks Verified.
 | Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
-| antenna | 39 | 0 | 0 | 4 | 0 | 0 | 43 |
+| antenna | 39 | 0 | 0 | 3 | 0 | 3 | 45 |
 | core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
 | filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
-| link | 54 | 0 | 0 | 3 | 0 | 0 | 57 |
+| link | 54 | 0 | 0 | 2 | 0 | 1 | 57 |
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
-| modem | 54 | 0 | 0 | 5 | 0 | 0 | 59 |
+| modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 54 | 0 | 0 | 11 | 0 | 0 | 65 |
-| **All** | 309 | 0 | 0 | 28 | 4 | 0 | 341 |
+| propagation | 54 | 0 | 0 | 11 | 0 | 1 | 66 |
+| **All** | 309 | 0 | 0 | 24 | 4 | 8 | 345 |
 
-313 rows cover exports of `src/index.ts`; 28 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+313 rows cover exports of `src/index.ts`; 32 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -127,9 +127,11 @@ definition. A row without the property has not been assessed. Setting it changes
 | `uniformLinearArrayLobeAnglesDeg` | Angles from the array axis of the full-strength (main and grating) lobes of a u… | deg | Verified | Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10; solution of the denominator zeros of eq. 10.4.11, Spring 2009… [staelin-6013] | 1 named (0 / 1 / 0) | a > 0, finite delta. | a 0.5 to 2 wavelengths, delta -2 to 1.3 rad. | 0 | abs 2e-3 deg against the grid scan; 1e-6 deg for … |
 | `uniformLinearArrayPowerPattern` | Array-factor power pattern of a uniform linear array of isotropic elements, rel… | dimensionless (1 at… | Verified | Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10, Spring 2009, 10.4.3 to 10.4.5, 10.4.11 divided by N^2 [staelin-6013] | 2 named (1 / 1 / 0) | N integer >= 1, a > 0, any finite phase step and angle; where sin(psi/2) is below 1e-12 t… | N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg. | 0 | abs 1e-10 against the phasor sum; first null belo… |
 | `uniformLinearArraySteeringPhaseRad` | Excitation phase step that steers a uniform linear array to a given angle off b… | rad | Verified | Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10, Spring 2009, 10.4.5, 10.4.14: sin(beta) = delta / (k a) [staelin-6013] | 1 named (0 / 1 / 0) | a > 0, scan -90 to 90 deg. | a = 0.5 lambda, scan 0, 10, 25, 40 and -33 deg. | 0 | abs 1e-9 deg |
-| ANT-ARRAY-01 (consumer request) | Mutual coupling and planar-array factor (the uniform linear array factor and gr… |  | Missing | Balanis ch. 6; Hansen, ch. 6 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
-| ANT-GAIN-02 | Gain from beamwidth, G ~ 41253 eta/(theta_az theta_el) and efficiency chain |  | Missing | Standard antenna relation; no export found. |  | n/a | none | 0 | n/a |
-| ANT-PAT-03 (consumer request) | Yagi-Uda pattern (the dipole pattern is implemented: dipoleFieldPattern) |  | Missing | Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus, ch. 10 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| ANT-ARRAY-01 (consumer request) | Planar (rectangular) array factor (the uniform linear array factor and grating … |  | Missing | Balanis ch. 6; Hansen, ch. 6 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| ANT-ARRAY-01-MC (consumer request) | Mutual coupling between array elements |  | Excluded | Balanis ch. 6; Hansen, ch. 6 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| ANT-GAIN-02 | Gain from beamwidth, G ~ 41253 eta/(theta_az theta_el) and efficiency chain |  | Excluded | Standard antenna relation; no export found. |  | n/a | none | 0 | n/a |
+| ANT-PAT-03 (consumer request) | Yagi-Uda pattern by pattern multiplication with caller-supplied element current… |  | Missing | Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus, ch. 10 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| ANT-PAT-03-MOM (consumer request) | Yagi-Uda element currents from a method-of-moments solve |  | Excluded | Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus, ch. 10 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | ANT-PAT-S672 | Satellite and earth-station patterns still missing: S.672-4 recommends 2 (multi… |  | Missing | Inventory ANT-PAT-02; I read F.699-6 and S.465/S.580., F.699-6 |  | n/a | none | 0 | n/a |
 
 ## core
@@ -279,7 +281,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `uplinkCarrierToNoiseDensityFromPfdDbHz` | Uplink C/N0 from flux density at the satellite, G/T and frequency | dB-Hz | Verified | ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002, R-HDB-42-2002, Section 2.3.3 and Annex AN2.1, e… [itu-handbook-fss-2002] | 2 named (1 / 1 / 0) | f > 0, finite inputs | 6 to 30 GHz | 0 | abs 0.08 dB against the print; abs 1e-10 dB again… |
 | NOISE-IP3-CASCADE | Cascaded input and output third-order intercept of several stages |  | Missing | Steer, Microwave and RF Design IV: Modules, section 7.2 Nonlinear Distortion of a Cascaded System |  | n/a | none | 0 | n/a |
 | RF-PASSIVE-SPARAM-01 | Scattering-parameter models of couplers, hybrids, splitters and lossy passive p… |  | Missing | Pozar, Microwave Engineering (not read); Steer III: Networks chapters 2 and 5 |  | n/a | none | 0 | n/a |
-| XPDR-OP-01 (consumer request) | Output power share of carriers of unequal input power in a saturating transpond… |  | Missing | Maral & Bousquet transponder chapter; Saleh 1981 (rftk amplifier) |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| XPDR-OP-01 (consumer request) | Output power share of carriers of unequal input power in a saturating transpond… |  | Excluded | Maral & Bousquet transponder chapter; Saleh 1981 (rftk amplifier) |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 
 ## mixers
 
@@ -357,9 +359,10 @@ definition. A row without the property has not been assessed. Setting it changes
 | `symbolRateFromOccupiedBandwidthHz` | Rs = B/(1 + a) | Hz | Verified | ETSI EN 302 307-1 V1.4.1 (2014-11) clause 5.6 Baseband shaping (PDF page 35), read 2026-12-14; inverse of Rs (1 + a) derived in d… | 1 named (1 / 0 / 0) | B > 0, roll-off 0 to 1 | Roll-off 0, 0.35, 1; B 5 to 37.125 MHz. | 0 | 1e-3 Hz absolute |
 | MODEM-FM-01 (consumer request) | Single-tone FM demodulator improvement above threshold and AM and SSB demodulat… |  | Missing | Taub & Schilling; Couch (FM threshold, Carson bandwidth, improvement 3 beta^2 (beta + 1)) |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | RFTK-MODEM-BER-01-MISSING-3 | Uncoded SER of APSK rings (DVB-S2 16APSK, 32APSK) |  | Missing | DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate), EN 302 307-1 … |  | n/a | none | 0 | n/a |
+| RFTK-MODEM-BER-01-MISSING-3-SIM | Simulated (Monte Carlo) uncoded SER of APSK rings |  | Excluded | DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate), EN 302 307-1 … |  | n/a | none | 0 | n/a |
 | RFTK-MODEM-MODCOD-01-MISSING-2 | QEF thresholds for short frames, S2X MODCODs |  | Missing | ETSI EN 302 307-1 V1.4.1 (2014-11) section 6 (short frame +0.2 to 0.3 dB, no per-MODCOD figures); ETSI EN 302 307-2 Table 20a/b f… |  | n/a | none | 0 | n/a |
-| RFTK-MODEM-PER-01-MISSING-4 | Packet/frame error rate as function of Es/N0 near the threshold |  | Missing | None authoritative: EN 302 307-1 only gives the one point PER = 1e-7. TR 102 376 (guidelines) and the LDPC literature give curves. |  | n/a | none | 0 | n/a |
-| RFTK-MODEM-PULSE-01-MISSING-5 | Practical FIR RRC with finite span, DVB-S2 roll-off set |  | Missing | ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (0.35, 0.25, 0.20), EN 302 307-1 V1.4.1, sec. 5.6 |  | n/a | none | 0 | n/a |
+| RFTK-MODEM-PER-01-MISSING-4 | Packet/frame error rate as function of Es/N0 near the threshold |  | Excluded | None authoritative: EN 302 307-1 only gives the one point PER = 1e-7. TR 102 376 (guidelines) and the LDPC literature give curves. |  | n/a | none | 0 | n/a |
+| RFTK-MODEM-PULSE-01-MISSING-5 | Practical FIR RRC with finite span, DVB-S2 roll-off set |  | Excluded | ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.6 (0.35, 0.25, 0.20), EN 302 307-1 V1.4.1, sec. 5.6 |  | n/a | none | 0 | n/a |
 
 ## oscillator
 
@@ -437,7 +440,8 @@ definition. A row without the property has not been assessed. Setting it changes
 | PROP-DOPPLER-02 (consumer request) | TDOA / FDOA forward model for two-satellite geolocation |  | Missing | Ho & Chan, IEEE Trans. Signal Processing 1993 (TDOA/FDOA); Torrieri, IEEE Trans. AES 1984; Stein 1981 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-GAS-MISS-01 | Gas attenuation for negative apparent elevation |  | Missing | P.676-13 Annex 1 2.2.2, P.676-13, Annex 1 |  | throws for elevation<0 | none | 0 | n/a |
 | PROP-GAS-MISS-02 | Statistical gas attenuation for % time |  | Missing | P.676-13 Annex 2 section 2; P.2145 maps, P.676-13, Annex 2 |  | n/a | none | 0 | n/a |
-| PROP-HF-02 (consumer request) | HF sky-wave basic transmission loss, MUF, D-layer absorption; ground-wave loss |  | Missing | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| PROP-HF-02 (consumer request) | HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368) |  | Missing | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| PROP-HF-02-P533 (consumer request) | Full ITU-R P.533 HF circuit prediction method (large ITU program) |  | Excluded | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-MISS-DIFF | Terrain diffraction |  | Missing | P.526-16 sections 4-5; P.1812, P.452, P.526-16, sections |  | n/a | none | 0 | n/a |
 | PROP-RAIN-03 (consumer request) | Instantaneous rain-cell path factor: 1/(1 + L_G/(35 exp(-0.015 R))) |  | Missing | The 35 exp(-0.015 R0.01) form is the terrestrial reduction factor of ITU-R P.530 (sec 2.4.1, R0.01 as input); P.618-14 step 5 use… |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-RAIN-04 (consumer request) | Rain statistics map lookup: R0.01 (P.837-8 maps), 0 C isotherm height h_0 (P.83… |  | Missing | ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity), P.837-7 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |

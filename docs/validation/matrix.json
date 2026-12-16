@@ -12789,7 +12789,7 @@
       "id": "ANT-ARRAY-01",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Mutual coupling and planar-array factor (the uniform linear array factor and grating lobes are implemented)",
+      "quantity": "Planar (rectangular) array factor (the uniform linear array factor and grating lobes are implemented)",
       "units": null,
       "source": {
         "publication": "Balanis ch. 6; Hansen",
@@ -12804,7 +12804,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Mutual coupling needs an electromagnetic solve; the planar rectangular array factor has no readable printed source in the library."
+        "Mutual coupling split off as ANT-ARRAY-01-MC (Excluded, owner decision 2026-12-16). The planar rectangular array factor is an analytical submodel and stays eligible; the library has no readable printed source for it yet (Balanis ch. 6 is the target)."
       ],
       "deps": [],
       "auditRows": [
@@ -12820,6 +12820,42 @@
       "consumerRequested": true
     },
     {
+      "id": "ANT-ARRAY-01-MC",
+      "kind": "missing",
+      "area": "antenna",
+      "quantity": "Mutual coupling between array elements",
+      "units": null,
+      "source": {
+        "publication": "Balanis ch. 6; Hansen",
+        "revision": "",
+        "section": "ch. 6",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "proposal": "(excluded) mutual coupling",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "SR phased array uses scan loss only."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or solvers): mutual coupling needs an electromagnetic solve.",
+      "ownerDecisionDate": "2026-12-16"
+    },
+    {
       "id": "ANT-GAIN-02",
       "kind": "missing",
       "area": "antenna",
@@ -12831,32 +12867,34 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Deferred (2026-12-16): the physics is ambiguous and no single published relation is accepted. Candidates: G = 4 pi eta/(theta_az theta_el) with beamwidths in radians (41253 eta/(theta_az theta_el) in degrees, the Kraus and Balanis form), the 26000/(theta_az theta_el) rule of thumb, the 72815/(theta1^2 + theta2^2) form, and the 70 lambda/D dish beamwidth of TP 8347 rule 7. They differ by several dB for the same beamwidths. Choose one with an owner decision, or implement the exact D = 4 pi/Omega_A from a pattern."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. Use the aperture and efficiency gain functions."
       ],
       "deps": [],
       "auditRows": [
         "ANT-GAIN-02"
       ],
-      "proposal": "(absent from the audited files)",
+      "proposal": "(excluded) gain from beamwidth",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
         "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: no function. rftk computes antenna gain from aperture and efficiency. Gain from beamwidth has no single accepted relation: the constants 41253 (4 pi in square degrees), 26000, 72815 (over theta1^2 + theta2^2) and the 70 lambda/D dish beamwidth differ by several dB for the same beamwidths.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "ANT-PAT-03",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Yagi-Uda pattern (the dipole pattern is implemented: dipoleFieldPattern)",
+      "quantity": "Yagi-Uda pattern by pattern multiplication with caller-supplied element currents (the dipole pattern is implemented: dipoleFieldPattern)",
       "units": null,
       "source": {
         "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
@@ -12871,7 +12909,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Yagi pattern needs element currents from a method-of-moments solve (no closed form); options: pattern multiplication with caller-supplied currents via uniformLinearArrayPowerPattern, or defer. See the batch D result."
+        "The method-of-moments current solve is split off as ANT-PAT-03-MOM (Excluded, owner decision 2026-12-16). Pattern multiplication of element patterns with caller-supplied currents (uniformLinearArrayPowerPattern) stays eligible."
       ],
       "deps": [],
       "auditRows": [
@@ -12885,6 +12923,42 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "ANT-PAT-03-MOM",
+      "kind": "missing",
+      "area": "antenna",
+      "quantity": "Yagi-Uda element currents from a method-of-moments solve",
+      "units": null,
+      "source": {
+        "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
+        "revision": "",
+        "section": "ch. 10",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-03"
+      ],
+      "proposal": "(excluded) Yagi element-current solve",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Spot check (python -I): at 45 deg from the element axis the Hertzian pattern sin(t) gives -3.01 dB, the half-wave dipole -4.04 dB: SR is 1.03 dB high. SR floors sin t at 0.03 (-30.5 dB) whereas the true null is unbounded. Yagi parabola is the dish main-lobe approximation reused without a Yagi source."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or solvers): Yagi element currents need a method-of-moments solve with no closed form.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "ANT-PAT-S672",
@@ -13648,14 +13722,14 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Equal and unequal carrier levels by flux or EIRP bookkeeping (transponderEqualCarrierLevelDb, transponderCarrierLevelDb) and IM spreading exist. The output share of unequal carriers is ambiguous (proportional to input power versus small-signal suppression by the stronger carrier); options listed in the result file, no choice made."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. transponderEqualCarrierLevelDb and transponderCarrierLevelDb stay as they are."
       ],
       "deps": [],
       "auditRows": [
@@ -13668,7 +13742,9 @@
         "Share-by-input-power and uniform IM spread over the transponder bandwidth are modelling assumptions with no source cited in the file. The 10 dB carrier-count threshold is policy."
       ],
       "defects": [],
-      "consumerRequested": true
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision: the output share of unequal carriers in a saturated amplifier needs an amplifier model (input-power share versus small-signal suppression by the stronger carrier are both defensible), which is outside rftk. Existing carrier-level and IM exports are unchanged.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "MIX-SPUR-01",
@@ -13756,7 +13832,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Derive or simulate. Not needed for the Table 13 thresholds, which are coded."
+        "Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16). Closed-form or analytical bound SER/BER of 16APSK and 32APSK rings stays eligible; not needed for the Table 13 thresholds, which are coded."
       ],
       "deps": [],
       "auditRows": [
@@ -13769,6 +13845,41 @@
         "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
       ],
       "defects": []
+    },
+    {
+      "id": "RFTK-MODEM-BER-01-MISSING-3-SIM",
+      "kind": "missing",
+      "area": "modem",
+      "quantity": "Simulated (Monte Carlo) uncoded SER of APSK rings",
+      "units": null,
+      "source": {
+        "publication": "DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "sec. 5.4.3",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "proposal": "[not exported] simulated APSK SER",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
+      ],
+      "defects": [],
+      "exclusionReason": "Owner decision: simulated BER is excluded; only closed-form BER stays eligible (row RFTK-MODEM-BER-01-MISSING-3).",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "RFTK-MODEM-MODCOD-01-MISSING-2",
@@ -13815,14 +13926,14 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Either tabulate published BER-FER curves per MODCOD (TR 102 376 figures) or classify the waterfall as Simulation policy."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
@@ -13834,7 +13945,9 @@
       "limitations": [
         "a consuming simulator MODEM-PER-01 anchors an interpolated table at the threshold; the slope has no cited source in rftk."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: a coded error-rate waterfall comes from simulation (EN 302 307-1 gives only the one point PER = 1e-7); no analytical source.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "RFTK-MODEM-PULSE-01-MISSING-5",
@@ -13848,14 +13961,14 @@
         "section": "sec. 5.6",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Out of scope for analytical formulas; note only."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
@@ -13867,7 +13980,9 @@
       "limitations": [
         "rftk accepts roll-off 0 to 1."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: finite-span RRC waveform generation is waveform simulation, outside rftk analytical scope.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-CLOUD-01",
@@ -14002,7 +14117,7 @@
       "id": "PROP-HF-02",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "HF sky-wave basic transmission loss, MUF, D-layer absorption; ground-wave loss",
+      "quantity": "HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368)",
       "units": null,
       "source": {
         "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
@@ -14017,7 +14132,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement from P.533/P.368 with their published test software outputs."
+        "The complete P.533 method is split off as PROP-HF-02-P533 (Excluded, owner decision 2026-12-16). Analytical pieces with a printed equation stay eligible; implement them with ionospheric inputs as caller parameters and check against the Recommendation text."
       ],
       "deps": [],
       "auditRows": [
@@ -14031,6 +14146,42 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "PROP-HF-02-P533",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Full ITU-R P.533 HF circuit prediction method (large ITU program)",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
+        "revision": "P.533-14",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "proposal": "(excluded) complete P.533 method",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Ham module needs this to be physically grounded; today everything is authored."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or large programs): the complete P.533 method is a large ITU program with ionospheric coefficient maps.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-MISS-DIFF",
@@ -14051,7 +14202,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Out of scope of a consuming simulator needs so far; flagged for completeness. Delta-Bullington docx downloaded but not read."
+        "Owner decision 2026-12-16: preserve the existing smooth-Earth calculation (smoothEarth*) and its tests exactly. Delta-Bullington and the other analytical P.526 parts (knife edge, Bullington) stay eligible and stay Missing."
       ],
       "deps": [],
       "auditRows": [
