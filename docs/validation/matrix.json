@@ -14068,7 +14068,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Needs P.2145 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT)."
+        "Needs P.2145-0 climate maps (also sheet P.2145 CLIMATIC_MAPS_GAS_ATT) and the P.676-13 Annex 2 section 2 statistical method, which is not implemented.",
+        "Map side prepared: ccdfMapValueP840 (generic over any CCDF map set) and gridValueBilinearP1144 already give steps b, c, g and h of P.2145-0 section 2.1. Open: the height scaling of steps d to f (equations printed as images in the PDF, with per-variable scale-height maps and the Z_ground map from the P.2145-0 supplement) and the P.1511 site height; the P_, RHO_, T_, V_ annual and monthly maps are nested ZIPs of the supplement, 14 archives of about 160 MB."
       ],
       "deps": [],
       "auditRows": [

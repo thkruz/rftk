@@ -71,7 +71,8 @@ describe.skipIf(!dir)('P.837-8 from the full maps (RFTK_ITU_P837_DIR)', () => {
     );
     for (const s of fx.sites) {
       expect(Math.abs(rainRate001MapValueP837(r, s.lat, s.lon) - s.rp001), `row ${s.sheetRow}`).toBeLessThan(NOTE1_MM_PER_H);
-      s.mt.forEach((e, m) => expect(Math.abs(monthlyRainfallMapValueP837(mt[m] as ItuMapGrid, s.lat, s.lon) - e)).toBeLessThan(TOL_MT));
+      for (const [m, e] of s.mt.entries())
+        expect(Math.abs(monthlyRainfallMapValueP837(mt[m] as ItuMapGrid, s.lat, s.lon) - e)).toBeLessThan(TOL_MT);
     }
   });
 });
