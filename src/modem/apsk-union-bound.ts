@@ -47,15 +47,18 @@ export function dvbs2ApskPoints(params: { family: '16APSK' | '32APSK'; ringRatio
   let energy = 0;
   let total = 0;
   for (let ring = 0; ring < counts.length; ring++) {
-    energy += counts[ring] * radii[ring] ** 2;
-    total += counts[ring];
+    const n = counts[ring] as number;
+    energy += n * (radii[ring] as number) ** 2;
+    total += n;
   }
   const scale = 1 / Math.sqrt(energy / total);
   const pts: ConstellationPoint[] = [];
   for (let ring = 0; ring < counts.length; ring++) {
-    for (let k = 0; k < counts[ring]; k++) {
-      const a = phases[ring] + (2 * Math.PI * k) / counts[ring];
-      pts.push({ i: scale * radii[ring] * Math.cos(a), q: scale * radii[ring] * Math.sin(a) });
+    const n = counts[ring] as number;
+    const radius = scale * (radii[ring] as number);
+    for (let k = 0; k < n; k++) {
+      const a = (phases[ring] as number) + (2 * Math.PI * k) / n;
+      pts.push({ i: radius * Math.cos(a), q: radius * Math.sin(a) });
     }
   }
   return pts;
@@ -83,10 +86,10 @@ export function constellationUnionBoundSymbolErrorRate(params: { points: Constel
   // Q(d / (2 sigma)), sigma^2 = 1 / (2 Es/N0) for unit mean energy, so the argument is d_unit sqrt(Es/N0 / 2).
   const k = Math.sqrt(esN0 / (2 * energy));
   let sum = 0;
-  for (let a = 0; a < points.length; a++) {
-    for (let b = 0; b < points.length; b++) {
+  for (const [a, pa] of points.entries()) {
+    for (const [b, pb] of points.entries()) {
       if (a === b) continue;
-      const d = Math.hypot(points[a].i - points[b].i, points[a].q - points[b].q);
+      const d = Math.hypot(pa.i - pb.i, pa.q - pb.q);
       if (d === 0) throw new RftkDomainError(`constellation points ${a} and ${b} coincide`);
       sum += qFunction(d * k);
     }

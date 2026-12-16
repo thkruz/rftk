@@ -36,8 +36,8 @@ describe('APSK union bound (batch AN1)', () => {
       const pts = rf.dvbs2ApskPoints({ family: c.family as '16APSK' | '32APSK', ringRatios: c.ratios as number[] });
       expect(pts.length, c.name).toBe(c.points.length);
       pts.forEach((p, n) => {
-        expect(Math.abs(p.i - c.points[n][0]), c.name).toBeLessThan(1e-14);
-        expect(Math.abs(p.q - c.points[n][1]), c.name).toBeLessThan(1e-14);
+        expect(Math.abs(p.i - (c.points[n] as [number, number])[0]), c.name).toBeLessThan(1e-14);
+        expect(Math.abs(p.q - (c.points[n] as [number, number])[1]), c.name).toBeLessThan(1e-14);
       });
     }
   });

@@ -30,10 +30,10 @@ const t3: Record<number, number[]> = {
   3: [1, 1, 1, 1],
 };
 for (const [rp, v] of Object.entries(t1)) {
-  for (let i = 0; i < 4; i++) printed.push([Number(rp), 1, [3, 5, 7, 9][i], v[i]]);
+  for (let i = 0; i < 4; i++) printed.push([Number(rp), 1, [3, 5, 7, 9][i] as number, v[i] as number]);
 }
 for (const [rp, v] of Object.entries(t3)) {
-  for (let i = 0; i < 4; i++) printed.push([Number(rp), 3, [3, 5, 7, 9][i], v[i]]);
+  for (let i = 0; i < 4; i++) printed.push([Number(rp), 3, [3, 5, 7, 9][i] as number, v[i] as number]);
 }
 
 describe('Chebyshev type I (batch AN1)', () => {
