@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-50 entries.
+52 entries.
 
 ## rapp-1991
 
@@ -149,8 +149,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
+  - section 2.1.4.3, eq. (22): antenna noise temperature as the gain-weighted integral of brightness temperature
+  - section 2.1.4.4, eq. (23): system noise temperature through an attenuating section; about 7 K per 0.1 dB
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `antennaTemperatureFromRegionsK`, `antennaTemperatureAtReceiverInputK`
 
 ## itu-r-p525-4
 
@@ -259,7 +261,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - section 1.2.1, eq. (2) and text beneath: external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations
-- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`
+  - section 1.2.3, eq. (9): Ta = T0 fa, effective antenna temperature from external noise factor
+  - Part 4 (4.1), eqs. (13) and (14): median galactic noise figure Fam = 52 - 23 log f up to about 100 MHz; frequency scaling of galactic brightness with exponent -2.75 and the worked 19.7 K example
+  - Part 6.1.1, eq. (15), Table 1: outdoor man-made noise Fam = c - d log f, constants for city, residential, rural, quiet rural, 0.3 to 250 MHz
+- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `externalNoiseFigureDbToTemperatureK`, `externalNoiseTemperatureKToFigureDb`, `galacticNoiseFigureDb`, `galacticBrightnessTemperatureK`, `manMadeNoiseFigureDb`
 
 ## itu-r-p453-14
 
@@ -301,7 +306,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`
+  - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`
 
 ## itu-r-p676-13
 
@@ -730,4 +736,31 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
 - Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
 - Rows: `ebN0Db`
+
+## itu-r-p372-18
+
+- Title: Recommendation ITU-R P.372-18, Radio noise
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.372-18 (09/2026)
+- Year: 2026
+- URL: https://www.itu.int/rec/R-REC-P.372/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, not in the library); sky brightness with 2.73 K background
+- Rows: none cite this entry by refId
+
+## mit-ocw-6661-staelin
+
+- Title: Receivers, Antennas, and Signals (6.661), Lecture 9, Receiving Properties of Antennas
+- Type: online-reference
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare, Spring 2003
+- Year: 2003
+- URL: https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Lecture 9, antenna temperature and small thermal sources: kT_A = (1/2) integral A I dOmega, I = 2kT/lambda^2, T_AS = G0 Tb_S Omega_S/(4 pi), flux density in jansky
+- Rows: `brightnessTemperatureToFluxDensityJy`, `sourceAntennaTemperatureK`
 

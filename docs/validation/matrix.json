@@ -7289,9 +7289,7 @@
         "value": "abs 1e-10 / rel 1e-12.",
         "justification": "abs 1e-10 / rel 1e-12."
       },
-      "gaps": [
-        "Add Tmr from surface temperature (eq. 70) as an export; the P.618 section number should be pinned in the docstring."
-      ],
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "NOISE-SKY-01"
@@ -7299,7 +7297,7 @@
       "mathematicalDomain": "A >= 0 dB, mean radiating temperature >= 0 K, background >= 0 K. P.618 fixes the background at 2.7 K; this function takes it as an argument.",
       "testedDomain": "A = 0 dB (returns the background), 3 dB, 10 dB at Tm 260 K, 30 dB and 400 dB (tends to Tm); negative attenuation and NaN throw",
       "limitations": [
-        "Tmr from surface temperature (eq. 70) is not exported."
+        "Tmr from surface temperature (eq. 70) is exported separately as meanRadiatingTemperatureK."
       ],
       "defects": []
     },
@@ -13158,35 +13156,620 @@
       "defects": []
     },
     {
-      "id": "ANT-TEMP-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Antenna noise temperature at aperture (sky, spillover, ground) and transfer through feed loss to the LNA plane",
-      "units": null,
+      "id": "externalNoiseFigureDbToTemperatureK",
+      "kind": "export",
+      "export": "externalNoiseFigureDbToTemperatureK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "External noise figure Fa to effective antenna temperature, Ta = T0 10^(Fa/10)",
+      "units": "K",
       "source": {
-        "publication": "Inventory ANT-TEMP-01 / NOISE-SYS-01; only skyNoiseTemperatureK and passiveLossNoiseTemperatureK exist, no plane-transfer function.",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.3, eq. (9)",
+        "equation": "(9): fa = Ta/T0",
+        "refId": "itu-r-p372-16"
       },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. P.618-14 eq. 70 Tmr from surface temperature is also absent."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "externalNoiseFigureDbToTemperatureK: Ta = 290 10^(Fa/10), eq. (9)",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "P.372 external noise factor and temperature"
+          ]
+        }
       ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-GAL-01",
+        "NOISE-MANMADE-02"
+      ],
+      "mathematicalDomain": "any finite Fa in dB (Ta > 0)",
+      "testedDomain": "Fa = -41.9, 0, 6 and 98 dB; NaN throws",
+      "limitations": [
+        "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
+        "T0 = 290 K as printed in section 1.2.1."
+      ],
+      "defects": []
+    },
+    {
+      "id": "externalNoiseTemperatureKToFigureDb",
+      "kind": "export",
+      "export": "externalNoiseTemperatureKToFigureDb",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective antenna temperature to external noise figure, Fa = 10 log10(Ta/T0)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.3, eq. (9)",
+        "equation": "(9): fa = Ta/T0",
+        "refId": "itu-r-p372-16"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "externalNoiseTemperatureKToFigureDb: Fa = 10 log10(Ta/290), eq. (9)",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "P.372 external noise factor and temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-GAL-01",
+        "NOISE-MANMADE-02"
+      ],
+      "mathematicalDomain": "Ta > 0 K",
+      "testedDomain": "Ta = 290 K and 1154 K; 0 K and NaN throw",
+      "limitations": [
+        "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants."
+      ],
+      "defects": []
+    },
+    {
+      "id": "galacticNoiseFigureDb",
+      "kind": "export",
+      "export": "galacticNoiseFigureDb",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Median galactic noise figure, Fam = 52 - 23 log10 f (f in MHz)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Part 4 (section 4.1), eq. (13); Table 1 curve E",
+        "equation": "(13): Fam = 52 - 23 log f",
+        "refId": "itu-r-p372-16"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "galacticNoiseFigureDb: Fam = 52 - 23 log10 f, eq. (13): 1 MHz 52, 10 MHz 29, 30 MHz, 100 MHz 6 dB",
+          "class": "published",
+          "origin": "Eq. (13) and Table 1 curve E (c = 52.0, d = 23.0) as printed; values from validation/reference/radio-noise-p372.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P.372 galactic noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "galacticNoiseFigureDb: above 100 MHz, at or below 0 and NaN throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract and the printed range \"up to about 100 MHz\".",
+          "independent": true,
+          "describe": [
+            "P.372 galactic noise"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-GAL-01"
+      ],
+      "mathematicalDomain": "0 < f <= 100 MHz (printed: \"up to about 100 MHz\"; no lower bound is printed)",
+      "testedDomain": "0.01, 1, 10, 30 and 100 MHz; 0, negative, 100.0001 and NaN throw",
+      "limitations": [
+        "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
+        "The throw at 100 MHz makes \"about 100 MHz\" exact. Above 100 MHz the Recommendation gives curve E of Fig. 3 (not tabulated) and the scaling of eq. (14), exported as galacticBrightnessTemperatureK.",
+        "The galactic curve is the all-sky average; the minimum (3 dB lower, pole) and maximum (Fig. 3 dashed) are not modelled. Decile deviation 2 dB is not modelled.",
+        "Not applicable below the ionospheric critical frequency foF2 (ionospheric shielding), which the caller must judge."
+      ],
+      "defects": []
+    },
+    {
+      "id": "galacticBrightnessTemperatureK",
+      "kind": "export",
+      "export": "galacticBrightnessTemperatureK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Galactic background brightness temperature scaled in frequency, Tb(fi) = Tb(f0) (fi/f0)^-2.75 + T_cosmic",
+      "units": "K",
+      "source": {
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Part 4 (section 4.1), eq. (14) and its worked example (200 K at 408 MHz to 1 GHz gives 19.7 K)",
+        "equation": "(14): Tb(fi) = Tb(f0)(fi/f0)^-2.75 + 2.7",
+        "refId": "itu-r-p372-16"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "galacticBrightnessTemperatureK: P.372-16 printed example, 200 K at 408 MHz to 1 GHz gives 19.7 K (printed to 0.1 K)",
+          "class": "published",
+          "origin": "Printed worked example in P.372-16 Part 4, 19.7 K to 0.1 K.",
+          "independent": true,
+          "describe": [
+            "P.372 galactic noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "galacticBrightnessTemperatureK: eq. (14) to 1 GHz, 5 GHz and 150 MHz, and f = f0 returns reference plus background",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "P.372 galactic noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "galacticBrightnessTemperatureK: non-positive frequencies and negative temperatures throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P.372 galactic noise"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "printed example: abs 0.05 K; mpmath cases: rel 1e-12",
+        "justification": "the printed example is rounded to 0.1 K, so half a unit of the last printed digit; the other cases are float64 closed forms against 50-digit values"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-GAL-01"
+      ],
+      "mathematicalDomain": "any positive frequencies, reference temperature >= 0 K above background; the exponent -2.75 is fixed as printed",
+      "testedDomain": "408 MHz to 1 GHz, 5 GHz and 150 MHz; f = f0; invalid inputs throw",
+      "limitations": [
+        "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
+        "The Recommendation says the exponent varies with frequency and sky position, so the result is approximate and no accuracy is claimed beyond the printed equation.",
+        "The 408 MHz sky map (Figs 11a to 11d) is not in rftk; the caller supplies Tb(f0). The map is in K above 2.7 K, so pass the value above background; the background (2.7 K printed) is a parameter and is not a rftk constant."
+      ],
+      "defects": []
+    },
+    {
+      "id": "manMadeNoiseFigureDb",
+      "kind": "export",
+      "export": "manMadeNoiseFigureDb",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Median outdoor man-made noise figure, Fam = c - d log10 f (f in MHz), city, residential, rural, quiet rural",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R P.372-16, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Part 6.1.1, eq. (15) and Table 1",
+        "equation": "(15): Fam = c - d log f",
+        "refId": "itu-r-p372-16"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "manMadeNoiseFigureDb: Fam = c - d log10 f, Table 1, %s at %d MHz",
+          "class": "published",
+          "origin": "Table 1 constants as printed (city 76.8/27.7, residential 72.5/27.7, rural 67.2/27.7, quiet rural 53.6/28.6); values from validation/reference/radio-noise-p372.py (mpmath).",
+          "independent": true,
+          "describe": [
+            "P.372 man-made noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "manMadeNoiseFigureDb: outside 0.3 to 250 MHz, NaN and an unknown environment throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract and the printed range.",
+          "independent": true,
+          "describe": [
+            "P.372 man-made noise"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-MANMADE-02"
+      ],
+      "mathematicalDomain": "0.3 to 250 MHz (printed for curves A to C; also applied to D)",
+      "testedDomain": "0.3, 1, 10, 100 and 250 MHz in all four categories; 0.29 and 250.1 MHz, NaN and an unknown category throw",
+      "limitations": [
+        "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
+        "The text restricts curve D (quiet rural) to the range drawn in Fig. 39, which could not be read as text; the 0.3 to 250 MHz range is applied to it too. The quiet-rural result below the 0 dB axis (for example -3.6 dB at 100 MHz) is as printed.",
+        "Table 2 (decile deviations in time and location) and the combination rules of Part 7 are not implemented.",
+        "Indoor man-made noise (Table 3) and single-carrier noise are not covered: the Recommendation gives only two measured frequencies.",
+        "Reference antenna: short vertical lossless grounded monopole (Fig. 39 title)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "meanRadiatingTemperatureK",
+      "kind": "export",
+      "export": "meanRadiatingTemperatureK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Atmospheric mean radiating temperature from surface temperature, Tmr = 37.34 + 0.81 Ts",
+      "units": "K",
+      "source": {
+        "publication": "ITU-R P.618-14, Propagation data and prediction methods required for the design of Earth-space telecommunication systems",
+        "revision": "P.618-14 (08/2023)",
+        "section": "Section 3 Noise temperature, eq. (70)",
+        "equation": "(70): Tmr = 37.34 + 0.81 Ts",
+        "refId": "itu-r-p618-14"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "meanRadiatingTemperatureK: Tmr = 37.34 + 0.81 Ts, eq. (70)",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "P.618-14 mean radiating temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "meanRadiatingTemperatureK: zero, negative and NaN surface temperature throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "P.618-14 mean radiating temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a two-term linear form evaluated in float64; the expected values are exact decimals typed from the printed equation"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-SKY-03"
+      ],
+      "mathematicalDomain": "Ts > 0 K; printed for clear and cloudy weather",
+      "testedDomain": "Ts = 1, 250, 273.15, 288.15 and 300 K; 0, negative and NaN throw",
+      "limitations": [
+        "P.618-14 prints no worked example of eq. (70); the values are from the printed equation.",
+        "The printed fall-back, Tmr = 275 K \"in the absence of local data\", is a caller choice and is not built in.",
+        "ITU-R P.372-18 eqs (10) to (13) instead derive Tmr from frequency-dependent coefficients (data file Tmr_approx.txt, not in the library) plus surface pressure and water-vapour density, and use 275 K for rain. That method is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "brightnessTemperatureToFluxDensityJy",
+      "kind": "export",
+      "export": "brightnessTemperatureToFluxDensityJy",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Flux density of a uniform thermal source from its brightness temperature, S = 2 k Tb Omega / lambda^2",
+      "units": "Jy",
+      "source": {
+        "publication": "Staelin, Receivers, Antennas, and Signals (MIT OCW 6.661, Spring 2003), Lecture 9, thermal radiation intensity and source flux density",
+        "revision": "Lecture 9",
+        "section": "Receiving properties of antennas: I = 2kT/lambda^2; S = integral of I over the source solid angle",
+        "equation": null,
+        "refId": "mit-ocw-6661-staelin",
+        "sourceException": "Staelin prints I = 2kT/lambda^2 and T_AS = G0 Tb_S Omega_S/4pi on lecture slides without equation numbers; derived in noise-environment-notes.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/noise-environment-notes.md#solar-flux-to-antenna-temperature"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "brightnessTemperatureToFluxDensityJy: S = 2 k Tb Omega / lambda^2 in Jy, against mpmath",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "sourceAntennaTemperatureK with brightnessTemperatureToFluxDensityJy equals Tb Omega G / (4 pi) (Staelin, Lecture 9)",
+          "class": "analytical",
+          "origin": "Closed-form consistency with the published limit T_AS = G0 Tb_S Omega_S / (4 pi) of the same lecture, evaluated in validation/reference/radio-noise-p372.py.",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "source temperature functions: negative flux, temperature, solid angle or non-positive frequency throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 (rel 1e-7 where the solid angle is typed to 8 digits)",
+        "justification": "float64 closed form against 50-digit values; one test types the solid angle to 8 digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-SUN-01"
+      ],
+      "mathematicalDomain": "Rayleigh-Jeans regime (h f << k Tb), unpolarised uniform source, Omega >= 0, f > 0",
+      "testedDomain": "10 GHz solar disc at 1e4 K, 1 GHz and 1e-6 sr; negative values and f = 0 throw",
+      "limitations": [
+        "The lecture slides print the relations without equation numbers; the formula is a short derivation, kept in docs/validation/noise-environment-notes.md.",
+        "No source data (Sun or Moon brightness temperature and solid angle) is built in: P.372-16 Part 4 gives only \"about 10^6 K at 50 to 200 MHz, at least 10^4 K at 10 GHz\" for the quiet Sun and 140 K (new) to 280 K (full) for the Moon above 1 GHz; those are caller inputs."
+      ],
+      "defects": []
+    },
+    {
+      "id": "sourceAntennaTemperatureK",
+      "kind": "export",
+      "export": "sourceAntennaTemperatureK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Antenna temperature from a small source of flux density S, Ta = S Ae / (2 k) = S lambda^2 G / (8 pi k)",
+      "units": "K",
+      "source": {
+        "publication": "Staelin, Receivers, Antennas, and Signals (MIT OCW 6.661, Spring 2003), Lecture 9, definition of antenna temperature; ITU Handbook on Satellite Communications (FSS), 3rd ed., eq. (22)",
+        "revision": "Lecture 9; R-HDB-42-2002",
+        "section": "Lecture 9 definition of TA; Handbook section 2.1.4.3",
+        "equation": null,
+        "refId": "mit-ocw-6661-staelin",
+        "sourceException": "Staelin prints I = 2kT/lambda^2 and T_AS = G0 Tb_S Omega_S/4pi on lecture slides without equation numbers; derived in noise-environment-notes.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/noise-environment-notes.md#solar-flux-to-antenna-temperature"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "sourceAntennaTemperatureK: Ta = S Ae / (2 k), Ae = G lambda^2 / (4 pi), against mpmath",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "sourceAntennaTemperatureK with brightnessTemperatureToFluxDensityJy equals Tb Omega G / (4 pi) (Staelin, Lecture 9)",
+          "class": "analytical",
+          "origin": "Closed-form consistency with the published limit T_AS = G0 Tb_S Omega_S / (4 pi) of the same lecture, evaluated in validation/reference/radio-noise-p372.py.",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "source temperature functions: negative flux, temperature, solid angle or non-positive frequency throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "Solar and lunar antenna temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "NOISE-SUN-01"
+      ],
+      "mathematicalDomain": "small source (G constant over the source), one polarisation, S >= 0, f > 0, any finite gain in dBi",
+      "testedDomain": "1 Jy to 1e6 Jy, 0 to 50 dBi, 1 to 12 GHz; negative flux, NaN gain and f = 0 throw",
+      "limitations": [
+        "The unpolarised source gives half its flux to a single-polarisation antenna (factor 1/2). A dual-polarisation receiver adding both channels sees twice this per channel sum; the caller decides.",
+        "The result is the temperature rise at the aperture before feed loss; pass it through antennaTemperatureAtReceiverInputK.",
+        "The gain at the source direction is the caller input; a source off boresight needs the pattern gain there, and a source larger than the beam needs antennaTemperatureFromRegionsK (not this function)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "antennaTemperatureFromRegionsK",
+      "kind": "export",
+      "export": "antennaTemperatureFromRegionsK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Antenna noise temperature at the aperture as a gain-weighted sum over sky, ground and spillover regions, TA = sum f_i T_i",
+      "units": "K",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed., R-HDB-42-2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.1.4.3 Noise temperature of an antenna, eq. (22)",
+        "equation": "(22): TA = (1/4pi) integral g(Omega) T(Omega) dOmega",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "antennaTemperatureFromRegionsK: TA = sum f_i T_i, Handbook eq. (22) discretised",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "Antenna noise temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "antennaTemperatureFromRegionsK: a single region with fraction 1 returns its temperature; fractions above 1, empty list and bad values throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "Antenna noise temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "closed form evaluated in float64 (pow, log10: about 10 ulp) against 50-digit mpmath values; no empirical allowance"
+      },
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "ANT-TEMP-01"
       ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "mathematicalDomain": "each fraction in [0,1], sum of fractions <= 1 (+1e-9), brightness >= 0 K; temperature uniform inside each region",
+      "testedDomain": "one three-region case (sky 20 K, ground 290 K, cosmic 3 K); single region; invalid inputs throw",
       "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
+        "The integral of eq. (22) is replaced by a sum over caller-defined regions. The gain-weighted fractions come from the caller (from a pattern, for example S.465 or F.1245 integrated over the region); rftk does not integrate a pattern here.",
+        "The fractions sum to the radiation efficiency; the ohmic remainder belongs to the feed-loss stage.",
+        "Test is a hand-checkable weighted sum, so only the discretisation is validated, not the integration of a pattern."
+      ],
+      "defects": []
+    },
+    {
+      "id": "antennaTemperatureAtReceiverInputK",
+      "kind": "export",
+      "export": "antennaTemperatureAtReceiverInputK",
+      "module": "src/link/radio-noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Antenna noise temperature at the receiver (LNA) input through a feed loss, T = TA / a + Tp (1 - 1/a)",
+      "units": "K",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed., R-HDB-42-2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.1.4.4 Noise temperature of a receiving system, eq. (23) with TR removed",
+        "equation": "(23): TSR = TR + Ta (1 - 1/a) + TA/a",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "antennaTemperatureAtReceiverInputK: T = TA/a + Tp (1 - 1/a), Handbook eq. (23) without TR",
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-noise-p372.py (mpmath, 50 digits, written from the printed equations, not from rftk).",
+          "independent": true,
+          "describe": [
+            "Antenna noise temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "antennaTemperatureAtReceiverInputK: the Handbook states a 0.1 dB feed adds \"about 7 K\" (printed rounded; 6.6 K computed)",
+          "class": "published",
+          "origin": "Handbook section 2.1.4.4 prints about 7 K per 0.1 dB of loss at 290 K.",
+          "independent": true,
+          "describe": [
+            "Antenna noise temperature"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-noise.test.ts",
+          "testName": "antennaTemperatureAtReceiverInputK: negative loss or temperature and NaN throw",
+          "class": "analytical",
+          "origin": "Domain edges stated by the function contract.",
+          "independent": true,
+          "describe": [
+            "Antenna noise temperature"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12; printed 'about 7 K': abs 0.5 K",
+        "justification": "float64 closed form against 50-digit values; the printed 7 K is a rounded statement, 6.60 K computed"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-TEMP-01"
+      ],
+      "mathematicalDomain": "loss >= 0 dB, antenna and physical temperature >= 0 K",
+      "testedDomain": "0, 0.1, 0.5, 1 and 3 dB, 270 and 290 K; invalid inputs throw",
+      "limitations": [
+        "Same relation as skyNoiseTemperatureK (P.618-14 eq. 69, absorbing slab) and passiveLossNoiseTemperatureK; this function names the antenna-to-LNA transfer and cites the Handbook. The test is independent of both.",
+        "Handbook eq. (24), the transfer to the antenna output, is not implemented; the receiver term is added with systemNoiseTemperatureK."
       ],
       "defects": []
     },
@@ -13698,74 +14281,6 @@
       "consumerRequested": true
     },
     {
-      "id": "NOISE-GAL-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Galactic noise temperature",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.372-16 (galactic noise; clause cited by SR is sec 5 Fig 2, not checked here)",
-        "revision": "P.372-16",
-        "section": "clause cited",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement P.372 galactic noise with its stated frequency range, and a test against the Recommendation curve values."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-GAL-01"
-      ],
-      "proposal": "noise/p372",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR applies the formula at all frequencies (also GHz) without a domain check. Spot check (python -I): f = 100 MHz gives Fa = 6 dB, T = 1154 K; at 12 GHz Fa = -41.9 dB, 0.02 K (negligible, so the extrapolation does no harm in practice). Whether 52/23 are the right P.372-16 coefficients and range is not verified here."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "NOISE-MANMADE-02",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Man-made noise by environment",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.372-16 man-made noise",
-        "revision": "P.372-16",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement P.372 man-made noise categories."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-MANMADE-02"
-      ],
-      "proposal": "noise/p372",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Ham receive model needs it; SR uses authored rise."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "NOISE-NF-CASCADE",
       "kind": "missing",
       "area": "link",
@@ -13828,74 +14343,6 @@
       "testedDomain": "no (not in rftk)",
       "limitations": [
         "Floors of 1e-9 K inside noiseRiseDb are numerical guards."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "NOISE-SKY-03",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Mean radiating temperature from surface temperature",
-      "units": null,
-      "source": {
-        "publication": "ITU-R P.618-14 sec 3 / P.372 (T_mr as a function of surface temperature; confirm clause)",
-        "revision": "P.618-14",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement the T_mr estimate and test against the ITU text example."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-SKY-03"
-      ],
-      "proposal": "noise",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR uses 275 K for every site and season."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "NOISE-SUN-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Sun and moon noise temperature",
-      "units": null,
-      "source": {
-        "publication": "Kraus, Radio Astronomy; ITU-R P.372 (solar noise); T = S lambda^2 eta / (8 pi k) form",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement solar and lunar antenna temperature from flux density and beam coupling."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-SUN-01"
-      ],
-      "proposal": "noise/astro",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR authors the peak rise; no flux-based calculation exists in either."
       ],
       "defects": [],
       "consumerRequested": true

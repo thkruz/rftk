@@ -12,6 +12,13 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- `src/link/radio-noise.ts`, new exports for external radio noise (matrix rows NOISE-GAL-01, NOISE-MANMADE-02, NOISE-SKY-03,
+  NOISE-SUN-01, ANT-TEMP-01): `externalNoiseFigureDbToTemperatureK`, `externalNoiseTemperatureKToFigureDb` (P.372 eq. 9),
+  `galacticNoiseFigureDb` (eq. 13, up to 100 MHz), `galacticBrightnessTemperatureK` (eq. 14, background temperature is a
+  parameter), `manMadeNoiseFigureDb` and the `ManMadeNoiseEnvironment` type (eq. 15, Table 1), `meanRadiatingTemperatureK`
+  (P.618-14 eq. 70), `brightnessTemperatureToFluxDensityJy` and `sourceAntennaTemperatureK` (Sun, Moon and radio
+  sources from flux density and gain), `antennaTemperatureFromRegionsK` and the `AntennaNoiseRegion` type (Handbook eq. 22),
+  `antennaTemperatureAtReceiverInputK` (Handbook eq. 23).
 - Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
   (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
   physical model, as opposed to the implementation, has been checked against measurements. Rows without it are unchanged.

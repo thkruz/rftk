@@ -10,6 +10,7 @@ export * from './filters/butterworth';
 export * from './instruments/spectrum-analyzer';
 export * from './link/interference';
 export * from './link/noise';
+export * from './link/radio-noise';
 export * from './link/transponder';
 export * from './mixers/frequency-plan';
 export * from './modem/adc';
