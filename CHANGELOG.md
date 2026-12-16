@@ -12,6 +12,12 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- Instruments: `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz` (near-Gaussian RBW shape and sweep time; alpha and k are parameters), `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`.
+- Oscillator: `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2` (tabulated multi-segment profile, exact integral), `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb` (Gaussian phase beyond small angle).
+- Filters: `butterworthBandpassPhaseRad`, `butterworthBandpassGroupDelayS`.
+- Mixers: `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`.
+- Modem: `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`.
+- Link: `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`.
 - Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
   (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
   physical model, as opposed to the implementation, has been checked against measurements. Rows without it are unchanged.

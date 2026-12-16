@@ -41,7 +41,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.1, eq. (11)-(12): L(f) = S_phi/2 = phi_peak^2/(4 BW) = P_SSB/Pc
   - section 2.1, eq. (13): the small-angle condition (integrated PM noise well below 0.01 rad^2)
 - Notes: Text extractable. Year 2007 as recorded in the matrix revision field.
-- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseResidualJitterRad2`
+- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseResidualJitterRad2`, `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2`, `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
 
 ## nist-1840-howe-2002
 
@@ -144,13 +144,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: 3rd edition, R-HDB-42-2002
 - Year: 2002
 - URL: https://www.itu.int/pub/R-HDB-42-2002
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
+  - section 4.1.1.1, eqs. (1), (2), (3), (5), (6), (7): FDM-FM S/N from C/N, loading factor, peak deviation; conventional FM threshold at C/N = 10 dB
+  - section 4.1.1.2, eq. (8): Carson bandwidth 2 (peak deviation + f2) for one SCPC-FM channel
+  - section 2.3.3, eqs. (27), (28), (30): uplink C/N0 from flux density, G/T and the isotropic aperture 10 log(lambda^2/4 pi); -37.0 dB(m^2) at 6 GHz, -44.37 dB(m^2) at 14 GHz
+  - section 2.3.4.5, eqs. (36) to (39): carrier flux density and EIRP from saturation, back-off and the number or levels of carriers
+  - Annex 2, AN2.1 (INTELSAT VI): worked uplink: SFD -67.1 dBW/m^2, input back-off 11.0 dB, G/T -9.2 dB/K, C/T -124.3 dBW/K, 10 log b 78.1 dB-Hz, C/N 26.2 dB
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`
 
 ## itu-r-p525-4
 
@@ -359,8 +364,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4-3, pp. 4-3.3 to 4-3.4, eq. [9], [11]: free-space loss
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
+  - section 2-6, Doppler: one-way f_D = V f / c; two-way f_D = 2 V f / c; 67 Hz per m/s at 10 GHz
+  - mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz): IF = RF - LO; a 9.5 GHz input also reaches 2.5 GHz as 2 LO - RF
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`
 
 ## keysight-an150
 
@@ -376,8 +383,12 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 5, p. 77: NF = measured noise - 10 log(RBW/1) - kTB(1 Hz) (unnumbered); displayed average noise level
   - chapter 5, p. 84: noise power bandwidth of near-Gaussian filters 1.05 to 1.13 times the 3 dB width; log-detected noise reads 2.5 dB low
   - chapter 6: dynamic range, third-order distortion and TOI
+  - chapter 2, sweep time: ST = k Span / RBW^2, k in the 2 to 3 range for near-Gaussian synchronously tuned filters; ST ~ k Span / (RBW VBW) when VBW < RBW; text read from the 15 Feb 2015 print (the 2026 print was not checked for page changes)
+  - chapter 3, digital filters: H(f) = -3.01 dB x (f / (RBW / 2))^alpha, alpha 2 (Gaussian) or 2.12, 60 dB / 3 dB selectivity 4.1:1, 3 kHz filter 24.1 dB down at 4 kHz (2015 print)
+  - chapter 5, noise: input and internal noise add to raise the displayed noise by 3 dB (2015 print)
+  - chapter 6, adjacent channel power: ACP is the relative difference between main and adjacent channel power (2015 print)
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `noiseDensityFromReadingDbmPerHz`
+- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 
@@ -474,7 +485,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (downloaded)
 - Locations used:
   - Notes: exact low-pass to band-pass substitution Omega = (f^2 - f0^2)/(B f), applied to the Butterworth prototype |H|^2 = 1/(1 + Omega^2n)
-- Rows: `bandpassEdges`, `bandpassFromEdges`, `butterworthBandpassAttenuationDb`, `butterworthBandpassPowerRatio`, `prepareButterworthBandpass`
+- Rows: `bandpassEdges`, `bandpassFromEdges`, `butterworthBandpassAttenuationDb`, `butterworthBandpassPowerRatio`, `prepareButterworthBandpass`, `butterworthBandpassPhaseRad`, `butterworthBandpassGroupDelayS`
 
 ## scipy-signal-1.15.1
 

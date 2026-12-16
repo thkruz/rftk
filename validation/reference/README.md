@@ -4,6 +4,7 @@ Scripts here produce expected values from SciPy (not from rftk) and write them t
 Run with `python -I validation/reference/<script>.py` in the pinned environment of `validation/README.md` (SciPy 1.15.1, NumPy 2.2.6, mpmath 1.3.0; before 2026-12-14: SciPy 1.13.1, NumPy 1.26, same numbers; SciPy 1.12 with NumPy 2
 does not import). Regenerate and commit the JSON only when the script changes. The tests cite the script by name.
 
+- `matrix-e.py` -> `matrix-e-reference.json`: RBW skirt and sweep time (AN 150), trace OBW and ACPR (numpy, scipy.stats), phase-noise profile integrals and exact Gaussian-phase EVM (mpmath), Butterworth band-pass phase and delay (scipy zpk), mixer line sets (numpy.fft) and image rejection (time-domain simulation), FDM-FM and transponder relations (ITU Handbook FSS), relativistic Doppler (mpmath).
 - `filters.py` -> `filters-reference.json`: Butterworth band-pass |H|^2 (scipy.signal.butter analog zpk) and its
   numerically integrated equivalent noise bandwidth; ideal and finite-depth second-order notch (scipy.signal.freqs). Derivations: `docs/validation/filters-notes.md`.
 
