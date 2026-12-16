@@ -21,10 +21,10 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 11 | 0 | 0 | 0 | 0 | 1 | 12 |
 | modem | 82 | 0 | 0 | 0 | 0 | 3 | 85 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 144 | 2 | 0 | 2 | 0 | 4 | 152 |
-| **All** | 480 | 2 | 0 | 4 | 4 | 12 | 502 |
+| propagation | 144 | 2 | 0 | 3 | 0 | 4 | 153 |
+| **All** | 480 | 2 | 0 | 5 | 4 | 12 | 503 |
 
-486 rows cover exports of `src/index.ts`; 16 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+486 rows cover exports of `src/index.ts`; 17 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -603,6 +603,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `waterVapourStatisticalAttenuationP676Annex2` | Water vapour slant-path attenuation exceeded for p % of the time: K_V at the me… | dB | Verified | ITU-R P.676-13, P.676-13, Annex 2 section 2.3 Slant path statistical water vapour gaseous attenuation prediction method, eq 40 an… [itu-r-p676-13] | 5 named (2 / 3 / 0) | 1 to 350 GHz, 5 to 90 degrees, V_s(p) >= 0 kg/m2; the Part 2 coefficients are used as pub… | ValEx: 154 rows, 14.5 to 94 GHz, V_s(p) 1.2 to 76 kg/m2; reference: 72 frequencies across… | 0 | rel 1e-13 |
 | PROP-DOPPLER-02-b (consumer request) | TDOA/FDOA geolocation estimator, accuracy grading and confidence-region scaling |  | Excluded | Ho & Chan, IEEE Trans. Signal Processing 1993; Torrieri, IEEE Trans. AES 1984; Stein 1981 |  | no rftk domain (estimation is not in rftk) | no (not in rftk) | 0 | n/a |
 | PROP-GAS-MISS-03 | Weibull approximation of statistical water vapour attenuation |  | Missing | ITU-R P.676-13, P.676-13, Annex 2 section 2.4 Weibull approximation to the slant path statistical water vapour gaseous attenuatio… |  | n/a | none | 0 | n/a |
+| PROP-HF-02-b | P.533-14 sky-wave field-strength assembly: E_w and L_b (equations 17, 18 and 28… |  | Missing | Recommendation ITU-R P.533-14, P.533-14, 5.2, 17, 18, 28 |  | n/a | none | 0 | n/a |
 | PROP-HF-02-c | Ground-wave field strength, full numerical propagation solver |  | Excluded | Recommendation ITU-R P.368-10, Ground-wave propagation curves for frequencies between 10 kHz and 30 MHz, P.368-10, Annex (computa… |  | no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-HF-02-P533 (consumer request) | Full ITU-R P.533 HF circuit prediction method (large ITU program) |  | Excluded | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-MISS-DIFF-b | Remaining P.526-16 section 4.4 selection steps: stretched-string identification… |  | Missing | Recommendation ITU-R P.526-16, Propagation by diffraction, P.526-16, 4.4 (equation 44) |  | n/a | none | 0 | n/a |

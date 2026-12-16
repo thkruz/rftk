@@ -16471,6 +16471,39 @@
       "limitations": []
     },
     {
+      "id": "PROP-HF-02-b",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "P.533-14 sky-wave field-strength assembly: E_w and L_b (equations 17, 18 and 28) with L_h (Table 2) and L_z",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14",
+        "revision": "P.533-14",
+        "section": "5.2",
+        "equation": "17, 18, 28"
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Done: F2 mirror height (14 to 16), absorption (20, 21, 23), higher-order scaling (7, 8), above-the-MUF loss (24 to 26) and ground-reflection loss (27), all Verified.",
+        "Not done: the field-strength assembly that combines them, E_w and L_b (equations 17, 18 and 28). It needs the L_h values of Table 2 and L_z = 8.72 dB as parameters or tables.",
+        "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "proposal": "propagation/hf field-strength assembly; L_h and L_z as caller parameters or printed tables",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
+    },
+    {
       "id": "PROP-HF-02-c",
       "kind": "missing",
       "area": "propagation",
