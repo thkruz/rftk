@@ -173,6 +173,93 @@ describe('run lifecycle', () => {
   });
 });
 
+describe('source access and backend choice', () => {
+  it('an explicitly chosen backend is used for the probe and for the run, whatever else is registered', async () => {
+    registerBackend({
+      id: 'native',
+      available: true,
+      capabilities: { ...TS_CAPABILITIES, id: 'native' },
+      impl: {},
+    });
+    const rx = compileReceiver(graph, info, { backend: 'ts' });
+    const { result } = await rx.run(source([{ start: 0n, n: 4 }]));
+    expect(result.status).toBe('completed');
+    expect(result.provenance.backend.id).toBe('ts');
+  });
+  it('a run stopped before it was iterated never opens the source', async () => {
+    let opened = 0;
+    const src = source([], {
+      frames: () => {
+        opened++;
+        return (async function* () {})();
+      },
+    });
+    const h = compileReceiver(graph, info).start(src);
+    await h.stop();
+    for await (const _ of h) throw new Error('no output expected');
+    expect(opened).toBe(0);
+  });
+  it('an abort that arrives while a frame is processed stops the run before the next frame is fetched', async () => {
+    const ctl = new AbortController();
+    let fetched = 0;
+    const src = source([], {
+      frames: () =>
+        (async function* () {
+          fetched++;
+          const f = frame({ start: 0n, n: 2 }); // no spectrum yet
+          const data = f.data;
+          yield Object.defineProperty({ ...f }, 'data', {
+            get: () => {
+              ctl.abort(); // the user cancels while this frame is being consumed
+              return data;
+            },
+          });
+          fetched++;
+          yield frame({ start: 2n, n: 4 });
+        })(),
+    });
+    const { result } = await compileReceiver(graph, info).start(src, { signal: ctl.signal }).collect();
+    expect(result.status).toBe('aborted');
+    expect(fetched).toBe(1);
+    expect(result.counters.framesIn).toBe(1n);
+  });
+  it('stopping while the next frame is awaited closes the source iterator exactly once', async () => {
+    let returns = 0;
+    let wake!: () => void;
+    const src = source([], {
+      frames: (signal) => ({
+        [Symbol.asyncIterator]: () => {
+          let k = 0;
+          return {
+            next: async () => {
+              if (k++ === 0) return { done: false as const, value: frame({ start: 0n, n: 4 }) };
+              await new Promise<void>((r) => {
+                wake = r;
+                signal?.addEventListener('abort', () => r());
+              });
+              return { done: true as const, value: undefined };
+            },
+            return: async () => {
+              returns++;
+              wake?.();
+              return { done: true as const, value: undefined };
+            },
+          };
+        },
+      }),
+    });
+    const h = compileReceiver(graph, info).start(src);
+    const it = h[Symbol.asyncIterator]();
+    expect((await it.next()).done).toBe(false);
+    const pending = it.next(); // resumes the generator: it now waits for the source
+    await tick();
+    const r = await h.stop();
+    expect((await pending).done).toBe(true);
+    expect(r.status).toBe('stopped');
+    expect(returns).toBe(1);
+  });
+});
+
 describe('provenance and manifest inputs', () => {
   it("the run's stream info takes the source label when it has one and keeps the receiver's otherwise", async () => {
     const rxInfo: IqStreamInfo = { format: 'cf32', sampleRateHz: 1000, centerFrequencyHz: 100 };
