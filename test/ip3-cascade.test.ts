@@ -5,65 +5,60 @@ import { cascadeThirdOrderInterceptCoherent, cascadeThirdOrderInterceptIncoheren
 interface Case {
   stages: [number, number][];
   gainDb: number;
-  organizedIip3Dbm: number;
-  organizedOip3Dbm: number;
-  unorganizedIip3Dbm: number;
-  unorganizedOip3Dbm: number;
+  coherentIip3Dbm: number;
+  coherentOip3Dbm: number;
+  incoherentIip3Dbm: number;
+  incoherentOip3Dbm: number;
 }
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/ip3-cascade-reference.json', import.meta.url), 'utf8')) as {
   cases: Case[];
-  example: Record<string, number | number[][]>;
 };
-const toStages = (c: Case) => c.stages.map(([gainDb, oip3Dbm]) => ({ gainDb, oip3Dbm }));
+const toStages = (c: Case) => c.stages.map(([gainDb, iip3Dbm]) => ({ gainDb, iip3Dbm }));
 // 60-digit mpmath against double precision: a few ulp in the linear sums, 10 log10 of them below 1e-12 dB.
 const DIGITS = 11;
 
-describe('cascaded third-order intercept (Steer, Modules, section 7.2)', () => {
-  it('cascadeThirdOrderInterceptCoherent matches the input-referred 60-digit eq. 7.2.13 within 1e-11 dB', () => {
+describe('cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)', () => {
+  it('cascadeThirdOrderInterceptCoherent matches the 60-digit linear reciprocal sum within 1e-11 dB', () => {
     for (const c of ref.cases) {
       const r = cascadeThirdOrderInterceptCoherent(toStages(c));
-      expect(r.oip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.organizedOip3Dbm, DIGITS);
-      expect(r.iip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.organizedIip3Dbm, DIGITS);
+      expect(r.iip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.coherentIip3Dbm, DIGITS);
+      expect(r.oip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.coherentOip3Dbm, DIGITS);
       expect(r.gainDb).toBeCloseTo(c.gainDb, DIGITS);
     }
   });
-  it('cascadeThirdOrderInterceptIncoherent matches the input-referred 60-digit eq. 7.2.16 within 1e-11 dB', () => {
+  it('cascadeThirdOrderInterceptIncoherent matches the 60-digit reciprocal root-sum-square within 1e-11 dB', () => {
     for (const c of ref.cases) {
       const r = cascadeThirdOrderInterceptIncoherent(toStages(c));
-      expect(r.oip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.unorganizedOip3Dbm, DIGITS);
-      expect(r.iip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.unorganizedIip3Dbm, DIGITS);
+      expect(r.iip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.incoherentIip3Dbm, DIGITS);
+      expect(r.oip3Dbm, JSON.stringify(c.stages)).toBeCloseTo(c.incoherentOip3Dbm, DIGITS);
     }
   });
-  it('reproduces the printed Steer Example 7.2.3 (5772 mW organized, 9091 mW unorganized)', () => {
+  it('regression: stage IIP3 0 and 10 dBm with 10 dB first-stage gain gives -3.010300 dBm coherent and -1.505150 dBm incoherent', () => {
     const stages = [
-      { gainDb: 20, oip3Dbm: 30 },
-      { gainDb: 20, oip3Dbm: 40 },
+      { gainDb: 10, iip3Dbm: 0 },
+      { gainDb: 10, iip3Dbm: 10 },
     ];
-    const co = cascadeThirdOrderInterceptCoherent(stages);
-    const inc = cascadeThirdOrderInterceptIncoherent(stages);
-    // The book rounds to 4 significant digits (mW) and 3 digits (dBm).
-    expect(Math.abs(10 ** (co.oip3Dbm / 10) - 5772)).toBeLessThan(0.5);
-    expect(Math.abs(co.oip3Dbm - 37.6)).toBeLessThan(0.05);
-    expect(Math.abs(10 ** (inc.oip3Dbm / 10) - 9091)).toBeLessThan(0.5);
-    expect(Math.abs(inc.oip3Dbm - 39.6)).toBeLessThan(0.05);
+    // Printed to six decimals: tolerance half a unit in the last place.
+    expect(Math.abs(cascadeThirdOrderInterceptCoherent(stages).iip3Dbm - -3.0103)).toBeLessThan(5e-7);
+    expect(Math.abs(cascadeThirdOrderInterceptIncoherent(stages).iip3Dbm - -1.50515)).toBeLessThan(5e-7);
   });
   it('a single stage returns its own intercept in both models and the coherent result is never above the incoherent one', () => {
-    const one = [{ gainDb: 15, oip3Dbm: 25 }];
+    const one = [{ gainDb: 15, iip3Dbm: 10 }];
     for (const f of [cascadeThirdOrderInterceptCoherent, cascadeThirdOrderInterceptIncoherent]) {
-      expect(f(one).oip3Dbm).toBeCloseTo(25, 12);
       expect(f(one).iip3Dbm).toBeCloseTo(10, 12);
+      expect(f(one).oip3Dbm).toBeCloseTo(25, 12);
     }
     for (const c of ref.cases) {
-      expect(cascadeThirdOrderInterceptCoherent(toStages(c)).oip3Dbm).toBeLessThanOrEqual(
-        cascadeThirdOrderInterceptIncoherent(toStages(c)).oip3Dbm + 1e-12,
+      expect(cascadeThirdOrderInterceptCoherent(toStages(c)).iip3Dbm).toBeLessThanOrEqual(
+        cascadeThirdOrderInterceptIncoherent(toStages(c)).iip3Dbm + 1e-12,
       );
     }
   });
   it('rejects an empty cascade and non-finite stage values', () => {
     for (const f of [cascadeThirdOrderInterceptCoherent, cascadeThirdOrderInterceptIncoherent]) {
       expect(() => f([])).toThrow(RftkDomainError);
-      expect(() => f([{ gainDb: Number.NaN, oip3Dbm: 10 }])).toThrow(RftkDomainError);
-      expect(() => f([{ gainDb: 10, oip3Dbm: Number.POSITIVE_INFINITY }])).toThrow(RftkDomainError);
+      expect(() => f([{ gainDb: Number.NaN, iip3Dbm: 10 }])).toThrow(RftkDomainError);
+      expect(() => f([{ gainDb: 10, iip3Dbm: Number.POSITIVE_INFINITY }])).toThrow(RftkDomainError);
     }
   });
 });

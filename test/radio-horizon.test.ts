@@ -4,7 +4,6 @@ import { effectiveEarthRadiusM, maxLineOfSightDistanceM, RftkDomainError, radioH
 
 const ref = JSON.parse(readFileSync(new URL('../validation/reference/radio-horizon-reference.json', import.meta.url), 'utf8')) as {
   cases: { k: number; heightM: number; effectiveRadiusM: number; horizonM: number; tangentM: number; relBound: number }[];
-  rule: { heightFt: number; printedMiles: number; exactMiles: number }[];
   los: { k: number; h1M: number; h2M: number; dMaxM: number }[];
 };
 const relErr = (a: number, b: number): number => (a === b ? 0 : Math.abs(a - b) / Math.abs(b));
@@ -34,13 +33,6 @@ describe('radio horizon (effective Earth radius)', () => {
       // sqrt(1 + x) - 1 <= x / 2 with x = h / (2 R_e), so the printed form is low by at most h / (4 R_e) relative.
       expect(relErr(d, c.tangentM), JSON.stringify(c)).toBeLessThanOrEqual(c.relBound * (1 + 1e-9));
       expect(d).toBeLessThanOrEqual(c.tangentM);
-    }
-  });
-  it('reproduces the printed rule d = sqrt(2 h) miles (h in feet) for k = 4/3 within its rounding of 2.0006 to 2', () => {
-    for (const r of ref.rule) {
-      const d = radioHorizonDistanceM({ antennaHeightM: r.heightFt * 0.3048, effectiveEarthRadiusFactor: 4 / 3 }) / 1609.344;
-      expect(relErr(d, r.printedMiles), String(r.heightFt)).toBeLessThan(3e-4);
-      expect(relErr(d, r.exactMiles), String(r.heightFt)).toBeLessThan(TIGHT);
     }
   });
   it('maxLineOfSightDistanceM is the sum of the two horizon distances (60-digit reference, 1e-12 relative)', () => {

@@ -1,70 +1,68 @@
 /**
- * Cascaded third-order intercept point (IP3) of several stages, in two named models.
- * Source: M. Steer, Microwave and RF Design IV: Modules, section 7.2 "Nonlinear Distortion of a Cascaded System",
- * subsections "Organized Cascade Intercept Method" (eqs. 7.2.10 to 7.2.13) and "Unorganized Cascade Intercept Method"
- * (eqs. 7.2.14 to 7.2.16).
+ * Cascaded third-order intercept point of several stages, in two named models.
+ * Source: Agilent Technologies, R. VanDyke, "Practical Intercept Measurements and Cascaded Intermod Equations" (2007),
+ * page 2, "Cascaded Intermod Equations": the coherent equation (intermods in phase, a worst case) is a linear
+ * reciprocal sum of stage input intercepts referred to the cascade input, and the non-coherent equation (intermods out
+ * of phase) is a reciprocal root-sum-square of the same terms.
  *
- * Both are approximations of the combined third-order distortion of the stages (the book calls the first a good estimate
- * and says it is often far too conservative). Neither is exact: the true result depends on the phase of the distortion
- * products, which the stage intercept points do not carry. The caller chooses the model.
+ * Both are approximations: the true result depends on the phase of the distortion products, which the stage intercept
+ * points do not carry. The caller chooses the model. Assumptions printed with the equations: matched stages, no
+ * frequency dependence, gain independent of level, no reverse intermods, two-port lineup.
  */
 import { RftkDomainError, requireFinite } from '../core/validate';
 
 export interface InterceptStage {
   /** Linear (small-signal) power gain of the stage, dB; a passive loss is negative. */
   gainDb: number;
-  /** Output third-order intercept point of the stage alone, dBm. */
-  oip3Dbm: number;
+  /** Input third-order intercept point of the stage alone (ITOI in the source), dBm. */
+  iip3Dbm: number;
 }
 
 export interface CascadeIntercept {
   /** Total small-signal gain of the cascade, dB. */
   gainDb: number;
-  /** Output third-order intercept point of the cascade, dBm. */
-  oip3Dbm: number;
-  /** Input third-order intercept point of the cascade, dBm (OIP3 minus total gain). */
+  /** Input third-order intercept point of the cascade, dBm. */
   iip3Dbm: number;
+  /** Output third-order intercept point of the cascade, dBm (input intercept plus total gain). */
+  oip3Dbm: number;
 }
 
 /**
- * Sum over stages of w(g_after_i x oip3_i) where g_after_i is the linear gain of every stage after stage i, which refers
- * each stage's OIP3 to the cascade output (eq. 7.2.12 and 7.2.15). `exponent` is -1/2 (coherent) or -1 (incoherent).
+ * Sum over stages of (G_1 ... G_(i-1) / IIP3_i)^p with powers in mW: p = 1 (coherent) or 2 (incoherent). The cascade
+ * input intercept is then sum^(-1/p).
  */
-function cascade(stages: readonly InterceptStage[], exponent: number): CascadeIntercept {
+function cascade(stages: readonly InterceptStage[], p: 1 | 2): CascadeIntercept {
   if (stages.length === 0) throw new RftkDomainError('cascade needs at least one stage');
   for (const s of stages) {
     requireFinite('gainDb', s.gainDb);
-    requireFinite('oip3Dbm', s.oip3Dbm);
+    requireFinite('iip3Dbm', s.iip3Dbm);
   }
   let sum = 0;
-  let gainAfter = 1;
-  for (let i = stages.length - 1; i >= 0; i--) {
-    const s = stages[i] as InterceptStage;
-    // OIP3 in mW, referred to the cascade output.
-    sum += (gainAfter * 10 ** (s.oip3Dbm / 10)) ** exponent;
-    gainAfter *= 10 ** (s.gainDb / 10);
+  let gainBefore = 1;
+  for (const s of stages) {
+    // 1 / (ITOI_i / (G_1 ... G_(i-1))), mW^-1
+    sum += (gainBefore / 10 ** (s.iip3Dbm / 10)) ** p;
+    gainBefore *= 10 ** (s.gainDb / 10);
   }
-  const oip3Dbm = (10 / exponent) * Math.log10(sum);
-  const gainDb = 10 * Math.log10(gainAfter);
-  return { gainDb, oip3Dbm, iip3Dbm: oip3Dbm - gainDb };
+  const iip3Dbm = (-10 / p) * Math.log10(sum);
+  const gainDb = 10 * Math.log10(gainBefore);
+  return { gainDb, iip3Dbm, oip3Dbm: iip3Dbm + gainDb };
 }
 
 /**
- * Coherent (worst-case, "organized") cascade intercept: the third-order products of the stages add in phase as voltages.
- * (OIP3_T)^(-1/2) = (G_m ... G_2 OIP3_1)^(-1/2) + ... + (G_m OIP3_(m-1))^(-1/2) + (OIP3_m)^(-1/2), powers in mW, gains
- * linear (Steer, Microwave and RF Design IV: Modules, section 7.2, eq. 7.2.12). Stages are listed from the input.
- * Gives the lowest intercept of the two models.
+ * Coherent cascade intercept (worst case, intermods in phase): 1/ITOI = 1/ITOI_1 + 1/(ITOI_2/G_1) + ... +
+ * 1/(ITOI_n/(G_1 G_2 ... G_(n-1))), powers in mW, gains linear (Agilent, VanDyke 2007, p. 2). Stages are listed from the
+ * input. Gives the lowest intercept of the two models.
  */
 export function cascadeThirdOrderInterceptCoherent(stages: readonly InterceptStage[]): CascadeIntercept {
-  return cascade(stages, -0.5);
+  return cascade(stages, 1);
 }
 
 /**
- * Incoherent (random-phase, "unorganized") cascade intercept: the distortion contributions of the stages are combined
- * without regard to phase. (OIP3_T)^(-1) = (G_m ... G_2 OIP3_1)^(-1) + ... + (G_m OIP3_(m-1))^(-1) + (OIP3_m)^(-1), powers
- * in mW, gains linear (Steer, Microwave and RF Design IV: Modules, section 7.2, eq. 7.2.15). Stages are listed from the
- * input. Always at or above the coherent result.
+ * Incoherent cascade intercept (intermods out of phase): 1/ITOI^2 = 1/ITOI_1^2 + 1/(ITOI_2/G_1)^2 + ... +
+ * 1/(ITOI_n/(G_1 G_2 ... G_(n-1)))^2, powers in mW, gains linear (Agilent, VanDyke 2007, p. 2). Stages are listed from
+ * the input. Always at or above the coherent result.
  */
 export function cascadeThirdOrderInterceptIncoherent(stages: readonly InterceptStage[]): CascadeIntercept {
-  return cascade(stages, -1);
+  return cascade(stages, 2);
 }

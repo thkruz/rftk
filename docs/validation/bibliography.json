@@ -1452,13 +1452,9 @@
         {
           "where": "section 4.5 Nonlinear Distortion",
           "used": "third-order intercept point, 1 dB compression point"
-        },
-        {
-          "where": "section 7.2 Nonlinear Distortion of a Cascaded System, eqs. 7.2.10 to 7.2.20 and Example 7.2.3",
-          "used": "organized (coherent) and unorganized (incoherent) cascade third-order intercept, printed worked example"
         }
       ],
-      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references. Section 7.2 equations were read from a rendering of the PDF pages, because text extraction drops them."
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
     },
     {
       "id": "gallager-6-450-ch7",
@@ -1518,25 +1514,43 @@
       ]
     },
     {
-      "id": "nps-ec3630-near-surface",
-      "type": "report",
-      "title": "Propagation Near the Earth's Surface (EC3630 Radiowave Propagation lecture notes)",
-      "authors": [
-        "David Jenn"
-      ],
-      "organisation": "Naval Postgraduate School",
-      "edition": "version 1.8.4",
-      "year": 2012,
-      "url": "https://faculty.nps.edu/jenn/EC3630/NearSurface%28v1.8.4%29.pdf",
+      "id": "itu-r-p2001-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.2001-6 (09/2025)",
+      "year": 2025,
+      "url": "https://www.itu.int/rec/R-REC-P.2001/en",
       "retrievedDate": "2026-12-16",
       "access": "hq-library",
       "locations": [
         {
-          "where": "slide \"Antennas Over a Spherical Earth\" (PDF page 34) and the multipath slide that defines d_RH (page 37)",
-          "used": "distance to the radio horizon d = sqrt(2 R_e h), the feet-and-miles rule sqrt(2 h), and the maximum line-of-sight distance d_t + d_r"
+          "where": "Attachment A, A.2 Spherical-Earth diffraction loss, eq. (A.2) (printed page 23)",
+          "used": "marginal line-of-sight distance for a smooth path d_los = sqrt(2 a_p)(sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the sum of the two terminal horizon distances"
         }
       ],
-      "notes": "Lecture notes, not a standard. The formula is printed without an equation number. The year is the creation date of the PDF file; the slides print only the version number."
+      "notes": "The equation was read from a rendering of the page, because text extraction drops it."
+    },
+    {
+      "id": "agilent-spectrasys-ip3-2007",
+      "type": "application-note",
+      "title": "Practical Intercept Measurements and Cascaded Intermod Equations (white paper, Genesys Spectrasys W1601L)",
+      "authors": [
+        "Rulon VanDyke"
+      ],
+      "organisation": "Agilent Technologies",
+      "edition": "May 2007",
+      "year": 2007,
+      "url": "https://www.keysight.com",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "page 2, Cascaded Intermod Equations (coherent and non-coherent addition)",
+          "used": "cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input"
+        }
+      ],
+      "notes": "The equations are printed unnumbered. The page also lists the assumptions of the cascade equations."
     }
   ]
 }

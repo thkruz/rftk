@@ -14417,11 +14417,11 @@
       "exportKind": "function-or-arrow-const",
       "quantity": "Distance from an antenna to the radio horizon over a smooth effective Earth, d = sqrt(2 k a h), k required",
       "source": {
-        "publication": "D. Jenn, Propagation Near the Earth's Surface (Naval Postgraduate School EC3630)",
-        "revision": "v1.8.4",
-        "section": "slide \"Antennas Over a Spherical Earth\"",
-        "equation": "d_t = R_RH ~ sqrt(2 R_e' h_t) (unnumbered); R_e = k a (P.834-9 eq. 3)",
-        "refId": "nps-ec3630-near-surface",
+        "publication": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+        "revision": "P.2001-6 (09/2025)",
+        "section": "Attachment A, A.2 Spherical-Earth diffraction loss (printed page 23)",
+        "equation": "(A.2) one terminal term: d = sqrt(2 a_p) sqrt(0.001 h) km = sqrt(2 a_p h) with a_p in km and h in m; R_e = k a (P.834-9 eq. 3)",
+        "refId": "itu-r-p2001-6",
         "sourceClass": "published-equation"
       },
       "status": "Verified",
@@ -14434,7 +14434,7 @@
             "radio horizon (effective Earth radius)"
           ],
           "class": "analytical",
-          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from eq. A.2 of ITU-R P.2001-6 (each terminal term) and not from rftk.",
           "independent": true
         },
         {
@@ -14451,17 +14451,6 @@
         {
           "kind": "test",
           "testFile": "test/radio-horizon.test.ts",
-          "testName": "reproduces the printed rule d = sqrt(2 h) miles (h in feet) for k = 4/3 within its rounding of 2.0006 to 2",
-          "describe": [
-            "radio horizon (effective Earth radius)"
-          ],
-          "class": "published",
-          "origin": "Jenn, EC3630: \"if h_t is in feet, d_t ~ sqrt(2 h_t) miles\", checked for 10 to 5000 ft with k = 4/3 and a = 6371 km.",
-          "independent": true
-        },
-        {
-          "kind": "test",
-          "testFile": "test/radio-horizon.test.ts",
           "testName": "requires k and rejects non-physical inputs",
           "describe": [
             "radio horizon (effective Earth radius)"
@@ -14472,8 +14461,8 @@
         }
       ],
       "tolerance": {
-        "value": "relative 1e-12 against the printed formula; h/(4 R_e) against the exact tangent geometry; 3e-4 against the printed miles rule",
-        "justification": "the printed formula is an approximation of the tangent length with a known first-order error bound h/(4 R_e); the rule of thumb rounds the constant 2.0006 to 2 (1.6e-4 in d)"
+        "value": "relative 1e-12 against eq. A.2; h/(4 R_e) against the exact tangent geometry",
+        "justification": "the eq. A.2 term is an approximation of the tangent length with a known first-order error bound h/(4 R_e)"
       },
       "auditRows": [
         "PROP-TERR-01"
@@ -14483,7 +14472,8 @@
       "limitations": [
         "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
         "Smooth sphere only: terrain, clutter and the obstacle profile are not modelled, and k is constant with height (P.834-9 section 2 says this is a good approximation below about 1000 m).",
-        "Radio horizon only: no beyond-horizon loss (PROP-TERR-01 keeps that as Missing)."
+        "Radio horizon only: no beyond-horizon loss (PROP-TERR-01 keeps that as Missing).",
+        "P.2001-6 A.2 uses the effective Earth radius a_p of the path and the effective antenna heights h_tep and h_rep; rftk takes k and the heights as caller input and does not derive them from a path profile."
       ]
     },
     {
@@ -14499,11 +14489,11 @@
       "exportKind": "function-or-arrow-const",
       "quantity": "Longest line-of-sight distance between two antennas over a smooth effective Earth, sqrt(2 k a h1) + sqrt(2 k a h2), k required",
       "source": {
-        "publication": "D. Jenn, Propagation Near the Earth's Surface (Naval Postgraduate School EC3630)",
-        "revision": "v1.8.4",
-        "section": "slide \"Antennas Over a Spherical Earth\"",
-        "equation": "d_max = d_t + d_r ~ sqrt(2 R_e' h_t) + sqrt(2 R_e' h_r) (unnumbered)",
-        "refId": "nps-ec3630-near-surface",
+        "publication": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+        "revision": "P.2001-6 (09/2025)",
+        "section": "Attachment A, A.2 Spherical-Earth diffraction loss (printed page 23)",
+        "equation": "(A.2) d_los = sqrt(2 a_p) (sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the marginal line-of-sight distance for a smooth path; R_e = k a (P.834-9 eq. 3)",
+        "refId": "itu-r-p2001-6",
         "sourceClass": "published-equation"
       },
       "status": "Verified",
@@ -14516,7 +14506,7 @@
             "radio horizon (effective Earth radius)"
           ],
           "class": "analytical",
-          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from eq. A.2 of ITU-R P.2001-6 and not from rftk.",
           "independent": true
         },
         {
@@ -14542,7 +14532,8 @@
       "testedDomain": "heights 1 to 1500 m, k 1 to 4/3 and 3; a negative height throws",
       "limitations": [
         "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
-        "Smooth sphere only: no terrain or obstacle profile. Equal to the horizon distances summed; it does not include the diffraction region beyond."
+        "Smooth sphere only: no terrain or obstacle profile. Equal to the horizon distances summed; it does not include the diffraction region beyond.",
+        "P.2001-6 A.2 uses the effective Earth radius a_p of the path and the effective antenna heights h_tep and h_rep; rftk takes k and the heights as caller input and does not derive them from a path profile."
       ]
     },
     {
@@ -18777,13 +18768,13 @@
       "module": "src/link/intercept-cascade.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Cascaded output and input third-order intercept point, coherent model (stage gain and OIP3 in, total gain, OIP3 and IIP3 out)",
+      "quantity": "Cascaded input and output third-order intercept point, coherent addition (stage gain and input IP3 in; total gain, IIP3 and OIP3 out)",
       "source": {
-        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
-        "revision": "3rd edition (LibreTexts compilation, 2019)",
-        "section": "section 7.2 Nonlinear Distortion of a Cascaded System, Organized Cascade Intercept Method",
-        "equation": "(OIP3_T)^(-1/2) = (G_m ... G_2 OIP3_1)^(-1/2) + ... + (OIP3_m)^(-1/2) (7.2.12); (1/IIP3_T)^(1/2) = ... (7.2.13)",
-        "refId": "steer-rf-iv-modules",
+        "publication": "Agilent Technologies, R. VanDyke, \"Practical Intercept Measurements and Cascaded Intermod Equations\" (white paper)",
+        "revision": "May 2007",
+        "section": "page 2, Cascaded Intermod Equations, Cascaded Intercept (Coherent Addition)",
+        "equation": "1/ITOI_cascade = 1/ITOI_1 + 1/(ITOI_2/G_1) + ... + 1/(ITOI_n/(G_1 G_2 ... G_(n-1))) (unnumbered)",
+        "refId": "agilent-spectrasys-ip3-2007",
         "sourceClass": "published-equation"
       },
       "status": "Verified",
@@ -18791,23 +18782,23 @@
         {
           "kind": "test",
           "testFile": "test/ip3-cascade.test.ts",
-          "testName": "cascadeThirdOrderInterceptCoherent matches the input-referred 60-digit eq. 7.2.13 within 1e-11 dB",
+          "testName": "cascadeThirdOrderInterceptCoherent matches the 60-digit linear reciprocal sum within 1e-11 dB",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
           "class": "analytical",
-          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the source text. It evaluates the input-referred form (1/IIP3_T)^(1/2) = sum (G_(i-1)...G_1/IIP3_i)^(1/2) (eq. 7.2.13) with IIP3_i = OIP3_i/G_i; rftk evaluates the output-referred form (OIP3_T)^(-1/2) = sum (G_m...G_(i+1) OIP3_i)^(-1/2) (eq. 7.2.12), so the two forms check each other.",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the printed equations of the white paper and not from rftk.",
           "independent": true
         },
         {
           "kind": "test",
           "testFile": "test/ip3-cascade.test.ts",
-          "testName": "reproduces the printed Steer Example 7.2.3 (5772 mW organized, 9091 mW unorganized)",
+          "testName": "regression: stage IIP3 0 and 10 dBm with 10 dB first-stage gain gives -3.010300 dBm coherent and -1.505150 dBm incoherent",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
-          "class": "published",
-          "origin": "Steer Example 7.2.3 (eqs. 7.2.17 to 7.2.20): G1 = G2 = 20 dB, OIP3_1 = 30 dBm, OIP3_2 = 40 dBm; printed OIP3_T = 5772 mW = 37.6 dBm.",
+          "class": "analytical",
+          "origin": "Hand-evaluated closed form of the printed equation: terms 1/(1 mW) and 1/(10 mW/10) = 1 mW^-1 each, so 1/ITOI = 2 mW^-1, ITOI = 0.5 mW = -3.010300 dBm; also asserted in validation/reference/ip3-cascade.py.",
           "independent": true
         },
         {
@@ -18815,7 +18806,7 @@
           "testFile": "test/ip3-cascade.test.ts",
           "testName": "rejects an empty cascade and non-finite stage values",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
           "class": "analytical",
           "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
@@ -18823,21 +18814,22 @@
         }
       ],
       "tolerance": {
-        "value": "abs 1e-11 dB against the 60-digit reference; printed example within its rounding (0.5 mW, 0.05 dB)",
-        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the book prints four significant digits"
+        "value": "abs 1e-11 dB against the 60-digit reference; abs 5e-7 dB against the six-decimal regression value",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the regression value is quoted to six decimals, so half a unit in the last place"
       },
       "auditRows": [
         "NOISE-IP3-CASCADE"
       ],
-      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage OIP3 (dBm)",
-      "testedDomain": "one to five stages, gains -6 to 30 dB, stage OIP3 10 to 100 dBm; empty list and non-finite values throw",
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage input IP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage IIP3 -20 to 40 dBm; empty list and non-finite values throw",
       "modelValidity": {
         "value": "unvalidated",
         "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
       },
       "limitations": [
-        "Steer calls this the worst case (distortion voltages add in phase) and notes it is often far too conservative. The equation is the book's estimate (a good estimate from refs [3, 4]), not a derivation: a strict in-phase voltage sum of cubic stages gives the linear form of eq. 7.2.15 instead. Choose the model deliberately.",
-        "Small-signal intercepts only; compression and saturation of the stages are not modelled. Stage mismatch and the phase of the distortion products are not inputs."
+        "Worst case: the intermods of all stages are assumed in phase (the source says this yields a worst-case intercept).",
+        "Steer (Microwave and RF Design IV: Modules, section 7.2, eqs. 7.2.12 and 7.2.15) prints these two forms with the opposite labels: a square-root reciprocal sum called organized (worst case) and a linear reciprocal sum called unorganized (random phase). rftk follows the Agilent labelling, which matches the physics of in-phase voltage addition (linear form) and power addition of uncorrelated products (root-sum-square form); the Steer equations are not implemented.",
+        "Source assumptions: no frequency dependence, matched stages, no filtering of the tones, two-port lineup only, gain independent of level, infinite reverse isolation. Small-signal intercepts only; compression and saturation are not modelled."
       ]
     },
     {
@@ -18851,13 +18843,13 @@
       "module": "src/link/intercept-cascade.ts",
       "area": "link",
       "exportKind": "function-or-arrow-const",
-      "quantity": "Cascaded output and input third-order intercept point, incoherent model (stage gain and OIP3 in, total gain, OIP3 and IIP3 out)",
+      "quantity": "Cascaded input and output third-order intercept point, incoherent addition (stage gain and input IP3 in; total gain, IIP3 and OIP3 out)",
       "source": {
-        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
-        "revision": "3rd edition (LibreTexts compilation, 2019)",
-        "section": "section 7.2 Nonlinear Distortion of a Cascaded System, Unorganized Cascade Intercept Method",
-        "equation": "(OIP3_T)^(-1) = (G_m ... G_2 OIP3_1)^(-1) + ... + (OIP3_m)^(-1) (7.2.15); 1/IIP3_T = ... (7.2.16)",
-        "refId": "steer-rf-iv-modules",
+        "publication": "Agilent Technologies, R. VanDyke, \"Practical Intercept Measurements and Cascaded Intermod Equations\" (white paper)",
+        "revision": "May 2007",
+        "section": "page 2, Cascaded Intermod Equations, Cascaded Intercept (Non-Coherent Addition)",
+        "equation": "1/(ITOI_cascade)^2 = 1/(ITOI_1)^2 + 1/(ITOI_2/G_1)^2 + ... + 1/(ITOI_n/(G_1 G_2 ... G_(n-1)))^2 (unnumbered)",
+        "refId": "agilent-spectrasys-ip3-2007",
         "sourceClass": "published-equation"
       },
       "status": "Verified",
@@ -18865,23 +18857,23 @@
         {
           "kind": "test",
           "testFile": "test/ip3-cascade.test.ts",
-          "testName": "cascadeThirdOrderInterceptIncoherent matches the input-referred 60-digit eq. 7.2.16 within 1e-11 dB",
+          "testName": "cascadeThirdOrderInterceptIncoherent matches the 60-digit reciprocal root-sum-square within 1e-11 dB",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
           "class": "analytical",
-          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the source text. It evaluates the input-referred form 1/IIP3_T = sum G_(i-1)...G_1/IIP3_i (eq. 7.2.16) with IIP3_i = OIP3_i/G_i; rftk evaluates the output-referred form (OIP3_T)^(-1) = sum (G_m...G_(i+1) OIP3_i)^(-1) (eq. 7.2.15), so the two forms check each other.",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the printed equations of the white paper and not from rftk.",
           "independent": true
         },
         {
           "kind": "test",
           "testFile": "test/ip3-cascade.test.ts",
-          "testName": "reproduces the printed Steer Example 7.2.3 (5772 mW organized, 9091 mW unorganized)",
+          "testName": "regression: stage IIP3 0 and 10 dBm with 10 dB first-stage gain gives -3.010300 dBm coherent and -1.505150 dBm incoherent",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
-          "class": "published",
-          "origin": "Steer Example 7.2.3 (eqs. 7.2.17 to 7.2.20): G1 = G2 = 20 dB, OIP3_1 = 30 dBm, OIP3_2 = 40 dBm; printed OIP3_T = 9091 mW = 39.6 dBm.",
+          "class": "analytical",
+          "origin": "Hand-evaluated closed form of the printed equation: terms 1/(1 mW) and 1/(10 mW/10) = 1 mW^-1 each, so 1/ITOI^2 = 2 mW^-2, ITOI = 0.70711 mW = -1.505150 dBm; also asserted in validation/reference/ip3-cascade.py.",
           "independent": true
         },
         {
@@ -18889,7 +18881,7 @@
           "testFile": "test/ip3-cascade.test.ts",
           "testName": "rejects an empty cascade and non-finite stage values",
           "describe": [
-            "cascaded third-order intercept (Steer, Modules, section 7.2)"
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
           ],
           "class": "analytical",
           "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
@@ -18897,21 +18889,22 @@
         }
       ],
       "tolerance": {
-        "value": "abs 1e-11 dB against the 60-digit reference; printed example within its rounding (0.5 mW, 0.05 dB)",
-        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the book prints four significant digits"
+        "value": "abs 1e-11 dB against the 60-digit reference; abs 5e-7 dB against the six-decimal regression value",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the regression value is quoted to six decimals, so half a unit in the last place"
       },
       "auditRows": [
         "NOISE-IP3-CASCADE"
       ],
-      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage OIP3 (dBm)",
-      "testedDomain": "one to five stages, gains -6 to 30 dB, stage OIP3 10 to 100 dBm; empty list and non-finite values throw",
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage input IP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage IIP3 -20 to 40 dBm; empty list and non-finite values throw",
       "modelValidity": {
         "value": "unvalidated",
         "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
       },
       "limitations": [
-        "Steer labels this the random-phase estimate (powers of distortion terms added). The printed equation is linear in 1/OIP3, which a strict in-phase voltage sum of cubic stages also gives; a power sum of the third-order products would be a 1/OIP3^2 form that Steer does not print and rftk does not implement. Choose the model deliberately.",
-        "Small-signal intercepts only; compression and saturation of the stages are not modelled. Stage mismatch and the phase of the distortion products are not inputs."
+        "The intermods of the stages are assumed out of phase (uncorrelated); the result is never below the coherent one.",
+        "Steer (Microwave and RF Design IV: Modules, section 7.2, eqs. 7.2.12 and 7.2.15) prints these two forms with the opposite labels: a square-root reciprocal sum called organized (worst case) and a linear reciprocal sum called unorganized (random phase). rftk follows the Agilent labelling, which matches the physics of in-phase voltage addition (linear form) and power addition of uncorrelated products (root-sum-square form); the Steer equations are not implemented.",
+        "Source assumptions: no frequency dependence, matched stages, no filtering of the tones, two-port lineup only, gain independent of level, infinite reverse isolation. Small-signal intercepts only; compression and saturation are not modelled."
       ]
     },
     {

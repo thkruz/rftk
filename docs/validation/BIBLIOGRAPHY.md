@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-68 entries.
+69 entries.
 
 ## rapp-1991
 
@@ -941,9 +941,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
   - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
-  - section 7.2 Nonlinear Distortion of a Cascaded System, eqs. 7.2.10 to 7.2.20 and Example 7.2.3: organized (coherent) and unorganized (incoherent) cascade third-order intercept, printed worked example
-- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references. Section 7.2 equations were read from a rendering of the PDF pages, because text extraction drops them.
-- Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`, `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
 
 ## gallager-6-450-ch7
 
@@ -986,17 +985,31 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2, eq. (3): effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m
 - Rows: `effectiveEarthRadiusM`
 
-## nps-ec3630-near-surface
+## itu-r-p2001-6
 
-- Title: Propagation Near the Earth's Surface (EC3630 Radiowave Propagation lecture notes)
-- Type: report
-- Authors: David Jenn
-- Edition or revision: version 1.8.4
-- Year: 2012
-- URL: https://faculty.nps.edu/jenn/EC3630/NearSurface%28v1.8.4%29.pdf
+- Title: Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.2001-6 (09/2025)
+- Year: 2025
+- URL: https://www.itu.int/rec/R-REC-P.2001/en
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
-  - slide "Antennas Over a Spherical Earth" (PDF page 34) and the multipath slide that defines d_RH (page 37): distance to the radio horizon d = sqrt(2 R_e h), the feet-and-miles rule sqrt(2 h), and the maximum line-of-sight distance d_t + d_r
-- Notes: Lecture notes, not a standard. The formula is printed without an equation number. The year is the creation date of the PDF file; the slides print only the version number.
+  - Attachment A, A.2 Spherical-Earth diffraction loss, eq. (A.2) (printed page 23): marginal line-of-sight distance for a smooth path d_los = sqrt(2 a_p)(sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the sum of the two terminal horizon distances
+- Notes: The equation was read from a rendering of the page, because text extraction drops it.
 - Rows: `radioHorizonDistanceM`, `maxLineOfSightDistanceM`
+
+## agilent-spectrasys-ip3-2007
+
+- Title: Practical Intercept Measurements and Cascaded Intermod Equations (white paper, Genesys Spectrasys W1601L)
+- Type: application-note
+- Authors: Rulon VanDyke
+- Edition or revision: May 2007
+- Year: 2007
+- URL: https://www.keysight.com
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
+- Notes: The equations are printed unnumbered. The page also lists the assumptions of the cascade equations.
+- Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`
 

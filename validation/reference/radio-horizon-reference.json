@@ -109,28 +109,6 @@
    "relBound": 0.011772092293203579
   }
  ],
- "rule": [
-  {
-   "heightFt": 10,
-   "printedMiles": 4.47213595499958,
-   "exactMiles": 4.471433382446488
-  },
-  {
-   "heightFt": 100,
-   "printedMiles": 14.142135623730951,
-   "exactMiles": 14.139913894241662
-  },
-  {
-   "heightFt": 1000,
-   "printedMiles": 44.721359549995796,
-   "exactMiles": 44.71433382446488
-  },
-  {
-   "heightFt": 5000,
-   "printedMiles": 100.0,
-   "exactMiles": 99.98429000012162
-  }
- ],
  "los": [
   {
    "k": 1.3333333333333333,
