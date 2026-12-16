@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-92 entries.
+93 entries.
 
 ## itu-r-p1510-1
 
@@ -1321,8 +1321,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - The Directional Coupler, PDF p. 13: ideal lossless reciprocal matched coupler S = [[0,a,jb,0],[a,0,0,jb],[jb,0,0,a],[0,jb,a,0]], b = c, a = sqrt(1-c^2), 0 <= c <= 1/sqrt(2)
   - The 90 Degree Hybrid Coupler, PDF p. 23: quadrature hybrid, a = b = 1/sqrt(2), printed matrix
   - The 180 Degree Hybrid Coupler, PDF p. 25: anti-symmetric form, a = b = 1/sqrt(2), printed matrix
+  - The Directional Coupler, PDF pp. 17 to 18 (lecture pages 5/7 and 6/7): non-ideal coupler S = [[S11,S21,jc,S41],[S21,S11,S41,jc],[jc,S41,S11,S21],[S41,jc,S21,S11]]; coupling C = -10 log10|jc|^2, directivity D = 10 log10(|jc|^2/|S41|^2), isolation I = -10 log10|S41|^2, I = C + D; mainline loss ML = -10 log10|S21|^2
 - Notes: Page numbers are PDF pages of the combined file; the individual lectures restart their own numbering. Matrices read from page images.
-- Rows: `directionalCouplerSMatrix`, `quadratureHybridSMatrix`, `hybrid180SMatrix`
+- Rows: `directionalCouplerSMatrix`, `quadratureHybridSMatrix`, `hybrid180SMatrix`, `nonIdealDirectionalCouplerSMatrix`, `couplerFigures`
 
 ## loyka-kostina-gagnon-1304-8102
 
@@ -1365,4 +1366,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk: independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested
 - Notes: The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3.
 - Rows: none cite this entry by refId
+
+## qucs-technical-papers
+
+- Title: Qucs Technical Papers
+- Type: software-documentation
+- Authors: S. Jahn, M. Margraf, V. Habchi, R. Jacob
+- Edition or revision: technical papers, S-parameter and two-port chapter
+- Year: 2007
+- URL: https://qucs.sourceforge.net/docs/technical/technical.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Section 15.1.3 Two-Port transformations, figure 15.1 and equations 15.10 to 15.14, PDF p. 215 (printed pp. 214 to 215): two-port current and voltage sign convention (both currents into the device), A-parameters [V1;I1] = A [V2;-I2], chain connection A = A1 A2
+- Notes: Conversions between S and ABCD with equal real reference impedances are derived in the reference script from the wave definitions, not copied from a table.
+- Rows: `sToAbcd`, `abcdToS`, `cascadeAbcd`, `cascadeS`, `seriesImpedanceAbcd`, `shuntAdmittanceAbcd`, `terminatedTwoPortResponse`, `twoPortSToMatrix`
 

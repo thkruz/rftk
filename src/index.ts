@@ -38,6 +38,7 @@ export * from './link/passive-sparam';
 export * from './link/radio-noise';
 export * from './link/transponder';
 export * from './link/transponder-flux';
+export * from './link/two-port-sparam';
 export * from './mixers/frequency-plan';
 export * from './mixers/spur-drive-scaling';
 export * from './mixers/spurs';
