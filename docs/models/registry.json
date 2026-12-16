@@ -13,13 +13,27 @@
       "status": "validated",
       "method": "ITU-R P.838-3",
       "domain": "1-1000 GHz (validated vectors at 14.25 and 29 GHz only; coefficient curves otherwise unverified against a second source)",
-      "approximations": ["P.838-3 is a regression fit to scattering calculations; fit error is not stated by this library"],
+      "approximations": [
+        "P.838-3 is a regression fit to scattering calculations; fit error is not stated by this library"
+      ],
       "unsupported": [],
       "branches": [
-        { "id": "tilt 0 (horizontal)", "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 0)" },
-        { "id": "tilt 90 (vertical)", "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 90)" },
-        { "id": "oblique tilt (e.g. 45 circular)", "coveredBy": "" },
-        { "id": "zero rain", "coveredBy": "test/rain.test.ts analytical limit" }
+        {
+          "id": "tilt 0 (horizontal)",
+          "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 0)"
+        },
+        {
+          "id": "tilt 90 (vertical)",
+          "coveredBy": "SG3 8.3.0 P.838-3 Sp.Att rows (tau 90)"
+        },
+        {
+          "id": "oblique tilt (e.g. 45 circular)",
+          "coveredBy": ""
+        },
+        {
+          "id": "zero rain",
+          "coveredBy": "test/rain.test.ts analytical limit"
+        }
       ]
     },
     {
@@ -28,15 +42,38 @@
       "status": "partially-validated",
       "method": "ITU-R P.618-14 section 2.2.1.1",
       "domain": "1-55 GHz, p 0.001-5 %, elevation (0, 90] deg",
-      "approximations": ["P.618 is a statistical prediction; real annual statistics scatter by tens of percent (P.618 test variable)"],
-      "unsupported": ["P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR)", "frequency scaling, site diversity"],
+      "approximations": [
+        "P.618 is a statistical prediction; real annual statistics scatter by tens of percent (P.618 test variable)"
+      ],
+      "unsupported": [
+        "P.837 rain-rate and P.839 rain-height maps (caller supplies R0.01 and hR)",
+        "frequency scaling, site diversity"
+      ],
       "branches": [
-        { "id": "elevation >= 5 deg slant length", "coveredBy": "SG3 8.3.0 P.618-14 A_Rain rows" },
-        { "id": "elevation < 5 deg curved-Earth slant length", "coveredBy": "" },
-        { "id": "zeta > theta / zeta <= theta (step 6)", "coveredBy": "SG3 8.3.0 rows (zeta > theta only verified)" },
-        { "id": "|lat| < 36 beta branch", "coveredBy": "SG3 8.3.0 row 28 (33.94 N, beta 0.0103)" },
-        { "id": "elevation < 25 deg beta term", "coveredBy": "" },
-        { "id": "station above rain height", "coveredBy": "test/rain.test.ts analytical limit" }
+        {
+          "id": "elevation >= 5 deg slant length",
+          "coveredBy": "SG3 8.3.0 P.618-14 A_Rain rows"
+        },
+        {
+          "id": "elevation < 5 deg curved-Earth slant length",
+          "coveredBy": ""
+        },
+        {
+          "id": "zeta > theta / zeta <= theta (step 6)",
+          "coveredBy": "SG3 8.3.0 rows (zeta > theta only verified)"
+        },
+        {
+          "id": "|lat| < 36 beta branch",
+          "coveredBy": "SG3 8.3.0 row 28 (33.94 N, beta 0.0103)"
+        },
+        {
+          "id": "elevation < 25 deg beta term",
+          "coveredBy": ""
+        },
+        {
+          "id": "station above rain height",
+          "coveredBy": "test/rain.test.ts analytical limit"
+        }
       ]
     },
     {
@@ -48,8 +85,14 @@
       "approximations": [],
       "unsupported": [],
       "branches": [
-        { "id": "oxygen lines + dry continuum", "coveredBy": "SpAtt sweep, layers" },
-        { "id": "water-vapour lines", "coveredBy": "SpAtt sweep, layers" }
+        {
+          "id": "oxygen lines + dry continuum",
+          "coveredBy": "SpAtt sweep, layers"
+        },
+        {
+          "id": "water-vapour lines",
+          "coveredBy": "SpAtt sweep, layers"
+        }
       ]
     },
     {
@@ -58,13 +101,30 @@
       "status": "validated",
       "method": "ITU-R P.676-13 Annex 1 section 2.2.1 with P.835-6 mean annual global atmosphere and P.453",
       "domain": "non-negative apparent elevation; heights 0-100 km; validated at 28 GHz, 30 deg",
-      "approximations": ["P.835-6 global mean profile stands in for the actual atmosphere"],
-      "unsupported": ["negative apparent elevation (section 2.2.2)", "seasonal/latitude P.835 profiles"],
+      "approximations": [
+        "P.835-6 global mean profile stands in for the actual atmosphere"
+      ],
+      "unsupported": [
+        "negative apparent elevation (section 2.2.2)",
+        "seasonal/latitude P.835 profiles"
+      ],
       "branches": [
-        { "id": "fixed layering eq. 14-15", "coveredBy": "SG3 A1a" },
-        { "id": "scaled layering eq. 16", "coveredBy": "SG3 A1b examples 1-2" },
-        { "id": "low elevation (< 5 deg)", "coveredBy": "ray geometry only: eq. 17-19 recursion equals the Bouguer-invariant closed form within 1e-9 at 0-5 deg (test/gas-annex1-low-elevation.test.ts); no published numeric oracle below 30 deg" },
-        { "id": "prepared profile reused across elevations (prepareSlantPathP676Annex1)", "coveredBy": "bit-identical to the one-shot function: test/gas-annex1-profile.test.ts" }
+        {
+          "id": "fixed layering eq. 14-15",
+          "coveredBy": "SG3 A1a"
+        },
+        {
+          "id": "scaled layering eq. 16",
+          "coveredBy": "SG3 A1b examples 1-2"
+        },
+        {
+          "id": "low elevation (< 5 deg)",
+          "coveredBy": "ray geometry only: eq. 17-19 recursion equals the Bouguer-invariant closed form within 1e-9 at 0-5 deg (test/gas-annex1-low-elevation.test.ts); no published numeric oracle below 30 deg"
+        },
+        {
+          "id": "prepared profile reused across elevations (prepareSlantPathP676Annex1)",
+          "coveredBy": "bit-identical to the one-shot function: test/gas-annex1-profile.test.ts"
+        }
       ]
     },
     {
@@ -73,25 +133,451 @@
       "status": "partially-validated",
       "method": "ITU-R P.676-13 Annex 2 sections 1.1 and 2.1",
       "domain": "1-350 GHz, 5-90 deg; validated only at 38.5 and 39.5 GHz, 45 deg",
-      "approximations": ["equivalent-height approximation; h0 interpolated linearly on a 0.5 GHz grid"],
-      "unsupported": ["Annex 2 statistical method (needs P.2145 maps)", "elevation < 5 deg"],
+      "approximations": [
+        "equivalent-height approximation; h0 interpolated linearly on a 0.5 GHz grid"
+      ],
+      "unsupported": [
+        "Annex 2 statistical method (needs P.2145 maps)",
+        "elevation < 5 deg"
+      ],
       "branches": [
-        { "id": "h0 at table node", "coveredBy": "SG3 A2_INST (38.5, 39.5 GHz)" },
-        { "id": "h0 interpolated between nodes", "coveredBy": "" },
-        { "id": "C and Ku band", "coveredBy": "" }
+        {
+          "id": "h0 at table node",
+          "coveredBy": "SG3 A2_INST (38.5, 39.5 GHz)"
+        },
+        {
+          "id": "h0 interpolated between nodes",
+          "coveredBy": ""
+        },
+        {
+          "id": "C and Ku band",
+          "coveredBy": ""
+        }
       ]
     },
-    { "id": "FUND-FSPL", "title": "Free-space path loss", "status": "validated", "method": "20 log10(4 pi d f / c)", "domain": "far field, vacuum", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark + doubling property" }] },
-    { "id": "FUND-MISMATCH", "title": "Reflection, VSWR, return and mismatch loss", "status": "validated", "method": "lossless line, resistive load", "domain": "real impedances", "approximations": [], "unsupported": ["complex loads", "lossy lines"], "branches": [{ "id": "resistive load", "coveredBy": "HQ 50/75 ohm benchmark" }, { "id": "open/short/matched", "coveredBy": "analytical limits" }] },
-    { "id": "NOISE-THERMAL", "title": "kT and kTB", "status": "validated", "method": "SI exact k", "domain": "T >= 0", "approximations": ["Rayleigh-Jeans (hf << kT); error ~hf/2kT, 1e-3 at 12 GHz and 290 K"], "unsupported": ["quantum noise correction"], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmarks" }] },
-    { "id": "NOISE-NF", "title": "Noise figure / temperature", "status": "validated", "method": "T0 = 290 K", "domain": "NF >= 0 dB", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark" }] },
-    { "id": "NOISE-CASCADE", "title": "Friis noise cascade", "status": "validated", "method": "Friis", "domain": "matched stages, available gains", "approximations": ["matched interfaces assumed"], "unsupported": ["mismatch between stages"], "branches": [{ "id": "passive first stage", "coveredBy": "NOISE-CASCADE-01" }, { "id": "active chain", "coveredBy": "NOISE-CASCADE-02" }] },
-    { "id": "NOISE-SKY", "title": "Sky noise through an absorbing medium", "status": "validated", "method": "uniform slab radiative transfer", "domain": "A >= 0 dB", "approximations": ["single mean medium temperature (caller supplies, typically 260-280 K)"], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark + limits" }] },
-    { "id": "LINK-COMBINE", "title": "C/(N+I) combination", "status": "validated", "method": "reciprocal sum", "domain": "independent contributions", "approximations": [], "unsupported": [], "branches": [{ "id": "closed form", "coveredBy": "mpmath benchmark" }] },
-    { "id": "AMP-MODEL", "title": "Amplifier AM/AM and AM/PM curves (Saleh, Rapp)", "status": "validated", "method": "Saleh 1981 closed forms; Rapp smooth-limiter; datasheet P1dB/Psat conversion", "domain": "single carrier, memoryless, any drive level; Rapp smoothness > 0", "approximations": ["memoryless envelope model: no frequency dependence, no thermal or memory effects", "Saleh/Rapp are empirical curve families, not device physics; parameters must come from the device"], "unsupported": ["memory polynomial and Volterra models", "temperature and frequency dependence"], "branches": [{ "id": "Saleh AM/AM and AM/PM", "coveredBy": "closed-form hand derivations + mpmath amplifier.py" }, { "id": "Rapp AM/AM", "coveredBy": "mpmath amplifier.py + large-smoothness limit" }, { "id": "backoff and datasheet conversions", "coveredBy": "mpmath root-finding benchmark; SignalRange amplifier-models.ts equivalence (regression, not correctness)" }] },
-    { "id": "AMP-IM3", "title": "Two-tone third-order intermodulation (C/IM3)", "status": "validated", "method": "two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line", "domain": "two equal tones, memoryless amplifier", "approximations": ["memoryless model; IM products beyond third order and spectral regrowth of modulated carriers are not modelled"], "unsupported": ["unequal tones", "modulated multi-carrier loading"], "branches": [{ "id": "curve-based C/IM3", "coveredBy": "mpmath Fourier quadrature (amplifier.py)" }, { "id": "small-signal 3:1 slope", "coveredBy": "analytical limit" }, { "id": "OIP3 line", "coveredBy": "analytical" }] },
-    { "id": "ANT-GAIN-01", "title": "Parabolic dish boresight gain with Ruze and blockage", "status": "partially-validated", "method": "G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency", "domain": "far-field dish, caller-supplied efficiency", "approximations": ["efficiency is an input; the library does not predict aperture efficiency from feed taper or spillover"], "unsupported": ["shaped reflectors", "near-field gain"], "branches": [{ "id": "aperture gain, one datasheet point", "coveredBy": "CPI 655-0025C 9 m C-band receive gain" }, { "id": "Ruze and blockage", "coveredBy": "" }] },
-    { "id": "ANT-PAT-01", "title": "Dish off-axis pattern and ITU sidelobe envelopes", "status": "partially-validated", "method": "parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes", "domain": "co-polar, far field", "approximations": ["envelopes are regulatory maxima, not measured patterns; the composite is an engineering pattern"], "unsupported": ["cross-polar patterns (S.1428, S.731)", "Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope"], "branches": [{ "id": "S.580-6 envelope breakpoint at 20 deg", "coveredBy": "ITU-R S.580-6 (-3.5 dBi at 20 deg)" }, { "id": "S.465-6 envelope", "coveredBy": "" }, { "id": "main lobe and composite", "coveredBy": "test/antenna.test.ts analytical limits" }] },
-    { "id": "PROP-SCINT-P618", "title": "Tropospheric scintillation fade depth", "status": "validated", "method": "ITU-R P.618-14 section 2.4.1", "domain": "14.25-20 GHz, elevation 20-86 deg, D = 1 m, eta = 0.65, p 0.01-1 % (validated vectors only; P.618 states 4-20 GHz, el >= 5 deg)", "approximations": ["P.618 is a statistical prediction; Nwet is supplied by the caller (P.453 median)"], "unsupported": ["P.453 Nwet map", "frequencies outside 4-20 GHz"], "branches": [{ "id": "reference sigma, L, x, g(x), sigma, A_s", "coveredBy": "SG3 8.3.0 P.618-14 A_Scint rows" }, { "id": "elevation < 20 deg or other antenna sizes", "coveredBy": "" }] }
+    {
+      "id": "FUND-FSPL",
+      "title": "Free-space path loss",
+      "status": "validated",
+      "method": "20 log10(4 pi d f / c)",
+      "domain": "far field, vacuum",
+      "approximations": [],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "closed form",
+          "coveredBy": "mpmath benchmark + doubling property"
+        }
+      ]
+    },
+    {
+      "id": "FUND-MISMATCH",
+      "title": "Reflection, VSWR, return and mismatch loss",
+      "status": "validated",
+      "method": "lossless line, resistive load",
+      "domain": "real impedances",
+      "approximations": [],
+      "unsupported": [
+        "complex loads",
+        "lossy lines"
+      ],
+      "branches": [
+        {
+          "id": "resistive load",
+          "coveredBy": "HQ 50/75 ohm benchmark"
+        },
+        {
+          "id": "open/short/matched",
+          "coveredBy": "analytical limits"
+        }
+      ]
+    },
+    {
+      "id": "NOISE-THERMAL",
+      "title": "kT and kTB",
+      "status": "validated",
+      "method": "SI exact k",
+      "domain": "T >= 0",
+      "approximations": [
+        "Rayleigh-Jeans (hf << kT); error ~hf/2kT, 1e-3 at 12 GHz and 290 K"
+      ],
+      "unsupported": [
+        "quantum noise correction"
+      ],
+      "branches": [
+        {
+          "id": "closed form",
+          "coveredBy": "mpmath benchmarks"
+        }
+      ]
+    },
+    {
+      "id": "NOISE-NF",
+      "title": "Noise figure / temperature",
+      "status": "validated",
+      "method": "T0 = 290 K",
+      "domain": "NF >= 0 dB",
+      "approximations": [],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "closed form",
+          "coveredBy": "mpmath benchmark"
+        }
+      ]
+    },
+    {
+      "id": "NOISE-CASCADE",
+      "title": "Friis noise cascade",
+      "status": "validated",
+      "method": "Friis",
+      "domain": "matched stages, available gains",
+      "approximations": [
+        "matched interfaces assumed"
+      ],
+      "unsupported": [
+        "mismatch between stages"
+      ],
+      "branches": [
+        {
+          "id": "passive first stage",
+          "coveredBy": "NOISE-CASCADE-01"
+        },
+        {
+          "id": "active chain",
+          "coveredBy": "NOISE-CASCADE-02"
+        }
+      ]
+    },
+    {
+      "id": "NOISE-SKY",
+      "title": "Sky noise through an absorbing medium",
+      "status": "validated",
+      "method": "uniform slab radiative transfer",
+      "domain": "A >= 0 dB",
+      "approximations": [
+        "single mean medium temperature (caller supplies, typically 260-280 K)"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "closed form",
+          "coveredBy": "mpmath benchmark + limits"
+        }
+      ]
+    },
+    {
+      "id": "LINK-COMBINE",
+      "title": "C/(N+I) combination",
+      "status": "validated",
+      "method": "reciprocal sum",
+      "domain": "independent contributions",
+      "approximations": [],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "closed form",
+          "coveredBy": "mpmath benchmark"
+        }
+      ]
+    },
+    {
+      "id": "AMP-MODEL",
+      "title": "Amplifier AM/AM and AM/PM curves (Saleh, Rapp)",
+      "status": "validated",
+      "method": "Saleh 1981 closed forms; Rapp smooth-limiter; datasheet P1dB/Psat conversion",
+      "domain": "single carrier, memoryless, any drive level; Rapp smoothness > 0",
+      "approximations": [
+        "memoryless envelope model: no frequency dependence, no thermal or memory effects",
+        "Saleh/Rapp are empirical curve families, not device physics; parameters must come from the device"
+      ],
+      "unsupported": [
+        "memory polynomial and Volterra models",
+        "temperature and frequency dependence"
+      ],
+      "branches": [
+        {
+          "id": "Saleh AM/AM and AM/PM",
+          "coveredBy": "closed-form hand derivations + mpmath amplifier.py"
+        },
+        {
+          "id": "Rapp AM/AM",
+          "coveredBy": "mpmath amplifier.py + large-smoothness limit"
+        },
+        {
+          "id": "backoff and datasheet conversions",
+          "coveredBy": "mpmath root-finding benchmark; SignalRange amplifier-models.ts equivalence (regression, not correctness)"
+        }
+      ]
+    },
+    {
+      "id": "AMP-IM3",
+      "title": "Two-tone third-order intermodulation (C/IM3)",
+      "status": "validated",
+      "method": "two-tone Fourier projection of the AM/AM and AM/PM curve; OIP3 line",
+      "domain": "two equal tones, memoryless amplifier",
+      "approximations": [
+        "memoryless model; IM products beyond third order and spectral regrowth of modulated carriers are not modelled"
+      ],
+      "unsupported": [
+        "unequal tones",
+        "modulated multi-carrier loading"
+      ],
+      "branches": [
+        {
+          "id": "curve-based C/IM3",
+          "coveredBy": "mpmath Fourier quadrature (amplifier.py)"
+        },
+        {
+          "id": "small-signal 3:1 slope",
+          "coveredBy": "analytical limit"
+        },
+        {
+          "id": "OIP3 line",
+          "coveredBy": "analytical"
+        }
+      ]
+    },
+    {
+      "id": "ANT-GAIN-01",
+      "title": "Parabolic dish boresight gain with Ruze and blockage",
+      "status": "partially-validated",
+      "method": "G = eta (pi D / lambda)^2; Ruze surface error; blockage efficiency",
+      "domain": "far-field dish, caller-supplied efficiency",
+      "approximations": [
+        "efficiency is an input; the library does not predict aperture efficiency from feed taper or spillover"
+      ],
+      "unsupported": [
+        "shaped reflectors",
+        "near-field gain"
+      ],
+      "branches": [
+        {
+          "id": "aperture gain, one datasheet point",
+          "coveredBy": "CPI 655-0025C 9 m C-band receive gain"
+        },
+        {
+          "id": "Ruze and blockage",
+          "coveredBy": ""
+        }
+      ]
+    },
+    {
+      "id": "ANT-PAT-01",
+      "title": "Dish off-axis pattern and ITU sidelobe envelopes",
+      "status": "partially-validated",
+      "method": "parabolic main lobe, G1 plateau, ITU-R S.580-6 and S.465-6 envelopes",
+      "domain": "co-polar, far field",
+      "approximations": [
+        "envelopes are regulatory maxima, not measured patterns; the composite is an engineering pattern"
+      ],
+      "unsupported": [
+        "cross-polar patterns (S.1428, S.731)",
+        "Recommendation F.1245 fixed-wireless patterns beyond the implemented envelope"
+      ],
+      "branches": [
+        {
+          "id": "S.580-6 envelope breakpoint at 20 deg",
+          "coveredBy": "ITU-R S.580-6 (-3.5 dBi at 20 deg)"
+        },
+        {
+          "id": "S.465-6 envelope",
+          "coveredBy": ""
+        },
+        {
+          "id": "main lobe and composite",
+          "coveredBy": "test/antenna.test.ts analytical limits"
+        }
+      ]
+    },
+    {
+      "id": "PROP-SCINT-P618",
+      "title": "Tropospheric scintillation fade depth",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.4.1",
+      "domain": "14.25-20 GHz, elevation 20-86 deg, D = 1 m, eta = 0.65, p 0.01-1 % (validated vectors only; P.618 states 4-20 GHz, el >= 5 deg)",
+      "approximations": [
+        "P.618 is a statistical prediction; Nwet is supplied by the caller (P.453 median)"
+      ],
+      "unsupported": [
+        "P.453 Nwet map",
+        "frequencies outside 4-20 GHz"
+      ],
+      "branches": [
+        {
+          "id": "reference sigma, L, x, g(x), sigma, A_s",
+          "coveredBy": "SG3 8.3.0 P.618-14 A_Scint rows"
+        },
+        {
+          "id": "elevation < 20 deg or other antenna sizes",
+          "coveredBy": ""
+        }
+      ]
+    },
+    {
+      "id": "PROP-CLOUD-P840",
+      "title": "Cloud attenuation from reduced liquid water content",
+      "status": "validated",
+      "method": "ITU-R P.840-9 Annex 1 eq. (2)-(13)",
+      "domain": "1-200 GHz, elevation 5-90 deg (validated vectors at 6, 15, 30, 45 GHz, elevation 15-90 deg)",
+      "approximations": [
+        "P.840-9 K_L is a curve fit to the double-Debye model"
+      ],
+      "unsupported": [
+        "L_red digital map lookup (caller supplies L_red)"
+      ],
+      "branches": [
+        {
+          "id": "permittivity, K_L, attenuation",
+          "coveredBy": "SG3 8.3.1 P.840-9 A_Clouds rows"
+        }
+      ]
+    },
+    {
+      "id": "PROP-CLOUD-P840-LN",
+      "title": "Cloud attenuation, log-normal statistic",
+      "status": "validated",
+      "method": "ITU-R P.840-9 Annex 1 eq. (15)",
+      "domain": "1-200 GHz, elevation 5-90 deg, 0 < p < 100 %",
+      "approximations": [],
+      "unsupported": [
+        "m_L, sigma_L, P_L digital map lookup (caller supplies them)"
+      ],
+      "branches": [
+        {
+          "id": "p below P_L",
+          "coveredBy": "SG3 8.3.1 P.840-9 A_Clouds log-normal rows"
+        },
+        {
+          "id": "p at or above P_L",
+          "coveredBy": "test/cloud.test.ts analytical zero"
+        }
+      ]
+    },
+    {
+      "id": "PROP-RAIN-P837",
+      "title": "Rainfall rate exceeded for p% of an average year",
+      "status": "validated",
+      "method": "ITU-R P.837-8 Annex 1 steps 1-8 (checked against P.837-7 workbook)",
+      "domain": "0 < p <= 100 %",
+      "approximations": [
+        "workbook references stop at 1e-5 relative error in P; rftk solves to double precision"
+      ],
+      "unsupported": [
+        "MT and temperature digital map lookup (caller supplies monthly values)",
+        "P.837-8 monthly-statistics variant"
+      ],
+      "branches": [
+        {
+          "id": "p below annual probability of rain",
+          "coveredBy": "SG3 8.3.1 P.837-7 Rp rows"
+        },
+        {
+          "id": "p above annual probability of rain",
+          "coveredBy": "test/rain-rate.test.ts analytical zero"
+        }
+      ]
+    },
+    {
+      "id": "PROP-RAIN-P839",
+      "title": "Rain height from the 0 C isotherm height",
+      "status": "validated",
+      "method": "ITU-R P.839-4 hR = h0 + 0.36 km",
+      "domain": "any finite h0",
+      "approximations": [],
+      "unsupported": [
+        "h0 digital map lookup (caller supplies h0)"
+      ],
+      "branches": [
+        {
+          "id": "offset",
+          "coveredBy": "SG3 8.3.1 P.839-4 Rain_Height rows"
+        }
+      ]
+    },
+    {
+      "id": "PROP-TOTAL-P618",
+      "title": "Total tropospheric attenuation combination",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.5, eq 65-66",
+      "domain": "0.001-50 %, components supplied by the caller",
+      "approximations": [
+        "Combination only; A_C and A_G fixed at 5 % values for p < 5 % are caller inputs"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "p <= 5 % (rain included)",
+          "coveredBy": "SG3 8.3.0 Att_Tot rows and p = 5 % edge"
+        },
+        {
+          "id": "p > 5 % (rain dropped)",
+          "coveredBy": "SG3 8.3.0 Att_Tot p = 50 % row"
+        }
+      ]
+    },
+    {
+      "id": "PROP-DEPOL-P618",
+      "title": "Rain and ice cross-polarization discrimination",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 4.1, eq 71-78",
+      "domain": "6-55 GHz, elevation up to 60 deg, 0.001-1 %",
+      "approximations": [
+        "Band edges printed in both neighbouring ranges; lower band below the edge, upper band at the edge"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "elevation above 60 deg",
+          "coveredBy": "SG3 8.3.0 XPD rows at 85.8 deg are rejected by rftk (test/p618-b1.test.ts)"
+        },
+        {
+          "id": "frequency bands 6-9, 9-36, 36-55 GHz",
+          "coveredBy": "validation/reference/p618-b1.py"
+        }
+      ]
+    },
+    {
+      "id": "PROP-SCINT-DEEP-P618",
+      "title": "Deep fading, average year and worst month",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.4.2, eq 50-56",
+      "domain": "1-45 GHz, apparent elevation 0.5-5 deg, 0.001-50 %, fade of 25 dB or more",
+      "approximations": [
+        "Apparent elevation (P.834), pL (P.453) and C0 are caller inputs"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "average year",
+          "coveredBy": "SG3 8.3.0 A_scint_Deep rows"
+        },
+        {
+          "id": "worst month",
+          "coveredBy": "validation/reference/p618-b1.py only; no workbook row"
+        }
+      ]
+    },
+    {
+      "id": "LINK-AVAIL-P618",
+      "title": "Rain exceedance of a fade margin (inverse of eq 8)",
+      "status": "validated",
+      "method": "ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p",
+      "domain": "margin between A(5 %) and A(0.001 %)",
+      "approximations": [
+        "Not a published formula; a numerical inverse of the published forward model"
+      ],
+      "unsupported": [],
+      "branches": [
+        {
+          "id": "unique root",
+          "coveredBy": "SG3 8.3.0 A_Rain rows invert to the published p"
+        },
+        {
+          "id": "eq 8 non-monotone (A_0.01 of about 80 dB)",
+          "coveredBy": "throws; asserted in test/p618-b1.test.ts"
+        }
+      ]
+    }
   ]
 }
