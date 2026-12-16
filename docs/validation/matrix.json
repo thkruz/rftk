@@ -13271,7 +13271,7 @@
         {
           "kind": "test",
           "testFile": "test/radio-noise.test.ts",
-          "testName": "galacticNoiseFigureDb: Fam = 52 - 23 log10 f, eq. (13): 1 MHz 52, 10 MHz 29, 30 MHz, 100 MHz 6 dB",
+          "testName": "galacticNoiseFigureDb: Fam = 52 - 23 log10 f, eq. (13): 10 MHz 29, 30 MHz, 100 MHz 6 dB",
           "class": "published",
           "origin": "Eq. (13) and Table 1 curve E (c = 52.0, d = 23.0) as printed; values from validation/reference/radio-noise-p372.py (mpmath).",
           "independent": true,
@@ -13282,7 +13282,7 @@
         {
           "kind": "test",
           "testFile": "test/radio-noise.test.ts",
-          "testName": "galacticNoiseFigureDb: above 100 MHz, at or below 0 and NaN throw",
+          "testName": "galacticNoiseFigureDb: above 100 MHz, below 10 MHz, at or below 0 and NaN throw",
           "class": "analytical",
           "origin": "Domain edges stated by the function contract and the printed range \"up to about 100 MHz\".",
           "independent": true,
@@ -13300,11 +13300,11 @@
       "auditRows": [
         "NOISE-GAL-01"
       ],
-      "mathematicalDomain": "0 < f <= 100 MHz (printed: \"up to about 100 MHz\"; no lower bound is printed)",
-      "testedDomain": "0.01, 1, 10, 30 and 100 MHz; 0, negative, 100.0001 and NaN throw",
+      "mathematicalDomain": "10 <= f <= 100 MHz (upper: printed \"up to about 100 MHz\"; lower: curve E starts at 10 MHz on Fig. 39 of P.372-18)",
+      "testedDomain": "10, 30 and 100 MHz; 1, 9.9999, 0, negative, 100.0001 MHz and NaN throw",
       "limitations": [
         "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
-        "The throw at 100 MHz makes \"about 100 MHz\" exact. Above 100 MHz the Recommendation gives curve E of Fig. 3 (not tabulated) and the scaling of eq. (14), exported as galacticBrightnessTemperatureK.",
+        "The throw at 100 MHz makes \"about 100 MHz\" exact. Fig. 39 draws curve E from 10 MHz to about 182 MHz, where Fam reaches 0 dB at the plot floor; that end is graphical, not a stated validity limit (owner reading of Fig. 39, 2026-12-16). Above 100 MHz use galacticBrightnessTemperatureK.",
         "The galactic curve is the all-sky average; the minimum (3 dB lower, pole) and maximum (Fig. 3 dashed) are not modelled. Decile deviation 2 dB is not modelled.",
         "Not applicable below the ionospheric critical frequency foF2 (ionospheric shielding), which the caller must judge."
       ],
@@ -13430,11 +13430,11 @@
       "auditRows": [
         "NOISE-MANMADE-02"
       ],
-      "mathematicalDomain": "0.3 to 250 MHz (printed for curves A to C; also applied to D)",
-      "testedDomain": "0.3, 1, 10, 100 and 250 MHz in all four categories; 0.29 and 250.1 MHz, NaN and an unknown category throw",
+      "mathematicalDomain": "0.3 to 250 MHz for city, residential and rural (printed); 0.3 to 30 MHz for quiet rural (curve D, range drawn on Fig. 39 of P.372-18)",
+      "testedDomain": "0.3, 1, 10, 100 and 250 MHz for city, residential and rural; 0.3, 1, 10 and 30 MHz for quiet rural; 0.29, 250.1, quiet rural 30.001 and 100 MHz, NaN and an unknown category throw",
       "limitations": [
         "P.372-18 prints the same equation (later numbering) and, checked line by line, the same constants.",
-        "The text restricts curve D (quiet rural) to the range drawn in Fig. 39, which could not be read as text; the 0.3 to 250 MHz range is applied to it too. The quiet-rural result below the 0 dB axis (for example -3.6 dB at 100 MHz) is as printed.",
+        "The text excepts curve D (quiet rural) from 0.3 to 250 MHz; Fig. 39 draws it from 0.3 to 30 MHz (owner reading of the figure, 2026-12-16), so quiet rural throws above 30 MHz.",
         "Table 2 (decile deviations in time and location) and the combination rules of Part 7 are not implemented.",
         "Indoor man-made noise (Table 3) and single-carrier noise are not covered: the Recommendation gives only two measured frequencies.",
         "Reference antenna: short vertical lossless grounded monopole (Fig. 39 title)."

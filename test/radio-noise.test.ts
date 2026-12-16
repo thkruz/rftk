@@ -38,15 +38,15 @@ describe('P.372 external noise factor and temperature', () => {
 });
 
 describe('P.372 galactic noise', () => {
-  it('galacticNoiseFigureDb: Fam = 52 - 23 log10 f, eq. (13): 1 MHz 52, 10 MHz 29, 30 MHz, 100 MHz 6 dB', () => {
-    near(galacticNoiseFigureDb(1), 52);
+  it('galacticNoiseFigureDb: Fam = 52 - 23 log10 f, eq. (13): 10 MHz 29, 30 MHz, 100 MHz 6 dB', () => {
     near(galacticNoiseFigureDb(10), 29);
     near(galacticNoiseFigureDb(30), 18.026211141447764);
     near(galacticNoiseFigureDb(100), 6);
-    near(galacticNoiseFigureDb(0.01), 98);
   });
-  it('galacticNoiseFigureDb: above 100 MHz, at or below 0 and NaN throw', () => {
+  it('galacticNoiseFigureDb: above 100 MHz, below 10 MHz, at or below 0 and NaN throw', () => {
     expect(() => galacticNoiseFigureDb(100.0001)).toThrow(RftkDomainError);
+    expect(() => galacticNoiseFigureDb(9.9999)).toThrow(RftkDomainError);
+    expect(() => galacticNoiseFigureDb(1)).toThrow(RftkDomainError);
     expect(() => galacticNoiseFigureDb(0)).toThrow(RftkDomainError);
     expect(() => galacticNoiseFigureDb(-1)).toThrow(RftkDomainError);
     expect(() => galacticNoiseFigureDb(Number.NaN)).toThrow(RftkDomainError);
@@ -96,8 +96,7 @@ describe('P.372 man-made noise', () => {
     ['quiet-rural', 0.3, 68.55433211501766],
     ['quiet-rural', 1, 53.6],
     ['quiet-rural', 10, 25],
-    ['quiet-rural', 100, -3.6],
-    ['quiet-rural', 250, -14.981084248020275],
+    ['quiet-rural', 30, 11.354332115017654],
   ];
   it.each(table)('manMadeNoiseFigureDb: Fam = c - d log10 f, Table 1, %s at %d MHz', (environment, f, expected) => {
     near(manMadeNoiseFigureDb({ environment: environment as 'city', frequencyMhz: f }), expected);
@@ -105,6 +104,8 @@ describe('P.372 man-made noise', () => {
   it('manMadeNoiseFigureDb: outside 0.3 to 250 MHz, NaN and an unknown environment throw', () => {
     expect(() => manMadeNoiseFigureDb({ environment: 'city', frequencyMhz: 0.29 })).toThrow(RftkDomainError);
     expect(() => manMadeNoiseFigureDb({ environment: 'city', frequencyMhz: 250.1 })).toThrow(RftkDomainError);
+    expect(() => manMadeNoiseFigureDb({ environment: 'quiet-rural', frequencyMhz: 30.001 })).toThrow(RftkDomainError);
+    expect(() => manMadeNoiseFigureDb({ environment: 'quiet-rural', frequencyMhz: 100 })).toThrow(RftkDomainError);
     expect(() => manMadeNoiseFigureDb({ environment: 'rural', frequencyMhz: Number.NaN })).toThrow(RftkDomainError);
     expect(() => manMadeNoiseFigureDb({ environment: 'indoor' as 'city', frequencyMhz: 10 })).toThrow(RftkDomainError);
   });

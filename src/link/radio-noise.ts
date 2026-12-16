@@ -30,14 +30,15 @@ export function externalNoiseTemperatureKToFigureDb(antennaTemperatureK: number)
 /**
  * Median galactic noise figure Fam = 52 - 23 log10(f), dB above k T0 b, for a vertical antenna neglecting ionospheric
  * shielding. ITU-R P.372-16 Part 4, eq. (13) (P.372-18 eq. 15); also Table 1 curve E (c = 52.0, d = 23.0).
- * Printed domain: "frequencies up to about 100 MHz". This function throws above 100 MHz; use
- * {@link galacticBrightnessTemperatureK} to scale a sky temperature to higher frequencies. No lower bound is printed;
- * f must be > 0.
+ * Domain 10 to 100 MHz. Upper: the printed "frequencies up to about 100 MHz" (Part 4), made exact; use
+ * {@link galacticBrightnessTemperatureK} to scale a sky temperature to higher frequencies. Lower: Fig. 39 draws curve E
+ * from 10 MHz, and Part 4 notes galactic noise is not observed below foF2 (ionospheric shielding). Fig. 39 carries the
+ * line on to about 182 MHz, where Fam reaches 0 dB at the plot floor; that end is graphical, not a stated limit.
  */
 export function galacticNoiseFigureDb(frequencyMhz: number): number {
   requireFinite('frequencyMhz', frequencyMhz);
-  if (!(frequencyMhz > 0 && frequencyMhz <= 100)) {
-    throw new RftkDomainError(`frequencyMhz = ${frequencyMhz} MHz is outside the supported domain (0, 100] MHz`);
+  if (!(frequencyMhz >= 10 && frequencyMhz <= 100)) {
+    throw new RftkDomainError(`frequencyMhz = ${frequencyMhz} MHz is outside the supported domain [10, 100] MHz`);
   }
   return 52 - 23 * Math.log10(frequencyMhz);
 }
@@ -80,13 +81,13 @@ const MAN_MADE_CD: Readonly<Record<ManMadeNoiseEnvironment, { c: number; d: numb
  * Median outdoor man-made noise figure Fam = c - d log10(f), dB above k T0 b, for a short vertical lossless grounded
  * monopole. ITU-R P.372-16 Part 6.1.1, eq. (15) (P.372-18 eq. 17), constants c and d from Table 1:
  * city 76.8/27.7, residential 72.5/27.7, rural 67.2/27.7, quiet rural 53.6/28.6 (Table 1 is identical in P.372-18).
- * Printed domain: 0.3 to 250 MHz for all categories except curves D and E, whose ranges are shown on Fig. 39 only.
- * This function applies 0.3 to 250 MHz to all four categories, including quiet rural.
+ * Domain: 0.3 to 250 MHz for city, residential and rural (printed). Quiet rural (curve D) is excepted in the text and
+ * drawn on Fig. 39 from 0.3 to 30 MHz, so it is limited to 0.3 to 30 MHz.
  */
 export function manMadeNoiseFigureDb(params: { environment: ManMadeNoiseEnvironment; frequencyMhz: number }): number {
   const cd = MAN_MADE_CD[params.environment];
   if (cd === undefined) throw new RftkDomainError(`unknown man-made noise environment ${String(params.environment)}`);
-  requireRange('frequencyMhz', params.frequencyMhz, 0.3, 250, 'MHz');
+  requireRange('frequencyMhz', params.frequencyMhz, 0.3, params.environment === 'quiet-rural' ? 30 : 250, 'MHz');
   return cd.c - cd.d * Math.log10(params.frequencyMhz);
 }
 
