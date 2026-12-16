@@ -116,3 +116,46 @@ export function signalPowerFromReadingDbm(params: { readingDbm: number; noiseDbm
   }
   return 10 * Math.log10(10 ** (params.readingDbm / 10) - 10 ** (params.noiseDbm / 10));
 }
+
+/**
+ * x dB bandwidth (ITU-R SM.328-12 section 1.8) of a trace: the width of the band such that beyond its lower and upper
+ * limits every component is at least x dB below the 0 dB reference level. On a trace of cells of width `binSpacingHz`
+ * (uniform power density in a cell, as for {@link traceOccupiedBandwidthHz}) the band runs from the lower edge of the
+ * lowest cell to the upper edge of the highest cell whose reading is above reference - x, so a spectrum with several
+ * peaks is measured outermost to outermost and cells inside the band that fall below the threshold stay inside.
+ *
+ * The reference level is the caller's choice, as in SM.328-12: left out, it is the highest bin (x dBsd, the maximum power
+ * density); pass the unmodulated carrier power for x dBc, or the maximum peak power for x dBpp. A cell exactly x dB
+ * below the reference is outside (the band is bounded by components "at least x dB lower"). Readings must be power readings
+ * in the same noise bandwidth; log-detector noise bias is not corrected. The result is a whole number of bins, so it is
+ * within one bin spacing of the width of a smooth spectrum sampled at the cell centres.
+ */
+export function xDbBandwidthHz(params: {
+  binPowersDbm: readonly number[];
+  binSpacingHz: number;
+  xDb: number;
+  referenceDbm?: number | undefined;
+}): number {
+  const { binPowersDbm, binSpacingHz, xDb } = params;
+  requirePositive('binSpacingHz', binSpacingHz, 'Hz');
+  requirePositive('xDb', xDb, 'dB');
+  if (binPowersDbm.length === 0) throw new RftkDomainError('binPowersDbm must not be empty');
+  let peak = Number.NEGATIVE_INFINITY;
+  for (const p of binPowersDbm) {
+    requireFinite('binPowersDbm[]', p);
+    if (p > peak) peak = p;
+  }
+  const reference = params.referenceDbm ?? peak;
+  requireFinite('referenceDbm', reference);
+  const threshold = reference - xDb;
+  let first = -1;
+  let last = -1;
+  for (const [i, p] of binPowersDbm.entries()) {
+    if (p > threshold) {
+      if (first < 0) first = i;
+      last = i;
+    }
+  }
+  if (first < 0) throw new RftkDomainError(`no bin is above the threshold ${threshold} dBm (reference ${reference} dBm, x = ${xDb} dB)`);
+  return (last - first + 1) * binSpacingHz;
+}

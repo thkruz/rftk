@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- x dB bandwidth (`src/instruments/channel-measurements.ts`, matrix row SA-CHPWR-01-MISSING-8 closed): `xDbBandwidthHz` (ITU-R SM.328-12 1.8), outermost-to-outermost band on a trace with a caller-chosen reference level.
 - Analyzer averaging statistics and preamplifier displayed noise (`src/instruments/analyzer-averaging.ts`, matrix row SA-RBW-01-MISSING-7 closed): `LOG_TO_POWER_AVERAGING_VARIANCE_RATIO` (pi^2 / 6), `powerAveragedNoiseStdDb`, `traceAverageUpdate` and `preampDisplayedNoiseLevelDbm` (Keysight 5966-4008E p. 20; AN 150 chapters 2 and 5). Reuses `cascadeNoiseFigureDb` and `displayedAverageNoiseLevelDbm`.
 - APSK symbol error bound (`src/modem/apsk-union-bound.ts`, matrix row RFTK-MODEM-BER-01-MISSING-3 narrowed to the exact SER and BER): `constellationUnionBoundSymbolErrorRate` (Gallager 6.450 sec. 8.4.1 union bound for any constellation; an upper bound, not the exact SER) and `dvbs2ApskPoints` (ETSI EN 302 307-1 sec. 5.4.3 and 5.4.4, ring ratios from the caller).
 - Single-tone FM (`src/modem/analog-fm.ts`, matrix row MODEM-FM-01 narrowed to AM and SSB): `fmSingleToneImprovementDb` (3 beta^2 (beta + 1)) and `fmSingleToneSnrDb`, from ITU Handbook on Satellite Communications (FSS) 4.1.1.1 eq. (1) and eq. (4).

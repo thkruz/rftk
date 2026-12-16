@@ -14056,40 +14056,6 @@
       "defects": []
     },
     {
-      "id": "SA-CHPWR-01-MISSING-8",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "x dB (for example -26 dB) occupied bandwidth",
-      "units": null,
-      "source": {
-        "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5; ITU-R SM.328 / SM.1541 for OBW definitions",
-        "revision": "AN 150",
-        "section": "ch. 5",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Occupied bandwidth by percentage, ACPR and noise addition are implemented. The x dB bandwidth variant remains; the noise-marker +1.05 dB envelope correction is covered by detectorNoiseBiasDb.",
-        "Deferred, sources missing: Keysight AN 150 (5952-0292) has no readable local copy (the library lists it as a URL with AI processing excluded), and ITU-R SM.328 and SM.1541 (x dB bandwidth definitions) are not in the library. The definition of a multi-peaked spectrum's x dB width (outermost or first crossing) is also unspecified without them."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SA-CHPWR-01"
-      ],
-      "proposal": "x dB bandwidth",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "Not checked in a consuming simulator."
-      ],
-      "defects": []
-    },
-    {
       "id": "XPDR-OP-01",
       "kind": "missing",
       "area": "link",
@@ -15368,6 +15334,88 @@
       "limitations": [
         "Uniform power inside a bin; the width resolution is the bin spacing.",
         "The -26 dB (x dB) bandwidth variant is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "xDbBandwidthHz",
+      "kind": "export",
+      "export": "xDbBandwidthHz",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "x dB bandwidth of a spectrum trace (outermost components x dB below the reference level)",
+      "units": "Hz",
+      "source": {
+        "publication": "Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions",
+        "revision": "SM.328-12",
+        "section": "recommends 1.8 (x dB bandwidth; x dBsd, x dBc, x dBpp)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The Recommendation defines the quantity in words; evaluation on a sampled trace (cell model, strict threshold) is derived.",
+        "derivation": "docs/validation/derivations.md#x-db-bandwidth",
+        "refId": "itu-r-sm328-12"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "equals the brute-force narrowest band on random multi-peak traces, with and without a caller reference level",
+          "class": "analytical",
+          "origin": "validation/reference/x-db-bandwidth-an1.py: numpy mask of cells above reference - x, checked against a brute-force search for the narrowest band of cells beyond which none is above the threshold",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "measures a two-peak spectrum outermost to outermost and keeps a dip inside the band",
+          "class": "analytical",
+          "origin": "hand-built trace from the SM.328-12 1.8 wording",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "a cell exactly x dB below the reference is outside; a caller reference (x dBc) moves the threshold",
+          "class": "analytical",
+          "origin": "hand-built trace from the SM.328-12 1.8 wording and the 0 dB reference options",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/x-db-bandwidth-an1.test.ts",
+          "testName": "is within one bin of the analytic width of a Gaussian spectrum sampled at the cell centres",
+          "class": "analytical",
+          "origin": "closed form 2 s sqrt(2 x ln10 / 10) for a Gaussian power spectrum",
+          "independent": true,
+          "describe": [
+            "x dB bandwidth (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact equality (whole bins) against the reference script; less than one bin spacing against the analytic Gaussian width",
+        "justification": "the cell model quantises each edge to a cell boundary; the centre-sampled analytic width differs by less than one cell"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "any trace of finite power readings, x > 0 dB, a threshold below at least one bin",
+      "testedDomain": "x 3 to 40 dB, 1 to 3 peaks, bin spacings 0.5 Hz to 1 kHz, 5 to 4000 bins",
+      "limitations": [
+        "Edges are cell boundaries (no interpolation); the result is a whole number of bins. The reference level (x dBsd, x dBc, x dBpp) is the caller's input. The noise-marker correction is not part of SM.328-12 and is covered by noiseDensityFromReadingDbmPerHz. SM.1541-7 sets service-specific out-of-band limits and is not implemented."
       ],
       "defects": []
     },

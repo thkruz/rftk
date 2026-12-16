@@ -1789,6 +1789,28 @@
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "itu-r-sm328-12",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "SM.328-12",
+      "year": 2023,
+      "url": "https://www.itu.int/rec/R-REC-SM.328/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "recommends 1.8",
+          "used": "x dB bandwidth: width such that beyond its lower and upper limits every component is at least x dB below the 0 dB reference; x dBsd, x dBc and x dBpp reference levels"
+        },
+        {
+          "where": "No. 1.153 as quoted in the considering clauses",
+          "used": "occupied bandwidth: mean power below and above the limits each beta/2 of the total, 0.5 % unless specified"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). SM.1541-7 refers to the x dB bandwidth for its out-of-band limits but defines it by reference to SM.328; the worked example of SM.328 Figure 2 is a drawing without numeric values."
     }
   ]
 }

@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-78 entries.
+79 entries.
 
 ## itu-r-p1510-1
 
@@ -1155,4 +1155,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - p. 20: standard deviation of logged noise 5.57 dB, 0.56 dB over 100 cells; power averaging has 1.64 times lower variance, 4.35 dB against 5.57 dB
 - Notes: Read from the HQ library copy (hq/references/rf).
 - Rows: `LOG_TO_POWER_AVERAGING_VARIANCE_RATIO`, `powerAveragedNoiseStdDb`
+
+## itu-r-sm328-12
+
+- Title: Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: SM.328-12
+- Year: 2023
+- URL: https://www.itu.int/rec/R-REC-SM.328/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 1.8: x dB bandwidth: width such that beyond its lower and upper limits every component is at least x dB below the 0 dB reference; x dBsd, x dBc and x dBpp reference levels
+  - No. 1.153 as quoted in the considering clauses: occupied bandwidth: mean power below and above the limits each beta/2 of the total, 0.5 % unless specified
+- Notes: Read from the HQ library copy (hq/references/rf). SM.1541-7 refers to the x dB bandwidth for its out-of-band limits but defines it by reference to SM.328; the worked example of SM.328 Figure 2 is a drawing without numeric values.
+- Rows: `xDbBandwidthHz`
 

@@ -16,15 +16,15 @@ A defect with `inDomain` true blocks Verified.
 | antenna | 49 | 0 | 0 | 0 | 0 | 3 | 52 |
 | core | 28 | 0 | 0 | 0 | 4 | 0 | 32 |
 | filters | 24 | 0 | 0 | 1 | 0 | 0 | 25 |
-| instruments | 23 | 0 | 0 | 1 | 0 | 0 | 24 |
+| instruments | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
 | link | 58 | 0 | 0 | 1 | 0 | 1 | 60 |
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 58 | 0 | 0 | 3 | 0 | 3 | 64 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 67 | 2 | 0 | 7 | 0 | 2 | 78 |
-| **All** | 351 | 2 | 0 | 14 | 4 | 9 | 380 |
+| **All** | 352 | 2 | 0 | 13 | 4 | 9 | 380 |
 
-357 rows cover exports of `src/index.ts`; 23 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+358 rows cover exports of `src/index.ts`; 22 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -237,7 +237,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `sweepTimeS` | Calibrated sweep time k Span / RBW^2, or k Span / (RBW VBW) for VBW < RBW | s | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print), C… [keysight-an150] | 1 named (0 / 1 / 0) | span >= 0, RBW > 0, k > 0, VBW > 0 | span 1 MHz to 2 GHz, RBW 3 kHz to 1 MHz, k 2 to 3, VBW 300 Hz to 1 MHz | 0 | rel 1e-12 |
 | `traceAverageUpdate` | Trace averaging recursion for one display point |  | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292, 5952-0292, Chapter 2, Trace averaging, p. 43, A_avg = A_n (1/… [keysight-an150] | 1 named (0 / 1 / 0) | finite values, integer sweep index >= 1 | 1 to 50 sweeps of random values | 0 | abs 1e-12 |
 | `traceOccupiedBandwidthHz` | Occupied bandwidth of a trace: width excluding (100 - q)/2 percent of the power… | Hz | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print), C… [keysight-an150] | 3 named (0 / 3 / 0) | 0 < percent < 100, spacing > 0, trace non-empty, true power readings | 99 and 90 percent; flat 200 bins, Gaussian 1200 bins, one-bin trace | 0 | rel 1e-12 flat and one-bin; 1e-9 against the nump… |
-| SA-CHPWR-01-MISSING-8 | x dB (for example -26 dB) occupied bandwidth |  | Missing | Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5; ITU-R SM.328 / SM.1541 for OBW definitions, AN 150, c… |  | n/a | none | 0 | n/a |
+| `xDbBandwidthHz` | x dB bandwidth of a spectrum trace (outermost components x dB below the referen… | Hz | Verified | Recommendation ITU-R SM.328-12, Spectra and bandwidth of emissions, SM.328-12, recommends 1.8 (x dB bandwidth; x dBsd, x dBc, x d… [itu-r-sm328-12] | 4 named (0 / 4 / 0) | any trace of finite power readings, x > 0 dB, a threshold below at least one bin | x 3 to 40 dB, 1 to 3 peaks, bin spacings 0.5 Hz to 1 kHz, 5 to 4000 bins | 0 | exact equality (whole bins) against the reference… |
 
 ## link
 
