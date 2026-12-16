@@ -75,6 +75,32 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   pilotFreqTolHz: 2,
 };
 
+/**
+ * The decimated rate must hold the channel filter: the pass band (cutoff each side of 0 Hz) needs a rate of at least 2 x cutoff, and
+ * the transition band (about 16 % of the cutoff for the 301-tap Hann-windowed sinc) must not fold back into it. The configured
+ * decimation is a ceiling; at a lower input rate it is reduced so that fs / decim stays at or above 2.32 x cutoff. Left fixed at 8,
+ * a 1.024 MS/s recording decimates to 128 kHz, below the 220 kHz the broadcast channel filter passes, so the filter pass band folds
+ * onto itself and the demodulated deviation is clipped and aliased (observed: pilot deviation 4402 Hz against 7252 Hz at 2.048 MS/s).
+ */
+export const MIN_DECIMATED_RATE_OVER_CUTOFF = 2.32;
+export function effectiveDecim(fs: number, cfg: HarnessConfig): number {
+  return Math.max(1, Math.min(cfg.decim, Math.floor(fs / (MIN_DECIMATED_RATE_OVER_CUTOFF * cfg.firCutoffHz))));
+}
+/** Reason an FM channel at this offset cannot be extracted or graded at this input rate, or null when it can. */
+export function fmChannelNa(fs: number, offsetHz: number, cfg: HarnessConfig): { channel: string | null; acr: string | null } {
+  const half = fs / 2;
+  const channel =
+    fs < MIN_DECIMATED_RATE_OVER_CUTOFF * cfg.firCutoffHz
+      ? `the sample rate ${fs} Hz is below ${MIN_DECIMATED_RATE_OVER_CUTOFF} x the ${cfg.firCutoffHz} Hz channel filter cutoff, so no decimation holds the channel`
+      : Math.abs(offsetHz) + cfg.firCutoffHz > half
+        ? `the channel at ${offsetHz} Hz offset with a ${cfg.firCutoffHz} Hz filter cutoff does not fit inside the +-${half} Hz band`
+        : null;
+  const reach = Math.abs(offsetHz) + 1.5 * cfg.channelBwHz;
+  const acr =
+    channel ?? (reach > half ? `the adjacent channel (out to ${reach} Hz from the tuned centre) is outside the +-${half} Hz band` : null);
+  return { channel, acr };
+}
+
 export interface Recording {
   name: string;
   fs: number;
@@ -752,12 +778,15 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   let fir: Fir | null = null;
   let stats: FmStats | null = null;
   let pilot: PilotFit | null = null;
-  if (rec.kind === 'fm') {
+  const chNa = rec.kind === 'fm' ? fmChannelNa(fs, (rec.channelHz ?? rec.centerHz) - rec.centerHz, cfg) : null;
+  if (rec.kind === 'fm' && chNa?.channel === null) {
     const centre = (rec.channelHz ?? rec.centerHz) - rec.centerHz;
     const ch = (c: number) => channelPower(hann.p, hann.enbw, n, fs, c, cfg.channelBwHz, cfg.excludeHz);
     v.channel_power_dbfs = db10(ch(centre));
-    v.acr_upper_db = db10(ch(centre) / ch(centre + cfg.channelBwHz));
-    v.acr_lower_db = db10(ch(centre) / ch(centre - cfg.channelBwHz));
+    if (chNa.acr === null) {
+      v.acr_upper_db = db10(ch(centre) / ch(centre + cfg.channelBwHz));
+      v.acr_lower_db = db10(ch(centre) / ch(centre - cfg.channelBwHz));
+    }
     const ex = channelExtract(keepIq!, fs, centre, cfg);
     fsDec = ex.fsDec;
     fmLen = ex.iq.length / 2;
@@ -825,7 +854,8 @@ function runReference(
   const c = {
     data: rec.dataPath,
     fs: rec.fs,
-    kind: rec.kind,
+    // A channel the rate cannot hold is not extracted (the metrics are not applicable), so the reference runs its noise path only.
+    kind: rec.kind === 'fm' && fmChannelNa(rec.fs, channelOffset, cfg).channel !== null ? 'noise' : rec.kind,
     n_seg: cfg.nSeg,
     n_ref: cfg.nRef,
     noise_band_hz: [(cfg.noiseBandFrac[0] * rec.fs) / 2, (cfg.noiseBandFrac[1] * rec.fs) / 2],
@@ -889,9 +919,10 @@ const FM_ONLY = [
 ];
 
 export async function runHarness(o: HarnessOptions): Promise<Report> {
-  const cfg: HarnessConfig = { ...DEFAULT_CONFIG, ...o.config };
+  const cfg0: HarnessConfig = { ...DEFAULT_CONFIG, ...o.config };
   chunkSamples = o.chunkSamples ?? DEFAULT_CHUNK_SAMPLES;
   const rec = readRecording(o.meta);
+  const cfg: HarnessConfig = { ...cfg0, decim: effectiveDecim(rec.fs, cfg0) };
   mkdirSync(o.outDir, { recursive: true });
   const { ready, notRun } = await loadBackends(o.backends ?? ['ts', 'wasm', 'wasm-simd', 'native']);
   let bytes = rec.bytes;
@@ -1001,6 +1032,8 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     }
   };
 
+  const chNaAll = rec.kind === 'fm' ? fmChannelNa(fs, (rec.channelHz ?? rec.centerHz) - rec.centerHz, cfg) : null;
+  const fmNa = (id: string): string | null => (id.startsWith('acr_') ? chNaAll?.acr : chNaAll?.channel) ?? null;
   const results: MetricResult[] = [];
   const sources = (id: string): Record<string, number | null> => {
     const v: Record<string, number | null> = {};
@@ -1029,6 +1062,12 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     }
     if (isFmOnly && rec.kind !== 'fm') {
       Object.assign(r, { status: 'na', naReason: 'needs an FM carrier; the recording is declared as noise' });
+      results.push(r);
+      continue;
+    }
+    const fmReason = fmNa(id);
+    if (isFmOnly && fmReason) {
+      Object.assign(r, { status: 'na', naReason: fmReason });
       results.push(r);
       continue;
     }
@@ -1489,9 +1528,14 @@ export interface SweepCheck {
 }
 /** Noise recordings at several tuner gains: the floor must not fall as the gain rises (reported slope per dB of gain, not graded). */
 export function gainSweep(reports: Report[]): SweepCheck | null {
-  const rs = reports
-    .filter((r) => r.recording.kind === 'noise' && r.recording.gainDb !== null)
-    .sort((a, b) => (a.recording.gainDb ?? 0) - (b.recording.gainDb ?? 0));
+  // The noise floor depends on the sample rate (the RTL2832 decimator folds more out-of-band noise in at a lower rate: 0.4 to 0.6 dB between
+  // 1.024 and 2.048 MS/s on the hardware), so a sweep compares recordings of one sample rate only. Recordings at a rate that has no second
+  // gain are left out; the rate with the most recordings is graded.
+  const noise = reports.filter((r) => r.recording.kind === 'noise' && r.recording.gainDb !== null);
+  const byRate = new Map<number, Report[]>();
+  for (const r of noise) byRate.set(r.recording.fs, [...(byRate.get(r.recording.fs) ?? []), r]);
+  const group = [...byRate.values()].sort((a, b) => b.length - a.length)[0] ?? [];
+  const rs = group.sort((a, b) => (a.recording.gainDb ?? 0) - (b.recording.gainDb ?? 0));
   if (rs.length < 2) return null;
   const psd = (r: Report) => r.metrics.find((m) => m.id === 'noise_psd_dbfs_hz')!.values.ts as number;
   const tol = relDb(K_SIGMA * Math.SQRT2 * Math.max(...rs.map((r) => r.noiseSdRel)));
@@ -1513,6 +1557,6 @@ export function gainSweep(reports: Report[]): SweepCheck | null {
     rows: rs.map((r) => ({ name: r.recording.name, gainDb: r.recording.gainDb ?? 0, psdDbfsHz: psd(r) })),
     slopes,
     tolDb: tol,
-    rule: 'A higher tuner gain must not lower the noise floor by more than 5 sigma of the difference of two band-mean estimates. The slope is reported: tuner gain steps are not exact and the 8-bit quantisation floor flattens it at low gain.',
+    rule: 'Recordings of one sample rate only. A higher tuner gain must not lower the noise floor by more than 5 sigma of the difference of two band-mean estimates. The slope is reported: tuner gain steps are not exact and the 8-bit quantisation floor flattens it at low gain.',
   };
 }

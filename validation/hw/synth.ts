@@ -229,7 +229,8 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
     });
     if (o.multiplex) {
       // Truth of the multiplex: the pilot is the dominant tone; the swing is measured on the noise-free increments (8-sample phase steps).
-      const decim = 8;
+      // The harness decimation: 8, reduced at a low sample rate so that the decimated rate holds the 110 kHz channel filter (see effectiveDecim).
+      const decim = Math.max(1, Math.min(8, Math.floor(fs / (2.32 * 110_000))));
       const inc: number[] = [];
       for (let i = 0; i + decim < n; i += decim) {
         let d = cyclesAt(i + decim, fs, fc, comps) - cyclesAt(i, fs, fc, comps);

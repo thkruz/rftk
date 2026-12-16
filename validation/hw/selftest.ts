@@ -171,6 +171,51 @@ await scenario(
   ['peak_dev_empirical_hz'],
 );
 
+// Sample rate below the one the channel filter was tuned at. A broadcast-like swing (peak 90 kHz, 200 kHz plus channel) at 1.024 MS/s used to
+// be decimated by a fixed 8 to 128 kHz, folding the channel filter pass band onto itself: the measured pilot deviation fell by 12 % here (4402
+// Hz against 7252 Hz at 2.048 MS/s on the hardware) and the swing was clipped. The decimation now follows the sample rate, so the pilot
+// metrics must pass at 1.024 MS/s exactly as at 2.048 MS/s. Only the metrics the multiplex truth defines are graded (the dominant-tone
+// metrics of a limited multiplex are a synthetic artefact at every rate).
+{
+  const gradedIds = ['pilot_deviation_hz', 'pilot_frequency_hz', 'peak_dev_empirical_hz'];
+  const rateCase = async (name: string, fsHz: number, expectNa: string[]) => {
+    const o = { ...mpxBase, fs: fsHz, multiplex: { peakLimitHz: 90_000 } };
+    const rec = make(name, o, fsHz);
+    const r = await runHarness({ meta: rec.meta, truth: rec.truth, python: py, outDir: `${out}/reports/${name}` });
+    const st = (id: string) => r.metrics.find((m) => m.id === id);
+    const gradedOk = gradedIds.every((id) => st(id)?.status === 'pass' && st(id)?.checks.every((c) => c.status !== 'fail'));
+    const naOk = expectNa.every((id) => st(id)?.status === 'na' && (st(id)?.naReason ?? '').length > 0);
+    const good = gradedOk && naOk;
+    summary[name] = { ok: good, gradedOk, naOk };
+    console.log(`${good ? 'ok  ' : 'BAD '} ${name}: pilot and swing metrics graded and passing, not applicable [${expectNa.join(', ')}]`);
+    if (!good) ok = false;
+  };
+  await rateCase('rate-1024000-broadcast-swing', 1_024_000, ['acr_upper_db', 'acr_lower_db']);
+  await rateCase('rate-2048000-broadcast-swing', 2_048_000, []);
+  // A rate that cannot hold the channel at all: every FM metric is not applicable with a reason, the noise metrics are still computed.
+  const o = { ...mpxBase, fs: 512_000, multiplex: { peakLimitHz: 90_000 } };
+  const rec = make('rate-512000-na', o, 512_000);
+  const r = await runHarness({ meta: rec.meta, truth: rec.truth, python: py, outDir: `${out}/reports/rate-512000-na` });
+  const fmIds = [
+    'channel_power_dbfs',
+    'acr_upper_db',
+    'acr_lower_db',
+    'cfo_hz',
+    'mod_freq_hz',
+    'pilot_deviation_hz',
+    'pilot_frequency_hz',
+    'peak_dev_empirical_hz',
+  ];
+  const naAll = fmIds.every(
+    (id) => r.metrics.find((m) => m.id === id)?.status === 'na' && (r.metrics.find((m) => m.id === id)?.naReason ?? '').length > 0,
+  );
+  summary['rate-512000-na'] = { ok: naAll };
+  console.log(
+    `${naAll ? 'ok  ' : 'BAD '} rate-512000-na: every FM metric not applicable with a reason when the rate cannot hold the channel`,
+  );
+  if (!naAll) ok = false;
+}
+
 // Strong low-frequency programme (65 Hz, 30 kHz deviation) out-weighs the 7.1 kHz pilot as the dominant tone, as on a real 105.7 MHz capture
 // where the single-tone estimator locked onto a 65.4 Hz programme tone. The pilot metrics are measured in a window about 19 kHz, so they
 // must stay correct and graded, and the same pilot injection and frequency mutations must still fail them.
