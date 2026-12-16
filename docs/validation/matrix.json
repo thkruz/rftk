@@ -12791,7 +12791,7 @@
       "id": "ANT-ARRAY-01",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Array factor, grating lobes, mutual coupling",
+      "quantity": "Mutual coupling and planar-array factor (the uniform linear array factor and grating lobes are implemented)",
       "units": null,
       "source": {
         "publication": "Balanis ch. 6; Hansen",
@@ -12806,7 +12806,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement uniform linear/planar array factor with analytical test cases."
+        "Mutual coupling needs an electromagnetic solve; the planar rectangular array factor has no readable printed source in the library."
       ],
       "deps": [],
       "auditRows": [
@@ -12817,73 +12817,6 @@
       "testedDomain": "no (not in rftk)",
       "limitations": [
         "SR phased array uses scan loss only."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "ANT-DEPOL-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Linear mismatch with coherent cross-polar coupling (best and worst case)",
-      "units": null,
-      "source": {
-        "publication": "Replaces the incoherent linearPolarizationLossWithXpdDb; Stutzman ch. 4.",
-        "revision": "",
-        "section": "ch. 4.",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. See ANT-POL-01."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-DEPOL-01"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
-      "id": "ANT-FEED-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Frequency dependent feed/cable loss",
-      "units": null,
-      "source": {
-        "publication": "Pozar, Microwave Engineering 4th ed. sec 2.7 (conductor loss ~ sqrt f, dielectric ~ f)",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement transmission-line attenuation (skin effect + dielectric) as a function; SR coefficients are equipment data."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-FEED-01"
-      ],
-      "proposal": "line/loss",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "The a/b/c shape is physically reasonable; no source cited for the coefficients (datasheet per feed)."
       ],
       "defects": [],
       "consumerRequested": true
@@ -12922,49 +12855,15 @@
       "defects": []
     },
     {
-      "id": "ANT-PAT-02",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Satellite antenna patterns",
-      "units": null,
-      "source": {
-        "publication": "ITU-R S.672-4, S.1528 (non-GSO), S.1855",
-        "revision": "S.672-4",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement S.672 and S.1528 with the recommendation examples."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-02"
-      ],
-      "proposal": "antenna/patterns",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Not used by SR today; needed for an independent audit of satellite-side gain."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "ANT-PAT-03",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Dipole and Yagi patterns",
+      "quantity": "Yagi-Uda pattern (the dipole pattern is implemented: dipoleFieldPattern)",
       "units": null,
       "source": {
-        "publication": "Balanis, Antenna Theory, 4th ed., ch. 4 (dipole), ch. 10 (Yagi); Kraus",
+        "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
         "revision": "",
-        "section": "ch. 4",
+        "section": "ch. 10",
         "equation": ""
       },
       "status": "Missing",
@@ -12974,7 +12873,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement the half-wave dipole field pattern cos((pi/2)cos t)/sin t and a Yagi pattern with a cited source; SR peak gains per antenna kind are equipment data."
+        "Yagi pattern needs element currents from a method-of-moments solve (no closed form); options: pattern multiplication with caller-supplied currents via uniformLinearArrayPowerPattern, or defer. See the batch D result."
       ],
       "deps": [],
       "auditRows": [
@@ -12990,44 +12889,10 @@
       "consumerRequested": true
     },
     {
-      "id": "ANT-PAT-04",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Phased-array scan loss G(theta) = G0 + 10 n log10(cos theta)",
-      "units": null,
-      "source": {
-        "publication": "Hansen, Phased Array Antennas, 2nd ed.; Mailloux, Phased Array Antenna Handbook (element-factor cos^n)",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement scan loss with n as input; n is an element-pattern property (policy value in SR config)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-PAT-04"
-      ],
-      "proposal": "antenna/array",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Floor MIN_COS_SCAN and maxScanDeg clamps are SR policy."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "ANT-PAT-S672",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Satellite antenna patterns ITU-R S.672, S.1528 and earth-station non-GSO S.1428 patterns; F.699 composite",
+      "quantity": "Satellite and earth-station patterns still missing: S.672-4 recommends 2 (multiple-feed shaped beams), the S.672 elliptical-beam factor (z > 1), S.1855 and the F.699 composite as an independent check of dishMainLobeGainDbi",
       "units": null,
       "source": {
         "publication": "Inventory ANT-PAT-02; I read F.699-6 and S.465/S.580.",
@@ -13042,78 +12907,11 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. F.699-6 equations (main-lobe, G1, 32-25 log phi) would also give an independent check of dishMainLobeGainDbi."
+        "S.672-4 recommends 2 and the S.672 z > 1 factor are not readable in the library copy (needs a clean copy or page images); F.699 and S.1855 are not in the library (F.699-6 is catalogue-entry only)."
       ],
       "deps": [],
       "auditRows": [
         "ANT-PAT-S672"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
-      "id": "ANT-POL-02",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Polarization mismatch",
-      "units": null,
-      "source": {
-        "publication": "IEEE Std 145-2013 (polarization efficiency); Balanis ch. 2; Maral & Bousquet",
-        "revision": "IEEE Std 145-2013",
-        "section": "ch. 2",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "rftk: general polarization efficiency for arbitrary axial ratios and tilts. SR: route satellite.ts and omt-module.ts through the rftk function."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-POL-02"
-      ],
-      "proposal": "antenna/polarization",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Ham tables (circular vs linear = 3 dB, opposite circular = 20 dB, link-model) are fixed values: authored policy, not an AR-based calculation. Ham linear loss caps at 20 dB, rftk with XPD floor caps at the XPD."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "ANT-POL-02-GEN",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "General polarization efficiency between two ellipses (wave AR, antenna AR, tilt, hand)",
-      "units": null,
-      "source": {
-        "publication": "Stutzman ch. 4 / Ludwig 1973; inventory ANT-POL-02. rftk handles only an ideal circular wave and linear skew.",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Poincare-sphere form (1 + p1.p2)/2 is simple to implement and to test."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-POL-02-GEN"
       ],
       "proposal": "(absent from the audited files)",
       "mathematicalDomain": "n/a",
@@ -14543,6 +14341,1078 @@
         "Thresholds hold for the 1 to 70 GHz and 70 to 86 GHz ranges alike; the band moves only the 48 and 120 degree edges, which the diagnostic does not use.",
         "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
         "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s672SingleFeedPatternDbi",
+      "kind": "export",
+      "export": "s672SingleFeedPatternDbi",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference radiation pattern of a single-feed circular-beam satellite antenna (S.672-4 recommends 1)",
+      "units": "dBi",
+      "source": {
+        "publication": "ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "Annex 1, recommends 1, Table 1",
+        "equation": "(1), (2b), (3), (4a), (4b)",
+        "refId": "itu-r-s672-4"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s672SingleFeedPatternDbi reproduces equations (1), (2b), (3), (4a) and (4b) of S.672-4 recommends 1 in mpmath",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the printed equations evaluated in mpmath at 50 digits for 18 (Gm, psi_b, LN, a) combinations at the breakpoints and a log grid; written from the Recommendation text, not from rftk",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s672SingleFeedPatternDbi matches the S.1528-1 Annex 1 worked example for S.672 (Y = 4.62 deg, 35.1 - 25 log psi to Z = 25.4 deg)",
+          "class": "published",
+          "origin": "S.1528-1 Annex 1 example \"Using Recommendation ITU-R S.672\": Gm 35 dBi, psi_b 1.6 deg, LN -25 dB, a = 2.887, printed Y = 4.62, 35.1 - 25 log psi to Z = 25.4",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s672SingleFeedPatternDbi defaults to the printed Table 1 edge factor a = 2.58",
+          "class": "analytical",
+          "origin": "the default equals the explicit printed value",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against 50-digit mpmath at the printed breakpoints, on both sides of each; 0.02 to 0.05 dB against the worked example (printed to 0.1 dB)",
+        "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations; the worked example prints Y and the offset to three or four digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "Gm finite, psi_b > 0, LN -20 or -25 dB, off-axis angle 0 to 180 deg, circular beam (z = 1).",
+      "testedDomain": "Gm 28, 35 and 46.5 dBi; psi_b 0.35, 1.6 and 2.4 deg; LN -20 and -25; a = 2.58 and 2.887; off-axis angles at every breakpoint (+-1e-9 relative) and a log grid to 180 deg.",
+      "limitations": [
+        "Circular beams only. The Table 1 factor a for z > 1 is printed with a square root that the library copy does not preserve; S.672-4 itself says elliptical-beam values need experimental verification.",
+        "Table 1 prints a = 2.58 for both LN = -20 and -25 dB. For LN = -25 dB the main-lobe parabola then ends 0.54 dB above the side-lobe level (a step at a psi_b); continuity needs a = sqrt(-LN / 3) = 2.887, the value used in the S.1528-1 Annex 1 example. The default is the printed 2.58 and `edgeFactorA` overrides it.",
+        "When Y exceeds 90 deg (large Gm + LN) the pattern steps from X - 25 log psi to LB between 90 deg and Y; the printed ranges overlap there, and the code takes (3) first.",
+        "S.672-4 recommends 2 (multiple-feed shaped-beam antennas, section 2) is not implemented: its equations are not readable in the library copy.",
+        "A design objective, not a measured antenna pattern."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1528ReferencePatternDbi",
+      "kind": "export",
+      "export": "s1528ReferencePatternDbi",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference radiation pattern of a non-GSO FSS satellite antenna, S.672 form with S.1528 Table 1 (recommends 1.2)",
+      "units": "dBi",
+      "source": {
+        "publication": "ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",
+        "revision": "S.1528-1",
+        "section": "Annex 1, recommends 1.2, Table 1",
+        "equation": "(1), (2a), (2b), (3), (4a), (4b) with alpha = 1.5 and a = 2.58 sqrt(1 - k log z)",
+        "refId": "itu-r-s1528-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528ReferencePatternDbi reproduces the S.1528-1 recommends 1.2 pattern with Table 1 in mpmath",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the printed equations and Table 1 in mpmath at 50 digits for LN -15, -20, -25, -30 and axis ratios 1, 1.5, 2, 3 at the breakpoints; written from the Recommendation text, not from rftk",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against 50-digit mpmath at the printed breakpoints, on both sides of each",
+        "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "Gm finite, psi_b > 0, LN -15, -20, -25 or -30 dB, axis ratio z with 1 - k log10 z > 0, off-axis angle 0 to 180 deg.",
+      "testedDomain": "Gm 30 and 42 dBi, psi_b 0.5 and 1.6 deg, all four LN, z 1, 1.5, 2, 3, at every breakpoint (+-1e-9 relative) and a log grid.",
+      "limitations": [
+        "Table 1 values are provisional in the Recommendation, and LN = -30 dB is stated to need further study; they are used as printed.",
+        "The pattern has steps at a psi_b (main-lobe parabola to side-lobe level, since a = 2.58 sqrt(...) is not exactly sqrt(-LN / 3)) and at b psi_b / 2 for z > 1 (the 20 log z term), as printed.",
+        "The extra-axial-ratio form of the main lobe is evaluated along one plane; no combination of planes is made."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1528MaskPatternDbi",
+      "kind": "export",
+      "export": "s1528MaskPatternDbi",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference pattern for non-GSO MEO and LEO multiple-beam satellite antennas (S.1528-1 recommends 1.3)",
+      "units": "dBi",
+      "source": {
+        "publication": "ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",
+        "revision": "S.1528-1",
+        "section": "Annex 1, recommends 1.3 and the Annex 1 MEO and LEO worked examples",
+        "equation": "unnumbered: G = Gm - 3 (psi/psi_b)^2 to Y; Gm + Ls - 25 log(psi/Y) to Z; LF beyond",
+        "sourceException": "recommends 1.3 prints the three expressions and Y, Z as unnumbered formulas",
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s1528-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528MaskPatternDbi reproduces the S.1528-1 recommends 1.3 non-GSO mask in mpmath",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the printed three-piece mask in mpmath at 50 digits for MEO and LEO, Gm 35 and 40, LF 0, 3, 5, psi_b 0.8 and 1.6 at Y and Z (+-1e-9 relative) and a log grid",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528MaskPatternDbi matches the S.1528-1 Annex 1 LEO example (35.0 dBi, Y = 2.4 deg, 37.76 - 25 log psi)",
+          "class": "published",
+          "origin": "S.1528-1 Annex 1 LEO example: Gm 35, psi_b 1.6, Ls -6.75, Y 2.4, LF 5, G = 37.76 - 25 log psi",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528MaskPatternDbi matches the S.1528-1 Annex 1 MEO example (Y = 3.2 deg, Z about 20.2 deg)",
+          "class": "published",
+          "origin": "S.1528-1 Annex 1 MEO example: Gm 35, psi_b 1.6, Ls -12, Y 3.2, LF 3; the printed Z = 20.0 is 20.19 by the formula",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against 50-digit mpmath at the printed breakpoints, on both sides of each; 0.01 dB against the printed LEO middle-region constant 37.76",
+        "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "Gm finite, psi_b > 0, orbit MEO (Ls -12 dB) or LEO (Ls -6.75 dB), LF finite, off-axis angle 0 to 180 deg.",
+      "testedDomain": "Both orbits, Gm 35 and 40 dBi, LF 0, 3, 5 dBi, psi_b 0.8 and 1.6 deg, angles at Y and Z and a log grid to 180 deg; the Annex 1 MEO and LEO examples.",
+      "limitations": [
+        "The Recommendation states the mask for D/lambda >= 35, but its own MEO example uses D/lambda = 22.6, so no limit on D/lambda is enforced.",
+        "The MEO example prints Z = 20.0 deg; the formula Y 10^(0.04 (Gm + Ls - LF)) gives 20.19 deg. The code follows the formula.",
+        "The printed alternative middle-region expression in terms of 20 log(D/lambda) is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1528TaylorCoefficients",
+      "kind": "export",
+      "export": "s1528TaylorCoefficients",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Taylor circular illumination parameters A and sigma (S.1528-1 recommends 1.4)",
+      "units": "dimensionless",
+      "source": {
+        "publication": "ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",
+        "revision": "S.1528-1",
+        "section": "Annex 1, recommends 1.4",
+        "equation": "A = arccosh(10^(SLR/20)) / pi; sigma = mu_l / sqrt(A^2 + (l - 1/2)^2)",
+        "sourceException": "recommends 1.4 prints A and sigma as unnumbered formulas with a numerical check",
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s1528-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528TaylorCoefficients reproduces the printed A = 0.95277 and sigma = 1.1692 for SLR 20 dB and 4 sidelobes",
+          "class": "published",
+          "origin": "S.1528-1 recommends 1.4 prints A = 0.95277 and sigma = 1.1692 for SLR = 20 dB, l = 4 (mu = 1.220, 2.233, 3.238, 4.241)",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528TaylorCoefficients agrees with scipy Bessel zeros and arccosh for four SLR and count pairs",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: scipy.special.jn_zeros(1, l) / pi and math.acosh for four (SLR, l) pairs",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 5e-6 on A and 5e-5 on sigma against the printed values; rel 1e-12 on A and 1e-10 on sigma against scipy",
+        "justification": "the printed values carry five and five significant digits; the J1 zeros are found by Newton iteration to machine precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "SLR > 0 dB, l an integer >= 2.",
+      "testedDomain": "SLR 17.5, 20, 25 and 30 dB with l 3 to 6.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "s1528TaylorPatternDb",
+      "kind": "export",
+      "export": "s1528TaylorPatternDb",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Taylor circular illumination gain pattern (S.1528-1 recommends 1.4)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",
+        "revision": "S.1528-1",
+        "section": "Annex 1, recommends 1.4",
+        "equation": "unnumbered: G(u) = Gmax + 20 log |2 J1(u)/u prod[1 - u^2 / (pi^2 sigma^2 (A^2 + (i - 1/2)^2))] / prod[1 - (u / (pi mu_i))^2]|",
+        "sourceException": "recommends 1.4 prints the pattern as an unnumbered formula",
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s1528-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528TaylorPatternDb reproduces the Taylor illumination pattern evaluated with scipy.special.jv",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the printed product formula with scipy.special.jv and jn_zeros for four (SLR, l) pairs at twelve u values from 1e-6 to 150",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528TaylorPatternDb returns Gmax at u = 0 and adds Gmax to the relative level",
+          "class": "analytical",
+          "origin": "limit of 2 J1(u) / u at u -> 0 is 1",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-6 dB against scipy",
+        "justification": "the J1 evaluation is a 64-plus-|u| point trapezoid of the integral representation, exact to machine precision for the periodic integrand; 1e-6 dB leaves room near the nulls where the dB value is ill-conditioned"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "u >= 0, SLR > 0 dB, l an integer >= 2; the log is -Infinity exactly at a null.",
+      "testedDomain": "SLR 17.5, 20, 25, 30 dB, l 3 to 6, u 1e-6 to 150 rad.",
+      "limitations": [
+        "The product limits are l - 1 terms (inferred from the garbled equation in the library copy; consistent with the printed A and sigma and with the Taylor sidelobe-ratio construction)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "s1528TaylorArgument",
+      "kind": "export",
+      "export": "s1528TaylorArgument",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Taylor pattern argument u for a rectangular-sized elliptical aperture (S.1528-1 recommends 1.4)",
+      "units": "rad",
+      "source": {
+        "publication": "ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz",
+        "revision": "S.1528-1",
+        "section": "Annex 1, recommends 1.4",
+        "equation": "unnumbered: u = (pi / lambda) sqrt((Lr sin theta cos phi)^2 + (Lt sin theta sin phi)^2)",
+        "sourceException": "recommends 1.4 prints u as an unnumbered formula",
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s1528-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1528TaylorArgument equals (pi / lambda) hypot(Lr sin theta cos phi, Lt sin theta sin phi)",
+          "class": "analytical",
+          "origin": "the printed expression evaluated directly in the test with Math.sin, Math.cos and a square root, no rftk code",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-14",
+        "justification": "a direct closed-form evaluation; double-precision rounding only"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "Lr, Lt, lambda > 0, theta and phi finite.",
+      "testedDomain": "one case (Lr 0.6 m, Lt 0.3 m, lambda 0.025 m, theta 2 deg, phi 30 deg).",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "s1428PatternDbi",
+      "kind": "export",
+      "export": "s1428PatternDbi",
+      "module": "src/antenna/satellite-patterns.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference earth-station pattern for non-GSO interference assessment, 10.7 to 30 GHz (S.1428-1)",
+      "units": "dBi",
+      "source": {
+        "publication": "ITU-R S.1428-1, Reference FSS earth-station radiation patterns for use in interference assessment involving non-GSO satellites in frequency bands between 10.7 GHz and 30 GHz",
+        "revision": "S.1428-1",
+        "section": "Annex 1, recommends 1",
+        "equation": "unnumbered: Gmax = 20 log(D/lambda) + 7.7 (+ 8.4), G1, psi_m, psi_r and the piecewise pattern",
+        "sourceException": "recommends 1 prints the pattern as unnumbered formulas",
+        "sourceClass": "published-equation",
+        "refId": "itu-r-s1428-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "s1428PatternDbi reproduces the S.1428-1 recommends 1 piecewise pattern in mpmath",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the printed pieces in mpmath at 50 digits for D/lambda 20 to 1000 at every range boundary (+-1e-9 relative) and a grid to 180 deg",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against 50-digit mpmath at the printed breakpoints, on both sides of each",
+        "justification": "the piecewise expressions are evaluated once in double precision (a few log10, pow and multiply operations, error below 1e-12 dB); 1e-9 leaves room for the breakpoint arguments being exact doubles in both implementations"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-02",
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "D/lambda >= 20, off-axis angle 0 to 180 deg.",
+      "testedDomain": "D/lambda 20, 22.5, 25, 60, 100, 150, 400, 1000 and values either side of 25 and 100.",
+      "limitations": [
+        "The extracted text of the Recommendation drops some relational signs; the range boundaries are those the retained symbols and the continuity of the printed pattern allow, and are documented in the function docstring.",
+        "A reference envelope for interference assessment, not a measured pattern."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dipoleFieldPattern",
+      "kind": "export",
+      "export": "dipoleFieldPattern",
+      "module": "src/antenna/wire.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Normalised field pattern of a centre-fed dipole with a sinusoidal current",
+      "units": "dimensionless (field ratio, peak 1 for the half-wave dipole)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 11",
+        "revision": "Spring 2009",
+        "section": "11.2",
+        "equation": "11.2.7 (general length), 11.2.8 (half-wave)",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "dipoleFieldPattern equals the radiation integral of the sinusoidal current distribution (scipy.integrate.quad)",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: (k/2) sin(theta) times the integral over the dipole of sin(k (h - |z|)) cos(k z cos theta) by scipy.integrate.quad to 1e-14, for eight lengths and thirteen angles; this is the radiation integral, not the closed form 11.2.7",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "dipoleFieldPattern gives a null on the axis and 1 at broadside for the half-wave dipole (Staelin 11.2.8)",
+          "class": "published",
+          "origin": "Staelin 11.2.8: cos((pi/2) cos theta) / sin theta, zero on the axis and 1 at broadside",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 against the quadrature; 1e-14 at the closed-form half-wave checks",
+        "justification": "quad is converged to 1e-14 relative; the closed form is cos and sin at double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-03"
+      ],
+      "mathematicalDomain": "Length > 0 wavelengths, any finite angle; the pattern is 0 on the axis for every length (the numerator of the printed form is second order in the angle), and the code returns 0 where |sin theta| < 1e-12.",
+      "testedDomain": "L 0.05 to 2 wavelengths; theta 1 to 179 deg, 0 and 180 deg for the half-wave dipole.",
+      "limitations": [
+        "The pattern shape is the thin-wire sinusoidal-current model; it is not a method-of-moments solution, and the feed-point current and input impedance are not computed.",
+        "Gain and directivity are not computed (no pattern integration)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "uniformLinearArrayPowerPattern",
+      "kind": "export",
+      "export": "uniformLinearArrayPowerPattern",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Array-factor power pattern of a uniform linear array of isotropic elements, relative to its peak",
+      "units": "dimensionless (1 at a main or grating lobe)",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.3 to 10.4.5",
+        "equation": "10.4.11 divided by N^2",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "uniformLinearArrayPowerPattern equals the brute-force phasor sum of N elements",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: |sum_n exp(j n (delta + k a cos theta))|^2 / N^2 with numpy for eight (N, a, delta) cases at thirty angles each; no closed form used",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "uniformLinearArrayPowerPattern puts the first null of Staelin Example 10.4D near 1 / N rad from the main lobe",
+          "class": "published",
+          "origin": "Staelin 10.4.12 and Example 10.4D: N = 100, a = 2 lambda, first null about 1/N rad (0.57 deg) from the maximum at theta = 90 deg",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 against the phasor sum; first null below 1e-20; null angle within 0.01 deg of the printed 1/N rad",
+        "justification": "the closed ratio and the sum differ only by cancellation in double precision (below 1e-12 for N <= 100); the example prints the null as an approximation (small-angle)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "N integer >= 1, a > 0, any finite phase step and angle; where sin(psi/2) is below 1e-12 the value is 1.",
+      "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg.",
+      "limitations": [
+        "Equal amplitudes and isotropic elements only. Multiply by the element power pattern for the total pattern.",
+        "Mutual coupling is not modelled (see ANT-ARRAY-01, still Missing)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "uniformLinearArraySteeringPhaseRad",
+      "kind": "export",
+      "export": "uniformLinearArraySteeringPhaseRad",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Excitation phase step that steers a uniform linear array to a given angle off broadside",
+      "units": "rad",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10",
+        "revision": "Spring 2009",
+        "section": "10.4.5",
+        "equation": "10.4.14: sin(beta) = delta / (k a)",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "uniformLinearArraySteeringPhaseRad puts the main lobe at the commanded scan angle",
+          "class": "analytical",
+          "origin": "the lobe angle from uniformLinearArrayLobeAnglesDeg (itself checked against a brute-force scan) must equal 90 deg minus the commanded scan angle",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 deg",
+        "justification": "one acos and one asin round trip in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "a > 0, scan -90 to 90 deg.",
+      "testedDomain": "a = 0.5 lambda, scan 0, 10, 25, 40 and -33 deg.",
+      "limitations": [
+        "The sign convention is delta = -k a sin(scan), main lobe at theta = 90 deg - scan from the array axis."
+      ],
+      "defects": []
+    },
+    {
+      "id": "uniformLinearArrayLobeAnglesDeg",
+      "kind": "export",
+      "export": "uniformLinearArrayLobeAnglesDeg",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Angles from the array axis of the full-strength (main and grating) lobes of a uniform linear array",
+      "units": "deg",
+      "source": {
+        "publication": "Staelin, Electromagnetics and Applications (MIT 6.013), chapter 10; solution of the denominator zeros of eq. 10.4.11",
+        "revision": "Spring 2009",
+        "section": "10.4.3, Example 10.4D",
+        "equation": null,
+        "sourceException": "The lobe angles are the roots psi = 2 pi m of the denominator of the printed array factor 10.4.11, solved for the angle; Example 10.4D prints the result for N = 100, a = 2 lambda",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#ula-lobes-and-grating-limit",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "uniformLinearArrayLobeAnglesDeg finds the full-strength lobes of a brute-force scan, including Staelin Example 10.4D",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: lobes located as the angles where the brute-force phasor-sum amplitude reaches 1 on a 0.00025 deg grid, for five (N, a, delta) cases; Example 10.4D (N = 100, a = 2 lambda) prints maxima at theta 0, 30 deg off broadside, 90, 150 and 180 deg",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 2e-3 deg against the grid scan; 1e-6 deg for the printed Example 10.4D angles",
+        "justification": "the scan grid is 0.00025 deg; the example angles are exact fractions of 180 deg"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "a > 0, finite delta.",
+      "testedDomain": "a 0.5 to 2 wavelengths, delta -2 to 1.3 rad.",
+      "limitations": [
+        "Lobes exactly on the array axis (0 and 180 deg) are included when |cos| = 1 within rounding."
+      ],
+      "defects": []
+    },
+    {
+      "id": "gratingLobeFreeSpacingLimitWavelengths",
+      "kind": "export",
+      "export": "gratingLobeFreeSpacingLimitWavelengths",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Largest element spacing with no grating lobe in real space for a given scan angle",
+      "units": "wavelengths",
+      "source": {
+        "publication": "Derived from Staelin, Electromagnetics and Applications (MIT 6.013), 10.4.11; Staelin section 10.4.3 prints the rule a < lambda (a < lambda/2 if scanned) without the formula",
+        "revision": "Spring 2009",
+        "section": "10.4.3",
+        "equation": null,
+        "sourceException": "The scan-dependent limit 1 / (1 + |sin s|) is derived from the lobe condition of 10.4.11; the printed text gives only the unscanned (1) and fully scanned (1/2) rules",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#ula-lobes-and-grating-limit",
+        "refId": "staelin-6013"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "gratingLobeFreeSpacingLimitWavelengths matches the spacing at which a second lobe appears in a brute-force scan",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: brute-force phasor-sum lobe count for spacings 0.5 percent below and above the limit at six scan angles (0 to 75 deg), 12 elements; one lobe below the limit, two or three above",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14 on the limit; lobe counts exact at +-0.5 percent of the limit",
+        "justification": "closed form 1 / (1 + |sin s|); the count is an integer, tested away from the knife edge where the end-fire sample is ambiguous"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "mathematicalDomain": "Scan -90 to 90 deg.",
+      "testedDomain": "Scan 0, 15, 30, 45, 60, 75 deg.",
+      "limitations": [
+        "A lobe exactly at end-fire (spacing equal to the limit) is not tested; real arrays need margin for element patterns and finite-array effects."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phasedArrayScanLossDb",
+      "kind": "export",
+      "export": "phasedArrayScanLossDb",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Scan loss of a phased array, 10 n log10 of the reciprocal of cos(scan angle)",
+      "units": "dB",
+      "source": {
+        "publication": "Pogorzelski and Georgiadis, Coupled-Oscillator Based Active-Array Antennas (JPL DESCANSO series)",
+        "revision": "June 2011",
+        "section": "chapter 4, section 4.1, text after Fig. 4-3 (\"projected aperture loss\")",
+        "equation": null,
+        "sourceException": "The text states in words that the scan loss of a large array is quite accurately approximated by the cosine of the beam-steering angle from normal; no equation number",
+        "sourceClass": "published-definition",
+        "refId": "jpl-descanso-coupled-oscillator"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "phasedArrayScanLossDb equals -10 n log10(cos theta) in mpmath for several exponents",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: -10 n log10(cos theta) in mpmath at 50 digits for n 0, 1, 1.5, 2.3 and eight angles to 89.9 deg",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "phasedArrayScanLossDb gives 3.01 dB at 60 degrees for the cosine projected-aperture law",
+          "class": "published",
+          "origin": "JPL DESCANSO ch. 4: gain falls with the cosine of the steering angle; cos 60 deg = 1/2 is 3.0103 dB",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one cos and one log10 at double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-04"
+      ],
+      "mathematicalDomain": "Scan -90 to 90 deg (+Infinity at +-90 deg), exponent n >= 0.",
+      "testedDomain": "Scan 0 to 89.9 deg, n 0, 1, 1.5, 2.3.",
+      "limitations": [
+        "The source supports n = 1 (projected aperture). The exponent n is a caller-supplied element-pattern parameter (policy value); n other than 1 has no source in the library (Hansen and Mailloux are not-read).",
+        "No clamp or scan-limit floor: that is caller policy."
+      ],
+      "defects": []
+    },
+    {
+      "id": "polarizationEfficiency",
+      "kind": "export",
+      "export": "polarizationEfficiency",
+      "module": "src/antenna/polarization-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Polarization efficiency between a wave and an antenna, each an ellipse (axial ratio, tilt, hand)",
+      "units": "dimensionless (0 to 1)",
+      "source": {
+        "publication": "Independently derived: unit-Jones-vector overlap on the Poincare sphere; context IEEE Std 145 polarization efficiency (not in the library)",
+        "revision": "derived (see derivation)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The Poincare-sphere identity |e1^H e2|^2 = (1 + p1 . p2) / 2 follows from the Pauli-matrix density matrix; no readable library source prints it",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-efficiency-poincare",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "polarizationEfficiency equals the Jones-vector overlap |e1^H e2|^2 for random ellipse pairs",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: unit Jones vectors built from the ellipticity angle and tilt, |vdot(e1, e2)|^2 in numpy for 400 random (axial ratio, tilt, hand) pairs",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "polarizationEfficiency handles linear, circular and orthogonal special cases",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: Jones overlap for co-polar and cross-polar circular, parallel and perpendicular linear, circular-to-linear (1/2) and unequal-ratio pairs",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "polarizationEfficiency reproduces cos^2 of the skew for two linear antennas and 1/2 between linear and circular",
+          "class": "published",
+          "origin": "NAWCWD TP 8347 section 3-2 Table 1: linear-to-linear cos^2 skew, linear to circular 3 dB, matched 0 dB",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "a handful of cos and sin products in double precision; the dot product of two unit vectors on the sphere is accurate to a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-POL-02",
+        "ANT-POL-02-GEN"
+      ],
+      "mathematicalDomain": "Axial ratio >= 1 (+Infinity allowed for linear), any finite tilt, hand left or right.",
+      "testedDomain": "Axial ratios 1 to 20 (log-uniform), tilts -90 to 90 deg, both hands, 400 random pairs plus eight special cases.",
+      "limitations": [
+        "The hand convention is the caller's: both ellipses must be given in the same viewing convention and the antenna ellipse is the polarization it would transmit.",
+        "Ideal ellipses only; no cross-polar floor or depolarization (use the XPD functions)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "polarizationLossDb",
+      "kind": "export",
+      "export": "polarizationLossDb",
+      "module": "src/antenna/polarization-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Polarization mismatch loss between a wave and an antenna ellipse",
+      "units": "dB",
+      "source": {
+        "publication": "Independently derived: minus ten log10 of the polarization efficiency",
+        "revision": "derived (see derivation)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The loss is the decibel form of the efficiency defined in polarizationEfficiency",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-efficiency-poincare",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "polarizationLossDb is minus ten log10 of the efficiency",
+          "class": "analytical",
+          "origin": "the decibel conversion evaluated in the test; the efficiency itself is verified against the Jones overlap",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one log10"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-POL-02",
+        "ANT-POL-02-GEN"
+      ],
+      "mathematicalDomain": "as polarizationEfficiency; +Infinity for an exactly orthogonal pair.",
+      "testedDomain": "one mixed-hand elliptical pair.",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "linearPolarizationCoherentXpdLossDb",
+      "kind": "export",
+      "export": "linearPolarizationCoherentXpdLossDb",
+      "module": "src/antenna/polarization-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Coherent linear mismatch loss with finite cross-polar discrimination at a given relative phase",
+      "units": "dB",
+      "source": {
+        "publication": "Independently derived: the coherent coupling used in the existing phase-average derivation; context NAWCWD TP 8347 section 3-2",
+        "revision": "4th edition (Oct 2013)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "No readable publication prints the coherent coupling c = cos psi + sqrt(L) sin psi e^(j phi); it is the Jones-vector inner product",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-xpd-phase-average",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "linearPolarizationCoherentXpdLossDb equals -10 log10 |cos psi + sqrt(L) sin psi e^(j phi)|^2",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: the complex coupling in numpy for ten skews, XPD 0, 10, 25, 40 dB and six phases, exact nulls excluded",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "the loss is -10 log10 of a magnitude squared; away from a null the double-precision error is below 1e-12 dB, and 1e-9 leaves room for cancellation at skews near a null"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-DEPOL-01"
+      ],
+      "mathematicalDomain": "Skew finite, XPD >= 0 dB, phase finite; +Infinity at an exact null.",
+      "testedDomain": "Skew 0 to 120 and -35 deg, XPD 0, 10, 25, 40 dB, phase 0 to 270 deg.",
+      "limitations": [
+        "Referenced to the co-polar power (as linearPolarizationLossWithXpdDb is), so it can be negative when the cross-polar component adds.",
+        "One lumped XPD for both ends and one relative phase; near a null the result is highly sensitive to the phase."
+      ],
+      "defects": []
+    },
+    {
+      "id": "linearPolarizationXpdLossBoundsDb",
+      "kind": "export",
+      "export": "linearPolarizationXpdLossBoundsDb",
+      "module": "src/antenna/polarization-general.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Best and worst case coherent linear mismatch loss with finite XPD",
+      "units": "dB",
+      "source": {
+        "publication": "Independently derived: extremes of the coherent coupling over the relative phase (phase 0 and 180 degrees)",
+        "revision": "4th edition (Oct 2013)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The extremes of |cos psi + sqrt(L) sin psi e^(j phi)|^2 over phi are (cos psi +- sqrt(L) sin psi)^2",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#polarization-xpd-phase-average",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "linearPolarizationXpdLossBoundsDb brackets every coherent phase and its endpoints are phase 0 and 180 degrees",
+          "class": "analytical",
+          "origin": "sweep over phase in 15 degree steps of the coherent loss, which is verified against numpy in the neighbouring test",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 dB for the endpoints; bracket within 1e-12",
+        "justification": "both sides evaluate the same closed form at phase 0 and 180 degrees"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-DEPOL-01"
+      ],
+      "mathematicalDomain": "Skew finite, XPD >= 0 dB.",
+      "testedDomain": "Skew 10 to 80 deg, XPD 10, 25, 40 dB.",
+      "limitations": [
+        "The worst case is +Infinity at an exact null."
+      ],
+      "defects": []
+    },
+    {
+      "id": "coaxialLineAttenuation",
+      "kind": "export",
+      "export": "coaxialLineAttenuation",
+      "module": "src/antenna/feed-line.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Characteristic impedance and attenuation of a coaxial line from geometry and materials",
+      "units": "Np/m and dB/m (impedance in ohm)",
+      "source": {
+        "publication": "Independently derived: lossy coaxial transmission-line model; context Steer, Microwave and RF Design II - Transmission Lines, chapter 2",
+        "revision": "LibreTexts",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The library text of the source has no readable equations; the RLGC expressions are derived from skin effect and the coaxial field solution",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#coax-attenuation",
+        "refId": "steer-transmission-lines"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "coaxialLineAttenuation reproduces the RLGC complex-square-root attenuation of mpmath at 40 digits",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: R, L, G, C from the derivation, gamma = sqrt((R + j w L)(G + j w C)) with the mpmath complex square root at 40 digits, for seven line and frequency cases",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "coaxialLineAttenuation gives the 50 ohm of an air line with D / d = 2.30 and a conductor loss that grows as sqrt(f)",
+          "class": "analytical",
+          "origin": "138 log10(D/d) ohm for an air line; the conductor term ratio at four times the frequency is 2",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 on alpha, 1e-12 on Z0 and the low-loss terms",
+        "justification": "both sides evaluate the same closed forms; the exact alpha uses a complex square root that agrees to about 1e-12 and 1e-9 leaves room for the cancellation when the loss is tiny"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-FEED-01"
+      ],
+      "mathematicalDomain": "f > 0, outer diameter > inner diameter > 0, er >= 1, tan d >= 0, conductivity > 0.",
+      "testedDomain": "f 1 MHz to 10 GHz, inner diameter 0.9 to 7.25 mm, er 1 to 2.3, tan d 0 to 0.05, conductivity 1e6 to 5.8e7 S/m.",
+      "limitations": [
+        "Matches the constructive model only: no agreement with a measured cable has been shown. The datasheet value of a real cable (braid, roughness, foam dielectric) can differ by tens of percent.",
+        "The loss tangent and conductivity are caller inputs and are taken at the evaluation frequency; their frequency dependence, conductor internal inductance and surface roughness are not modelled.",
+        "The SignalRange coefficients per cable type are equipment data (policy), supplied by the caller."
+      ],
+      "defects": []
+    },
+    {
+      "id": "scaleLineLossDb",
+      "kind": "export",
+      "export": "scaleLineLossDb",
+      "module": "src/antenna/feed-line.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Line loss scaled from a reference frequency (conductor with sqrt f, dielectric with f)",
+      "units": "dB",
+      "source": {
+        "publication": "Independently derived: lossy coaxial transmission-line model; context Steer, Microwave and RF Design II - Transmission Lines, chapter 2",
+        "revision": "LibreTexts",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The library text of the source has no readable equations; the exponents follow from Rs proportional to sqrt f and G proportional to f",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#coax-attenuation",
+        "refId": "steer-transmission-lines"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "scaleLineLossDb reproduces the mpmath conductor and dielectric attenuation of one coax at 1 GHz and 10 GHz from its 100 MHz values",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-matrix-d.py: conductor and dielectric low-loss terms of the same coax at 100 MHz, 1 GHz and 10 GHz from the mpmath RLGC model",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-matrix-d.test.ts",
+          "testName": "scaleLineLossDb scales the conductor term with sqrt(f) and the dielectric term with f",
+          "class": "analytical",
+          "origin": "hand calculation 1.5 sqrt(4) + 0.25 x 4",
+          "independent": true,
+          "describe": [
+            "antenna matrix batch D"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a sqrt and a ratio at double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-FEED-01"
+      ],
+      "mathematicalDomain": "f and reference frequency > 0; reference losses >= 0.",
+      "testedDomain": "100 MHz to 10 GHz in the model test; a four-fold ratio in the hand test.",
+      "limitations": [
+        "Valid while the loss tangent and the conductivity do not change with frequency; supply datasheet values already split into conductor and dielectric parts."
       ],
       "defects": []
     },

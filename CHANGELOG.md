@@ -12,6 +12,11 @@
 
 ### Added (additive; no existing behaviour changes)
 
+- Satellite and earth-station reference patterns (`src/antenna/satellite-patterns.ts`): `s672SingleFeedPatternDbi` (ITU-R S.672-4 Annex 1 recommends 1, circular beams, LN -20 and -25 dB), `s1528ReferencePatternDbi` (S.1528-1 recommends 1.2, Table 1 with axis ratio), `s1528MaskPatternDbi` (recommends 1.3, MEO and LEO), `s1528TaylorCoefficients`, `s1528TaylorPatternDb` and `s1528TaylorArgument` (recommends 1.4, Taylor circular illumination) and `s1428PatternDbi` (S.1428-1 earth-station pattern). S.672-4 recommends 2 (multiple-feed shaped beams) is not implemented.
+- `dipoleFieldPattern` (`src/antenna/wire.ts`): normalised field pattern of a centre-fed dipole of any length with a sinusoidal current.
+- Uniform linear array (`src/antenna/array.ts`): `uniformLinearArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`, and `phasedArrayScanLossDb` (scan loss -10 n log10 cos, with the exponent n a caller parameter).
+- General polarization (`src/antenna/polarization-general.ts`): `polarizationEfficiency` and `polarizationLossDb` between two polarization ellipses (axial ratio, tilt, hand), with the `PolarizationEllipse` type; `linearPolarizationCoherentXpdLossDb` and `linearPolarizationXpdLossBoundsDb` for the coherent cross-polar case (the existing `linearPolarizationLossWithXpdDb` is unchanged).
+- Feed line (`src/antenna/feed-line.ts`): `coaxialLineAttenuation` (RLGC model from geometry and materials; the loss tangent and conductivity are caller inputs) and `scaleLineLossDb` (datasheet loss scaled with the square root of frequency for the conductor and linearly for the dielectric).
 - Closed-form batch A (29 new exports, all Verified in the validation matrix; no existing export changes):
   - `src/link/noise.ts`: `cascadeNoiseFigureDb`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, with the `NoiseFigureStage` type.
   - `src/link/interference.ts`: `interferenceNoiseTemperatureK`, `deltaTOverT`.
