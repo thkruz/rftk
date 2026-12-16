@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-74 entries.
+75 entries.
 
 ## itu-r-p1510-1
 
@@ -1091,4 +1091,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - p. 35, last paragraph: S_phi in dB is L(f) plus 3 dB; the ratio of total phase noise to signal power in the integration bandwidth is 10 log of the integrated phase variance
 - Notes: Equations read from page images. Eq. (41) prints its logarithmic special case as x = 1 with a log of unstated base; the case belongs at x = -1 and is the natural logarithm. The x != -1 branch is printed correctly. The page prints no numeric worked example.
 - Rows: `phaseNoiseResidualJitterRad2`, `phaseNoiseSnrLimitDb`, `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2`
+
+## adi-an1386
+
+- Title: Understanding Phase Noise Needs and Choices in Signal Generation
+- Type: report
+- Authors: Analog Devices
+- Edition or revision: Application Note AN-1386 Rev. 0
+- Year: 2016
+- URL: https://www.analog.com/media/en/technical-documentation/application-notes/AN-1386.pdf
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - page 9, Analog Input, right column (no equation number): uncorrelated portions add in power: sigma_OUT(w) ~ sigma_IN(w) + eps_c(w) + eps_s(w), a linear sum of spectral densities
+- Notes: Rendered page read 2026-12-16. The page prints the linear sum only; the dBc/Hz conversion is the dB definition. Year from the revision history (Rev. 0, 6/16).
+- Rows: none cite this entry by refId
 
