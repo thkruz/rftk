@@ -32,6 +32,19 @@ A defect with `inDomain` true blocks Verified.
 | --- | --- | --- | --- |
 | `vapourPressureHPa` | Verified | no | vapourPressureHPa does not validate rho or T although the matrix domain said it throws |
 
+## Physical model validity
+
+**Verified** means the implementation matches its stated model: the code agrees with the cited source or with independent
+mathematics within the tolerance. It does not mean the model matches real hardware. Physical model validity is a separate,
+optional property of a row, recorded only where it has been assessed. `validated-against-measurement` means the model was
+compared with measured data; `unvalidated` means it was not; `not-applicable` means the row is pure mathematics or a
+definition. A row without the property has not been assessed. Setting it changes no status, tolerance or evidence rule.
+
+| Row | Status | Model validity | Basis |
+| --- | --- | --- | --- |
+| `dishPatternGainDbi` | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
+| `dishPointingLossDb` | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
+
 ## amplifier
 
 | Export or id | Quantity | Units | Status | Source (publication, revision, section, equation) | Evidence: named tests / references (published, analytical, regression) | Mathematical domain | Tested domain (independent tests only) | Defects | Tolerance |

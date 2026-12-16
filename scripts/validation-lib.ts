@@ -273,6 +273,8 @@ export interface MatrixRow {
   defects: Defect[];
   limitations: string[];
   consumerRequested?: boolean;
+  /** Optional. Whether the physical model (not the implementation) has been checked against measurements. */
+  modelValidity?: { value: 'validated-against-measurement' | 'unvalidated' | 'not-applicable'; basis: string };
   [k: string]: unknown;
 }
 export interface Matrix {
@@ -684,6 +686,22 @@ export function renderMatrixMd(matrix: Matrix): string {
       for (const d of r.defects) out.push(`| \`${r.id}\` | ${r.status} | ${d.inDomain ? 'yes' : 'no'} | ${cell(d.summary, 160)} |`);
     out.push('');
   }
+  const mv = rows.filter((r) => r.modelValidity);
+  out.push('## Physical model validity', '');
+  out.push(
+    '**Verified** means the implementation matches its stated model: the code agrees with the cited source or with independent',
+    'mathematics within the tolerance. It does not mean the model matches real hardware. Physical model validity is a separate,',
+    'optional property of a row, recorded only where it has been assessed. `validated-against-measurement` means the model was',
+    'compared with measured data; `unvalidated` means it was not; `not-applicable` means the row is pure mathematics or a',
+    'definition. A row without the property has not been assessed. Setting it changes no status, tolerance or evidence rule.',
+    '',
+  );
+  if (mv.length) {
+    out.push('| Row | Status | Model validity | Basis |', '| --- | --- | --- | --- |');
+    for (const r of [...mv].sort((x, y) => x.id.localeCompare(y.id)))
+      out.push(`| \`${r.id}\` | ${r.status} | ${r.modelValidity?.value} | ${cell(r.modelValidity?.basis ?? '', 400)} |`);
+  } else out.push('No row records a model validity yet.');
+  out.push('');
   for (const a of areas) {
     out.push(`## ${a}`, '');
     out.push(

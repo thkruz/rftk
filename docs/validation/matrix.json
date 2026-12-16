@@ -1901,7 +1901,11 @@
         "Argument validation: at offAxisDeg = 0 the diameter, frequency and envelope name are not checked.",
         "Behaviour change 2026-12-14: at exactly D/lambda = 50 the default envelope is S.580 (was S.465), up to 3 dB lower floor at that single ratio."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "dishPointingLossDb",
@@ -2032,7 +2036,11 @@
         "The result scales with the chosen beamwidth: a 10 percent beamwidth error is a 20 percent loss error; the sourced k = 70 gives a loss 25 to 28 percent below the uniform aperture's.",
         "Beyond the main lobe the loss inherits the composite floor (a smooth bound with no nulls, not a measured sidelobe); see dishPatternGainDbi."
       ],
-      "defects": []
+      "defects": [],
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated."
+      }
     },
     {
       "id": "firstSidelobeLevelDbi",

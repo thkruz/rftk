@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 2ea680f-dirty, 2026-12-15T04:02:39.396Z, Node v24.22.1. 10107 recorded checks.
+Version 0.0.0-development, revision 85e9cff, 2026-12-16T01:49:41.158Z, Node v24.22.1. 10107 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -322,6 +322,16 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-SCINT-P618 | sigma | dB | 48 | 48 | 48 | 0 | 3.61e-16 | 3.37e-15 | 1.91e-17 | 3.61e-16 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | sigmaRef | dB | 48 | 48 | 48 | 0 | 3.99e-17 | 3.44e-15 | 8.67e-19 | 3.99e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
 | PROP-SCINT-P618 | x | 1 | 48 | 48 | 48 | 0 | 4.86e-17 | 4.31e-15 | 3.06e-18 | 4.86e-17 | published-vector | f 14.25..20; el 20.14..85.8; D 1..1; eta 0.65..0.65; p 0.01..1; Nwet 50.39..128.1 |
+
+## Physical model validity
+
+Verified in docs/validation/matrix.json means the implementation matches its stated model. It does not mean the model
+matches real hardware. Rows below carry a separate model validity property; a row not listed has not been assessed.
+
+| Row | Verification status | Model validity | Basis |
+| --- | --- | --- | --- |
+| dishPatternGainDbi | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
+| dishPointingLossDb | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
 
 ## Sources
 
