@@ -11362,7 +11362,7 @@
         "justification": "bending abs 1e-12 rel 1e-8"
       },
       "gaps": [
-        "(1) Only one frequency/elevation published case for full layer geometry (28 GHz, 30 deg). (2) 922-layer sheet columns d, r, h, beta, alpha, a (per-layer geometry) are in the fixture but not asserted per layer, only totals. (3) A1b: per-layer table (Example 1: 183 layers, 1.3-8 km, iLower 489, iUpper 671; Example 2: 100 km, iLower 489, iUpper 923) not used; only 2 summary rows. (4) Section 2.2.2 negative apparent elevation not implemented. (5) Analytical low-elevation check is not independent of rftk's layer gamma."
+        "(1) Only one frequency/elevation published case for full layer geometry (28 GHz, 30 deg). (2) 922-layer sheet columns d, r, h, beta, alpha, a (per-layer geometry) are in the fixture but not asserted per layer, only totals. (3) A1b: per-layer table (Example 1: 183 layers, 1.3-8 km, iLower 489, iUpper 671; Example 2: 100 km, iLower 489, iUpper 923) not used; only 2 summary rows. (4) Section 2.2.2 negative apparent elevation is in slantPathGasAttenuationP676Annex1NegativeElevation. (5) Analytical low-elevation check is not independent of rftk's layer gamma."
       ],
       "deps": [
         "PROP-GAS-01",
@@ -11379,6 +11379,142 @@
       "mathematicalDomain": "elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km",
       "testedDomain": "workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only check recomputes the geometry from rftk per-layer values, so it is not independent.",
       "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "grazingHeightP676",
+      "kind": "export",
+      "export": "grazingHeightP676",
+      "module": "src/propagation/gas-negative-elevation.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Minimum grazing height of a ray leaving an elevated station at non-positive apparent elevation, root of n(h)(R+h) = n(h1)(R+h1) sin(zenith) in the P.835-6 profile",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
+        "revision": "P.676-13",
+        "section": "Annex 1 section 2.2.2",
+        "refId": "itu-r-p676-13",
+        "sourceClass": "published-equation",
+        "equation": "(20)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "grazing height satisfies eq. 20 within 1e-12 relative",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Eq. 20 residual evaluated directly from the P.835-6 profile and the P.453 refractive index, not from the solver.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "attenuation grows as the ray dips deeper and throws when the ray meets the Earth",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a ray whose grazing height is below 0 km, a station below 0 km or an elevation above 0 throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on the eq. 20 residual",
+        "justification": "bisection to 1e-13 km on a quantity of order 6371 km; the residual is two evaluations of the same smooth function"
+      },
+      "gaps": [],
+      "deps": [
+        "PROP-ATM-P835",
+        "PROP-REFR-01"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-01"
+      ],
+      "mathematicalDomain": "station height 0 to 100 km, apparent elevation -90 to 0 deg, ray must not meet the surface; the monotonic growth of n(h)(R+h) with height holds for the reference profile only (ducting profiles are out of scope)",
+      "testedDomain": "stations at 1.5, 3 and 8 km, elevations -0.1 to -2.5 deg, water vapour 7.5 g/m3",
+      "limitations": [
+        "Uses the P.835-6 mean annual global profile; other reference atmospheres and radiosonde profiles are not accepted."
+      ],
+      "defects": []
+    },
+    {
+      "id": "slantPathGasAttenuationP676Annex1NegativeElevation",
+      "kind": "export",
+      "export": "slantPathGasAttenuationP676Annex1NegativeElevation",
+      "module": "src/propagation/gas-negative-elevation.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Gas attenuation at negative apparent elevation: Path 1 (grazing height to station) plus Path 2 (grazing height to 100 km), each at 0 deg apparent elevation",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects",
+        "revision": "P.676-13",
+        "section": "Annex 1 section 2.2.2",
+        "refId": "itu-r-p676-13",
+        "sourceClass": "published-equation",
+        "equation": "Text of section 2.2.2 with eq. (20); legs by eqs. (13)-(19), (16a)-(16d)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "Path 1 and Path 2 equal the closed-form chords within 1e-9 relative",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Bouguer invariant closed-form chords (Born and Wolf 3.2.1) over layers rebuilt from eq. 16a-16c, written in the test; per-layer index and gamma from the workbook-verified functions.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "is continuous with the non-negative method as the elevation approaches 0 deg from below",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Limit: at 0 deg the grazing height is the station height and Path 2 is the section 2.2.1 result at 0 deg.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-negative-elevation.test.ts",
+          "testName": "attenuation grows as the ray dips deeper and throws when the ray meets the Earth",
+          "describe": [
+            "P.676-13 Annex 1 section 2.2.2 negative apparent elevation"
+          ],
+          "class": "analytical",
+          "origin": "Monotonic physical behaviour and domain contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-9 per leg; 1e-6 at the 0 deg limit; 1e-3 at -1e-4 deg",
+        "justification": "the leg recursion and the closed form are the same ray to float64 rounding; the 0 deg limit carries the bisection residual of the grazing height; 1e-4 deg is a continuity bound, not a precision claim"
+      },
+      "gaps": [
+        "No published worked example or workbook case exists for negative elevation, so no published-class evidence; the analytical class is used.",
+        "Frequencies 11.7 to 60 GHz only."
+      ],
+      "deps": [
+        "PROP-GAS-02",
+        "grazingHeightP676"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-01"
+      ],
+      "mathematicalDomain": "1 to 1000 GHz, station height 0 to 100 km, apparent elevation -90 to 0 deg, ray must not meet the surface",
+      "testedDomain": "11.7, 22.235, 30 and 60 GHz; stations at 1.5, 3 and 8 km; elevations -0.1 to -2 deg; water vapour 7.5 g/m3",
+      "limitations": [
+        "The Recommendation says eqs. 16a-16d lose accuracy for paths shorter than 50 layers; Path 1 for a station close to its grazing height is such a path."
+      ],
       "defects": []
     },
     {
@@ -14050,37 +14186,6 @@
       ],
       "defects": [],
       "consumerRequested": true
-    },
-    {
-      "id": "PROP-GAS-MISS-01",
-      "kind": "missing",
-      "area": "propagation",
-      "quantity": "Gas attenuation for negative apparent elevation",
-      "units": null,
-      "source": {
-        "publication": "P.676-13 Annex 1 2.2.2",
-        "revision": "P.676-13",
-        "section": "Annex 1",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Not implemented; throws."
-      ],
-      "deps": [],
-      "auditRows": [
-        "PROP-GAS-MISS-01"
-      ],
-      "proposal": "(missing) P.676-13 Annex 1 section 2.2.2 negative elevation",
-      "mathematicalDomain": "throws for elevation<0",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
     },
     {
       "id": "PROP-GAS-MISS-02",

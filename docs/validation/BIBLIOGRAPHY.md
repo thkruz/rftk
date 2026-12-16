@@ -317,11 +317,12 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: P.676-13 (08/2022)
 - Year: 2022
 - URL: https://www.itu.int/rec/R-REC-P.676/en
-- Retrieved: 2026-12-14 (catalogue-entry)
+- Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - Annex 1: line-by-line gas attenuation, section 1 (frequencies up to 1 000 GHz), section 2.2.1 eq. (13)-(19)
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
 
 ## itu-r-p835-6
 

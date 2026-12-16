@@ -496,7 +496,7 @@
       "year": 2022,
       "url": "https://www.itu.int/rec/R-REC-P.676/en",
       "retrievedDate": "2026-12-14",
-      "access": "catalogue-entry",
+      "access": "hq-library",
       "locations": [
         {
           "where": "Annex 1",
@@ -505,6 +505,10 @@
         {
           "where": "Annex 2",
           "used": "approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4"
+        },
+        {
+          "where": "Annex 1 section 2.2.2",
+          "used": "negative apparent elevation: grazing height eq. (20), Path 1 and Path 2"
         }
       ]
     },
