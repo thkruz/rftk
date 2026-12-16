@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-76 entries.
+77 entries.
 
 ## itu-r-p1510-1
 
@@ -421,9 +421,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 5.4: constellations
   - section 5.5 PLFRAMING, Table 5a, Table 11: Kbch per code rate for normal FECFRAME; S
   - section 5.6: root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)
+  - sections 5.4.3 and 5.4.4, figures 11 and 12, tables 9 and 10: 16APSK and 32APSK ring point counts, phases, ring-ratio tables, unit-energy normalisation
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
-- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`
+- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `dvbs2ApskPoints`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`
 
 ## neets-module-12
 
@@ -966,6 +967,20 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 7.7 eq. (7.65) and section 7.9 eq. (7.79): white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0
 - Notes: Read from the HQ library copy (hq/references/rf).
 - Rows: `constellationNoiseSigmaPerAxis`, `constellationNoiseSigmaPerAxisFromDb`
+
+## gallager-6-450-ch8
+
+- Title: Principles of Digital Communication, chapter 8 (Detection, coding, and decoding)
+- Type: book
+- Authors: Robert G. Gallager
+- Edition or revision: MIT 6.450 course manuscript, Fall 2006
+- Year: 2006
+- URL: https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/f6c75b427b022503f5c605db7de4d46f_book_8.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - sections 8.3 and 8.4.1 (M-ary detection): binary crossing probability Q(d / (2 sigma)); M-ary error as the union of M - 1 perpendicular-bisector crossings, bounded by the union bound
+- Notes: Read from the HQ library copy (hq/references/rf).
+- Rows: `constellationUnionBoundSymbolErrorRate`
 
 ## fixsen-2009-cmb
 

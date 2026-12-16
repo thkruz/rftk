@@ -691,6 +691,10 @@
           "used": "root-raised-cosine H(f), roll-offs 0.35, 0.25, 0.20 (unnumbered formula)"
         },
         {
+          "where": "sections 5.4.3 and 5.4.4, figures 11 and 12, tables 9 and 10",
+          "used": "16APSK and 32APSK ring point counts, phases, ring-ratio tables, unit-energy normalisation"
+        },
+        {
           "where": "section 6, Table 13 and its note",
           "used": "printed eta_tot; spectral efficiencies are per unit symbol rate"
         }
@@ -1508,6 +1512,26 @@
         {
           "where": "section 7.7 eq. (7.65) and section 7.9 eq. (7.79)",
           "used": "white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "gallager-6-450-ch8",
+      "type": "book",
+      "title": "Principles of Digital Communication, chapter 8 (Detection, coding, and decoding)",
+      "authors": [
+        "Robert G. Gallager"
+      ],
+      "edition": "MIT 6.450 course manuscript, Fall 2006",
+      "year": 2006,
+      "url": "https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/f6c75b427b022503f5c605db7de4d46f_book_8.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "sections 8.3 and 8.4.1 (M-ary detection)",
+          "used": "binary crossing probability Q(d / (2 sigma)); M-ary error as the union of M - 1 perpendicular-bisector crossings, bounded by the union bound"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."

@@ -9838,6 +9838,126 @@
       "defects": []
     },
     {
+      "id": "dvbs2ApskPoints",
+      "kind": "export",
+      "export": "dvbs2ApskPoints",
+      "module": "src/modem/apsk-union-bound.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 16APSK and 32APSK constellation points, unit mean energy",
+      "units": null,
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "sec. 5.4.3 (16APSK, figure 11) and sec. 5.4.4 (32APSK, figure 12)",
+        "equation": "E = 1: R1^2 + 3 R2^2 = 4 and R1^2 + 3 R2^2 + 4 R3^2 = 8",
+        "sourceClass": "published-equation",
+        "refId": "etsi-en302307-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "dvbs2ApskPoints reproduces the points of EN 302 307-1 5.4.3 and 5.4.4 (unit mean energy)",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py builds the rings from the printed point counts, phases (pi/4, pi/12, 0) and ring ratios, normalised to unit energy",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-14",
+        "justification": "cos and sin of an angle, a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "mathematicalDomain": "positive ring ratios; 1 for 16APSK, 2 for 32APSK",
+      "testedDomain": "table 9 gamma 2.57 to 3.15; table 10 gamma1 2.53 to 2.84, gamma2 4.30 to 5.27",
+      "limitations": [
+        "Ring ratios are caller inputs (they depend on code rate, tables 9 and 10). Ring phases are read from figures 11 and 12; only positions are returned, not the bit labels."
+      ],
+      "defects": []
+    },
+    {
+      "id": "constellationUnionBoundSymbolErrorRate",
+      "kind": "export",
+      "export": "constellationUnionBoundSymbolErrorRate",
+      "module": "src/modem/apsk-union-bound.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Union upper bound on the symbol error rate of an arbitrary constellation (ML detection, AWGN)",
+      "units": null,
+      "source": {
+        "publication": "Robert G. Gallager, Principles of Digital Communication, MIT 6.450 course manuscript (Fall 2006), chapter 8; ETSI EN 302 307-1 V1.4.1 (2014-11) for the APSK constellations",
+        "revision": "MIT 6.450 Fall 2006",
+        "section": "section 8.4.1 (M-ary detection, union bound) with the binary error probability of section 8.3",
+        "equation": "SER <= (1/M) sum_j sum_{k != j} Q(d_jk / (2 sigma)), sigma^2 = N0 / 2",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#apsk-union-bound",
+        "sourceException": "Gallager 8.4.1 states the union bound in words (sum of the M - 1 perpendicular-bisector crossing probabilities); the formula is written out in the derivation.",
+        "refId": "gallager-6-450-ch8"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "constellationUnionBoundSymbolErrorRate equals the double sum of Q(d / (2 sigma)) for QPSK, 16-QAM, 16APSK and 32APSK",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py -> apsk-union-bound-an1-reference.json: double sum with scipy.stats.norm.sf, exact ML SER by polar integration of each Voronoi cell, closed-form exact SER of QPSK and 16-QAM (the integral agrees with them to 1e-9 relative)",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "the bound is at or above the exact SER (polar-integral reference) everywhere, and within 1e-3 of it at 24 dB",
+          "class": "analytical",
+          "origin": "validation/reference/apsk-union-bound-an1.py -> apsk-union-bound-an1-reference.json: double sum with scipy.stats.norm.sf, exact ML SER by polar integration of each Voronoi cell, closed-form exact SER of QPSK and 16-QAM (the integral agrees with them to 1e-9 relative)",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/apsk-union-bound-an1.test.ts",
+          "testName": "for QPSK and 16-QAM the bound is above the closed-form exact SER and equals the closed-form edge sum",
+          "class": "analytical",
+          "origin": "QPSK edge sum 2 Q(sqrt snr) + Q(sqrt 2 snr); closed-form exact SER 2p - p^2 (QPSK), 16-QAM per-axis PAM form",
+          "independent": true,
+          "describe": [
+            "APSK union bound (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 relative against the double sum; bound >= exact within 1e-9 relative; 1e-3 relative to the exact SER at Es/N0 = 24 dB",
+        "justification": "qFunction is accurate to a few ulp; the 1e-9 slack covers rounding of the exact reference at SER below 1e-50; the bound tends to the exact SER at high Es/N0 (worst measured ratio 1.00005, 32APSK)"
+      },
+      "gaps": [],
+      "deps": [
+        "qFunction"
+      ],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "mathematicalDomain": "two or more distinct points, any finite Es/N0; meaningful only where the result is below about 0.1 (it can exceed 1)",
+      "testedDomain": "QPSK, 16-QAM, 16APSK gamma 2.57 to 3.15, 32APSK (gamma1, gamma2) of table 10; Es/N0 4 to 24 dB",
+      "limitations": [
+        "An upper bound, not the exact SER: it overestimates by up to a factor of about 1.5 at 12 dB for 32APSK (1.12 for 16APSK) and converges at high Es/N0. Symbol errors only; no bit error rate (the DVB-S2 APSK bit mapping is not Gray)."
+      ],
+      "defects": []
+    },
+    {
       "id": "squareQamBitErrorRateApprox",
       "kind": "export",
       "export": "squareQamBitErrorRateApprox",
@@ -13882,7 +14002,7 @@
       "id": "RFTK-MODEM-BER-01-MISSING-3",
       "kind": "missing",
       "area": "modem",
-      "quantity": "Uncoded SER of APSK rings (DVB-S2 16APSK, 32APSK)",
+      "quantity": "Exact uncoded SER and any BER of APSK rings (DVB-S2 16APSK, 32APSK)",
       "units": null,
       "source": {
         "publication": "DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate)",
@@ -13897,13 +14017,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16). Closed-form or analytical bound SER/BER of 16APSK and 32APSK rings stays eligible; not needed for the Table 13 thresholds, which are coded."
+        "Union upper bound on the SER is implemented (constellationUnionBoundSymbolErrorRate, dvbs2ApskPoints). Remaining: the exact SER (needs a numerical integral over the Voronoi cells; no closed form in any local source) and any BER (the DVB-S2 APSK mapping is not Gray and no local source prints a BER formula). Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
         "RFTK-MODEM-BER-01"
       ],
-      "proposal": "[not exported] 16/32APSK and 8PSK exact uncoded SER/BER",
+      "proposal": "[not exported] exact 16/32APSK SER and BER",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
