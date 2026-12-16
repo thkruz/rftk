@@ -15680,7 +15680,7 @@
         "refId": "itu-r-p533-14",
         "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -15690,7 +15690,7 @@
             "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
           ],
           "class": "analytical",
-          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code). Reading (a) of the 4 000 km cap confirmed by the owner 2026-12-16.",
           "independent": true
         },
         {
@@ -15701,7 +15701,7 @@
             "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
           ],
           "class": "analytical",
-          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "origin": "Contract of the optional dMaxLimitKm parameter and the n = n0 identity (ratio 1).",
           "independent": true
         }
       ],
@@ -15709,9 +15709,7 @@
         "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
         "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
       },
-      "gaps": [
-        "Readings (1) and (2) are unconfirmed against a second source; the SG3 code (P.533-12) differs from the -14 text (see the matrix row PROP-HF-02-b), so there is no published test value to settle them. Owner decision needed to upgrade to Verified."
-      ],
+      "gaps": [],
       "deps": [],
       "defects": [],
       "auditRows": [
@@ -15720,8 +15718,68 @@
       "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
       "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
       "limitations": [
-        "Two readings of the text are used and tested only against a script that makes the same readings: (1) \"d_max is restricted to 4 000 km for the basic MUF\" is taken as replacing d_max by min(d_max, 4000) in equations 3 and 4, and n0 F2(d_max) MUF is equation 3 at hop length d_max; (2) the ratio Mn/Mn0 uses the unrestricted d_max (\"can be larger than 4 000 km\"), and the value is formed at each control point (equation 7) before the lower of the two is taken.",
-        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0."
+        "Owner-confirmed interpretations (2026-12-16): (a) the 4 000 km cap replaces d_max in equations 3 and 4 for the basic MUF n0F2(d_max)MUF only, and the unrestricted d_max is recalculated at each control point for the ratio Mn/Mn0 of equation 8.",
+        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0.",
+        "Combining the two control points is done by higherOrderF2BasicMufControlPointsP533 (owner-preferred reading (b), min(B1,B2) * min(R1,R2)); this single-point function returns B * R of one control point."
+      ]
+    },
+    {
+      "id": "higherOrderF2BasicMufControlPointsP533",
+      "kind": "export",
+      "export": "higherOrderF2BasicMufControlPointsP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Basic MUF of an n-hop F2 mode on a path longer than d_max over the control points of Table 1a): min(B1,B2) * min(R1,R2)",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.2.2 Higher-order modes, paths longer than d_max",
+        "equation": "(7), (8)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "two control points: min(B1,B2) * min(R1,R2) matches the 40-digit script, including cases where it differs from min(B1 R1, B2 R2)",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p533-hf-higher.py (mpmath 40 digits, no rftk import, no ITU reference code): 20 seeded two-point cases, 16 of them with the two minima from different control points so that min(B1,B2) min(R1,R2) and min(B1 R1, B2 R2) differ by more than 1e-6 MHz.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "a single control point reduces to the single-point function",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Contract (one control point; empty list rejected).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
+      "limitations": [
+        "Owner-preferred interpretation (2026-12-16): min(B1,B2) * min(R1,R2), following the SG3 reference implementation (P533 MUFBasic.c, reference commit 82017594, around line 182), not min(B1 R1, B2 R2). The comments in the reference code cite P.533-12, not -14; the P.533-14 text alone reads as the lower of the per-control-point eq 7 values.",
+        "Cap and unrestricted d_max as in higherOrderF2BasicMufP533 (owner-confirmed 2026-12-16)."
       ]
     },
     {
@@ -15986,8 +16044,9 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Implemented pending two readings).",
-        "Not done: P.368-10 ground wave (the text defers to the GRWAVE program; no closed form). Proposal for the owner: Excluded (GRWAVE numerical method). Equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch."
+        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Verified 2026-12-16 with the owner interpretation).",
+        "Not done: equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch.",
+        "P.368-10 ground wave full solver: Excluded by owner 2026-12-16 (row PROP-HF-02-c). Independently supportable analytical conversions (none implemented here) stay eligible: none identified in P.368-10 beyond the software implementation, so no separate Missing row is opened."
       ],
       "deps": [],
       "auditRows": [

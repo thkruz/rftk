@@ -138,8 +138,8 @@ export interface HigherOrderF2BasicMufP533 {
  * section 3.5.2.2: nF2(D)MUF = n0F2(d_max)MUF Mn/Mn0 with Mn/Mn0 = nF2(D)MUF / n0F2(D)MUF, both evaluated with
  * equation (3) at hop lengths D/n and D/n0 using the unrestricted d_max of equation (5) ("can be larger than 4 000 km").
  * n0F2(d_max)MUF is equation (3) at hop length d_max with d_max limited to 4 000 km, the restriction printed for the
- * basic MUF. The Recommendation takes the lower of the values at the two control points of Table 1a): the caller
- * evaluates this function at both and takes the minimum.
+ * basic MUF. Over the two control points of Table 1a) use higherOrderF2BasicMufControlPointsP533 (min of the
+ * base MUFs times min of the ratios, owner-preferred reading).
  */
 export function higherOrderF2BasicMufP533(params: HigherOrderF2BasicMufParamsP533): HigherOrderF2BasicMufP533 {
   const { foF2MHz, foEMHz, m3000F2, gyrofrequencyMHz, pathLengthKm: dist, hops: n, lowestOrderHops: n0 } = params;
@@ -160,6 +160,64 @@ export function higherOrderF2BasicMufP533(params: HigherOrderF2BasicMufParamsP53
   const mn0 = f2BasicMufP533({ ...common, hopLengthKm: dist / n0 }).mufMHz;
   const modeRatio = mn / mn0;
   return { mufMHz: capped.mufMHz * modeRatio, modeRatio, lowestOrderMufMHz: capped.mufMHz, dMaxKm };
+}
+
+export interface HigherOrderF2ControlPointP533 {
+  /** Monthly median foF2 at the control point, MHz. */
+  foF2MHz: number;
+  /** Monthly median foE at the control point, MHz. */
+  foEMHz: number;
+  /** M(3000)F2 at the control point. */
+  m3000F2: number;
+  /** Electron gyrofrequency at 300 km height at the control point, MHz. */
+  gyrofrequencyMHz: number;
+}
+
+export interface HigherOrderF2BasicMufControlPointsParamsP533 {
+  /** The control points of Table 1a) (two for paths longer than d_max). At least one. */
+  controlPoints: readonly HigherOrderF2ControlPointP533[];
+  /** Path length D, km, up to 9 000. */
+  pathLengthKm: number;
+  /** Number of hops n of the mode. */
+  hops: number;
+  /** Number of hops n0 of the lowest-order mode; D / n0 must not exceed d_max at any control point. */
+  lowestOrderHops: number;
+}
+
+export interface HigherOrderF2BasicMufControlPointsP533 {
+  /** nF2(D)MUF, MHz: min over control points of n0F2(d_max)MUF times min over control points of Mn/Mn0. */
+  mufMHz: number;
+  /** Lowest n0F2(d_max)MUF over the control points, equation (3) with d_max limited to 4 000 km, MHz. */
+  lowestOrderMufMHz: number;
+  /** Lowest Mn/Mn0 over the control points, equation (8). */
+  modeRatio: number;
+  /** The single-control-point results, in input order. */
+  perPoint: HigherOrderF2BasicMufP533[];
+}
+
+/**
+ * Basic MUF of an n-hop F2 mode on a path longer than d_max over the control points of Table 1a), equations (7) and (8)
+ * of P.533-14 section 3.5.2.2, in the owner-preferred interpretation (2026-12-16) that follows the SG3 reference
+ * implementation (MUFBasic.c): min(B1, B2) * min(R1, R2), with B = n0F2(d_max)MUF (d_max limited to 4 000 km, equation 3)
+ * and R = Mn/Mn0 (equation 8, unrestricted d_max recalculated at each control point). This differs from the
+ * min(B1 R1, B2 R2) reading when the two minima come from different control points. The comments of the reference code
+ * cite P.533-12, not -14.
+ */
+export function higherOrderF2BasicMufControlPointsP533(
+  params: HigherOrderF2BasicMufControlPointsParamsP533,
+): HigherOrderF2BasicMufControlPointsP533 {
+  if (params.controlPoints.length < 1) throw new RftkDomainError('controlPoints must hold at least one control point');
+  const perPoint = params.controlPoints.map((c) =>
+    higherOrderF2BasicMufP533({
+      ...c,
+      pathLengthKm: params.pathLengthKm,
+      hops: params.hops,
+      lowestOrderHops: params.lowestOrderHops,
+    }),
+  );
+  const lowestOrderMufMHz = Math.min(...perPoint.map((r) => r.lowestOrderMufMHz));
+  const modeRatio = Math.min(...perPoint.map((r) => r.modeRatio));
+  return { mufMHz: lowestOrderMufMHz * modeRatio, lowestOrderMufMHz, modeRatio, perPoint };
 }
 
 /** Diurnal absorption factor F(chi) = cos^p(0.881 chi), or 0.02 if greater, equation (21); chi in degrees. */
