@@ -11,6 +11,9 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- ITU-R P.840-9 cloud attenuation (`src/propagation/cloud.ts`): `cloudWaterPermittivityP840`, `cloudMassAbsorptionKLP840`, `cloudAttenuationP840`, `cloudAttenuationLogNormalP840`. L_red and the log-normal parameters are caller inputs; the digital map lookup is not implemented. Verified against the SG3 validation workbook (rev 8.3.1).
+- ITU-R P.837-8 Annex 1 rainfall rate from monthly rainfall and temperature (`src/propagation/rain-rate.ts`): `rainRateMonthlyModelP837`, `rainRateExceededP837`. Monthly maps are caller inputs.
+- ITU-R P.839-4 rain height (`src/propagation/rain-height.ts`): `rainHeightKmP839(h0)`. The h_0 map lookup is not implemented.
 
 - Validation matrix schema, additive and still `schemaVersion` 2: an optional per-row `modelValidity` object
   (`value`: `validated-against-measurement`, `unvalidated` or `not-applicable`; `basis`: short text). It records whether the
