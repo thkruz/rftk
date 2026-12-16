@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-79 entries.
+81 entries.
 
 ## itu-r-p1510-1
 
@@ -1170,4 +1170,33 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - No. 1.153 as quoted in the considering clauses: occupied bandwidth: mean power below and above the limits each beta/2 of the total, 0.5 % unless specified
 - Notes: Read from the HQ library copy (hq/references/rf). SM.1541-7 refers to the x dB bandwidth for its out-of-band limits but defines it by reference to SM.328; the worked example of SM.328 Figure 2 is a drawing without numeric values.
 - Rows: `xDbBandwidthHz`
+
+## couch-8e-ch5-solutions
+
+- Title: Digital and Analog Communication Systems, 8th ed. (United States Edition), Student Solutions Manual, chapter 5
+- Type: book
+- Organisation: L. W. Couch II, Pearson
+- Edition or revision: 8th ed.
+- Year: 2013
+- URL: https://www.couch.ece.ufl.edu/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - problem 5-1, printed p. 64: AM, 5 kW carrier, 90 % tone, 50 ohm: 6.99 dBk, 707 V, sidebands -6.94 dBc, average power 7.021 kW, PEP 18.045 kW
+  - problem 5-10, printed pp. 68 to 69: DSB-SC two-tone message: average power 1.25 W, PEP 4.5 W
+- Notes: Handwritten selected solutions read from the page images of the HQ library copy; chapter 5 prints no demodulator output S/N.
+- Rows: `amToneSidebandLevelDbc`, `amPeakEnvelopePowerW`, `dsbScAveragePowerW`, `dsbScPeakEnvelopePowerW`
+
+## stanford-ee179-lecture6
+
+- Title: EE 179 Analog and Digital Communication Systems, Lecture 6: Amplitude Modulation
+- Type: online-reference
+- Organisation: Stanford University
+- Edition or revision: lecture 6
+- Year: 2012
+- URL: https://web.stanford.edu/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - pp. 20 to 21: AM power: carrier A^2/2 plus sidebands <m^2>/2; efficiency eta = <m^2>/(A^2 + <m^2>), tone eta = mu^2/(2 + mu^2), maximum 1/3, 1/9 at mu = 0.5
+- Notes: Read from the HQ library copy; the lecture prints no output S/N.
+- Rows: `amAveragePowerW`, `amPowerEfficiency`, `amToneEfficiency`
 

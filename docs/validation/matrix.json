@@ -14128,10 +14128,10 @@
       "id": "MODEM-FM-01",
       "kind": "missing",
       "area": "modem",
-      "quantity": "AM and SSB demodulator output SNR",
+      "quantity": "AM, DSB-SC and SSB demodulator output SNR",
       "units": null,
       "source": {
-        "publication": "Taub & Schilling, Principles of Communication Systems; Couch, Digital and Analog Communication Systems (neither is in the local source library)",
+        "publication": "a source printing the output S/N of AM, DSB-SC and SSB demodulators (Couch chapter 7, Haykin, or Taub and Schilling); none is readable locally",
         "revision": "",
         "section": "",
         "equation": ""
@@ -14143,7 +14143,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Single-tone FM improvement 3 beta^2 (beta + 1) is implemented (fmSingleToneImprovementDb, fmSingleToneSnrDb) from ITU Handbook FSS 4.1.1.1 eq. (1) and eq. (4). AM and SSB demodulator output SNR remain: no printed source in the library (Taub and Schilling, Couch, or similar needed)."
+        "Single-tone FM improvement 3 beta^2 (beta + 1) is implemented (fmSingleToneImprovementDb, fmSingleToneSnrDb) from ITU Handbook FSS 4.1.1.1 eq. (1) and eq. (4). AM and DSB-SC powers, PEP and efficiency are implemented from Couch 5-1, 5-10 and Stanford EE 179 lecture 6 (amAveragePowerW, amPowerEfficiency, amToneEfficiency, amToneSidebandLevelDbc, amPeakEnvelopePowerW, dsbScAveragePowerW, dsbScPeakEnvelopePowerW).",
+        "Deferred, no printed output S/N relation: Couch chapter 5 solutions print powers, spectra and PEP only; Stanford EE 179 lecture 6 and ITU-R SM.328-12 (bandwidth, not noise) print no demodulator S/N. Options for the owner: (a) define the S/N against the received power over N0 x message bandwidth (gamma), giving DSB-SC and SSB coherent output S/N = gamma and AM = eta x gamma (eta = amPowerEfficiency), from the standard textbook analysis, needs Couch chapter 7 or Haykin to cite; (b) define the input S/N in the RF bandwidth (2W for DSB and AM, W for SSB), which moves a factor 2 between DSB-SC and SSB. Envelope detection also needs a threshold treatment (high-SNR only). Needed: Couch 8th ed. chapter 7 or Haykin, Communication Systems, chapter 2 (noise in AM)"
       ],
       "deps": [],
       "auditRows": [
@@ -17052,6 +17053,411 @@
       "limitations": [
         "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
         "AM and SSB output SNR remain Missing (MODEM-FM-01)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amAveragePowerW",
+      "kind": "export",
+      "export": "amAveragePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean power of an AM wave in a load, (A^2 + <m^2>) / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 20, Power of AM signals (carrier A^2/2, sidebands <m^2>/2, orthogonal)",
+        "equation": "P = A^2/2 + <m^2>/2; unnumbered",
+        "sourceClass": "independently-derived",
+        "sourceException": "Printed for a unit load; the division by the load resistance R is the definition of power in a load.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(d), printed p. 64: 7.021 kW from the rounded voltages 707 V and 318 V; unrounded inputs give 7.025 kW",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the sampled waveform; 0.5 W (half of the last printed digit) against the printed 7.021 kW using the manual's rounded voltages",
+        "justification": "the manual squares the rounded 707 V and 318 V, which is 4 W below the unrounded 7.025 kW"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "zero-mean message, any carrier amplitude >= 0, load > 0",
+      "testedDomain": "24 random 1 to 3 tone messages, loads 1, 50, 75 ohm; Couch 5-1",
+      "limitations": [
+        "The message must have zero mean; the carrier amplitude A multiplies a unit-amplitude cosine."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amPowerEfficiency",
+      "kind": "export",
+      "export": "amPowerEfficiency",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power efficiency of AM, <m^2> / (A^2 + <m^2>)",
+      "units": null,
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 21, Power efficiency",
+        "equation": "eta = <m^2> / (A^2 + <m^2>); unnumbered",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces the Stanford EE 179 efficiencies: 1/9 at mu = 0.5, at most 1/3, equal to the general form for a tone",
+          "class": "published",
+          "origin": "Stanford EE 179 lecture 6 p. 21: eta = 1/9 at mu = 0.5, maximum 1/3",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 against the sampled waveform power ratio; 1e-15 against the printed closed forms",
+        "justification": "double precision; the printed values are exact fractions"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "A > 0, <m^2> >= 0",
+      "testedDomain": "24 random messages; tone mu 0.1 to 1",
+      "limitations": [
+        "This is the factor of AM against DSB-SC or SSB at the same received power; the output S/N itself remains Missing (MODEM-FM-01)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneEfficiency",
+      "kind": "export",
+      "export": "amToneEfficiency",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power efficiency of tone-modulated AM, mu^2 / (2 + mu^2)",
+      "units": null,
+      "source": {
+        "publication": "Stanford EE 179 Analog and Digital Communication Systems, lecture 6 (amplitude modulation)",
+        "revision": "lecture 6",
+        "refId": "stanford-ee179-lecture6",
+        "section": "p. 21, Power efficiency (tone modulation)",
+        "equation": "eta = mu^2 / (2 + mu^2); unnumbered",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces the Stanford EE 179 efficiencies: 1/9 at mu = 0.5, at most 1/3, equal to the general form for a tone",
+          "class": "published",
+          "origin": "Stanford EE 179 lecture 6 p. 21: eta = 1/9 at mu = 0.5, maximum 1/3",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15",
+        "justification": "the printed values are exact fractions"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "mu >= 0 (envelope detection needs mu <= 1)",
+      "testedDomain": "mu 0.1 to 1",
+      "limitations": [
+        "Tone modulation only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneSidebandLevelDbc",
+      "kind": "export",
+      "export": "amToneSidebandLevelDbc",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Sideband line level of tone-modulated AM relative to the carrier, 20 log10(mu/2)",
+      "units": "dBc",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-1(c), printed p. 64 (each sideband 0.9 x 707 / 2 = 318 V against 707 V carrier: -6.94 dB)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints the value for one case; each sideband of s = A(1 + mu cos wm t) cos wc t has amplitude mu A / 2.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(c), printed p. 64: -6.94 dB",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "0.005 dB",
+        "justification": "the manual prints two decimals (20 log10 0.45 = -6.936)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "mu > 0",
+      "testedDomain": "mu = 0.9 (one printed value)",
+      "limitations": [
+        "One printed case; the relation is a one-line identity."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amPeakEnvelopePowerW",
+      "kind": "export",
+      "export": "amPeakEnvelopePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Peak envelope power of an AM wave, (A + m_max)^2 / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-1(e), printed p. 64",
+        "equation": "PEP = [707 (1.9)]^2 / (2 (50)) = 18.045 kW",
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form is the definition of PEP applied to the envelope A + m(t).",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amPeakEnvelopePowerW and dsbScPeakEnvelopePowerW equal the maximum envelope squared",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: maximum of the envelope squared over 2R (numpy), cases with A + m(t) >= 0",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-1: 5 kW carrier, 90 % tone, 50 ohm (6.99 dBk, 707 V, -6.94 dBc, 7.021 kW, PEP 18.045 kW)",
+          "class": "published",
+          "origin": "Couch 5-1(e), printed p. 64: 18.045 kW",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the sampled maximum; 1 W (the last printed digit) against the printed 18.045 kW",
+        "justification": "the manual rounds 707.107 V to 707 V"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "A + m(t) >= 0 for all t (no overmodulation)",
+      "testedDomain": "18 random non-negative-envelope cases; Couch 5-1",
+      "limitations": [
+        "Overmodulated waves (A + m(t) < 0) are out of domain: the envelope maximum may then come from the negative excursion."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScAveragePowerW",
+      "kind": "export",
+      "export": "dsbScAveragePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Mean power of a DSB-SC wave in a load, <m^2> / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-10(c), printed pp. 68 to 69 (DSB-SC, m = cos w1 t + 2 cos 2 w1 t)",
+        "equation": "P = (1/2) [ (1/2)^2 + (1/2)^2 + 1^2 + 1^2 ] = 1.25 W",
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form <m^2>/2 is Stanford EE 179 lecture 6 p. 20 (signal power after modulation is half the message power).",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amAveragePowerW, dsbScAveragePowerW and amPowerEfficiency equal the time mean of the sampled waveform",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: time mean of the sampled waveform squared over a whole number of periods (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-10: DSB-SC two-tone message, 1.25 W average, 4.5 W PEP (normalised load)",
+          "class": "published",
+          "origin": "Couch 5-10(c), printed p. 69: 1.25 W",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the sampled waveform; 0.005 W against the printed 1.25 W",
+        "justification": "double precision; printed to three digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "zero-mean message, load > 0",
+      "testedDomain": "24 random messages; Couch 5-10",
+      "limitations": [
+        "SSB power is not provided: the local sources print no SSB power number."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScPeakEnvelopePowerW",
+      "kind": "export",
+      "export": "dsbScPeakEnvelopePowerW",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Peak envelope power of a DSB-SC wave, max|m|^2 / (2R)",
+      "units": "W",
+      "source": {
+        "publication": "Couch, Digital and Analog Communication Systems, 8th ed., Student Solutions Manual, chapter 5",
+        "revision": "8th ed. (United States Edition)",
+        "refId": "couch-8e-ch5-solutions",
+        "section": "problem 5-10(d), printed p. 69 (A_max = 3 gives PEP = 3^2/2 = 4.5 W)",
+        "equation": null,
+        "sourceClass": "independently-derived",
+        "sourceException": "The manual prints one case; the general form is the definition of PEP applied to the envelope |m(t)|.",
+        "derivation": "docs/validation/derivations.md#am-dsb-sc-powers"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "amPeakEnvelopePowerW and dsbScPeakEnvelopePowerW equal the maximum envelope squared",
+          "class": "analytical",
+          "origin": "validation/reference/analog-am-an1.py: maximum of m^2 over 2R (numpy)",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-am-an1.test.ts",
+          "testName": "reproduces Couch problem 5-10: DSB-SC two-tone message, 1.25 W average, 4.5 W PEP (normalised load)",
+          "class": "published",
+          "origin": "Couch 5-10(d), printed p. 69: 4.5 W",
+          "independent": true,
+          "describe": [
+            "AM and DSB-SC powers (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the sampled maximum; 0.05 W against the printed 4.5 W",
+        "justification": "double precision; printed to two digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "any message, load > 0",
+      "testedDomain": "24 random messages; Couch 5-10",
+      "limitations": [
+        "PEP of the modulated wave equals the peak of the squared message over 2R when the carrier frequency is far above the message bandwidth."
       ],
       "defects": []
     },

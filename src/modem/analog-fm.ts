@@ -14,7 +14,7 @@
  * built in). Single-channel and multichannel threshold behaviour: below C/N = 10 dB a conventional demodulator is in its
  * threshold region and eq. (1) no longer applies; threshold-extension demodulators lower the threshold by about 3 dB.
  * Single-tone FM: {@link fmSingleToneSnrDb} specialises eq. (1) to one tone (derivation in docs/validation/derivations.md#fm-single-tone-improvement).
- * Not implemented, because no source is in the rftk library: AM or SSB demodulator output SNR.
+ * Not implemented, because no local source prints the relation: AM, DSB-SC and SSB demodulator output SNR (AM powers: analog-am.ts).
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 
