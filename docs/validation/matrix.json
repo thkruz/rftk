@@ -15833,15 +15833,552 @@
       ]
     },
     {
+      "id": "roundedObstacleDiffractionLoss",
+      "kind": "export",
+      "export": "roundedObstacleDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Single rounded obstacle diffraction loss A = J(nu) + T(m,n)",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.2 Single rounded obstacle",
+        "equation": "(32) to (36)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 32 to 36 match the independent evaluation of the printed formulas",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "a zero radius gives the knife-edge loss",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "R >= 0, positive distances and wavelength, any real h; as printed T is meant for obstructions with positive nu",
+      "testedDomain": "7 cases: h -5 to 80, d 1 to 20 km, lambda 0.03 to 3, R 1e-3 to 800 (both branches of equation 34)",
+      "limitations": [
+        "Equation 34a/34b branch on m n = 4 is evaluated as printed; the two branches are not required to join continuously.",
+        "Radius of curvature is a caller input (equations 37 and 38 give it from a profile)."
+      ]
+    },
+    {
+      "id": "obstacleRadiusOfCurvature",
+      "kind": "export",
+      "export": "obstacleRadiusOfCurvature",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Median obstacle radius of curvature r = (1/N) sum x_i^2 / 2 y_i",
+      "units": "length unit",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.2 Single rounded obstacle",
+        "equation": "(37), (38)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equation 38 median radius matches the independent mean of x^2 / 2y",
+          "describe": [
+            "ITU-R P.526-16 rounded obstacle (section 4.2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "closed-form average, double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "y_i > 0 any finite x_i",
+      "testedDomain": "one 4-sample set",
+      "limitations": [
+        "The Recommendation calls the mean the median radius; it prints a mean and the function computes it."
+      ]
+    },
+    {
+      "id": "doubleKnifeEdgeSimilarLoss",
+      "kind": "export",
+      "export": "doubleKnifeEdgeSimilarLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double isolated edges of similar loss L = L1 + L2 + Lc",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.3 Double isolated edges",
+        "equation": "(39), (40)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 39 and 40 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 double isolated edges (section 4.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "a, b, c, lambda > 0, finite edge heights; Lc is valid when L1 and L2 exceed about 15 dB (flagged in the result)",
+      "testedDomain": "5 geometries, a/b/c 1 to 20 km, h 15 to 120",
+      "limitations": [
+        "h1' and h2' are derived from the edge heights above the direct path by similar triangles; the Recommendation draws them in Figure 11 without printing the relation.",
+        "Equation 39 is outside its stated validity when L1 or L2 is below about 15 dB; the result carries lcValid."
+      ]
+    },
+    {
+      "id": "doubleKnifeEdgeDominantLoss",
+      "kind": "export",
+      "export": "doubleKnifeEdgeDominantLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double isolated edges, one predominant: L = L1 + L2 - Tc",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.3 Double isolated edges",
+        "equation": "(41) to (43)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 41 to 43 match the independent evaluation, including the mirrored main edge",
+          "describe": [
+            "ITU-R P.526-16 double isolated edges (section 4.3)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "a, b, c, lambda > 0, h1 > 0, h2 > 0 (q/p raised to 2p)",
+      "testedDomain": "5 geometries, main edge 1 and 2, h 15 to 120",
+      "limitations": [
+        "Main edge is chosen by the larger h/r with r the first Fresnel radius; when it is edge 2 the geometry is mirrored. The Recommendation prints equations 41 to 42c for edge 1 as the main edge only.",
+        "h2' is derived by similar triangles from the sub-path M to Rx."
+      ]
+    },
+    {
+      "id": "cascadedCylinderCorrectionFactor",
+      "kind": "export",
+      "export": "cascadedCylinderCorrectionFactor",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Spreading correction C_N for cascaded cylinders",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders",
+        "equation": "(46) to (48)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 46 to 48 match the independent evaluation and a single cylinder gives 1",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [
+        "Confirm the reading of the bare s1 in equation 47 against another edition or implementation."
+      ],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "s1, s2 > 0 per cylinder",
+      "testedDomain": "3 cylinder sets",
+      "limitations": [
+        "Equation 47 prints a bare s1 outside the product. It is read as (s1)_1, the only reading under which one cylinder gives C_N = 1; the printed text does not say so, so the row is Implemented, not Verified."
+      ]
+    },
+    {
+      "id": "cascadedCylinderDiffractionLoss",
+      "kind": "export",
+      "export": "cascadedCylinderDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Multiple-cylinder diffraction loss L_d",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders",
+        "equation": "(45)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equation 45 sums the terms and subtracts 20 log10 C_N",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-10 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [
+        "Depends on the unresolved equation 47 reading."
+      ],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as cascadedCylinderCorrectionFactor",
+      "testedDomain": "one 3-cylinder set",
+      "limitations": [
+        "Depends on the equation 47 reading of cascadedCylinderCorrectionFactor.",
+        "The stretched-string selection of equation 44 and the grouping of string points are not implemented; the caller supplies cylinders and sub-path losses."
+      ]
+    },
+    {
+      "id": "cylinderParameters",
+      "kind": "export",
+      "export": "cylinderParameters",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cylinder parameters (vertex, s1, s2, h, radius) of one obstruction",
+      "units": "m (lengths), rad (theta)",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 and Annex 1 Attachment 1",
+        "equation": "(107) to (123)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 107 to 123 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative on R, 1e-9 m on h",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "dwx, dyz, dwz > 0; theta != 0 for multi-point obstructions; approximations are valid within about 5 degrees of horizontal (printed)",
+      "testedDomain": "3 obstructions (single point, two multi-point, one with theta ae < dxy not exercised)",
+      "limitations": [
+        "Equation 112b (theta ae < dxy) is implemented but not exercised by a test case.",
+        "Valid for rays within about 5 degrees of the horizontal, as the Recommendation states."
+      ]
+    },
+    {
+      "id": "subPathDiffractionLoss",
+      "kind": "export",
+      "export": "subPathDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Sub-path diffraction loss L'' of a LoS section",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "Annex 1 Attachment 2 Sub-path diffraction losses",
+        "equation": "(124) to (129)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 124 to 129 sub-path loss match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "p, q within the interior samples, positive Earth radius and wavelength",
+      "testedDomain": "5 profiles including p = q (0 dB) and a flat path",
+      "limitations": [
+        "The selection of p and q (step 2 of the Attachment) is a caller input."
+      ]
+    },
+    {
+      "id": "slantPathEffectivePlaneEarthLossDb",
+      "kind": "export",
+      "export": "slantPathEffectivePlaneEarthLossDb",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective plane-Earth obstruction loss Le of a slant path",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6.2 Effective plane-Earth model",
+        "equation": "(67)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 67 and 68 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "positive angles, path length and wavelength",
+      "testedDomain": "6 geometries, alpha1 0.002 to 0.5 rad, d 4e4 m to 1e9 m",
+      "limitations": [
+        "The terrain raising by R(1/pi) and the tangent-ray construction of Figure 16 are caller inputs."
+      ]
+    },
+    {
+      "id": "slantPathEffectivePlaneEarthLossApproxDb",
+      "kind": "export",
+      "export": "slantPathEffectivePlaneEarthLossApproxDb",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Long-path approximation of Le with h = alpha2 d",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6.2 Effective plane-Earth model",
+        "equation": "(68)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 67 and 68 match the independent evaluation",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 relative",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "positive angle, height and wavelength",
+      "testedDomain": "3 cases",
+      "limitations": [
+        "An approximation printed by the Recommendation; no bound on its distance from equation 67 is claimed."
+      ]
+    },
+    {
+      "id": "slantPathDiffractionLoss",
+      "kind": "export",
+      "export": "slantPathDiffractionLoss",
+      "module": "src/propagation/diffraction-shapes.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Complete slant-path diffraction loss Leb",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.6 Method for a general Earth-space slant path",
+        "equation": "(26), (31), (67) to (70)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "equations 69 and 70 blend and the nu <= -0.78 zero rule match the independent evaluation (Le up to 96 dB)",
+          "describe": [
+            "ITU-R P.526-16 Earth-space slant path (section 4.6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF"
+      ],
+      "mathematicalDomain": "as printed for Le <= 96 dB (kb <= 1); above that kb is not bounded as printed",
+      "testedDomain": "4 geometries with kb 0.6 to 0.97 and one nu <= -0.78 zero case",
+      "limitations": [
+        "Equation 70 is printed as max((Le-26)/70, 0) with no upper bound, so kb > 1 for Le > 96 dB and the blend can go negative (checked: Le 167 dB gives -125 dB). It is implemented as printed; the printed form looks like a likely omission of a minimum with 1, but that is not stated, so the domain is limited to kb <= 1."
+      ]
+    },
+    {
       "id": "PROP-MISS-DIFF-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Other P.526-16 obstacle models: rounded obstacle (4.2), double edges (4.3), multiple cylinders (4.4), Earth-space slant path (4.6), equations 27 to 29",
+      "quantity": "Remaining P.526-16 section 4.4 selection steps: stretched-string identification (equation 44) and grouping of string points into obstructions",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
         "revision": "P.526-16",
-        "section": "4.2 to 4.4, 4.6",
+        "section": "4.4 (equation 44)",
         "equation": ""
       },
       "status": "Missing",
@@ -15851,7 +16388,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Knife edge (4.1), Bullington and delta-Bullington (4.5) are Verified. The rounded obstacle, double isolated edges, multiple cylinders and slant-path method remain to be implemented."
+        "Rounded obstacle, double edges, cylinder building blocks and the slant path (4.6) are implemented. The stretched-string selection and obstruction grouping rules are not (not required by the equations; caller supplies string points)."
       ],
       "deps": [],
       "auditRows": [

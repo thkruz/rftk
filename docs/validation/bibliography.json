@@ -488,6 +488,10 @@
         {
           "where": "section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25)",
           "used": "Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction"
+        },
+        {
+          "where": "sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129)",
+          "used": "rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend"
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF."

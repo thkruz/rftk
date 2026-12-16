@@ -54,6 +54,7 @@ export * from './propagation/availability';
 export * from './propagation/cloud';
 export * from './propagation/depolarization';
 export * from './propagation/diffraction-obstacles';
+export * from './propagation/diffraction-shapes';
 export * from './propagation/gas';
 export * from './propagation/gas-negative-elevation';
 export * from './propagation/hf-skywave';
