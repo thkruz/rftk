@@ -11,6 +11,8 @@ compares. Receive-only: the harness reads files and never touches a radio.
 | `reference/hwref.py` | The NumPy reference (NumPy only, no rftk code). |
 | `harness.ts`, `run.ts` | The harness library and command line. |
 | `synth.ts`, `selftest.ts` | Synthetic cu8 generator with known truth, and the self-test with injected errors. |
+| `ROUND2.md`, `tone.ts`, `reference/toneref.py`, `tone-synth.ts`, `tone-selftest.ts`, `tone-run.ts` | Round 2 (CW tone, generator through attenuators): plan, safety limits, acceptance criteria, the tone harness with its NumPy reference and self-test. |
+| `tinysa.ts`, `tinysa-port.ts`, `round2.ts`, `round2-run.ts` | tinySA control with safety guard, the plan and the capture runner (`pnpm hw:round2`). |
 | `out/` | Reports (git-ignored). |
 
 ## Run
