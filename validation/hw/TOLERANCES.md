@@ -149,3 +149,83 @@ The self-test (`selftest.ts`) injects each of these and requires the named group
 | Carrier offset 1 kHz off | truth (`cfo_hz`) | backend-vs-ts |
 | Production input scaled 5 % (reference keeps the original) | reference-matched, reference-independent, truth | backend-vs-ts |
 | One backend biased by 0.01 dB | backend-vs-ts | consistency |
+
+## 9. Tone recordings (round 2, `tone.ts`, `reference/toneref.py`)
+
+Recording kind `tone`: one CW tone from a tinySA (SEESII V0.3.1) through two 30 dB attenuators into the RTL-SDR, over cable. The tinySA is not a
+calibrated reference: its level accuracy is unknown and its clock is not a frequency standard. Therefore no check uses the generator's absolute level
+or absolute frequency. Level is graded only as steps (section 9.4), frequency only as a constant across settings (9.5), and image, spur and headroom
+only as self-consistency of the one recording. Every number marked ASSUMPTION is a stated allowance for the generator, not a measurement, and is to be
+replaced once the path calibration and the first round-2 capture give data (ROUND2.md). K = 5 as in section 0.
+
+### 9.1 Metrics
+
+N_fit = min(samples, 2^22) (the first samples), L = samples, N = 4096 the Welch segment, M = floor(L / N) non-overlapped segments, window
+Blackman-Harris-4 (ENBW 2.0 bins, sidelobes below -92 dB, so a tone's leakage is far below any spur 10 bins away). P_k, ENBW as in section 1.
+
+| Metric | Definition |
+| --- | --- |
+| `tone_freq_hz` | Maximum-likelihood frequency of one complex exponential in white noise, over N_fit samples (production: `measureToneFrequencies`, joint-ml; reference: maximum of the exact periodogram, found by a zero-padded FFT and a golden-section search). Hz from the centre. The mean of the fit window is removed first (both sides): the RTL DC spike is stronger than a ladder-bottom tone and the estimator takes the strongest line. |
+| `tone_ppm` | Dongle clock error relative to the generator: -(f_meas - (f_tone - f_centre)) / f_tone x 1e6, f_tone the commanded frequency. A dongle clock that is fast moves LO and sampling together, so the tone appears lower. |
+| `tone_power_dbfs` | 20 log10 of the fitted complex amplitude (dBFS; amplitude 1 is 0 dBFS). Least squares at the fitted frequency. |
+| `tone_line_dbfs` | (sum of P_k over +-5 bins about the tone - 11 noise bins) / ENBW, in dBFS: the ENBW-corrected PSD estimate of the tone power. |
+| `noise_total_dbfs` | median(P_k) N / ENBW over the bins more than 10 bins from the tone, the image (-f) and DC. Flat-equivalent noise power over the sampled band. |
+| `snr_db` | `tone_line_dbfs` minus `noise_total_dbfs`. |
+| `image_rejection_db` | `tone_line` over the line at -f (same width and noise subtraction). |
+| `sfdr_db` | `tone_line` over the strongest line elsewhere (centres outside the excluded zones; the zones are the tone, its image and DC, +-10 bins = +-5 kHz). The spur frequency is reported. |
+| `clipped_fraction` | Fraction of bytes equal to 0 or 255. |
+
+### 9.2 Estimator statistics (what the tolerances are made of)
+
+* sigma^2 = median(P_k) N / ENBW, the complex noise power per sample; P_t the fitted tone power.
+* Frequency (Cramer-Rao bound for one complex tone, reached by the ML estimator): sd_f = (f_s / 2 pi) sqrt(6 sigma^2 / (P_t N_fit (N_fit^2 - 1))).
+  With 2 M samples and 30 dB SNR this is about 1e-5 Hz: far below any real generator or dongle drift, which is why the frequency consistency
+  check (9.5) is dominated by its assumptions.
+* Power of the fit: sd of |a| is sigma / sqrt(2 N_fit), so sd_dB = (20 / ln 10) sqrt(sigma^2 / (2 N_fit P_t)).
+* Spectral line of true power P over M segments: S = sum of 11 bins; the tone-noise cross term has variance 2 (P ENBW) n_b per segment and the
+  noise-noise term 11 c n_b^2 (n_b the median bin, c the neighbour-bin correlation factor of the window, 1 + 2 sum rho_m with rho_m the power
+  correlation of the Blackman-Harris-4 window, computed in `bhBinCorr`). Relative sd of the line: sqrt((2 x + 11 c x^2) / M), x = n_b / (P ENBW).
+  Segments do not overlap, so they are independent.
+* Median of the noise bins: relative sd 1.2533 sqrt(c / (M N_b)), N_b the number of noise bins (the sample median of N_b / c independent values of relative sd 1 / sqrt(M)).
+* f32 FFT rounding of the production spectrum: `fftNumericRel` of section 2, evaluated at the quantity's bin power (the noise bin, the tone line, the spur line), times the amplification
+  1 + 11 n_b / (line ENBW) of the noise subtraction for weak lines.
+
+### 9.3 Per-recording checks
+
+| Check | Group | Tolerance |
+| --- | --- | --- |
+| Frequency, power: each backend against `ts` | backend-vs-ts | K sd (CRLB) + N_fit eps64 f_s (power: K sd + 1e-6 dB). Identical data into one estimator cannot differ by more than its own sampling sd. |
+| Frequency, power: NumPy periodogram maximum against production | reference-independent | The same plus a second numeric term. Two ML estimators on the same samples. |
+| Spectral quantities: each backend against `ts`; NumPy against production | backend-vs-ts, reference-matched | f32 FFT bound of 9.2 (twice or four times for the backend pairs and for quantities that are differences of two bounds). |
+| Image rejection, NumPy exact periodogram at -f against the Welch line | reference-independent | K sqrt(sd_a^2 + sd_b^2) in dB, sd_a from the periodogram at one frequency (noise mean sigma^2 / N, exponential, plus the cross term 2 P_i sigma^2 / N), sd_b the line sd of 9.2. When the image is below the noise the tolerance becomes large: the estimate then only bounds. |
+| `tone_line_dbfs` against `tone_power_dbfs` | consistency | K sd_line in dB + 0.005 dB (the BH4 mainlobe is inside +-5 bins; the rest is below 0.001 dB). |
+| Acceptance: image rejection >= 30 dB | consistency | Shortfall (zero when above) <= K sd_line in dB. The 30 dB criterion is an ASSUMPTION (typical R820T image rejection is quoted at 40 to 60 dB; 30 dB is a conservative floor, to be replaced by the first measurement). |
+| Acceptance: SFDR >= 35 dB | consistency | Shortfall <= K sd_line in dB. ASSUMPTION for the same reason. Not applicable when the measurement floor (K sd of a noise-only line against the tone) is above -35 dB: the tone is too weak to show a 35 dB spur. |
+| Acceptance: clipped fraction <= 1e-4 | consistency | Exact count; headroom criterion (ROUND2.md section 4). |
+| Synthetic truth: frequency, ppm, power, noise, image, spur | truth | frequency K sd (CRLB); ppm K sd / f_tone; power K sd + 0.005 dB (8-bit quantisation of a dithered tone); noise K sd_median + 0.02 dB; image and spur K sd_line. |
+
+### 9.4 Level sweep (group check over recordings at stepped generator levels)
+
+Recordings with the same commanded tone frequency, tuner gain and attenuation, at three or more commanded levels L_i. Reference point: the highest level (index 0).
+Check for each other recording: abs((P_i - P_0) - (L_i - L_0)) <= K sqrt(sd_i^2 + sd_0^2) + a + b abs(L_i - L_0), with P the fitted tone power in dB and sd the sd of
+9.2. The first term is the estimator (negligible at these durations: well below 0.01 dB). The allowance is ASSUMPTION: a = 0.3 dB and b = 0.03 dB per dB of commanded step
+(1.5 dB at a 40 dB step) for the tinySA's step linearity and output-level repeatability. It is conservative and is NOT a measurement; replace it after the round-2 capture
+(a pass at the allowance does not show the tinySA is that good, only that the receiver and the DSP are not worse than the sum). A step that fails by more than the allowance is
+either a generator step error, receiver compression (the top of the ladder) or the tone sinking into quantisation (the bottom); the report lists the step so that the cause can be told apart
+by its position. Absolute level is not used.
+
+### 9.5 Frequency consistency (group check over recordings at different tuned frequencies)
+
+The dongle clock error is one number (ppm, 9.1), so at every tuned frequency, and every level, the measured ppm must agree with the median of all: abs(ppm_i - median) <= K sd_i / f_i x 1e6
+(estimator, section 9.2) + g / f_i x 1e6 + d. ASSUMPTIONS: g = 10 Hz, the frequency programming granularity of the two synthesisers (PLL step sizes of the R820T and of the tinySA); d = 0.3 ppm, drift of the dongle
+or generator clock between recordings (warm-up, temperature). Both are conservative guesses pending measurement. The test is a self-consistency check of the DSP and the hardware:
+it cannot show that any frequency is right, only that the one error is the same everywhere. Needs at least two frequencies.
+
+### 9.6 What each tone mutation tests (`tone-selftest.ts`)
+
+| Mutation | Fails | Stays green |
+| --- | --- | --- |
+| One ladder step produces 3 dB less than commanded | level sweep (that step) | every per-recording check, the ppm check |
+| One frequency 3 ppm off the others | ppm consistency (that recording) | every per-recording check (truth carries the injected ppm), the level sweep |
+| Image rejection 20 dB instead of 45 dB | `image_rejection_db` acceptance | all other checks, both group checks |
+| A spur 25 dB below the tone at +300 kHz | `sfdr_db` acceptance | all other checks, both group checks |
