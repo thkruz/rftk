@@ -49,6 +49,7 @@ export * from './propagation/depolarization';
 export * from './propagation/diffraction-obstacles';
 export * from './propagation/gas';
 export * from './propagation/gas-negative-elevation';
+export * from './propagation/hf-skywave';
 export * from './propagation/itu-maps';
 export * from './propagation/radio-horizon';
 export * from './propagation/rain';

@@ -14182,15 +14182,586 @@
       "defects": []
     },
     {
-      "id": "PROP-HF-02",
+      "id": "hopElevationAngleDegP533",
+      "kind": "export",
+      "export": "hopElevationAngleDegP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Elevation angle of an n-hop sky-wave mode",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(13)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "elevation angle (13) and incidence angle (12) match vector geometry at 40 digits (30 cases, 200 to 4500 km)",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Earth centre, transmitter and mirror point at radius R0 + h_r above the hop midpoint, angles from vectors at 40 digits in validation/reference/p533-hf-skywave.py (geometry); equations 12 and 13 are not transcribed there.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of equation 13 and 12 for d = 1000 km, h_r = 110 km.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths and angles outside the geometry",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "0 < d < pi R0 km, h_r >= 0",
+      "testedDomain": "d 200 to 4500 km, h_r 100 to 450 km",
+      "limitations": [
+        "The mirror height h_r is a caller input; the F2 mirror height of equation 14 onward is not implemented."
+      ]
+    },
+    {
+      "id": "incidenceAngleDegP533",
+      "kind": "export",
+      "export": "incidenceAngleDegP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Angle of incidence at the mirror height",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency",
+        "equation": "(12)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "elevation angle (13) and incidence angle (12) match vector geometry at 40 digits (30 cases, 200 to 4500 km)",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Earth centre, transmitter and mirror point at radius R0 + h_r above the hop midpoint, angles from vectors at 40 digits in validation/reference/p533-hf-skywave.py (geometry); equations 12 and 13 are not transcribed there.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "-90 <= Delta <= 90 deg, h_r >= 0",
+      "testedDomain": "as hopElevationAngleDegP533",
+      "limitations": []
+    },
+    {
+      "id": "eLayerBasicMufMHzP533",
+      "kind": "export",
+      "export": "eLayerBasicMufMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "E-layer basic MUF of an n-hop mode",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.3 E-layer basic MUF",
+        "equation": "(1)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "sec i from the 40-digit vector-geometry incidence angle in validation/reference/p533-hf-skywave.py (geometry).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [
+        "hopElevationAngleDegP533",
+        "incidenceAngleDegP533"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foE > 0, 0 < d < pi R0",
+      "testedDomain": "foE = 2.5 MHz, d 200 to 4000 km (h_r = 110 km)",
+      "limitations": [
+        "foE (monthly median, P.1239) and the hop length are inputs; control-point selection is not implemented."
+      ]
+    },
+    {
+      "id": "eLayerScreeningFrequencyMHzP533",
+      "kind": "export",
+      "export": "eLayerScreeningFrequencyMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "E-layer maximum screening frequency",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency",
+        "equation": "(11)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "1.05 foE sec i with i from the 40-digit vector geometry in validation/reference/p533-hf-skywave.py.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [
+        "incidenceAngleDegP533"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foE > 0, -90 <= Delta_F <= 90 deg",
+      "testedDomain": "foE = 2.5 MHz, Delta_F from the 5 hop geometry cases at h_r = 110 km",
+      "limitations": [
+        "Delta_F is the elevation of the F2 mode and is a caller input."
+      ]
+    },
+    {
+      "id": "verticalEquivalentFrequencyMHzP533",
+      "kind": "export",
+      "export": "verticalEquivalentFrequencyMHzP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Vertical equivalent frequency",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination (definition under equation 20/21)",
+        "equation": "(22)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "E basic MUF (1) equals foE sec i, E screening frequency (11) equals 1.05 foE sec i and f cos i (22) inverts it",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "f cos i recovers foE from the E basic MUF.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths and angles outside the geometry",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-11 deg against the vector-geometry reference (measured 1.6e-13 deg); relative 1e-12 on derived frequencies",
+        "justification": "atan and asin of quantities near 12.7 and 0.98 in double precision; the reference is a 40-digit vector construction, not the printed formula"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, 0 <= i <= 90 deg",
+      "testedDomain": "as eLayerBasicMuf",
+      "limitations": [
+        "A one-line product; absorption (equations 20 and 21) is not implemented."
+      ]
+    },
+    {
+      "id": "f2MirrorHeightKmP533",
+      "kind": "export",
+      "export": "f2MirrorHeightKmP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "F2 mirror-reflection height of the lowest-order mode",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "(2)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "mirror height equation 2: 1490/M - 176, capped at 500 km",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic of the printed formula (1490/3.5 - 176 = 249.714...; M = 2 gives 569 km, capped to 500).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 km",
+        "justification": "one division and subtraction in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "M(3000)F2 > 0",
+      "testedDomain": "M = 2 and 3.5",
+      "limitations": [
+        "No ValEx or worked example exists for P.533; this row rests on hand evaluation of the printed formula."
+      ]
+    },
+    {
+      "id": "f2BasicMufP533",
+      "kind": "export",
+      "export": "f2BasicMufP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "F2-layer basic MUF of an n-hop mode (with B, d_max, C_d)",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "(3), (4), (5), (6)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "equation 3 to 6 match the 40-digit transcription (40 seeded cases)",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Equations 3 to 6 typed from the rendered page and evaluated at 40 digits in validation/reference/p533-hf-skywave.py (f2muf); 40 seeded cases, foF2 3 to 16 MHz, foE 1 to 4 MHz, M(3000)F2 2.2 to 4.5, hop 0 to d_max.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "limits of the printed polynomial: d = 0 gives foF2 + fH/2 and d = d_max gives [1 + (B - 1)/C3000] foF2",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Evaluating the printed C_d polynomial at Z = 1 (C_d = 0) and Z = -1 (C_d = 1).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "rejects hop lengths beyond d_max and non-positive inputs",
+          "describe": [
+            "ITU-R P.533-14 F2-layer basic MUF (equations 2 to 6)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF (measured 3e-16), 1e-13 on B (2e-16), 1e-11 on d_max (3e-16)",
+        "justification": "a few polynomial and trigonometric operations in double precision; d_max carries 1/B amplification of order 10"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foF2, foE, M(3000)F2, f_H > 0; B > 0; 0 <= d <= d_max",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6 MHz",
+      "limitations": [
+        "Equations 3 to 6 rest on an independent transcription plus the polynomial limits; the sine argument of equation 6 is taken in radians (7.854 = 5 pi / 2, 1.9635 = 5 pi / 8).",
+        "The cap d_max <= 4000 km for the basic MUF and higher-order mode scaling (equations 7 and 8) are the caller's.",
+        "foF2, foE, M(3000)F2 and f_H come from P.1239 and a field model, which are not in rftk."
+      ]
+    },
+    {
+      "id": "ionosphericSupportProbabilityP533",
+      "kind": "export",
+      "export": "ionosphericSupportProbabilityP533",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Within-month probability that the MUF exceeds the working frequency",
+      "units": "dimensionless (fraction)",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.6 Within the month probability of ionospheric propagation support",
+        "equation": "(9), (10)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "hits the defined deciles: 0.5 at MUF(50), 0.9 at MUF(90) = delta_l MUF(50) and 0.1 at MUF(10) = delta_u MUF(50)",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Definition of the decile ratios in 3.6: MUF(90) = delta_l MUF(50) is exceeded on 90 % of days, MUF(10) = delta_u MUF(50) on 10 %.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "applies the stated limits: 1 well below MUF(50), 0 well above, and is monotone decreasing in f",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "\"or = 1, whichever is the smaller\" and \"or = 0, whichever is the larger\".",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "matches hand values: f = 0.5 MUF(50) with delta_l = 0.85 gives 1.3 - 0.8/(1 + 0.5/0.15) = 1 (cap), f = 1.1 MUF(50) gives 0.8/1.5 - 0.3",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "requires decile ratios with delta_l < 1 < delta_u (no defaults)",
+          "describe": [
+            "ITU-R P.533-14 probability of ionospheric support (equations 9 and 10)"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-14 on hand values, 1e-15 at the deciles",
+        "justification": "one division and sum in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f, MUF(50) > 0; delta_l < 1 < delta_u",
+      "testedDomain": "delta pairs (0.85, 1.2), (0.95, 1.05), (0.7, 1.4); f from 1 to 100 MHz",
+      "limitations": [
+        "The printed numerator of equation 10 reads as [f/MUF(50)]-1 with the \"-1\" set like an exponent in the rendered page. It is taken as the difference (f/MUF(50) - 1), the only reading that returns 0.5 at MUF(50) and 0.1 at delta_u MUF(50), as 3.6 defines. Equation 9 has the same structure with (1 - f/MUF(50)) / (1 - delta_l).",
+        "delta_l and delta_u come from P.1239 Tables 2 and 3 (not in rftk) and are caller inputs; for E modes the Recommendation gives 0.95 and 1.05."
+      ]
+    },
+    {
+      "id": "P533_EARTH_RADIUS_KM",
+      "kind": "export",
+      "export": "P533_EARTH_RADIUS_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Earth radius R0 of P.533",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "4 E-layer maximum screening frequency (symbols under equation 12)",
+        "equation": "(12): \"R0: radius of the Earth, 6 371 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "6371",
+      "limitations": []
+    },
+    {
+      "id": "P533_E_MODE_MIRROR_HEIGHT_KM",
+      "kind": "export",
+      "export": "P533_E_MODE_MIRROR_HEIGHT_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "E-mode mirror-reflection height",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(13) where-list: \"for E modes h_r = 110 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave.test.ts",
+          "testName": "flat-limit and hand values: a short hop is near vertical and a 1000 km E hop has Delta = 10.05 deg and i = 75.5 deg",
+          "describe": [
+            "ITU-R P.533-14 hop geometry (equations 1, 11, 12, 13, 22)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "110",
+      "limitations": []
+    },
+    {
+      "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368)",
+      "quantity": "Remaining analytical HF pieces: F2 mirror height of equation 14 onward, higher-order mode scaling, absorption, P.368 ground wave",
       "units": null,
       "source": {
-        "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
+        "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
         "revision": "P.533-14",
-        "section": "",
+        "section": "5.2.2, 3.5.2, 5.1; P.368-10",
         "equation": ""
       },
       "status": "Missing",
@@ -14200,20 +14771,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "The complete P.533 method is split off as PROP-HF-02-P533 (Excluded, owner decision 2026-12-16). Analytical pieces with a printed equation stay eligible; implement them with ionospheric inputs as caller parameters and check against the Recommendation text."
+        "Closed-form MUF geometry, E screening and decile probability are Verified. Not done: equations 7 and 8 (higher-order mode scaling, trivial but needs control-point logic), equation 14 onward (F2 mirror height, long piecewise polynomial set), equations 15 to 21 (D-layer absorption needs the P.533 Figure 1 absorption factor and solar zenith angle), and P.368-10 ground wave (the text defers to the GRWAVE program; the library copy gives no closed form)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Ham module needs this to be physically grounded; today everything is authored."
-      ],
-      "defects": [],
-      "consumerRequested": true
+      "proposal": "propagation/hf (continued)",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
     },
     {
       "id": "PROP-HF-02-P533",

@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-77 entries.
+78 entries.
 
 ## itu-r-p1510-1
 
@@ -1137,4 +1137,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4.2, equations (43) and (44); section 4.1 equation (8): composition of free-space and diffraction basic transmission loss
 - Notes: Equations read from the library PDF.
 - Rows: `smoothEarthBasicTransmissionLoss`
+
+## itu-r-p533-14
+
+- Title: Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.533-14 (08/2019)
+- Year: 2019
+- URL: https://www.itu.int/rec/R-REC-P.533/en
+- Retrieved: 2026-12-14 (hq-library)
+- Locations used:
+  - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
+- Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`
 
