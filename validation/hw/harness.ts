@@ -181,7 +181,7 @@ export function readRecording(metaPath: string): Recording {
 
 // ---------------------------------------------------------------- backends
 
-async function loadBackends(want: BackendId[]): Promise<{ ready: BackendId[]; notRun: Record<string, string> }> {
+export async function loadBackends(want: BackendId[]): Promise<{ ready: BackendId[]; notRun: Record<string, string> }> {
   const ready: BackendId[] = ['ts'];
   const notRun: Record<string, string> = {};
   for (const id of want) {
@@ -207,7 +207,7 @@ async function loadBackends(want: BackendId[]): Promise<{ ready: BackendId[]; no
 }
 
 /** One backend call on a bounded chunk (the wasm backend caps a single allocation at 128 MiB). */
-function convertChunk(backend: BackendId, bytes: Uint8Array): Float32Array {
+export function convertChunk(backend: BackendId, bytes: Uint8Array): Float32Array {
   if (backend === 'ts') {
     const out = new Float32Array(bytes.length);
     convertIq('cu8', bytes, out);
@@ -229,7 +229,7 @@ function forEachConverted(backend: BackendId, bytes: Uint8Array, count: number, 
 }
 
 /** Linear Welch spectrum P_k = |FFT(w x)|^2 / (sum w)^2 over `frames` segments of `n` samples, from the production Pipeline. */
-function pipelineSpectrum(
+export function pipelineSpectrum(
   backend: BackendId,
   bytes: Uint8Array,
   fs: number,

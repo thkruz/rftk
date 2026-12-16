@@ -48,4 +48,33 @@ run('hardware validation harness self-test', () => {
       rmSync(out, { recursive: true, force: true });
     }
   }, 900_000);
+  it('tone harness (round 2): passes synthetic tone recordings and the level sweep and ppm checks, and fails each mutation', () => {
+    const out = mkdtempSync(join(tmpdir(), 'rftk-hw-tone-'));
+    try {
+      const r = spawnSync('pnpm', ['exec', 'tsx', '--tsconfig', 'examples/dsp/tsconfig.json', 'validation/hw/tone-selftest.ts', out], {
+        encoding: 'utf8',
+        shell: process.platform === 'win32',
+        env: { ...process.env, RFTK_PY: py as string },
+        maxBuffer: 1 << 26,
+      });
+      expect(r.status, `${r.stdout}\n${r.stderr}`.slice(-3000)).toBe(0);
+      const s = JSON.parse(readFileSync(join(out, 'tone-selftest-summary.json'), 'utf8')) as {
+        ok: boolean;
+        scenarios: Record<string, { ok?: boolean }>;
+      };
+      expect(s.ok).toBe(true);
+      for (const k of [
+        'baseline-recordings',
+        'baseline-level-sweep',
+        'baseline-ppm-consistency',
+        'mutation-wrong-level-step',
+        'mutation-frequency-3ppm',
+        'mutation-image-injected',
+        'mutation-spur-added',
+      ])
+        expect(s.scenarios[k]?.ok, k).toBe(true);
+    } finally {
+      rmSync(out, { recursive: true, force: true });
+    }
+  }, 1_200_000);
 });
