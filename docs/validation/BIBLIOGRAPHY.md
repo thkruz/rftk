@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-50 entries.
+55 entries.
 
 ## rapp-1991
 
@@ -178,7 +178,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - Annex 1, recommends 1, eq. (1): G(psi) = Gm - 3 (psi/psi_b)^2 (the -12 (theta/theta3)^2 form with psi_b = theta3/2; kept as an approximation)
 - Notes: PDF downloaded from itu.int and read in full 2026-12-14 (dish Phase 3).
-- Rows: `dishMainLobeGainDbi`
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`
 
 ## itu-r-s580-6
 
@@ -360,7 +360,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`
 
 ## keysight-an150
 
@@ -730,4 +730,78 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
 - Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
 - Rows: `ebN0Db`
+
+## itu-r-s1528-1
+
+- Title: Recommendation ITU-R S.1528-1, Satellite antenna radiation patterns for non-geostationary orbit satellite antennas operating in the fixed-satellite service below 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1528-1 (library copy marks the revision 08/2026 beside the original 2001 text)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1528/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1.2, Table 1 (a, b, alpha, k): the S.672 form with alpha = 1.5 and a = 2.58 sqrt(1 - k log z), b = 6.32, LF = 0 dBi
+  - Annex 1, recommends 1.3: non-GSO mask: Gm - 3 (psi/psi_b)^2, Gm + Ls - 25 log(psi/Y), LF; Ls = -12 (MEO) and -6.75 (LEO); Y and Z
+  - Annex 1, recommends 1.4: Taylor circular illumination pattern, A = arccosh(10^(SLR/20)) / pi, sigma, and the printed check SLR 20 dB, l = 4
+  - Annex 1 worked examples (MEO, LEO, using S.672): Y = 3.2 and 2.4 deg, Z = 20.4 deg (LEO), 35.1 - 25 log psi, a = 2.887 for LN = -25 dB
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16 with a text extractor that keeps the square-root glyph. The MEO example prints Z = 20.0 deg where the formula Y 10^(0.04 (Gm + Ls - LF)) gives 20.19 deg. The text states the mask for D/lambda >= 35 while its MEO example uses D/lambda = 22.6. The Taylor product limits (l - 1) are inferred from the garbled equation text, and agree with the printed A and sigma only for the coefficients.
+- Rows: `s1528ReferencePatternDbi`, `s1528MaskPatternDbi`, `s1528TaylorCoefficients`, `s1528TaylorPatternDb`, `s1528TaylorArgument`
+
+## itu-r-s1428-1
+
+- Title: Recommendation ITU-R S.1428-1, Reference FSS earth-station radiation patterns for use in interference assessment involving non-GSO satellites in frequency bands between 10.7 GHz and 30 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: S.1428-1 (2000-2001)
+- Year: 2001
+- URL: https://www.itu.int/rec/R-REC-S.1428/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Annex 1, recommends 1, D/lambda <= 100 and > 100: Gmax = 20 log(D/lambda) + 7.7 or + 8.4, G1, psi_m, psi_r and the piecewise pattern
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The extracted text drops the Greek letters and the relational signs between some ranges; the range boundaries used are those the retained symbols and the continuity of the pattern allow (see the docstring of s1428PatternDbi).
+- Rows: `s1428PatternDbi`
+
+## staelin-6013
+
+- Title: Electromagnetics and Applications (MIT 6.013), chapter 10 Antennas and Radiation and chapter 11 Common Antennas and Applications
+- Type: book
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare 6.013 course text, Spring 2009
+- Year: 2009
+- URL: https://ocw.mit.edu/courses/6-013-electromagnetics-and-applications-spring-2009/
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - section 10.4 Antenna arrays, eq. 10.4.5 to 10.4.14, Example 10.4D: array factor sin^2(N psi/2) / sin^2(psi/2), first null, steering sin(beta) = delta/(k a), N = 100, a = 2 lambda maxima at 0, 30, 90, 150, 180 deg
+  - section 11.2, eq. 11.2.7 and 11.2.8: dipole field pattern [cos(kd/2 cos theta) - cos(kd/2)] / sin theta and the half-wave form cos((pi/2) cos theta) / sin theta
+- Notes: Chapter text downloaded as PDF and read 2026-12-16. Creative Commons licensed course material.
+- Rows: `dipoleFieldPattern`, `uniformLinearArrayPowerPattern`, `uniformLinearArraySteeringPhaseRad`, `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`
+
+## jpl-descanso-coupled-oscillator
+
+- Title: Coupled-Oscillator Based Active-Array Antennas (Deep Space Communications and Navigation Series)
+- Type: book
+- Authors: Ronald J. Pogorzelski, Apostolos Georgiadis
+- Edition or revision: JPL DESCANSO series, June 2011
+- Year: 2011
+- URL: https://descanso.jpl.nasa.gov/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 4, section 4.1, text after Fig. 4-3: "projected aperture loss" of a scanned large array is quite accurately approximated by the cosine of the beam-steering angle from normal
+- Notes: Read from the HQ library copy (hq/references/rf) 2026-12-16. The statement is a sentence, not a numbered equation, and covers large arrays of isotropic radiators; other element exponents are not supported by this source.
+- Rows: `phasedArrayScanLossDb`
+
+## steer-transmission-lines
+
+- Title: Microwave and RF Design II - Transmission Lines
+- Type: online-reference
+- Authors: Michael Steer
+- Edition or revision: LibreTexts online text, chapter 2 (transmission-line theory and the coaxial line)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - chapter 2 sections on the RLGC model, skin depth and the coaxial line: structure of the lossy-line model (series R and L, shunt G and C, loss tangent, skin effect)
+- Notes: The library text extract carries no readable equations, so the formulas are derived in docs/validation/derivations.md#coax-attenuation; this entry backs the model structure only.
+- Rows: `coaxialLineAttenuation`, `scaleLineLossDb`
 

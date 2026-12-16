@@ -620,3 +620,60 @@ F.699 could not be downloaded; the F.699 values quoted above come from the earli
   side-lobe peaks", and S.465-6 considering (b) speaks of the level exceeded by a small percentage of side-lobe peaks, so neither is a
   strict maximum; the docstring's "regulatory MAXIMUM envelope" overstates this (documentation point, no code change made).
 - What is not shown: agreement with any measured pattern. Without that, "the composite matches real dishes" is unsupported.
+
+## ula-lobes-and-grating-limit
+
+`src/antenna/array.ts`: `uniformLinearArrayLobeAnglesDeg`, `gratingLobeFreeSpacingLimitWavelengths`. Source for the array factor: MIT 6.013
+(Staelin) section 10.4, equation 10.4.11.
+
+1. N equal-amplitude isotropic elements on a line, spacing `a`, phase step `delta`, theta from the array axis. The array factor is
+   `sum_{n=0}^{N-1} exp(j n psi)`, `psi = delta + k a cos(theta)`, `k = 2 pi / lambda`, so its power relative to the peak is
+   `sin^2(N psi / 2) / (N^2 sin^2(psi / 2))` (10.4.11 divided by `N^2`).
+2. The ratio has full strength (equal to 1) exactly where the denominator zero is also a numerator zero, `psi = 2 pi m`, m an integer.
+   Lobes are at `cos(theta_m) = (2 pi m - delta) / (k a)` for every integer m with `|cos(theta_m)| <= 1`. m = 0 is the main lobe; the
+   others are grating lobes. This is the function `uniformLinearArrayLobeAnglesDeg`.
+3. Steering. The main lobe at `theta0 = 90 deg - s` (s the angle off broadside) needs `delta + k a sin(s) = 0`, so `delta = -k a sin(s)`
+   (equation 10.4.14 with `theta = 90 deg + beta`, `sin(beta) = delta / (k a)`).
+4. A first grating lobe (m = -1 or +1) becomes visible when `|cos(theta_m)|` reaches 1 at the end-fire direction. For the steered array,
+   `cos(theta_m) = (2 pi m + k a sin(s)) / (k a) = m lambda / a + sin(s)`. The nearest grating lobe is m = -1 (for s > 0), so it is
+   invisible while `lambda / a - sin(s) > 1`, which is `a / lambda < 1 / (1 + sin(s))`. By symmetry the limit is
+   `1 / (1 + |sin s|)`. At s = 0 this is one wavelength; at s = 90 deg it is half a wavelength, the usual rule that a scanned array wants
+   `a < lambda / 2` (printed in Staelin section 10.4.3 as a text rule, without the formula).
+5. Edge case: at `a / lambda` exactly equal to the limit the lobe sits on the end-fire axis; the function counts lobes with
+   `|cos| <= 1` inclusive, so it appears from that spacing.
+
+## polarization-efficiency-poincare
+
+`src/antenna/polarization-general.ts`: `polarizationEfficiency`, `polarizationLossDb`.
+
+1. For unit Jones vectors `e1`, `e2`, the power coupling is `rho = |e1^H e2|^2` (a received amplitude is the inner product of the incident
+   field with the polarization the antenna would transmit; the matched case is 1, the orthogonal case 0).
+2. The density matrix of a unit Jones vector is `P = e e^H = (I + p . sigma) / 2`, sigma the Pauli matrices and `p` the Stokes vector divided
+   by S0 (the Poincare sphere point). Then `|e1^H e2|^2 = tr(P1 P2) = (1 + p1 . p2) / 2`, because `tr(sigma_i) = 0` and
+   `tr(sigma_i sigma_j) = 2 delta_ij`.
+3. An ellipse with linear axial ratio r >= 1, major-axis tilt `tau` and ellipticity angle `epsilon` (`tan epsilon = 1 / r`, positive for one
+   hand and negative for the other) is the point `(cos 2 epsilon cos 2 tau, cos 2 epsilon sin 2 tau, sin 2 epsilon)`. Linear is the
+   equator (`epsilon = 0`), circular the poles.
+4. Which hand is positive is a convention; both ellipses must use the same viewing convention, and the antenna ellipse is the polarization of
+   the wave it would transmit. The loss is `-10 log10 rho`, +Infinity for the exact orthogonal pair.
+5. The check in `test/antenna-matrix-d.test.ts` builds the Jones vectors directly (numpy) and takes `|e1^H e2|^2`, so it does not use the
+   Poincare form.
+
+## coax-attenuation
+
+`src/antenna/feed-line.ts`: `coaxialLineAttenuation`, `scaleLineLossDb`. Background: Steer, Microwave and RF Design II, Transmission Lines,
+chapter 2 (RLGC line model, skin depth, loss tangent). The text printed in the library copy has no readable equations, so the
+expressions are derived here.
+
+1. Telegrapher model: `gamma = alpha + j beta = sqrt((R + j w L)(G + j w C))` per unit length.
+2. Coax, inner radius `a`, outer radius `b`, relative permittivity `er`, loss tangent `tan d`, conductivity `sigma`, both conductors
+   nonmagnetic. External inductance and capacitance per metre are `L = mu0 ln(b/a) / (2 pi)` and `C = 2 pi eps0 er / ln(b/a)`.
+3. Skin effect: surface resistance `Rs = 1 / (sigma delta_s)` with `delta_s = sqrt(2 / (w mu0 sigma))`, so `Rs = sqrt(pi f mu0 / sigma)`.
+   Current flows on the inner conductor of circumference `2 pi a` and the outer of `2 pi b`, in series: `R = Rs (1/a + 1/b) / (2 pi)`.
+4. Dielectric: `G = w C tan d`. `Z0 = sqrt(L / C)` (the lossless value).
+5. Low-loss split: for `R << w L` and `G << w C`, `alpha ~ R / (2 Z0) + G Z0 / 2`. The function returns these two terms and also the exact
+   `alpha = Re gamma`; the exact value is what `attenuationNpPerM` reports. dB per metre = `alpha x 20 / ln 10`.
+6. Scaling. `Rs` is proportional to `sqrt f` and `Z0` does not depend on f, so the conductor term is proportional to `sqrt f`; `G` is
+   proportional to `f` at constant `tan d`, so the dielectric term is proportional to `f`. `scaleLineLossDb` applies those two exponents to
+   datasheet values given at a reference frequency. Not modelled: conductor internal inductance, surface roughness, the frequency
+   dependence of `tan d` and `er`, and connector or bend loss.
