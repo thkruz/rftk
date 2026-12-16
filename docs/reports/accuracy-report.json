@@ -1,10 +1,10 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "e2ee90d-dirty",
- "generated": "2026-12-16T16:27:14.063Z",
+ "revision": "2c885fe-dirty",
+ "generated": "2026-12-16T16:32:11.987Z",
  "node": "v24.22.1",
- "totalCases": 10107,
+ "totalCases": 10901,
  "problems": [],
  "models": [
   {
@@ -495,6 +495,106 @@
    "uncoveredBranches": [
     "elevation < 20 deg or other antenna sizes"
    ]
+  },
+  {
+   "id": "PROP-TOTAL-P618",
+   "title": "Total tropospheric attenuation combination",
+   "status": "validated",
+   "method": "ITU-R P.618-14 section 2.5, eq 65-66",
+   "domain": "0.001-50 %, components supplied by the caller",
+   "approximations": [
+    "Combination only; A_C and A_G fixed at 5 % values for p < 5 % are caller inputs"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "p <= 5 % (rain included)",
+     "coveredBy": "SG3 8.3.0 Att_Tot rows and p = 5 % edge"
+    },
+    {
+     "id": "p > 5 % (rain dropped)",
+     "coveredBy": "SG3 8.3.0 Att_Tot p = 50 % row"
+    }
+   ],
+   "outputs": 1,
+   "cases": 68,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-DEPOL-P618",
+   "title": "Rain and ice cross-polarization discrimination",
+   "status": "validated",
+   "method": "ITU-R P.618-14 section 4.1, eq 71-78",
+   "domain": "6-55 GHz, elevation up to 60 deg, 0.001-1 %",
+   "approximations": [
+    "Band edges printed in both neighbouring ranges; lower band below the edge, upper band at the edge"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "elevation above 60 deg",
+     "coveredBy": "SG3 8.3.0 XPD rows at 85.8 deg are rejected by rftk (test/p618-b1.test.ts)"
+    },
+    {
+     "id": "frequency bands 6-9, 9-36, 36-55 GHz",
+     "coveredBy": "validation/reference/p618-b1.py"
+    }
+   ],
+   "outputs": 9,
+   "cases": 504,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-SCINT-DEEP-P618",
+   "title": "Deep fading, average year and worst month",
+   "status": "validated",
+   "method": "ITU-R P.618-14 section 2.4.2, eq 50-56",
+   "domain": "1-45 GHz, apparent elevation 0.5-5 deg, 0.001-50 %, fade of 25 dB or more",
+   "approximations": [
+    "Apparent elevation (P.834), pL (P.453) and C0 are caller inputs"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "average year",
+     "coveredBy": "SG3 8.3.0 A_scint_Deep rows"
+    },
+    {
+     "id": "worst month",
+     "coveredBy": "validation/reference/p618-b1.py only; no workbook row"
+    }
+   ],
+   "outputs": 3,
+   "cases": 162,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "LINK-AVAIL-P618",
+   "title": "Rain exceedance of a fade margin (inverse of eq 8)",
+   "status": "validated",
+   "method": "ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p",
+   "domain": "margin between A(5 %) and A(0.001 %)",
+   "approximations": [
+    "Not a published formula; a numerical inverse of the published forward model"
+   ],
+   "unsupported": [],
+   "branches": [
+    {
+     "id": "unique root",
+     "coveredBy": "SG3 8.3.0 A_Rain rows invert to the published p"
+    },
+    {
+     "id": "eq 8 non-monotone (A_0.01 of about 80 dB)",
+     "coveredBy": "throws; asserted in test/p618-b1.test.ts"
+    }
+   ],
+   "outputs": 1,
+   "cases": 60,
+   "failed": 0,
+   "uncoveredBranches": []
   }
  ],
  "outputs": [
@@ -6249,6 +6349,31 @@
    "domain": {}
   },
   {
+   "model": "LINK-AVAIL-P618",
+   "output": "p",
+   "unit": "%",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 60,
+   "distinctInputs": 60,
+   "passed": 60,
+   "failed": 0,
+   "maxAbsError": 6.217248937900877e-15,
+   "maxRelError": 1.6479873021779667e-14,
+   "meanSignedError": 8.887928009312003e-17,
+   "worstCase": "rain-exceedance:sg3-valex-8.3.0/p618-14-rain-attenuation.json:37",
+   "errorPercentiles": {
+    "p50": 9.367506770274758e-17,
+    "p95": 4.6629367034256575e-15,
+    "max": 6.217248937900877e-15
+   },
+   "domain": {}
+  },
+  {
    "model": "LINK-COMBINE",
    "output": "CNI",
    "unit": "dB",
@@ -6397,6 +6522,420 @@
     "max": 1.4210854715202004e-14
    },
    "domain": {}
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "CA",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 4.796163466380676e-14,
+   "maxRelError": 3.0594848327789034e-15,
+   "meanSignedError": -3.8235783586923084e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r64",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.796163466380676e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Cf",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 4.263256414560601e-14,
+   "maxRelError": 1.2502516498279386e-15,
+   "meanSignedError": -4.263256414560601e-14,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r21",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.263256414560601e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Cice",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-15,
+   "maxRelError": 2.0758057405342155e-15,
+   "meanSignedError": 4.956352788505157e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r54",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 5.329070518200751e-15,
+    "max": 8.881784197001252e-15
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Csigma",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 1.8620092656187113e-16,
+   "meanSignedError": 5.551115123125783e-17,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r30",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Ctau",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 3.730349362740526e-14,
+   "maxRelError": 2.4954673101907016e-15,
+   "meanSignedError": 3.730349362740526e-14,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r21",
+   "errorPercentiles": {
+    "p50": 3.730349362740526e-14,
+    "p95": 3.730349362740526e-14,
+    "max": 3.730349362740526e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Ctheta",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 4.455274215389593e-15,
+   "meanSignedError": 2.220446049250313e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r46",
+   "errorPercentiles": {
+    "p50": 7.549516567451064e-15,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "Vf",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.6754266308428003e-16,
+   "meanSignedError": 1.7763568394002505e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r21",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "XPDp",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 4.973799150320701e-14,
+   "maxRelError": 1.906960297524255e-15,
+   "meanSignedError": 5.709718412357948e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r39",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-14,
+    "p95": 4.263256414560601e-14,
+    "max": 4.973799150320701e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
+  },
+  {
+   "model": "PROP-DEPOL-P618",
+   "output": "XPDrain",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 56,
+   "distinctInputs": 56,
+   "passed": 56,
+   "failed": 0,
+   "maxAbsError": 5.684341886080802e-14,
+   "maxRelError": 1.9625799728687124e-15,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 XPD:r54",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-14,
+    "p95": 4.973799150320701e-14,
+    "max": 5.684341886080802e-14
+   },
+   "domain": {
+    "p": [
+     0.001,
+     1
+    ],
+    "f": [
+     14.25,
+     29
+    ],
+    "el": [
+     20.1433580862612,
+     52.6789848590306
+    ],
+    "tau": [
+     0,
+     90
+    ],
+    "Ap": [
+     0.42101702,
+     93.39562548
+    ]
+   }
   },
   {
    "model": "PROP-GAS-P676-A1-SLANT",
@@ -8437,6 +8976,156 @@
    }
   },
   {
+   "model": "PROP-SCINT-DEEP-P618",
+   "output": "As",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 54,
+   "distinctInputs": 54,
+   "passed": 54,
+   "failed": 0,
+   "maxAbsError": 9.947598300641403e-14,
+   "maxRelError": 3.5185190359535384e-15,
+   "meanSignedError": 3.3553406966449175e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_scint_Deep:r26",
+   "errorPercentiles": {
+    "p50": 3.197442310920451e-14,
+    "p95": 8.881784197001252e-14,
+    "max": 9.947598300641403e-14
+   },
+   "domain": {
+    "lat": [
+     -18.41158,
+     68.438212
+    ],
+    "pL": [
+     2.8782006355289,
+     28.7898063193669
+    ],
+    "f": [
+     14.5,
+     20
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "thetaMrad": [
+     11.2710346904483,
+     74.7936908545681
+    ],
+    "C0": [
+     76,
+     82
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-DEEP-P618",
+   "output": "Kw",
+   "unit": "1",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 54,
+   "distinctInputs": 54,
+   "passed": 54,
+   "failed": 0,
+   "maxAbsError": 0.00002288818359375,
+   "maxRelError": 2.2024243892676432e-15,
+   "meanSignedError": 0.000009298324584960938,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_scint_Deep:r25",
+   "errorPercentiles": {
+    "p50": 0.00000286102294921875,
+    "p95": 0.00002288818359375,
+    "max": 0.00002288818359375
+   },
+   "domain": {
+    "lat": [
+     -18.41158,
+     68.438212
+    ],
+    "pL": [
+     2.8782006355289,
+     28.7898063193669
+    ],
+    "f": [
+     14.5,
+     20
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "thetaMrad": [
+     11.2710346904483,
+     74.7936908545681
+    ],
+    "C0": [
+     76,
+     82
+    ]
+   }
+  },
+  {
+   "model": "PROP-SCINT-DEEP-P618",
+   "output": "nu",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 54,
+   "distinctInputs": 54,
+   "passed": 54,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-15,
+   "maxRelError": 1.7439148615847073e-15,
+   "meanSignedError": -1.1102230246251565e-15,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 A_scint_Deep:r25",
+   "errorPercentiles": {
+    "p50": 3.1086244689504383e-15,
+    "p95": 4.440892098500626e-15,
+    "max": 4.440892098500626e-15
+   },
+   "domain": {
+    "lat": [
+     -18.41158,
+     68.438212
+    ],
+    "pL": [
+     2.8782006355289,
+     28.7898063193669
+    ],
+    "f": [
+     14.5,
+     20
+    ],
+    "p": [
+     0.01,
+     1
+    ],
+    "thetaMrad": [
+     11.2710346904483,
+     74.7936908545681
+    ],
+    "C0": [
+     76,
+     82
+    ]
+   }
+  },
+  {
    "model": "PROP-SCINT-P618",
    "output": "As",
    "unit": "dB",
@@ -8733,6 +9422,52 @@
     "Nwet": [
      50.3892622222222,
      128.140800266667
+    ]
+   }
+  },
+  {
+   "model": "PROP-TOTAL-P618",
+   "output": "AT",
+   "unit": "dB",
+   "evidence": [
+    "published-vector"
+   ],
+   "editions": [
+    "itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0"
+   ],
+   "total": 68,
+   "distinctInputs": 68,
+   "passed": 68,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 2.1560011476003307e-16,
+   "meanSignedError": 3.7061856851457433e-16,
+   "worstCase": "itu-r-sg3-valex-8.3.0:P.618-14 Att_Tot:r54",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 3.552713678800501e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {
+    "p": [
+     0.001,
+     50
+    ],
+    "AG": [
+     0.13525531809006291,
+     1.660261581825907
+    ],
+    "AC": [
+     0.0127499955329951,
+     0.25356729187459
+    ],
+    "AR": [
+     0,
+     43.0141609755837
+    ],
+    "AS": [
+     0.000267771755354991,
+     1.80043154611951
     ]
    }
   }

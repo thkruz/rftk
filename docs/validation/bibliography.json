@@ -468,6 +468,18 @@
         {
           "where": "section 3",
           "used": "sky noise temperature"
+        },
+        {
+          "where": "section 2.4.2, eq. (50)-(56), Table 3",
+          "used": "deep fading, average year and worst month"
+        },
+        {
+          "where": "section 2.5, eq. (65)-(68)",
+          "used": "total attenuation combination"
+        },
+        {
+          "where": "section 4.1, eq. (71)-(78)",
+          "used": "rain and ice cross-polarization discrimination"
         }
       ]
     },
