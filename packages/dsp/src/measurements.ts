@@ -189,7 +189,13 @@ export interface FmMeasurement {
   linesDbfs: number[];
 }
 
-/** Constant-envelope FM: sinusoid fit to the instantaneous frequency (phase increment), then the 11 lines at fc + k fm. */
+/**
+ * Constant-envelope FM: sinusoid fit to the instantaneous frequency (phase increment), then the 11 lines at fc + k fm.
+ *
+ * Single-tone estimator: it assumes one modulating tone. On a multiplex broadcast FM signal (mono audio, 19 kHz stereo pilot,
+ * 38 kHz DSB-SC stereo difference, RDS) it measures the dominant tone, which is normally the 19 kHz pilot, so `peakDeviationCps`
+ * is the pilot deviation and not the peak deviation of the station.
+ */
 export function fm(iq: Float32Array): FmMeasurement {
   const r = load(iq, 256);
   const n = r.re.length;

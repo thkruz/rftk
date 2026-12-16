@@ -22,9 +22,9 @@ production Welch segment, M = floor(L / N) the number of segments of L samples, 
 | `acr_upper_db`, `acr_lower_db` | Channel power divided by the power of the same-width channel centred 200 kHz above or below. | fm |
 | `cfo_hz` | Offset of the carrier from the station frequency: the constant term of a least-squares fit of the quadrature-demodulated frequency to constant + sinusoid at the dominant modulating frequency. | fm |
 | `mod_freq_hz` | The dominant modulating frequency: Hann periodogram peak of the demodulated frequency, refined. | fm |
-| `peak_dev_hz` | Amplitude of that sinusoid in the demodulated frequency. For a single tone this is the peak deviation; for programme material it is the amplitude of the dominant component and is a lower bound on the peak. | fm |
-| `peak_dev_empirical_hz` | 99.9th percentile of the absolute demodulated frequency about its median (NumPy only). | fm, reported |
-| `fm_deviation_plausible` | `peak_dev_hz` <= 75 kHz x 1.05. | fm |
+| `pilot_deviation_hz` | Amplitude of that sinusoid in the demodulated frequency, from the production single-tone estimator `measureFm`. It assumes one modulating tone. For a single tone it is the peak deviation; on multiplex broadcast FM it is the dominant tone, normally the 19 kHz stereo pilot, and says nothing about the station's peak deviation (use `peak_dev_empirical_hz`). | fm |
+| `pilot_frequency_hz` | The modulating frequency of that dominant tone (`mod_freq_hz`), graded against the broadcast rule only when a pilot line is detected (section 7). | fm, stereo only |
+| `peak_dev_empirical_hz` | Empirical peak swing: 99.9th percentile of the absolute demodulated frequency about its median, in Hz. Graded as an agreement metric (section 6); never against 75 kHz, processed stations exceed it. | fm |
 
 Quadrature demodulation is angle(y[n] conj(y[n-1])) / (2 pi). The channel is extracted from the 2.048 MS/s file in one documented
 way, written twice (TypeScript and NumPy): subtract the complex mean, mix the station to 0 Hz, apply a 301-tap windowed-sinc
@@ -87,9 +87,54 @@ A synthetic file carries a `.truth.json` with the generator's parameters.
   has K sd / sqrt(L_dec); the sinusoid amplitude has K sd sqrt(2 / L_dec) plus the filter's gain error over the signal extent
   (computed from the taps) times the deviation. These ignore the low-pass correlation of the noise, so they are conservative.
 * Modulating frequency: one Rayleigh cell, f_dec / L_dec.
+* Demodulator gain: the phase increment is the mean of the instantaneous frequency over one sample, so a tone at f is measured with gain sin(x)/x,
+  x = pi f / f_dec (0.9910 at 19 kHz, f_dec = 256 kS/s; 0.9999 at 2 kHz). The truth for `pilot_deviation_hz` is the generator's deviation times this gain
+  (the unattenuated value would differ by 0.9 % at 19 kHz). The low-pass of the channel filter has gain error under 1e-4 at 19 kHz (computed from the taps) and enters the tolerance.
 * DC, imbalance: reported, compared in the self-test with the injected values (not graded by the harness).
 
-## 6. What each synthetic mutation tests
+## 6. Empirical peak swing (`peak_dev_empirical_hz`)
+
+Definition: s = 99.9th percentile (linear interpolation between order statistics) of abs(f - median f) in Hz, f the demodulated frequency of the
+decimated channel (one value per decimated sample). It is a graded agreement metric, not a limit: the production side is computed in the
+harness from the production IQ (each backend's converted IQ, the harness channel extraction, f64 phase increments), because the
+production demod kernel (`increments` in `measurements.ts`) is not exported; the reference computes the same from its own f64 path.
+
+* Backend-vs-ts and matched reference: the quantile is 1-Lipschitz in the sup norm of the data (moving every value by at most d moves any
+  order statistic by at most d), so the difference is at most the largest rounding perturbation of the increments: the frequency numerical bound of section 2.
+* Independent reference: it takes the same recording at decimation phase 4 of 8 (another set of samples of the same filtered signal). Variance of
+  the p-quantile estimator (order statistics): var = p (1 - p) / (n_eff g(q)^2), g the density of abs(f - median) at the quantile q. g is estimated from the
+  data as the count in q (1 +/- 0.05) over n 0.1 q. The increments are strongly correlated, so n_eff is not n: the exceedances of q are declustered
+  (a gap of more than f_dec / 30 kHz samples starts a new cluster) and n_eff = clusters / (1 - p), which is conservative. The two estimates share data, so the
+  variance of their difference is at most 2 var; tolerance K sqrt(2) sd plus the numerical bound.
+* Truth (synthetic multiplex): the generator computes the same quantile on the noise-free phase increments (8-sample steps). Tolerance: K sd
+  (record trimmed by the filter, other decimation phase), plus the displacement of the quantile by noise: a locally exponential tail e^(-lambda x) convolved with
+  N(0, sigma^2) moves the quantile out by lambda sigma^2 / 2 (lambda from the ratio of counts either side of q, sigma from the carrier-to-noise ratio as for `cfo_hz`), plus
+  K sigma / sqrt(clusters) for the mean displacement of the points near it, plus the filter's gain error over the swing + 60 kHz times s.
+
+## 7. Broadcast pilot rule (`pilot_deviation_hz`, `pilot_frequency_hz`)
+
+Source: ITU-R BS.450 (transmission standards for FM sound broadcasting at VHF): the pilot is 19 kHz +/- 2 Hz and it deviates the carrier 8 to 10 % of the
+maximum (75 kHz) deviation, i.e. 6.0 to 7.5 kHz. The window is a regulatory limit, not a tolerance, so the check is the rule; the only allowance is the
+uncertainty of the estimator.
+
+* diff is the distance outside the window (zero inside) and the check passes when diff <= tol. Frequency: diff = max(0, abs(f - 19000) - 2). Injection:
+  diff = max(0, 6000 - d, d - 7500) with d the fitted amplitude divided by the demodulator gain (section 5).
+* tol, amplitude: 5 sd of the least-squares amplitude of a sinusoid in noise of per-sample variance sigma^2 over N increments, sd = sqrt(2 sigma^2 / N); plus the channel filter's
+  gain error at 19 kHz times d, plus the numerical bound of section 2.
+* tol, frequency: 5 sd of the Cramer-Rao bound (Kay) for a real sinusoid, var(f) = 24 sigma^2 / ((2 pi)^2 A^2 N (N^2 - 1)) in (cycles per sample)^2, times f_dec^2; plus the
+  numerical bound. The estimator is efficient at high SNR, so the bound is the best any estimator does. The dongle's sample-clock error (tens of ppm, 19 kHz x 50e-6 = 1 Hz) is not an estimator
+  uncertainty and is not allowed for: a capture that fails only by that amount is reported, not excused.
+* sigma^2: Hann periodogram of the mean-removed increments (Hz), the largest power-of-two prefix. In the guard bands 16 to 18 kHz and 20 to 22 kHz (no programme between the 15 kHz
+  audio and the 23 kHz stereo band) the bin powers of Gaussian noise are exponential with mean sigma^2 sum(w^2), so their median is that mean x ln 2, which gives sigma^2.
+* Detection (applicability): a stereo pilot is present when the largest bin power within 19 kHz +/- 100 Hz exceeds sigma^2 sum(w^2) ln(B / alpha), B the bins searched and alpha = 1e-6
+  the false-alarm probability (exponential tail, Bonferroni over B bins). Otherwise the rule is reported not-applicable (mono, or no stereo). It is also not applicable when a pilot line exists but the
+  single-tone estimator did not lock onto it (dominant tone more than 100 Hz away).
+
+Why the harness once reported 7.2 kHz where an independent SciPy probe gave 6.2 to 6.8 kHz for the same pilot: that probe took the largest bin of an unpadded
+Hann FFT, so the pilot fell between bins and the scalloping loss (up to 15 % for Hann) cut the peak. With 4x zero padding the same data give 7187 Hz against the
+harness 7204 Hz (least squares) over the same 4 s. The window length (whole record, first 4 s, 1 s blocks: 7190 to 7212 Hz), the channel filter gain at 19 kHz (0.99996) and the choice of filter did not matter. The demodulator's own gain at 19 kHz is 0.991 (section 5), so the pilot deviation is about 7280 Hz.
+
+## 8. What each synthetic mutation tests
 
 The self-test (`selftest.ts`) injects each of these and requires the named group to fail while a group the error does not touch stays green:
 
@@ -97,7 +142,10 @@ The self-test (`selftest.ts`) injects each of these and requires the named group
 | --- | --- | --- |
 | Metadata sample rate 2.0 MS/s instead of 2.048 | truth | |
 | Noise power +10 % | truth (noise PSD) | backend-vs-ts (all backends see the same file) |
-| Deviation 27.5 kHz instead of 25 kHz | truth (`peak_dev_hz`) | backend-vs-ts |
+| Deviation 27.5 kHz instead of 25 kHz | truth (`pilot_deviation_hz`) | backend-vs-ts |
+| Multiplex: pilot injection +10 % (9.5 % to 10.45 %) | truth (`pilot_deviation_hz`), consistency (rule: above 10 %) | backend-vs-ts, reference-matched |
+| Multiplex: pilot 19005 Hz instead of 19000 Hz | truth (`mod_freq_hz`), consistency (rule: 5 Hz off 19 kHz, window 2 Hz) | backend-vs-ts, reference-matched |
+| Multiplex: programme swing x1.25 | truth (`peak_dev_empirical_hz`) | backend-vs-ts, both references |
 | Carrier offset 1 kHz off | truth (`cfo_hz`) | backend-vs-ts |
 | Production input scaled 5 % (reference keeps the original) | reference-matched, reference-independent, truth | backend-vs-ts |
 | One backend biased by 0.01 dB | backend-vs-ts | consistency |

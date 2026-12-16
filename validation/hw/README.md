@@ -35,7 +35,7 @@ Checks are grouped, and the groups are read separately:
 * `backend-vs-ts`: every backend against the TypeScript backend on the same samples (numerical agreement of the implementations).
 * `reference-matched`: the same estimator in NumPy (agreement of the arithmetic with an independent implementation).
 * `reference-independent`: a different Welch configuration in NumPy (statistical agreement, tolerance from the Welch variance).
-* `consistency`: the recording agrees with itself (Hann against rectangular window, Parseval, deviation limit, gain sweep).
+* `consistency`: the recording agrees with itself (Hann against rectangular window, Parseval, the ITU-R BS.450 pilot rule on stereo broadcasts, gain sweep).
 * `truth`: only for synthetic recordings with a `.truth.json`.
 
 ## What round 1 can and cannot validate
@@ -49,9 +49,9 @@ Can validate:
 * That all backends agree with each other and with an independent NumPy implementation on real, quantised, non-ideal data (DC spike, IQ
   imbalance, clipping, drifting gain) and not only on the clean analytical fixtures.
 * That the FM measurements (channel power, adjacent-channel ratio, carrier offset, dominant modulation frequency and deviation) are
-  self-consistent and agree with a separately written demodulator, and that the deviation does not exceed the 75 kHz broadcast limit.
+  self-consistent and agree with a separately written demodulator, and that a stereo broadcast pilot is 19 kHz +/- 2 Hz at 8 to 10 % of 75 kHz (a rule, graded only when a pilot line is detected). `pilot_deviation_hz` is the single-tone estimator's dominant tone (the pilot on broadcast FM), not the station peak deviation; the empirical swing `peak_dev_empirical_hz` is graded for agreement, never against 75 kHz.
 * The noise floor against gain: that it rises with gain and by how much.
-* That the harness itself detects errors: the synthetic self-test injects a wrong sample rate, +10 % noise power, a 10 % deviation error, a
+* That the harness itself detects errors: the synthetic self-test injects a wrong sample rate, +10 % noise power, a 10 % deviation error, a stereo multiplex with the pilot 10 % high, 5 Hz off and the programme swing scaled, a
   carrier offset error, a scaled production input and one biased backend, and each must fail.
 
 Cannot validate:
@@ -61,8 +61,8 @@ Cannot validate:
 * The noise floor in dBm or a noise figure: the termination's noise temperature is nominal and the dongle gain is not calibrated.
 * Dynamic range, linearity, intermodulation, image rejection of a known tone, phase noise and sample-clock accuracy.
 * The sample rate: the metadata value is taken as true. A wrong rate scales every Hz quantity consistently in the reference and the
-  production run, so only the truth group of a synthetic file (or a later signal-generator round) catches it. The deviation limit is the
-  only real-data hint.
+  production run, so only the truth group of a synthetic file (or a later signal-generator round) catches it. The pilot frequency and
+  injection rules are the only real-data hint.
 
 ## What a later round with a calibrated signal generator adds
 
@@ -71,7 +71,7 @@ a clean tone generator) replaces self-consistency with truth on real hardware:
 
 * Absolute level: a CW tone at a stated dBm through a calibrated attenuator calibrates the dBFS-to-dBm scale per gain setting, and tests the PSD and channel-power scaling against a known power.
 * Frequency: carrier offset against the generator reference separates dongle clock error (ppm) from the estimator.
-* FM deviation and modulating frequency: a single-tone FM source with a stated deviation gives the exact truth the synthetic file has, so `peak_dev_hz` and
+* FM deviation and modulating frequency: a single-tone FM source with a stated deviation gives the exact truth the synthetic file has, so `pilot_deviation_hz` and
   `mod_freq_hz` become accuracy checks.
 * Linearity and image rejection: a swept level and a tone off-centre test compression, the IQ image level against the injected tone, and the DC spike handling.
 * Noise figure: a calibrated noise source (hot and cold) turns the terminated-input floor into a noise figure.

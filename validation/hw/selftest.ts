@@ -125,6 +125,52 @@ await scenario(
 );
 await scenario('baseline-fm', fmA, undefined, [], ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth']);
 
+// Stereo multiplex (audio + 19 kHz pilot at 9.5 % + 38 kHz DSB-SC): the pilot metrics recover the known pilot, the swing matches its truth.
+const mpxBase = { kind: 'fm' as const, seconds: 1, noiseSigmaLsb: 4, amplitude: 0.9, seed: 41, ...artefacts };
+const mpx = (name: string, multiplex: NonNullable<Parameters<typeof synthesize>[0]['multiplex']>, truth: Partial<Truth> = {}) =>
+  make(name, { ...mpxBase, multiplex }, FS, truth);
+const mpxNominal = synthesize({ ...mpxBase, multiplex: {} }).truth;
+const allGroups = ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'] as Group[];
+{
+  const r = await scenario('baseline-fm-multiplex', mpx('fm-mpx', {}), undefined, [], allGroups);
+  const rule = r.metrics.filter((m) => m.checks.some((c) => c.group === 'consistency' && c.status === 'pass')).map((m) => m.id);
+  const ok2 = rule.includes('pilot_deviation_hz') && rule.includes('pilot_frequency_hz');
+  summary['multiplex-rule-checks-graded'] = { ok: ok2, graded: rule };
+  console.log(`${ok2 ? 'ok  ' : 'BAD '} multiplex: pilot rule checks graded and passing [${rule.join(', ')}]`);
+  if (!ok2) ok = false;
+  // The single-tone baseline has no pilot: the rule is not applicable there.
+  const na = (await scenario('baseline-fm-no-pilot-na', fmA, undefined, [], allGroups)).metrics.find((m) => m.id === 'pilot_frequency_hz');
+  const naOk = na?.status === 'na';
+  summary['single-tone-pilot-rule-na'] = { ok: naOk };
+  console.log(`${naOk ? 'ok  ' : 'BAD '} single tone: pilot rule is not applicable`);
+  if (!naOk) ok = false;
+}
+// Mutations of the multiplex: pilot injection +10 % (9.5 % -> 10.45 %, outside the 8-10 % rule), pilot 5 Hz off, programme swing x1.25.
+await scenario(
+  'mutation-pilot-injection-plus-10pct',
+  mpx('fm-mpx-inj', { pilotDevHz: 1.1 * 0.095 * 75_000 }, { peakDevHz: mpxNominal.peakDevHz as number }),
+  undefined,
+  ['truth', 'consistency'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['pilot_deviation_hz'],
+);
+await scenario(
+  'mutation-pilot-frequency-5Hz',
+  mpx('fm-mpx-f', { pilotHz: 19_005 }, { modHz: 19_000 }),
+  undefined,
+  ['truth', 'consistency'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['pilot_frequency_hz', 'mod_freq_hz'],
+);
+await scenario(
+  'mutation-multiplex-swing-x1.25',
+  mpx('fm-mpx-swing', { programmeScale: 1.25 }, { peakSwingHz: mpxNominal.peakSwingHz as number }),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent'],
+  ['peak_dev_empirical_hz'],
+);
+
 // Chunked == one-shot: a small chunk size (non-multiple of the FIR block, odd frame count) must reproduce every value of the default run.
 for (const [name, rec] of [
   ['noise-g20', nA],
@@ -196,7 +242,7 @@ await scenario(
   undefined,
   ['truth'],
   ['backend-vs-ts', 'reference-matched'],
-  ['peak_dev_hz'],
+  ['pilot_deviation_hz'],
 );
 await scenario(
   'mutation-carrier-offset-1kHz',

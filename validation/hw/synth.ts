@@ -24,6 +24,18 @@ export interface SynthOptions {
   devHz?: number;
   amplitude?: number;
   gainDb?: number;
+  /**
+   * FM only: stereo multiplex instead of the single tone. Mono audio (six tones, each 4.8 kHz deviation, below the pilot so that the
+   * pilot is the dominant line), the 19 kHz pilot, and a 38 kHz DSB-SC component modulated by two difference tones (1.5 kHz per
+   * sideband line). All frequencies are whole Hz, so a record of whole seconds holds whole cycles.
+   */
+  multiplex?: {
+    pilotHz?: number;
+    /** Pilot deviation in Hz (default 9.5 % of 75 kHz). */
+    pilotDevHz?: number;
+    /** Scale of the audio and stereo-difference deviations (default 1). */
+    programmeScale?: number;
+  };
 }
 
 export interface SynthTruth {
@@ -45,6 +57,50 @@ export interface SynthTruth {
   peakDevHz?: number;
   /** Fraction of the carrier power (A^2) inside the 200 kHz channel, from the Bessel line amplitudes. */
   carrierInChannel?: number;
+  /** 99.9th percentile of |f - median| of the noise-free increments at the decimated rate (multiplex only), Hz. */
+  peakSwingHz?: number;
+}
+
+const AUDIO_HZ = [1010, 1730, 2900, 4300, 7100, 9300];
+const AUDIO_DEV_HZ = 4800;
+const DIFF_HZ = [800, 2300];
+const DIFF_LINE_DEV_HZ = 1500;
+const SUBCARRIER_HZ = 38_000;
+export const PILOT_NOMINAL_HZ = 19_000;
+export const PILOT_NOMINAL_DEV_HZ = 0.095 * 75_000;
+
+interface Component {
+  hz: number;
+  devHz: number;
+  phase: number;
+}
+/** Modulating components (instantaneous frequency = sum of devHz cos(2 pi hz t + phase)). */
+function multiplexComponents(m: NonNullable<SynthOptions['multiplex']>): Component[] {
+  const k = m.programmeScale ?? 1;
+  const c: Component[] = [];
+  for (const [i, hz] of AUDIO_HZ.entries()) c.push({ hz, devHz: AUDIO_DEV_HZ * k, phase: 0.7 * (i + 1) });
+  c.push({ hz: m.pilotHz ?? PILOT_NOMINAL_HZ, devHz: m.pilotDevHz ?? PILOT_NOMINAL_DEV_HZ, phase: 0 });
+  for (const d of DIFF_HZ) {
+    c.push({ hz: SUBCARRIER_HZ + d, devHz: DIFF_LINE_DEV_HZ * k, phase: 0 });
+    c.push({ hz: SUBCARRIER_HZ - d, devHz: DIFF_LINE_DEV_HZ * k, phase: 0 });
+  }
+  return c;
+}
+const wrap1 = (x: number) => x - Math.floor(x);
+/** Carrier cycles at sample i: fc t plus the integral of the modulation. */
+function cyclesAt(i: number, fs: number, fc: number, comps: Component[]): number {
+  let c = wrap1((fc / fs) * i);
+  for (const k of comps) c += ((k.devHz / k.hz) * Math.sin(2 * Math.PI * wrap1((k.hz / fs) * i) + k.phase)) / (2 * Math.PI);
+  return c;
+}
+/** p-quantile of |x - median| with linear interpolation. */
+function quantileAbsDev(x: number[], p: number): number {
+  const s = [...x].sort((a, b) => a - b);
+  const med = s.length % 2 ? s[(s.length - 1) / 2]! : (s[s.length / 2 - 1]! + s[s.length / 2]!) / 2;
+  const a = x.map((v) => Math.abs(v - med)).sort((u, v) => u - v);
+  const pos = p * (a.length - 1);
+  const i = Math.floor(pos);
+  return a[i]! + (pos - i) * ((a[i + 1] ?? a[i]!) - a[i]!);
 }
 
 function rng(seed: number): () => number {
@@ -83,6 +139,7 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
   const fc = (o.stationOffsetHz ?? 250_000) + (o.cfoHz ?? 3200);
   const fm = o.modHz ?? 2000;
   const beta = (o.devHz ?? 25_000) / fm;
+  const comps = o.multiplex ? multiplexComponents(o.multiplex) : [];
   const q = (v: number) => Math.min(255, Math.max(0, Math.round(v * 127.5 + 127.5)));
   for (let i = 0; i < n; i++) {
     const u1 = Math.max(rand(), 1e-300);
@@ -94,7 +151,9 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
     let vi = r1 * Math.cos(2 * Math.PI * u2);
     let vq = r2 * Math.cos(2 * Math.PI * u4);
     if (o.kind === 'fm') {
-      const cyc = (((fc / fs) * i) % 1) + (beta * Math.sin(2 * Math.PI * (((fm / fs) * i) % 1))) / (2 * Math.PI);
+      const cyc = o.multiplex
+        ? cyclesAt(i, fs, fc, comps)
+        : (((fc / fs) * i) % 1) + (beta * Math.sin(2 * Math.PI * (((fm / fs) * i) % 1))) / (2 * Math.PI);
       vi += amp * Math.cos(2 * Math.PI * cyc);
       vq += amp * Math.sin(2 * Math.PI * cyc);
     }
@@ -128,6 +187,23 @@ export function synthesize(o: SynthOptions): { bytes: Uint8Array; truth: SynthTr
       peakDevHz: o.devHz ?? 25_000,
       carrierInChannel: inCh,
     });
+    if (o.multiplex) {
+      // Truth of the multiplex: the pilot is the dominant tone; the swing is measured on the noise-free increments (8-sample phase steps).
+      const decim = 8;
+      const inc: number[] = [];
+      for (let i = 0; i + decim < n; i += decim) {
+        let d = cyclesAt(i + decim, fs, fc, comps) - cyclesAt(i, fs, fc, comps);
+        d -= Math.round(d);
+        inc.push((d * fs) / decim);
+      }
+      const pilot = comps.find((k) => k.hz < 20_000 && k.hz > 18_000)!;
+      Object.assign(truth, {
+        modHz: pilot.hz,
+        peakDevHz: pilot.devHz,
+        carrierInChannel: undefined,
+        peakSwingHz: quantileAbsDev(inc, 0.999),
+      });
+    }
   }
   return { bytes, truth };
 }
