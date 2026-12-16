@@ -16417,7 +16417,7 @@
         "refId": "itu-r-p526-16",
         "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -16429,15 +16429,24 @@
           "class": "analytical",
           "origin": "Equations typed from the rendered Recommendation and evaluated in validation/reference/p526-shapes.py (standard library, no rftk import).",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-shapes.test.ts",
+          "testName": "two cylinders over consecutive spans 2, 3 and 5 give sqrt(3 (2+3+5) / ((2+3)(3+5))) = sqrt(0.75), in either direction (owner-approved reading of equation 47)",
+          "describe": [
+            "ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)"
+          ],
+          "class": "analytical",
+          "origin": "Hand evaluation of equations 46 to 48 for spans 2, 3, 5 (Pa = 300, Pb = 400).",
+          "independent": true
         }
       ],
       "tolerance": {
         "value": "1e-12 relative",
         "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
       },
-      "gaps": [
-        "Confirm the reading of the bare s1 in equation 47 against another edition or implementation."
-      ],
+      "gaps": [],
       "deps": [],
       "defects": [],
       "auditRows": [
@@ -16446,7 +16455,7 @@
       "mathematicalDomain": "s1, s2 > 0 per cylinder",
       "testedDomain": "3 cylinder sets",
       "limitations": [
-        "Equation 47 prints a bare s1 outside the product. It is read as (s1)_1, the only reading under which one cylinder gives C_N = 1; the printed text does not say so, so the row is Implemented, not Verified."
+        "Equation 47 prints a bare s1 outside the product. Owner-approved geometric interpretation (2026-12-16): both bare s_1 terms are (s_1)_1, the first path segment (Figure 13); the printed equation omits the index and dimensional analysis alone does not settle it. Checked by hand values (spans 2, 3, 5 give sqrt(0.75) in either direction) and by the independent script."
       ]
     },
     {
@@ -16466,7 +16475,7 @@
         "refId": "itu-r-p526-16",
         "sourceClass": "published-equation"
       },
-      "status": "Implemented",
+      "status": "Verified",
       "evidence": [
         {
           "kind": "test",
@@ -16484,9 +16493,7 @@
         "value": "1e-10 dB",
         "justification": "Closed-form double-precision arithmetic against an independently typed double-precision evaluation; the bound is a few thousand ulps of the largest intermediate."
       },
-      "gaps": [
-        "Depends on the unresolved equation 47 reading."
-      ],
+      "gaps": [],
       "deps": [],
       "defects": [],
       "auditRows": [
@@ -16495,8 +16502,8 @@
       "mathematicalDomain": "as cascadedCylinderCorrectionFactor",
       "testedDomain": "one 3-cylinder set",
       "limitations": [
-        "Depends on the equation 47 reading of cascadedCylinderCorrectionFactor.",
-        "The stretched-string selection of equation 44 and the grouping of string points are not implemented; the caller supplies cylinders and sub-path losses."
+        "The stretched-string selection of equation 44 and the grouping of string points are not implemented; the caller supplies cylinders and sub-path losses.",
+        "Depends on the owner-approved equation 47 reading of cascadedCylinderCorrectionFactor (2026-12-16)."
       ]
     },
     {

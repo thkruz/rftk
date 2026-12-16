@@ -145,6 +145,21 @@ describe('ITU-R P.526-16 cascaded cylinders (section 4.4, Attachments 1 and 2)',
     }
     expect(cascadedCylinderCorrectionFactor([{ s1: 7, s2: 9 }])).toBeCloseTo(1, 14);
   });
+  it('two cylinders over consecutive spans 2, 3 and 5 give sqrt(3 (2+3+5) / ((2+3)(3+5))) = sqrt(0.75), in either direction (owner-approved reading of equation 47)', () => {
+    const expected = Math.sqrt(0.75);
+    expect(
+      cascadedCylinderCorrectionFactor([
+        { s1: 2, s2: 3 },
+        { s1: 3, s2: 5 },
+      ]),
+    ).toBeCloseTo(expected, 14);
+    expect(
+      cascadedCylinderCorrectionFactor([
+        { s1: 5, s2: 3 },
+        { s1: 3, s2: 2 },
+      ]),
+    ).toBeCloseTo(expected, 14);
+  });
   it('equations 107 to 123 match the independent evaluation', () => {
     for (const r of ref.cyl.params) {
       const o = cylinderParameters(
