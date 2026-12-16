@@ -21,8 +21,8 @@ A defect with `inDomain` true blocks Verified.
 | mixers | 10 | 0 | 0 | 1 | 0 | 0 | 11 |
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
-| propagation | 66 | 2 | 0 | 9 | 0 | 1 | 78 |
-| **All** | 332 | 2 | 0 | 19 | 4 | 8 | 365 |
+| propagation | 66 | 2 | 0 | 8 | 0 | 2 | 78 |
+| **All** | 332 | 2 | 0 | 18 | 4 | 9 | 365 |
 
 338 rows cover exports of `src/index.ts`; 27 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
@@ -465,7 +465,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | PROP-HF-02 (consumer request) | HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368) |  | Missing | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-HF-02-P533 (consumer request) | Full ITU-R P.533 HF circuit prediction method (large ITU program) |  | Excluded | ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise), P.533-14 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-MISS-DIFF | Terrain diffraction |  | Missing | P.526-16 sections 4-5; P.1812, P.452, P.526-16, sections |  | n/a | none | 0 | n/a |
-| PROP-RAIN-03b (consumer request) | Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a… |  | Missing | The form 35 exp(-0.015 R) is not printed in ITU-R P.530-17 or P.530-19 (section 2.4.1 uses equation 32); it appears to come from … |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
+| PROP-RAIN-03b (consumer request) | Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a… |  | Excluded | ITU-R P.530-12 (historical origin of the factor; owner-identified, not in the library), P.530-12, 2.4.1, (32)-(33) |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-RAIN-04 (consumer request) | Rain statistics map lookup, remaining part: P.1510 monthly mean surface tempera… |  | Missing | ITU-R P.837-7 (R0.01 digital maps), P.839-4 (rain height), P.1511 (topography), P.453 (refractivity), P.837-7 |  | as in a consuming simulator source (see function); no rftk domain | no (not in rftk) | 0 | n/a |
 | PROP-RAIN-MISS-01 | Map-driven inputs and extensions |  | Missing | P.839-4, P.837-8, P.618-14 2.2.2-2.2.4, 2.4-ish, P.839-4 |  | n/a | none | 0 | n/a |
 | PROP-SCINT-MISS-01 | Shallow fading (P.618-14 section 2.4.3) |  | Missing | P.618-14 2.4.3, P.618-14 |  | n/a | none | 0 | n/a |

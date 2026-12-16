@@ -21198,35 +21198,38 @@
       "id": "PROP-RAIN-03b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a slant path (consumer policy), not an ITU equation",
+      "quantity": "Instantaneous rain-cell path factor 1/(1 + L_G/(35 exp(-0.015 R))) applied to a slant path (consumer adaptation of ITU-R P.530-12 eqs 32-33)",
       "units": null,
       "source": {
-        "publication": "The form 35 exp(-0.015 R) is not printed in ITU-R P.530-17 or P.530-19 (section 2.4.1 uses equation 32); it appears to come from an older revision that is not in the library",
-        "revision": "P.530-17 and P.530-19 read 2026-12-16",
+        "publication": "ITU-R P.530-12 (historical origin of the factor; owner-identified, not in the library)",
+        "revision": "P.530-12",
         "section": "2.4.1",
-        "equation": ""
+        "equation": "(32)-(33)"
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Deferred (ambiguous physics): whether an instantaneous rain rate should be fed to the terrestrial P.530 distance factor, to the P.618-14 slant-path reduction, or handled by a consumer-owned cell model is a modelling choice neither Recommendation makes. Options: (a) use terrestrialRainAttenuationP530 for terrestrial paths with R_0.01 as the rate and accept that it is a statistic of 0.01 percent, not an instantaneous value; (b) map an instantaneous rate to an exceedance percentage with P.837 and call rainAttenuationP618; (c) keep a consumer-owned cell model and cite it as authored policy. No source is available for the 35 exp(-0.015 R) form (older P.530 revision needed)."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
         "PROP-RAIN-03"
       ],
-      "proposal": "deferred: terrestrial P.530 method is now exported (terrestrialRainAttenuationP530); the instantaneous-cell choice stays with the consumer",
+      "proposal": "(excluded) instantaneous rain-cell adaptation; the published statistical methods stay in rftk (terrestrialRainAttenuationP530, rainAttenuationP618)",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
-        "SR applies a terrestrial reduction factor, evaluated at the instantaneous R instead of R0.01, to a slant path. Example: R = 25 mm/h, L_G = 10 km gives 0.706 (python -I). The rftk P.618 step 5 form for the same L_G depends on gamma and f, so the two factors differ for the same path. Which one is right for an \"instantaneous cell\" is a modelling choice; neither is validated against data."
+        "Origin: P.530-12 section 2.4.1 eqs (32)-(33) give the distance factor r = 1/(1 + d/d0), d0 = 35 exp(-0.015 R0.01), with R0.01 capped at 100 mm/h, for long-term terrestrial attenuation statistics at 0.01 percent of time. P.530-17 and P.530-19 replace it with a different form.",
+        "Departure from the original assumptions: the consumer evaluates the factor at an instantaneous rain rate instead of the 0.01 percent statistic, applies it to a slant path instead of a terrestrial link, and keeps the result as the attenuation of one rain cell. That is an authored modelling choice, not an ITU method. Example: R = 25 mm/h, L_G = 10 km gives 0.706."
       ],
       "defects": [],
-      "consumerRequested": true
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision: the factor has a published origin (P.530-12 eqs 32-33, a long-term statistical method), but its instantaneous single-cell application is a consumer modelling choice. The consumer keeps it as authored behaviour; rftk offers only the published statistical methods.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "meanRadiatingTemperatureP372",
