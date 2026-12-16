@@ -1577,6 +1577,24 @@
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols)."
+    },
+    {
+      "id": "itu-r-f699-9",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "F.699-9 (09/2021)",
+      "year": 2021,
+      "url": "https://www.itu.int/rec/R-REC-F.699/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "recommends 2.1.1 to 2.4",
+          "used": "G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz"
+        }
+      ],
+      "notes": "Equations read from the rendered pages of the library PDF."
     }
   ]
 }

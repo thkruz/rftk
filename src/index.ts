@@ -2,6 +2,7 @@ export * from './amplifier/intermodulation';
 export * from './amplifier/models';
 export * from './antenna/array';
 export * from './antenna/dish';
+export * from './antenna/f699-pattern';
 export * from './antenna/f1245';
 export * from './antenna/feed-line';
 export * from './antenna/polarization';

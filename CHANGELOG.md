@@ -11,6 +11,7 @@
   passing the exact value behave as before. Derivation: `docs/validation/derivations.md#amplifier-from-datasheet`.
 
 ### Added (additive; no existing behaviour changes)
+- ITU-R F.699-9 fixed wireless reference pattern (`src/antenna/f699-pattern.ts`, matrix row ANT-PAT-S672): `f699ReferencePatternDbi` (recommends 2.1.1 to 2.4, 100 MHz to 174.8 GHz). Peak gain is a caller input; exactly 70 GHz uses the 1 to 70 GHz clause.
 - ITU-R S.1855-0 earth-station reference pattern (`src/antenna/s1855-pattern.ts`, matrix row ANT-PAT-S672): `s1855MinimumAngleDeg`, `s1855EarthStationPatternDbi` (recommends 2.1 and 2.2, D/lambda 15 and above), `s1855EquivalentDiameterM` and `s1855ApertureDimensionM` (Annex 1 equations 1 and 2). Peak gain, efficiency and the rotation angle are caller inputs.
 - ITU-R P.676-13 Annex 1 section 2.2.2 (`src/propagation/gas-negative-elevation.ts`, matrix row PROP-GAS-MISS-01): `grazingHeightP676` (eq. 20) and `slantPathGasAttenuationP676Annex1NegativeElevation` (Path 1 + Path 2 about the grazing height). Mean annual global P.835-6 profile.
 - Radio horizon (`src/propagation/radio-horizon.ts`, matrix row PROP-TERR-01): `effectiveEarthRadiusM`, `radioHorizonDistanceM` (d = sqrt(2 k a h), ITU-R P.2001-6 eq. A.2) and `maxLineOfSightDistanceM`. The effective Earth radius factor `k` is a required input with no default; the geometric Earth radius is an optional parameter (6371 km).

@@ -20930,6 +20930,67 @@
         "The rotation angle theta is the angle between the GSO-plane and the plane of interest; the caller supplies it (Annex 1 eq. (2) gives the dimension)."
       ],
       "defects": []
+    },
+    {
+      "id": "f699ReferencePatternDbi",
+      "kind": "export",
+      "export": "f699ReferencePatternDbi",
+      "module": "src/antenna/f699-pattern.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reference radiation pattern of a fixed wireless system antenna (main lobe, first side lobe and far side lobes) for coordination studies",
+      "units": "dBi",
+      "source": {
+        "publication": "Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz",
+        "revision": "F.699-9 (09/2021)",
+        "section": "recommends 2.1.1, 2.1.2, 2.2.1, 2.2.2, 2.3, 2.4",
+        "equation": "G1 = 2 + 15 log(D/lambda); phi_m; phi_r; phi_s; Gmax - 2.5e-3 (D phi/lambda)^2",
+        "refId": "itu-r-f699-9",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/f699-pattern.test.ts",
+          "testName": "recommends 2.1 to 2.3 match the printed ranges in 40 digits within 1e-10 dB across 1 768 points",
+          "describe": [
+            "ITU-R F.699-9 fixed wireless reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/f699-pattern.py: the printed ranges of recommends 2.1.1, 2.1.2, 2.2.1, 2.2.2 and 2.3 read in order and evaluated in mpmath at 40 digits over 13 frequencies, 8 D/lambda values and 17 angles; written from the Recommendation text (rendered pages), not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/f699-pattern.test.ts",
+          "testName": "rejects out-of-range inputs and a peak gain below the first side lobe",
+          "describe": [
+            "ITU-R F.699-9 fixed wireless reference pattern"
+          ],
+          "class": "analytical",
+          "origin": "Contract tests: frequency outside 0.1 to 174.8 GHz, D/lambda 0.63 or less below 1 GHz, Gmax below G1 and angles above 180 deg throw",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB",
+        "justification": "a few log10, power and sqrt operations in double precision against 40-digit mpmath; magnitudes are tens of dB"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-S672"
+      ],
+      "mathematicalDomain": "frequency 0.1 to 174.8 GHz, D/lambda above 0 (above 0.63 below 1 GHz), Gmax at least G1, angle 0 to 180 deg",
+      "testedDomain": "f of 0.15, 0.5, 1, 2, 6, 11, 38, 70, 71, 80, 86, 150, 174.8 GHz; D/lambda 0.7, 2, 10, 50, 100, 101, 300, 1000; Gmax = 20 log(D/lambda) + 7.7 (the Recommendation recommends 3 estimate, used here as a test input); angles 0 to 180 deg at every range edge",
+      "limitations": [
+        "Exactly 70 GHz is printed in both the 1 to 70 GHz and the 70 to 86 GHz clauses with different far-side-lobe levels; this uses the 1 to 70 GHz clause, which has the higher level. The caller should pass 70.0001 for the other.",
+        "Recommends 3 (Gmax estimate 20 log(D/lambda) + 7.7 dBi) and recommends 4 (beamwidth estimates) are not exported: Gmax is a caller input.",
+        "The pattern is for one polarization (Note 4) and is an envelope, not a measured pattern.",
+        "Where Gmax is high enough that phi_m passes the next breakpoint, the first printed range applies (printed order)."
+      ],
+      "defects": []
     }
   ],
   "internalComponents": [

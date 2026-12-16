@@ -13,7 +13,7 @@ A defect with `inDomain` true blocks Verified.
 | Area | Verified | Implemented | Unverified | Missing | Policy | Excluded | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
-| antenna | 43 | 0 | 0 | 3 | 0 | 3 | 49 |
+| antenna | 44 | 0 | 0 | 3 | 0 | 3 | 50 |
 | core | 28 | 0 | 0 | 1 | 4 | 0 | 33 |
 | filters | 17 | 0 | 0 | 1 | 0 | 0 | 18 |
 | instruments | 19 | 0 | 0 | 2 | 0 | 0 | 21 |
@@ -22,9 +22,9 @@ A defect with `inDomain` true blocks Verified.
 | modem | 54 | 0 | 0 | 3 | 0 | 3 | 60 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 59 | 0 | 0 | 10 | 0 | 1 | 70 |
-| **All** | 320 | 0 | 0 | 22 | 4 | 8 | 354 |
+| **All** | 321 | 0 | 0 | 22 | 4 | 8 | 355 |
 
-324 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+325 rows cover exports of `src/index.ts`; 30 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -103,6 +103,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `dishPointingLossDb` | Pointing loss = peak gain - composite pattern gain at the pointing error, dB | dB | Verified | Definition on top of dishPatternGainDbi: P minus the composite at the pointing error, S.672-4 (09/1997); F.699-6 (04/2004); S.580… | 8 named (3 / 5 / 0) | As dishPatternGainDbi, with pointingErrorDeg in place of offAxisDeg (>= 0). Result >= 0. | The same 3315 mpmath cases (peak minus gain), limits at 1e-300 deg and 1e12 deg, and the … | 0 | 1e-11 dB against the mpmath composite (peak minus… |
 | `f1245Applicability` | Applicability of the printed F.1245-3 pattern: whether it can exceed Gmax near … |  | Verified | ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless sys… [itu-r-f1245-3] | 5 named (0 / 5 / 0) | D/lambda > 0 and finite, Gmax finite. Gmax below G1 is reported (gmaxBelowG1), not thrown. | D/lambda 10, 50, 100 (Gmax = G1, G1 + 1 dB, Note 2 default, 46.4 dBi) and 300, 1000 (Gmax… | 0 | abs 1e-10 (angles in deg, steps in dB) |
 | `f1245AveragePatternDbi` | ITU-R F.1245-3 average radiation pattern gain G(phi), dBi, in the D/lambda form… | dBi | Verified | ITU-R Recommendation F.1245-3, Mathematical model of average and related radiation patterns for point-to-point fixed wireless sys… [itu-r-f1245-3] | 5 named (1 / 4 / 0) | D/lambda > 0, 0 <= phi <= 180 deg, Gmax >= G1 = 2 + 15 log10(D/lambda); throws otherwise.… | D/lambda 50, 80, 100, 300, 1000, 2000; every region (main lobe, G1, log, constant) in bot… | 0 | rel 1e-12 (Ruze, blockage); abs 1e-10 dB (pattern) |
+| `f699ReferencePatternDbi` | Reference radiation pattern of a fixed wireless system antenna (main lobe, firs… | dBi | Verified | Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and… [itu-r-f699-9] | 2 named (0 / 2 / 0) | frequency 0.1 to 174.8 GHz, D/lambda above 0 (above 0.63 below 1 GHz), Gmax at least G1, … | f of 0.15, 0.5, 1, 2, 6, 11, 38, 70, 71, 80, 86, 150, 174.8 GHz; D/lambda 0.7, 2, 10, 50,… | 0 | abs 1e-10 dB |
 | `firstSidelobeLevelDbi` | First-sidelobe level G1 = 2 + 15 log10(D/lambda), dBi | dBi | Verified | ITU-R F.699-6 (04/2004), Reference radiation patterns for fixed wireless system antennas for use in coordination studies and inte… [itu-r-f699-6] | 2 named (0 / 2 / 0) | D > 0, f > 0. F.699-6 prints G1 for fixed-service antennas, 1 to about 70 GHz (recommends… | D/lambda = 10, 50, 100, 114, 1000 at 10.7 GHz and 10 GHz; no check of the 1 to 70 GHz fre… | 0 | 1e-10 on arithmetic. |
 | `gratingLobeFreeSpacingLimitWavelengths` | Largest element spacing with no grating lobe in real space for a given scan ang… | wavelengths | Verified | Derived from Staelin, Electromagnetics and Applications (MIT 6.013), 10.4.11; Staelin section 10.4.3 prints the rule a < lambda (… [staelin-6013] | 1 named (0 / 1 / 0) | Scan -90 to 90 deg. | Scan 0, 15, 30, 45, 60, 75 deg. | 0 | abs 1e-14 on the limit; lobe counts exact at +-0.… |
 | `halfPowerBeamwidthDeg` | Half-power beamwidth k lambda/D, deg (k chosen by caller) | deg | Verified | NAWCWD TP 8347 Electronic Warfare and Radar Systems Engineering Handbook, section 3-1 Antenna Introduction/Basics, Rules of Thumb… [nawcwd-tp8347] | 2 named (0 / 2 / 0) | diameterM > 0, frequencyHz > 0, kFactorDeg > 0; the relation is the rule-of-thumb for a p… | k = 70 (the printed rule) for D = 3 m at 10 GHz and 0.6 m at 12 GHz; k = 58 and 75 only a… | 0 | none stated for physical accuracy. |

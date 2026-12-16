@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-70 entries.
+71 entries.
 
 ## rapp-1991
 
@@ -1028,4 +1028,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 1, equations (1) and (2): equivalent diameter and aperture dimension
 - Notes: Equations read from the rendered pages of the library PDF (the text layer loses Greek symbols).
 - Rows: `s1855MinimumAngleDeg`, `s1855EquivalentDiameterM`, `s1855ApertureDimensionM`, `s1855EarthStationPatternDbi`
+
+## itu-r-f699-9
+
+- Title: Recommendation ITU-R F.699-9, Reference radiation patterns for fixed wireless system antennas for use in coordination studies and interference assessment in the frequency range from 100 MHz to 174.8 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: F.699-9 (09/2021)
+- Year: 2021
+- URL: https://www.itu.int/rec/R-REC-F.699/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - recommends 2.1.1 to 2.4: G1, phi_m, phi_r, phi_s and the gain ranges for D/lambda above and at most 100, 100 MHz to 174.8 GHz
+- Notes: Equations read from the rendered pages of the library PDF.
+- Rows: `f699ReferencePatternDbi`
 
