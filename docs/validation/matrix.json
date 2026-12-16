@@ -15184,6 +15184,17 @@
           "class": "analytical",
           "origin": "Contract.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Contract of the optional dMaxLimitKm parameter (caller limit equal to or above d_max leaves the value unchanged; a lower limit becomes the d_max used).",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -15200,7 +15211,7 @@
       "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6 MHz",
       "limitations": [
         "Equations 3 to 6 rest on an independent transcription plus the polynomial limits; the sine argument of equation 6 is taken in radians (7.854 = 5 pi / 2, 1.9635 = 5 pi / 8).",
-        "The cap d_max <= 4000 km for the basic MUF and higher-order mode scaling (equations 7 and 8) are the caller's.",
+        "The 4 000 km cap on d_max for the basic MUF is applied through the optional dMaxLimitKm parameter (P533_BASIC_MUF_DMAX_CAP_KM); higher-order mode scaling is higherOrderF2BasicMufP533.",
         "foF2, foE, M(3000)F2 and f_H come from P.1239 and a field model, which are not in rftk."
       ]
     },
@@ -15376,15 +15387,369 @@
       "limitations": []
     },
     {
+      "id": "f2MirrorHeightHopKmP533",
+      "kind": "export",
+      "export": "f2MirrorHeightHopKmP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Equivalent plane-mirror reflection height h_r of an F2 mode (with H and dM)",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(14), (15), (16)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription in all three printed cases (45 seeded cases plus the 800 km cap)",
+          "describe": [
+            "ITU-R P.533-14 F2 mirror height (equations 14 to 16)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on h_r and H, 1e-14 absolute on dM",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "foF2, foE, M(3000)F2 > 0 with M + dM > 0; any R12; hop length >= 0; f > 0",
+      "testedDomain": "foE 1.5 to 4 MHz, x = foF2/foE 1.2 to 6, M(3000)F2 2.4 to 4.2, R12 0 to 150, x_r 0.3 to 4.5, d 100 to 4000 km; 15 cases per case a, b, c, 1 case at the 800 km cap",
+      "limitations": [
+        "Evaluated at one control point; for paths beyond d_max the Recommendation takes the mean over the control points of Table 1c), which is the caller's.",
+        "Equation 14 is printed for x_r >= 1, equation 15 for x_r < 1 (both for x > 3.33) and equation 16 for x <= 3.33, so the cases are exhaustive and the function selects by those tests.",
+        "The printed text has no lower bound on h_r. The SG3 reference code (P.533-12 era, MUFBasic.c and the field-strength files) does not implement equations 14 to 16 at all and uses equation 2 (1490/M - 176, at most 500 km) everywhere, so it is not a reference for this row.",
+        "foF2, foE, M(3000)F2 and R12 come from P.1239 and a field model, not rftk."
+      ]
+    },
+    {
+      "id": "higherOrderF2BasicMufP533",
+      "kind": "export",
+      "export": "higherOrderF2BasicMufP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Basic MUF of an n-hop F2 mode on a path longer than d_max at one control point",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.2.2 Higher-order modes, paths longer than d_max",
+        "equation": "(7), (8)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription (25 seeded cases, D 4 000 to 9 000 km, n0 to n0 + 3 hops)",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 on MUF, ratio and base MUF; 1e-11 on d_max",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [
+        "Readings (1) and (2) are unconfirmed against a second source; the SG3 code (P.533-12) differs from the -14 text (see the matrix row PROP-HF-02-b), so there is no published test value to settle them. Owner decision needed to upgrade to Verified."
+      ],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "D <= 9000 km, integer 1 <= n0 <= n, D/n0 <= d_max (unrestricted, equation 5)",
+      "testedDomain": "foF2 3 to 16 MHz, foE 1 to 4, M(3000)F2 2.2 to 4.5, f_H 0.8 to 1.6; D 4 000 to 9 000 km",
+      "limitations": [
+        "Two readings of the text are used and tested only against a script that makes the same readings: (1) \"d_max is restricted to 4 000 km for the basic MUF\" is taken as replacing d_max by min(d_max, 4000) in equations 3 and 4, and n0 F2(d_max) MUF is equation 3 at hop length d_max; (2) the ratio Mn/Mn0 uses the unrestricted d_max (\"can be larger than 4 000 km\"), and the value is formed at each control point (equation 7) before the lower of the two is taken.",
+        "Equation 8 prints Mn/Mn0 as a ratio of the same nF2(D)MUF notation as equation 7; it is read as equation 3 evaluated at hop length D/n over equation 3 at D/n0."
+      ]
+    },
+    {
+      "id": "diurnalAbsorptionFactorP533",
+      "kind": "export",
+      "export": "diurnalAbsorptionFactorP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Diurnal absorption factor F(chi) = cos^p(0.881 chi), at least 0.02",
+      "units": "dimensionless",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(21)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 21 floor of 0.02 and the exponent: hand values",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "published",
+          "origin": "Hand evaluation of the printed formula (cos 0 = 1, the 0.02 floor, cos^2 at 60 degrees).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 20 sum matches the 40-digit transcription (20 seeded cases, 1 to 6 penetration points, chi up to 125 deg)",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact at chi = 0 and at the floor; 1e-12 relative against the 40-digit script",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "0 <= chi <= 102 deg (the Recommendation caps chi at 102), any finite p",
+      "testedDomain": "chi 0 to 102 deg, p 0.5 to 1.5",
+      "limitations": [
+        "The exponent p comes from Figure 3 (modified magnetic dip and month); the chart is not in rftk."
+      ]
+    },
+    {
+      "id": "longitudinalGyrofrequencyMHzP533",
+      "kind": "export",
+      "export": "longitudinalGyrofrequencyMHzP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Longitudinal gyrofrequency f_L = |f_H sin I| at 100 km",
+      "units": "MHz",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(23)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 23: f_L = |f_H sin I|, 0 at the dip equator and f_H at the poles",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "published",
+          "origin": "Hand values: sin 0 = 0, sin 90 = 1, sin 30 = 0.5.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 absolute",
+        "justification": "one multiplication and one sine in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f_H > 0, dip in [-90, 90] deg",
+      "testedDomain": "dip 0, 30, -90 deg",
+      "limitations": [
+        "A one-line closed form checked at three hand values; f_H and the dip come from a geomagnetic field model, not rftk."
+      ]
+    },
+    {
+      "id": "absorptionLossDbP533",
+      "kind": "export",
+      "export": "absorptionLossDbP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "D-layer absorption loss L_i of an n-hop mode",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(20), (21), (22)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "equation 20 sum matches the 40-digit transcription (20 seeded cases, 1 to 6 penetration points, chi up to 125 deg)",
+          "describe": [
+            "ITU-R P.533-14 D-layer absorption (equations 20, 21, 23)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation and evaluated at 40 digits in validation/reference/p533-hf-higher.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "A few polynomial, power and trigonometric operations in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, 0 <= i < 90 deg, AT_noon and phi_n >= 0, f + f_L > 0, at least one penetration point",
+      "testedDomain": "f 3 to 28 MHz, i 0 to 80 deg, R12 0 to 150, 1 to 6 points, AT 40 to 360, p 0.5 to 1.5, chi up to 125 deg (capped at 102 as printed)",
+      "limitations": [
+        "AT_jnoon (Figure 1), phi_n (Figure 2) and p (Figure 3) are charts and are inputs of each penetration point; the penetration-point positions (300 km reflection, 90 km penetration height, two per hop), the solar zenith angles and f_Lj are the caller's.",
+        "Equation 20 sums over penetration points with f_Lj inside the sum. The SG3 code (P.533-12) instead averages f_L over the control points, multiplies by (n+1) and uses its own control-point or penetration-point switch; it was not used as an oracle."
+      ]
+    },
+    {
+      "id": "P533_BASIC_MUF_DMAX_CAP_KM",
+      "kind": "export",
+      "export": "P533_BASIC_MUF_DMAX_CAP_KM",
+      "module": "src/propagation/hf-skywave.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on d_max for the basic MUF",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "3.5.1.1 Paths up to d_max",
+        "equation": "text after (6): \"dmax is restricted to be no greater than 4 000 km\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "the lowest-order mode reproduces n0 F2(d_max) MUF (ratio 1) and the limit changes equation 3 only when d_max exceeds it",
+          "describe": [
+            "ITU-R P.533-14 higher-order F2 modes beyond d_max (equations 7 and 8)"
+          ],
+          "class": "published",
+          "origin": "Printed constant typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "4000",
+      "limitations": []
+    },
+    {
+      "id": "P533_F2_MIRROR_HEIGHT_CAP_KM",
+      "kind": "export",
+      "export": "P533_F2_MIRROR_HEIGHT_CAP_KM",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on the F2 mirror height in equations 14 to 16",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.1 Elevation angle",
+        "equation": "(14), (15), (16): \"or 800 km, whichever is the smaller\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-higher.test.ts",
+          "testName": "matches the 40-digit transcription in all three printed cases (45 seeded cases plus the 800 km cap)",
+          "describe": [
+            "ITU-R P.533-14 F2 mirror height (equations 14 to 16)"
+          ],
+          "class": "published",
+          "origin": "Printed constant; the case at the cap is in the reference file.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "800",
+      "limitations": []
+    },
+    {
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Remaining analytical HF pieces: F2 mirror height of equation 14 onward, higher-order mode scaling, absorption, P.368 ground wave",
+      "quantity": "Remaining analytical HF pieces: P.368 ground wave, above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
         "revision": "P.533-14",
-        "section": "5.2.2, 3.5.2, 5.1; P.368-10",
+        "section": "5.2.2; P.368-10",
         "equation": ""
       },
       "status": "Missing",
@@ -15394,13 +15759,14 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Closed-form MUF geometry, E screening and decile probability are Verified. Not done: equations 7 and 8 (higher-order mode scaling, trivial but needs control-point logic), equation 14 onward (F2 mirror height, long piecewise polynomial set), equations 15 to 21 (D-layer absorption needs the P.533 Figure 1 absorption factor and solar zenith angle), and P.368-10 ground wave (the text defers to the GRWAVE program; the library copy gives no closed form)."
+        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Implemented pending two readings).",
+        "Not done: P.368-10 ground wave (the text defers to the GRWAVE program; no closed form). Proposal for the owner: Excluded (GRWAVE numerical method). Equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf (continued)",
+      "proposal": "propagation/hf (continued); P.368 ground wave: Excluded (GRWAVE numerical method), owner decision",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],

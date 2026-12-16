@@ -1946,6 +1946,10 @@
         {
           "where": "section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22)",
           "used": "E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency"
+        },
+        {
+          "where": "section 3.5.2.2 eq. (7)-(8); section 5.1 eq. (14)-(16); section 5.2.2 eq. (20)-(21), (23)",
+          "used": "higher-order F2 mode basic MUF beyond d_max, equivalent plane-mirror reflection height of F2 modes, D-layer absorption loss"
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library."
