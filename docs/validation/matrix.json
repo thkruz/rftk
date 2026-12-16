@@ -16029,12 +16029,12 @@
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Remaining analytical HF pieces: P.368 ground wave, above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
+      "quantity": "Remaining analytical HF pieces: above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
       "units": null,
       "source": {
-        "publication": "Recommendation ITU-R P.533-14; Recommendation ITU-R P.368-10",
+        "publication": "Recommendation ITU-R P.533-14",
         "revision": "P.533-14",
-        "section": "5.2.2; P.368-10",
+        "section": "5.2.2",
         "equation": ""
       },
       "status": "Missing",
@@ -16046,7 +16046,7 @@
       "gaps": [
         "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Verified 2026-12-16 with the owner interpretation).",
         "Not done: equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch.",
-        "P.368-10 ground wave full solver: Excluded by owner 2026-12-16 (row PROP-HF-02-c). Independently supportable analytical conversions (none implemented here) stay eligible: none identified in P.368-10 beyond the software implementation, so no separate Missing row is opened."
+        "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
@@ -16057,6 +16057,42 @@
       "testedDomain": "",
       "limitations": [],
       "defects": []
+    },
+    {
+      "id": "PROP-HF-02-c",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Ground-wave field strength, full numerical propagation solver",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.368-10, Ground-wave propagation curves for frequencies between 10 kHz and 30 MHz",
+        "revision": "P.368-10",
+        "section": "Annex (computation of the curves)",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason. No independently supportable analytical conversion in P.368-10 has been identified, so none is named here and none is implemented."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "proposal": "(excluded) full ground-wave solver",
+      "mathematicalDomain": "no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Callers needing ground-wave curves must use the ITU software implementation."
+      ],
+      "defects": [],
+      "consumerRequested": false,
+      "exclusionReason": "Full numerical propagation solver; P.368-10 uses the integral LFMF software implementation.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-HF-02-P533",
