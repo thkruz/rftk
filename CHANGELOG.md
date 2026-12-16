@@ -15,6 +15,13 @@
 - ITU-R P.837-8 Annex 1 rainfall rate from monthly rainfall and temperature (`src/propagation/rain-rate.ts`): `rainRateMonthlyModelP837`, `rainRateExceededP837`. Monthly maps are caller inputs.
 - ITU-R P.839-4 rain height (`src/propagation/rain-height.ts`): `rainHeightKmP839(h0)`. The h_0 map lookup is not implemented.
 
+- `src/link/radio-noise.ts`, new exports for external radio noise (matrix rows NOISE-GAL-01, NOISE-MANMADE-02, NOISE-SKY-03,
+  NOISE-SUN-01, ANT-TEMP-01): `externalNoiseFigureDbToTemperatureK`, `externalNoiseTemperatureKToFigureDb` (P.372 eq. 9),
+  `galacticNoiseFigureDb` (eq. 13, up to 100 MHz), `galacticBrightnessTemperatureK` (eq. 14, background temperature is a
+  parameter), `manMadeNoiseFigureDb` and the `ManMadeNoiseEnvironment` type (eq. 15, Table 1), `meanRadiatingTemperatureK`
+  (P.618-14 eq. 70), `brightnessTemperatureToFluxDensityJy` and `sourceAntennaTemperatureK` (Sun, Moon and radio
+  sources from flux density and gain), `antennaTemperatureFromRegionsK` and the `AntennaNoiseRegion` type (Handbook eq. 22),
+  `antennaTemperatureAtReceiverInputK` (Handbook eq. 23).
 - Instruments: `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz` (near-Gaussian RBW shape and sweep time; alpha and k are parameters), `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`.
 - Oscillator: `phaseNoiseProfileLevelDbcHz`, `phaseNoiseProfileSsbPowerDbc`, `phaseNoiseProfileResidualJitterRad2` (tabulated multi-segment profile, exact integral), `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb` (Gaussian phase beyond small angle).
 - Filters: `butterworthBandpassPhaseRad`, `butterworthBandpassGroupDelayS`.

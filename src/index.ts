@@ -23,6 +23,7 @@ export * from './link/interference';
 export * from './link/jamming';
 export * from './link/noise';
 export * from './link/passive';
+export * from './link/radio-noise';
 export * from './link/transponder';
 export * from './link/transponder-flux';
 export * from './mixers/frequency-plan';

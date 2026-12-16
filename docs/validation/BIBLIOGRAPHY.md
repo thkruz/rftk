@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-64 entries.
+66 entries.
 
 ## rapp-1991
 
@@ -144,18 +144,15 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Edition or revision: 3rd edition, R-HDB-42-2002
 - Year: 2002
 - URL: https://www.itu.int/pub/R-HDB-42-2002
-- Retrieved: 2026-12-14 (hq-library)
+- Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
-  - section 4.1.1.1, eqs. (1), (2), (3), (5), (6), (7): FDM-FM S/N from C/N, loading factor, peak deviation; conventional FM threshold at C/N = 10 dB
-  - section 4.1.1.2, eq. (8): Carson bandwidth 2 (peak deviation + f2) for one SCPC-FM channel
-  - section 2.3.3, eqs. (27), (28), (30): uplink C/N0 from flux density, G/T and the isotropic aperture 10 log(lambda^2/4 pi); -37.0 dB(m^2) at 6 GHz, -44.37 dB(m^2) at 14 GHz
-  - section 2.3.4.5, eqs. (36) to (39): carrier flux density and EIRP from saturation, back-off and the number or levels of carriers
-  - Annex 2, AN2.1 (INTELSAT VI): worked uplink: SFD -67.1 dBW/m^2, input back-off 11.0 dB, G/T -9.2 dB/K, C/T -124.3 dBW/K, 10 log b 78.1 dB-Hz, C/N 26.2 dB
+  - section 2.1.4.3, eq. (22): antenna noise temperature as the gain-weighted integral of brightness temperature
+  - section 2.1.4.4, eq. (23): system noise temperature through an attenuating section; about 7 K per 0.1 dB
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `antennaTemperatureFromRegionsK`, `antennaTemperatureAtReceiverInputK`, `FM_CONVENTIONAL_THRESHOLD_CN_DB`, `fmAboveThreshold`, `carsonBandwidthHz`, `fdmFmLoadingFactor`, `fdmFmPeakDeviationHz`, `fdmFmSnrDb`, `isotropicApertureAreaDbM2`, `equivalentNoiseFluxDensityDbwM2Hz`, `uplinkCarrierToNoiseDensityFromPfdDbHz`, `transponderEqualCarrierLevelDb`, `transponderCarrierLevelDb`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
 
 ## itu-r-p525-4
 
@@ -264,8 +261,10 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - section 1.2.1, eq. (2) and text beneath: external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations
-  - section 1.2.1 eq. (2): pn = fa k T0 b: noise power from an equivalent temperature in a bandwidth (read in P.372-18, equation numbering identical)
-- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`
+  - section 1.2.3, eq. (9): Ta = T0 fa, effective antenna temperature from external noise factor
+  - Part 4 (4.1), eqs. (13) and (14): median galactic noise figure Fam = 52 - 23 log f up to about 100 MHz; frequency scaling of galactic brightness with exponent -2.75 and the worked 19.7 K example
+  - Part 6.1.1, eq. (15), Table 1: outdoor man-made noise Fam = c - d log f, constants for city, residential, rural, quiet rural, 0.3 to 250 MHz
+- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `externalNoiseFigureDbToTemperatureK`, `externalNoiseTemperatureKToFigureDb`, `galacticNoiseFigureDb`, `galacticBrightnessTemperatureK`, `manMadeNoiseFigureDb`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`
 
 ## itu-r-p453-14
 
@@ -307,10 +306,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.2.1.1, steps 2 and 10: rain slant path length, 1 to 55 GHz, 0.001 % to 5 %
   - section 2.4.1, eq. (43)-(49): tropospheric scintillation fade
   - section 3: sky noise temperature
-  - section 2.4.2, eq. (50)-(56), Table 3: deep fading, average year and worst month
-  - section 2.5, eq. (65)-(68): total attenuation combination
-  - section 4.1, eq. (71)-(78): rain and ice cross-polarization discrimination
-- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
+  - section 3, eq. (70): mean radiating temperature Tmr = 37.34 + 0.81 Ts
+- Rows: `skyNoiseTemperatureK`, `P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM`, `P618_RAIN_FREQUENCY_RANGE_GHZ`, `P618_RAIN_PERCENT_RANGE`, `rainAttenuationP618`, `rainSlantPathLengthKmP618`, `SCINTILLATION_TURBULENCE_HEIGHT_M`, `scintillationFadeP618`, `scintillationPercentFactor`, `meanRadiatingTemperatureK`, `totalAttenuationP618`, `P618_TOTAL_PERCENT_RANGE`, `P618_TOTAL_RAIN_MAX_PERCENT`, `crossPolarizationDiscriminationP618`, `cantingAngleSigmaDegP618`, `P618_XPD_FREQUENCY_RANGE_GHZ`, `P618_XPD_ELEVATION_RANGE_DEG`, `P618_XPD_PERCENT_RANGE`, `rainExceedanceP618`, `scintillationDeepFadeP618`, `deepFadeC0P618`, `P618_DEEP_FADE_FREQUENCY_RANGE_GHZ`, `P618_DEEP_FADE_ELEVATION_RANGE_MRAD`, `P618_DEEP_FADE_PERCENT_RANGE`, `P618_DEEP_FADE_MIN_DB`
 
 ## itu-r-p676-13
 
@@ -745,6 +742,33 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - printed p. 291 (PDF p. 7), text before Fig. 9: C/N0 = (Eb/N0) R, where R = 1/T (bit duration) or bit rate
 - Notes: Read with pdftotext 2026-12-14. Table 1 of the paper (uplink 66.5, downlink 58.2, total 57.5 dB) is not used: its uplink inputs do not sum to the printed C/N0 without an unstated term.
 - Rows: `ebN0Db`
+
+## itu-r-p372-18
+
+- Title: Recommendation ITU-R P.372-18, Radio noise
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.372-18 (09/2026)
+- Year: 2026
+- URL: https://www.itu.int/rec/R-REC-P.372/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, not in the library); sky brightness with 2.73 K background
+- Rows: none cite this entry by refId
+
+## mit-ocw-6661-staelin
+
+- Title: Receivers, Antennas, and Signals (6.661), Lecture 9, Receiving Properties of Antennas
+- Type: online-reference
+- Authors: David H. Staelin
+- Edition or revision: MIT OpenCourseWare, Spring 2003
+- Year: 2003
+- URL: https://ocw.mit.edu/courses/6-661-receivers-antennas-and-signals-spring-2003/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Lecture 9, antenna temperature and small thermal sources: kT_A = (1/2) integral A I dOmega, I = 2kT/lambda^2, T_AS = G0 Tb_S Omega_S/(4 pi), flux density in jansky
+- Rows: `brightnessTemperatureToFluxDensityJy`, `sourceAntennaTemperatureK`
 
 ## itu-r-p840-9
 
