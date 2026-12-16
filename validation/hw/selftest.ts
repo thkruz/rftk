@@ -1,0 +1,188 @@
+/**
+ * Synthetic self-test of the hardware validation harness (pnpm hw:selftest, needs RFTK_PY).
+ * 1. Baseline: synthetic cu8 files with known truth (white noise at a known power with DC offset and IQ imbalance; an FM carrier of
+ *    known deviation plus noise) must pass every graded check on every available backend.
+ * 2. Mutations: each injected error must make the named check group fail, and a check group that the error does not touch must stay
+ *    green (backend agreement is separate from agreement with the reference).
+ * Writes <out>/selftest-summary.json; exit 0 only when every expectation holds.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { type Group, type Inject, type Report, runHarness, type Truth } from './harness.js';
+import { sigmfMeta, synthesize, writeRecording } from './synth.js';
+
+const out = process.argv[2] ?? 'validation/hw/out/selftest';
+const py = process.env.RFTK_PY;
+if (!py) {
+  console.log('RFTK_PY is not set: self-test skipped');
+  process.exit(0);
+}
+mkdirSync(out, { recursive: true });
+const FS = 2_048_000;
+
+interface Rec {
+  meta: string;
+  truth: Truth;
+}
+function make(name: string, o: Parameters<typeof synthesize>[0], metaFs = FS, truthOverride: Partial<Truth> = {}): Rec {
+  const { bytes, truth } = synthesize(o);
+  const fm = o.kind === 'fm';
+  const meta = sigmfMeta({
+    fs: metaFs,
+    centerHz: 99_750_000,
+    kind: o.kind,
+    gainDb: o.gainDb ?? 20,
+    ...(fm ? { channelHz: 100_000_000 } : {}),
+  });
+  const path = writeRecording(`${out}/data`, name, bytes, meta);
+  return { meta: path, truth: { ...truth, ...truthOverride } as Truth };
+}
+
+const artefacts = { dcILsb: 3, dcQLsb: -2, iqGain: 1.05, iqPhaseRad: (2 * Math.PI) / 180 };
+const noise = (name: string, extra: Partial<Parameters<typeof synthesize>[0]> = {}) => ({
+  kind: 'noise' as const,
+  seconds: 1,
+  noiseSigmaLsb: 10,
+  seed: 11,
+  gainDb: 20,
+  ...artefacts,
+  ...extra,
+  name,
+});
+
+const summary: Record<string, unknown> = {};
+let ok = true;
+const failedGroups = (r: Report) => {
+  const g = new Set<string>();
+  const ids: Record<string, string[]> = {};
+  for (const m of r.metrics)
+    for (const c of m.checks)
+      if (c.status === 'fail') {
+        g.add(c.group);
+        ids[c.group] = [...(ids[c.group] ?? []), m.id];
+      }
+  return { groups: [...g] as Group[], ids };
+};
+
+async function scenario(
+  name: string,
+  rec: Rec,
+  inject: Inject | undefined,
+  expectFail: Group[],
+  expectPass: Group[],
+  expectMetrics: string[] = [],
+) {
+  const r = await runHarness({
+    meta: rec.meta,
+    truth: rec.truth,
+    python: py,
+    outDir: `${out}/reports/${name}`,
+    ...(inject ? { inject } : {}),
+  });
+  const f = failedGroups(r);
+  const failMetrics = Object.values(f.ids).flat();
+  const good =
+    expectFail.every((g) => f.groups.includes(g)) &&
+    expectPass.every((g) => !f.groups.includes(g)) &&
+    expectMetrics.every((m) => failMetrics.includes(m)) &&
+    (expectFail.length > 0 ? r.summary.verdict === 'fail' : r.summary.verdict === 'pass');
+  summary[name] = {
+    ok: good,
+    verdict: r.summary.verdict,
+    failedGroups: f.groups,
+    failedMetrics: f.ids,
+    backends: r.backends.ran,
+    pass: r.summary.pass,
+    fail: r.summary.fail,
+    na: r.summary.na,
+  };
+  console.log(`${good ? 'ok  ' : 'BAD '} ${name}: verdict ${r.summary.verdict}, failing groups [${f.groups.join(', ')}]`);
+  if (!good) {
+    ok = false;
+    console.log(JSON.stringify(f.ids));
+  }
+  return r;
+}
+
+const nA = make('noise-g20', noise('noise-g20'));
+const nB = make('noise-g30', noise('noise-g30', { noiseSigmaLsb: 20, gainDb: 30, seed: 12 }));
+const fmBase = { kind: 'fm' as const, seconds: 1, noiseSigmaLsb: 10, seed: 21, ...artefacts };
+const fmA = make('fm-clean', fmBase);
+
+// Baseline: everything passes.
+await scenario(
+  'baseline-noise-g20',
+  nA,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario(
+  'baseline-noise-g30',
+  nB,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario('baseline-fm', fmA, undefined, [], ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth']);
+
+// Mutations against the truth: wrong sample rate in the metadata, scaled noise (+10 % power), deviation 10 % off.
+await scenario(
+  'mutation-wrong-sample-rate-noise',
+  make('noise-fs', noise('noise-fs'), 2_000_000, { fs: FS }),
+  undefined,
+  ['truth'],
+  [],
+  ['noise_psd_dbfs_hz'],
+);
+await scenario('mutation-wrong-sample-rate-fm', make('fm-fs', fmBase, 2_000_000, {}), undefined, ['truth'], []);
+await scenario(
+  'mutation-noise-power-plus-10pct',
+  make('noise-scaled', noise('noise-scaled', { noiseSigmaLsb: 10 * Math.sqrt(1.1) }), FS, {
+    noiseVar: synthesize(noise('x')).truth.noiseVar,
+    noisePsdDbfsHz: synthesize(noise('x')).truth.noisePsdDbfsHz,
+  }),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['noise_psd_dbfs_hz'],
+);
+await scenario(
+  'mutation-deviation-plus-10pct',
+  make('fm-dev', { ...fmBase, devHz: 27_500 }, FS, { peakDevHz: 25_000 }),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts', 'reference-matched'],
+  ['peak_dev_hz'],
+);
+await scenario(
+  'mutation-carrier-offset-1kHz',
+  make('fm-cfo', { ...fmBase, cfoHz: 4200 }, FS, { cfoHz: 3200 }),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts'],
+  ['cfo_hz'],
+);
+
+// Mutations of the production side only: the backends agree with each other, the reference does not (and the reverse).
+await scenario('mutation-production-input-scaled', nA, { productionScale: 1.05 }, ['reference-matched', 'truth'], ['backend-vs-ts']);
+await scenario('mutation-one-backend-biased', nA, { backendBiasDb: { wasm: 0.01 } }, ['backend-vs-ts'], ['consistency']);
+await scenario('mutation-fm-one-backend-biased', fmA, { backendBiasDb: { native: 0.01 } }, ['backend-vs-ts'], []);
+
+// Reported artefacts: the estimates must sit near the injected values (not graded by the harness, asserted here).
+{
+  const r = JSON.parse(readFileSync(`${out}/reports/baseline-noise-g20/noise-g20.report.json`, 'utf8')) as Report;
+  const v = (id: string) => r.metrics.find((m) => m.id === id)!.values.ts as number;
+  const t = nA.truth;
+  const checks = {
+    dcI: Math.abs(v('dc_i') - t.dcI) < 1 / 127.5 / 20,
+    dcQ: Math.abs(v('dc_q') - t.dcQ) < 1 / 127.5 / 20,
+    gain: Math.abs(v('iq_gain_imbalance_db') - t.iqGainImbalanceDb) < 0.05,
+    phase: Math.abs(v('iq_phase_error_deg') - t.iqPhaseErrorDeg) < 0.3,
+  };
+  summary['reported-artefacts-near-truth'] = checks;
+  console.log(`${Object.values(checks).every(Boolean) ? 'ok  ' : 'BAD '} reported artefacts near truth ${JSON.stringify(checks)}`);
+  if (!Object.values(checks).every(Boolean)) ok = false;
+}
+writeFileSync(`${out}/selftest-summary.json`, `${JSON.stringify({ ok, scenarios: summary }, null, 1)}\n`);
+console.log(ok ? 'SELFTEST PASS' : 'SELFTEST FAIL');
+process.exit(ok ? 0 : 1);
