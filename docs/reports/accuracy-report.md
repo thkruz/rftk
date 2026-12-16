@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 7dd4c08-dirty, 2026-12-16T17:12:53.411Z, Node v24.22.1. 11171 recorded checks.
+Version 0.0.0-development, revision d523496, 2026-12-16T17:54:23.024Z, Node v24.22.1. 11171 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -363,6 +363,8 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 | --- | --- | --- | --- |
 | apertureGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | blockageEfficiency | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
+| cascadeThirdOrderInterceptCoherent | Verified | unvalidated | A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made. |
+| cascadeThirdOrderInterceptIncoherent | Verified | unvalidated | A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made. |
 | dishMainLobeGainDbi | Verified | unvalidated | Agreement is with independent references for the stated textbook formula, which shows the implementation matches its stated model. The model has not been compared with measurements of real antennas, so how well it predicts real dishes is unvalidated. |
 | dishPatternGainDbi | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |
 | dishPointingLossDb | Verified | unvalidated | Agreement is with independent mathematics (mpmath reference values for the dish composite pattern), which shows the implementation matches its stated model. It has not been compared with measured antenna patterns, so how well the model predicts real dishes is unvalidated. |

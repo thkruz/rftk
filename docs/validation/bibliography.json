@@ -1495,6 +1495,62 @@
         }
       ],
       "notes": "Only the abstract page was read; the full paper is not in the HQ library."
+    },
+    {
+      "id": "itu-r-p834-9",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.834-9 (12/2017)",
+      "year": 2017,
+      "url": "https://www.itu.int/rec/R-REC-P.834/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2, eq. (3)",
+          "used": "effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m"
+        }
+      ]
+    },
+    {
+      "id": "itu-r-p2001-6",
+      "type": "itu-r-recommendation",
+      "title": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+      "organisation": "ITU Radiocommunication Sector",
+      "edition": "P.2001-6 (09/2025)",
+      "year": 2025,
+      "url": "https://www.itu.int/rec/R-REC-P.2001/en",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "Attachment A, A.2 Spherical-Earth diffraction loss, eq. (A.2) (printed page 23)",
+          "used": "marginal line-of-sight distance for a smooth path d_los = sqrt(2 a_p)(sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the sum of the two terminal horizon distances"
+        }
+      ],
+      "notes": "The equation was read from a rendering of the page, because text extraction drops it."
+    },
+    {
+      "id": "agilent-spectrasys-ip3-2007",
+      "type": "application-note",
+      "title": "Practical Intercept Measurements and Cascaded Intermod Equations (white paper, Genesys Spectrasys W1601L)",
+      "authors": [
+        "Rulon VanDyke"
+      ],
+      "organisation": "Agilent Technologies",
+      "edition": "May 2007",
+      "year": 2007,
+      "url": "https://hpwiki.org/_media/application_notes%3Awp2007-05-14.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "page 2, Cascaded Intermod Equations (coherent and non-coherent addition)",
+          "used": "cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input"
+        }
+      ],
+      "notes": "The equations are printed unnumbered. The page also lists the assumptions of the cascade equations."
     }
   ]
 }

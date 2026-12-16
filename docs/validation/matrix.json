@@ -12789,7 +12789,7 @@
       "id": "ANT-ARRAY-01",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Mutual coupling and planar-array factor (the uniform linear array factor and grating lobes are implemented)",
+      "quantity": "Planar (rectangular) array factor (the uniform linear array factor and grating lobes are implemented)",
       "units": null,
       "source": {
         "publication": "Balanis ch. 6; Hansen",
@@ -12804,7 +12804,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Mutual coupling needs an electromagnetic solve; the planar rectangular array factor has no readable printed source in the library."
+        "Mutual coupling split off as ANT-ARRAY-01-MC (Excluded, owner decision 2026-12-16). The planar rectangular array factor is an analytical submodel and stays eligible; the library has no readable printed source for it yet (Balanis ch. 6 is the target)."
       ],
       "deps": [],
       "auditRows": [
@@ -12820,6 +12820,42 @@
       "consumerRequested": true
     },
     {
+      "id": "ANT-ARRAY-01-MC",
+      "kind": "missing",
+      "area": "antenna",
+      "quantity": "Mutual coupling between array elements",
+      "units": null,
+      "source": {
+        "publication": "Balanis ch. 6; Hansen",
+        "revision": "",
+        "section": "ch. 6",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "ANT-ARRAY-01"
+      ],
+      "proposal": "(excluded) mutual coupling",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "SR phased array uses scan loss only."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or solvers): mutual coupling needs an electromagnetic solve.",
+      "ownerDecisionDate": "2026-12-16"
+    },
+    {
       "id": "ANT-GAIN-02",
       "kind": "missing",
       "area": "antenna",
@@ -12831,32 +12867,34 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Deferred (2026-12-16): the physics is ambiguous and no single published relation is accepted. Candidates: G = 4 pi eta/(theta_az theta_el) with beamwidths in radians (41253 eta/(theta_az theta_el) in degrees, the Kraus and Balanis form), the 26000/(theta_az theta_el) rule of thumb, the 72815/(theta1^2 + theta2^2) form, and the 70 lambda/D dish beamwidth of TP 8347 rule 7. They differ by several dB for the same beamwidths. Choose one with an owner decision, or implement the exact D = 4 pi/Omega_A from a pattern."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. Use the aperture and efficiency gain functions."
       ],
       "deps": [],
       "auditRows": [
         "ANT-GAIN-02"
       ],
-      "proposal": "(absent from the audited files)",
+      "proposal": "(excluded) gain from beamwidth",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
         "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: no function. rftk computes antenna gain from aperture and efficiency. Gain from beamwidth has no single accepted relation: the constants 41253 (4 pi in square degrees), 26000, 72815 (over theta1^2 + theta2^2) and the 70 lambda/D dish beamwidth differ by several dB for the same beamwidths.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "ANT-PAT-03",
       "kind": "missing",
       "area": "antenna",
-      "quantity": "Yagi-Uda pattern (the dipole pattern is implemented: dipoleFieldPattern)",
+      "quantity": "Yagi-Uda pattern by pattern multiplication with caller-supplied element currents (the dipole pattern is implemented: dipoleFieldPattern)",
       "units": null,
       "source": {
         "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
@@ -12871,7 +12909,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Yagi pattern needs element currents from a method-of-moments solve (no closed form); options: pattern multiplication with caller-supplied currents via uniformLinearArrayPowerPattern, or defer. See the batch D result."
+        "The method-of-moments current solve is split off as ANT-PAT-03-MOM (Excluded, owner decision 2026-12-16). Pattern multiplication of element patterns with caller-supplied currents (uniformLinearArrayPowerPattern) stays eligible."
       ],
       "deps": [],
       "auditRows": [
@@ -12885,6 +12923,42 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "ANT-PAT-03-MOM",
+      "kind": "missing",
+      "area": "antenna",
+      "quantity": "Yagi-Uda element currents from a method-of-moments solve",
+      "units": null,
+      "source": {
+        "publication": "Balanis, Antenna Theory, 4th ed., ch. 10 (Yagi); Kraus",
+        "revision": "",
+        "section": "ch. 10",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "ANT-PAT-03"
+      ],
+      "proposal": "(excluded) Yagi element-current solve",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Spot check (python -I): at 45 deg from the element axis the Hertzian pattern sin(t) gives -3.01 dB, the half-wave dipole -4.04 dB: SR is 1.03 dB high. SR floors sin t at 0.03 (-30.5 dB) whereas the true null is unbounded. Yagi parabola is the dish main-lobe approximation reused without a Yagi source."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or solvers): Yagi element currents need a method-of-moments solve with no closed form.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "ANT-PAT-S672",
@@ -13648,14 +13722,14 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Equal and unequal carrier levels by flux or EIRP bookkeeping (transponderEqualCarrierLevelDb, transponderCarrierLevelDb) and IM spreading exist. The output share of unequal carriers is ambiguous (proportional to input power versus small-signal suppression by the stronger carrier); options listed in the result file, no choice made."
+        "Excluded (owner decision 2026-12-16); see exclusionReason. transponderEqualCarrierLevelDb and transponderCarrierLevelDb stay as they are."
       ],
       "deps": [],
       "auditRows": [
@@ -13668,7 +13742,9 @@
         "Share-by-input-power and uniform IM spread over the transponder bandwidth are modelling assumptions with no source cited in the file. The 10 dB carrier-count threshold is policy."
       ],
       "defects": [],
-      "consumerRequested": true
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision: the output share of unequal carriers in a saturated amplifier needs an amplifier model (input-power share versus small-signal suppression by the stronger carrier are both defensible), which is outside rftk. Existing carrier-level and IM exports are unchanged.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "MIX-SPUR-01",
@@ -13756,7 +13832,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Derive or simulate. Not needed for the Table 13 thresholds, which are coded."
+        "Simulated BER split off as RFTK-MODEM-BER-01-MISSING-3-SIM (Excluded, owner decision 2026-12-16). Closed-form or analytical bound SER/BER of 16APSK and 32APSK rings stays eligible; not needed for the Table 13 thresholds, which are coded."
       ],
       "deps": [],
       "auditRows": [
@@ -13769,6 +13845,41 @@
         "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
       ],
       "defects": []
+    },
+    {
+      "id": "RFTK-MODEM-BER-01-MISSING-3-SIM",
+      "kind": "missing",
+      "area": "modem",
+      "quantity": "Simulated (Monte Carlo) uncoded SER of APSK rings",
+      "units": null,
+      "source": {
+        "publication": "DVB-S2 constellations in ETSI EN 302 307-1 V1.4.1 (2014-11) sec. 5.4.3 and 5.4.4 (ring ratios depend on code rate)",
+        "revision": "EN 302 307-1 V1.4.1",
+        "section": "sec. 5.4.3",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "RFTK-MODEM-BER-01"
+      ],
+      "proposal": "[not exported] simulated APSK SER",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
+      ],
+      "defects": [],
+      "exclusionReason": "Owner decision: simulated BER is excluded; only closed-form BER stays eligible (row RFTK-MODEM-BER-01-MISSING-3).",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "RFTK-MODEM-MODCOD-01-MISSING-2",
@@ -13815,14 +13926,14 @@
         "section": "",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Either tabulate published BER-FER curves per MODCOD (TR 102 376 figures) or classify the waterfall as Simulation policy."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
@@ -13834,7 +13945,9 @@
       "limitations": [
         "a consuming simulator MODEM-PER-01 anchors an interpolated table at the threshold; the slope has no cited source in rftk."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: a coded error-rate waterfall comes from simulation (EN 302 307-1 gives only the one point PER = 1e-7); no analytical source.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "RFTK-MODEM-PULSE-01-MISSING-5",
@@ -13848,14 +13961,14 @@
         "section": "sec. 5.6",
         "equation": ""
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Out of scope for analytical formulas; note only."
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
       ],
       "deps": [],
       "auditRows": [
@@ -13867,7 +13980,9 @@
       "limitations": [
         "rftk accepts roll-off 0 to 1."
       ],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision: finite-span RRC waveform generation is waveform simulation, outside rftk analytical scope.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-CLOUD-01",
@@ -14002,7 +14117,7 @@
       "id": "PROP-HF-02",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "HF sky-wave basic transmission loss, MUF, D-layer absorption; ground-wave loss",
+      "quantity": "HF analytical pieces: D-layer absorption, MUF geometry, ground-wave loss (P.368)",
       "units": null,
       "source": {
         "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
@@ -14017,7 +14132,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement from P.533/P.368 with their published test software outputs."
+        "The complete P.533 method is split off as PROP-HF-02-P533 (Excluded, owner decision 2026-12-16). Analytical pieces with a printed equation stay eligible; implement them with ionospheric inputs as caller parameters and check against the Recommendation text."
       ],
       "deps": [],
       "auditRows": [
@@ -14031,6 +14146,42 @@
       ],
       "defects": [],
       "consumerRequested": true
+    },
+    {
+      "id": "PROP-HF-02-P533",
+      "kind": "missing",
+      "area": "propagation",
+      "quantity": "Full ITU-R P.533 HF circuit prediction method (large ITU program)",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.533-14 (HF sky-wave), P.368-10 (ground-wave), P.1239 (ionosphere reference), P.372 (HF noise)",
+        "revision": "P.533-14",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Excluded",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Excluded (owner decision 2026-12-16); see exclusionReason."
+      ],
+      "deps": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "proposal": "(excluded) complete P.533 method",
+      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
+      "testedDomain": "no (not in rftk)",
+      "limitations": [
+        "Ham module needs this to be physically grounded; today everything is authored."
+      ],
+      "defects": [],
+      "consumerRequested": true,
+      "exclusionReason": "Owner decision (scope rule: no full simulations or large programs): the complete P.533 method is a large ITU program with ionospheric coefficient maps.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-MISS-DIFF",
@@ -14051,7 +14202,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Out of scope of a consuming simulator needs so far; flagged for completeness. Delta-Bullington docx downloaded but not read."
+        "Owner decision 2026-12-16: preserve the existing smooth-Earth calculation (smoothEarth*) and its tests exactly. Delta-Bullington and the other analytical P.526 parts (knife edge, Bullington) stay eligible and stay Missing."
       ],
       "deps": [],
       "auditRows": [
@@ -14195,13 +14346,204 @@
       "defects": []
     },
     {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "effectiveEarthRadiusM",
+      "export": "effectiveEarthRadiusM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective Earth radius R_e = k a, with the effective Earth radius factor k a required input",
+      "source": {
+        "publication": "Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation",
+        "revision": "P.834-9",
+        "section": "2 Effective Earth radius",
+        "equation": "(3) 1/(k a) = 1/a + dn/dh = 1/R_e",
+        "refId": "itu-r-p834-9",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "effectiveEarthRadiusM matches R_e = k a in 60 digits within 1e-12 relative",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a missing, zero or non-finite k, and a non-positive Earth radius, throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "one product of doubles against 60-digit mpmath"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "k > 0 finite, geometric radius > 0 km",
+      "testedDomain": "k 0.8 to 3, radius 6371 km, plus an explicit 6378.137 km radius; zero, missing and non-finite inputs throw",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Reference geometric radius a defaults to 6371 km (the average value P.452-18 and P.526-16 use) and is a parameter."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "radioHorizonDistanceM",
+      "export": "radioHorizonDistanceM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Distance from an antenna to the radio horizon over a smooth effective Earth, d = sqrt(2 k a h), k required",
+      "source": {
+        "publication": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+        "revision": "P.2001-6 (09/2025)",
+        "section": "Attachment A, A.2 Spherical-Earth diffraction loss (printed page 23)",
+        "equation": "(A.2) one terminal term: d = sqrt(2 a_p) sqrt(0.001 h) km = sqrt(2 a_p h) with a_p in km and h in m; R_e = k a (P.834-9 eq. 3)",
+        "refId": "itu-r-p2001-6",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "radioHorizonDistanceM matches sqrt(2 k a h) in 60 digits within 1e-12 relative",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from eq. A.2 of ITU-R P.2001-6 (each terminal term) and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "radioHorizonDistanceM stays within h/(4 R_e) of the exact tangent length of the sphere geometry",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Exact straight-line tangent length sqrt((R_e + h)^2 - R_e^2) of the sphere in validation/reference/radio-horizon.py (mpmath); the printed form is low by at most h/(4 R_e) relative.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a missing, zero or non-finite k, a negative or non-finite height throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 against eq. A.2; h/(4 R_e) against the exact tangent geometry",
+        "justification": "the eq. A.2 term is an approximation of the tangent length with a known first-order error bound h/(4 R_e)"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "h >= 0 finite, k > 0 finite. The formula is the small-height form: relative difference from the exact tangent length is at most h/(4 R_e) (below 1e-3 for h up to tens of km at k = 4/3).",
+      "testedDomain": "h 0 to 400 km (tangent bound checked up to 30 km), k 0.8 to 3; negative and non-finite heights and missing k throw",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Smooth sphere only: terrain, clutter and the obstacle profile are not modelled, and k is constant with height (P.834-9 section 2 says this is a good approximation below about 1000 m).",
+        "Radio horizon only: no beyond-horizon loss (PROP-TERR-01 keeps that as Missing).",
+        "P.2001-6 A.2 uses the effective Earth radius a_p of the path and the effective antenna heights h_tep and h_rep; rftk takes k and the heights as caller input and does not derive them from a path profile."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "maxLineOfSightDistanceM",
+      "export": "maxLineOfSightDistanceM",
+      "module": "src/propagation/radio-horizon.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Longest line-of-sight distance between two antennas over a smooth effective Earth, sqrt(2 k a h1) + sqrt(2 k a h2), k required",
+      "source": {
+        "publication": "Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz",
+        "revision": "P.2001-6 (09/2025)",
+        "section": "Attachment A, A.2 Spherical-Earth diffraction loss (printed page 23)",
+        "equation": "(A.2) d_los = sqrt(2 a_p) (sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the marginal line-of-sight distance for a smooth path; R_e = k a (P.834-9 eq. 3)",
+        "refId": "itu-r-p2001-6",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "maxLineOfSightDistanceM is the sum of the two horizon distances (60-digit reference, 1e-12 relative)",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/radio-horizon.py (mpmath, 60 digits), written from eq. A.2 of ITU-R P.2001-6 and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/radio-horizon.test.ts",
+          "testName": "requires k and rejects non-physical inputs",
+          "describe": [
+            "radio horizon (effective Earth radius)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: a negative height or missing k throws.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12",
+        "justification": "two square roots and a sum of doubles against 60-digit mpmath"
+      },
+      "auditRows": [
+        "PROP-TERR-01"
+      ],
+      "mathematicalDomain": "both heights >= 0 finite, k > 0 finite (small-height form, see radioHorizonDistanceM)",
+      "testedDomain": "heights 1 to 1500 m, k 1 to 4/3 and 3; a negative height throws",
+      "limitations": [
+        "k > 0 is required (no default); 4/3 is a convention for a standard atmosphere, not a physical constant.",
+        "Smooth sphere only: no terrain or obstacle profile. Equal to the horizon distances summed; it does not include the diffraction region beyond.",
+        "P.2001-6 A.2 uses the effective Earth radius a_p of the path and the effective antenna heights h_tep and h_rep; rftk takes k and the heights as caller input and does not derive them from a path profile."
+      ]
+    },
+    {
       "id": "PROP-TERR-01",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Terrestrial link: FSPL + radio horizon + beyond-horizon loss",
+      "quantity": "Terrestrial link beyond-horizon loss (the radio horizon distance is done: radioHorizonDistanceM)",
       "units": null,
       "source": {
-        "publication": "Radio horizon d = sqrt(2 k a h) (k = 4/3 gives 4.12 km per sqrt(m)); diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
+        "publication": "Diffraction ITU-R P.526-16 (rftk smoothEarth*), P.452-18 for general paths",
         "revision": "P.526-16",
         "section": "",
         "equation": ""
@@ -14213,13 +14555,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "rftk: add radio-horizon helper (P.2001/P.452 effective earth radius). SR: replace the authored 20 dB + 0.5 dB/km with rftk smooth-earth diffraction."
+        "Radio-horizon helper added 2026-12-16 (radioHorizonDistanceM, k required). Open: a beyond-horizon loss that composes it with rftk smooth-earth diffraction; the consuming simulator's linear ramp is policy, not P.526. Not changed here (SignalRange untouched)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-TERR-01"
       ],
-      "proposal": "propagation/terrestrial",
+      "proposal": "(missing) beyond-horizon loss composition",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -18416,36 +18758,154 @@
       "defects": []
     },
     {
-      "id": "NOISE-IP3-CASCADE",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Cascaded input and output third-order intercept of several stages",
-      "units": null,
-      "source": {
-        "publication": "Steer, Microwave and RF Design IV: Modules, section 7.2 Nonlinear Distortion of a Cascaded System",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Deferred: the physics is ambiguous. Two defensible models exist: coherent (worst case) addition of the third-order products, 1/IIP3 = sum of G-weighted 1/IIP3_i, and incoherent (random-phase) power addition, 1/IIP3^2 form. Choose one with an owner decision before implementing; the 1 dB compression to IP3 offset is exported separately for the cubic model."
-      ],
+      "kind": "export",
+      "gaps": [],
       "deps": [],
+      "defects": [],
+      "units": "dBm",
+      "id": "cascadeThirdOrderInterceptCoherent",
+      "export": "cascadeThirdOrderInterceptCoherent",
+      "module": "src/link/intercept-cascade.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascaded input and output third-order intercept point, coherent addition (stage gain and input IP3 in; total gain, IIP3 and OIP3 out)",
+      "source": {
+        "publication": "Agilent Technologies, R. VanDyke, \"Practical Intercept Measurements and Cascaded Intermod Equations\" (white paper)",
+        "revision": "May 2007",
+        "section": "page 2, Cascaded Intermod Equations, Cascaded Intercept (Coherent Addition)",
+        "equation": "1/ITOI_cascade = 1/ITOI_1 + 1/(ITOI_2/G_1) + ... + 1/(ITOI_n/(G_1 G_2 ... G_(n-1))) (unnumbered)",
+        "refId": "agilent-spectrasys-ip3-2007",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "cascadeThirdOrderInterceptCoherent matches the 60-digit linear reciprocal sum within 1e-11 dB",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the printed equations of the white paper and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "regression: stage IIP3 0 and 10 dBm with 10 dB first-stage gain gives -3.010300 dBm coherent and -1.505150 dBm incoherent",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Hand-evaluated closed form of the printed equation: terms 1/(1 mW) and 1/(10 mW/10) = 1 mW^-1 each, so 1/ITOI = 2 mW^-1, ITOI = 0.5 mW = -3.010300 dBm; also asserted in validation/reference/ip3-cascade.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "rejects an empty cascade and non-finite stage values",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 dB against the 60-digit reference; abs 5e-7 dB against the six-decimal regression value",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the regression value is quoted to six decimals, so half a unit in the last place"
+      },
       "auditRows": [
         "NOISE-IP3-CASCADE"
       ],
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage input IP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage IIP3 -20 to 40 dBm; empty list and non-finite values throw",
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
+      },
       "limitations": [
-        "Noise figure cascade is done (cascadeNoiseFigureDb)."
+        "Worst case: the intermods of all stages are assumed in phase (the source says this yields a worst-case intercept).",
+        "Steer (Microwave and RF Design IV: Modules, section 7.2, eqs. 7.2.12 and 7.2.15) prints these two forms with the opposite labels: a square-root reciprocal sum called organized (worst case) and a linear reciprocal sum called unorganized (random phase). rftk follows the Agilent labelling, which matches the physics of in-phase voltage addition (linear form) and power addition of uncorrelated products (root-sum-square form); the Steer equations are not implemented.",
+        "Source assumptions: no frequency dependence, matched stages, no filtering of the tones, two-port lineup only, gain independent of level, infinite reverse isolation. Small-signal intercepts only; compression and saturation are not modelled."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dBm",
+      "id": "cascadeThirdOrderInterceptIncoherent",
+      "export": "cascadeThirdOrderInterceptIncoherent",
+      "module": "src/link/intercept-cascade.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascaded input and output third-order intercept point, incoherent addition (stage gain and input IP3 in; total gain, IIP3 and OIP3 out)",
+      "source": {
+        "publication": "Agilent Technologies, R. VanDyke, \"Practical Intercept Measurements and Cascaded Intermod Equations\" (white paper)",
+        "revision": "May 2007",
+        "section": "page 2, Cascaded Intermod Equations, Cascaded Intercept (Non-Coherent Addition)",
+        "equation": "1/(ITOI_cascade)^2 = 1/(ITOI_1)^2 + 1/(ITOI_2/G_1)^2 + ... + 1/(ITOI_n/(G_1 G_2 ... G_(n-1)))^2 (unnumbered)",
+        "refId": "agilent-spectrasys-ip3-2007",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "cascadeThirdOrderInterceptIncoherent matches the 60-digit reciprocal root-sum-square within 1e-11 dB",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/ip3-cascade.py (mpmath, 60 digits), written from the printed equations of the white paper and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "regression: stage IIP3 0 and 10 dBm with 10 dB first-stage gain gives -3.010300 dBm coherent and -1.505150 dBm incoherent",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Hand-evaluated closed form of the printed equation: terms 1/(1 mW) and 1/(10 mW/10) = 1 mW^-1 each, so 1/ITOI^2 = 2 mW^-2, ITOI = 0.70711 mW = -1.505150 dBm; also asserted in validation/reference/ip3-cascade.py.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/ip3-cascade.test.ts",
+          "testName": "rejects an empty cascade and non-finite stage values",
+          "describe": [
+            "cascaded third-order intercept (Agilent, VanDyke 2007, p. 2)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: an empty cascade and a non-finite gain or intercept throw.",
+          "independent": true
+        }
       ],
-      "defects": []
+      "tolerance": {
+        "value": "abs 1e-11 dB against the 60-digit reference; abs 5e-7 dB against the six-decimal regression value",
+        "justification": "double-precision powers and a 10 log10 of sums of at most five terms err below 1e-12 dB; the regression value is quoted to six decimals, so half a unit in the last place"
+      },
+      "auditRows": [
+        "NOISE-IP3-CASCADE"
+      ],
+      "mathematicalDomain": "at least one stage, finite gains (dB) and finite stage input IP3 (dBm)",
+      "testedDomain": "one to five stages, gains -6 to 30 dB, stage IIP3 -20 to 40 dBm; empty list and non-finite values throw",
+      "modelValidity": {
+        "value": "unvalidated",
+        "basis": "A cascade intercept formula is an approximation of the combined distortion; no comparison with measured cascades was made."
+      },
+      "limitations": [
+        "The intermods of the stages are assumed out of phase (uncorrelated); the result is never below the coherent one.",
+        "Steer (Microwave and RF Design IV: Modules, section 7.2, eqs. 7.2.12 and 7.2.15) prints these two forms with the opposite labels: a square-root reciprocal sum called organized (worst case) and a linear reciprocal sum called unorganized (random phase). rftk follows the Agilent labelling, which matches the physics of in-phase voltage addition (linear form) and power addition of uncorrelated products (root-sum-square form); the Steer equations are not implemented.",
+        "Source assumptions: no frequency dependence, matched stages, no filtering of the tones, two-port lineup only, gain independent of level, infinite reverse isolation. Small-signal intercepts only; compression and saturation are not modelled."
+      ]
     },
     {
       "id": "RF-PASSIVE-SPARAM-01",
@@ -18577,7 +19037,7 @@
       "mathematicalDomain": "at least one stage, finite gain, noise figure >= 0 dB",
       "testedDomain": "one to four stages, gains -20 to 60 dB, noise figures 0 to 20 dB; empty list and negative noise figure throw",
       "limitations": [
-        "Matched stages at one reference temperature: no mismatch between stages, no bandwidth differences. Cascaded intercept points are not provided (NOISE-IP3-CASCADE)."
+        "Matched stages at one reference temperature: no mismatch between stages, no bandwidth differences. Cascaded intercept points are in cascadeThirdOrderInterceptCoherent and cascadeThirdOrderInterceptIncoherent."
       ]
     },
     {

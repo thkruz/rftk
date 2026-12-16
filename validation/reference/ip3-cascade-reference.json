@@ -1,0 +1,159 @@
+{
+ "cases": [
+  {
+   "stages": [
+    [
+     10.0,
+     0.0
+    ],
+    [
+     10.0,
+     10.0
+    ]
+   ],
+   "gainDb": 20.0,
+   "coherentIip3Dbm": -3.010299956639812,
+   "coherentOip3Dbm": 16.989700043360187,
+   "incoherentIip3Dbm": -1.505149978319906,
+   "incoherentOip3Dbm": 18.494850021680094
+  },
+  {
+   "stages": [
+    [
+     15.0,
+     10.0
+    ]
+   ],
+   "gainDb": 15.0,
+   "coherentIip3Dbm": 10.0,
+   "coherentOip3Dbm": 25.0,
+   "incoherentIip3Dbm": 10.0,
+   "incoherentOip3Dbm": 25.0
+  },
+  {
+   "stages": [
+    [
+     -3.0,
+     30.0
+    ],
+    [
+     20.0,
+     -5.0
+    ],
+    [
+     10.0,
+     5.0
+    ]
+   ],
+   "gainDb": 27.0,
+   "coherentIip3Dbm": -12.414175954704456,
+   "coherentOip3Dbm": 14.585824045295544,
+   "incoherentIip3Dbm": -12.021606877472408,
+   "incoherentOip3Dbm": 14.978393122527592
+  },
+  {
+   "stages": [
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     10.0
+    ],
+    [
+     10.0,
+     10.0
+    ]
+   ],
+   "gainDb": 40.0,
+   "coherentIip3Dbm": -20.457140589408677,
+   "coherentOip3Dbm": 19.542859410591323,
+   "incoherentIip3Dbm": -20.021824005297525,
+   "incoherentOip3Dbm": 19.978175994702475
+  },
+  {
+   "stages": [
+    [
+     25.0,
+     10.0
+    ],
+    [
+     -6.0,
+     26.0
+    ],
+    [
+     18.0,
+     10.0
+    ],
+    [
+     12.0,
+     21.0
+    ],
+    [
+     -1.5,
+     40.0
+    ]
+   ],
+   "gainDb": 47.5,
+   "coherentIip3Dbm": -17.527520494303655,
+   "coherentOip3Dbm": 29.972479505696345,
+   "incoherentIip3Dbm": -16.16717075312543,
+   "incoherentOip3Dbm": 31.33282924687457
+  },
+  {
+   "stages": [
+    [
+     0.0,
+     10.0
+    ],
+    [
+     0.0,
+     10.0
+    ]
+   ],
+   "gainDb": 0.0,
+   "coherentIip3Dbm": 6.989700043360188,
+   "coherentOip3Dbm": 6.989700043360188,
+   "incoherentIip3Dbm": 8.494850021680094,
+   "incoherentOip3Dbm": 8.494850021680094
+  },
+  {
+   "stages": [
+    [
+     30.0,
+     10.0
+    ],
+    [
+     30.0,
+     -20.0
+    ]
+   ],
+   "gainDb": 60.0,
+   "coherentIip3Dbm": -50.000004342942646,
+   "coherentOip3Dbm": 9.999995657057353,
+   "incoherentIip3Dbm": -50.000000000002174,
+   "incoherentOip3Dbm": 9.99999999999783
+  }
+ ],
+ "regression": {
+  "stages": [
+   [
+    10.0,
+    0.0
+   ],
+   [
+    10.0,
+    10.0
+   ]
+  ],
+  "coherentIip3Dbm": -3.0103,
+  "incoherentIip3Dbm": -1.50515,
+  "computedCoherentIip3Dbm": -3.010299956639812,
+  "computedIncoherentIip3Dbm": -1.505149978319906
+ }
+}

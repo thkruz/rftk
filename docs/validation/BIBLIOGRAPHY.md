@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-66 entries.
+69 entries.
 
 ## rapp-1991
 
@@ -971,4 +971,45 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - abstract: T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements
 - Notes: Only the abstract page was read; the full paper is not in the HQ library.
 - Rows: `CMB_TEMPERATURE_K`
+
+## itu-r-p834-9
+
+- Title: Recommendation ITU-R P.834-9, Effects of tropospheric refraction on radiowave propagation
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.834-9 (12/2017)
+- Year: 2017
+- URL: https://www.itu.int/rec/R-REC-P.834/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2, eq. (3): effective Earth radius R_e = k a, 1/(k a) = 1/a + dn/dh; k = 4/3 as the corresponding value for a linear profile below 1000 m
+- Rows: `effectiveEarthRadiusM`
+
+## itu-r-p2001-6
+
+- Title: Recommendation ITU-R P.2001-6, A general purpose wide-range terrestrial propagation model in the frequency range 30 MHz to 50 GHz
+- Type: itu-r-recommendation
+- Organisation: ITU Radiocommunication Sector
+- Edition or revision: P.2001-6 (09/2025)
+- Year: 2025
+- URL: https://www.itu.int/rec/R-REC-P.2001/en
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - Attachment A, A.2 Spherical-Earth diffraction loss, eq. (A.2) (printed page 23): marginal line-of-sight distance for a smooth path d_los = sqrt(2 a_p)(sqrt(0.001 h_tep) + sqrt(0.001 h_rep)) km, the sum of the two terminal horizon distances
+- Notes: The equation was read from a rendering of the page, because text extraction drops it.
+- Rows: `radioHorizonDistanceM`, `maxLineOfSightDistanceM`
+
+## agilent-spectrasys-ip3-2007
+
+- Title: Practical Intercept Measurements and Cascaded Intermod Equations (white paper, Genesys Spectrasys W1601L)
+- Type: application-note
+- Authors: Rulon VanDyke
+- Edition or revision: May 2007
+- Year: 2007
+- URL: https://hpwiki.org/_media/application_notes%3Awp2007-05-14.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - page 2, Cascaded Intermod Equations (coherent and non-coherent addition): cascade third-order intercept: linear reciprocal sum (coherent) and reciprocal root-sum-square (non-coherent) of stage input intercepts referred to the cascade input
+- Notes: The equations are printed unnumbered. The page also lists the assumptions of the cascade equations.
+- Rows: `cascadeThirdOrderInterceptCoherent`, `cascadeThirdOrderInterceptIncoherent`
 
