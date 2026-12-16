@@ -252,6 +252,10 @@
         {
           "where": "Annex 2, Table AN2-3d",
           "used": "transponder noise-density example"
+        },
+        {
+          "where": "Appendix 3.2, section AP3.2-3.2",
+          "used": "Reed-Solomon code: k = n - 2t, d = n - k + 1 = 2t + 1, symbol errors independent and equally likely"
         }
       ],
       "notes": "The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0)."
@@ -397,6 +401,10 @@
         {
           "where": "section 1.2.1, eq. (2) and text beneath",
           "used": "external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations"
+        },
+        {
+          "where": "section 1.2.1 eq. (2)",
+          "used": "pn = fa k T0 b: noise power from an equivalent temperature in a bandwidth (read in P.372-18, equation numbering identical)"
         }
       ]
     },
@@ -552,6 +560,10 @@
         {
           "where": "section 2-6",
           "used": "Doppler forms"
+        },
+        {
+          "where": "section 4-7, eq. [5] and the Saturated J/S (Monostatic) example; section 4-8",
+          "used": "self-screening jammer to signal ratio and burn-through range"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf)."
@@ -1216,6 +1228,146 @@
         }
       ],
       "notes": "The library text extract carries no readable equations, so the formulas are derived in docs/validation/derivations.md#coax-attenuation; this entry backs the model structure only."
+    },
+    {
+      "id": "steer-rf-i-radio-systems",
+      "type": "book",
+      "title": "Microwave and RF Design I: Radio Systems",
+      "authors": [
+        "Michael Steer"
+      ],
+      "edition": "3rd edition (LibreTexts compilation)",
+      "year": 2019,
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_I_-_Radio_Systems_(Steer)",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 4.5 Antenna Parameters, subsection Effective Aperture Size",
+          "used": "effective aperture A_e = G lambda^2 / (4 pi); received power is the power density times A_e; isotropic G = 1"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
+    },
+    {
+      "id": "steer-rf-ii-transmission-lines",
+      "type": "book",
+      "title": "Microwave and RF Design II: Transmission Lines",
+      "authors": [
+        "Michael Steer"
+      ],
+      "edition": "3rd edition (LibreTexts compilation)",
+      "year": 2019,
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "sections 2.3.1 and 2.3.5",
+          "used": "reflection coefficient Gamma = (ZL - Z0)/(ZL + Z0); VSWR = (1 + |Gamma|)/(1 - |Gamma|)"
+        },
+        {
+          "where": "sections 2.5.1, 2.5.3 and 2.5.5",
+          "used": "input reflection coefficient and input impedance of a lossy line; power flow on a terminated lossy line"
+        },
+        {
+          "where": "section 2.6.1",
+          "used": "power flow, return loss"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
+    },
+    {
+      "id": "steer-rf-iii-networks",
+      "type": "book",
+      "title": "Microwave and RF Design III: Networks",
+      "authors": [
+        "Michael Steer"
+      ],
+      "edition": "3rd edition (LibreTexts compilation)",
+      "year": 2019,
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_III_-_Networks_(Steer)",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 2.4.6 Passivity in Terms of Scattering Parameters",
+          "used": "a lossless network has a unitary scattering matrix"
+        },
+        {
+          "where": "section 5.5.2 Attenuators",
+          "used": "resistor values of matched T and Pi attenuator pads"
+        },
+        {
+          "where": "section 5.11.1 Wilkinson Combiner and Divider",
+          "used": "two-way power divider, 3 dB per output"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
+    },
+    {
+      "id": "steer-rf-iv-modules",
+      "type": "book",
+      "title": "Microwave and RF Design IV: Modules",
+      "authors": [
+        "Michael Steer"
+      ],
+      "edition": "3rd edition (LibreTexts compilation)",
+      "year": 2019,
+      "url": "https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_IV%3A_Modules_(Steer)",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 4.3 Noise Characterization, subsection Noise in a Cascaded System",
+          "used": "Friis's formula for the noise factor of a cascade"
+        },
+        {
+          "where": "section 4.5 Nonlinear Distortion",
+          "used": "third-order intercept point, 1 dB compression point"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
+    },
+    {
+      "id": "gallager-6-450-ch7",
+      "type": "book",
+      "title": "Principles of Digital Communication, chapter 7 (Random processes and noise)",
+      "authors": [
+        "Robert G. Gallager"
+      ],
+      "edition": "MIT 6.450 course manuscript, Fall 2006",
+      "year": 2006,
+      "url": "https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/49163236e20779bae41639ff9dec1ac4_book_7.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 7.7 eq. (7.65) and section 7.9 eq. (7.79)",
+          "used": "white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf)."
+    },
+    {
+      "id": "fixsen-2009-cmb",
+      "type": "journal-article",
+      "title": "The Temperature of the Cosmic Microwave Background",
+      "authors": [
+        "D. J. Fixsen"
+      ],
+      "edition": "The Astrophysical Journal 707 (2009) 916-920",
+      "year": 2009,
+      "url": "https://arxiv.org/abs/0911.1955",
+      "retrievedDate": "2026-12-16",
+      "access": "catalogue-entry",
+      "locations": [
+        {
+          "where": "abstract",
+          "used": "T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements"
+        }
+      ],
+      "notes": "Only the abstract page was read; the full paper is not in the HQ library."
     }
   ]
 }

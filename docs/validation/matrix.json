@@ -12840,7 +12840,7 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Optional."
+        "Deferred (2026-12-16): the physics is ambiguous and no single published relation is accepted. Candidates: G = 4 pi eta/(theta_az theta_el) with beamwidths in radians (41253 eta/(theta_az theta_el) in degrees, the Kraus and Balanis form), the 26000/(theta_az theta_el) rule of thumb, the 72815/(theta1^2 + theta2^2) form, and the 70 lambda/D dish beamwidth of TP 8347 rule 7. They differ by several dB for the same beamwidths. Choose one with an owner decision, or implement the exact D = 4 pi/Omega_A from a pattern."
       ],
       "deps": [],
       "auditRows": [
@@ -12853,40 +12853,6 @@
         "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
       "defects": []
-    },
-    {
-      "id": "ANT-MISMATCH-01",
-      "kind": "missing",
-      "area": "antenna",
-      "quantity": "Gamma from complex impedance, VSWR, mismatch loss",
-      "units": null,
-      "source": {
-        "publication": "Pozar sec 2.3, 2.5 (Gamma = (Z - Z0)/(Z + Z0); VSWR = (1+|G|)/(1-|G|); ML = -10 log(1 - |G|^2))",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "rftk: complex-impedance Gamma and its inverse. SR: use mismatchFromReflection (clamp policy stays in SR)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "ANT-MISMATCH-01"
-      ],
-      "proposal": "line/impedance",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR and rftk agree in form; SR clamps (0.99 for loss, 0.9999 for SWR) are numeric guards with no stated source."
-      ],
-      "defects": [],
-      "consumerRequested": true
     },
     {
       "id": "ANT-PAT-03",
@@ -12989,75 +12955,6 @@
       "defects": []
     },
     {
-      "id": "FUND-CONST-01",
-      "kind": "missing",
-      "area": "core",
-      "quantity": "T_CMB, mean radiating temperature, duplicate c",
-      "units": null,
-      "source": {
-        "publication": "T_CMB: Fixsen 2009 (2.72548 K); T_mr: ITU-R P.618 sky-noise section and P.372 (clause to be confirmed by the rftk owner)",
-        "revision": "",
-        "section": "section and",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add T_CMB_K with CODATA/Fixsen source. Remove two local copies of c."
-      ],
-      "deps": [],
-      "auditRows": [
-        "FUND-CONST-01"
-      ],
-      "proposal": "core/constants: add T_CMB; keep T_mr as an input, not a constant",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR rounds T_CMB to 2.725 (0.00048 K below Fixsen 2.72548; immaterial). T_MR 275 K is a fixed scenario assumption; the ITU method derives it from surface temperature (see NOISE-SKY-03)."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "FUND-DB-02",
-      "kind": "missing",
-      "area": "core",
-      "quantity": "Power sum of dBm terms (incoherent, mW domain)",
-      "units": null,
-      "source": {
-        "publication": "Inventory FUND-DB-02 not-started; only combinePhaseNoiseDbcHz and combineCarrierToNoiseDb exist in specific forms.",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Generic dBm/dB power-sum export.",
-        "rftk has no dB-domain power sum (only harmonic combineCarrierToNoiseDb / combineSnrDb)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "FUND-DB-02"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
@@ -13155,40 +13052,6 @@
         "a consuming simulator spectrum analyzer behaviour (trace rendering, sweep time display) is simulation policy; only the RBW shape and statistics are rftk math."
       ],
       "defects": []
-    },
-    {
-      "id": "SR-FEC-RS-01",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "Reed-Solomon block failure probability from symbol error rate",
-      "units": null,
-      "source": {
-        "publication": "Lin & Costello, Error Control Coding, ch. 7; CCSDS 131.0-B (RS(255,223))",
-        "revision": "",
-        "section": "ch. 7",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement P(block fail) = sum_{k > t} C(n,k) p^k (1-p)^(n-k) and its inverse with analytic cases; code parameters as inputs."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SR-FEC-RS-01"
-      ],
-      "proposal": "modem/coding",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "RS parameters are hard-coded. The Viterbi \"path metric\" and logistic decoder confidence in the same file are display policy (viterbiMetric_)."
-      ],
-      "defects": [],
-      "consumerRequested": true
     },
     {
       "id": "SR-SA-GAUSS-01",
@@ -13326,142 +13189,6 @@
       "defects": []
     },
     {
-      "id": "INTF-CNST-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Aggregate interference as noise temperature rise",
-      "units": null,
-      "source": {
-        "publication": "ITU-R S.1432 / RR App. 8 (Delta T / T); dT = PSD / k",
-        "revision": "",
-        "section": "App. 8",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add interference-density to equivalent noise temperature and Delta T/T helpers."
-      ],
-      "deps": [],
-      "auditRows": [
-        "INTF-CNST-01"
-      ],
-      "proposal": "link/interference",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "EIRP density, duty and FSPL assembly is SR policy; the PSD/k conversion is physics."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "INTF-JS-02",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "J/S from independent link budgets",
-      "units": null,
-      "source": {
-        "publication": "Adamy, EW 101; Schleher, Electronic Warfare in the Information Age",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement J/S with free-space and burn-through analytic cases."
-      ],
-      "deps": [],
-      "auditRows": [
-        "INTF-JS-02"
-      ],
-      "proposal": "link/interference",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "SR path gain is authored."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "LINE-COAX-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Coax loss vs frequency, reflection phasor sum",
-      "units": null,
-      "source": {
-        "publication": "Pozar sec 2.3 (lossy line: Gamma(l) = Gamma_L exp(-2 alpha l) exp(-j 2 beta l)); catalogue loss from datasheets",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement lossy line transformation (Gamma in, Z in, loss) with analytical tests."
-      ],
-      "deps": [],
-      "auditRows": [
-        "LINE-COAX-01"
-      ],
-      "proposal": "line/transmission-line",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Check: one-way loss L dB gives amplitude factor 10^(-L/10) on the round trip, which is SR's 10 ** (-loss/10) (exp(-2 alpha l) = 10^(-L/10)). Phase uses velocity factor: consistent. gammaBeyond sums single bounces only: multiple reflections between discontinuities and the load are ignored (SR states first order)."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "LINE-PWR-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Power delivered through a lossy line to a mismatched load",
-      "units": null,
-      "source": {
-        "publication": "Pozar sec 2.7: P_L = P_fwd 10^(-L/10) (1 - |Gamma_L|^2) for a matched source",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement line power-transfer function; SWR meter reading and fold-back are equipment policy."
-      ],
-      "deps": [],
-      "auditRows": [
-        "LINE-PWR-01"
-      ],
-      "proposal": "line/power",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Formula agrees with Pozar for a matched source and ignores re-reflection at the source (fold-back radio is not matched under SWR > 1). Foldback curve (2:1 to 3:1 to 25 percent) is authored."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "LINK-AVAIL-01",
       "kind": "missing",
       "area": "link",
@@ -13564,73 +13291,6 @@
       "consumerRequested": true
     },
     {
-      "id": "NOISE-NF-CASCADE",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Noise figure and IP3 cascades (NF, IIP3, OIP3 of cascaded stages) and OIP3 <-> P1dB",
-      "units": null,
-      "source": {
-        "publication": "Cascade exists only in noise temperature; no cascaded intercept (Pozar, Cripps).",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Friis cascade of NF is a one-line conversion but should be exported and validated."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-NF-CASCADE"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
-      "id": "NOISE-RISE-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Noise rise dB <-> temperature",
-      "units": null,
-      "source": {
-        "publication": "T_rise = T_sys (10^(r/10) - 1); r = 10 log(T_new/T_base)",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add the pair to rftk noise (trivial, analytic tests). Sun-transit timing profile is policy (DEV-PROP-04)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "NOISE-RISE-01"
-      ],
-      "proposal": "noise",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Floors of 1e-9 K inside noiseRiseDb are numerical guards."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "NOISE-SKY-03",
       "kind": "missing",
       "area": "link",
@@ -13694,74 +13354,6 @@
       "testedDomain": "no (not in rftk)",
       "limitations": [
         "SR authors the peak rise; no flux-based calculation exists in either."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "RF-ATTEN-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Passive components: attenuator, coupler, splitter, hybrid",
-      "units": null,
-      "source": {
-        "publication": "Pozar ch. 7 (ideal coupler S-parameters, power division)",
-        "revision": "",
-        "section": "ch. 7",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement ideal and lossy passive S-parameter models with analytic tests."
-      ],
-      "deps": [],
-      "auditRows": [
-        "RF-ATTEN-01"
-      ],
-      "proposal": "passive",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Through-port loss of a coupler (10 log(1 - 10^(-C/10))) must be checked in the coupler module; not verified here."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "XPDR-FLUX-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Flux density <-> isotropic received power (SFD)",
-      "units": null,
-      "source": {
-        "publication": "Maral & Bousquet: P_iso = Phi lambda^2/(4 pi); Elbert, Satellite Communications Handbook",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add flux-density conversions with analytic tests."
-      ],
-      "deps": [],
-      "auditRows": [
-        "XPDR-FLUX-01"
-      ],
-      "proposal": "link/transponder",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Check: A_iso = lambda^2/4pi is correct by definition."
       ],
       "defects": [],
       "consumerRequested": true
@@ -13930,40 +13522,6 @@
       "testedDomain": "no (not in rftk)",
       "limitations": [
         "Intelligibility curves (FM 3-12 dB, USB -2 to 18 dB, ...) are authored smoothsteps. Fine as game policy; not RF math."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "MODEM-IQ-01",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "Constellation noise sigma = 1/sqrt(2 Es/N0)",
-      "units": null,
-      "source": {
-        "publication": "Proakis Digital Communications ch. 4",
-        "revision": "",
-        "section": "ch. 4",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add per-axis noise standard deviation function."
-      ],
-      "deps": [],
-      "auditRows": [
-        "MODEM-IQ-01"
-      ],
-      "proposal": "modem",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Display only, formula correct for unit-energy symbols."
       ],
       "defects": [],
       "consumerRequested": true
@@ -15857,6 +15415,1754 @@
         "Valid while the loss tangent and the conductivity do not change with frequency; supply datasheet values already split into conductor and dielectric parts."
       ],
       "defects": []
+    },
+    {
+      "id": "NOISE-IP3-CASCADE",
+      "kind": "missing",
+      "area": "link",
+      "quantity": "Cascaded input and output third-order intercept of several stages",
+      "units": null,
+      "source": {
+        "publication": "Steer, Microwave and RF Design IV: Modules, section 7.2 Nonlinear Distortion of a Cascaded System",
+        "revision": "",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Deferred: the physics is ambiguous. Two defensible models exist: coherent (worst case) addition of the third-order products, 1/IIP3 = sum of G-weighted 1/IIP3_i, and incoherent (random-phase) power addition, 1/IIP3^2 form. Choose one with an owner decision before implementing; the 1 dB compression to IP3 offset is exported separately for the cubic model."
+      ],
+      "deps": [],
+      "auditRows": [
+        "NOISE-IP3-CASCADE"
+      ],
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "Noise figure cascade is done (cascadeNoiseFigureDb)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "RF-PASSIVE-SPARAM-01",
+      "kind": "missing",
+      "area": "link",
+      "quantity": "Scattering-parameter models of couplers, hybrids, splitters and lossy passive parts",
+      "units": null,
+      "source": {
+        "publication": "Pozar, Microwave Engineering (not read); Steer III: Networks chapters 2 and 5",
+        "revision": "",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Deferred remainder of RF-ATTEN-01: matched pad resistors, coupler through loss and equal split are exported; phased S matrices of hybrids and couplers and lossy models need a model choice (ideal versus lossy, phase conventions) and a published S-matrix source per device."
+      ],
+      "deps": [],
+      "auditRows": [
+        "RF-PASSIVE-SPARAM-01"
+      ],
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "Pad, coupler through loss and ideal split are covered by teeAttenuatorPad, piAttenuatorPad, couplerThroughLossDb, equalSplitLossDb."
+      ],
+      "defects": []
+    },
+    {
+      "id": "FUND-TMR-01",
+      "kind": "missing",
+      "area": "core",
+      "quantity": "Mean radiating temperature of the atmosphere and the duplicate local copies of the speed of light",
+      "units": null,
+      "source": {
+        "publication": "ITU-R P.618 and P.372 (clause to be confirmed)",
+        "revision": "",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Deferred remainder of FUND-CONST-01: T_CMB is exported. The mean radiating temperature is a model assumption that depends on climate and elevation, not a constant, so it needs a source clause and an owner decision on its form; duplicate copies of c live in the consumer."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "T_CMB_K is CMB_TEMPERATURE_K."
+      ],
+      "defects": []
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "cascadeNoiseFigureDb",
+      "export": "cascadeNoiseFigureDb",
+      "module": "src/link/noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Cascaded gain and noise figure of matched stages (Friis)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.3 Noise Characterization, subsection Noise in a Cascaded System",
+        "equation": "F = F1 + (F2 - 1)/G1 + (F3 - 1)/(G1 G2) + ...",
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cascadeNoiseFigureDb matches 60-digit Friis noise factors for matched pads, LNA chains and a unity cascade within 1e-12 relative",
+          "describe": [
+            "noise figure cascade (Friis)"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Friis noise factors in 60-digit mpmath, cross-checked inside the script against the equivalent noise-temperature cascade.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cascadeNoiseFigureDb of a single matched attenuator at 290 K has a noise figure equal to its loss (Steer, Modules, section 4.3)",
+          "describe": [
+            "noise figure cascade (Friis)"
+          ],
+          "class": "published",
+          "origin": "Steer (section 4.3): the noise figure of a matched attenuator at the reference temperature equals its loss.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cascadeNoiseFigureDb rejects an empty list and a negative noise figure",
+          "describe": [
+            "noise figure cascade (Friis)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: empty list and negative noise figure throw.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 5e-12 dB (5e-13 for the attenuator identity)",
+        "justification": "double-precision logs and powers against 60-digit mpmath err below 1e-12 dB for gains and figures up to 60 dB"
+      },
+      "auditRows": [
+        "NOISE-NF-CASCADE"
+      ],
+      "mathematicalDomain": "at least one stage, finite gain, noise figure >= 0 dB",
+      "testedDomain": "one to four stages, gains -20 to 60 dB, noise figures 0 to 20 dB; empty list and negative noise figure throw",
+      "limitations": [
+        "Matched stages at one reference temperature: no mismatch between stages, no bandwidth differences. Cascaded intercept points are not provided (NOISE-IP3-CASCADE)."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "cubicIp3AboveCompressionInputDb",
+      "export": "cubicIp3AboveCompressionInputDb",
+      "module": "src/amplifier/intermodulation.ts",
+      "area": "amplifier",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "IIP3 above the input compression point for a memoryless cubic model (OIP3 to P1dB offset)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.5 Nonlinear Distortion (third-order intercept point)",
+        "equation": null,
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "independently-derived",
+        "sourceException": "Steer defines IP3 and the compression point; the exact offset between them is derived for a memoryless cubic nonlinearity, the single case where it is exact.",
+        "derivation": "docs/validation/derivations.md#cubic-ip3-compression"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cubicIp3AboveCompressionInputDb and the output form match the simulated memoryless cubic within 1e-4 dB",
+          "describe": [
+            "cubic nonlinearity intercept offset"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Time-domain simulation of y = x - k x^3 with FFT amplitude extraction; compression found by root finding; IP3 from the small-signal two-tone IM3 slope.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cubicIp3AboveCompressionInputDb for 1 dB compression is the textbook 9.6 dB and the output form 10.6 dB",
+          "describe": [
+            "cubic nonlinearity intercept offset"
+          ],
+          "class": "published",
+          "origin": "The textbook rule that IP3 is about 9.6 dB above P1dB at the input.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-4 dB",
+        "justification": "the reference extrapolates the small-signal slope from amplitude 1e-3, whose cubic error is about 1e-6 relative (1e-5 dB)"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "compression c > 0 dB; model is the pure cubic only",
+      "testedDomain": "c = 0.5, 1 and 3 dB",
+      "limitations": [
+        "Exact for y = a1 x - a3 x^3 only; a device with a fifth-order term, memory or saturation departs from it. A rule of thumb, not a measurement."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "cubicIp3AboveCompressionOutputDb",
+      "export": "cubicIp3AboveCompressionOutputDb",
+      "module": "src/amplifier/intermodulation.ts",
+      "area": "amplifier",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "OIP3 above the output compression point for a memoryless cubic model",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design IV: Modules",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.5 Nonlinear Distortion (third-order intercept point)",
+        "equation": null,
+        "refId": "steer-rf-iv-modules",
+        "sourceClass": "independently-derived",
+        "sourceException": "Steer defines IP3 and the compression point; the exact offset between them is derived for a memoryless cubic nonlinearity.",
+        "derivation": "docs/validation/derivations.md#cubic-ip3-compression"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cubicIp3AboveCompressionInputDb and the output form match the simulated memoryless cubic within 1e-4 dB",
+          "describe": [
+            "cubic nonlinearity intercept offset"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Same time-domain cubic simulation; the output offset is read from output amplitudes.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "cubicIp3AboveCompressionInputDb for 1 dB compression is the textbook 9.6 dB and the output form 10.6 dB",
+          "describe": [
+            "cubic nonlinearity intercept offset"
+          ],
+          "class": "published",
+          "origin": "The textbook rule that OIP3 is about 10.6 dB above OP1dB.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-4 dB",
+        "justification": "as cubicIp3AboveCompressionInputDb"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "compression c > 0 dB; model is the pure cubic only",
+      "testedDomain": "c = 0.5, 1 and 3 dB",
+      "limitations": [
+        "As cubicIp3AboveCompressionInputDb."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "noiseRiseDb",
+      "export": "noiseRiseDb",
+      "module": "src/link/noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Noise power rise from an added noise temperature, 10 log10(1 + dT/T)",
+      "source": {
+        "publication": "ITU-R Recommendation P.372, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (2) (noise power from an equivalent temperature)",
+        "equation": "pn = fa k T0 b",
+        "refId": "itu-r-p372-16",
+        "sourceClass": "independently-derived",
+        "sourceException": "P.372 prints the noise power of an equivalent temperature in a bandwidth; the rise of a total over a base temperature and the dT/T ratio are derived from it.",
+        "derivation": "docs/validation/derivations.md#noise-temperature-rise"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "noiseRiseDb matches the 60-digit ratio 10 log10((T + dT) / T) within 1e-12 relative",
+          "describe": [
+            "noise temperature rise"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "noiseRiseDb equals 3.0103 dB when the added temperature equals the base temperature",
+          "describe": [
+            "noise temperature rise"
+          ],
+          "class": "analytical",
+          "origin": "Equal added and base temperatures double the noise power.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "noise rise functions reject non-physical inputs",
+          "describe": [
+            "noise temperature rise"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 5e-12 dB (rel 1e-12)",
+        "justification": "double-precision log10 against 60-digit mpmath"
+      },
+      "auditRows": [
+        "NOISE-RISE-01"
+      ],
+      "mathematicalDomain": "base temperature > 0 K, added temperature >= 0 K",
+      "testedDomain": "ratios 1e-5 to 1.3e4, including zero added noise",
+      "limitations": [
+        "Uncorrelated sources in one bandwidth at one reference plane."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "K",
+      "id": "addedNoiseTemperatureForRiseK",
+      "export": "addedNoiseTemperatureForRiseK",
+      "module": "src/link/noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Added noise temperature that produces a given noise rise, T (10^(r/10) - 1)",
+      "source": {
+        "publication": "ITU-R Recommendation P.372, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (2) (noise power from an equivalent temperature)",
+        "equation": "pn = fa k T0 b",
+        "refId": "itu-r-p372-16",
+        "sourceClass": "independently-derived",
+        "sourceException": "P.372 prints the noise power of an equivalent temperature in a bandwidth; the rise of a total over a base temperature and the dT/T ratio are derived from it.",
+        "derivation": "docs/validation/derivations.md#noise-temperature-rise"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "addedNoiseTemperatureForRiseK matches the 60-digit inverse T (10^(r/10) - 1) within 1e-12 relative",
+          "describe": [
+            "noise temperature rise"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "noise rise functions reject non-physical inputs",
+          "describe": [
+            "noise temperature rise"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "double-precision pow against 60-digit mpmath"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "base temperature > 0 K, rise >= 0 dB",
+      "testedDomain": "rises 0 to 40 dB, bases 1e-3 to 500 K",
+      "limitations": [
+        "As noiseRiseDb."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "K",
+      "id": "interferenceNoiseTemperatureK",
+      "export": "interferenceNoiseTemperatureK",
+      "module": "src/link/interference.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Equivalent noise temperature of an interference power in a bandwidth, P / (k B)",
+      "source": {
+        "publication": "ITU-R Recommendation P.372, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (2) (noise power from an equivalent temperature)",
+        "equation": "pn = fa k T0 b",
+        "refId": "itu-r-p372-16",
+        "sourceClass": "independently-derived",
+        "sourceException": "P.372 prints the noise power of an equivalent temperature in a bandwidth; the rise of a total over a base temperature and the dT/T ratio are derived from it.",
+        "derivation": "docs/validation/derivations.md#noise-temperature-rise"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "interferenceNoiseTemperatureK matches P / (k B) with the exact SI Boltzmann constant within 1e-12 relative",
+          "describe": [
+            "interference noise temperature"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "interference temperature functions reject non-physical inputs",
+          "describe": [
+            "interference noise temperature"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one division by the exact SI Boltzmann constant; double precision against 60-digit mpmath"
+      },
+      "auditRows": [
+        "INTF-CNST-01"
+      ],
+      "mathematicalDomain": "power >= 0 W, bandwidth > 0 Hz",
+      "testedDomain": "1e-15 to 1e-9 W, 1 Hz to 36 MHz, zero power",
+      "limitations": [
+        "Noise-like interference at the reference plane of the system temperature. Any dT/T threshold is policy and not in rftk."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "deltaTOverT",
+      "export": "deltaTOverT",
+      "module": "src/link/interference.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Interference to system noise temperature ratio dT/T",
+      "source": {
+        "publication": "ITU-R Recommendation P.372, Radio noise",
+        "revision": "P.372-16 (08/2022)",
+        "section": "Section 1.2.1, eq. (2) (noise power from an equivalent temperature)",
+        "equation": "pn = fa k T0 b",
+        "refId": "itu-r-p372-16",
+        "sourceClass": "independently-derived",
+        "sourceException": "P.372 prints the noise power of an equivalent temperature in a bandwidth; the rise of a total over a base temperature and the dT/T ratio are derived from it.",
+        "derivation": "docs/validation/derivations.md#noise-temperature-rise"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "deltaTOverT matches the ratio of the interference and system noise temperatures within 1e-12 relative",
+          "describe": [
+            "interference noise temperature"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "interference temperature functions reject non-physical inputs",
+          "describe": [
+            "interference noise temperature"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one division"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "interference temperature >= 0 K, system temperature > 0 K",
+      "testedDomain": "0 to 500 K over 55 to 290 K",
+      "limitations": [
+        "The ratio only; coordination thresholds are policy."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB(m^2)",
+      "id": "isotropicApertureDbM2",
+      "export": "isotropicApertureDbM2",
+      "module": "src/link/flux-density.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Effective aperture of an isotropic antenna, lambda^2 / (4 pi)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design I: Radio Systems",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.5 Antenna Parameters, subsection Effective Aperture Size",
+        "equation": "A_e = G lambda^2 / (4 pi); P = Phi A_e (isotropic G = 1)",
+        "refId": "steer-rf-i-radio-systems",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "isotropicApertureDbM2, fluxDensityToIsotropicPowerDbw and the inverse match lambda^2 / 4 pi from the exact speed of light within 1e-12 relative",
+          "describe": [
+            "flux density and isotropic power"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. lambda from the exact speed of light.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a handful of double-precision operations (about 1e-16 each) plus dB conversions, against 60-digit mpmath references"
+      },
+      "auditRows": [
+        "XPDR-FLUX-01"
+      ],
+      "mathematicalDomain": "frequency > 0 Hz",
+      "testedDomain": "1 MHz to 100 GHz",
+      "limitations": [
+        "Free space wavelength."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dBW",
+      "id": "fluxDensityToIsotropicPowerDbw",
+      "export": "fluxDensityToIsotropicPowerDbw",
+      "module": "src/link/flux-density.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power at the terminals of an isotropic antenna in a given flux density",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design I: Radio Systems",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.5 Antenna Parameters, subsection Effective Aperture Size",
+        "equation": "A_e = G lambda^2 / (4 pi); P = Phi A_e (isotropic G = 1)",
+        "refId": "steer-rf-i-radio-systems",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "isotropicApertureDbM2, fluxDensityToIsotropicPowerDbw and the inverse match lambda^2 / 4 pi from the exact speed of light within 1e-12 relative",
+          "describe": [
+            "flux density and isotropic power"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a handful of double-precision operations (about 1e-16 each) plus dB conversions, against 60-digit mpmath references"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "finite flux density, frequency > 0 Hz",
+      "testedDomain": "-120 dBW/m^2 from 1 MHz to 100 GHz",
+      "limitations": [
+        "Lossless matched polarisation-aligned isotropic antenna."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dBW/m^2",
+      "id": "isotropicPowerToFluxDensityDbwPerM2",
+      "export": "isotropicPowerToFluxDensityDbwPerM2",
+      "module": "src/link/flux-density.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Flux density that delivers a given power to an isotropic antenna",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design I: Radio Systems",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 4.5 Antenna Parameters, subsection Effective Aperture Size",
+        "equation": "A_e = G lambda^2 / (4 pi); P = Phi A_e (isotropic G = 1)",
+        "refId": "steer-rf-i-radio-systems",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "isotropicApertureDbM2, fluxDensityToIsotropicPowerDbw and the inverse match lambda^2 / 4 pi from the exact speed of light within 1e-12 relative",
+          "describe": [
+            "flux density and isotropic power"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Round trip through the forward function.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 5e-13 dB (round trip)",
+        "justification": "sum and difference of two double-precision dB values near 1e2"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "finite power, frequency > 0 Hz",
+      "testedDomain": "round trip of the seven frequencies",
+      "limitations": [
+        "As fluxDensityToIsotropicPowerDbw."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "selfScreeningJammerToSignalDb",
+      "export": "selfScreeningJammerToSignalDb",
+      "module": "src/link/jamming.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Self-screening jammer to signal ratio (monostatic radar)",
+      "source": {
+        "publication": "Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347",
+        "revision": "4th edition (2013)",
+        "section": "section 4-7, eq. [5], with eq. [6] and [7]",
+        "equation": "J/S = Pj + Gj - Pt - Gt - 10 log10(sigma) + 10 log10(4 pi) + 20 log10(R)  [5]",
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "selfScreeningJammerToSignalDb reproduces the TP 8347 section 4-7 saturated J/S example (6.25 dB printed) within 0.03 dB",
+          "describe": [
+            "self-screening jamming"
+          ],
+          "class": "published",
+          "origin": "Printed Saturated J/S (Monostatic) example: 30 dBm jammer, -5 dB combined jammer gain, 70 dBm radar, 40 dB radar gain, 9 m^2, 31 km gives 6.25 dB.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "selfScreeningJammerToSignalDb matches the ratio of the one-way jammer link to the radar echo link within 1e-12 dB relative",
+          "describe": [
+            "self-screening jamming"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. J from the one-way link (eq. [6]) over S from the radar echo (eq. [7]), computed separately in mpmath.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "selfScreeningJammerToSignalDb rises 20 dB per decade of range (jammer 1/R^2 against echo 1/R^4)",
+          "describe": [
+            "self-screening jamming"
+          ],
+          "class": "analytical",
+          "origin": "J falls as 1/R^2 and the echo as 1/R^4.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "published example abs 0.03 dB; reference rel 1e-10",
+        "justification": "the printed example rounds 20 log10(31 000) = 89.827 to 89.8, so its result is good to about 0.03 dB; the reference comparison is a sum of seven double-precision dB terms"
+      },
+      "auditRows": [
+        "INTF-JS-02"
+      ],
+      "mathematicalDomain": "radar cross section > 0 m^2, range > 0 m, finite powers and gains",
+      "testedDomain": "ranges 1 km to 250 km, RCS 0.01 to 100 m^2",
+      "limitations": [
+        "Saturated self-screening jammer, matching polarisation, one-way and echo paths in free space with the jammer in the target. Stand-off and burn-through margins are policy inputs."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "m",
+      "id": "selfScreeningBurnThroughRangeM",
+      "export": "selfScreeningBurnThroughRangeM",
+      "module": "src/link/jamming.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Self-screening burn-through range for a required J/S",
+      "source": {
+        "publication": "Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347",
+        "revision": "4th edition (2013)",
+        "section": "section 4-8 (burn-through range) from section 4-7 eq. [5]",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "sourceException": "TP 8347 defines burn-through range and prints eq. [5]; the closed-form solution for the range is derived by inverting the 20 log10(R) term.",
+        "derivation": "docs/validation/derivations.md#self-screening-burn-through"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "selfScreeningBurnThroughRangeM matches the range where the link-budget J/S crosses the required value, and 0 dB gives the crossover range",
+          "describe": [
+            "self-screening jamming"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Range found by root finding on the link-budget J/S, independent of the closed-form inversion.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10",
+        "justification": "the reference root finder stops at 60-digit convergence; the closed form is one pow"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "finite required J/S, as selfScreeningJammerToSignalDb",
+      "testedDomain": "required 0 dB and 10 dB across four geometries",
+      "limitations": [
+        "The required J/S is an input (policy)."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "reflectionCoefficientFromImpedance",
+      "export": "reflectionCoefficientFromImpedance",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Complex reflection coefficient of a load impedance",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.3.1 Total Voltage and Current on the Line",
+        "equation": "Gamma = (ZL - Z0)/(ZL + Z0)",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reflectionCoefficientFromImpedance matches NumPy complex (ZL - Z0) / (ZL + Z0) for resistive, reactive and shorted loads within 1e-12",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. NumPy complex arithmetic.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reflectionCoefficientFromImpedance gives Gamma = 1 for an open circuit and impedanceFromReflectionCoefficient inverts it",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Open circuit limit and inverse.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossy line functions reject a negative loss, |Gamma| above 1 and a non-positive reference impedance",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "complex division of O(1) values in double precision against NumPy complex128"
+      },
+      "auditRows": [
+        "ANT-MISMATCH-01",
+        "LINE-COAX-01",
+        "LINE-PWR-01"
+      ],
+      "mathematicalDomain": "Re ZL >= 0 (or +Infinity for open), finite reactance, real Z0 > 0",
+      "testedDomain": "eleven loads: resistive, reactive, short, 5 to 200 ohm real parts, -60 to 150 ohm reactance",
+      "limitations": [
+        "Real reference impedance only."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "ohm",
+      "id": "impedanceFromReflectionCoefficient",
+      "export": "impedanceFromReflectionCoefficient",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Impedance from a complex reflection coefficient",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.3.1 Total Voltage and Current on the Line",
+        "equation": "ZL = Z0 (1 + Gamma)/(1 - Gamma)",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reflectionCoefficientFromImpedance gives Gamma = 1 for an open circuit and impedanceFromReflectionCoefficient inverts it",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Inverse of the NumPy Gamma for each load.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossy line functions reject a negative loss, |Gamma| above 1 and a non-positive reference impedance",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Contract: |Gamma| > 1 throws.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 ohm",
+        "justification": "the inverse is evaluated from a double-precision Gamma; conditioning 1/(1 - |Gamma|) up to 1e2 for the tested loads"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "|Gamma| <= 1; Gamma = 1 returns an open circuit",
+      "testedDomain": "the eleven loads of reflectionCoefficientFromImpedance",
+      "limitations": [
+        "Real reference impedance only."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "mismatchForComplexLoad",
+      "export": "mismatchForComplexLoad",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "VSWR, return loss and mismatch loss of a complex load, with Gamma",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "sections 2.3.1, 2.3.5 and 2.6.1",
+        "equation": "VSWR = (1 + |Gamma|)/(1 - |Gamma|); mismatch loss = -10 log10(1 - |Gamma|^2)",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "mismatchForComplexLoad matches |Gamma| from NumPy and the VSWR, return loss and mismatch loss definitions",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. |Gamma| from NumPy; the VSWR and mismatch loss are the printed definitions evaluated on it.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "|Gamma| abs 1e-12; VSWR rel 1e-11; mismatch loss abs 5e-11 dB",
+        "justification": "the VSWR amplifies the |Gamma| rounding by 1/(1 - |Gamma|), at most 1e1 for the tested loads"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "passive load on a real reference impedance",
+      "testedDomain": "the eleven loads, |Gamma| 0 to 1",
+      "limitations": [
+        "A pure reactance is clamped to |Gamma| = 1 for the rounding of the last bit only; policy clamps stay in the caller."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "lossyLineInputReflection",
+      "export": "lossyLineInputReflection",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reflection coefficient at the input of a lossy line",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5.1 Input Reflection Coefficient of a Lossy Line",
+        "equation": "Gamma_in = Gamma_L exp(-2 alpha l) exp(-j 2 beta l)",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossyLineInputReflection matches Gamma from the tanh input impedance within 1e-12 and has |Gamma_in| = |Gamma_L| 10^(-L/10)",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Gamma from the independent tanh(gamma l) telegrapher input impedance.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossy line functions reject a negative loss, |Gamma| above 1 and a non-positive reference impedance",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12",
+        "justification": "O(1) complex values in double precision"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "loss >= 0 dB, electrical length >= 0, |Gamma_L| <= 1, real Z0",
+      "testedDomain": "losses 0 to 10 dB, electrical length 0.3 to 12.3 rad, eight loads",
+      "limitations": [
+        "Real characteristic impedance (low-loss line). Loss per length versus frequency is a cable-data input, not modelled."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "ohm",
+      "id": "lossyLineInputImpedance",
+      "export": "lossyLineInputImpedance",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Input impedance of a lossy line terminated in a complex load",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5.3 Input Impedance of a Lossy Line",
+        "equation": "Zin = Z0 (ZL + Z0 tanh(gamma l))/(Z0 + ZL tanh(gamma l))",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossyLineInputImpedance matches the lossy telegrapher equation Z0 (ZL + Z0 tanh(gl)) / (Z0 + ZL tanh(gl)) within 1e-9 relative",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Direct tanh(gamma l) evaluation, not through Gamma_in.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 of |Zin|",
+        "justification": "Zin = Z0 (1 + Gamma)/(1 - Gamma) is ill-conditioned near |Gamma| = 1 (a lossless transformed open or short); the tested cases amplify rounding by up to 1e3"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "as lossyLineInputReflection",
+      "testedDomain": "eight loads, losses 0 to 10 dB, including a lossless quarter-wave short",
+      "limitations": [
+        "Real characteristic impedance; a lossless line that transforms to an open circuit returns +Infinity."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "W",
+      "id": "lossyLinePowerFlow",
+      "export": "lossyLinePowerFlow",
+      "module": "src/core/transmission-line.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Load, line-dissipated and returned power on a terminated lossy line (matched source)",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5.5 Power Flow on a Terminated Lossy Line",
+        "equation": "PL = Pf 10^(-L/10) (1 - |Gamma_L|^2); Pin = Pf (1 - |Gamma_in|^2)",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossyLinePowerFlow matches the load, line and returned power from the V and I phasors of the lossy line within 1e-10 relative",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Powers from the V and I phasors, 1/2 Re(V I*), along the line.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "lossy line functions reject a negative loss, |Gamma| above 1 and a non-positive reference impedance",
+          "describe": [
+            "transmission line reflection and lossy line"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 of the forward power",
+        "justification": "power from phasor products against closed-form factors in double precision"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "forward power >= 0, loss >= 0 dB, |Gamma_L| in [0, 1]",
+      "testedDomain": "eight loads, losses 0 to 10 dB",
+      "limitations": [
+        "Matched source (the returned wave is absorbed at the source). SWR-meter readings and fold-back are equipment policy."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "sumPowersDb",
+      "export": "sumPowersDb",
+      "module": "src/core/fundamentals.ts",
+      "area": "core",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Level of the power sum of incoherent signals given in dB",
+      "source": {
+        "publication": "Electronic Warfare and Radar Systems Engineering Handbook, NAWCWD TP 8347",
+        "revision": "4th edition (2013)",
+        "section": "section 2-4 Decibel (the dB definition)",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "sourceException": "TP 8347 defines dBm and dBW; the sum of incoherent powers in the dB domain is derived from that definition and the addition of uncorrelated powers.",
+        "derivation": "docs/validation/derivations.md#db-power-sum"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "sumPowersDb matches the 60-digit sum 10 log10(sum 10^(x/10)) within 1e-12 relative, including -Infinity entries",
+          "describe": [
+            "power sum in decibels"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "sumPowersDb of equal levels adds 10 log10(N) and of no power is -Infinity",
+          "describe": [
+            "power sum in decibels"
+          ],
+          "class": "analytical",
+          "origin": "N equal levels add 10 log10 N.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "sumPowersDb rejects an empty list, NaN and +Infinity",
+          "describe": [
+            "power sum in decibels"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "log1p form keeps the small excess accurate; against 60-digit mpmath"
+      },
+      "auditRows": [
+        "FUND-DB-02"
+      ],
+      "mathematicalDomain": "at least one level; -Infinity entries are zero power; NaN and +Infinity throw",
+      "testedDomain": "levels from -300 to 1000 dB, one to five terms, -Infinity entries, a 100 dB spread",
+      "limitations": [
+        "Incoherent signals only; coherent signals add in amplitude."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "K",
+      "id": "CMB_TEMPERATURE_K",
+      "export": "CMB_TEMPERATURE_K",
+      "module": "src/core/constants.ts",
+      "area": "core",
+      "exportKind": "const",
+      "quantity": "Temperature of the cosmic microwave background, 2.72548 K",
+      "source": {
+        "publication": "D. J. Fixsen, The Temperature of the Cosmic Microwave Background",
+        "revision": "The Astrophysical Journal 707 (2009) 916-920",
+        "section": "abstract (arXiv:0911.1955)",
+        "equation": null,
+        "sourceException": "a measured value printed in the abstract; no equation",
+        "sourceClass": "published-definition",
+        "refId": "fixsen-2009-cmb"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "reference",
+          "class": "published",
+          "publication": "D. J. Fixsen, The Temperature of the Cosmic Microwave Background",
+          "revision": "ApJ 707 (2009) 916",
+          "section": "abstract",
+          "value": "T = 2.72548 +/- 0.00057 K (review of literature measurements)",
+          "origin": "Abstract page read 2026-12-16.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "CMB_TEMPERATURE_K is 2.72548 K, the Fixsen (2009) literature-review value",
+          "describe": [
+            "cosmic microwave background temperature"
+          ],
+          "class": "published",
+          "origin": "Compared with the printed value.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "the printed value; the source uncertainty of 0.00057 K is the source's"
+      },
+      "auditRows": [
+        "FUND-CONST-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "n/a (constant compared with the printed value)",
+      "limitations": [
+        "Measured value with an uncertainty of 0.00057 K. The mean radiating temperature and the duplicate speed-of-light copies named in the audit row are tracked in FUND-TMR-01."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "constellationNoiseSigmaPerAxis",
+      "export": "constellationNoiseSigmaPerAxis",
+      "module": "src/modem/constellation.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Per-axis noise standard deviation for unit-energy symbols, 1/sqrt(2 Es/N0)",
+      "source": {
+        "publication": "Robert G. Gallager, Principles of Digital Communication",
+        "revision": "MIT 6.450 course manuscript (Fall 2006)",
+        "section": "chapter 7, section 7.7 eq. (7.65) and section 7.9 eq. (7.79)",
+        "equation": "noise variance N0/2 per real coordinate; SNR = Es/N0",
+        "refId": "gallager-6-450-ch7",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "constellationNoiseSigmaPerAxis equals the closed form 1 / sqrt(2 Es/N0) and the Monte Carlo per-axis standard deviation within five standard errors",
+          "describe": [
+            "constellation noise"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Closed form in mpmath and a fixed-seed Monte Carlo of 8e6 samples of variance N0/2.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "constellationNoiseSigmaPerAxis rejects a non-positive Es/N0",
+          "describe": [
+            "constellation noise"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 (closed form); 5 standard errors, 5 / sqrt(2 n) (Monte Carlo)",
+        "justification": "the relative standard error of a standard deviation from n Gaussian samples is 1/sqrt(2 n); the seed is fixed"
+      },
+      "auditRows": [
+        "MODEM-IQ-01"
+      ],
+      "mathematicalDomain": "Es/N0 > 0 (linear)",
+      "testedDomain": "Es/N0 from -3 to 20 dB",
+      "limitations": [
+        "Unit average symbol energy; complex baseband noise with independent equal-variance axes."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "constellationNoiseSigmaPerAxisFromDb",
+      "export": "constellationNoiseSigmaPerAxisFromDb",
+      "module": "src/modem/constellation.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Per-axis noise standard deviation for unit-energy symbols from Es/N0 in dB",
+      "source": {
+        "publication": "Robert G. Gallager, Principles of Digital Communication",
+        "revision": "MIT 6.450 course manuscript (Fall 2006)",
+        "section": "chapter 7, section 7.7 eq. (7.65) and section 7.9 eq. (7.79)",
+        "equation": "noise variance N0/2 per real coordinate; SNR = Es/N0",
+        "refId": "gallager-6-450-ch7",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "constellationNoiseSigmaPerAxis equals the closed form 1 / sqrt(2 Es/N0) and the Monte Carlo per-axis standard deviation within five standard errors",
+          "describe": [
+            "constellation noise"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one pow and one sqrt in double precision"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "finite Es/N0 in dB",
+      "testedDomain": "-3 to 20 dB",
+      "limitations": [
+        "As constellationNoiseSigmaPerAxis."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "reedSolomonCorrectableSymbols",
+      "export": "reedSolomonCorrectableSymbols",
+      "module": "src/modem/reed-solomon.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Correctable symbol errors of an RS(n, k) code, floor((n - k)/2)",
+      "source": {
+        "publication": "ITU-R Handbook on Satellite Communications (Fixed-Satellite Service)",
+        "revision": "3rd edition (2002), R-HDB-42-2002",
+        "section": "Appendix 3.2, section AP3.2-3.2 (code definition)",
+        "equation": "k = n - 2t; d = n - k + 1 = 2t + 1",
+        "refId": "itu-handbook-fss-2002",
+        "sourceClass": "independently-derived",
+        "sourceException": "the handbook prints the code parameters and the independence assumption for symbol errors; the binomial block failure sum and its inverse are derived from them",
+        "derivation": "docs/validation/derivations.md#reed-solomon-block-failure"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reedSolomonCorrectableSymbols is floor((n - k) / 2): 16 for RS(255, 223) and 8 for RS(255, 239)",
+          "describe": [
+            "Reed-Solomon block failure"
+          ],
+          "class": "published",
+          "origin": "Handbook: k = n - 2t, so t = (n - k)/2; RS(255, 223) corrects 16.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "integer result"
+      },
+      "auditRows": [
+        "SR-FEC-RS-01"
+      ],
+      "mathematicalDomain": "integers 1 <= k <= n",
+      "testedDomain": "RS(255,223), RS(255,239), (7,4)",
+      "limitations": [
+        "Code parameters are inputs; no standard values are held."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "reedSolomonBlockFailureProbability",
+      "export": "reedSolomonBlockFailureProbability",
+      "module": "src/modem/reed-solomon.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "RS block decoding failure probability from the symbol error probability",
+      "source": {
+        "publication": "ITU-R Handbook on Satellite Communications (Fixed-Satellite Service)",
+        "revision": "3rd edition (2002), R-HDB-42-2002",
+        "section": "Appendix 3.2, section AP3.2-3.2 (code definition and symbol error assumption)",
+        "equation": "k = n - 2t; d = n - k + 1 = 2t + 1",
+        "refId": "itu-handbook-fss-2002",
+        "sourceClass": "independently-derived",
+        "sourceException": "the handbook prints the code parameters and the independence assumption for symbol errors; the binomial block failure sum and its inverse are derived from them",
+        "derivation": "docs/validation/derivations.md#reed-solomon-block-failure"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reedSolomonBlockFailureProbability matches the 80-digit binomial tail and scipy.stats.binom.sf within 1e-10 relative",
+          "describe": [
+            "Reed-Solomon block failure"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. 80-digit mpmath binomial tail, cross-checked in the script against scipy.stats.binom.sf.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reedSolomonBlockFailureProbability rejects bad code parameters and probabilities",
+          "describe": [
+            "Reed-Solomon block failure"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10",
+        "justification": "summing up to 255 terms of exp(ln n! - ln j! - ln(n-j)! + ...), each exponent carrying about 1e-13 relative error from the log-factorial table, against an exact tail"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "integers 1 <= k <= n <= 1e6, p in [0, 1]",
+      "testedDomain": "sixteen cases: n 7 to 1023, p 0 to 1 and 1e-6 to 0.1",
+      "limitations": [
+        "Independent equiprobable symbol errors (ideal interleaving); bounded-distance decoding; failures counted whether detected or miscorrected."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": null,
+      "id": "reedSolomonSymbolErrorForBlockFailure",
+      "export": "reedSolomonSymbolErrorForBlockFailure",
+      "module": "src/modem/reed-solomon.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Symbol error probability that gives a target RS block failure probability",
+      "source": {
+        "publication": "ITU-R Handbook on Satellite Communications (Fixed-Satellite Service)",
+        "revision": "3rd edition (2002), R-HDB-42-2002",
+        "section": "Appendix 3.2, section AP3.2-3.2 (code definition and symbol error assumption)",
+        "equation": "k = n - 2t; d = n - k + 1 = 2t + 1",
+        "refId": "itu-handbook-fss-2002",
+        "sourceClass": "independently-derived",
+        "sourceException": "the handbook prints the code parameters and the independence assumption for symbol errors; the binomial block failure sum and its inverse are derived from them",
+        "derivation": "docs/validation/derivations.md#reed-solomon-block-failure"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reedSolomonSymbolErrorForBlockFailure matches the mpmath bisection of the exact tail within 1e-9 relative",
+          "describe": [
+            "Reed-Solomon block failure"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Bisection of the exact 80-digit tail in mpmath.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "reedSolomonBlockFailureProbability rejects bad code parameters and probabilities",
+          "describe": [
+            "Reed-Solomon block failure"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9",
+        "justification": "the failure probability rises as p^(t+1), so a relative error e in the tail moves p by e/(t+1); the tail has 1e-10 relative error"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "target in (0, 1), t < n",
+      "testedDomain": "seven cases, targets 1e-12 to 0.5",
+      "limitations": [
+        "As reedSolomonBlockFailureProbability."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "ohm",
+      "id": "teeAttenuatorPad",
+      "export": "teeAttenuatorPad",
+      "module": "src/link/passive.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Resistors of a matched symmetric T attenuator pad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 5.5.2 Attenuators",
+        "equation": "T: R1 = Z0 (K - 1)/(K + 1), R2 = 2 Z0 K/(K^2 - 1); Pi: R1 = Z0 (K^2 - 1)/(2K), R2 = Z0 (K + 1)/(K - 1); K = 10^(A/20)",
+        "refId": "steer-rf-iii-networks",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "teeAttenuatorPad and piAttenuatorPad match the resistors found numerically from S11 = 0 and |S21| = 10^(-A/20) within 1e-9 relative",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Resistors found by numerical solution of S11 = 0 and |S21| = 10^(-A/20) on the ABCD matrix.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "the 50 ohm T pad for an amplitude ratio of 2 (6.02 dB) is 50/3 ohm series and 200/3 ohm shunt",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Amplitude ratio 2: 50/3 and 200/3 ohm.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "passive component functions reject non-positive attenuation and coupling and non-integer split counts",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9",
+        "justification": "the reference fsolve converges to 1e-12 in S11 and the resistors are conditioned by up to 1e3 at 30 dB"
+      },
+      "auditRows": [
+        "RF-ATTEN-01"
+      ],
+      "mathematicalDomain": "attenuation > 0 dB, impedance > 0 ohm",
+      "testedDomain": "1 to 30 dB at 50 and 75 ohm",
+      "limitations": [
+        "Ideal resistors, matched real impedance, no frequency dependence. Only the pad, coupler through loss and equal split are covered; S-parameter models of couplers, hybrids and lossy parts are RF-PASSIVE-SPARAM-01."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "ohm",
+      "id": "piAttenuatorPad",
+      "export": "piAttenuatorPad",
+      "module": "src/link/passive.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Resistors of a matched symmetric Pi attenuator pad",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 5.5.2 Attenuators",
+        "equation": "T: R1 = Z0 (K - 1)/(K + 1), R2 = 2 Z0 K/(K^2 - 1); Pi: R1 = Z0 (K^2 - 1)/(2K), R2 = Z0 (K + 1)/(K - 1); K = 10^(A/20)",
+        "refId": "steer-rf-iii-networks",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "teeAttenuatorPad and piAttenuatorPad match the resistors found numerically from S11 = 0 and |S21| = 10^(-A/20) within 1e-9 relative",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "passive component functions reject non-positive attenuation and coupling and non-integer split counts",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9",
+        "justification": "as teeAttenuatorPad"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "attenuation > 0 dB, impedance > 0 ohm",
+      "testedDomain": "1 to 30 dB at 50 and 75 ohm",
+      "limitations": [
+        "As teeAttenuatorPad."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "couplerThroughLossDb",
+      "export": "couplerThroughLossDb",
+      "module": "src/link/passive.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Through loss of a lossless matched directional coupler, -10 log10(1 - 10^(-C/10))",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.4.6 Passivity in Terms of Scattering Parameters (lossless network is unitary)",
+        "equation": null,
+        "refId": "steer-rf-iii-networks",
+        "sourceClass": "independently-derived",
+        "sourceException": "Steer states the unitary condition of a lossless network; the through loss of a coupler and the equal split loss follow from it and are derived.",
+        "derivation": "docs/validation/derivations.md#passive-coupler-split"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "couplerThroughLossDb matches the unitary four-port S matrix through coefficient within 1e-6 dB",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. Through coefficient found by minimising the unitarity residual of the ideal four-port S matrix.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "passive component functions reject non-positive attenuation and coupling and non-integer split counts",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-6 dB",
+        "justification": "the reference finds the through coefficient by bounded minimisation (xatol 1e-14, residual below 1e-7)"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "coupling > 0 dB",
+      "testedDomain": "3 to 40 dB",
+      "limitations": [
+        "Lossless, matched, infinite directivity; dissipative insertion loss is added by the caller."
+      ]
+    },
+    {
+      "kind": "export",
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "units": "dB",
+      "id": "equalSplitLossDb",
+      "export": "equalSplitLossDb",
+      "module": "src/link/passive.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Per-output loss of an ideal equal power split, 10 log10 N",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.4.6 Passivity in Terms of Scattering Parameters (lossless network is unitary)",
+        "equation": null,
+        "refId": "steer-rf-iii-networks",
+        "sourceClass": "independently-derived",
+        "sourceException": "Steer states the unitary condition of a lossless network; the through loss of a coupler and the equal split loss follow from it and are derived.",
+        "derivation": "docs/validation/derivations.md#passive-coupler-split"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "equalSplitLossDb is 10 log10(N) and equals the two-way Wilkinson S21 magnitude loss for N = 2",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Expected values from validation/reference/closed-form-a.py (mpmath, NumPy, SciPy), written from the source text and not from rftk. N = 2 from the ideal Wilkinson S matrix; other N from mpmath.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/closed-form-a.test.ts",
+          "testName": "passive component functions reject non-positive attenuation and coupling and non-integer split counts",
+          "describe": [
+            "passive components"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a handful of double-precision operations (about 1e-16 each) plus dB conversions, against 60-digit mpmath references"
+      },
+      "auditRows": [],
+      "mathematicalDomain": "integer N >= 1",
+      "testedDomain": "N = 1, 2, 3, 4, 8, 16, 64",
+      "limitations": [
+        "Power division only. A lossless matched N > 2 splitter is not realisable, so a practical divider has more loss."
+      ]
     }
   ],
   "internalComponents": [

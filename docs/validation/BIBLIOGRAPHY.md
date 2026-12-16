@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-55 entries.
+61 entries.
 
 ## rapp-1991
 
@@ -149,8 +149,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 2.1.5.2, 2.3.4.2: intermodulation treated as noise; IM assimilated to white noise; the term (C/N0)IM
   - section 2.3.4.3, relation (35): (c/n0)_total^-1 = (c/n0)_u^-1 + (c/n0)_d^-1 + (c/n0)_i^-1 + (c/n0)_p^-1
   - Annex 2, Table AN2-3d: transponder noise-density example
+  - Appendix 3.2, section AP3.2-3.2: Reed-Solomon code: k = n - 2t, d = n - k + 1 = 2t + 1, symbol errors independent and equally likely
 - Notes: The Handbook prints no conversion from an IM power to C/N0; it is derived (derivations.md#intermod-cn0).
-- Rows: `intermodCarrierToNoiseDensityDbHz`
+- Rows: `intermodCarrierToNoiseDensityDbHz`, `reedSolomonCorrectableSymbols`, `reedSolomonBlockFailureProbability`, `reedSolomonSymbolErrorForBlockFailure`
 
 ## itu-r-p525-4
 
@@ -259,7 +260,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (catalogue-entry)
 - Locations used:
   - section 1.2.1, eq. (2) and text beneath: external noise factor, T0 = 290 K, available noise power kTb, noise figure and temperature relations
-- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`
+  - section 1.2.1 eq. (2): pn = fa k T0 b: noise power from an equivalent temperature in a bandwidth (read in P.372-18, equation numbering identical)
+- Rows: `REFERENCE_TEMPERATURE_K`, `butterworthFilteredNoisePowerW`, `cascadeNoise`, `noiseDensityDbwPerHz`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `systemNoiseTemperatureK`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `interferenceNoiseTemperatureK`, `deltaTOverT`
 
 ## itu-r-p453-14
 
@@ -359,8 +361,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4-3, pp. 4-3.3 to 4-3.4, eq. [9], [11]: free-space loss
   - p. 5-2.4, p. 5-7.3: -204 dBW = -174 dBm; mixer difference frequency IF = |RF - LO|
   - section 2-6: Doppler forms
+  - section 4-7, eq. [5] and the Saturated J/S (Monostatic) example; section 4-8: self-screening jammer to signal ratio and burn-through range
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
 
 ## keysight-an150
 
@@ -804,4 +807,93 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 2 sections on the RLGC model, skin depth and the coaxial line: structure of the lossy-line model (series R and L, shunt G and C, loss tangent, skin effect)
 - Notes: The library text extract carries no readable equations, so the formulas are derived in docs/validation/derivations.md#coax-attenuation; this entry backs the model structure only.
 - Rows: `coaxialLineAttenuation`, `scaleLineLossDb`
+
+## steer-rf-i-radio-systems
+
+- Title: Microwave and RF Design I: Radio Systems
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_I_-_Radio_Systems_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.5 Antenna Parameters, subsection Effective Aperture Size: effective aperture A_e = G lambda^2 / (4 pi); received power is the power density times A_e; isotropic G = 1
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `isotropicApertureDbM2`, `fluxDensityToIsotropicPowerDbw`, `isotropicPowerToFluxDensityDbwPerM2`
+
+## steer-rf-ii-transmission-lines
+
+- Title: Microwave and RF Design II: Transmission Lines
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_II_-_Transmission_Lines_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - sections 2.3.1 and 2.3.5: reflection coefficient Gamma = (ZL - Z0)/(ZL + Z0); VSWR = (1 + |Gamma|)/(1 - |Gamma|)
+  - sections 2.5.1, 2.5.3 and 2.5.5: input reflection coefficient and input impedance of a lossy line; power flow on a terminated lossy line
+  - section 2.6.1: power flow, return loss
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`, `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`
+
+## steer-rf-iii-networks
+
+- Title: Microwave and RF Design III: Networks
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_III_-_Networks_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 2.4.6 Passivity in Terms of Scattering Parameters: a lossless network has a unitary scattering matrix
+  - section 5.5.2 Attenuators: resistor values of matched T and Pi attenuator pads
+  - section 5.11.1 Wilkinson Combiner and Divider: two-way power divider, 3 dB per output
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
+
+## steer-rf-iv-modules
+
+- Title: Microwave and RF Design IV: Modules
+- Type: book
+- Authors: Michael Steer
+- Edition or revision: 3rd edition (LibreTexts compilation)
+- Year: 2019
+- URL: https://eng.libretexts.org/Bookshelves/Electrical_Engineering/Electronics/Microwave_and_RF_Design_IV%3A_Modules_(Steer)
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 4.3 Noise Characterization, subsection Noise in a Cascaded System: Friis's formula for the noise factor of a cascade
+  - section 4.5 Nonlinear Distortion: third-order intercept point, 1 dB compression point
+- Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
+- Rows: `cascadeNoiseFigureDb`, `cubicIp3AboveCompressionInputDb`, `cubicIp3AboveCompressionOutputDb`
+
+## gallager-6-450-ch7
+
+- Title: Principles of Digital Communication, chapter 7 (Random processes and noise)
+- Type: book
+- Authors: Robert G. Gallager
+- Edition or revision: MIT 6.450 course manuscript, Fall 2006
+- Year: 2006
+- URL: https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/49163236e20779bae41639ff9dec1ac4_book_7.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 7.7 eq. (7.65) and section 7.9 eq. (7.79): white Gaussian noise of density N0/2 gives each real coordinate variance N0/2; QAM signal to noise ratio Es/N0
+- Notes: Read from the HQ library copy (hq/references/rf).
+- Rows: `constellationNoiseSigmaPerAxis`, `constellationNoiseSigmaPerAxisFromDb`
+
+## fixsen-2009-cmb
+
+- Title: The Temperature of the Cosmic Microwave Background
+- Type: journal-article
+- Authors: D. J. Fixsen
+- Edition or revision: The Astrophysical Journal 707 (2009) 916-920
+- Year: 2009
+- URL: https://arxiv.org/abs/0911.1955
+- Retrieved: 2026-12-16 (catalogue-entry)
+- Locations used:
+  - abstract: T_CMB = 2.72548 +/- 0.00057 K from the review of literature measurements
+- Notes: Only the abstract page was read; the full paper is not in the HQ library.
+- Rows: `CMB_TEMPERATURE_K`
 
