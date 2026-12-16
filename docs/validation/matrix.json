@@ -16263,16 +16263,224 @@
       "limitations": []
     },
     {
+      "id": "aboveMufLossDbP533",
+      "kind": "export",
+      "export": "aboveMufLossDbP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Above-the-MUF loss L_m of an E or F2 mode",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(24), (25), (26)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "matches the 40-digit transcription (82 cases: below, at, above the MUF, uncapped and at the printed caps)",
+          "describe": [
+            "ITU-R P.533-14 above-the-MUF loss (equations 24 to 26)"
+          ],
+          "class": "analytical",
+          "origin": "Equations typed from the rendered Recommendation (printed p. 12) and evaluated at 40 digits in validation/reference/p533-hf-loss.py (mpmath, no rftk import, no ITU reference code).",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "hand values: f = 1.5 f_b gives 130 x 0.25 = 32.5 dB (E) and 36 x sqrt(0.5) dB (F2); f = f_b gives 0",
+          "describe": [
+            "ITU-R P.533-14 above-the-MUF loss (equations 24 to 26)"
+          ],
+          "class": "published",
+          "origin": "Hand values from the printed equations.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "caps at 81 dB (E) and 62 dB (F2)",
+          "describe": [
+            "ITU-R P.533-14 above-the-MUF loss (equations 24 to 26)"
+          ],
+          "class": "published",
+          "origin": "Printed caps.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-12 (exactly 0 for f <= f_b)",
+        "justification": "A power or square root and one multiplication in double precision against a 40-digit evaluation of an independently typed script; the bound is a few thousand ulps."
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, f_b > 0, mode E or F2",
+      "testedDomain": "f/f_b 0.3 to 12, f_b 2 to 25 MHz, both modes, both caps exercised",
+      "limitations": [
+        "The basic MUF f_b of the mode is the caller's (f2BasicMufP533, higherOrderF2BasicMufControlPointsP533, eLayerBasicMufMHzP533); equation 24 (L_m = 0 for f <= f_b) applies to every mode and is the same branch.",
+        "The SG3 reference code follows P.533-12 and was not used as an oracle."
+      ]
+    },
+    {
+      "id": "groundReflectionLossDbP533",
+      "kind": "export",
+      "export": "groundReflectionLossDbP533",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Summed ground-reflection loss L_g of an n-hop mode",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(27)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "L_g = 2 (n - 1) dB for 1 to 12 hops",
+          "describe": [
+            "ITU-R P.533-14 ground-reflection loss (equation 27)"
+          ],
+          "class": "published",
+          "origin": "Printed linear formula evaluated for n = 1 to 12 in the reference script.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "integer arithmetic on a small linear expression"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "n integer >= 1",
+      "testedDomain": "n 1 to 12",
+      "limitations": [
+        "The hop count is the caller's.",
+        "The SG3 reference code follows P.533-12 and was not used as an oracle."
+      ]
+    },
+    {
+      "id": "P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB",
+      "kind": "export",
+      "export": "P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on the E-mode above-the-MUF loss",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(25): \"or 81 dB whichever is the smaller\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "caps at 81 dB (E) and 62 dB (F2)",
+          "describe": [
+            "ITU-R P.533-14 above-the-MUF loss (equations 24 to 26)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "81",
+      "limitations": []
+    },
+    {
+      "id": "P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB",
+      "kind": "export",
+      "export": "P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB",
+      "module": "src/propagation/hf-skywave-higher.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Upper limit on the F2-mode above-the-MUF loss",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(26): \"or 62 dB whichever is the smaller\"",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-loss.test.ts",
+          "testName": "caps at 81 dB (E) and 62 dB (F2)",
+          "describe": [
+            "ITU-R P.533-14 above-the-MUF loss (equations 24 to 26)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "62",
+      "limitations": []
+    },
+    {
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "Remaining analytical HF pieces: above-the-MUF and ground-reflection losses (equations 24 to 27), field-strength assembly",
+      "quantity": "P.533-14 sky-wave field-strength assembly: E_w and L_b (equations 17, 18 and 28) with L_h (Table 2) and L_z",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.533-14",
         "revision": "P.533-14",
-        "section": "5.2.2",
-        "equation": ""
+        "section": "5.2",
+        "equation": "17, 18, 28"
       },
       "status": "Missing",
       "evidence": [],
@@ -16281,15 +16489,15 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Done: F2 mirror height (equations 14 to 16, Verified), absorption loss (20, 21, 23, Verified; chart inputs are the caller's), higher-order mode scaling (7, 8, Verified 2026-12-16 with the owner interpretation).",
-        "Not done: equations 24 to 27 (above-the-MUF loss, ground-reflection loss) are closed form and were outside this batch.",
+        "Done: F2 mirror height (14 to 16), absorption (20, 21, 23), higher-order scaling (7, 8), above-the-MUF loss (24 to 26) and ground-reflection loss (27), all Verified.",
+        "Not done: the field-strength assembly that combines them, E_w and L_b (equations 17, 18 and 28). It needs the L_h values of Table 2 and L_z = 8.72 dB as parameters or tables.",
         "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf (continued); P.368 ground wave: Excluded (GRWAVE numerical method), owner decision",
+      "proposal": "propagation/hf field-strength assembly; L_h and L_z as caller parameters or printed tables",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
