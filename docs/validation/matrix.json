@@ -13848,7 +13848,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Occupied bandwidth by percentage, ACPR and noise addition are implemented. The x dB bandwidth variant remains; the noise-marker +1.05 dB envelope correction is covered by detectorNoiseBiasDb."
+        "Occupied bandwidth by percentage, ACPR and noise addition are implemented. The x dB bandwidth variant remains; the noise-marker +1.05 dB envelope correction is covered by detectorNoiseBiasDb.",
+        "Deferred, sources missing: Keysight AN 150 (5952-0292) has no readable local copy (the library lists it as a URL with AI processing excluded), and ITU-R SM.328 and SM.1541 (x dB bandwidth definitions) are not in the library. The definition of a multi-peaked spectrum's x dB width (outermost or first crossing) is also unspecified without them."
       ],
       "deps": [],
       "auditRows": [
@@ -13881,7 +13882,8 @@
         "justification": "n/a"
       },
       "gaps": [
-        "RBW shape, selectivity and sweep time are implemented (rbwSkirtAttenuationDb, rbwSelectivityRatio, sweepTimeS). Video averaging statistics and the preamp system NF remain; AN 150 gives the NF relations in chapter 5."
+        "RBW shape, selectivity and sweep time are implemented (rbwSkirtAttenuationDb, rbwSelectivityRatio, sweepTimeS). Video averaging statistics and the preamp system NF remain; AN 150 gives the NF relations in chapter 5.",
+        "Deferred, sources missing: Keysight AN 150 (5952-0292) chapter 2 (video averaging) and chapter 5 (preamplifier, noise marker) has no readable local copy (the library lists it as a URL with AI processing excluded). The preamp system noise figure NF_pre + (F_SA - 1) / G is the Friis cascade already covered by cascadeNoiseFigureDb; a separate function is not proposed."
       ],
       "deps": [],
       "auditRows": [
