@@ -483,16 +483,18 @@ describe('validation gate', () => {
   });
 
   describe('Excluded status', () => {
-    const ex = (over: Partial<MatrixRow> = {}): MatrixRow =>
-      row({
-        id: 'X-1',
-        kind: 'missing',
-        export: undefined,
-        status: 'Excluded',
-        exclusionReason: 'needs a full simulation',
-        ownerDecisionDate: '2026-12-16',
-        ...over,
-      });
+    /** A kind "missing" row: no export, optional fields removed when passed as null. */
+    const missing = (over: Partial<MatrixRow> & { id: string }, drop: (keyof MatrixRow)[] = []): MatrixRow => {
+      const r = row({ ...over, kind: 'missing' });
+      delete r.export;
+      for (const k of drop) delete r[k];
+      return r;
+    };
+    const ex = (over: Partial<MatrixRow> = {}, drop: (keyof MatrixRow)[] = []): MatrixRow =>
+      missing(
+        { id: 'X-1', status: 'Excluded', exclusionReason: 'needs a full simulation', ownerDecisionDate: '2026-12-16', ...over },
+        drop,
+      );
     const run = (rows: MatrixRow[]) => checkMatrix({ root: fixture([...rows, row({ id: 'A' }), row({ id: 'fa' }), row({ id: 'fb' })]) });
 
     it('accepts an Excluded row with reason and decision date', () => {
@@ -500,14 +502,16 @@ describe('validation gate', () => {
     });
     it('requires a reason and a dated owner decision', () => {
       expect(has(run([ex({ exclusionReason: ' ' })]), 'X-1', 'exclusionReason')).toBe(true);
-      expect(has(run([ex({ ownerDecisionDate: undefined })]), 'X-1', 'ownerDecisionDate')).toBe(true);
+      expect(has(run([ex({}, ['ownerDecisionDate'])]), 'X-1', 'ownerDecisionDate')).toBe(true);
       expect(has(run([ex({ ownerDecisionDate: '16 Dec' })]), 'X-1', 'ownerDecisionDate')).toBe(true);
     });
     it('forbids an export on an Excluded row', () => {
-      expect(has(run([ex({ kind: 'export', export: 'fc' })]), 'X-1', 'Excluded')).toBe(true);
+      expect(
+        has(run([row({ id: 'X-1', status: 'Excluded', exclusionReason: 'r', ownerDecisionDate: '2026-12-16' })]), 'X-1', 'Excluded'),
+      ).toBe(true);
     });
     it('forbids the exclusion fields on other statuses', () => {
-      const errors = run([row({ id: 'M-1', kind: 'missing', export: undefined, status: 'Missing', exclusionReason: 'x' })]);
+      const errors = run([missing({ id: 'M-1', status: 'Missing', exclusionReason: 'x' })]);
       expect(has(errors, 'M-1', 'only allowed on Excluded')).toBe(true);
     });
     it('reports Excluded as its own count, never as Verified', () => {
