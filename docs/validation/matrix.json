@@ -12958,7 +12958,7 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Band-pass group delay and phase; other families (Chebyshev, elliptic), band-stop transform, finite-Q LC",
+      "quantity": "Other families (Chebyshev, elliptic), exact band-stop transform, LC filters with finite Q",
       "units": null,
       "source": {
         "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis",
@@ -12973,13 +12973,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "The exact low-pass to band-pass amplitude response is implemented; phase, group delay and other families remain."
+        "Band-pass Butterworth phase and group delay are implemented (butterworthBandpassPhaseRad, butterworthBandpassGroupDelayS). The other families and the finite-Q LC case remain."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "[not exported] Phase and group delay of the band-pass, other families (Chebyshev, elliptic), exact band-stop transformation, LC with finite Q",
+      "proposal": "Chebyshev, elliptic, exact band-stop transformation, LC with finite Q",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -12991,7 +12991,7 @@
       "id": "SA-CHPWR-01-MISSING-8",
       "kind": "missing",
       "area": "instruments",
-      "quantity": "OBW, ACPR, signal-plus-noise reading corrections",
+      "quantity": "x dB (for example -26 dB) occupied bandwidth",
       "units": null,
       "source": {
         "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 5; ITU-R SM.328 / SM.1541 for OBW definitions",
@@ -13006,13 +13006,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Add integrated-power based OBW and ACPR if a consuming simulator computes them (inventory SA-CHPWR-01 lists them as in SR)."
+        "Occupied bandwidth by percentage, ACPR and noise addition are implemented. The x dB bandwidth variant remains; the noise-marker +1.05 dB envelope correction is covered by detectorNoiseBiasDb."
       ],
       "deps": [],
       "auditRows": [
         "SA-CHPWR-01"
       ],
-      "proposal": "[not exported] Occupied bandwidth (99 percent / -26 dB), ACPR, noise-marker normalisation correction (+1.05 dB envelope), signal-to-noise correction for noise adding to a signal on an analyzer",
+      "proposal": "x dB bandwidth",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -13024,7 +13024,7 @@
       "id": "SA-RBW-01-MISSING-7",
       "kind": "missing",
       "area": "instruments",
-      "quantity": "RBW filter shape alpha = 2.12, sweep time ST = k Span / RBW^2, VBW/RBW video averaging, preamp system NF",
+      "quantity": "Preamp system noise figure and VBW video-averaging statistics of a swept analyzer",
       "units": null,
       "source": {
         "publication": "Keysight AN 150 Spectrum Analysis Basics (5952-0292, Feb 2026 print) ch. 2 (selectivity, H(f) = -3.01 (2f/RBW)^alpha dB), ch. 2 sweep time, ch. 5 preamplifier",
@@ -13039,152 +13039,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Add near-Gaussian response parametrised by alpha and sweep-time relation if a consuming simulator simulates a swept analyzer."
+        "RBW shape, selectivity and sweep time are implemented (rbwSkirtAttenuationDb, rbwSelectivityRatio, sweepTimeS). Video averaging statistics and the preamp system NF remain; AN 150 gives the NF relations in chapter 5."
       ],
       "deps": [],
       "auditRows": [
         "SA-RBW-01"
       ],
-      "proposal": "[not exported] Near-Gaussian RBW (alpha = 2.12), RBW selectivity (60 dB/3 dB), sweep-time limit, VBW",
+      "proposal": "VBW video averaging, preamp system NF",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
         "a consuming simulator spectrum analyzer behaviour (trace rendering, sweep time display) is simulation policy; only the RBW shape and statistics are rftk math."
-      ],
-      "defects": []
-    },
-    {
-      "id": "SR-SA-GAUSS-01",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "Gaussian RBW response of a CW line and of a band-limited modulated carrier",
-      "units": null,
-      "source": {
-        "publication": "Keysight Application Note 150 (RBW shape, ENBW = 1.0645 RBW is in rftk); Gaussian filter integral over a rectangular band via normal CDF",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add the modulated-band reading with analytic cases (limit RBW << band and RBW >> band)."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SR-SA-GAUSS-01"
-      ],
-      "proposal": "instruments/spectrum-analyzer",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "CW case and noise ENBW are in rftk; the modulated-carrier case is not. sigma = RBW/(2 sqrt(2 ln 2)) is the -3 dB width conversion (correct)."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "SR-SA-PN-01",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "SSB phase noise skirt: flat to 10 kHz, -20 dB/decade, read in RBW ENBW",
-      "units": null,
-      "source": {
-        "publication": "IEEE Std 1139-2008; Leeson 1966",
-        "revision": "IEEE Std 1139-2008",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add SSB phase-noise-in-bandwidth integration; corner 10 kHz is policy."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SR-SA-PN-01"
-      ],
-      "proposal": "oscillator",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "The skirt shape is a two-segment simplification, drawn only for an unlocked LO."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "SR-SA-SWEEP-01",
-      "kind": "missing",
-      "area": "instruments",
-      "quantity": "Analyzer acquisition or sweep time",
-      "units": null,
-      "source": {
-        "publication": "Keysight AN 150 (T_sweep ~ k span / RBW^2, k about 2 to 3 for Gaussian filters)",
-        "revision": "AN 150",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add sweep-time function with citation; constants 2.5 and 1-3-10 sequence are instrument policy."
-      ],
-      "deps": [],
-      "auditRows": [
-        "SR-SA-SWEEP-01"
-      ],
-      "proposal": "instruments/spectrum-analyzer",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "k = 2.5 sits inside the usual 2-3 range; no source is cited in SR."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
-      "id": "DOP-REL-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Relativistic and two-way Doppler, rate of change",
-      "units": null,
-      "source": {
-        "publication": "TP 8347 Section 2-6 two-way forms (fD = 2 V f/c); relativistic exact form.",
-        "revision": "",
-        "section": "Section 2-6",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Optional; relativistic error is 1.7e-5 at 10 km/s."
-      ],
-      "deps": [],
-      "auditRows": [
-        "DOP-REL-01"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
       "defects": []
     },
@@ -13325,43 +13190,10 @@
       "consumerRequested": true
     },
     {
-      "id": "XPDR-NOISE-01",
-      "kind": "missing",
-      "area": "link",
-      "quantity": "Uplink noise density referred to the isotropic plane, N0 = k/(G/T); saturation flux density to EIRP chain",
-      "units": null,
-      "source": {
-        "publication": "Inventory XPDR-NOISE-01, XPDR-EXT-01.",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Link-budget helpers that a consuming simulator computes itself."
-      ],
-      "deps": [],
-      "auditRows": [
-        "XPDR-NOISE-01"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
-      ],
-      "defects": []
-    },
-    {
       "id": "XPDR-OP-01",
       "kind": "missing",
       "area": "link",
-      "quantity": "Multi-carrier operating point: power sharing, IBO/OBO, C/IM, C/N0 combine",
+      "quantity": "Output power share of carriers of unequal input power in a saturating transponder amplifier",
       "units": null,
       "source": {
         "publication": "Maral & Bousquet transponder chapter; Saleh 1981 (rftk amplifier)",
@@ -13376,13 +13208,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Add the multi-carrier share rule (output share = input power share) and IM density spreading to rftk with a cited source; ALC mode is equipment policy."
+        "Equal and unequal carrier levels by flux or EIRP bookkeeping (transponderEqualCarrierLevelDb, transponderCarrierLevelDb) and IM spreading exist. The output share of unequal carriers is ambiguous (proportional to input power versus small-signal suppression by the stronger carrier); options listed in the result file, no choice made."
       ],
       "deps": [],
       "auditRows": [
         "XPDR-OP-01"
       ],
-      "proposal": "link/transponder (multi-carrier)",
+      "proposal": "output share under saturation",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -13392,44 +13224,10 @@
       "consumerRequested": true
     },
     {
-      "id": "MIX-IMAGE-01",
-      "kind": "missing",
-      "area": "mixers",
-      "quantity": "Mixer spurious products and image rejection",
-      "units": null,
-      "source": {
-        "publication": "Pozar sec 7 (mixer spurs m LO +/- n RF); Maas, Microwave Mixers",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add spur-chart calculator and image rejection."
-      ],
-      "deps": [],
-      "auditRows": [
-        "MIX-IMAGE-01"
-      ],
-      "proposal": "mixers",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Image and sideband parts of the inventory row are stale."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "MIX-SPUR-01",
       "kind": "missing",
       "area": "mixers",
-      "quantity": "Mixer spur table m LO +- n RF, image rejection and conversion loss",
+      "quantity": "Spur levels (rejection tables) and conversion loss of a given mixer",
       "units": null,
       "source": {
         "publication": "Inventory MIX-IMAGE-01; TP 8347 Table 1 gives rule-of-thumb spur suppression.",
@@ -13444,13 +13242,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. Out of ideal-multiplier scope today."
+        "Spur frequencies and image rejection are implemented (mixerSpurTable, imageRejectionRatioDb). Levels and conversion loss are mixer properties from a data sheet; NAWCWD TP 8347 Table 1 is qualitative only, so a chart source is needed (Maas, Nonlinear Microwave and RF Circuits, or Pozar mixer chapter; not in the library)."
       ],
       "deps": [],
       "auditRows": [
         "MIX-SPUR-01"
       ],
-      "proposal": "(absent from the audited files)",
+      "proposal": "spur level chart, conversion loss",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -13462,7 +13260,7 @@
       "id": "MODEM-FM-01",
       "kind": "missing",
       "area": "modem",
-      "quantity": "Analog FM threshold, improvement, SSB/AM demodulation",
+      "quantity": "Single-tone FM demodulator improvement above threshold and AM and SSB demodulator output SNR",
       "units": null,
       "source": {
         "publication": "Taub & Schilling; Couch (FM threshold, Carson bandwidth, improvement 3 beta^2 (beta + 1))",
@@ -13477,13 +13275,13 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Implement FM/AM/SSB output SNR vs input C/N with analytic tests."
+        "FDM-FM S/N, Carson bandwidth, loading, peak deviation and the threshold are implemented. The single-tone 3 beta^2 (beta + 1) improvement and AM/SSB output SNR need a source not in the library (Taub and Schilling, or Couch)."
       ],
       "deps": [],
       "auditRows": [
         "MODEM-FM-01"
       ],
-      "proposal": "modem/analog",
+      "proposal": "FM tone improvement, AM and SSB demodulation",
       "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
       "testedDomain": "no (not in rftk)",
       "limitations": [
@@ -13522,39 +13320,6 @@
       "testedDomain": "",
       "limitations": [
         "a consuming simulator MODEM-BER-01 uses an 8PSK/16QAM approximation; mapping DVB-S2 16APSK to 16QAM is not source-backed."
-      ],
-      "defects": []
-    },
-    {
-      "id": "RFTK-MODEM-MODCOD-01-MISSING-1",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "Spectral efficiency per symbol rate for each MODCOD (normal FECFRAME, no pilots) and the pilot (+2.4 percent) variant",
-      "units": null,
-      "source": {
-        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11) Table 13 column \"Spectral efficiency\" and section 5.5 (pilot insertion)",
-        "revision": "EN 302 307-1 V1.4.1",
-        "section": "Table 13",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Add the 28 eta_tot values from Table 13 (parsed from the PDF) and use them for Es/N0 <-> Eb/N0 and information rate."
-      ],
-      "deps": [],
-      "auditRows": [
-        "RFTK-MODEM-MODCOD-01"
-      ],
-      "proposal": "[not exported] DVB-S2 spectral efficiency eta_tot, pilots, frame overhead",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "Table 13 note: Eb/N0 = Es/N0 - 10 log10(eta_tot). rftk uses bits x code rate (ebN0DbFromEsN0Db) which ignores frame overhead. Difference I computed from the PDF: QPSK 1/2 eta_tot 0.988858 vs 1.0 (0.049 dB); QPSK 9/10 1.788612 vs 1.8 (0.027 dB); 32APSK 9/10 4.453027 vs 4.5 (0.046 dB); 8PSK 3/4 2.228124 vs 2.25 (0.042 dB)."
       ],
       "defects": []
     },
@@ -13654,39 +13419,6 @@
       "testedDomain": "",
       "limitations": [
         "rftk accepts roll-off 0 to 1."
-      ],
-      "defects": []
-    },
-    {
-      "id": "LO-PN-03",
-      "kind": "missing",
-      "area": "oscillator",
-      "quantity": "Multi-segment/measured phase-noise profile integration; phase noise to EVM/SNR beyond small-angle",
-      "units": null,
-      "source": {
-        "publication": "Only the plateau + 1/f^2 profile exists.",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Implement in rftk with a source, domain, validation fixture and accuracy-report entry. IEEE 1139."
-      ],
-      "deps": [],
-      "auditRows": [
-        "LO-PN-03"
-      ],
-      "proposal": "(absent from the audited files)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "I searched the audited files and grepped rftk src for related names; other rftk modules (propagation, modem, filters, instruments) were not audited in this pass, so a partial implementation may exist there."
       ],
       "defects": []
     },
@@ -14240,6 +13972,1766 @@
         "Thresholds hold for the 1 to 70 GHz and 70 to 86 GHz ranges alike; the band moves only the 48 and 120 degree edges, which the diagnostic does not use.",
         "The D/lambda > 100 plateau flag is set only when Gmax - G1 < 3 dB; the G1 plateau at larger Gmax - G1 is the published design.",
         "Draft upstream report: docs/validation/upstream/itu-r-f1245-3-discrepancy.md (not submitted)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rbwSkirtAttenuationDb",
+      "kind": "export",
+      "export": "rbwSkirtAttenuationDb",
+      "module": "src/instruments/analyzer-response.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Attenuation of a near-Gaussian RBW filter at an offset, 10 log10(2) (2|f|/RBW)^alpha",
+      "units": "dB",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 3, digital filters (near-Gaussian selectivity model)",
+        "equation": null,
+        "sourceException": "AN 150 prints H(f) = -3.01 dB x (f / (RBW/2))^alpha in the text and as a worked example without an equation number.",
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "rbwSkirtAttenuationDb matches 10 log10(2) (2 |f| / RBW)^alpha from the reference script",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk: 10 log10(2) (2|f|/RBW)^alpha for six offsets, RBWs and alpha values",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "a 3 kHz near-Gaussian RBW filter is 24.1 dB down at 4 kHz offset, the printed AN 150 example",
+          "class": "published",
+          "origin": "AN 150 chapter 3 worked example: 3 kHz filter, 4 kHz offset, 24.1 dB (alpha 2.12), entered as printed",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "the RBW filter is 3.0103 dB down at half the RBW for any alpha",
+          "class": "analytical",
+          "origin": "definition of the RBW as the half-power width: 10 log10(2) at half the RBW for every alpha",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the script; 0.05 dB against the printed 24.1 dB",
+        "justification": "one power and one multiplication, a few ulp; the print has three significant digits and uses 3.01 for 3.0103 dB"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "rbwHz > 0, alpha > 0, offset finite; the power law is a skirt model, not an instrument.",
+      "testedDomain": "RBW 1 kHz to 10 kHz, offsets 0 to 30 kHz, alpha 2, 2.12 and 3.3",
+      "limitations": [
+        "The power-law skirt is the AN 150 near-Gaussian model; it is not claimed for the far stop band of a particular analyzer.",
+        "alpha is a caller parameter (2 Gaussian, 2.12 for the Keysight filters of the note)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rbwSelectivityRatio",
+      "kind": "export",
+      "export": "rbwSelectivityRatio",
+      "module": "src/instruments/analyzer-response.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ratio of the bandwidth at a given attenuation to the 3 dB RBW, (att / 10 log10 2)^(1/alpha)",
+      "units": null,
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 3, digital filters (near-Gaussian selectivity model)",
+        "equation": null,
+        "sourceException": "AN 150 prints H(f) = -3.01 dB x (f / (RBW/2))^alpha in the text and as a worked example without an equation number.",
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "rbwSelectivityRatio matches the reference ratio and gives 4.1 for 60 dB at alpha = 2.12 as printed",
+          "class": "published",
+          "origin": "AN 150 chapter 3: 4.1:1 for 60 dB at alpha 2.12 as printed; validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the script; 0.05 against the printed 4.1",
+        "justification": "a division and a power; the print has two significant digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "attenuation > 3.0103 dB, alpha > 0",
+      "testedDomain": "20 to 60 dB, alpha 2 to 2.5",
+      "limitations": [
+        "Same near-Gaussian model as rbwSkirtAttenuationDb."
+      ],
+      "defects": []
+    },
+    {
+      "id": "sweepTimeS",
+      "kind": "export",
+      "export": "sweepTimeS",
+      "module": "src/instruments/analyzer-response.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Calibrated sweep time k Span / RBW^2, or k Span / (RBW VBW) for VBW < RBW",
+      "units": "s",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 2, sweep time",
+        "equation": null,
+        "sourceException": "AN 150 prints ST = k Span / RBW^2 (k in the 2 to 3 range) and the VBW form as an approximation, unnumbered.",
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "sweepTimeS equals k span / RBW^2, or k span / (RBW VBW) for VBW below RBW, as in the reference",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk; five span, RBW, k and VBW combinations",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "one division chain, a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SR-SA-SWEEP-01",
+        "SA-RBW-01"
+      ],
+      "mathematicalDomain": "span >= 0, RBW > 0, k > 0, VBW > 0",
+      "testedDomain": "span 1 MHz to 2 GHz, RBW 3 kHz to 1 MHz, k 2 to 3, VBW 300 Hz to 1 MHz",
+      "limitations": [
+        "k is a caller parameter (the note gives the 2 to 3 range; 2.5 is an application choice, not a library value).",
+        "The VBW form is the approximation the note gives; instrument-specific sweep limits are not modelled."
+      ],
+      "defects": []
+    },
+    {
+      "id": "rbwForSweepTimeHz",
+      "kind": "export",
+      "export": "rbwForSweepTimeHz",
+      "module": "src/instruments/analyzer-response.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "RBW that fits a span in a given sweep time, sqrt(k Span / ST)",
+      "units": "Hz",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 2, sweep time",
+        "equation": null,
+        "sourceException": "AN 150 prints ST = k Span / RBW^2 (k in the 2 to 3 range) and the VBW form as an approximation, unnumbered.",
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "rbwForSweepTimeHz inverts sweepTimeS",
+          "class": "analytical",
+          "origin": "hand value: span 1 GHz, k = 2.5, sweep 0.25 s gives 100 kHz exactly",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: RBW shape and sweep time (Keysight AN 150 chapters 2 and 3)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a square root of a ratio"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SR-SA-SWEEP-01"
+      ],
+      "mathematicalDomain": "span, ST, k > 0",
+      "testedDomain": "span 1 GHz, k 2.5, ST 0.25 s",
+      "limitations": [
+        "Inverse of the VBW >= RBW form only."
+      ],
+      "defects": []
+    },
+    {
+      "id": "traceOccupiedBandwidthHz",
+      "kind": "export",
+      "export": "traceOccupiedBandwidthHz",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Occupied bandwidth of a trace: width excluding (100 - q)/2 percent of the power at each end",
+      "units": "Hz",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 6, adjacent channel power; chapter 5, noise addition",
+        "equation": null,
+        "sourceException": "The ITU-R occupied-bandwidth definition (SM.328) is not in the rftk source library; the definition used is stated in the derivation and the 99 percent figure is the caller percentage.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#channel-measurements",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "traceOccupiedBandwidthHz of a flat trace is 99 percent of its span",
+          "class": "analytical",
+          "origin": "flat trace: 99 percent of the span, exact",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "traceOccupiedBandwidthHz of a Gaussian trace matches numpy.interp on the cumulative power, and the normal quantile to the bin resolution",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk: numpy.interp on the cumulative bin power, and scipy.stats.norm.ppf for the continuum width",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "traceOccupiedBandwidthHz with 99 percent of the power in one bin returns the interpolated width",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk: one bin holding 99 percent of the power",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 flat and one-bin; 1e-9 against the numpy cumulative; 2.5e-5 against the continuum normal quantile",
+        "justification": "the 2.5e-5 is the bin discretisation (0.01 sigma bins, uniform power inside a bin); the 6 sigma truncation is 1e-9 of the power"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "0 < percent < 100, spacing > 0, trace non-empty, true power readings",
+      "testedDomain": "99 and 90 percent; flat 200 bins, Gaussian 1200 bins, one-bin trace",
+      "limitations": [
+        "Uniform power inside a bin; the width resolution is the bin spacing.",
+        "The -26 dB (x dB) bandwidth variant is not implemented."
+      ],
+      "defects": []
+    },
+    {
+      "id": "adjacentChannelPowerRatioDb",
+      "kind": "export",
+      "export": "adjacentChannelPowerRatioDb",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Adjacent-channel power ratio: adjacent channel power minus main channel power from trace bins",
+      "units": "dB",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 6, adjacent channel power measurements",
+        "equation": null,
+        "sourceException": "AN 150 defines ACP/ACPR in words (relative difference between main and adjacent channel power); no equation number.",
+        "sourceClass": "published-definition",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "adjacentChannelPowerRatioDb equals the numpy channel-power difference (exactly -15 dB for a 15 dB step)",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk: channel power sums in numpy, 15 dB step",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "adjacentChannelPowerRatioDb counts a bin on the lower channel edge and not one on the upper edge",
+          "class": "analytical",
+          "origin": "flat trace: 20 bins against 10 bins is exactly 10 log10(2); lower edge included, upper edge excluded",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB (step), 1e-12 dB (flat)",
+        "justification": "sums of 20 linear values and a logarithm"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "bandwidths > 0, each channel contains at least one bin",
+      "testedDomain": "trace 0 to 200 kHz at 1 kHz bins, channels 20 kHz wide",
+      "limitations": [
+        "The channel bins are selected by bin centre; bin-edge fractions are not interpolated.",
+        "Reads the trace as power (not log-detected noise) per channelPowerDbm."
+      ],
+      "defects": []
+    },
+    {
+      "id": "signalPlusNoiseReadingDbm",
+      "kind": "export",
+      "export": "signalPlusNoiseReadingDbm",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reading of a signal with independent noise added, 10 log10(10^(S/10) + 10^(N/10))",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 6, adjacent channel power; chapter 5, noise addition",
+        "equation": null,
+        "sourceException": "AN 150 says the input and internal noise add to raise the displayed noise by 3 dB; the linear power addition is derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#channel-measurements",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "signalPlusNoiseReadingDbm and signalPowerFromReadingDbm match the reference and a signal at the noise level reads 3 dB high",
+          "class": "published",
+          "origin": "AN 150 chapter 5: equal signal and noise read 3 dB high (print), 10 log10(2) exact; validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 dB against the script; 0.05 dB against the printed 3 dB",
+        "justification": "two powers of ten and a logarithm; the print rounds 3.0103 to 3"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "finite dBm values",
+      "testedDomain": "S and N from -100 to -60 dBm",
+      "limitations": [
+        "Independent, additive powers; correlated signals are not modelled."
+      ],
+      "defects": []
+    },
+    {
+      "id": "signalPowerFromReadingDbm",
+      "kind": "export",
+      "export": "signalPowerFromReadingDbm",
+      "module": "src/instruments/channel-measurements.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Signal power with noise subtracted from a reading, 10 log10(10^(R/10) - 10^(N/10))",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics",
+        "revision": "5952-0292 (15 Feb 2015 print read; bibliography lists the 2026 print)",
+        "section": "Chapter 6, adjacent channel power; chapter 5, noise addition",
+        "equation": null,
+        "sourceException": "AN 150 says the input and internal noise add to raise the displayed noise by 3 dB; the linear power addition is derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#channel-measurements",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-instruments.test.ts",
+          "testName": "signalPlusNoiseReadingDbm and signalPowerFromReadingDbm match the reference and a signal at the noise level reads 3 dB high",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (NumPy 2.2.6, SciPy 1.15.1, mpmath 1.3.0), written from the source text and not from rftk: round trip of the script readings back to the signal level",
+          "independent": true,
+          "describe": [
+            "Matrix E instruments: channel measurements (definition and numpy/scipy references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "the subtraction loses digits only when the reading is within 1e-6 of the noise"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SA-CHPWR-01"
+      ],
+      "mathematicalDomain": "reading > noise",
+      "testedDomain": "reading 0 to 15 dB above noise",
+      "limitations": [
+        "Cancellation near R = N inflates the error; the call throws at R <= N."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseProfileLevelDbcHz",
+      "kind": "export",
+      "export": "phaseNoiseProfileLevelDbcHz",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "L(f) from a tabulated profile, linear in dB against log10(offset)",
+      "units": "dBc/Hz",
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, L(f)",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseProfileLevelDbcHz interpolates linearly in dB against log offset, as the mpmath reference",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit numerical integral of L(f) per segment); eleven offsets of a seven-point profile",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB",
+        "justification": "one logarithm ratio"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SR-SA-PN-01"
+      ],
+      "mathematicalDomain": "two or more strictly increasing points; offset within the table",
+      "testedDomain": "10 Hz to 10 MHz, 7-point profile",
+      "limitations": [
+        "The log-log interpolation is the convention of phase-noise masks, not a physical law between points; the table is the caller data."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseProfileSsbPowerDbc",
+      "kind": "export",
+      "export": "phaseNoiseProfileSsbPowerDbc",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SSB phase-noise power relative to the carrier in a band, 10 log10(integral L df)",
+      "units": "dBc",
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, eq. (11)-(12) P_SSB/Pc",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseProfileSsbPowerDbc matches the 40-digit numerical integral of L(f) for flat and sloped multi-segment profiles",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit numerical integral of L(f) per segment); four profiles (PLL-style 7 points, flat, -30 and -10 dB/decade) over three bands each",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "closed form per segment against a 40-digit quadrature: below 1e-12 dB; 1e-9 allowed for the quadrature stopping error"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "SR-SA-PN-01"
+      ],
+      "mathematicalDomain": "band inside the table, lower <= upper",
+      "testedDomain": "10 Hz to 10 MHz, bands of 1 to 5 decades",
+      "limitations": [
+        "Slopes of exactly -10 dB/decade are handled by the limit."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseProfileResidualJitterRad2",
+      "kind": "export",
+      "export": "phaseNoiseProfileResidualJitterRad2",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Double-sideband phase variance 2 integral L df from a tabulated profile",
+      "units": "rad^2",
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, eq. (4); NIST 1840 eq. (12)",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseProfileResidualJitterRad2 is 2 x the integral and agrees with the existing plateau model on its own shape",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit numerical integral of L(f) per segment); the same profiles; flat profile against 2 L0 (f2 - f1)",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9",
+        "justification": "as the SSB power"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "LO-PN-03"
+      ],
+      "mathematicalDomain": "as phaseNoiseProfileSsbPowerDbc",
+      "testedDomain": "variance 1e-13 to 1e-2 rad^2",
+      "limitations": [
+        "Small-angle variance; use phaseNoiseSnrExactDb beyond 0.1 rad^2.",
+        "Loop filtering of the oscillator noise (H = 1) is not modelled."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseCarrierRetentionFraction",
+      "kind": "export",
+      "export": "phaseNoiseCarrierRetentionFraction",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Coherent fraction of the carrier power for Gaussian phase noise, exp(-sigma^2)",
+      "units": null,
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, eq. (13) small-angle condition",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseEvmRms, phaseNoiseCarrierRetentionFraction and phaseNoiseSnrExactDb match quadrature over a Gaussian phase",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit exact Gaussian-phase EVM by quadrature of E|exp(j theta) - 1|^2) and |E exp(j theta)|^2",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10",
+        "justification": "exponential against a 40-digit quadrature"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "LO-PN-03"
+      ],
+      "mathematicalDomain": "variance >= 0",
+      "testedDomain": "variance 1e-6 to 2 rad^2",
+      "limitations": [
+        "Gaussian phase about the mean phase."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseEvmRms",
+      "kind": "export",
+      "export": "phaseNoiseEvmRms",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "RMS error vector magnitude for Gaussian phase noise, sqrt(2 - 2 exp(-sigma^2/2))",
+      "units": null,
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, eq. (13) small-angle condition",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseEvmRms, phaseNoiseCarrierRetentionFraction and phaseNoiseSnrExactDb match quadrature over a Gaussian phase",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit exact Gaussian-phase EVM by quadrature of E|exp(j theta) - 1|^2)",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "the exact SNR tends to the small-angle -10 log10 sigma^2 as the variance falls and departs from it beyond 0.1 rad^2",
+          "class": "analytical",
+          "origin": "the small-angle limit EVM = sigma of NIST SP 250-90 eq. (13)",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10",
+        "justification": "expm1 against a 40-digit quadrature"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "LO-PN-03"
+      ],
+      "mathematicalDomain": "variance >= 0",
+      "testedDomain": "variance 1e-6 to 2 rad^2",
+      "limitations": [
+        "Gaussian phase about the mean phase; no tracking of the noise."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phaseNoiseSnrExactDb",
+      "kind": "export",
+      "export": "phaseNoiseSnrExactDb",
+      "module": "src/oscillator/phase-noise-profile.ts",
+      "area": "oscillator",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SNR set by Gaussian phase noise alone, -20 log10(EVM)",
+      "units": "dB",
+      "source": {
+        "publication": "NIST SP 250-90, Hati et al.; NIST 1840, Howe; IEEE Std 1139-2008 (not in the library)",
+        "revision": "NIST SP 250-90 (2007); NIST 1840 (2002)",
+        "section": "section 2.1, eq. (13) small-angle condition",
+        "equation": null,
+        "sourceException": "NIST gives L(f) = S_phi(f)/2 and sigma_phi^2 = 2 integral L df; the table interpolation, the exact segment integral and the Gaussian-phase EVM are derived. IEEE 1139 is not in the library.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phase-noise-profile-and-exact-evm",
+        "refId": "nist-sp250-90"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "phaseNoiseEvmRms, phaseNoiseCarrierRetentionFraction and phaseNoiseSnrExactDb match quadrature over a Gaussian phase",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 40-digit exact Gaussian-phase EVM by quadrature of E|exp(j theta) - 1|^2)",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "the exact SNR tends to the small-angle -10 log10 sigma^2 as the variance falls and departs from it beyond 0.1 rad^2",
+          "class": "analytical",
+          "origin": "small-angle limit equals the existing -10 log10 sigma^2 and departs by more than 0.3 dB at 0.5 rad^2 (quadrature reference)",
+          "independent": true,
+          "describe": [
+            "Matrix E phase-noise profile (NIST SP 250-90 definitions, mpmath integration)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "logarithm of the exact EVM"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "LO-PN-03"
+      ],
+      "mathematicalDomain": "variance > 0",
+      "testedDomain": "variance 1e-6 to 2 rad^2",
+      "limitations": [
+        "Gaussian phase about the mean phase."
+      ],
+      "defects": []
+    },
+    {
+      "id": "butterworthBandpassPhaseRad",
+      "kind": "export",
+      "export": "butterworthBandpassPhaseRad",
+      "module": "src/filters/butterworth-phase.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Phase of the Butterworth band-pass transmission",
+      "units": "rad",
+      "source": {
+        "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution); Butterworth prototype",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": null,
+        "sourceException": "The substitution is published; phase and group delay on the j-omega axis are derived from it in the derivation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#butterworth-bandpass-phase",
+        "refId": "scipy-signal-1.13.1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "butterworthBandpassPhaseRad matches the phase of scipy.signal.freqs_zpk for orders 1 to 6, narrow and wide bands",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: scipy.signal.butter(analog=True, output=zpk) band-pass for orders 1 to 6, phase from freqs_zpk, delay from the pole and zero sums (compared as cos and sin, so the 2 pi branch does not matter)",
+          "independent": true,
+          "describe": [
+            "Matrix E Butterworth band-pass phase and group delay (scipy.signal analog zpk)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "a single-pole band-pass has zero phase and a group delay of 1 / (pi B) at its centre (RLC resonator)",
+          "class": "analytical",
+          "origin": "RLC resonator: zero phase and 1 / (pi B) delay at resonance",
+          "independent": true,
+          "describe": [
+            "Matrix E Butterworth band-pass phase and group delay (scipy.signal analog zpk)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-11 on cos and sin of the phase",
+        "justification": "sums of up to six arctangents against SciPy; each term good to a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1",
+      "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5; f from 0.2 f0 to 3 f0",
+      "limitations": [
+        "Butterworth only; other families, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "butterworthBandpassGroupDelayS",
+      "kind": "export",
+      "export": "butterworthBandpassGroupDelayS",
+      "module": "src/filters/butterworth-phase.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Group delay of the Butterworth band-pass",
+      "units": "s",
+      "source": {
+        "publication": "SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution); Butterworth prototype",
+        "revision": "SciPy 1.13.1",
+        "section": "lp2bp_zpk, Notes",
+        "equation": null,
+        "sourceException": "The substitution is published; phase and group delay on the j-omega axis are derived from it in the derivation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#butterworth-bandpass-phase",
+        "refId": "scipy-signal-1.13.1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "butterworthBandpassGroupDelayS matches the pole-zero sum of the scipy zpk filter",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: scipy.signal.butter(analog=True, output=zpk) band-pass for orders 1 to 6, phase from freqs_zpk, delay from the pole and zero sums",
+          "independent": true,
+          "describe": [
+            "Matrix E Butterworth band-pass phase and group delay (scipy.signal analog zpk)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "group delay is the negative frequency derivative of the phase (central difference, 1e-6 relative step)",
+          "class": "analytical",
+          "origin": "central difference of the phase against the delay (rel 1e-7)",
+          "independent": true,
+          "describe": [
+            "Matrix E Butterworth band-pass phase and group delay (scipy.signal analog zpk)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-oscillator-filter.test.ts",
+          "testName": "a single-pole band-pass has zero phase and a group delay of 1 / (pi B) at its centre (RLC resonator)",
+          "class": "analytical",
+          "origin": "RLC resonator: 1 / (pi B) at resonance",
+          "independent": true,
+          "describe": [
+            "Matrix E Butterworth band-pass phase and group delay (scipy.signal analog zpk)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the SciPy pole-zero sum",
+        "justification": "sums of up to six terms; conditioning is best near the centre"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1",
+      "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5",
+      "limitations": [
+        "Ideal lossless prototype; no finite-Q loss."
+      ],
+      "defects": []
+    },
+    {
+      "id": "mixerProductFrequenciesHz",
+      "kind": "export",
+      "export": "mixerProductFrequenciesHz",
+      "module": "src/mixers/spurs.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Sum and difference product frequencies m f_LO +/- n f_RF",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz); spur products m LO +/- n RF",
+        "equation": null,
+        "sourceException": "TP 8347 states the principle and an example; the product enumeration and the image rejection of an I/Q mixer are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-products-and-image-rejection",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "mixerProductFrequenciesHz gives the 2.5 GHz IF of the TP 8347 example (8.5 GHz RF, 6 GHz LO) and its 2 LO - RF response at 9.5 GHz",
+          "class": "published",
+          "origin": "TP 8347 example: IF 2.5 GHz from 8.5 GHz RF and 6 GHz LO, and from 9.5 GHz as 2 LO - RF",
+          "independent": true,
+          "describe": [
+            "Matrix E mixer products and image rejection (NAWCWD TP 8347 frequency plan, FFT and time-domain references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact (integer-valued doubles)",
+        "justification": "products and sums of exactly representable values"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MIX-SPUR-01"
+      ],
+      "mathematicalDomain": "integers m, n >= 0, frequencies >= 0",
+      "testedDomain": "m, n up to 3; frequencies 6 to 9.5 GHz",
+      "limitations": [
+        "Frequencies only; spur levels and conversion loss are mixer-specific and not computed."
+      ],
+      "defects": []
+    },
+    {
+      "id": "mixerSpurTable",
+      "kind": "export",
+      "export": "mixerSpurTable",
+      "module": "src/mixers/spurs.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Spur chart: all products of order up to N, sorted, optionally band-limited",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz); spur products m LO +/- n RF",
+        "equation": null,
+        "sourceException": "TP 8347 states the principle and an example; the product enumeration and the image rejection of an I/Q mixer are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-products-and-image-rejection",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "mixerSpurTable lists exactly the lines that numpy.fft finds in a polynomial nonlinearity of two tones, for orders 2, 3, 5 and 6",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: numpy.fft of a polynomial nonlinearity of two tones (61 Hz and 47 Hz), line sets for orders 2, 3, 5, 6",
+          "independent": true,
+          "describe": [
+            "Matrix E mixer products and image rejection (NAWCWD TP 8347 frequency plan, FFT and time-domain references)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "mixerSpurTable tags each line with its harmonic numbers, filters by band and sorts by frequency",
+          "class": "published",
+          "origin": "TP 8347 IF of 2.5 GHz is the (1, 1) difference line; ordering is by frequency",
+          "independent": true,
+          "describe": [
+            "Matrix E mixer products and image rejection (NAWCWD TP 8347 frequency plan, FFT and time-domain references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact set equality",
+        "justification": "integer frequencies in the reference"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MIX-SPUR-01",
+        "MIX-IMAGE-01"
+      ],
+      "mathematicalDomain": "LO, RF > 0; integer maxOrder >= 0",
+      "testedDomain": "orders 2 to 6 (set test), 2 to 4 (ordering)",
+      "limitations": [
+        "Lists lines, not amplitudes; which orders matter is a mixer property."
+      ],
+      "defects": []
+    },
+    {
+      "id": "imageRejectionRatioDb",
+      "kind": "export",
+      "export": "imageRejectionRatioDb",
+      "module": "src/mixers/spurs.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Image rejection ratio of an I/Q mixer from arm gain imbalance and quadrature error",
+      "units": "dB",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz); spur products m LO +/- n RF",
+        "equation": null,
+        "sourceException": "TP 8347 states the principle and an example; the product enumeration and the image rejection of an I/Q mixer are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#mixer-products-and-image-rejection",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "imageRejectionRatioDb matches a time-domain I/Q mixer simulation within 1e-9 dB, and is infinite for a perfect mixer",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: time-domain simulation of the two mixer arms (16000 samples) and an FFT, not the closed form",
+          "independent": true,
+          "describe": [
+            "Matrix E mixer products and image rejection (NAWCWD TP 8347 frequency plan, FFT and time-domain references)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "the simulation is exact to about 1e-12 for integer-cycle tones; 1e-9 allowed"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MIX-IMAGE-01"
+      ],
+      "mathematicalDomain": "|phase error| < pi/2, any finite gain imbalance",
+      "testedDomain": "gain 0 to 3 dB, phase 0 to 10 degrees (both signs)",
+      "limitations": [
+        "Two-arm model: no LO harmonic or filter imperfection."
+      ],
+      "defects": []
+    },
+    {
+      "id": "FM_CONVENTIONAL_THRESHOLD_CN_DB",
+      "kind": "export",
+      "export": "FM_CONVENTIONAL_THRESHOLD_CN_DB",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "const",
+      "quantity": "C/N at which a conventional FM demodulator reaches threshold",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": null,
+        "sourceException": "The handbook states the 10 dB value in the text; there is no equation number.",
+        "sourceClass": "published-definition",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "the conventional FM threshold is C/N = 10 dB and a threshold-extension demodulator about 3 dB lower",
+          "class": "published",
+          "origin": "Handbook 4.1.1.1: threshold at C/N = 10 dB; extension demodulators about 3 dB lower",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "a constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "n/a",
+      "testedDomain": "n/a",
+      "limitations": [
+        "The threshold depends on the demodulator and bandwidth; 10 dB is the handbook value."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fmAboveThreshold",
+      "kind": "export",
+      "export": "fmAboveThreshold",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Whether C/N is at or above the FM threshold",
+      "units": null,
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": null,
+        "sourceException": "The handbook states the 10 dB threshold and the 3 dB extension in the text.",
+        "sourceClass": "published-definition",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "the conventional FM threshold is C/N = 10 dB and a threshold-extension demodulator about 3 dB lower",
+          "class": "published",
+          "origin": "Handbook 4.1.1.1",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "a comparison"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "finite C/N",
+      "testedDomain": "7 to 10 dB",
+      "limitations": [
+        "The extension amount is a caller parameter (about 3 dB in the handbook)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "carsonBandwidthHz",
+      "kind": "export",
+      "export": "carsonBandwidthHz",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Carson's rule bandwidth 2 (peak deviation + top modulating frequency)",
+      "units": "Hz",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.2",
+        "equation": "eq. (8) BRF = 2 (dF + f2)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "carsonBandwidthHz is 2 (peak deviation + top modulating frequency)",
+          "class": "published",
+          "origin": "Handbook eq. (8); three cases against the formula",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "one addition and one multiplication"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "both > 0",
+      "testedDomain": "15 kHz to 5 MHz deviations",
+      "limitations": [
+        "Handbook eq. (4) writes f_m for the same quantity, which the same section defines as the channel mid-frequency; eq. (8) is followed."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fdmFmLoadingFactor",
+      "kind": "export",
+      "export": "fdmFmLoadingFactor",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Loading factor of an FDM telephony multiplex of n channels",
+      "units": null,
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eqs. (6) and (7)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "fdmFmLoadingFactor follows eqs. (6) and (7) with the step at 240 channels as printed",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: eqs. (6) and (7) with numpy for ten channel counts from 12 to 1800",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "a logarithm and a power"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "integer n >= 1 (the handbook gives no lower bound)",
+      "testedDomain": "n from 12 to 1800",
+      "limitations": [
+        "The two expressions are discontinuous by 3 percent at n = 240 as printed.",
+        "Handbook gives no lower limit of n; below 12 channels the loading rule is not meaningful."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fdmFmPeakDeviationHz",
+      "kind": "export",
+      "export": "fdmFmPeakDeviationHz",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Multichannel peak frequency deviation, test-tone deviation x peak factor x loading factor",
+      "units": "Hz",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (5)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "fdmFmPeakDeviationHz is test-tone deviation x peak-to-r.m.s. factor x loading factor (eq. 5)",
+          "class": "published",
+          "origin": "eq. (5); printed g = 4.47 (13 dB) and 3.16 (10 dB); validation/reference/matrix-e.py",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against the script; 0.005 against the printed g",
+        "justification": "a product of three factors; the print has three digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "test tone > 0, finite peak-to-rms dB, integer n >= 1",
+      "testedDomain": "13 and 10 dB, 12 to 1800 channels",
+      "limitations": [
+        "Same n limits as fdmFmLoadingFactor."
+      ],
+      "defects": []
+    },
+    {
+      "id": "fdmFmSnrDb",
+      "kind": "export",
+      "export": "fdmFmSnrDb",
+      "module": "src/modem/analog-fm.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Test-tone to weighted noise ratio of the highest FDM-FM channel from C/N",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 4.1.1.1",
+        "equation": "eq. (1), equal to eq. (2) and to eq. (3) for f_m > about 4 b",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "fdmFmSnrDb equals eq. (1) and eq. (2) of the reference, and eq. (3) when the channel is narrow against its mid-frequency",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: eqs. (1), (2) and (3) written out with numpy for four cases",
+          "independent": true,
+          "describe": [
+            "Matrix E analog FM (ITU Handbook on Satellite Communications, FSS, 4.1.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB against eqs. (1) and (2); 1e-6 dB between eqs. (1) and (3) for the narrow channel",
+        "justification": "three logarithms; eq. (3) is the printed approximation"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "f1 < f2, positive deviations and bandwidths, above FM threshold",
+      "testedDomain": "C/N 12 to 20 dB, channels 300 Hz to 2.2 MHz",
+      "limitations": [
+        "Valid only above the FM threshold; the function does not refuse a lower C/N (use fmAboveThreshold).",
+        "Pre-emphasis and weighting are caller dB values."
+      ],
+      "defects": []
+    },
+    {
+      "id": "isotropicApertureAreaDbM2",
+      "kind": "export",
+      "export": "isotropicApertureAreaDbM2",
+      "module": "src/link/transponder-flux.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Isotropic effective area 10 log10(lambda^2 / 4 pi)",
+      "units": "dB(m^2)",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.3.3",
+        "equation": "eq. (28)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "isotropicApertureAreaDbM2 gives the printed -37.0 dB(m^2) at 6 GHz and -44.37 at 14 GHz (the Handbook rounds c to 3e8) and the exact reference",
+          "class": "published",
+          "origin": "Handbook values -37.0 dB(m^2) at 6 GHz and -44.37 at 14 GHz; validation/reference/matrix-e.py",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 against the script; 0.05 dB at 6 GHz, 0.015 dB at 14 GHz against the print",
+        "justification": "the print rounds c to 3e8 (0.012 dB at 14 GHz)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "XPDR-NOISE-01"
+      ],
+      "mathematicalDomain": "f > 0",
+      "testedDomain": "1.5 to 30 GHz",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "equivalentNoiseFluxDensityDbwM2Hz",
+      "kind": "export",
+      "export": "equivalentNoiseFluxDensityDbwM2Hz",
+      "module": "src/link/transponder-flux.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Noise flux density at the receive-antenna plane, 10 log k - 10 log(lambda^2/4pi) - G/T",
+      "units": "dBW/(m^2 Hz)",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.3.3",
+        "equation": "eqs. (27), (28)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "uplinkCarrierToNoiseDensityFromPfdDbHz and equivalentNoiseFluxDensityDbwM2Hz match the reference arithmetic",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: k = 1.380649e-23, c = 299792458; three cases",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB",
+        "justification": "a few logarithms"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "XPDR-NOISE-01"
+      ],
+      "mathematicalDomain": "f > 0",
+      "testedDomain": "G/T -9.2 to 5 dB/K, 6 to 30 GHz",
+      "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "uplinkCarrierToNoiseDensityFromPfdDbHz",
+      "kind": "export",
+      "export": "uplinkCarrierToNoiseDensityFromPfdDbHz",
+      "module": "src/link/transponder-flux.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Uplink C/N0 from flux density at the satellite, G/T and frequency",
+      "units": "dB-Hz",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.3.3 and Annex AN2.1",
+        "equation": "eq. (30)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "uplinkCarrierToNoiseDensityFromPfdDbHz reproduces the INTELSAT VI worked uplink (C/T -124.3 dBW/K, C/N0 104.3 dB-Hz, C/N 26.2 dB)",
+          "class": "published",
+          "origin": "Annex AN2.1 INTELSAT VI uplink: C/T -124.3 dBW/K, C/N0 104.3 dB-Hz, C/N 26.2 dB with 10 log b 78.1",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "uplinkCarrierToNoiseDensityFromPfdDbHz and equivalentNoiseFluxDensityDbwM2Hz match the reference arithmetic",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 0.08 dB against the print; abs 1e-10 dB against the script",
+        "justification": "the print has one decimal, uses 228.6 for 228.5992 and c = 3e8 for the 6 GHz aperture (0.0245 dB)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "XPDR-NOISE-01"
+      ],
+      "mathematicalDomain": "f > 0, finite inputs",
+      "testedDomain": "6 to 30 GHz",
+      "limitations": [
+        "Carrier, not total, C/N0; interference and intermodulation are combined with transparentTransponderCn0DbHz."
+      ],
+      "defects": []
+    },
+    {
+      "id": "transponderEqualCarrierLevelDb",
+      "kind": "export",
+      "export": "transponderEqualCarrierLevelDb",
+      "module": "src/link/transponder-flux.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Level of one of n equal carriers: saturation - 10 log n - back-off",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.3.4.5",
+        "equation": "eqs. (37), (39)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "transponderEqualCarrierLevelDb is saturation - 10 log10 n - back-off (eqs. 37 and 39)",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: four cases",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 dB",
+        "justification": "one logarithm"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "XPDR-OP-01"
+      ],
+      "mathematicalDomain": "integer n >= 1, back-off >= 0",
+      "testedDomain": "n 1 to 12, back-off 0 to 11 dB",
+      "limitations": [
+        "Operating point (back-off) is the caller's; no drive-level or ALC policy."
+      ],
+      "defects": []
+    },
+    {
+      "id": "transponderCarrierLevelDb",
+      "kind": "export",
+      "export": "transponderCarrierLevelDb",
+      "module": "src/link/transponder-flux.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Level of one carrier given the levels of the others (linear subtraction from the available total)",
+      "units": "dB",
+      "source": {
+        "publication": "ITU Handbook on Satellite Communications (Fixed-Satellite Service), 3rd ed. 2002",
+        "revision": "R-HDB-42-2002",
+        "section": "Section 2.3.4.5",
+        "equation": "eqs. (36), (38)",
+        "sourceException": "",
+        "sourceClass": "published-equation",
+        "refId": "itu-handbook-fss-2002"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "transponderCarrierLevelDb subtracts the other carriers in linear power (eqs. 36 and 38) and reduces to the equal-carrier rule",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py: three unequal cases; equal-carrier identity",
+          "independent": true,
+          "describe": [
+            "Matrix E transponder uplink and carrier sharing (ITU Handbook FSS 2.3.3, 2.3.4.5, Annex AN2.1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 dB",
+        "justification": "sums of powers of ten"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "XPDR-OP-01"
+      ],
+      "mathematicalDomain": "others < total",
+      "testedDomain": "-85 to 40 dB levels",
+      "limitations": [
+        "This is the handbook flux-density or EIRP bookkeeping; the output-power share of carriers of unequal input power in a saturating amplifier is not modelled (XPDR-OP-01-MISSING)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "relativisticDopplerShiftHz",
+      "kind": "export",
+      "export": "relativisticDopplerShiftHz",
+      "module": "src/link/doppler.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Exact one-way Doppler shift f (sqrt((1 - beta)/(1 + beta)) - 1)",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Section 2-6, Doppler (first-order one-way and two-way forms)",
+        "equation": null,
+        "sourceException": "TP 8347 prints only the first-order forms; the relativistic forms and the rate are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relativistic-doppler-and-rate",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "relativisticDopplerShiftHz and twoWayDopplerShiftHz match the 50-digit exact forms",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 50 digits)",
+          "independent": true,
+          "describe": [
+            "Matrix E Doppler beyond first order (NAWCWD TP 8347 2-6, mpmath 50-digit relativistic reference)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "the relativistic one-way shift differs from first order by about v / (2 c) in relative terms (1.7e-5 at 10 km/s)",
+          "class": "analytical",
+          "origin": "relative difference from first order is v/(2c): 1.7e-5 at 10 km/s",
+          "independent": true,
+          "describe": [
+            "Matrix E Doppler beyond first order (NAWCWD TP 8347 2-6, mpmath 50-digit relativistic reference)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "small shifts written without cancellation; a few ulp"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "DOP-REL-01"
+      ],
+      "mathematicalDomain": "|range rate| < c",
+      "testedDomain": "range rate -30 000 km/s to 200 000 km/s, carriers 0.4 to 10 GHz",
+      "limitations": [
+        "Line-of-sight motion only; gravitational shift and transverse Doppler are not modelled."
+      ],
+      "defects": []
+    },
+    {
+      "id": "twoWayDopplerShiftHz",
+      "kind": "export",
+      "export": "twoWayDopplerShiftHz",
+      "module": "src/link/doppler.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Two-way Doppler shift, first order -2 f v/c or relativistic f ((1-beta)/(1+beta) - 1)",
+      "units": "Hz",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Section 2-6, Doppler (first-order one-way and two-way forms)",
+        "equation": null,
+        "sourceException": "TP 8347 prints only the first-order forms; the relativistic forms and the rate are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relativistic-doppler-and-rate",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "relativisticDopplerShiftHz and twoWayDopplerShiftHz match the 50-digit exact forms",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 50 digits)",
+          "independent": true,
+          "describe": [
+            "Matrix E Doppler beyond first order (NAWCWD TP 8347 2-6, mpmath 50-digit relativistic reference)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "the first-order forms are -f v / c one way and -2 f v / c two way; 10 GHz gives 67 Hz per m/s two way as TP 8347 prints",
+          "class": "published",
+          "origin": "TP 8347 2-6: two-way 2 V f / c, 67 Hz per m/s at 10 GHz (print rounded to whole Hz, 0.5)",
+          "independent": true,
+          "describe": [
+            "Matrix E Doppler beyond first order (NAWCWD TP 8347 2-6, mpmath 50-digit relativistic reference)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 (relativistic and first order); 0.5 Hz per m/s against the print",
+        "justification": "a few ulp; the print is rounded to a whole number"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "DOP-REL-01"
+      ],
+      "mathematicalDomain": "|range rate| < c",
+      "testedDomain": "range rate -30 000 km/s to 200 000 km/s",
+      "limitations": [
+        "Coherent turn-around with an ideal ratio of one; transponder turn-around ratios are not applied."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dopplerRateHzPerS",
+      "kind": "export",
+      "export": "dopplerRateHzPerS",
+      "module": "src/link/doppler.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Doppler rate for a range acceleration, first-order or relativistic, one-way or two-way",
+      "units": "Hz/s",
+      "source": {
+        "publication": "NAWCWD TP 8347, Electronic Warfare and Radar Systems Engineering Handbook",
+        "revision": "NAWCWD TP 8347, October 2013",
+        "section": "Section 2-6, Doppler (first-order one-way and two-way forms)",
+        "equation": null,
+        "sourceException": "TP 8347 prints only the first-order forms; the relativistic forms and the rate are derived.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relativistic-doppler-and-rate",
+        "refId": "nawcwd-tp8347"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/matrix-e-link-modem.test.ts",
+          "testName": "dopplerRateHzPerS matches the numerical derivative of the exact shift (mp.diff) and the first-order rate",
+          "class": "analytical",
+          "origin": "validation/reference/matrix-e.py (mpmath 1.3.0, 50 digits): mp.diff of the exact shift along beta(t)",
+          "independent": true,
+          "describe": [
+            "Matrix E Doppler beyond first order (NAWCWD TP 8347 2-6, mpmath 50-digit relativistic reference)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 relativistic; 1e-12 first order",
+        "justification": "the mp.diff derivative is good to about 1e-30; the rftk side to a few ulp; 1e-10 allowed for the factor (1 + beta)^1.5"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "DOP-REL-01"
+      ],
+      "mathematicalDomain": "finite acceleration, |range rate| < c",
+      "testedDomain": "acceleration 1 to 5e5 m/s^2, range rate -30 to 100 000 km/s",
+      "limitations": [
+        "Constant range acceleration at the evaluation instant only."
       ],
       "defects": []
     },
