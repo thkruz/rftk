@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-75 entries.
+76 entries.
 
 ## itu-r-p1510-1
 
@@ -54,7 +54,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.1, eq. (11)-(12): L(f) = S_phi/2 = phi_peak^2/(4 BW) = P_SSB/Pc
   - section 2.1, eq. (13): the small-angle condition (integrated PM noise well below 0.01 rad^2)
 - Notes: Text extractable. Year 2007 as recorded in the matrix revision field.
-- Rows: `combinePhaseNoiseDbcHz`, `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
+- Rows: `phaseNoiseCarrierRetentionFraction`, `phaseNoiseEvmRms`, `phaseNoiseSnrExactDb`
 
 ## nist-1840-howe-2002
 
@@ -1105,4 +1105,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - page 9, Analog Input, right column (no equation number): uncorrelated portions add in power: sigma_OUT(w) ~ sigma_IN(w) + eps_c(w) + eps_s(w), a linear sum of spectral densities
 - Notes: Rendered page read 2026-12-16. The page prints the linear sum only; the dBc/Hz conversion is the dB definition. Year from the revision history (Rev. 0, 6/16).
 - Rows: none cite this entry by refId
+
+## spectrum-control-system-phase-noise
+
+- Title: System Phase Noise Calculations
+- Type: report
+- Authors: Spectrum Control
+- Edition or revision: RF Amplifiers application note
+- Year: 2020
+- URL: https://www.spectrumcontrol.com
+- Retrieved: 2026-12-16 (downloaded)
+- Locations used:
+  - page 1, calculations A and B (labelled, no equation numbers): A = 10 log(10^(D1/10) + 10^(A1/10)) = -154.586; B = 10 log(10^((D2+20 log 2)/10) + 10^(D3/10) + 10^(A2/10)) = -147.924 dBc/Hz
+- Notes: Rendered page read 2026-12-16. No printed date; year from the PDF creation date (2020-09-22).
+- Rows: `combinePhaseNoiseDbcHz`
 
