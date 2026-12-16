@@ -6,6 +6,7 @@ compares. Receive-only: the harness reads files and never touches a radio.
 
 | File | Content |
 | --- | --- |
+| `SETUP-WINDOWS.md`, `setup-windows.ps1` | Windows machine setup: driver, Windows Update policy, tools, Python, with a check-only mode. |
 | `CAPTURE.md` | How to record each signal (rtl_sdr settings, SigMF metadata). |
 | `TOLERANCES.md` | Metric definitions and the derivation of every tolerance. |
 | `reference/hwref.py` | The NumPy reference (NumPy only, no rftk code). |

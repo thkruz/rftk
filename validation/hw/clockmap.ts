@@ -8,7 +8,12 @@
  * convention of `tone_ppm` (TOLERANCES.md 9.1): positive means the dongle clock is fast.
  * FM: the harness (ts backend) measures the stereo pilot; ppm = -(f_pilot_measured / 19000 - 1) x 1e6 (a fast sample clock lowers every
  * demodulated frequency), and the carrier offset `cfo_hz` gives a second value, -cfo / f_station x 1e6.
- * What each reference is worth depends on its own frequency tolerance (ROUND2.md section 7); this script only measures. Receive-only.
+ * Reference quality (primary text, checked against eCFR 2026-12-16; details in ROUND2.md section 10): no current FCC rule sets a
+ * DTV pilot tolerance. 47 CFR 73.622(g)(1) (pilot 5.082138 MHz above the lower-adjacent analog visual carrier, +-3 Hz) applied to
+ * offset-pilot stations only and was removed by FCC 21-111 (2021). 47 CFR 73.1545(c)(1) gives +-1000 Hz for a TV visual carrier
+ * and does not name the DTV pilot. A/53 Part 2 pilot clause: not read (atsc.org 403). So ATSC pilots are NOT precise by rule; the
+ * uncertainty basis is the spread across transmitters. 73.1545(b)(1): FM carrier +-2000 Hz.
+ * What each reference is worth depends on its own frequency tolerance (ROUND2.md section 10); this script only measures. Receive-only.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { measureToneFrequencies } from '../../packages/dsp/src/measure-tones.js';
@@ -71,7 +76,7 @@ function measureAtsc(file: string, centreHz: number, edgeHz: number, fs: number)
     deviationHz: measured - expected,
     ppm: atscPpm(measured, expected, pilotHz),
     powerDbfs: m.powersDbfs[0] as number,
-    // A pilot line is accepted only within 3 kHz of its nominal place (the FCC pilot tolerance is far tighter than this window).
+    // A pilot line is accepted only within 3 kHz of its nominal place (a detection window only; no FCC rule bounds the pilot this tightly, see the header).
     detected: Math.abs(measured - expected) < 3000,
   };
 }
