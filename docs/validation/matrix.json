@@ -14125,41 +14125,6 @@
       "defects": []
     },
     {
-      "id": "MODEM-FM-01",
-      "kind": "missing",
-      "area": "modem",
-      "quantity": "AM, DSB-SC and SSB demodulator output SNR",
-      "units": null,
-      "source": {
-        "publication": "a source printing the output S/N of AM, DSB-SC and SSB demodulators (Couch chapter 7, Haykin, or Taub and Schilling); none is readable locally",
-        "revision": "",
-        "section": "",
-        "equation": ""
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Single-tone FM improvement 3 beta^2 (beta + 1) is implemented (fmSingleToneImprovementDb, fmSingleToneSnrDb) from ITU Handbook FSS 4.1.1.1 eq. (1) and eq. (4). AM and DSB-SC powers, PEP and efficiency are implemented from Couch 5-1, 5-10 and Stanford EE 179 lecture 6 (amAveragePowerW, amPowerEfficiency, amToneEfficiency, amToneSidebandLevelDbc, amPeakEnvelopePowerW, dsbScAveragePowerW, dsbScPeakEnvelopePowerW).",
-        "Deferred, no printed output S/N relation: Couch chapter 5 solutions print powers, spectra and PEP only; Stanford EE 179 lecture 6 and ITU-R SM.328-12 (bandwidth, not noise) print no demodulator S/N. Options for the owner: (a) define the S/N against the received power over N0 x message bandwidth (gamma), giving DSB-SC and SSB coherent output S/N = gamma and AM = eta x gamma (eta = amPowerEfficiency), from the standard textbook analysis, needs Couch chapter 7 or Haykin to cite; (b) define the input S/N in the RF bandwidth (2W for DSB and AM, W for SSB), which moves a factor 2 between DSB-SC and SSB. Envelope detection also needs a threshold treatment (high-SNR only). Needed: Couch 8th ed. chapter 7 or Haykin, Communication Systems, chapter 2 (noise in AM)"
-      ],
-      "deps": [],
-      "auditRows": [
-        "MODEM-FM-01"
-      ],
-      "proposal": "AM and SSB demodulation output SNR",
-      "mathematicalDomain": "as in a consuming simulator source (see function); no rftk domain",
-      "testedDomain": "no (not in rftk)",
-      "limitations": [
-        "Intelligibility curves (FM 3-12 dB, USB -2 to 18 dB, ...) are authored smoothsteps. Fine as game policy; not RF math."
-      ],
-      "defects": [],
-      "consumerRequested": true
-    },
-    {
       "id": "RFTK-MODEM-BER-01-MISSING-3",
       "kind": "missing",
       "area": "modem",
@@ -16991,7 +16956,7 @@
       "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
       "limitations": [
         "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
-        "AM and SSB output SNR remain Missing (MODEM-FM-01)."
+        "Output S/N: amOutputSnr, dsbScOutputSnr, ssbOutputSnr."
       ],
       "defects": []
     },
@@ -17052,7 +17017,7 @@
       "testedDomain": "beta 0.2 to 12; f_m 1 kHz to 4 MHz; C/N 12 and 20 dB; P, W 0 and 4, 2.5 dB",
       "limitations": [
         "Valid only above the FM threshold (use fmAboveThreshold). Sinusoidal tone, noise band 0 to f_m, Carson bandwidth for B_RF.",
-        "AM and SSB output SNR remain Missing (MODEM-FM-01)."
+        "Output S/N: amOutputSnr, dsbScOutputSnr, ssbOutputSnr."
       ],
       "defects": []
     },
@@ -17170,7 +17135,7 @@
       "mathematicalDomain": "A > 0, <m^2> >= 0",
       "testedDomain": "24 random messages; tone mu 0.1 to 1",
       "limitations": [
-        "This is the factor of AM against DSB-SC or SSB at the same received power; the output S/N itself remains Missing (MODEM-FM-01)."
+        "This is the factor of AM against DSB-SC or SSB at the same received power; the output S/N is amOutputSnr, which multiplies it by gamma."
       ],
       "defects": []
     },
@@ -17458,6 +17423,586 @@
       "testedDomain": "24 random messages; Couch 5-10",
       "limitations": [
         "PEP of the modulated wave equals the peak of the squared message over 2R when the carrier frequency is far above the message bandwidth."
+      ],
+      "defects": []
+    },
+    {
+      "id": "analogBasebandSnr",
+      "kind": "export",
+      "export": "analogBasebandSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Baseband reference signal-to-noise ratio gamma = P_r / (N0 W), linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "equation": "unnumbered (CNR in the message bandwidth)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against received power / (N0 W); dB variants 1e-8 against 10 log10 of the reference",
+        "justification": "closed-form double-precision arithmetic; the dB variants add one log10"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "analogBasebandSnrDb",
+      "kind": "export",
+      "export": "analogBasebandSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Baseband reference signal-to-noise ratio gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slides 5 and 7, DSB-SC receiver input CNR",
+        "equation": "unnumbered (CNR in the message bandwidth)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 against received power / (N0 W); dB variants 1e-8 against 10 log10 of the reference",
+        "justification": "closed-form double-precision arithmetic; the dB variants add one log10"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScOutputSnr",
+      "kind": "export",
+      "export": "dsbScOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DSB-SC coherent demodulator output S/N, equal to gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dsbScOutputSnrDb",
+      "kind": "export",
+      "export": "dsbScOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DSB-SC coherent demodulator output S/N, equal to gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 7, output SNR of DSB-SC; Couch problem 7-37 citing eq. (7-98)",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ssbOutputSnr",
+      "kind": "export",
+      "export": "ssbOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SSB coherent demodulator output S/N, equal to gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 11, output SNR of SSB-AM",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "ssbOutputSnrDb",
+      "kind": "export",
+      "export": "ssbOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "SSB coherent demodulator output S/N, equal to gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 11, output SNR of SSB-AM",
+        "equation": "SNR_out = CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "dsbScOutputSnr and ssbOutputSnr equal the waveform output S/N over the integrated demodulated noise PSD",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: time-mean output signal power over the demodulated noise PSD integrated numerically over |f| < W (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amOutputSnr",
+      "kind": "export",
+      "export": "amOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conventional AM output S/N, eta gamma, linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "equation": "SNR_out = eta CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amOutputSnr equals the waveform output S/N of coherent AM detection",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: product detector on the sampled AM waveform, DC removed, over the integrated demodulated noise PSD (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneOutputSnr",
+      "kind": "export",
+      "export": "amToneOutputSnr",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Tone-modulated AM output S/N, eta gamma with eta = mu^2 / (2 + mu^2), linear",
+      "units": null,
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amToneOutputSnr is a third of the baseband ratio at mu = 1 and the functions reject invalid inputs",
+          "class": "analytical",
+          "origin": "eta = 1/3 at mu = 1 (Stanford EE 179 lecture 6 p. 21)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message. Tone modulation only; dB variant needs mu > 0."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amOutputSnrDb",
+      "kind": "export",
+      "export": "amOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conventional AM output S/N, eta gamma in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14, output SNR of conventional AM; Couch problem 7-37 citing eq. (7-90)",
+        "equation": "SNR_out = eta CNR_IN (unnumbered)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amOutputSnr equals the waveform output S/N of coherent AM detection",
+          "class": "analytical",
+          "origin": "validation/reference/analog-snr-an1.py: product detector on the sampled AM waveform, DC removed, over the integrated demodulated noise PSD (numpy)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message."
+      ],
+      "defects": []
+    },
+    {
+      "id": "amToneOutputSnrDb",
+      "kind": "export",
+      "export": "amToneOutputSnrDb",
+      "module": "src/modem/analog-am.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Tone-modulated AM output S/N, eta gamma with eta = mu^2 / (2 + mu^2) in dB",
+      "units": "dB",
+      "source": {
+        "publication": "Mesiya, Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+        "revision": "31 Jan 2013 slides, 2012 McGraw-Hill",
+        "refId": "mesiya-ccs-ch7",
+        "section": "slide 14; efficiency of tone AM from Stanford EE 179 lecture 6 p. 21",
+        "equation": "SNR_out = eta CNR_IN, eta = mu^2 / (2 + mu^2)",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "reproduces Couch problem 7-37: AM at mu = 0.4 is 0.0741 (-11.3 dB) of the baseband ratio, DSB-SC is 1 (0 dB)",
+          "class": "published",
+          "origin": "Couch 8e Student Solutions Manual chapter 7, problem 7-37, printed p. 130: AM 0.0741 = -11.3 dB, DSB-SC 1 = 0 dB",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/analog-snr-an1.test.ts",
+          "testName": "amToneOutputSnr is a third of the baseband ratio at mu = 1 and the functions reject invalid inputs",
+          "class": "analytical",
+          "origin": "eta = 1/3 at mu = 1 (Stanford EE 179 lecture 6 p. 21)",
+          "independent": true,
+          "describe": [
+            "AM, DSB-SC and SSB output S/N (batch AN1)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 against the waveform and noise-PSD reference (observed 1.5e-11); half of the last printed digit against Couch 7-37 (0.00005 on 0.0741, 0.05 dB on -11.3 dB)",
+        "justification": "the reference uses FFT filtering of a 2 MHz sampled second and a midpoint-rule PSD integral, accurate to about 1e-11; printed values are rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "MODEM-FM-01"
+      ],
+      "mathematicalDomain": "received power > 0, N0 > 0, W > 0",
+      "testedDomain": "24 random tone messages (1 to 3 tones, up to W = 5 kHz); Couch 7-37 at mu = 0.4; mu = 1",
+      "limitations": [
+        "Above threshold only: envelope detection of AM equals coherent detection only for carrier much larger than noise and no envelope reversal; the envelope-detector threshold effect is not modelled. Baseband reference convention: gamma = received power / (N0 W), W the message bandwidth, N0 one-sided. Ideal coherent detection, white Gaussian noise, ideal filters, zero-mean message. Tone modulation only; dB variant needs mu > 0."
       ],
       "defects": []
     },

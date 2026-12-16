@@ -1851,6 +1851,50 @@
         }
       ],
       "notes": "Read from the HQ library copy; the lecture prints no output S/N."
+    },
+    {
+      "id": "mesiya-ccs-ch7",
+      "type": "book",
+      "title": "Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)",
+      "organisation": "M. F. Mesiya, McGraw-Hill Education",
+      "edition": "slides dated 31 Jan 2013",
+      "year": 2012,
+      "url": "https://www.mheducation.com/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "slides 3 to 7, DSB-SC",
+          "used": "receiver input CNR in the message bandwidth P_R / (N0 B); coherent output SNR equals the input CNR (figure of merit 1)"
+        },
+        {
+          "where": "slides 8 to 11, SSB-AM",
+          "used": "coherent output SNR equals the input CNR (figure of merit 1)"
+        },
+        {
+          "where": "slides 12 to 14, conventional AM",
+          "used": "coherent output SNR = eta x input CNR, eta = mu^2 P_s / (1 + mu^2 P_s), at least 3 dB below DSB and SSB; slides 15 to 18 envelope detection valid at high CNR only"
+        }
+      ],
+      "notes": "Instructor slides read from the HQ library copy; slide numbers are the printed slide numbers."
+    },
+    {
+      "id": "couch-8e-ch7-solutions",
+      "type": "book",
+      "title": "Digital and Analog Communication Systems, 8th ed. (United States Edition), Student Solutions Manual, chapter 7",
+      "organisation": "L. W. Couch II, Pearson",
+      "edition": "8th ed.",
+      "year": 2013,
+      "url": "https://www.couch.ece.ufl.edu/",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98))",
+          "used": "AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB"
+        }
+      ],
+      "notes": "Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library."
     }
   ]
 }

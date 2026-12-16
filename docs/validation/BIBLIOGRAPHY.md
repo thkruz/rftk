@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-81 entries.
+83 entries.
 
 ## itu-r-p1510-1
 
@@ -1199,4 +1199,34 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - pp. 20 to 21: AM power: carrier A^2/2 plus sidebands <m^2>/2; efficiency eta = <m^2>/(A^2 + <m^2>), tone eta = mu^2/(2 + mu^2), maximum 1/3, 1/9 at mu = 0.5
 - Notes: Read from the HQ library copy; the lecture prints no output S/N.
 - Rows: `amAveragePowerW`, `amPowerEfficiency`, `amToneEfficiency`
+
+## mesiya-ccs-ch7
+
+- Title: Contemporary Communication Systems, chapter 7, Noise Performance of Analog Communication Systems (instructor slides)
+- Type: book
+- Organisation: M. F. Mesiya, McGraw-Hill Education
+- Edition or revision: slides dated 31 Jan 2013
+- Year: 2012
+- URL: https://www.mheducation.com/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - slides 3 to 7, DSB-SC: receiver input CNR in the message bandwidth P_R / (N0 B); coherent output SNR equals the input CNR (figure of merit 1)
+  - slides 8 to 11, SSB-AM: coherent output SNR equals the input CNR (figure of merit 1)
+  - slides 12 to 14, conventional AM: coherent output SNR = eta x input CNR, eta = mu^2 P_s / (1 + mu^2 P_s), at least 3 dB below DSB and SSB; slides 15 to 18 envelope detection valid at high CNR only
+- Notes: Instructor slides read from the HQ library copy; slide numbers are the printed slide numbers.
+- Rows: `analogBasebandSnr`, `analogBasebandSnrDb`, `dsbScOutputSnr`, `dsbScOutputSnrDb`, `ssbOutputSnr`, `ssbOutputSnrDb`, `amOutputSnr`, `amToneOutputSnr`, `amOutputSnrDb`, `amToneOutputSnrDb`
+
+## couch-8e-ch7-solutions
+
+- Title: Digital and Analog Communication Systems, 8th ed. (United States Edition), Student Solutions Manual, chapter 7
+- Type: book
+- Organisation: L. W. Couch II, Pearson
+- Edition or revision: 8th ed.
+- Year: 2013
+- URL: https://www.couch.ece.ufl.edu/
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - problem 7-37, printed p. 130 (cites textbook eqs. (7-90) and (7-98)): AM with product detector at mean-square message 0.08: (S/N)out/(S/N)base = 0.08/1.08 = 0.0741 = -11.3 dB; DSB-SC ratio 1 = 0 dB
+- Notes: Handwritten selected solutions read from the page images of the HQ library copy; the textbook equations themselves are not in the library.
+- Rows: none cite this entry by refId
 

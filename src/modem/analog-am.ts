@@ -7,9 +7,17 @@
  * efficiency). Waveforms: s(t) = (A + m(t)) cos(2 pi fc t) for AM, s(t) = m(t) cos(2 pi fc t) for DSB-SC, a zero-mean message
  * m(t) in volts across a load R. Powers are mean powers in the load, A^2 / (2 R) for the carrier.
  *
- * Not implemented: demodulator output signal-to-noise ratio of AM, DSB-SC and SSB (the local sources print no output
- * S/N relation; see docs/validation, row MODEM-FM-01). The power efficiency below is the factor between the AM output and
- * the DSB-SC or SSB output at the same total received power.
+ * Demodulator output signal-to-noise ratio of AM, DSB-SC and SSB (Mesiya, Contemporary Communication Systems, chapter 7,
+ * slides 7, 11 and 14; Couch problem 7-37 citing textbook eqs. (7-90) and (7-98)). Convention, the "baseband reference
+ * ratio": gamma = P_r / (N0 W), with P_r the total received modulated signal power at the demodulator input (carrier
+ * included for AM), N0 the one-sided noise power spectral density in W/Hz (two-sided N0 / 2) and W the one-sided message
+ * bandwidth in Hz, not the RF bandwidth. Ideal coherent detection of a zero-mean message in white Gaussian noise gives
+ * S/N = gamma for DSB-SC and for SSB, and S/N = eta gamma for AM with eta the power efficiency ({@link amPowerEfficiency}).
+ * Derivation with the factor-of-2 bookkeeping: docs/validation/derivations.md#analog-demodulator-output-snr.
+ * Limitation: valid above threshold only. Envelope detection of AM equals coherent detection only when the carrier is much
+ * larger than the noise and there is no envelope reversal; the envelope-detector threshold effect is not modelled. Outputs
+ * are linear ratios or dB (`...Db` variants). An RF input S/N measured in a bandwidth B_RF is converted by multiplying the
+ * ratio by B_RF / W under flat noise.
  */
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive } from '../core/validate';
 
@@ -73,4 +81,94 @@ export function dsbScPeakEnvelopePowerW(params: { messagePeakV: number; loadOhm:
   requireNonNegative('messagePeakV', params.messagePeakV, 'V');
   requirePositive('loadOhm', params.loadOhm, 'ohm');
   return params.messagePeakV ** 2 / (2 * params.loadOhm);
+}
+
+function basebandGamma(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  requirePositive('receivedPowerW', params.receivedPowerW, 'W');
+  requirePositive('noiseDensityWPerHz', params.noiseDensityWPerHz, 'W/Hz');
+  requirePositive('messageBandwidthHz', params.messageBandwidthHz, 'Hz');
+  return params.receivedPowerW / (params.noiseDensityWPerHz * params.messageBandwidthHz);
+}
+
+const toDb = (ratio: number): number => 10 * Math.log10(ratio);
+
+/**
+ * Baseband reference signal-to-noise ratio gamma = P_r / (N0 W), linear (Mesiya chapter 7, slides 5 and 7: CNR in the
+ * message bandwidth). `receivedPowerW` is the total received modulated power, `noiseDensityWPerHz` the one-sided N0, and
+ * `messageBandwidthHz` the one-sided message bandwidth W.
+ */
+export function analogBasebandSnr(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return basebandGamma(params);
+}
+
+/** {@link analogBasebandSnr} in dB. */
+export function analogBasebandSnrDb(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return toDb(basebandGamma(params));
+}
+
+/** Output S/N of a coherently demodulated DSB-SC signal, linear: equal to gamma (Mesiya chapter 7, slide 7; Couch eq. (7-98)). Above threshold only. */
+export function dsbScOutputSnr(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return basebandGamma(params);
+}
+
+/** {@link dsbScOutputSnr} in dB. */
+export function dsbScOutputSnrDb(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return toDb(basebandGamma(params));
+}
+
+/** Output S/N of a coherently demodulated SSB signal, linear: equal to gamma (Mesiya chapter 7, slide 11). Above threshold only. */
+export function ssbOutputSnr(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return basebandGamma(params);
+}
+
+/** {@link ssbOutputSnr} in dB. */
+export function ssbOutputSnrDb(params: { receivedPowerW: number; noiseDensityWPerHz: number; messageBandwidthHz: number }): number {
+  return toDb(basebandGamma(params));
+}
+
+/**
+ * Output S/N of conventional AM (DSB with carrier), linear: eta gamma with eta = {@link amPowerEfficiency} (Mesiya chapter 7,
+ * slide 14; Couch eq. (7-90)). Coherent detection, or envelope detection above threshold with no envelope reversal; the
+ * envelope-detector threshold effect is not modelled. `carrierAmplitudeV` and `messageMeanSquareV2` fix eta.
+ */
+export function amOutputSnr(params: {
+  receivedPowerW: number;
+  noiseDensityWPerHz: number;
+  messageBandwidthHz: number;
+  carrierAmplitudeV: number;
+  messageMeanSquareV2: number;
+}): number {
+  return amPowerEfficiency(params) * basebandGamma(params);
+}
+
+/** {@link amOutputSnr} in dB. */
+export function amOutputSnrDb(params: {
+  receivedPowerW: number;
+  noiseDensityWPerHz: number;
+  messageBandwidthHz: number;
+  carrierAmplitudeV: number;
+  messageMeanSquareV2: number;
+}): number {
+  return toDb(amOutputSnr(params));
+}
+
+/** Output S/N of tone-modulated AM, linear: eta gamma with eta = {@link amToneEfficiency} (modulation index mu; above threshold, mu <= 1 for envelope detection). */
+export function amToneOutputSnr(params: {
+  receivedPowerW: number;
+  noiseDensityWPerHz: number;
+  messageBandwidthHz: number;
+  modulationIndex: number;
+}): number {
+  return amToneEfficiency(params) * basebandGamma(params);
+}
+
+/** {@link amToneOutputSnr} in dB. Requires a modulation index above zero (eta = 0 has no finite dB value). */
+export function amToneOutputSnrDb(params: {
+  receivedPowerW: number;
+  noiseDensityWPerHz: number;
+  messageBandwidthHz: number;
+  modulationIndex: number;
+}): number {
+  requirePositive('modulationIndex', params.modulationIndex, '');
+  return toDb(amToneOutputSnr(params));
 }
