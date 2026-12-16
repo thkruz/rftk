@@ -1,9 +1,12 @@
 /**
  * Synthetic self-test of the hardware validation harness (pnpm hw:selftest, needs RFTK_PY).
- * 1. Baseline: synthetic cu8 files with known truth (white noise at a known power with DC offset and IQ imbalance; an FM carrier of
+ * 1. Baseline: synthetic cu8 files (and ci8 files in the HackRF convention) with known truth (white noise at a known power with DC offset and IQ imbalance; an FM carrier of
  *    known deviation plus noise) must pass every graded check on every available backend.
  * 2. Mutations: each injected error must make the named check group fail, and a check group that the error does not touch must stay
  *    green (backend agreement is separate from agreement with the reference).
+ * 3. Recording fitness: a level change locked to 8192 samples must turn the verdict to "unfit" (fitness.ts), a shallow one must be
+ *    called marginal and keep the verdict of its checks, and the same change at a period shorter than the Welch segment must be
+ *    found and leave the recording fit.
  * Writes <out>/selftest-summary.json; exit 0 only when every expectation holds.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -23,7 +26,14 @@ interface Rec {
   meta: string;
   truth: Truth;
 }
-function make(name: string, o: Parameters<typeof synthesize>[0], metaFs = FS, truthOverride: Partial<Truth> = {}): Rec {
+function make(
+  name: string,
+  o: Parameters<typeof synthesize>[0],
+  metaFs = FS,
+  truthOverride: Partial<Truth> = {},
+  /** Datatype written to the metadata; differs from the data only to inject an error. */
+  metaDatatype: 'cu8' | 'ci8' = o.datatype ?? 'cu8',
+): Rec {
   const { bytes, truth } = synthesize(o);
   const fm = o.kind === 'fm';
   const meta = sigmfMeta({
@@ -31,6 +41,7 @@ function make(name: string, o: Parameters<typeof synthesize>[0], metaFs = FS, tr
     centerHz: 99_750_000,
     kind: o.kind,
     gainDb: o.gainDb ?? 20,
+    datatype: metaDatatype,
     ...(fm ? { channelHz: 100_000_000 } : {}),
   });
   const path = writeRecording(`${out}/data`, name, bytes, meta);
@@ -337,6 +348,90 @@ await scenario(
 await scenario('mutation-production-input-scaled', nA, { productionScale: 1.05 }, ['reference-matched', 'truth'], ['backend-vs-ts']);
 await scenario('mutation-one-backend-biased', nA, { backendBiasDb: { wasm: 0.01 } }, ['backend-vs-ts'], ['consistency']);
 await scenario('mutation-fm-one-backend-biased', fmA, { backendBiasDb: { native: 0.01 } }, ['backend-vs-ts'], []);
+
+// HackRF style recordings (SigMF ci8, two's complement): the same checks must pass, and reading the bytes as the wrong
+// datatype or scaling the production input must fail.
+const hN = make('hackrf-noise', noise('hackrf-noise', { datatype: 'ci8', seed: 31 }));
+const hF = make('hackrf-fm', { ...fmBase, datatype: 'ci8', seed: 32 });
+await scenario(
+  'baseline-hackrf-noise',
+  hN,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario(
+  'baseline-hackrf-fm',
+  hF,
+  undefined,
+  [],
+  ['backend-vs-ts', 'reference-matched', 'reference-independent', 'consistency', 'truth'],
+);
+await scenario(
+  'mutation-hackrf-read-as-cu8',
+  make('hackrf-noise-as-cu8', noise('hackrf-noise-as-cu8', { datatype: 'ci8', seed: 31 }), FS, {}, 'cu8'),
+  undefined,
+  ['truth'],
+  ['backend-vs-ts'],
+  ['noise_psd_dbfs_hz'],
+);
+await scenario('mutation-hackrf-production-input-scaled', hN, { productionScale: 1.05 }, ['reference-matched', 'truth'], ['backend-vs-ts']);
+
+// Recording fitness. The first `on` samples of every `period` samples are scaled to `scale` of their amplitude, the way a front
+// end gates a signal in step with its buffers. No baseline above may be called unfit (their verdict is required to be "pass").
+function gated(name: string, o: Parameters<typeof synthesize>[0], period: number, on: number, scale: number): string {
+  const { bytes } = synthesize(o);
+  const signed = o.datatype === 'ci8';
+  for (let i = 0; i < bytes.length / 2; i++)
+    if (i % period < on)
+      for (const k of [2 * i, 2 * i + 1])
+        bytes[k] = signed
+          ? Math.round(((bytes[k]! << 24) >> 24) * scale) & 0xff
+          : Math.min(255, Math.max(0, Math.round(127.5 + (bytes[k]! - 127.5) * scale)));
+  const meta = sigmfMeta({
+    fs: FS,
+    centerHz: 99_750_000,
+    kind: o.kind,
+    gainDb: o.gainDb ?? 20,
+    datatype: o.datatype ?? 'cu8',
+    ...(o.kind === 'fm' ? { channelHz: 100_000_000 } : {}),
+  });
+  return writeRecording(`${out}/data`, name, bytes, meta);
+}
+async function fitnessCase(name: string, meta: string, expect: 'fit' | 'marginal' | 'unfit', period: number) {
+  const r = await runHarness({ meta, python: py, outDir: `${out}/reports/${name}` });
+  const sig = r.fitness.bands.filter((b) => b.significant);
+  const good =
+    r.fitness.status === expect &&
+    sig.length > 0 &&
+    sig.every((b) => b.periodSamples === period) &&
+    (expect === 'unfit' ? r.summary.verdict === 'unfit' : r.summary.verdict !== 'unfit') &&
+    // A marginal recording keeps the verdict of its checks; here none of them may fail.
+    (expect !== 'marginal' || r.summary.verdict === 'pass');
+  summary[name] = { ok: good, verdict: r.summary.verdict, fitness: r.fitness.status, reason: r.fitness.reason, effects: r.fitness.effects };
+  console.log(`${good ? 'ok  ' : 'BAD '} ${name}: verdict ${r.summary.verdict}, fitness ${r.fitness.status} (${r.fitness.reason})`);
+  if (!good) ok = false;
+}
+await fitnessCase(
+  'fitness-hackrf-noise-gated-8192',
+  gated('hackrf-noise-gated', noise('hackrf-noise-gated', { datatype: 'ci8', seed: 41 }), 8192, 768, 0.5),
+  'unfit',
+  8192,
+);
+// Shallow and short: found, and it uses more than half but less than all of the Parseval tolerance.
+await fitnessCase(
+  'fitness-hackrf-noise-gated-8192-marginal',
+  gated('hackrf-noise-marginal', noise('hackrf-noise-marginal', { datatype: 'ci8', seed: 44 }), 8192, 256, 0.91),
+  'marginal',
+  8192,
+);
+await fitnessCase('fitness-fm-gated-8192', gated('fm-gated', { ...fmBase, seed: 42 }, 8192, 768, 0.5), 'unfit', 8192);
+await fitnessCase(
+  'fitness-noise-gated-512-fit',
+  gated('noise-gated-512', noise('noise-gated-512', { seed: 43 }), 512, 128, 0.5),
+  'fit',
+  512,
+);
 
 // Reported artefacts: the estimates must sit near the injected values (not graded by the harness, asserted here).
 {

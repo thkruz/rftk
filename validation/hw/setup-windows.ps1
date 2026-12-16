@@ -14,6 +14,8 @@
        script prints the Zadig steps instead.
     3. Read back the bound driver service and, if -RtlSdrDir is given, open the
        dongle once with rtl_test (receive only, a few seconds).
+    4. For a HackRF One (-Vid 1D50 -ProductId 6089), if -HackRfDir is given, read
+       the board identity once with hackrf_info (no receive, no transmit).
 
   -CheckOnly changes nothing: it reports the state of every step.
 
@@ -34,6 +36,7 @@ param(
   [string]$WdiSimple,
   [string]$WdiSimpleSha256,
   [string]$RtlSdrDir,
+  [string]$HackRfDir,
   [string]$Vid = '0BDA',
   [string]$ProductId = '2838'
 )
@@ -124,6 +127,25 @@ if ($RtlSdrDir) {
       Write-Step 'rtl_test' 'ok' $tuner.Line.Trim()
     } else {
       Write-Step 'rtl_test' 'ACTION' ('could not open the dongle: ' + (($out | Select-Object -Last 3) -join ' | '))
+      $needsAction = $true
+    }
+  }
+}
+
+# 4. Read the HackRF board identity once (hackrf_info only queries the board)
+if ($HackRfDir) {
+  $hackrfInfo = Join-Path $HackRfDir 'hackrf_info.exe'
+  if (-not (Test-Path $hackrfInfo)) {
+    Write-Step 'hackrf_info' 'ACTION' "not found: $hackrfInfo"
+    $needsAction = $true
+  } elseif (-not $needsAction) {
+    $out = & cmd /c "`"$hackrfInfo`" 2>&1"
+    $board = $out | Select-String -Pattern 'Board ID Number' | Select-Object -First 1
+    $fw = $out | Select-String -Pattern 'Firmware Version' | Select-Object -First 1
+    if ($board) {
+      Write-Step 'hackrf_info' 'ok' (($board.Line.Trim(), $(if ($fw) { $fw.Line.Trim() })) -join '; ')
+    } else {
+      Write-Step 'hackrf_info' 'ACTION' ('could not open the HackRF: ' + (($out | Select-Object -Last 3) -join ' | '))
       $needsAction = $true
     }
   }

@@ -1,16 +1,18 @@
-"""Independent NumPy reference for RTL-SDR cu8 recordings (hardware validation harness, round 1).
+"""Independent NumPy reference for RTL-SDR cu8 and HackRF ci8 recordings (hardware validation harness, round 1).
 
 Written from the definitions in validation/hw/TOLERANCES.md. It imports nothing from rftk and ports nothing from it: only NumPy.
 Run it with the pinned interpreter and -I (no module is picked up from the working directory):
 
     python -I validation/hw/reference/hwref.py --config cfg.json --out ref.json
 
-cfg.json is written by the harness (validation/hw/harness.ts). Keys: data (path to the cu8 file), fs, kind ('noise' | 'fm'),
+cfg.json is written by the harness (validation/hw/harness.ts). Keys: data (path to the sample file), datatype ('cu8' | 'ci8',
+default 'cu8'), fs, kind ('noise' | 'fm'),
 n_seg (production Welch segment length), n_ref (independent Welch segment length), noise_band_hz [lo, hi], exclude_hz,
 channel_offset_hz, channel_bw_hz, decim, fir_taps, fir_cutoff_hz, fm_hz (optional modulating frequency handed over by the
 production run, so both estimators fit the amplitude at the same frequency).
 
-Conventions (all in full-scale units, cu8 byte b maps to (b - 127.5) / 127.5; a complex exponential of amplitude 1 is 0 dBFS):
+Conventions (all in full-scale units, cu8 byte b maps to (b - 127.5) / 127.5 and ci8 value v to v / 128; a complex exponential
+of amplitude 1 is 0 dBFS):
   Welch periodogram  P_k = |FFT(w x)_k|^2 / (sum w)^2, averaged over segments.
   ENBW (bins)        N sum(w^2) / (sum w)^2.
   White noise        E[P_k] = sigma^2 ENBW / N, so the power spectral density per Hz is mean(P) N / (ENBW fs), with sigma^2 the
@@ -30,6 +32,22 @@ def load_cu8(path):
         raw = raw[:-1]
     f = (raw.astype(np.float64) - 127.5) / 127.5
     return f[0::2] + 1j * f[1::2]
+
+
+def load_ci8(path):
+    raw = np.fromfile(path, dtype=np.int8)
+    if raw.size % 2:
+        raw = raw[:-1]
+    f = raw.astype(np.float64) / 128.0
+    return f[0::2] + 1j * f[1::2]
+
+
+def load_samples(path, datatype):
+    if datatype == "cu8":
+        return load_cu8(path)
+    if datatype == "ci8":
+        return load_ci8(path)
+    raise ValueError(f"unsupported datatype {datatype!r}")
 
 
 def hann(n):
@@ -178,7 +196,7 @@ def main():
         cfg = json.load(fh)
     fs = cfg["fs"]
     n = cfg["n_seg"]
-    x_all = load_cu8(cfg["data"])
+    x_all = load_samples(cfg["data"], cfg.get("datatype", "cu8"))
     segments = x_all.size // n
     x = x_all[: segments * n]  # the production pipeline averages whole segments only
     lo, hi = cfg["noise_band_hz"]

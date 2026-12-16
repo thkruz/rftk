@@ -62,3 +62,18 @@ Finish with the `-CheckOnly` run again. Exit code 0 with `rtl_test: Found ... tu
 Follow `CAPTURE.md` for the noise (terminated input) and broadcast FM recordings, and record the device, antenna and location
 class (not the location) in each `.sigmf-meta` file. A second dongle gives an independent clock error: run `pnpm hw:clockmap`
 (`ROUND2.md` section 10) on it and compare with the first device's.
+
+## 6. HackRF One instead of an RTL2832U dongle
+
+The harness reads HackRF One recordings too (SigMF `ci8`). Steps 1 and 2 are the same. Then:
+
+* Tools: `hackrf_info.exe` and `hackrf_transfer.exe` from a HackRF host tools build for Windows, in a tools folder outside the
+  repository. Record where they came from and their SHA-256.
+* Driver check, receive only (`hackrf_info` reads the board identity and nothing else):
+
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File validation\hw\setup-windows.ps1 -CheckOnly -Vid 1D50 -ProductId 6089 -HackRfDir <tools>
+  ```
+
+  If the driver line reads `ACTION`, bind WinUSB with Zadig as in step 4, picking the entry whose USB ID reads `1D50 6089`.
+* Captures: the HackRF section at the end of `CAPTURE.md`.

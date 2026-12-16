@@ -1,5 +1,5 @@
 /**
- * Hardware validation harness, round 1: RTL-SDR cu8 recordings through the production DSP pipeline on every available backend,
+ * Hardware validation harness, round 1: RTL-SDR cu8 (or HackRF ci8) recordings through the production DSP pipeline on every available backend,
  * an independent NumPy reference, and (for synthetic files) known truth. Definitions and tolerance derivations:
  * validation/hw/TOLERANCES.md. Receive-only: this file only reads recordings.
  */
@@ -17,6 +17,7 @@ import { convertIq } from '../../packages/dsp/src/kernels.js';
 import { measureFm } from '../../packages/dsp/src/measure-signal.js';
 import { loadNativeBackend } from '../../packages/dsp-node/src/index.js';
 import { distDir, readManifest } from '../../packages/dsp-wasm/src/node.js';
+import { assessFitness, type FitBand, type FitEffect, type Fitness, judgeFitness } from './fitness.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const EPS32 = 2 ** -24;
@@ -75,6 +76,9 @@ export const DEFAULT_CONFIG: HarnessConfig = {
   pilotFreqTolHz: 2,
 };
 
+/** Wire format of a recording: SigMF `cu8` (RTL-SDR, offset binary) or SigMF `ci8` (HackRF, two's complement; rftk calls it cs8). */
+export type SampleFormat = 'cu8' | 'cs8';
+
 /**
  * The decimated rate must hold the channel filter: the pass band (cutoff each side of 0 Hz) needs a rate of at least 2 x cutoff, and
  * the transition band (about 16 % of the cutoff for the 301-tap Hann-windowed sinc) must not fold back into it. The configured
@@ -103,6 +107,10 @@ export function fmChannelNa(fs: number, offsetHz: number, cfg: HarnessConfig): {
 
 export interface Recording {
   name: string;
+  /** SigMF core:datatype as written in the metadata. */
+  datatype: 'cu8' | 'ci8';
+  /** The rftk IqFormat the bytes are converted with. */
+  format: SampleFormat;
   fs: number;
   kind: 'noise' | 'fm';
   centerHz: number;
@@ -168,12 +176,15 @@ export interface Report {
   /** Relative standard deviation of the band-mean noise PSD estimate (used by the gain sweep). */
   noiseSdRel: number;
   metrics: MetricResult[];
+  /** Stationarity of the recording over buffer-length sample periods (fitness.ts, TOLERANCES.md section 11). */
+  fitness: Fitness;
   summary: Record<Group, { pass: number; fail: number }> & {
     na: number;
     reported: number;
     fail: number;
     pass: number;
-    verdict: 'pass' | 'fail';
+    /** 'unfit': the recording is not stationary enough to judge the library with; the check results are kept but are not evidence about it. */
+    verdict: 'pass' | 'fail' | 'unfit';
   };
 }
 
@@ -182,7 +193,8 @@ export interface Report {
 export function readRecording(metaPath: string): Recording {
   const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
   const g = meta.global ?? {};
-  if (g['core:datatype'] !== 'cu8') throw new Error(`core:datatype must be cu8, got ${String(g['core:datatype'])}`);
+  const datatype = g['core:datatype'];
+  if (datatype !== 'cu8' && datatype !== 'ci8') throw new Error(`core:datatype must be cu8 or ci8, got ${String(datatype)}`);
   const fs = Number(g['core:sample_rate']);
   if (!(fs > 0)) throw new Error('core:sample_rate missing');
   const kind = g['rftk:kind'];
@@ -194,6 +206,8 @@ export function readRecording(metaPath: string): Recording {
   const cap = (meta.captures ?? [])[0] ?? {};
   return {
     name: basename(dataPath).replace(/\.sigmf-data$/, ''),
+    datatype,
+    format: datatype === 'ci8' ? 'cs8' : 'cu8',
     fs,
     kind,
     centerHz: Number(cap['core:frequency'] ?? 0),
@@ -235,24 +249,31 @@ export async function loadBackends(want: BackendId[]): Promise<{ ready: BackendI
 }
 
 /** One backend call on a bounded chunk (the wasm backend caps a single allocation at 128 MiB). */
-export function convertChunk(backend: BackendId, bytes: Uint8Array): Float32Array {
+export function convertChunk(backend: BackendId, bytes: Uint8Array, format: SampleFormat = 'cu8'): Float32Array {
   if (backend === 'ts') {
     const out = new Float32Array(bytes.length);
-    convertIq('cu8', bytes, out);
+    // convertIq reads element values: signed samples need a signed view of the same bytes.
+    convertIq(format, format === 'cs8' ? new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length) : bytes, out);
     return out;
   }
   const impl = (backend === 'native' ? registeredBackend('native')?.impl : getWasmBackend(backend)) as
     | { convert(f: string, w: Uint8Array): Float32Array }
     | undefined;
   if (!impl) throw new Error(`backend ${backend} is not loaded`);
-  return impl.convert('cu8', bytes);
+  return impl.convert(format, bytes);
 }
 
 /** Calls `fn(iq, firstSample)` for consecutive bounded chunks of the first `count` samples, converted by `backend`, in order. */
-function forEachConverted(backend: BackendId, bytes: Uint8Array, count: number, fn: (iq: Float32Array, first: number) => void): void {
+function forEachConverted(
+  backend: BackendId,
+  bytes: Uint8Array,
+  count: number,
+  format: SampleFormat,
+  fn: (iq: Float32Array, first: number) => void,
+): void {
   for (let s0 = 0; s0 < count; s0 += chunkSamples) {
     const c = Math.min(chunkSamples, count - s0);
-    fn(convertChunk(backend, bytes.subarray(2 * s0, 2 * (s0 + c))), s0);
+    fn(convertChunk(backend, bytes.subarray(2 * s0, 2 * (s0 + c)), format), s0);
   }
 }
 
@@ -264,6 +285,7 @@ export function pipelineSpectrum(
   window: WindowName,
   n: number,
   frames: number,
+  format: SampleFormat = 'cu8',
 ): { p: Float64Array; enbw: number } {
   const spec: GraphSpec = {
     schema: 'rftk-dsp-graph/1',
@@ -280,7 +302,9 @@ export function pipelineSpectrum(
     ],
     outputs: ['sp'],
   };
-  const pipe = new Pipeline(spec, { format: 'cu8', sampleRateHz: fs, centerFrequencyHz: null }, { backend });
+  // The engine checks the typed array against the format: signed samples go in as a signed view of the same bytes.
+  const view = format === 'cs8' ? new Int8Array(bytes.buffer, bytes.byteOffset, bytes.length) : bytes;
+  const pipe = new Pipeline(spec, { format, sampleRateHz: fs, centerFrequencyHz: null }, { backend });
   try {
     const count = frames * n;
     // Push in whole-frame chunks: a full recording exceeds the engine's per-frame input limit.
@@ -288,7 +312,7 @@ export function pipelineSpectrum(
     const out = [];
     for (let s0 = 0; s0 < count; s0 += chunk) {
       const c = Math.min(chunk, count - s0);
-      out.push(...pipe.push({ data: bytes.subarray(2 * s0, 2 * (s0 + c)), count: c, startSample: BigInt(s0) }));
+      out.push(...pipe.push({ data: view.subarray(2 * s0, 2 * (s0 + c)), count: c, startSample: BigInt(s0) }));
     }
     if (out.length !== 1) throw new Error(`expected one spectrum, got ${out.length}`);
     const db = out[0]!.dbfs;
@@ -729,14 +753,14 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   const n = cfg.nSeg;
   const frames = Math.floor(bytes.length / 2 / n);
   const used = frames * n;
-  const hann = pipelineSpectrum(backend, bytes, fs, 'hann', n, frames);
-  const rect = pipelineSpectrum(backend, bytes, fs, 'rect', n, frames);
+  const hann = pipelineSpectrum(backend, bytes, fs, 'hann', n, frames, rec.format);
+  const rect = pipelineSpectrum(backend, bytes, fs, 'rect', n, frames, rec.format);
   // Streamed in bounded chunks; the running sums keep one accumulator each, so the result equals the one-shot loop bit for bit.
   const keepIq = rec.kind === 'fm' ? new Float32Array(2 * used) : null;
   let si = 0;
   let sq = 0;
   let pw = 0;
-  forEachConverted(backend, bytes, used, (iq, first) => {
+  forEachConverted(backend, bytes, used, rec.format, (iq, first) => {
     keepIq?.set(iq, 2 * first);
     for (let i = 0; i < iq.length / 2; i++) {
       const a = iq[2 * i]!;
@@ -751,7 +775,7 @@ function production(backend: BackendId, rec: Recording, bytes: Uint8Array, cfg: 
   let vi = 0;
   let vq = 0;
   let cov = 0;
-  forEachConverted(backend, bytes, used, (iq) => {
+  forEachConverted(backend, bytes, used, rec.format, (iq) => {
     for (let i = 0; i < iq.length / 2; i++) {
       const a = iq[2 * i]! - dcI;
       const b = iq[2 * i + 1]! - dcQ;
@@ -853,6 +877,7 @@ function runReference(
   const channelOffset = rec.channelHz === null ? 0 : rec.channelHz - rec.centerHz;
   const c = {
     data: rec.dataPath,
+    datatype: rec.datatype,
     fs: rec.fs,
     // A channel the rate cannot hold is not extracted (the metrics are not applicable), so the reference runs its noise path only.
     kind: rec.kind === 'fm' && fmChannelNa(rec.fs, channelOffset, cfg).channel !== null ? 'noise' : rec.kind,
@@ -928,7 +953,10 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
   let bytes = rec.bytes;
   if (o.inject?.productionScale !== undefined) {
     const s = o.inject.productionScale;
-    bytes = Uint8Array.from(rec.bytes, (b) => Math.min(255, Math.max(0, Math.round(127.5 + (b - 127.5) * s))));
+    bytes =
+      rec.format === 'cs8'
+        ? Uint8Array.from(rec.bytes, (b) => Math.min(127, Math.max(-128, Math.round(((b << 24) >> 24) * s))) & 0xff)
+        : Uint8Array.from(rec.bytes, (b) => Math.min(255, Math.max(0, Math.round(127.5 + (b - 127.5) * s))));
   }
   const prod: Record<string, Production> = {};
   for (const b of ready) {
@@ -1294,7 +1322,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
           r.values[b],
           r.values.truth,
           0,
-          'RTL artefact: reported, not used to fail',
+          'front-end artefact: reported, not used to fail',
         );
     if (r.checks.length === 0) {
       r.status = 'na';
@@ -1326,7 +1354,41 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       }
     }
   }
-  groups.verdict = groups.fail === 0 && groups.pass > 0 ? 'pass' : 'fail';
+  // Recording fitness: a level change locked to a buffer-length sample period, and what it alone does to each graded power check.
+  const fitBands: FitBand[] =
+    rec.kind === 'fm'
+      ? [
+          { name: 'channel', loHz: centre - cfg.channelBwHz / 2, hiHz: centre + cfg.channelBwHz / 2 },
+          { name: 'upper adjacent', loHz: centre + cfg.channelBwHz / 2, hiHz: centre + 1.5 * cfg.channelBwHz },
+          { name: 'lower adjacent', loHz: centre - 1.5 * cfg.channelBwHz, hiHz: centre - cfg.channelBwHz / 2 },
+        ]
+      : [
+          { name: 'noise band, upper side', loHz: lo, hiHz: hi },
+          { name: 'noise band, lower side', loHz: -hi, hiHz: -lo },
+        ];
+  fitBands.push({ name: 'whole recording', loHz: -fs / 2, hiHz: fs / 2 });
+  const fit0 = assessFitness({ bytes: rec.bytes, format: rec.format, fs, bands: fitBands, nSeg: cfg.nSeg, nRef: cfg.nRef });
+  const fb = (name: string) => fit0.bands.find((x) => x.band === name);
+  const noisePr = ((fb('noise band, upper side')?.prodVsRefDb ?? 0) + (fb('noise band, lower side')?.prodVsRefDb ?? 0)) / 2;
+  const noisePm = ((fb('noise band, upper side')?.prodVsMeanDb ?? 0) + (fb('noise band, lower side')?.prodVsMeanDb ?? 0)) / 2;
+  // Band (or band difference) behind each power check: against the reference (different Welch layout) and against truth or the
+  // time-domain power (a plain mean over time).
+  const fitMap: [string, Group, number][] = [
+    ['channel_power_dbfs', 'reference-independent', fb('channel')?.prodVsRefDb ?? 0],
+    ['acr_upper_db', 'reference-independent', (fb('channel')?.prodVsRefDb ?? 0) - (fb('upper adjacent')?.prodVsRefDb ?? 0)],
+    ['acr_lower_db', 'reference-independent', (fb('channel')?.prodVsRefDb ?? 0) - (fb('lower adjacent')?.prodVsRefDb ?? 0)],
+    ['noise_psd_dbfs_hz', 'reference-independent', noisePr],
+    ['channel_power_dbfs', 'truth', fb('channel')?.prodVsMeanDb ?? 0],
+    ['noise_psd_dbfs_hz', 'truth', noisePm],
+    ['parseval_total_power_db', 'consistency', fb('whole recording')?.prodVsMeanDb ?? 0],
+  ];
+  const effects: FitEffect[] = [];
+  for (const [metric, group, predicted] of fitMap) {
+    const c = results.find((m) => m.id === metric)?.checks.find((x) => x.group === group && (x.status === 'pass' || x.status === 'fail'));
+    if (c && c.tol !== null) effects.push({ metric, group, predictedDb: Math.abs(predicted), tolDb: c.tol });
+  }
+  const fitness = judgeFitness(fit0, effects);
+  groups.verdict = fitness.status === 'unfit' ? 'unfit' : groups.fail === 0 && groups.pass > 0 ? 'pass' : 'fail';
   const report: Report = {
     schema: 'rftk-hw-report/1',
     recording: {
@@ -1336,6 +1398,8 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
       centerHz: rec.centerHz,
       channelHz: rec.channelHz,
       gainDb: rec.gainDb,
+      datatype: rec.datatype,
+      format: rec.format,
       hw: rec.hw,
       description: rec.description,
       sha256: rec.sha256,
@@ -1348,6 +1412,7 @@ export async function runHarness(o: HarnessOptions): Promise<Report> {
     truth: Boolean(o.truth),
     noiseSdRel: sdPsdProd,
     metrics: results,
+    fitness,
     summary: groups,
   };
   writeFileSync(`${o.outDir}/${rec.name}.report.json`, `${JSON.stringify(report, null, 1)}\n`);
@@ -1476,7 +1541,7 @@ export function renderMarkdown(r: Report): string {
   const L: string[] = [];
   L.push(`# Hardware validation report: ${r.recording.name}`, '');
   L.push(
-    `Verdict: **${r.summary.verdict.toUpperCase()}** (${r.summary.pass} pass, ${r.summary.fail} fail, ${r.summary.na} not applicable, ${r.summary.reported} reported)`,
+    `Verdict: **${r.summary.verdict.toUpperCase()}**${r.fitness.status === 'marginal' ? ', marginal recording' : ''} (${r.summary.pass} pass, ${r.summary.fail} fail, ${r.summary.na} not applicable, ${r.summary.reported} reported)`,
     '',
   );
   L.push('| Check group | Pass | Fail |', '| --- | --- | --- |');
@@ -1500,6 +1565,41 @@ export function renderMarkdown(r: Report): string {
     '',
   );
   L.push('Backend agreement (backend-vs-ts) and agreement with the reference are separate groups; read them separately.', '');
+  const ft = r.fitness;
+  L.push(`## Recording fitness: ${ft.status.toUpperCase()}`, '', `${ft.reason[0]?.toUpperCase()}${ft.reason.slice(1)}.`);
+  if (ft.status === 'marginal')
+    L.push(
+      '',
+      'The verdict comes from the checks, but the level change uses more than half of the tolerance of at least one of them (table below). A pass on this recording is weaker evidence than a pass on a fit one, and a failure may be the recording; retake it if you can.',
+    );
+  if (ft.status === 'unfit')
+    L.push(
+      '',
+      'The recording is not stationary over the sample period named above, so the tolerances below do not apply to it. Failed checks in this report are not evidence about the library; retake the recording.',
+    );
+  if (ft.bands.length) {
+    L.push(
+      '',
+      `Power in ${ft.blockSamples}-sample blocks folded over power-of-two periods from ${ft.periodsTested[0]} to ${ft.periodsTested.at(-1)} samples; a folded bin counts at ${ft.sigma} standard errors. The recording is marginal when the predicted effect on a check exceeds ${ft.tolFraction * 100} % of that check's tolerance, and unfit when it exceeds the whole tolerance.`,
+      '',
+      '| Band | Significant | Largest z | Period [samples] | Depth [dB] | Production vs reference layout [dB] | Production vs plain mean [dB] |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+    );
+    for (const b of ft.bands)
+      L.push(
+        b.significant
+          ? `| ${b.band} | yes | ${b.z.toFixed(1)} | ${b.periodSamples} | ${b.depthDb.toFixed(3)} | ${b.prodVsRefDb.toFixed(4)} | ${b.prodVsMeanDb.toFixed(4)} |`
+          : `| ${b.band} | no | ${b.z.toFixed(1)} | - | - | - | - |`,
+      );
+    if (ft.effects.some((e) => e.predictedDb > 0)) {
+      L.push('', '| Check | Predicted effect [dB] | Tolerance [dB] | Share of tolerance |', '| --- | --- | --- | --- |');
+      for (const e of ft.effects)
+        L.push(
+          `| ${e.metric} (${e.group}) | ${e.predictedDb.toFixed(4)} | ${e.tolDb.toFixed(4)} | ${((100 * e.predictedDb) / e.tolDb).toFixed(0)} % |`,
+        );
+    }
+  }
+  L.push('');
   for (const m of r.metrics) {
     L.push(`## ${m.id} [${m.unit}]: ${m.status.toUpperCase()}`);
     if (m.naReason) L.push('', `Not applicable: ${m.naReason}.`);
