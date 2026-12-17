@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 90d5c4e, 2026-12-17T05:19:50.351Z, Node v24.22.1. 11765 recorded checks.
+Version 0.0.0-development, revision 5238309, 2026-12-17T05:32:43.447Z, Node v24.22.1. 11765 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -274,7 +274,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | FUND-MISMATCH | reflectedFraction | public | 1 | 1 | 1 | 1 | 0 | 6.94e-18 | 1.73e-16 | 6.94e-18 | 6.94e-18 | independent-benchmark |  |
 | FUND-MISMATCH | vswr | public | 1 | 1 | 1 | 1 | 0 | 2.22e-16 | 1.48e-16 | -2.22e-16 | 2.22e-16 | independent-benchmark |  |
 | LINK-AVAIL-P618 | p | private | % | 60 | 60 | 60 | 0 | 6.22e-15 | 1.65e-14 | 8.89e-17 | 4.66e-15 | published-vector | documented model domain: margin between A(5 %) and A(0.001 %) |
-| LINK-COMBINE | CNI | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | 1.29e-16 | 1.78e-15 | 1.78e-15 | independent-benchmark |  |
+| LINK-COMBINE | CNI | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-CASCADE | Te | public | K | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-NF | Te | public | K | 1 | 1 | 1 | 0 | 1.42e-14 | 2.42e-16 | 1.42e-14 | 1.42e-14 | independent-benchmark |  |
 | NOISE-SKY | Tsky | public | K | 1 | 1 | 1 | 0 | 2.84e-14 | 2.05e-16 | 2.84e-14 | 2.84e-14 | independent-benchmark |  |
