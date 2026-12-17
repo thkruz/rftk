@@ -2,7 +2,9 @@
 import { spawnSync } from 'node:child_process';
 
 if (!process.env.RFTK_PRIVATE_DATA) {
-  console.error('test:private needs RFTK_PRIVATE_DATA set to the private validation data directory (docs/validation/PRIVATE-VALIDATION.md)');
+  console.error(
+    'test:private needs RFTK_PRIVATE_DATA set to the private validation data directory (docs/validation/PRIVATE-VALIDATION.md)',
+  );
   process.exit(2);
 }
 const r = spawnSync('pnpm', ['exec', 'vitest', 'run', ...process.argv.slice(2)], {
