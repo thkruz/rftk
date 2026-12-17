@@ -192,7 +192,7 @@ describe('Band-stop magnitude response, low-pass to band-stop mapping [analytica
     expect(() =>
       ellipticBandstopPowerRatio({ frequencyHz: 90, centreHz: 100, bandwidthHz: 20, order: 3, rippleDb: 1, stopbandDb: 1 }),
     ).toThrow(RftkDomainError);
-    expect(() => besselBandstopPowerRatio({ frequencyHz: 90, centreHz: 100, bandwidthHz: 20, order: 13, normalization: 'phase' })).toThrow(
+    expect(() => besselBandstopPowerRatio({ frequencyHz: 90, centreHz: 100, bandwidthHz: 20, order: 21, normalization: 'phase' })).toThrow(
       RftkDomainError,
     );
   });

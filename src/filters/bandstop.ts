@@ -64,7 +64,7 @@ export interface BesselBandstopParams {
   centreHz: number;
   /** Separation of the two edges B = f2 - f1, Hz (> 0). */
   bandwidthHz: number;
-  /** Number of poles of the low-pass prototype (integer 1 to 12). */
+  /** Number of poles of the low-pass prototype (integer 1 to 20, as for the low-pass). */
   order: number;
   /** Prototype frequency normalisation; there is no default, the choice changes the response. */
   normalization: BesselNormalization;
@@ -123,19 +123,9 @@ export function chebyshevIIBandstopPowerRatio(p: ChebyshevIIBandstopParams): num
   return 1 / (1 + Math.expm1((p.stopbandDb * Math.LN10) / 10) / (t * t));
 }
 
-/**
- * Highest Bessel band-stop order accepted. The low-pass prototype accepts 20, but its double-precision roots leave the DC
- * power off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (it should be exactly 1), which is outside the
- * tolerance this function is verified to. Orders above 12 are therefore refused here, not returned with a larger error.
- */
-const BESSEL_BANDSTOP_MAX_ORDER = 12;
-
 /** Bessel band-stop power transmission: the low-pass of {@link besselLowpassPowerRatio} at Omega. */
 export function besselBandstopPowerRatio(p: BesselBandstopParams): number {
   const omega = checkGeometry(p.frequencyHz, p.centreHz, p.bandwidthHz);
-  if (Number.isInteger(p.order) && p.order > BESSEL_BANDSTOP_MAX_ORDER) {
-    throw new RftkDomainError(`order = ${p.order} must be an integer from 1 to ${BESSEL_BANDSTOP_MAX_ORDER} for the Bessel band-stop`);
-  }
   // Validates order and normalisation through the low-pass; the all-pole response is 0 at Omega = Infinity.
   const atInfinity = Number.isFinite(omega) ? omega : 1;
   const power = besselLowpassPowerRatio({ frequencyHz: atInfinity, cornerHz: 1, order: p.order, normalization: p.normalization });

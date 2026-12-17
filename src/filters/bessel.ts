@@ -13,7 +13,8 @@
  *   'magnitude' the poles are scaled so the response is 3 dB down (|H|^2 = 1/2) at the corner (Bond's frequency normalisation),
  *               found by bisection on the monotonic magnitude.
  * Check value: n = 2, 'delay': H(s) = 3 / (s^2 + 3 s + 3), |H(j)| = 3 / sqrt 13; 'magnitude' gives 1 / sqrt 2 at 1 rad/s.
- * Orders 1 to 20 (the polynomial roots are found by Aberth iteration in double precision).
+ * Orders 1 to 20 (the polynomial roots are found by Aberth iteration, then polished by Newton steps with the residual in
+ * double-double arithmetic: the roots are ill-conditioned, a double-precision iteration leaves relative root errors up to 1.6e-7).
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 import { type Pole, type Prototype, prototypeDelay, prototypePhase, prototypePower } from './prototype-response';
@@ -56,9 +57,82 @@ function polyAndDerivative(a: number[], z: C): { f: C; df: C } {
   return { f, df };
 }
 
-/** Roots of theta_n (the delay-normalised poles) by Aberth-Ehrlich iteration. */
+/** Exact integer coefficients a_k of theta_n as BigInt (the products are integers: (2n-k)! / (2^(n-k) k! (n-k)!)). */
+function exactCoefficients(n: number): bigint[] {
+  const a = new Array<bigint>(n + 1).fill(1n);
+  for (let k = n - 1; k >= 0; k--) a[k] = ((a[k + 1] as bigint) * BigInt(2 * n - k) * BigInt(k + 1)) / BigInt(2 * (n - k));
+  return a;
+}
+
+// Double-double (about 106 bit) arithmetic, used only to refine the roots: the Bessel roots are ill-conditioned, so a
+// double-precision Aberth iteration stops at a relative root error up to 1.6e-7 (order 20) although its residual is at
+// rounding level. Newton steps with the residual evaluated in double-double reach the correctly rounded root.
+type DD = [number, number];
+const SPLIT = 134217729; // 2^27 + 1
+function twoSum(a: number, b: number): DD {
+  const s = a + b;
+  const bb = s - a;
+  return [s, a - (s - bb) + (b - bb)];
+}
+function twoProd(a: number, b: number): DD {
+  const p = a * b;
+  const ca = SPLIT * a;
+  const ah = ca - (ca - a);
+  const al = a - ah;
+  const cb = SPLIT * b;
+  const bh = cb - (cb - b);
+  const bl = b - bh;
+  return [p, al * bl - (p - ah * bh - al * bh - ah * bl)];
+}
+const ddAdd = (x: DD, y: DD): DD => {
+  const [s, e] = twoSum(x[0], y[0]);
+  const [t, f] = twoSum(x[1], y[1]);
+  const [u, g] = twoSum(s, e + t);
+  return twoSum(u, g + f);
+};
+const ddNeg = (x: DD): DD => [-x[0], -x[1]];
+const ddMul = (x: DD, y: DD): DD => {
+  const [p, e] = twoProd(x[0], y[0]);
+  return twoSum(p, e + (x[0] * y[1] + x[1] * y[0]));
+};
+type CDD = { re: DD; im: DD };
+const cddMul = (x: CDD, y: CDD): CDD => ({
+  re: ddAdd(ddMul(x.re, y.re), ddNeg(ddMul(x.im, y.im))),
+  im: ddAdd(ddMul(x.re, y.im), ddMul(x.im, y.re)),
+});
+function toDD(v: bigint): DD {
+  const hi = Number(v);
+  return twoSum(hi, Number(v - BigInt(hi)));
+}
+
+/** theta_n(z) with the exact integer coefficients carried in double-double, for a double z. */
+function thetaDD(a: DD[], z: C): C {
+  const zz: CDD = { re: [z.re, 0], im: [z.im, 0] };
+  let f: CDD = { re: a[a.length - 1] as DD, im: [0, 0] };
+  for (let k = a.length - 2; k >= 0; k--) {
+    const m = cddMul(f, zz);
+    f = { re: ddAdd(m.re, a[k] as DD), im: m.im };
+  }
+  return { re: f.re[0] + f.re[1], im: f.im[0] + f.im[1] };
+}
+
+/** One root polished by Newton steps with the residual in double-double. */
+function refine(a: number[], add: DD[], z0: C): C {
+  let z = z0;
+  for (let it = 0; it < 6; it++) {
+    const f = thetaDD(add, z);
+    const { df } = polyAndDerivative(a, z);
+    const step = div(f, df);
+    z = { re: z.re - step.re, im: z.im - step.im };
+    if (Math.hypot(step.re, step.im) <= 1e-17 * Math.hypot(z.re, z.im)) break;
+  }
+  return z;
+}
+
+/** Roots of theta_n (the delay-normalised poles): Aberth-Ehrlich iteration, then double-double Newton polishing. */
 function roots(n: number): Pole[] {
   const a = coefficients(n);
+  const add = exactCoefficients(n).map(toDD);
   const radius = (a[0] as number) ** (1 / n);
   const z: C[] = [];
   for (let k = 0; k < n; k++) {
@@ -85,6 +159,7 @@ function roots(n: number): Pole[] {
     }
     if (worst < 1e-15) break;
   }
+  for (let i = 0; i < n; i++) z[i] = refine(a, add, z[i] as C);
   // Roots come in conjugate pairs (and one real root for odd n): symmetrise to remove the last rounding differences.
   return z.map((r) => {
     const mate = z.reduce(
