@@ -83,6 +83,7 @@ interface Exports {
   rfw_out_pop(h: number, dst: number, cap: number, meta: number): number;
   rfw_captured_len(h: number): number;
   rfw_captured_copy(h: number, dst: number, cap: number): number;
+  rfw_captured_take(h: number, dst: number, cap: number): number;
   rfw_nco_phase(h: number): number;
   rfw_convert(fmt: number, src: number, n: number, dst: number, cap: number): number;
   /** Optional: absent in artifacts built before the estimator existed. */
@@ -113,6 +114,7 @@ const REQUIRED: (keyof Exports)[] = [
   'rfw_out_pop',
   'rfw_captured_len',
   'rfw_captured_copy',
+  'rfw_captured_take',
   'rfw_nco_phase',
   'rfw_convert',
 ];
@@ -369,6 +371,8 @@ export class WasmPipeline {
   private readonly auxP: number;
   private readonly bps: number;
   private captureOn: boolean;
+  private takeP = 0;
+  private takeCap = 0;
 
   constructor(
     private readonly be: WasmBackend,
@@ -525,6 +529,30 @@ export class WasmPipeline {
     return out;
   }
 
+  /**
+   * Decimated IQ that arrived since the last call (interleaved I, Q), then forgets it; needs `captureDecimated`. For
+   * streaming: memory stays bounded by one call's worth. The returned array is a copy the caller owns.
+   */
+  takeDecimated(): Float32Array {
+    if (!this.captureOn) return new Float32Array(0);
+    const be = this.be;
+    const n = be.status(
+      be.guard(() => be.ex.rfw_captured_len(this.h)),
+      'captured length',
+    );
+    if (n === 0) return new Float32Array(0);
+    if (n > this.takeCap) {
+      if (this.takeP) be.free(this.takeP);
+      this.takeCap = Math.max(n, 2 * this.takeCap);
+      this.takeP = be.alloc(this.takeCap * 4);
+    }
+    const got = be.status(
+      be.guard(() => be.ex.rfw_captured_take(this.h, this.takeP, this.takeCap)),
+      'captured take',
+    );
+    return new Float32Array(be.ex.memory.buffer.slice(this.takeP, this.takeP + got * 4));
+  }
+
   /** Decimated IQ so far; needs `captureDecimated`. */
   decimated(): Float32Array {
     if (!this.captureOn) return new Float32Array(0);
@@ -556,5 +584,8 @@ export class WasmPipeline {
     const be = this.be;
     be.guard(() => be.ex.rfw_pipeline_free(h));
     for (const p of [this.inP, this.outP, this.metaP, this.evP, this.auxP]) be.free(p);
+    if (this.takeP) be.free(this.takeP);
+    this.takeP = 0;
+    this.takeCap = 0;
   }
 }
