@@ -2646,7 +2646,7 @@
         "ANT-POL-02"
       ],
       "mathematicalDomain": "Axial ratio r from 1 to infinity (linear), hand matched or opposite, against an ideal circular wave.",
-      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands. Wave assumed ideal circular; wave ellipticity is not covered.",
+      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands; also r = 1+1e-12, 1+1e-7, 2, 1e8, 1e155 and 1e160 against 60-digit mpmath (test/modem-audit-numerics.test.ts). Wave assumed ideal circular; wave ellipticity is not covered.",
       "limitations": [
         "Ideal circular wave and an elliptical antenna; two elliptical polarizations are not covered.",
         "Stutzman and Ludwig citations were not readable (unconfirmed); the independent Jones-vector reference and TP 8347 Table 1 end points carry the verification."
@@ -27053,8 +27053,8 @@
       "auditRows": [
         "ANT-ARRAY-01"
       ],
-      "mathematicalDomain": "N integer >= 1, a > 0, any finite phase step and angle; where sin(psi/2) is below 1e-12 the value is 1.",
-      "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg.",
+      "mathematicalDomain": "N integer >= 1, a > 0, any finite phase step and angle. Evaluated as a sinc quotient about the nearest lobe centre, so no small-denominator cutoff: N may be any integer (tested to 1e13). For phase steps of order 1e15 rad and above the lobe-centre reduction loses all significant digits (the input itself is no longer resolved to a radian).",
+      "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg; also N = 1e13 with delta 1e-12 and 6e-13 rad, and N = 4 and 8 within 1e-6 rad of the first and second grating lobes, against 80-digit mpmath (relative 1e-9).",
       "limitations": [
         "Equal amplitudes and isotropic elements only. Multiply by the element power pattern for the total pattern.",
         "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
