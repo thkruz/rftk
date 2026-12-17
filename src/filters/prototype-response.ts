@@ -43,3 +43,27 @@ export function prototypeDelay(p: Prototype, w: number): number {
   }
   return delay;
 }
+
+/**
+ * Low-pass to band-stop frequency mapping: the normalised prototype frequency Omega = B f / |f0^2 - f^2| (S = B s / (s^2 + f0^2),
+ * magnitude taken). Omega is 0 at DC and at infinity, +Infinity at exactly f = f0. Internal.
+ */
+export function bandstopOmega(frequencyHz: number, centreHz: number, bandwidthHz: number): number {
+  const d = Math.abs((centreHz - frequencyHz) * (centreHz + frequencyHz));
+  // f^2 overflows beyond about 1e154 Hz: Omega is then B / f to within 1e-300
+  return Number.isFinite(d) ? (bandwidthHz * frequencyHz) / d : bandwidthHz / frequencyHz;
+}
+
+/**
+ * |H|^2 of a prototype at a large normalised frequency without overflow: with u = 1 / w, every zero factor (z^2 - w^2)^2
+ * is w^4 (1 - z^2 u^2)^2 and every pole factor w^2 ((1 - Im p u)^2 + (Re p u)^2), so the powers of w combine into the single
+ * integer power u^(2 P - 4 Z). u = 0 (w = Infinity, the exact notch centre) gives the limit: gain^2 when 4 Z = 2 P (even
+ * order with all zeros finite), else 0. Internal.
+ */
+export function prototypePowerReciprocal(p: Prototype, u: number): number {
+  const exponent = 2 * p.poles.length - 4 * p.zeros.length;
+  let value = p.gain * p.gain;
+  for (const z of p.zeros) value *= (1 - z * z * u * u) ** 2;
+  for (const q of p.poles) value /= (1 - q.im * u) ** 2 + (q.re * u) ** 2;
+  return exponent === 0 ? value : value * u ** exponent;
+}

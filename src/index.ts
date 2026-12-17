@@ -16,6 +16,7 @@ export * from './core/constants';
 export * from './core/fundamentals';
 export * from './core/transmission-line';
 export * from './core/validate';
+export * from './filters/bandstop';
 export * from './filters/bessel';
 export * from './filters/butterworth';
 export * from './filters/butterworth-phase';

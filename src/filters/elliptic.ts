@@ -16,7 +16,14 @@
  * prototype; frequency scaling only. Orders 1 to 30.
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
-import { type Prototype, prototypeDelay, prototypePhase, prototypePower } from './prototype-response';
+import {
+  bandstopOmega,
+  type Prototype,
+  prototypeDelay,
+  prototypePhase,
+  prototypePower,
+  prototypePowerReciprocal,
+} from './prototype-response';
 
 export interface EllipticLowpassParams {
   /** Frequency at which the response is evaluated, Hz. */
@@ -180,4 +187,40 @@ export function ellipticLowpassStopbandGeometry(p: { order: number; rippleDb: nu
   void w;
   const d = design(p.order, p.rippleDb, p.stopbandDb);
   return { stopbandEdgeRatio: d.m === 0 ? Number.POSITIVE_INFINITY : 1 / Math.sqrt(d.m), zeroRatios: [...d.prototype.zeros] };
+}
+
+export interface EllipticBandstopParams {
+  /** Frequency at which the response is evaluated, Hz (>= 0). */
+  frequencyHz: number;
+  /** Geometric centre sqrt(f1 f2) of the two pass-band edges, Hz (> 0). */
+  centreHz: number;
+  /** Separation of the two pass-band edges B = f2 - f1, Hz (> 0). */
+  bandwidthHz: number;
+  /** Number of poles of the low-pass prototype (integer 1 to 30). */
+  order: number;
+  /** Pass-band ripple Rp, dB (> 0). */
+  rippleDb: number;
+  /** Minimum stop-band attenuation Rs, dB (> Rp). */
+  stopbandDb: number;
+}
+
+/**
+ * Power transmission |H|^2 of the elliptic band-stop: the low-pass prototype of {@link ellipticLowpassPowerRatio} at
+ * Omega = B f / |f0^2 - f^2| (the exact low-pass to band-stop mapping S = B s / (s^2 + f0^2) taken in magnitude, as for the
+ * Chebyshev band-pass). The two pass-band edges f1, f2 (f1 f2 = f0^2, f2 - f1 = B) are the two frequencies where Omega = 1,
+ * with gain -Rp dB; the stop band is centred on f0 and is at least Rs dB down from the stop-band edge Omega = 1 / k outward.
+ * At exactly f = f0 the prototype is evaluated at infinite frequency: 0 for odd order, and for even order a finite value
+ * (the even-order elliptic prototype does not reach 0 at infinity; the limit is the square of its gain constant, at most
+ * 10^(-Rs/10)).
+ * Large Omega is evaluated in reciprocal form, so no overflow up to order 30 for any f.
+ */
+export function ellipticBandstopPowerRatio(p: EllipticBandstopParams): number {
+  requireFinite('frequencyHz', p.frequencyHz);
+  if (p.frequencyHz < 0) throw new RftkDomainError(`frequencyHz = ${p.frequencyHz} must be >= 0`);
+  requirePositive('centreHz', p.centreHz, 'Hz');
+  requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
+  check({ ...p, frequencyHz: 0, cornerHz: 1 });
+  const proto = design(p.order, p.rippleDb, p.stopbandDb).prototype;
+  const omega = bandstopOmega(p.frequencyHz, p.centreHz, p.bandwidthHz);
+  return omega <= 1 ? prototypePower(proto, omega) : prototypePowerReciprocal(proto, 1 / omega);
 }
