@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-94 entries.
+95 entries.
 
 ## itu-r-p1510-1
 
@@ -960,8 +960,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.4.6 Passivity in Terms of Scattering Parameters: a lossless network has a unitary scattering matrix
   - section 5.5.2 Attenuators: resistor values of matched T and Pi attenuator pads
   - section 5.11.1 Wilkinson Combiner and Divider: two-way power divider, 3 dB per output
+  - section 5.2.2 Q of Lumped Elements, PDF p. 158: inductor Q = w L / R with series resistance R, capacitor Q = w C / G with shunt conductance G (the equations are dropped by the text extract; read from the page image)
 - Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
-- Rows: `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
+- Rows: `capacitorShuntConductanceS`, `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
 
 ## steer-rf-iv-modules
 
@@ -1400,4 +1401,19 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Example 8.6, printed p. 294: eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values
 - Notes: Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found.
 - Rows: `lowpassToBandstopLc`, `butterworthBandstopLc`, `butterworthPrototypeElements`, `bandstopLcPowerTransmission`
+
+## robertson-lossy-lc-1507
+
+- Title: Simple Discrete-Time Modeling of Lossy LC Filters
+- Type: online-reference
+- Authors: Neil Robertson
+- Edition or revision: article, 2023-04-19
+- Year: 2023
+- URL: https://www.dsprelated.com/showarticle/1507.php
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - How it Works, eqs 1 to 5 and 7: low-pass element scaling, inductor loss Rseries = 2 pi fc L / QL constant over frequency, capacitor Y = j w C + G, inductor Z = j w L + R
+  - Example, 5th Order Butterworth LC lowpass filter: fc = 20 MHz, Rs = 50 ohm, QL = 30: C1 = C5 = 98.4 pF, L2 = L4 = 644 nH, Rseries = 2.70 ohm, insertion loss about 3.8 dB (3.01 dB ideal); C3 = 31.8 pF is a suspected publication error (exact 318.3 pF)
+- Notes: Read from the HQ library copy (hq/references/rf). Five of the six printed component values equal the exact values rounded to the printed digits; the middle capacitor printed as 31.8 pF is ten times too small (exact 318.3 pF).
+- Rows: `lowpassLcLadder`, `butterworthLowpassLc`, `inductorSeriesResistanceOhm`, `lossyLcPowerTransmission`
 
