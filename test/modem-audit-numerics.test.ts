@@ -41,15 +41,15 @@ describe('audit: amplifier inverses at extreme targets (finding 5)', () => {
   const saleh = { kind: 'saleh', gainDb: 20, psatDbm: 0, smoothness: 2 } as const;
   const rapp = (s: number) => ({ kind: 'rapp', gainDb: 20, psatDbm: 0, smoothness: s }) as const;
   const cases: [string, rf.AmplifierModel, number, number][] = [
-    ['Saleh -140 dBm (was -160.006945215)', saleh, -140, -159.99999999999998],
+    ['Saleh -140 dBm (was -160.006945215)', saleh, -140, -159.99999999999997],
     ['Saleh -170 dBm (was -Infinity)', saleh, -170, -190],
-    ['Saleh -0.5 dBm', saleh, -0.5, -16.954938716753367],
+    ['Saleh -0.5 dBm', saleh, -0.5, -16.954938716753368],
     ['Saleh -1e-10 dBm', saleh, -1e-10, -13.979441766186875],
-    ['Saleh -3 dBm', saleh, -3, -21.620338801425304],
+    ['Saleh -3 dBm', saleh, -3, -21.620338801425305],
     ['Rapp s=4 -1e-16 dBm (was Infinity)', rapp(4), -1e-16, 20.089310799931436],
-    ['Rapp s=2 -1e-12 dBm', rapp(2), -1e-12, 41.683771578182278],
+    ['Rapp s=2 -1e-12 dBm', rapp(2), -1e-12, 41.68377157818228],
     ['Rapp s=4 -0.01 dBm', rapp(4), -0.01, -14.915693037707673],
-    ['Rapp s=1 -120 dBm', rapp(1), -120, -139.99999999999566],
+    ['Rapp s=1 -120 dBm', rapp(1), -120, -139.99999999999565],
     ['Rapp s=4 -100 dBm', rapp(4), -100, -120],
   ];
   for (const [name, model, target, expected] of cases) {
@@ -78,21 +78,21 @@ describe('audit: adcClippingSdrLinear at severe overload (finding 12)', () => {
   // mpmath at >= 100 digits (precision raised with the level) of SDR = a^2 / D, a = erf(g/sqrt 2), g = sqrt(2 10^(-L/10)),
   // D = erfc(g/sqrt 2)(a + g^2) - g sqrt(2/pi) exp(-g^2/2). Limit g -> 0: 2 / (pi - 2) = 1.7519383938841087.
   const ref: [number, number][] = [
-    [-10, 1586607.2094103034],
-    [-3, 95.603737156423683],
-    [0, 22.159415326258041],
+    [-10, 1586607.2094103035],
+    [-3, 95.60373715642368],
+    [0, 22.159415326258042],
     [2, 11.905781178159254],
-    [3, 9.3439862287791284],
-    [3.1, 9.1387785392560054],
-    [6, 5.4411499318163203],
-    [10, 3.4923125962759341],
-    [20, 2.1618176071887986],
-    [40, 1.7886395475532487],
+    [3, 9.343986228779128],
+    [3.1, 9.138778539256005],
+    [6, 5.44114993181632],
+    [10, 3.492312596275934],
+    [20, 2.1618176071887985],
+    [40, 1.7886395475532486],
     [60, 1.755569472707349],
-    [100, 1.7519746621240043], // was 1.75197437247
-    [140, 1.7519387565622567],
+    [100, 1.7519746621240042], // was 1.75197437247
+    [140, 1.7519387565622566],
     [200, 1.7519383942467868], // was 0.000286
-    [300, 1.7519383938841123], // was Infinity
+    [300, 1.7519383938841122], // was Infinity
     [1000, 1.7519383938841087],
     [5000, 1.7519383938841087],
     [1e5, 1.7519383938841087], // g underflows to 0: the limit
@@ -115,9 +115,9 @@ describe('audit: antenna ratio overflow and cutoff (finding 17)', () => {
     [1e8, 'opposite', 0.49999999],
     [2, 'matched', 0.9],
     [2, 'opposite', 0.1],
-    [1.0000001, 'matched', 0.9999999999999975],
-    [1.0000001, 'opposite', 2.4999997529193479e-15],
-    [1.000000000001, 'opposite', 2.5004445226674882e-25],
+    [1.0000001, 'matched', 0.9999999999999974],
+    [1.0000001, 'opposite', 2.499999752919348e-15],
+    [1.000000000001, 'opposite', 2.500444522667488e-25],
   ];
   for (const [r, hand, expected] of pol) {
     it(`circularPolarizationEfficiency r = ${r}, ${hand}`, () => {
@@ -127,10 +127,10 @@ describe('audit: antenna ratio overflow and cutoff (finding 17)', () => {
   }
   // mpmath at 80 digits: (sin(N h) / (N sin h))^2, h = delta / 2 (theta = 90 deg gives cos = 0 exactly).
   const arr: [number, number, number][] = [
-    [1e13, 1e-12, 0.036781430581529053], // was 1 (|sin h| < 1e-12 cutoff)
-    [1e13, 6e-13, 0.0022127618527574485], // was 1
+    [1e13, 1e-12, 0.03678143058152905], // was 1 (|sin h| < 1e-12 cutoff)
+    [1e13, 6e-13, 0.0022127618527574486], // was 1
     [4, 6.283187307179586, 0.999999999995], // near the first grating lobe
-    [8, 12.566374614359172, 0.999999999916], // near the second grating lobe
+    [8, 12.566374614359171, 0.999999999916], // near the second grating lobe
   ];
   for (const [n, delta, expected] of arr) {
     it(`uniformLinearArrayPowerPattern N = ${n}, delta = ${delta} at theta = 90 deg`, () => {
@@ -144,17 +144,17 @@ describe('audit: output-sized loops (finding 10)', () => {
   // Old code: phaseStepRad 1e18 with spacing 0.5 never returned (m + 1 === m at m ~ 1.6e17; killed after 20 s).
   // Expected angles: mpmath at 400 digits, lobes m with |2 pi m - delta| <= k a for the exact double delta.
   const cases: [number, number, number[]][] = [
-    [0.5, 1e18, [62.468740995375813]],
-    [3, 1e18, [41.951976170436236, 65.771789644014844, 85.581627165839345, 104.85030910207747, 126.13060880041685, 157.36291022400089]],
+    [0.5, 1e18, [62.46874099537581]],
+    [3, 1e18, [41.95197617043624, 65.77178964401485, 85.58162716583935, 104.85030910207747, 126.13060880041685, 157.3629102240009]],
     [0.5, -1e18, [117.53125900462419]],
-    [2, 1.2345678901234568e22, [31.59797364993561, 69.405887219850233, 98.525787826328369, 130.41013019079843]],
-    [0.5, 1e300, [45.960971840591043]],
+    [2, 1.2345678901234568e22, [31.59797364993561, 69.40588721985023, 98.52578782632837, 130.41013019079844]],
+    [0.5, 1e300, [45.96097184059104]],
   ];
   for (const [a, delta, expected] of cases) {
     it(`uniformLinearArrayLobeAnglesDeg spacing ${a}, phase step ${delta} rad`, () => {
       const v = rf.uniformLinearArrayLobeAnglesDeg({ spacingWavelengths: a, phaseStepRad: delta });
       expect(v.length).toBe(expected.length);
-      v.forEach((x, i) => expect(Math.abs(x - (expected[i] as number))).toBeLessThan(1e-9));
+      for (const [i, x] of v.entries()) expect(Math.abs(x - (expected[i] as number))).toBeLessThan(1e-9);
     });
   }
   it('uniformLinearArrayLobeAnglesDeg: a result of more than 1e6 lobes is a domain error, checked before the loop', () => {
