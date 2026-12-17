@@ -34,6 +34,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check src test validation/lib validation/hw scripts packages examples",
     "test": "vitest run",
+    "test:private": "node scripts/test-private.mjs",
     "report": "tsx scripts/accuracy-report.ts",
     "verify:pack": "node scripts/verify-pack.mjs",
     "test:dsp-wasm": "node packages/dsp-wasm/scripts/build.mjs && pnpm exec vitest run --root packages/dsp-wasm && pnpm exec vitest run --root packages/dsp",
