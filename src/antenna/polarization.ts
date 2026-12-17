@@ -52,8 +52,10 @@ export function circularPolarizationEfficiency(params: { axialRatio: number; han
   if (Number.isNaN(r) || r < 1) throw new RftkDomainError(`axialRatio = ${r} must be >= 1 (linear)`);
   if (params.hand !== 'matched' && params.hand !== 'opposite') throw new RftkDomainError(`unknown hand ${String(params.hand)}`);
   if (r === Number.POSITIVE_INFINITY) return 0.5;
-  const num = (params.hand === 'matched' ? r + 1 : r - 1) ** 2;
-  return num / (2 * (1 + r * r));
+  // Scaled by r^2 so that a huge r neither overflows nor loses (r - 1): (r +- 1)^2 / (2 (1 + r^2)) = ((r +- 1) / r)^2 / (2 (1 / r^2 + 1))
+  const inv = 1 / r;
+  const ratio = (params.hand === 'matched' ? r + 1 : r - 1) / r;
+  return (ratio * ratio) / (2 * (inv * inv + 1));
 }
 
 /** Loss, dB (positive), of {@link circularPolarizationEfficiency}; +Infinity for the opposite hand at r = 1. */

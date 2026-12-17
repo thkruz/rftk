@@ -6,6 +6,8 @@
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
 
 const DEG = Math.PI / 180;
+/** pi - Math.PI, for the lobe-centre reduction of the half phase. */
+const PI_LO = 1.2246467991473532e-16;
 
 export interface UniformLinearArrayParams {
   /** Number of equal-amplitude elements N (integer >= 1). */
@@ -27,20 +29,29 @@ function checkArray(p: UniformLinearArrayParams): void {
 /**
  * Power pattern of the array factor of N equal-amplitude isotropic elements on a line, relative to its peak (1 at a main
  * lobe, 0 at a null): sin^2(N psi / 2) / (N^2 sin^2(psi / 2)), psi = delta + k a cos(theta), theta measured from the array
- * axis (equation 10.4.11 normalised by N^2). Where sin(psi / 2) = 0 the ratio is 1 (main and grating lobes).
+ * axis (equation 10.4.11 normalised by N^2). Where sin(psi / 2) = 0 the ratio is 1 (main and grating lobes); it is evaluated
+ * as a sinc quotient about the nearest lobe centre, so there is no small-denominator shortcut and N may be any integer.
  * Multiply by the element power pattern for the total pattern.
  */
 export function uniformLinearArrayPowerPattern(params: UniformLinearArrayParams & { thetaDeg: number }): number {
   checkArray(params);
   requireFinite('thetaDeg', params.thetaDeg);
   const n = params.elementCount;
-  const psi = params.phaseStepRad + 2 * Math.PI * params.spacingWavelengths * Math.cos(params.thetaDeg * DEG);
+  // cos(theta) = sin(90 deg - theta): exact at broadside, where cos(90 deg * DEG) would carry 6e-17 into psi
+  const psi = params.phaseStepRad + 2 * Math.PI * params.spacingWavelengths * Math.sin((90 - params.thetaDeg) * DEG);
+  // Lobe centres are at half = m pi. With half = m pi + x, sin(half) = (-1)^m sin x and sin(n half) = (-1)^(n m) sin(n x),
+  // so the squared ratio is (sin(n x) / (n sin x))^2 = (sinc(n x) / sinc(x))^2, sinc(0) = 1. This is valid for any
+  // N (no cutoff on sin(half)): the main and grating lobe peaks come out as exactly 1, and a lobe narrower than 1e-12 rad
+  // (N above ~1e12) is resolved.
   const half = psi / 2;
-  // sin(half) is exactly 0 only at lobe centres; near them the ratio is evaluated from the Dirichlet kernel's own ratio
-  const den = Math.sin(half);
-  if (Math.abs(den) < 1e-12) return 1;
-  const r = Math.sin(n * half) / (n * den);
+  const m = Math.round(half / Math.PI);
+  const x = half - m * Math.PI - m * PI_LO;
+  const r = sinc(n * x) / sinc(x);
   return r * r;
+}
+
+function sinc(x: number): number {
+  return x === 0 ? 1 : Math.sin(x) / x;
 }
 
 /**

@@ -104,3 +104,38 @@ describe('audit: adcClippingSdrLinear at severe overload (finding 12)', () => {
     });
   }
 });
+
+describe('audit: antenna ratio overflow and cutoff (finding 17)', () => {
+  // mpmath at 60 digits from (r +- 1)^2 / (2 (1 + r^2)) evaluated at the exact double r; the limit r -> infinity is 1/2 for both hands.
+  const pol: [number, 'matched' | 'opposite', number][] = [
+    [1e160, 'matched', 0.5], // was NaN
+    [1e160, 'opposite', 0.5], // was NaN
+    [1e155, 'matched', 0.5],
+    [1e8, 'matched', 0.50000001],
+    [1e8, 'opposite', 0.49999999],
+    [2, 'matched', 0.9],
+    [2, 'opposite', 0.1],
+    [1.0000001, 'matched', 0.9999999999999975],
+    [1.0000001, 'opposite', 2.4999997529193479e-15],
+    [1.000000000001, 'opposite', 2.5004445226674882e-25],
+  ];
+  for (const [r, hand, expected] of pol) {
+    it(`circularPolarizationEfficiency r = ${r}, ${hand}`, () => {
+      const v = rf.circularPolarizationEfficiency({ axialRatio: r, hand });
+      expect(Math.abs(v / expected - 1)).toBeLessThan(1e-12);
+    });
+  }
+  // mpmath at 80 digits: (sin(N h) / (N sin h))^2, h = delta / 2 (theta = 90 deg gives cos = 0 exactly).
+  const arr: [number, number, number][] = [
+    [1e13, 1e-12, 0.036781430581529053], // was 1 (|sin h| < 1e-12 cutoff)
+    [1e13, 6e-13, 0.0022127618527574485], // was 1
+    [4, 6.283187307179586, 0.999999999995], // near the first grating lobe
+    [8, 12.566374614359172, 0.999999999916], // near the second grating lobe
+  ];
+  for (const [n, delta, expected] of arr) {
+    it(`uniformLinearArrayPowerPattern N = ${n}, delta = ${delta} at theta = 90 deg`, () => {
+      const v = rf.uniformLinearArrayPowerPattern({ elementCount: n, spacingWavelengths: 0.5, phaseStepRad: delta, thetaDeg: 90 });
+      expect(Math.abs(v / expected - 1)).toBeLessThan(1e-9);
+    });
+  }
+});
