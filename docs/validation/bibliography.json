@@ -2118,6 +2118,14 @@
         {
           "where": "analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk",
           "used": "independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested"
+        },
+        {
+          "where": "scipy/signal/tests/test_filter_design.py, TestCheby1.test_ba_output (line 3024), TestCheby2.test_ba_output (line 3310), TestEllip.test_ba_output (line 3609)",
+          "used": "printed analog band-stop numerator and denominator arrays (16 significant digits) for cheby1(5, 0.9, [210, 310]), cheby2(5, 20, [2010, 2100]) and ellip(5, 1, 40, [201, 240]); evaluated at 60 digits as published evidence, with the exact designs as the expected values"
+        },
+        {
+          "where": "cheby1, cheby2, ellip, bessel, butter with btype=bandstop, analog=True, output=zpk; freqs_zpk",
+          "used": "cross-check of the independent 60-digit designs (agreement 1e-13 or better)"
         }
       ],
       "notes": "The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3."
@@ -2203,6 +2211,24 @@
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf). Five of the six printed component values equal the exact values rounded to the printed digits; the middle capacitor printed as 31.8 pF is ten times too small (exact 318.3 pF)."
+    },
+    {
+      "id": "gsignal-0.3-5-besself",
+      "type": "software-documentation",
+      "title": "gsignal 0.3-5, besself reference page and R sources (besself, besselap, sftrans, freqs)",
+      "organisation": "gsignal authors (R package)",
+      "edition": "0.3-5",
+      "year": 2024,
+      "url": "https://cran.r-project.org/package=gsignal",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "besself, Examples: 5th order Bessel band-stop analog filter, besself(5, c(1, 2), 'stop'), freqs over seq(0, 4, length.out = 128)",
+          "used": "executable published example (no printed response values); edges 1 and 2 rad/s, phase normalisation; the degree-five reverse Bessel polynomial 945, 945, 420, 105, 15, 1 is evaluated independently"
+        }
+      ],
+      "notes": "R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping."
     }
   ]
 }
