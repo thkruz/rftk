@@ -577,6 +577,33 @@ pub extern "C" fn rfw_captured_copy(h: u32, dst_off: u32, cap: u32) -> i32 {
     })
 }
 
+/// Copies the captured decimated floats into `dst` (capacity `cap` floats) and empties the capture; returns the count
+/// copied. For streaming use: each call returns only what arrived since the previous one. On error nothing is removed.
+#[no_mangle]
+pub extern "C" fn rfw_captured_take(h: u32, dst_off: u32, cap: u32) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        let Some(dp) = region(&st, dst_off, cap as usize * 4, 4) else {
+            return fail(
+                &mut st,
+                E_RANGE,
+                "capture destination outside registered buffers",
+            );
+        };
+        let Some(sl) = slot(&mut st, h) else {
+            return fail(&mut st, E_HANDLE, "stale or invalid pipeline handle");
+        };
+        let pipe = sl.pipe.as_mut().unwrap();
+        if pipe.captured().len() > cap as usize {
+            return fail(&mut st, E_RANGE, "capture destination too small");
+        }
+        let mut v = Vec::new();
+        let n = pipe.take_captured(&mut v);
+        unsafe { std::ptr::copy_nonoverlapping(v.as_ptr(), dp as *mut f32, n) };
+        n as i32
+    })
+}
+
 #[no_mangle]
 pub extern "C" fn rfw_nco_phase(h: u32) -> f64 {
     ST.with(|s| {

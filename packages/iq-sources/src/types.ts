@@ -16,7 +16,7 @@ export interface SourceCapabilities {
 
 /** One SigMF captures segment as read; the three clocks stay separate (see `SigmfSegment`). */
 export interface SourceProvenance {
-  readonly kind: 'synthetic' | 'raw-file' | 'sigmf';
+  readonly kind: 'synthetic' | 'raw-file' | 'sigmf' | 'hackrf-webusb';
   /** Free text copied from the producer; never read by the DSP. */
   readonly meta?: Readonly<Record<string, string>>;
   /** True when a value was filled in from another segment (SigMF `inheritCaptureFields`). */

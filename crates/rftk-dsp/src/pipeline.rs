@@ -108,6 +108,16 @@ impl Pipeline {
     pub fn captured(&self) -> &[f32] {
         self.captured.as_deref().unwrap_or(&[])
     }
+    /// Moves the captured decimated IQ into `dst` (replacing its contents) and leaves the capture empty, so a streaming
+    /// caller holds only what arrived since its last call. Returns the number of floats moved.
+    pub fn take_captured(&mut self, dst: &mut Vec<f32>) -> usize {
+        dst.clear();
+        if let Some(c) = self.captured.as_mut() {
+            dst.extend_from_slice(c);
+            c.clear();
+        }
+        dst.len()
+    }
     pub fn take_outputs(&mut self) -> Vec<SpectrumFrame> {
         std::mem::take(&mut self.outputs)
     }
