@@ -7,6 +7,8 @@ import {
   slantPathGasAttenuationP676Annex1NegativeElevation,
   specificGasAttenuationP676,
 } from '../src';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
+import { PRIVATE_P676_LINES } from './helpers/p676-private-tables';
 
 /**
  * ITU-R P.676-13 Annex 1 section 2.2.2 (negative apparent elevation). The section prints no worked example and the SG3
@@ -44,6 +46,7 @@ function bouguerLegDb(fGHz: number, hl: number, hu: number): number {
     index.push(radioRefractiveIndexP453(atm.dryPressureHPa, atm.vapourPressureHPa, atm.temperatureK));
     gamma.push(
       specificGasAttenuationP676({
+        lines: PRIVATE_P676_LINES,
         frequencyGHz: fGHz,
         dryPressureHPa: atm.dryPressureHPa,
         temperatureK: atm.temperatureK,
@@ -82,7 +85,7 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
     }
   });
 
-  it('Path 1 and Path 2 equal the closed-form chords within 1e-9 relative', () => {
+  it.skipIf(PRIVATE_ABSENT)('Path 1 and Path 2 equal the closed-form chords within 1e-9 relative', () => {
     for (const fGHz of [11.7, 22.235, 30, 60]) {
       for (const [h1, el] of [
         [3, -0.1],
@@ -91,6 +94,7 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
         [1.5, -0.5],
       ] as const) {
         const r = slantPathGasAttenuationP676Annex1NegativeElevation({
+          lines: PRIVATE_P676_LINES,
           frequencyGHz: fGHz,
           stationHeightKm: h1,
           elevationDeg: el,
@@ -105,8 +109,9 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
     }
   });
 
-  it('is continuous with the non-negative method as the elevation approaches 0 deg from below', () => {
+  it.skipIf(PRIVATE_ABSENT)('is continuous with the non-negative method as the elevation approaches 0 deg from below', () => {
     const above = slantPathGasAttenuationP676Annex1({
+      lines: PRIVATE_P676_LINES,
       frequencyGHz: 22.235,
       elevationDeg: 0,
       lowerHeightKm: 3,
@@ -115,6 +120,7 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
       layering: 'scaled',
     }).attenuationDb;
     const zero = slantPathGasAttenuationP676Annex1NegativeElevation({
+      lines: PRIVATE_P676_LINES,
       frequencyGHz: 22.235,
       stationHeightKm: 3,
       elevationDeg: 0,
@@ -122,6 +128,7 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
     });
     expect(Math.abs(zero.attenuationDb - above) / above).toBeLessThan(1e-6);
     const tiny = slantPathGasAttenuationP676Annex1NegativeElevation({
+      lines: PRIVATE_P676_LINES,
       frequencyGHz: 22.235,
       stationHeightKm: 3,
       elevationDeg: -1e-4,
@@ -130,9 +137,10 @@ describe('P.676-13 Annex 1 section 2.2.2 negative apparent elevation', () => {
     expect(Math.abs(tiny.attenuationDb - above) / above).toBeLessThan(1e-3);
   });
 
-  it('attenuation grows as the ray dips deeper and throws when the ray meets the Earth', () => {
+  it.skipIf(PRIVATE_ABSENT)('attenuation grows as the ray dips deeper and throws when the ray meets the Earth', () => {
     const a = (el: number) =>
       slantPathGasAttenuationP676Annex1NegativeElevation({
+        lines: PRIVATE_P676_LINES,
         frequencyGHz: 22.235,
         stationHeightKm: 3,
         elevationDeg: el,

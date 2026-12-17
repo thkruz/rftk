@@ -44,6 +44,8 @@ for (const f of readdirSync(tmp).filter((n) => n.endsWith('.json'))) {
 }
 
 interface Stat {
+  /** `private`: the expected values are ITU-derived data kept outside this repository (docs/validation/PRIVATE-VALIDATION.md). */
+  data?: 'private';
   model: string;
   output: string;
   unit: string;
@@ -63,7 +65,7 @@ interface Stat {
 
 const groups = new Map<string, CaseResult[]>();
 for (const r of results) {
-  const k = `${r.model}\u0000${r.output}`;
+  const k = `${r.model}\u0000${r.output}\u0000${r.data ?? ''}`;
   groups.set(k, [...(groups.get(k) ?? []), r]);
 }
 const stats: Stat[] = [];
@@ -80,6 +82,7 @@ for (const rs of groups.values()) {
       }
   const q = (p: number) => abs[Math.min(abs.length - 1, Math.floor(p * abs.length))] as number;
   stats.push({
+    ...(rs[0]!.data ? { data: rs[0]!.data } : {}),
     model: rs[0]!.model,
     output: rs[0]!.output,
     unit: rs[0]!.unit,
@@ -94,10 +97,27 @@ for (const rs of groups.values()) {
     meanSignedError: rs.reduce((s, r) => s + r.absError, 0) / rs.length,
     worstCase: worst.caseId,
     errorPercentiles: { p50: q(0.5), p95: q(0.95), max: abs[abs.length - 1] as number },
-    domain,
+    // Input ranges of private rows would be min/max of the private fixture inputs: not emitted. The report shows the documented
+    // model domain from the registry for them instead.
+    domain: rs[0]!.data === 'private' ? {} : domain,
   });
 }
-stats.sort((a, b) => (a.model + a.output).localeCompare(b.model + b.output));
+/**
+ * Private-data checks. A run without RFTK_PRIVATE_DATA records no private cases, so their aggregate rows are carried over
+ * from the tracked report (aggregates only: counts, error statistics, domain ranges, never the reference values). A run
+ * with private data recomputes them, and --check then proves the tracked rows are what that data produces.
+ */
+let carriedCases = 0;
+if (!results.some((r) => r.data === 'private')) {
+  const trackedPath = join(root, 'docs', 'reports', 'accuracy-report.json');
+  if (existsSync(trackedPath)) {
+    const carried = (JSON.parse(readFileSync(trackedPath, 'utf8')) as { outputs: Stat[] }).outputs.filter((o) => o.data === 'private');
+    stats.push(...carried);
+    carriedCases = carried.reduce((n, o) => n + o.total, 0);
+  }
+}
+stats.sort((a, b) => (a.model + a.output + (a.data ?? '')).localeCompare(b.model + b.output + (b.data ?? '')));
+const totalCases = results.length + carriedCases;
 
 const problems: string[] = [];
 const models = registry.models.map((m) => {
@@ -132,7 +152,7 @@ const report = {
   revision: rev,
   generated: new Date().toISOString(),
   node: process.version,
-  totalCases: results.length,
+  totalCases,
   problems,
   models,
   outputs: stats,
@@ -141,7 +161,7 @@ const report = {
 const reportsDir = join(root, 'docs', 'reports');
 
 function headerLine(revision: string, generated: string, node: string): string {
-  return `Version ${pkg.version}, revision ${revision}, ${generated}, Node ${node}. ${results.length} recorded checks.`;
+  return `Version ${pkg.version}, revision ${revision}, ${generated}, Node ${node}. ${totalCases} recorded checks.`;
 }
 const g = (n: number | null) => (n === null ? 'n/a' : n === 0 ? '0' : n.toExponential(2));
 const md: string[] = [
@@ -165,15 +185,17 @@ const md: string[] = [
   '',
   '## Outputs',
   '',
-  '| Model | Output | Unit | Checks | Distinct inputs | Pass | Fail | Max abs err | Max rel err | Mean signed | p95 abs | Evidence | Domain covered |',
-  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
+  '| Model | Output | Data | Unit | Checks | Distinct inputs | Pass | Fail | Max abs err | Max rel err | Mean signed | p95 abs | Evidence | Domain covered |',
+  '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
   ...stats.map(
     (s) =>
-      `| ${s.model} | ${s.output} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${Object.entries(
-        s.domain,
-      )
-        .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
-        .join('; ')} |`,
+      `| ${s.model} | ${s.output} | ${s.data ?? 'public'} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${
+        s.data === 'private'
+          ? `documented model domain: ${registry.models.find((m) => m.id === s.model)?.domain ?? 'not recorded'}`
+          : Object.entries(s.domain)
+              .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
+              .join('; ')
+      } |`,
   ),
   '',
   '## Physical model validity',
@@ -235,7 +257,7 @@ if (checkOnly) {
 mkdirSync(reportsDir, { recursive: true });
 writeFileSync(join(reportsDir, 'accuracy-report.json'), jsonText);
 writeFileSync(join(reportsDir, 'accuracy-report.md'), mdText);
-console.log(`${results.length} checks, ${stats.length} outputs, ${problems.length} problems`);
+console.log(`${totalCases} checks, ${stats.length} outputs, ${problems.length} problems`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

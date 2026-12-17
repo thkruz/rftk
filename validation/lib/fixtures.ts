@@ -6,8 +6,7 @@
  * missing or duplicate columns, unit changes, missing values, non-finite numbers or a row count that
  * differs from the declared count. Missing data therefore fails loudly instead of producing a vacuous pass.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { PRIVATE_ABSENT, readPrivateFile } from './private-data';
 
 export interface FixtureColumn {
   key: string;
@@ -41,9 +40,9 @@ export interface Fixture {
   meta: FixtureMeta;
   columns: FixtureColumn[];
   rows: FixtureRow[];
+  /** Fixtures are ITU-derived and kept in the private validation data (see private-data.ts). */
+  data: 'private';
 }
-
-export const FIXTURE_ROOT = join(import.meta.dirname, '..', 'fixtures');
 
 export class FixtureError extends Error {}
 
@@ -80,12 +79,33 @@ export function parseFixture(file: string, doc: unknown, expectedUnits: Record<s
       if (typeof v !== 'number' || !Number.isFinite(v)) fail(`row ${r.sourceRow} column ${c.key} is not a finite number`);
     }
   }
-  return { file, meta, columns, rows };
+  return { file, meta, columns, rows, data: 'private' };
 }
 
+/**
+ * Load a fixture from the private validation data (relative path as in the former validation/fixtures tree).
+ * When private data is absent returns an empty placeholder so that test collection can finish; tests that use it
+ * must be gated with `describe.skipIf(PRIVATE_ABSENT)` and never run against the placeholder.
+ */
 export function loadFixture(relPath: string, expectedUnits: Record<string, string>, expectedRows?: number): Fixture {
-  const path = join(FIXTURE_ROOT, relPath);
-  const fx = parseFixture(relPath, JSON.parse(readFileSync(path, 'utf8')), expectedUnits);
+  if (PRIVATE_ABSENT) {
+    const meta = {
+      sourceId: 'private-unavailable',
+      edition: '',
+      sha256: '',
+      extractor: '',
+      expectedRowCount: 0,
+      model: '',
+      method: '',
+      sheet: '',
+      edition_match: 'same-edition',
+      inputs: [],
+      outputs: [],
+    } as FixtureMeta;
+    const columns = Object.entries(expectedUnits).map(([key, unit]) => ({ key, unit, column: '' }));
+    return { file: relPath, meta, columns, rows: [], data: 'private' };
+  }
+  const fx = parseFixture(relPath, JSON.parse(readPrivateFile(`validation/fixtures/${relPath}`).toString('utf8')), expectedUnits);
   if (expectedRows !== undefined && fx.rows.length !== expectedRows) {
     throw new FixtureError(`${relPath}: expected ${expectedRows} rows, found ${fx.rows.length}`);
   }
@@ -148,6 +168,8 @@ export interface CaseResult {
   tolRel: number;
   pass: boolean;
   domain: Record<string, number | string>;
+  /** Set when the expected value comes from the private validation data. */
+  data?: 'private';
 }
 
 export interface Tolerance {

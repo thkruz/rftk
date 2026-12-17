@@ -8,7 +8,7 @@ the TypeScript runtime, it is not imported by `src/`, and it does not ship. `pac
 | --- | --- |
 | `reference/` | Scripts that write JSON read by the tests (SciPy, NumPy, mpmath). See `reference/README.md`. |
 | `benchmarks/` | Older closed-form scripts (mpmath) that print values pasted into tests. They commit no fixture. |
-| `fixtures/` | Extracted ITU-R validation workbook data, written by `scripts/extract_valex.py`. |
+| `fixtures/` | Synthetic and measured fixtures that carry no ITU data. The extracted ITU-R workbook fixtures (written by `scripts/extract_valex.py`) are in the private validation data set, see `docs/validation/PRIVATE-VALIDATION.md`. |
 | `lib/` | TypeScript helpers for the tests. |
 | `requirements.txt`, `requirements.lock` | Pinned Python environment (below). |
 

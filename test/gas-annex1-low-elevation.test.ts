@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { radioRefractiveIndexP453, referenceAtmosphereP835, slantPathGasAttenuationP676Annex1, specificGasAttenuationP676 } from '../src';
+import {
+  type P676LineTables,
+  radioRefractiveIndexP453,
+  referenceAtmosphereP835,
+  slantPathGasAttenuationP676Annex1,
+  specificGasAttenuationP676,
+} from '../src';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
+import { PRIVATE_P676_LINES } from './helpers/p676-private-tables';
+import { SYNTHETIC_LINES } from './helpers/p676-synthetic-tables';
 
 /**
  * Independent check of the Annex 1 ray geometry below 5 deg, where the SG3 workbook has no slant-path case
@@ -17,8 +26,9 @@ import { radioRefractiveIndexP453, referenceAtmosphereP835, slantPathGasAttenuat
  */
 const EARTH_RADIUS_KM = 6371;
 
-function bouguerAttenuationDb(fGHz: number, el: number, hl: number, rho: number): number {
+function bouguerAttenuationDb(lines: P676LineTables, fGHz: number, el: number, hl: number, rho: number): number {
   const ref = slantPathGasAttenuationP676Annex1({
+    lines,
     frequencyGHz: fGHz,
     elevationDeg: el,
     lowerHeightKm: hl,
@@ -38,6 +48,7 @@ function bouguerAttenuationDb(fGHz: number, el: number, hl: number, rho: number)
     index.push(radioRefractiveIndexP453(atm.dryPressureHPa, atm.vapourPressureHPa, atm.temperatureK));
     gamma.push(
       specificGasAttenuationP676({
+        lines,
         frequencyGHz: fGHz,
         dryPressureHPa: atm.dryPressureHPa,
         temperatureK: atm.temperatureK,
@@ -57,12 +68,13 @@ function bouguerAttenuationDb(fGHz: number, el: number, hl: number, rho: number)
   return total;
 }
 
-describe('P.676-13 Annex 1 ray geometry below 5 deg against the Bouguer closed form', () => {
+describe.skipIf(PRIVATE_ABSENT)('P.676-13 Annex 1 ray geometry below 5 deg against the Bouguer closed form', () => {
   for (const fGHz of [11.7, 22.235, 30, 50]) {
     for (const hl of [0, 1.5]) {
       for (const el of [0, 0.1, 0.5, 1, 2, 3, 5]) {
         it(`${fGHz} GHz, station ${hl} km, ${el} deg: eq. 17-19 recursion equals the closed-form chords within 1e-9 relative`, () => {
           const recursion = slantPathGasAttenuationP676Annex1({
+            lines: PRIVATE_P676_LINES,
             frequencyGHz: fGHz,
             elevationDeg: el,
             lowerHeightKm: hl,
@@ -70,7 +82,31 @@ describe('P.676-13 Annex 1 ray geometry below 5 deg against the Bouguer closed f
             surfaceWaterVapourDensityGm3: 7.5,
             layering: 'scaled',
           }).attenuationDb;
-          const closed = bouguerAttenuationDb(fGHz, el, hl, 7.5);
+          const closed = bouguerAttenuationDb(PRIVATE_P676_LINES, fGHz, el, hl, 7.5);
+          expect(Math.abs(recursion - closed) / closed).toBeLessThan(1e-9);
+        });
+      }
+    }
+  }
+});
+
+// Public run of the same geometry check with synthetic line tables (made-up lines, not ITU data): the Bouguer closed form is
+// independent of the line data, so it checks eq. 17-19 for any specific attenuation profile.
+describe('P.676-13 Annex 1 ray geometry below 5 deg against the Bouguer closed form (synthetic lines)', () => {
+  for (const fGHz of [22.5, 57.3]) {
+    for (const hl of [0, 1.5]) {
+      for (const el of [0, 0.5, 2, 5]) {
+        it(`${fGHz} GHz, station ${hl} km, ${el} deg: eq. 17-19 recursion equals the closed-form chords within 1e-9 relative`, () => {
+          const recursion = slantPathGasAttenuationP676Annex1({
+            lines: SYNTHETIC_LINES,
+            frequencyGHz: fGHz,
+            elevationDeg: el,
+            lowerHeightKm: hl,
+            upperHeightKm: 100,
+            surfaceWaterVapourDensityGm3: 7.5,
+            layering: 'scaled',
+          }).attenuationDb;
+          const closed = bouguerAttenuationDb(SYNTHETIC_LINES, fGHz, el, hl, 7.5);
           expect(Math.abs(recursion - closed) / closed).toBeLessThan(1e-9);
         });
       }

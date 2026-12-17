@@ -6,14 +6,19 @@
  *   annual global reference atmosphere, with ITU-R P.453 refractivity (non-negative apparent elevation).
  * - Annex 2 sections 1.1 and 2.1: instantaneous slant-path approximation from surface conditions (5-90 deg).
  *
- * Lineage: equations implemented from ITU-Rpy (MIT) and the SG3 validation workbook rev 8.3.0 layout; the
+ * Data: the Annex 1 spectral line tables (Tables 1 and 2) and the Annex 2 h0 coefficient file are not in the package.
+ * The caller supplies them (`lines`, `h0Table`; see `p676-13-line-tables.ts`, `p676-13-h0-table.ts`, docs/data-providers.md).
+ *
+ * Lineage: equations implemented from ITU-Rpy (MIT, licence text in NOTICE) and the SG3 validation workbook rev 8.3.0 layout; the
  * Recommendation PDF itself is excluded from automated processing in HQ, so conformance with its text is a
  * recorded human review task (docs/models/gas.md). Pressures: `dryPressureHPa` is DRY-air pressure p; the
  * total pressure is p + e. Water-vapour density in g/m^3. Temperatures in K.
  */
 import { DEG_TO_RAD } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
-import { OXYGEN_H0_COEFFICIENTS, OXYGEN_LINES, WATER_VAPOUR_LINES } from './p676-13-tables';
+import { interpolateFrequencyTable } from './frequency-table';
+import { P676_H0_TABLE_SPEC, type P676H0Table, validateP676H0Table } from './p676-13-h0-table';
+import { type P676LineTables, validateP676LineTables } from './p676-13-line-tables';
 
 export const P676_FREQUENCY_RANGE_GHZ = [1, 1000] as const;
 
@@ -28,6 +33,8 @@ export interface SpecificGasInput {
   dryPressureHPa: number;
   temperatureK: number;
   waterVapourDensityGm3: number;
+  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `rftk/itu-tables-node`). Required. */
+  lines: P676LineTables;
 }
 
 export interface SpecificGasResult {
@@ -47,6 +54,10 @@ export interface SpecificGasResult {
  * Throws RftkDomainError outside 1-1000 GHz or for non-physical atmosphere inputs. p = 0 and rho = 0 are valid.
  */
 export function specificGasAttenuationP676(input: SpecificGasInput): SpecificGasResult {
+  return evaluateSpecificGas(input, validateP676LineTables(input.lines));
+}
+
+function evaluateSpecificGas(input: Omit<SpecificGasInput, 'lines'>, lines: P676LineTables): SpecificGasResult {
   const f = input.frequencyGHz;
   const p = input.dryPressureHPa;
   const T = input.temperatureK;
@@ -59,7 +70,7 @@ export function specificGasAttenuationP676(input: SpecificGasInput): SpecificGas
   const e = vapourPressureHPa(rho, T);
 
   let nppOx = 0;
-  for (const [f0, a1, a2, a3, a4, a5, a6] of OXYGEN_LINES as readonly [number, number, number, number, number, number, number][]) {
+  for (const [f0, a1, a2, a3, a4, a5, a6] of lines.oxygen as readonly [number, number, number, number, number, number, number][]) {
     const s = a1 * 1e-7 * p * theta ** 3 * Math.exp(a2 * (1 - theta)); // eq. 3
     let df = a3 * 1e-4 * (p * theta ** (0.8 - a4) + 1.1 * e * theta); // eq. 6a
     df = Math.sqrt(df * df + 2.25e-6); // eq. 6b
@@ -72,7 +83,7 @@ export function specificGasAttenuationP676(input: SpecificGasInput): SpecificGas
   const nppOxygen = nppOx + nppDry;
 
   let nppWater = 0;
-  for (const [f0, b1, b2, b3, b4, b5, b6] of WATER_VAPOUR_LINES as readonly [number, number, number, number, number, number, number][]) {
+  for (const [f0, b1, b2, b3, b4, b5, b6] of lines.waterVapour as readonly [number, number, number, number, number, number, number][]) {
     const s = b1 * 1e-1 * e * theta ** 3.5 * Math.exp(b2 * (1 - theta)); // eq. 3
     let df = b3 * 1e-4 * (p * theta ** b4 + b5 * e * theta ** b6); // eq. 6a
     df = 0.535 * df + Math.sqrt(0.217 * df * df + (2.1316e-12 * f0 * f0) / theta); // eq. 6b
@@ -187,6 +198,8 @@ export interface SlantPathAnnex1Input {
    *          SG3 examples A1b. The two differ by about 1e-6 relative for a ground-to-space path.
    */
   layering: 'fixed' | 'scaled';
+  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `rftk/itu-tables-node`). Required. */
+  lines: P676LineTables;
 }
 
 export interface SlantPathAnnex1Result {
@@ -225,6 +238,7 @@ export interface SlantPathAnnex1Profile {
  */
 export function prepareSlantPathP676Annex1(input: SlantPathAnnex1ProfileInput): SlantPathAnnex1Profile {
   const { frequencyGHz: f, lowerHeightKm: hl, upperHeightKm: hu } = input;
+  const lines = validateP676LineTables(input.lines);
   requireRange('frequencyGHz', f, ...P676_FREQUENCY_RANGE_GHZ, 'GHz');
   requireRange('lowerHeightKm', hl, 0, 100, 'km');
   requireRange('upperHeightKm', hu, 0, 100, 'km');
@@ -267,12 +281,15 @@ export function prepareSlantPathP676Annex1(input: SlantPathAnnex1ProfileInput): 
     thickness[k] = d;
     radius[k] = 6371 + hBottom;
     index[k] = radioRefractiveIndexP453(atm.dryPressureHPa, atm.vapourPressureHPa, atm.temperatureK);
-    gamma[k] = specificGasAttenuationP676({
-      frequencyGHz: f,
-      dryPressureHPa: atm.dryPressureHPa,
-      temperatureK: atm.temperatureK,
-      waterVapourDensityGm3: atm.waterVapourDensityGm3,
-    }).totalDbPerKm;
+    gamma[k] = evaluateSpecificGas(
+      {
+        frequencyGHz: f,
+        dryPressureHPa: atm.dryPressureHPa,
+        temperatureK: atm.temperatureK,
+        waterVapourDensityGm3: atm.waterVapourDensityGm3,
+      },
+      lines,
+    ).totalDbPerKm;
     hBottom += d;
   }
 
@@ -330,6 +347,10 @@ export interface SlantPathAnnex2Input {
   surfacePressureHPa: number;
   surfaceTemperatureK: number;
   surfaceWaterVapourDensityGm3: number;
+  /** Annex 1 line data, needed for gamma_o and gamma_w (eq. 30, 36). Required. */
+  lines: P676LineTables;
+  /** Parsed Part 1 h0 coefficient file (`parseP676H0Table`, or `readP676H0Table` from `rftk/itu-tables-node`). Required. */
+  h0Table: P676H0Table;
 }
 
 export interface SlantPathAnnex2Result {
@@ -354,26 +375,11 @@ const HW_LINES = [
   [325.152888, 2.981, 3.0748],
 ] as const;
 
-function interpH0(f: number): [number, number, number, number] {
-  const t = OXYGEN_H0_COEFFICIENTS as readonly [number, number, number, number, number][];
-  let lo = 0;
-  let hi = t.length - 1;
-  if (f <= t[0]![0]) return [t[0]![1], t[0]![2], t[0]![3], t[0]![4]];
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if (t[mid]![0] <= f) lo = mid;
-    else hi = mid;
-  }
-  const a = t[lo]!;
-  const b = t[hi]!;
-  const w = (f - a[0]) / (b[0] - a[0]);
-  return [a[1] + w * (b[1] - a[1]), a[2] + w * (b[2] - a[2]), a[3] + w * (b[3] - a[3]), a[4] + w * (b[4] - a[4])];
-}
-
 /**
  * P.676-13 Annex 2: oxygen (section 1.1, eq. 30-31) and water vapour (section 2.1, eq. 36-37) zenith attenuation
  * from surface conditions, mapped to elevation by 1/sin(theta). The h0 coefficients are linearly interpolated
- * in frequency between the Part 1 table entries (0.5 GHz grid).
+ * in frequency between the Part 1 table entries (0.5 GHz grid in the published file); both the line
+ * tables and the h0 file are caller-supplied.
  */
 export function slantPathGasAttenuationP676Annex2(input: SlantPathAnnex2Input): SlantPathAnnex2Result {
   const f = input.frequencyGHz;
@@ -387,8 +393,19 @@ export function slantPathGasAttenuationP676Annex2(input: SlantPathAnnex2Input): 
   const e = vapourPressureHPa(rho, T);
   const p = input.surfacePressureHPa - e;
   if (!(p >= 0)) throw new RftkDomainError('vapour pressure exceeds surface pressure');
-  const g = specificGasAttenuationP676({ frequencyGHz: f, dryPressureHPa: p, temperatureK: T, waterVapourDensityGm3: rho });
-  const [a0, b0, c0, d0] = interpH0(f);
+  const g = specificGasAttenuationP676({
+    frequencyGHz: f,
+    dryPressureHPa: p,
+    temperatureK: T,
+    waterVapourDensityGm3: rho,
+    lines: input.lines,
+  });
+  const [a0, b0, c0, d0] = interpolateFrequencyTable(validateP676H0Table(input.h0Table), f, P676_H0_TABLE_SPEC) as [
+    number,
+    number,
+    number,
+    number,
+  ];
   const h0 = a0 + b0 * T + c0 * input.surfacePressureHPa + d0 * rho; // eq. 31 (total pressure)
   let hw = 5.6585e-5 * f + 1.8348; // eq. 37
   for (const [fi, ai, bi] of HW_LINES) hw += ai / ((f - fi) ** 2 + bi);

@@ -12,6 +12,7 @@ import {
   smoothEarthSurfaceAdmittance,
 } from '../src';
 import { loadFixture } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 
 const LAND = { relativePermittivity: 22, conductivitySPerM: 0.003 };
 const SEA = { relativePermittivity: 80, conductivitySPerM: 5 };
@@ -30,7 +31,7 @@ function firstTermLossHorizontal(fMhz: number, dKm: number, aeKm: number, h1: nu
   return -(f + g(y(h1)) + g(y(h2)));
 }
 
-describe('published: P.452-18 Ldsph (applies the P.526 section 3.2 method) against SG3 validation examples', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: P.452-18 Ldsph (applies the P.526 section 3.2 method) against SG3 validation examples', () => {
   const fx = loadFixture(
     'sg3-p452-18-valex-18.0/p452-18-ldsph-smooth-earth.json',
     { f: 'GHz', d: 'km', h1: 'm', h2: 'm', ae: 'km', pol: '1', Ldsph: 'dB' },
