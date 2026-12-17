@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   oxygenStatisticalAttenuationP676Annex2,
+  type P676Part2KvTable,
+  parseP676Part2KvTable,
   RftkDomainError,
   slantPathGasAttenuationStatisticalP676Annex2,
   waterVapourStatisticalAttenuationP676Annex2,
 } from '../src/index';
+import { privateRuntimeTableText } from './helpers/private-data';
 
 // Expected values: SG3 ValEx sheet "P.676-13 A_Gas_A2_STAT" (case 1 annual, case 2 monthly statistics; the sheet prints the
 // Part 1 and Part 2 data-file coefficients at f, gamma_o, h_o, K_V and every attenuation), and
@@ -19,13 +22,21 @@ const load = (n: string): Row[] =>
 const case1 = load('p676-13-annex2-stat-case1.json');
 const case2 = load('p676-13-annex2-stat-case2.json');
 
-const input = (v: Record<string, number>) => ({
+const input = (v: Record<string, number>, kvTable: P676Part2KvTable) => ({
   frequencyGHz: v.f as number,
   elevationDeg: v.el as number,
   mean: { pressureHPa: v.Pmean as number, temperatureK: v.Tmean as number, waterVapourDensityGm3: v.rhoMean as number },
   atExceedance: { pressureHPa: v.Pp as number, temperatureK: v.Tp as number, waterVapourDensityGm3: v.rhoP as number },
   integratedWaterVapourKgM2: v.Vp as number,
+  kvTable,
 });
+// The Part 2 K_V file is not shipped. Private runs read it (sha256 checked); public runs skip the tests that need it.
+const privateKvText = privateRuntimeTableText('p676Part2Kv');
+const privateKv: P676Part2KvTable | undefined = privateKvText === undefined ? undefined : parseP676Part2KvTable(privateKvText);
+const needKv = (ctx: { skip: () => never }): P676Part2KvTable => {
+  if (privateKv === undefined) ctx.skip();
+  return privateKv as P676Part2KvTable;
+};
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
 
 // The sheet prints about 15 significant digits. Case 1 (annual) agrees to the print: the bounds below are the next decade above
@@ -37,11 +48,11 @@ const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e
 const TOL = { h0: 1e-13, kv: 1e-13, gamma: 1e-13, aw: 1e-13, ao: 1e-13, agas: 1e-13 };
 const TOL_MONTHLY_H0 = 1e-9;
 
-function worstErrors(rows: Row[]) {
+function worstErrors(rows: Row[], kvTable: P676Part2KvTable) {
   const worst = { h0: 0, kv: 0, gamma: 0, awz: 0, aw: 0, aoz: 0, ao: 0, agas: 0, sheetH0: 0 };
   for (const r of rows) {
     const v = r.values as Record<string, number>;
-    const g = slantPathGasAttenuationStatisticalP676Annex2(input(v));
+    const g = slantPathGasAttenuationStatisticalP676Annex2(input(v, kvTable));
     worst.h0 = Math.max(worst.h0, rel(g.oxygen.equivalentHeightKm, v.h0 as number));
     worst.kv = Math.max(worst.kv, rel(g.waterVapour.kv, v.Kv as number));
     worst.gamma = Math.max(worst.gamma, rel(g.oxygen.specificDbPerKm, v.gammaO as number));
@@ -63,8 +74,8 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     expect(case2.length).toBe(77);
   });
 
-  it('matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation', () => {
-    const worst = worstErrors(case1);
+  it('matches SG3 ValEx A_Gas_A2_STAT case 1 (annual) for h_o, K_V, gamma_o and every attenuation', (ctx) => {
+    const worst = worstErrors(case1, needKv(ctx));
     expect(worst.sheetH0).toBeLessThan(1e-14); // the sheet is self-consistent in case 1
     expect(worst.h0).toBeLessThan(TOL.h0);
     expect(worst.kv).toBeLessThan(TOL.kv);
@@ -76,8 +87,8 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     expect(worst.agas).toBeLessThan(TOL.agas);
   });
 
-  it('matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency', () => {
-    const worst = worstErrors(case2);
+  it('matches SG3 ValEx A_Gas_A2_STAT case 2 (monthly), h_o-dependent outputs within the workbook inconsistency', (ctx) => {
+    const worst = worstErrors(case2, needKv(ctx));
     expect(worst.sheetH0).toBeGreaterThan(1e-10); // the sheet disagrees with its own printed inputs by this much
     expect(worst.sheetH0).toBeLessThan(TOL_MONTHLY_H0);
     expect(worst.kv).toBeLessThan(TOL.kv);
@@ -90,7 +101,8 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     expect(worst.agas).toBeLessThan(TOL_MONTHLY_H0);
   });
 
-  it('matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies', () => {
+  it('matches the 40-digit reference for interpolated h_o and K_V over 72 frequencies', (ctx) => {
+    const kvTable = needKv(ctx);
     const ref = (
       JSON.parse(readFileSync(new URL('../validation/reference/p676-annex2-statistical-reference.json', import.meta.url), 'utf8')) as {
         cases: {
@@ -114,7 +126,7 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     let wo = 0;
     for (const c of ref) {
       const o = oxygenStatisticalAttenuationP676Annex2(c);
-      const w = waterVapourStatisticalAttenuationP676Annex2(c);
+      const w = waterVapourStatisticalAttenuationP676Annex2({ ...c, kvTable });
       wh = Math.max(wh, rel(o.equivalentHeightKm, Number(c.h0)));
       wk = Math.max(wk, rel(w.kv, Number(c.kv)));
       wa = Math.max(wa, rel(w.attenuationDb, Number(c.aw)));
@@ -127,9 +139,9 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     expect(wo).toBeLessThan(1e-13);
   });
 
-  it('uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)', () => {
+  it('uses the mean conditions for gamma_o and K_V and the p-exceedance conditions for h_o (eq 32-34, 41)', (ctx) => {
     const v = (case1[0] as Row).values as Record<string, number>;
-    const base = input(v);
+    const base = input(v, needKv(ctx));
     const o0 = oxygenStatisticalAttenuationP676Annex2(base);
     const o1 = oxygenStatisticalAttenuationP676Annex2({
       ...base,
@@ -144,7 +156,14 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
   });
 
   it('rejects frequency, elevation and surface values outside the method', () => {
-    const base = input((case1[0] as Row).values as Record<string, number>);
+    // The range checks run before the table is read, so a two-row stand-in table is enough here.
+    const stub: P676Part2KvTable = {
+      rows: [
+        [1, 0, 0, 0, 0],
+        [350, 0, 0, 0, 0],
+      ],
+    };
+    const base = input((case1[0] as Row).values as Record<string, number>, stub);
     expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, frequencyGHz: 0.5 })).toThrow(RftkDomainError);
     expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, frequencyGHz: 351 })).toThrow(RftkDomainError);
     expect(() => slantPathGasAttenuationStatisticalP676Annex2({ ...base, elevationDeg: 4.9 })).toThrow(RftkDomainError);

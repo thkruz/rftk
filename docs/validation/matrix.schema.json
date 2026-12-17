@@ -333,6 +333,9 @@
         },
         "derivedBy": {
           "type": "string"
+        },
+        "data": {
+          "const": "private"
         }
       },
       "additionalProperties": false

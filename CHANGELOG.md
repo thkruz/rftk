@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Breaking: ITU runtime coefficient tables are caller-supplied (owner decision 2026-12-16)
+
+The P.372-18 `Tmr_approx.txt` coefficients (399 rows) and the P.676-13 Part 2 K_V coefficients (699 rows) are no longer in the
+source or the package. The mathematics is unchanged; the tables become an explicit argument (see `docs/data-providers.md`).
+There is no default table: a missing table throws `RftkDomainError` naming it, and a frequency outside the table's range
+throws instead of extrapolating. Obtain the files from the Recommendations and pass them in.
+
+- `meanRadiatingTemperatureP372(input)`: `input` is now a union on `weather`. For `weather: 'clear'` the new field
+  `table: P372TmrTable` is required; for `'rain'` it is optional and unused (275 K).
+- `waterVapourStatisticalAttenuationP676Annex2(input)`: `WaterVapourStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`.
+- `slantPathGasAttenuationStatisticalP676Annex2(input)`: `GasStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`. `oxygenStatisticalAttenuationP676Annex2` is unchanged (it uses the Part 1 `h0` table, which stays).
+- Removed from the source: `P372_TMR_COEFFICIENTS` (`src/link/p372-18-tmr-table.ts`, was internal, not exported from the package
+  entry) and `WATER_VAPOUR_KV_COEFFICIENTS` (`src/propagation/p676-13-tables.ts`, internal).
+- New exports: `P372TmrTable`, `P372_TMR_TABLE_SPEC`, `parseP372TmrTable`, `validateP372TmrTable`, `P676Part2KvTable`,
+  `P676_PART2_KV_TABLE_SPEC`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `FrequencyCoefficientTable`,
+  `FrequencyTableSpec`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`; new Node-only subpath
+  `rftk/itu-tables-node` with `readP372TmrTable(path)` and `readP676Part2KvTable(path)`.
+- The git history, tags and published packages before this change still contain the tables; this change does not rewrite them.
+
 ### Changed (breaking for inconsistent input)
 
 - `amplifierFromDatasheet` with `kind: 'saleh'` now throws `RftkDomainError` when `psatDbm` is given and differs from the

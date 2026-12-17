@@ -1237,7 +1237,7 @@
         },
         {
           "where": "section 3.1.1, eqs. (10) to (13)",
-          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)"
+          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, supplied by the caller through the P372TmrTable data provider; not shipped); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)"
         }
       ],
       "notes": "Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder."
