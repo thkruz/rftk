@@ -7,7 +7,7 @@ the line-by-line oxygen model and is not recomputed here; the test checks the ze
 (from the library) times this script's h_o.
 
 Run: python -I validation/reference/p676-annex2-statistical.py <part1.txt> <part2.txt>   (mpmath)
-Writes validation/reference/p676-annex2-statistical-reference.json.
+Writes validation/reference/p676-annex2-statistical-reference.json under the directory named by RFTK_PRIVATE_DATA.
 """
 
 import json
@@ -65,7 +65,8 @@ def main():
             "h0": mp.nstr(h0, 25), "kv": mp.nstr(kv, 25), "awZenith": mp.nstr(aw_zenith, 25), "aw": mp.nstr(aw_zenith / s, 25),
             "sinElevation": mp.nstr(s, 25),
         })
-    with open(os.path.join(HERE, "p676-annex2-statistical-reference.json"), "w", encoding="utf8", newline="\n") as fh:
+    # ITU-derived coefficients: written to the private validation data (RFTK_PRIVATE_DATA), never to the public tree.
+    with open(os.path.join(os.environ["RFTK_PRIVATE_DATA"], "validation", "reference", "p676-annex2-statistical-reference.json"), "w", encoding="utf8", newline="\n") as fh:
         json.dump({"cases": cases}, fh, indent=1)
         fh.write("\n")
     print("cases", len(cases))

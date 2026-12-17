@@ -13,6 +13,7 @@ import {
   vapourPressureHPa,
 } from '../src';
 import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('gas');
@@ -22,7 +23,7 @@ afterAll(() => rec.flush());
 // order 1e-15 relative per term. 1e-10 relative is far below any physical effect and far above rounding.
 const DOUBLE_REPRO: Tolerance = { abs: 1e-14, rel: 1e-10, why: 'double-precision reproduction of SG3 workbook formulas' };
 
-describe('P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350 GHz', () => {
+describe.skipIf(PRIVATE_ABSENT)('P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350 GHz', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p676-13-specific-attenuation-sweep.json',
     { f: 'GHz', gammaO: 'dB/km', gammaW: 'dB/km', gamma: 'dB/km' },
@@ -48,7 +49,7 @@ describe('P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350
   });
 });
 
-describe("P.676-13 Annex 1 intermediates (d, N'') at 12, 20, 60, 90, 130 GHz", () => {
+describe.skipIf(PRIVATE_ABSENT)("P.676-13 Annex 1 intermediates (d, N'') at 12, 20, 60, 90, 130 GHz", () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p676-13-specific-attenuation-intermediates.json',
     { f: 'GHz', p_dry: 'hPa', T: 'K', rho: 'g/m3' },
@@ -71,7 +72,7 @@ describe("P.676-13 Annex 1 intermediates (d, N'') at 12, 20, 60, 90, 130 GHz", (
   });
 });
 
-describe('P.676-13 Annex 2 instantaneous slant path, SG3 rev 8.3.0 A_Gas_A2_INST', () => {
+describe.skipIf(PRIVATE_ABSENT)('P.676-13 Annex 2 instantaneous slant path, SG3 rev 8.3.0 A_Gas_A2_INST', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p676-13-annex2-instantaneous.json',
     { Ps: 'hPa', Ts: 'K', f: 'GHz', rhoWs: 'g/m3', el: 'deg', ps: 'hPa', es: 'hPa', Agas: 'dB' },
@@ -100,74 +101,79 @@ describe('P.676-13 Annex 2 instantaneous slant path, SG3 rev 8.3.0 A_Gas_A2_INST
   });
 });
 
-describe('P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)', () => {
-  const fx = loadFixture(
-    'sg3-valex-8.3.0/p676-13-annex1-slant-a-layers.json',
-    { hMid: 'km', P: 'hPa', T: 'K', rho: 'g/m3', p_dry: 'hPa', e: 'hPa', n: '1', gammaO: 'dB/km', gammaW: 'dB/km' },
-    922,
-  );
-  const ex = fx.meta.example as { f_GHz: number; h_km: number; el_deg: number; bending_rad: number; Agas_dB: number };
-  it.each(fx.rows.map((r) => [r.values.i, r] as const))('layer %i', (_i, row) => {
-    const v = row.values as Record<string, number>;
-    const a = referenceAtmosphereP835(v.hMid!, 7.5);
-    rec.checkRow(fx, row, 'T', a.temperatureK, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'P', a.pressureHPa, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'rho', a.waterVapourDensityGm3, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'e', a.vapourPressureHPa, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'p_dry', a.dryPressureHPa, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'n', radioRefractiveIndexP453(v.p_dry!, v.e!, v.T!), DOUBLE_REPRO);
-    const g = specificGasAttenuationP676({
-      frequencyGHz: ex.f_GHz,
-      dryPressureHPa: v.p_dry!,
-      temperatureK: v.T!,
-      waterVapourDensityGm3: v.rho!,
+describe.skipIf(PRIVATE_ABSENT)(
+  'P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)',
+  () => {
+    const fx = loadFixture(
+      'sg3-valex-8.3.0/p676-13-annex1-slant-a-layers.json',
+      { hMid: 'km', P: 'hPa', T: 'K', rho: 'g/m3', p_dry: 'hPa', e: 'hPa', n: '1', gammaO: 'dB/km', gammaW: 'dB/km' },
+      922,
+    );
+    const ex = fx.meta.example as { f_GHz: number; h_km: number; el_deg: number; bending_rad: number; Agas_dB: number };
+    it.each(fx.rows.map((r) => [r.values.i, r] as const))('layer %i', (_i, row) => {
+      const v = row.values as Record<string, number>;
+      const a = referenceAtmosphereP835(v.hMid!, 7.5);
+      rec.checkRow(fx, row, 'T', a.temperatureK, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'P', a.pressureHPa, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'rho', a.waterVapourDensityGm3, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'e', a.vapourPressureHPa, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'p_dry', a.dryPressureHPa, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'n', radioRefractiveIndexP453(v.p_dry!, v.e!, v.T!), DOUBLE_REPRO);
+      const g = specificGasAttenuationP676({
+        frequencyGHz: ex.f_GHz,
+        dryPressureHPa: v.p_dry!,
+        temperatureK: v.T!,
+        waterVapourDensityGm3: v.rho!,
+      });
+      rec.checkRow(fx, row, 'gammaO', g.oxygenDbPerKm, DOUBLE_REPRO);
+      rec.checkRow(fx, row, 'gammaW', g.waterVapourDbPerKm, DOUBLE_REPRO);
     });
-    rec.checkRow(fx, row, 'gammaO', g.oxygenDbPerKm, DOUBLE_REPRO);
-    rec.checkRow(fx, row, 'gammaW', g.waterVapourDbPerKm, DOUBLE_REPRO);
-  });
 
-  it('example 1 total: 28 GHz, 0 km, 30 deg', () => {
-    const r = slantPathGasAttenuationP676Annex1({
-      frequencyGHz: ex.f_GHz,
-      elevationDeg: ex.el_deg,
-      lowerHeightKm: ex.h_km,
-      upperHeightKm: 100,
-      surfaceWaterVapourDensityGm3: 7.5,
-      layering: 'fixed',
+    it('example 1 total: 28 GHz, 0 km, 30 deg', () => {
+      const r = slantPathGasAttenuationP676Annex1({
+        frequencyGHz: ex.f_GHz,
+        elevationDeg: ex.el_deg,
+        lowerHeightKm: ex.h_km,
+        upperHeightKm: 100,
+        surfaceWaterVapourDensityGm3: 7.5,
+        layering: 'fixed',
+      });
+      expect(r.layers).toBe(922);
+      const base = {
+        model: fx.meta.model,
+        sourceId: fx.meta.sourceId,
+        edition: fx.meta.edition,
+        inputKey: 'f=28|h=0|el=30',
+        evidence: 'published-vector' as const,
+        domain: { f: 28, el: 30, h: 0 },
+      };
+      rec.check({
+        data: 'private',
+        ...base,
+        caseId: `${fx.meta.sourceId}:A1a:Agas`,
+        output: 'Agas',
+        unit: 'dB',
+        locator: `${fx.meta.sheet}!AB23`,
+        expected: ex.Agas_dB,
+        actual: r.attenuationDb,
+        tol: { abs: 1e-9, rel: 1e-9, why: '922-layer sum in double precision' },
+      });
+      rec.check({
+        data: 'private',
+        ...base,
+        caseId: `${fx.meta.sourceId}:A1a:bending`,
+        output: 'bending',
+        unit: 'rad',
+        locator: `${fx.meta.sheet}!AA23`,
+        expected: ex.bending_rad,
+        actual: r.bendingRad,
+        tol: { abs: 1e-12, rel: 1e-8, why: 'difference of nearly equal angles summed over 921 boundaries' },
+      });
     });
-    expect(r.layers).toBe(922);
-    const base = {
-      model: fx.meta.model,
-      sourceId: fx.meta.sourceId,
-      edition: fx.meta.edition,
-      inputKey: 'f=28|h=0|el=30',
-      evidence: 'published-vector' as const,
-      domain: { f: 28, el: 30, h: 0 },
-    };
-    rec.check({
-      ...base,
-      caseId: `${fx.meta.sourceId}:A1a:Agas`,
-      output: 'Agas',
-      unit: 'dB',
-      locator: `${fx.meta.sheet}!AB23`,
-      expected: ex.Agas_dB,
-      actual: r.attenuationDb,
-      tol: { abs: 1e-9, rel: 1e-9, why: '922-layer sum in double precision' },
-    });
-    rec.check({
-      ...base,
-      caseId: `${fx.meta.sourceId}:A1a:bending`,
-      output: 'bending',
-      unit: 'rad',
-      locator: `${fx.meta.sheet}!AA23`,
-      expected: ex.bending_rad,
-      actual: r.bendingRad,
-      tol: { abs: 1e-12, rel: 1e-8, why: 'difference of nearly equal angles summed over 921 boundaries' },
-    });
-  });
-});
+  },
+);
 
-describe('P.676-13 Annex 1 slant path between heights (A_Gas_A1_2.2.1b, eq. 16a-d)', () => {
+describe.skipIf(PRIVATE_ABSENT)('P.676-13 Annex 1 slant path between heights (A_Gas_A1_2.2.1b, eq. 16a-d)', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p676-13-annex1-slant-b-examples.json',
     { f_GHz: 'GHz', hLower_km: 'km', hUpper_km: 'km', el_deg: 'deg', Agas_dB: 'dB' },
@@ -292,7 +298,7 @@ describe('gas: limits, properties and invalid input', () => {
 });
 
 describe('vapourPressureHPa and gas domain constants against printed values', () => {
-  it('vapourPressureHPa: e = rho T / 216.7 reproduces the published SG3 e column (P.676-13 eq 4)', () => {
+  it.skipIf(PRIVATE_ABSENT)('vapourPressureHPa: e = rho T / 216.7 reproduces the published SG3 e column (P.676-13 eq 4)', () => {
     const fx = loadFixture(
       'sg3-valex-8.3.0/p676-13-specific-attenuation-intermediates.json',
       { f: 'GHz', p_dry: 'hPa', T: 'K', rho: 'g/m3' },

@@ -1,31 +1,5 @@
 {
  "description": "P.618-14 section 2.4.3 shallow fading, independent mpmath reference (see script header)",
- "valexSiteInputs": [
-  {
-   "lat": 68.438212,
-   "pL": 2.8782006355289,
-   "heightKm": 0.3323883767291553,
-   "nWet": 25.742560881219852,
-   "heightSpread": 0.0,
-   "nWetSpread": 1.8829382497642655e-13
-  },
-  {
-   "lat": -18.41158,
-   "pL": 26.3002315929305,
-   "heightKm": 0.3695850921767886,
-   "nWet": 101.58440042847114,
-   "heightSpread": 0.0,
-   "nWetSpread": 2.5579538487363607e-13
-  },
-  {
-   "lat": 23.444073,
-   "pL": 28.7898063193669,
-   "heightKm": 0.6044701288389844,
-   "nWet": 91.73569286516866,
-   "heightSpread": 0.0,
-   "nWetSpread": 1.9895196601282805e-13
-  }
- ],
  "cases": [
   {
    "in": {

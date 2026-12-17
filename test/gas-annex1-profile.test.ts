@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { prepareSlantPathP676Annex1, slantPathGasAttenuationP676Annex1 } from '../src';
 import { loadFixture } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 
 // The prepared profile must give exactly what the one-shot function gives (the one-shot is built on it, so this
 // guards reuse: one profile integrated at many elevations, in any order, must not carry state between rays).
@@ -44,7 +45,7 @@ describe('prepareSlantPathP676Annex1', () => {
 
 // Published values: SG3 validation workbook rev 8.3.0 sheets A_Gas_A1_2.2.1a (922 layers, 28 GHz, 30 deg) and
 // A_Gas_A1_2.2.1b (two examples with iLower and iUpper). Expected numbers are the workbook's cached cell values.
-describe('prepareSlantPathP676Annex1 against the published SG3 examples', () => {
+describe.skipIf(PRIVATE_ABSENT)('prepareSlantPathP676Annex1 against the published SG3 examples', () => {
   const a = loadFixture(
     'sg3-valex-8.3.0/p676-13-annex1-slant-a-layers.json',
     { hMid: 'km', P: 'hPa', T: 'K', rho: 'g/m3', p_dry: 'hPa', e: 'hPa', n: '1', gammaO: 'dB/km', gammaW: 'dB/km' },

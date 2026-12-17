@@ -15,6 +15,7 @@ import {
   siteDiversityJointProbabilityP618,
 } from '../src/index';
 import { loadFixture } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 
 type Row<K extends string> = { sourceRow: number; column?: string; values: Record<K, number> };
 /** Fixture rows typed by the keys the test reads (the loader has already checked that every column is a finite number). */
@@ -83,7 +84,7 @@ describe('ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)', () =>
     expect(ref.invq.length).toBeGreaterThan(30);
     for (const c of ref.invq) expect(rel(inverseQFunction(c.p), c.x), `p=${c.p}`).toBeLessThan(1e-12);
   });
-  it('Q^-1 reproduces the transformed abscissa Q^-1(P_i/Prain) printed in the SG3 ValEx Freq Scaling sheet', () => {
+  it.skipIf(PRIVATE_ABSENT)('Q^-1 reproduces the transformed abscissa Q^-1(P_i/Prain) printed in the SG3 ValEx Freq Scaling sheet', () => {
     const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json', { P: '%', q1: '1', q2: '1' }, 12);
     const prain = (fx.meta.published as { Prain: number }).Prain;
     for (const r of rowsOf<'P' | 'q1' | 'q2'>(fx)) {
@@ -130,22 +131,25 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
       );
     }
   });
-  it('log-normal least-squares fit reproduces the mu and sigma printed in the SG3 ValEx Freq Scaling sheet at 20 and 30 GHz', () => {
-    const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json', { P: '%', A1: 'dB', A2: 'dB' }, 12);
-    const pub = fx.meta.published as Record<string, number>;
-    const fit1 = fitLogNormalRainP618({
-      rainProbabilityPercent: pub.Prain as number,
-      pairs: rowsOf<'P' | 'A1'>(fx).map((r) => ({ percent: r.values.P, attenuationDb: r.values.A1 })),
-    });
-    const fit2 = fitLogNormalRainP618({
-      rainProbabilityPercent: pub.Prain as number,
-      pairs: rowsOf<'P2' | 'A2'>(fx).map((r) => ({ percent: r.values.P2, attenuationDb: r.values.A2 })),
-    });
-    expect(rel(fit1.mu, pub.mu1 as number)).toBeLessThan(1e-10);
-    expect(rel(fit1.sigma, pub.sigma1 as number)).toBeLessThan(1e-10);
-    expect(rel(fit2.mu, pub.mu2 as number)).toBeLessThan(1e-10);
-    expect(rel(fit2.sigma, pub.sigma2 as number)).toBeLessThan(1e-10);
-  });
+  it.skipIf(PRIVATE_ABSENT)(
+    'log-normal least-squares fit reproduces the mu and sigma printed in the SG3 ValEx Freq Scaling sheet at 20 and 30 GHz',
+    () => {
+      const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json', { P: '%', A1: 'dB', A2: 'dB' }, 12);
+      const pub = fx.meta.published as Record<string, number>;
+      const fit1 = fitLogNormalRainP618({
+        rainProbabilityPercent: pub.Prain as number,
+        pairs: rowsOf<'P' | 'A1'>(fx).map((r) => ({ percent: r.values.P, attenuationDb: r.values.A1 })),
+      });
+      const fit2 = fitLogNormalRainP618({
+        rainProbabilityPercent: pub.Prain as number,
+        pairs: rowsOf<'P2' | 'A2'>(fx).map((r) => ({ percent: r.values.P2, attenuationDb: r.values.A2 })),
+      });
+      expect(rel(fit1.mu, pub.mu1 as number)).toBeLessThan(1e-10);
+      expect(rel(fit1.sigma, pub.sigma1 as number)).toBeLessThan(1e-10);
+      expect(rel(fit2.mu, pub.mu2 as number)).toBeLessThan(1e-10);
+      expect(rel(fit2.sigma, pub.sigma2 as number)).toBeLessThan(1e-10);
+    },
+  );
   it('log-normal fit matches the 40-digit least-squares solution on 12 seeded sets and rejects invalid pairs', () => {
     for (const c of ref.fits) {
       const fit = fitLogNormalRainP618({ rainProbabilityPercent: c.prain, pairs: c.pairs });
@@ -180,24 +184,27 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
       expect(rel(conditionalRainAttenuationP618({ ...base, probability: c.prob }), c.attenuation2), JSON.stringify(c)).toBeLessThan(1e-12);
     }
   });
-  it('conditional parameters and worked example match the SG3 ValEx Freq Scaling sheet (xi, sigma2/1, P(A2>5 dB | A1=2.5 dB))', () => {
-    const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json', { P: '%' }, 12);
-    const pub = fx.meta.published as Record<string, number>;
-    const base = {
-      fit1: { mu: pub.mu1 as number, sigma: pub.sigma1 as number },
-      fit2: { mu: pub.mu2 as number, sigma: pub.sigma2 as number },
-      frequency1GHz: pub.f1 as number,
-      frequency2GHz: pub.f2 as number,
-      attenuation1Db: pub.example_a1 as number,
-    };
-    const d = conditionalRainDistributionP618(base);
-    expect(rel(d.xi, pub.xi as number)).toBeLessThan(1e-12);
-    expect(rel(d.sigmaGiven1, pub.sigma21 as number)).toBeLessThan(1e-12);
-    expect(
-      rel(conditionalRainExceedanceP618({ ...base, attenuation2Db: pub.example_a2 as number }), pub.example_probability as number),
-    ).toBeLessThan(1e-10);
-  });
-  it('conditional exceedance probability grid (20 x 20) matches the SG3 ValEx Freq Scaling sheet', () => {
+  it.skipIf(PRIVATE_ABSENT)(
+    'conditional parameters and worked example match the SG3 ValEx Freq Scaling sheet (xi, sigma2/1, P(A2>5 dB | A1=2.5 dB))',
+    () => {
+      const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json', { P: '%' }, 12);
+      const pub = fx.meta.published as Record<string, number>;
+      const base = {
+        fit1: { mu: pub.mu1 as number, sigma: pub.sigma1 as number },
+        fit2: { mu: pub.mu2 as number, sigma: pub.sigma2 as number },
+        frequency1GHz: pub.f1 as number,
+        frequency2GHz: pub.f2 as number,
+        attenuation1Db: pub.example_a1 as number,
+      };
+      const d = conditionalRainDistributionP618(base);
+      expect(rel(d.xi, pub.xi as number)).toBeLessThan(1e-12);
+      expect(rel(d.sigmaGiven1, pub.sigma21 as number)).toBeLessThan(1e-12);
+      expect(
+        rel(conditionalRainExceedanceP618({ ...base, attenuation2Db: pub.example_a2 as number }), pub.example_probability as number),
+      ).toBeLessThan(1e-10);
+    },
+  );
+  it.skipIf(PRIVATE_ABSENT)('conditional exceedance probability grid (20 x 20) matches the SG3 ValEx Freq Scaling sheet', () => {
     const fx = loadFixture(
       'sg3-valex-8.3.0/p618-14-frequency-scaling-conditional-probability.json',
       { a1: 'dB', a2: 'dB', prob: '1' },
@@ -218,7 +225,7 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
       ).toBe(true);
     }
   });
-  it('conditional attenuation grid (20 x 20, P from 0.5 to 0.001) matches the SG3 ValEx Freq Scaling sheet', () => {
+  it.skipIf(PRIVATE_ABSENT)('conditional attenuation grid (20 x 20, P from 0.5 to 0.001) matches the SG3 ValEx Freq Scaling sheet', () => {
     const fx = loadFixture('sg3-valex-8.3.0/p618-14-frequency-scaling-a2-grid.json', { P: '1', a1: 'dB', a2: 'dB' }, 400);
     const pub = fx.meta.published as Record<string, number>;
     const base = {
@@ -241,7 +248,7 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
 });
 
 describe('ITU-R P.618-14 site diversity (section 2.2.4)', () => {
-  it('diversity gain equations 37 to 41 match the 21 rows of the SG3 ValEx SD-Gain sheet', () => {
+  it.skipIf(PRIVATE_ABSENT)('diversity gain equations 37 to 41 match the 21 rows of the SG3 ValEx SD-Gain sheet', () => {
     const fx = loadFixture(
       'sg3-valex-8.3.0/p618-14-site-diversity-gain.json',
       { d: 'km', A: 'dB', f: 'GHz', theta: 'deg', psi: 'deg', G: 'dB' },
@@ -286,7 +293,7 @@ describe('ITU-R P.618-14 site diversity (section 2.2.4)', () => {
       siteDiversityGainP618({ separationKm: 5, attenuationDb: 5, frequencyGHz: 14, elevationDeg: 30, baselineAngleDeg: 91 }),
     ).toThrow(RftkDomainError);
   });
-  it('joint outage probability equations 27 to 33 match the 12 rows of the SG3 ValEx SD-JP sheet', () => {
+  it.skipIf(PRIVATE_ABSENT)('joint outage probability equations 27 to 33 match the 12 rows of the SG3 ValEx SD-JP sheet', () => {
     const fx = loadFixture('sg3-valex-8.3.0/p618-14-site-diversity-joint-probability.json', { a1: 'dB', a2: 'dB', Pjoint: '%' }, 12);
     for (const r of rowsOf<
       'd' | 'Prain1' | 'Prain2' | 'm1' | 'm2' | 'sigma1' | 'sigma2' | 'a1' | 'a2' | 'rhoR' | 'rhoA' | 'R1' | 'R2' | 'Pr' | 'Pa' | 'Pjoint'
@@ -357,20 +364,23 @@ describe('ITU-R P.618-14 site diversity (section 2.2.4)', () => {
 });
 
 describe('ITU-R P.618-14 non-geostationary exceedance (section 8)', () => {
-  it('summing visibility x exceedance / 100 over the 85 increments reproduces the SG3 ValEx non-GSO total (cell S25)', () => {
-    const fx = loadFixture('sg3-valex-8.3.0/p618-14-non-gso-exceedance.json', { el: 'deg', visible: '%', exceed: '%', product: '%' }, 85);
-    const total = nonGeostationaryExceedancePercentP618(
-      rowsOf<'visible' | 'exceed' | 'product'>(fx).map((r) => ({ visiblePercent: r.values.visible, exceedancePercent: r.values.exceed })),
-    );
-    expect(rel(total, fx.meta.totalExceedancePercent as number)).toBeLessThan(1e-12);
-    for (const r of rowsOf<'visible' | 'exceed' | 'product'>(fx))
-      expect(
-        rel(
-          nonGeostationaryExceedancePercentP618([{ visiblePercent: r.values.visible, exceedancePercent: r.values.exceed }]),
-          r.values.product,
-        ),
-      ).toBeLessThan(1e-12);
-  });
+  it.skipIf(PRIVATE_ABSENT)(
+    'summing visibility x exceedance / 100 over the 85 increments reproduces the SG3 ValEx non-GSO total (cell S25)',
+    () => {
+      const fx = loadFixture('sg3-valex-8.3.0/p618-14-non-gso-exceedance.json', { el: 'deg', visible: '%', exceed: '%', product: '%' }, 85);
+      const total = nonGeostationaryExceedancePercentP618(
+        rowsOf<'visible' | 'exceed' | 'product'>(fx).map((r) => ({ visiblePercent: r.values.visible, exceedancePercent: r.values.exceed })),
+      );
+      expect(rel(total, fx.meta.totalExceedancePercent as number)).toBeLessThan(1e-12);
+      for (const r of rowsOf<'visible' | 'exceed' | 'product'>(fx))
+        expect(
+          rel(
+            nonGeostationaryExceedancePercentP618([{ visiblePercent: r.values.visible, exceedancePercent: r.values.exceed }]),
+            r.values.product,
+          ),
+        ).toBeLessThan(1e-12);
+    },
+  );
   it('hand values: two increments of 40 % and 20 % visibility with 10 % and 50 % exceedance give 4 + 10 = 14 percent', () => {
     expect(
       nonGeostationaryExceedancePercentP618([

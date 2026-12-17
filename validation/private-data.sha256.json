@@ -34,8 +34,10 @@
   "validation/fixtures/sg3-valex-8.3.1/p839-4-rain-height.json": "6f93d9dfb632b70aadc1c808b4ed5f87d46ea047db7e0cb4cfdc0057642caec9",
   "validation/fixtures/sg3-valex-8.3.1/p840-9-cloud-lognormal.json": "f78e38c4cd764141930e30ce42a79c02eb6f7e1bd5fb2f91d26f3bf36673964f",
   "validation/fixtures/sg3-valex-8.3.1/p840-9-cloud-statistical.json": "8cad1d44cb3fc7706f46e7283d6de215e859e23db510ab6853fca00edf15e16a",
+  "validation/inline/p838-3-table5.json": "7c7cf8cbadcd0666fe508905210e21c9420ae75eeb51cdb82b8400c7512e96fa",
   "validation/reference/p372-tmr-reference.json": "d9a5e1b4311e6d35d034c363ec3405c9293da4f76d1353cebbc31275b19b4134",
   "validation/reference/p618-scint-shallow-reference.json": "6bf89acb7cefde24d6841d7a636488d6a51f7214649c1c87a93544d3f37ad805",
+  "validation/reference/p618-scint-shallow-valex-sites.json": "8fe73ea96cf19700685a7f12d29ae8524ee178373af5052aba11860d58252770",
   "validation/reference/p676-annex2-statistical-reference.json": "596bd33a1873f466c103bb84f7a8e14f3473f164157c11a0276e289cc42027f4"
  }
 }

@@ -24,6 +24,8 @@ from scipy.interpolate import CubicHermiteSpline
 
 mp.mp.dps = 40
 HERE = os.path.dirname(os.path.abspath(__file__))
+# ITU-derived workbook extracts are private (docs/validation/PRIVATE-VALIDATION.md); the sites file is written there too.
+PRIVATE = os.environ["RFTK_PRIVATE_DATA"]
 HL = mp.mpf(1000)  # turbulent layer height, m (section 2.4.1 step 3)
 
 
@@ -119,7 +121,7 @@ def valex_site_inputs():
     intermediate cells: altitude from theta_2 (column W, P.834 eq 13-14 at 5 degrees, solved by findroot) and N_wet from
     A_2 (column R, section 2.4.1 at 5 degrees, closed-form inversion). Every row of a site must give the same value; the
     spread is recorded. The apparent elevation column M is then an independent check of the altitude."""
-    fx = json.load(open(os.path.join(HERE, "..", "fixtures", "sg3-valex-8.3.0", "p618-14-scintillation-shallow.json")))
+    fx = json.load(open(os.path.join(PRIVATE, "validation", "fixtures", "sg3-valex-8.3.0", "p618-14-scintillation-shallow.json")))
     sites = {}
     for r in fx["rows"]:
         v = r["values"]
@@ -166,8 +168,12 @@ def main():
             continue
         cases.append(c)
     print("cases", len(cases), "max eq61 error", max(c["eq61err"] for c in cases))
-    doc = {"description": "P.618-14 section 2.4.3 shallow fading, independent mpmath reference (see script header)",
-           "valexSiteInputs": valex_site_inputs(), "cases": cases}
+    doc = {"description": "P.618-14 section 2.4.3 shallow fading, independent mpmath reference (see script header)", "cases": cases}
+    sites = {"description": "Station altitude and N_wet recovered from SG3 ValEx rev 8.3.0 A_Scint_Shallow cells",
+             "valexSiteInputs": valex_site_inputs()}
+    with open(os.path.join(PRIVATE, "validation", "reference", "p618-scint-shallow-valex-sites.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(sites, fh, indent=1)
+        fh.write("\n")
     with open(os.path.join(HERE, "p618-scint-shallow-reference.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(doc, fh, indent=1)
         fh.write("\n")

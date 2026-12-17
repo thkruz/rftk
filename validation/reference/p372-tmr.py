@@ -15,7 +15,8 @@ import sys
 from mpmath import mp, mpf, floor
 
 mp.dps = 40
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "p372-tmr-reference.json")
+# The reference rows are ITU data: written to the private validation data (RFTK_PRIVATE_DATA), never to the public tree.
+OUT = os.path.join(os.environ["RFTK_PRIVATE_DATA"], "validation", "reference", "p372-tmr-reference.json")
 raw = open(sys.argv[1], "rb").read()
 rows = [[mpf(x) for x in line.split()] for line in raw.decode("ascii").splitlines() if line.strip()]
 assert len(rows) == 399 and rows[0][0] == 1 and rows[-1][0] == 200
