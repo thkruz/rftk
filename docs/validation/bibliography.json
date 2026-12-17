@@ -492,6 +492,10 @@
         {
           "where": "sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129)",
           "used": "rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend"
+        },
+        {
+          "where": "section 4.4 eq. (44) and the text after it, Fig. 14",
+          "used": "stretched-string point selection and the 250 m grouping rule for obstructions"
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF."
@@ -560,6 +564,10 @@
         {
           "where": "Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2",
           "used": "statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read"
+        },
+        {
+          "where": "Annex 2 section 2.4 eq. (42)-(43)",
+          "used": "Weibull approximation of the statistical water vapour attenuation"
         }
       ]
     },
@@ -1997,6 +2005,10 @@
         {
           "where": "section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5",
           "used": "map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)"
+        },
+        {
+          "where": "section 2.2 steps b to f, Weibull scale and shape parameters (lambdaV.TXT, kV.TXT, VSCH.TXT, Z_ground.TXT of Weibull_Annual.zip)",
+          "used": "lambda_V scaled with vsch before bilinear interpolation, k_V unscaled"
         }
       ]
     },

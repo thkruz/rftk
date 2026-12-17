@@ -8,7 +8,7 @@ Tolerances and evidence requirements are the same as before the move.
 
 - The extracted SG3 ValEx workbook fixtures (rev 8.3.0 and 8.3.1) and the P.452-18 validation extract that were under
   `validation/fixtures/`.
-- The map excerpts and expected values for P.837, P.839, P.840, P.1510 and P.2145 (`validation/fixtures/itu-maps/`).
+- The map excerpts and expected values for P.837, P.839, P.840, P.1510 and P.2145 (`validation/fixtures/itu-maps/`), including the P.2145 Weibull map cells (`p2145-0-weibull-tiles.json`, ValEx 8.3.1 case 2).
 - Reference files that embed ITU table or coefficient values: the P.372 Tmr reference, the P.676 Annex 2 statistical
   reference, the P.618 shallow-scintillation site inputs, and the P.838-3 Table 5 as printed.
 - The set mirrors the old relative paths. `validation/private-data.sha256.json` records the sha256 of every file; the

@@ -309,8 +309,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text: smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance
   - section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25): Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction
   - sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129): rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend
+  - section 4.4 eq. (44) and the text after it, Fig. 14: stretched-string point selection and the 250 m grouping rule for obstructions
 - Notes: Equations read from the rendered pages of the library PDF.
-- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`
+- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`, `stretchedStringPointsP526`, `stringObstructionsP526`, `P526_STRING_GROUP_SPACING_M`
 
 ## itu-r-p618-14
 
@@ -345,7 +346,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
   - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
   - Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2: statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `P676_PART2_KV_TABLE_SPEC`, `parseP676LineTables`, `parseP676OxygenLines`, `parseP676WaterVapourLines`, `validateP676LineTables`, `parseP676H0Table`, `validateP676H0Table`, `P676_H0_TABLE_SPEC`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`
+  - Annex 2 section 2.4 eq. (42)-(43): Weibull approximation of the statistical water vapour attenuation
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `waterVapourWeibullAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `P676_PART2_KV_TABLE_SPEC`, `parseP676LineTables`, `parseP676OxygenLines`, `parseP676WaterVapourLines`, `validateP676LineTables`, `parseP676H0Table`, `validateP676H0Table`, `P676_H0_TABLE_SPEC`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`
 
 ## itu-r-p835-6
 
@@ -1292,7 +1294,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5: map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)
-- Rows: `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
+  - section 2.2 steps b to f, Weibull scale and shape parameters (lambdaV.TXT, kV.TXT, VSCH.TXT, Z_ground.TXT of Weibull_Annual.zip): lambda_V scaled with vsch before bilinear interpolation, k_V unscaled
+- Rows: `surfaceWeibullWaterVapourP2145`, `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
 
 ## marki-mm1a-0622hpsm-2
 

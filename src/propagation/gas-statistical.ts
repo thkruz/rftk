@@ -7,8 +7,9 @@
  *   coefficient K_V of the data file Part 2, taken at the mean surface conditions.
  *
  * The statistics themselves (mean and p-exceedance surface pressure, temperature and water vapour density, and V_s(p))
- * are inputs; ITU-R P.2145-0 gives them as digital maps (see `surfaceStatisticP2145` in `itu-maps-p2145`). Section 2.4
- * (Weibull approximation, eq. 42-43) is not implemented here.
+ * are inputs; ITU-R P.2145-0 gives them as digital maps (see `surfaceStatisticP2145` in `itu-maps-p2145`).
+ * - Section 2.4 (eq. 42-43): Weibull approximation of the water vapour attenuation from the Weibull scale and shape
+ *   parameters of the integrated water vapour content (`surfaceWeibullWaterVapourP2145`).
  */
 import { DEG_TO_RAD } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
@@ -177,4 +178,55 @@ export function slantPathGasAttenuationStatisticalP676Annex2(input: GasStatistic
     kvTable: input.kvTable,
   });
   return { attenuationDb: oxygen.attenuationDb + waterVapour.attenuationDb, oxygen, waterVapour };
+}
+
+export interface WaterVapourWeibullAnnex2Input {
+  frequencyGHz: number;
+  /** Elevation angle, degrees, [5, 90]. */
+  elevationDeg: number;
+  /** Mean surface values. Only water vapour density, temperature and pressure enter K_V (eq. 43). */
+  mean: SurfaceConditionsP676;
+  /** Exceedance probability (CCDF) of interest p, %, in (0, 100]. */
+  percent: number;
+  /** Surface Weibull water vapour scale parameter lambda_V at the location, kg/m2. */
+  weibullScaleKgM2: number;
+  /** Surface Weibull water vapour shape parameter k_V at the location, dimensionless. */
+  weibullShape: number;
+  /** Parsed P.676-13 Part 2 K_V data file. Required. */
+  kvTable: P676Part2KvTable;
+}
+
+export interface WaterVapourWeibullAnnex2Result {
+  attenuationDb: number;
+  zenithDb: number;
+  /** K_V, dB per (kg/m2) at zenith (eq. 43). */
+  kv: number;
+  /** Integrated water vapour content exceeded for p %, lambda_V (-ln(p/100))^(1/k_V), kg/m2. */
+  integratedWaterVapourKgM2: number;
+}
+
+/**
+ * P.676-13 Annex 2 section 2.4 (eq. 42-43): Weibull approximation to the water vapour attenuation exceeded for p % of the time,
+ * A_w(f, p) = lambda_V K_V(f, mean P_s, mean T_s, mean rho_ws) [-ln(p/100)]^(1/k_V) / sin(theta),
+ * with K_V as in eq. 41. At p = 100 the attenuation is zero. lambda_V and k_V come from local data or from the P.2145-0
+ * Weibull maps (`surfaceWeibullWaterVapourP2145`).
+ */
+export function waterVapourWeibullAttenuationP676Annex2(input: WaterVapourWeibullAnnex2Input): WaterVapourWeibullAnnex2Result {
+  const s = checkCommon(input.frequencyGHz, input.elevationDeg);
+  checkSurface('mean', input.mean);
+  requireFinite('percent', input.percent);
+  if (!(input.percent > 0 && input.percent <= 100)) throw new RftkDomainError(`percent must be in (0, 100], got ${input.percent}`);
+  requirePositive('weibullScaleKgM2', input.weibullScaleKgM2, 'kg/m2');
+  requirePositive('weibullShape', input.weibullShape, '1');
+  const [av, bv, cv, dv] = interpolateFrequencyTable(
+    validateP676Part2KvTable(input.kvTable),
+    input.frequencyGHz,
+    P676_PART2_KV_TABLE_SPEC,
+  ) as [number, number, number, number];
+  const m = input.mean;
+  const kv = av + bv * m.waterVapourDensityGm3 + cv * m.temperatureK + dv * m.pressureHPa;
+  const v = input.weibullScaleKgM2 * (-Math.log(input.percent / 100)) ** (1 / input.weibullShape);
+  const zenith = kv * v;
+  requireFinite('attenuation', zenith);
+  return { attenuationDb: zenith / s, zenithDb: zenith, kv, integratedWaterVapourKgM2: v };
 }
