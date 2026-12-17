@@ -101,6 +101,13 @@ export function scintillationShallowFadeP618(input: ShallowFadeP618Input): Shall
     percent: p,
   });
   const a2 = sc.fadeDepthDb;
+  // Equation 64 interpolates ln(A2 / A1). Section 2.4.1 sets g(x) = 0 for x >= 7, which makes A2 = 0 and ln(A2 / A1)
+  // = -Infinity; the Recommendation gives no limiting form, so the interpolation is refused instead of returning NaN.
+  if (!(a2 > 0 && Number.isFinite(a2))) {
+    throw new RftkDomainError(
+      `A_2 = ${a2} dB (the 5 degree scintillation fade of equation 59) must be > 0: equation 64 interpolates ln(A_2 / A_1) and the section 2.4.1 model gives A_2 = 0 for x >= 7 (x = ${sc.x})`,
+    );
+  }
   const x = sc.x;
   const th = P618_SHALLOW_UPPER_ELEVATION_DEG * DEG_TO_RAD;
   // Eq 63, 61

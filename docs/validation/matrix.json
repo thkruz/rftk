@@ -26017,6 +26017,17 @@
           "describe": [
             "analytical: P.618-14 eq 57-64 against the independent mpmath/scipy reference (validation/reference/p618-scint-shallow.py)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "refuses the interpolation with a descriptive RftkDomainError and does not return NaN",
+          "describe": [
+            "shallow scintillation with a zero 5 degree fade (audit item 7)"
+          ],
+          "class": "analytical",
+          "origin": "Exact domain statement: g(x) = 0 for x >= 7 gives A_2 = 0 so ln(A_2 / A_1) is undefined.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -26038,7 +26049,8 @@
         "The ValEx sheet tabulates neither the station altitude nor N_wet; both were recovered from the published theta_2 and A_2 cells (spread 0 and 3e-13 over the rows of a site), so those two cells are consistency checks of the recovery. The apparent-elevation column and every other intermediate are independent checks.",
         "The worst-month form has no ValEx rows; its evidence is the independent reference.",
         "The sentence under eq 57 cites eq 56 for nu; nu is defined in eq 55 and eq 55 is used (the printed cross-reference is a typo in the Recommendation).",
-        "Percent range is that of the 2.4.1 scintillation fade (0.01 to 50); the shallow equations say 0 to 50."
+        "Percent range is that of the 2.4.1 scintillation fade (0.01 to 50); the shallow equations say 0 to 50.",
+        "When the 5 degree scintillation fade A_2 is 0 (section 2.4.1 gives g(x) = 0 for x >= 7, e.g. 40 GHz with a 70 m dish), equation 64 is undefined (ln(A_2 / A_1)); the function throws RftkDomainError. P.618-14 gives no limiting form; a model for this case is an owner decision."
       ],
       "defects": []
     },
