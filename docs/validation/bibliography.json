@@ -953,6 +953,24 @@
       "notes": "Cited by matrix rows; not read for this validation."
     },
     {
+      "id": "iaru-r1-technical-recommendation-r1",
+      "type": "standard",
+      "title": "IARU Region 1 Technical Recommendation R.1: S-meter calibration",
+      "organisation": "IARU Region 1",
+      "edition": "1981 (Brighton)",
+      "year": 1981,
+      "url": null,
+      "retrievedDate": null,
+      "access": "not-read",
+      "locations": [
+        {
+          "where": "S9 definition",
+          "used": "S9 = -73 dBm below 30 MHz, -93 dBm above, 6 dB per S unit (as cited by secondary sources)"
+        }
+      ],
+      "notes": "Not read; figures cross-checked from 50 uV and 5 uV across 50 ohm."
+    },
+    {
       "id": "balanis-antenna-theory-4e",
       "type": "book",
       "title": "Antenna Theory: Analysis and Design",

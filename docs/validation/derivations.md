@@ -928,3 +928,63 @@ Where it bites. The published numerator and denominator arrays of the Chebyshev 
 What the implementation does. rftk never evaluates the polynomial. `chebyshevIIBandstopPowerRatio` uses the closed form `eps^2 T_n(x)^2 / (1 + eps^2 T_n(x)^2)` with `T_n(x) = cos(n acos x)` for `x <= 1` and `cosh(n acosh x)` beyond, `x = |f0^2 - f^2| / (B f)`; at the stop-band edge `x = 1` and the value is `eps^2 / (1 + eps^2)`, exactly `10^(-Rs/10)`. The test holds rftk to the exact design (and to the published edge identity) at rel 1e-10, unchanged, at every point including the edges.
 
 What the tests do about it. The printed-coefficient test compares rftk with the printed arrays only to within the recorded `published_abs_diff` of each point (the sensitivity of the arrays themselves), and says so in its name; no tolerance of the standard row is widened. No case failed the standard tolerance against the exact design. A caller who builds the filter from rounded coefficients inherits this error; rftk's closed forms do not.
+
+## dish-main-lobe-edge
+
+Published starting point: ITU-R S.672-4 Annex 1 recommends 1, eq. (1): the main lobe `G(psi) = Gm - 3 (psi / psi_b)^2` dBi with `psi_b` one half of the 3 dB beamwidth, so with the full beamwidth `bw`, `G = Gm - 12 (psi / bw)^2` (the form of `dishMainLobeGainDbi`).
+
+Derived inverse (not printed). Setting `G(psi) = G1` and solving for `psi >= 0` gives `psi = bw sqrt((Gm - G1) / 12)`. It is real only for `Gm >= G1`, 0 when equal; for `Gm < G1` the parabola never reaches the plateau and there is no edge. The result is where the parabolic main lobe meets a sidelobe level `G1`; which `G1` to use (the first sidelobe level, an envelope) and any minimum drop are the caller's choice.
+
+Independent check: `validation/reference/antenna-pointing-erf.py` solves the printed equation (1) for `G = G1` by mpmath `findroot` at 50 digits, not by the closed form. Named tests: `test/antenna-pointing-erf.test.ts`.
+
+Assumptions: the main-lobe parabola is the model; no claim is made about the true pattern beyond it.
+
+## phased-array-scanned-beamwidth
+
+Starting point (the array factor of the in-repo `arrayFactor` row, Staelin 6.013 section 10.4; no equation number is claimed for the scanned-beamwidth result itself): the array factor of N equal-amplitude elements is `sin^2(N psi / 2) / (N^2 sin^2(psi / 2))`, `psi = delta + k a cos(theta)`, steered so the main beam is at `cos(theta0) = -delta / (k a)`. With `theta` measured from the array axis, `u = cos(theta)` is the only variable: the pattern is a fixed function of `u - u0`, so its half-power width `Delta u` is independent of the steering.
+
+Derived (not printed). Broadside is `u0 = 0` (theta0 = 90 deg), and a beam scanned `s` from broadside has `u0 = sin(s)`. Since `d(u) = -sin(theta) d(theta)` and `sin(theta0) = cos(s)`, a fixed `Delta u` corresponds to `Delta theta = Delta u / cos(s)` to first order in `Delta u`. The broadside width is `Delta theta_0 = Delta u`, so `bw(s) = bw_0 / cos(s)`. Second-order terms of order `bw tan(s)` (in radians) are neglected, so the formula is a small-beamwidth approximation. The 1 / cos law is also the usual statement for a planar array (beam broadening with scan); those textbooks (Mailloux, Phased Array Antenna Handbook, scan chapter; Hansen) were not read here, and the evidence does not depend on them.
+
+Independent check: `validation/reference/antenna-pointing-erf.py` sums the N phasors at 50 digits, root-finds both half-power points of the steered array factor and reports the width. For N = 100 (a = 0.5 lambda, broadside 1.0152 deg) the closed form is within 0.01 percent at 20 deg, 0.009 percent at 45 deg and 0.05 percent at 60 deg; for N = 400 within 0.005 percent at 60 deg.
+
+Assumptions: the array factor dominates (no element-pattern narrowing), small beamwidth, scan below 90 deg.
+
+## angular-separation
+
+Definition: two directions given by azimuth and elevation are the unit vectors `a = (cos el cos az, cos el sin az, sin el)`; the angle between them is `angle = atan2(|a x b|, a . b)`, because `|a x b| = sin(angle)` and `a . b = cos(angle)` for unit vectors (Lagrange's identity). With `d = az2 - az1`: `a . b = sin el1 sin el2 + cos el1 cos el2 cos d` and `|a x b|^2 = (cos el2 sin d)^2 + (cos el1 sin el2 - sin el1 cos el2 cos d)^2`. Only the azimuth difference appears, so the azimuth origin, wrap and sense cancel. The atan2 form is exact in both limits where `acos(dot)` loses digits (small angles and near antipodes).
+
+Independent check: `validation/reference/antenna-pointing-erf.py` builds the vectors at 50 digits and evaluates both `acos(a . b)` and `atan2(|a x b|, a . b)`, asserting they agree. Named tests: `test/antenna-pointing-erf.test.ts`.
+
+## erf-normal-cdf
+
+`erf` is DLMF 7.2.1. The standard normal CDF is `Phi(z) = (1 + erf(z / sqrt 2)) / 2` (definition of the normal distribution with the integral substituted `t = x / sqrt 2`), and `erf(-w) = -erf(w)`, `erf = 1 - erfc` (DLMF 7.2.2) give `Phi(z) = erfc(-z / sqrt 2) / 2`, which is used so the lower tail keeps its relative accuracy. Independent check: mpmath `erf` at 50 digits.
+
+## wire-resonance-and-series-rlc
+
+Dipole. A centre-fed wire resonates when its total length is a fraction `k` of the free-space half wavelength: `L = k lambda / 2 = k c / (2 f0)`, so `f0 = k c / (2 L)`. `k` absorbs the end effect and is supplied by the caller: `k = 1` is the free-space half wavelength, which is not resonant for a real wire (Balanis section 4.6 gives about 73 + j42.5 ohm at `L = lambda/2`), and about 0.95 is the thin-wire value of the ARRL rule. The ARRL rule `L(ft) = 468 / f(MHz)` is this with `k = 468 / 491.8`, where `c / 2 = 491.8 ft MHz`; the test case with `k = 0.9517` therefore restates the rule (analytical consistency), it is not an independent measurement of `k`.
+
+Series circuit. `Z = R + j (w L - 1 / (w C))`. With `w0 = 1 / sqrt(L C)` and `Q = w0 L / R`, `L = Q R / w0` and `1 / C = w0^2 L`, so `w L - 1 / (w C) = w0 L (w / w0 - w0 / w) = R Q (f / f0 - f0 / f)`. This is exact for the lumped circuit; the independent check builds `L` and `C` from `R`, `f0` and `Q` and evaluates the complex sum (`validation/reference/gap-small-a.py`). At `f / f0 - f0 / f = +-1 / Q` the reactance is `+-R`, the half-power points.
+
+## line-loss-two-point-split
+
+Conductor loss scales with the surface resistance, `Rs = sqrt(pi f mu0 / sigma)`, so as `sqrt(f)`; dielectric loss `G Z0 / 2` with `G = w C tan(delta)` scales as `f` for a constant loss tangent (see coax-attenuation). With `L(f) = a sqrt(f) + b f`, two points give `L1 / f1 = a / sqrt(f1) + b` and `L2 / f2 = a / sqrt(f2) + b`: a straight line in `1 / sqrt(f)`, so `a = (L1 / f1 - L2 / f2) / (1 / sqrt(f1) - 1 / sqrt(f2))` and `b = L1 / f1 - a / sqrt(f1)`. The function returns `a sqrt(f1)` and `L1 - a sqrt(f1)` at the first frequency, the input form of `scaleLineLossDb`. A negative term means the two points are not consistent with the model and is rejected. The independent check evaluates the full RLGC coax model in mpmath at three frequencies and recovers the split and the third-frequency sum.
+
+## multi-carrier-im3
+
+Row: `im3ProductsDbm`. Published starting point: Keysight Application Note 150 (5952-0292), chapter 6, pp. 89-91: a third-order product falls 3 dB per 1 dB of fundamental level (2:1 in the product's own slope with respect to the two tones that make it), TOI = fundamental level - distortion/2. The text there is for two equal tones.
+
+Derivation (not printed for unequal tones). Take a memoryless cubic `y = x + c3 x^3` and `x = sum_k a_k cos(w_k t)`. The cubic term contains `c3 x^3`, and the product of three cosines `cos(w_i t) cos(w_i t) cos(w_j t)` expands, by `cos A cos B = (cos(A-B) + cos(A+B))/2` applied twice, to a term `(1/4) cos((2 w_i - w_j) t)`. The multiplicity of the ordered triple (i, i, j) in the cube is 3, so the component at `2 w_i - w_j` has amplitude `(3/4) |c3| a_i^2 a_j`. In dB the level is `20 log10(a_i^2 a_j) + const = 2 P_i + P_j + const`. Setting all tones to the reference level `P_eq` with product level `P_eq - C/IM3` fixes the constant: `P_im = (P_eq - C/IM3) + 2 (P_i - P_eq) + (P_j - P_eq)`. The product occupies the convolution of two copies of carrier i with one of carrier j, width `2 B_i + B_j`, centred at `2 f_i - f_j`.
+
+Independent check: `validation/benchmarks/gap-small-closed-forms.py` drives a cubic with three tones of different amplitude on integer FFT bins and reads the product amplitudes from NumPy's FFT; they agree with the law to better than 1e-9 dB (the cubic has no higher order, so the law is exact for it). Named tests: `test/gap-small-closed-forms.test.ts`.
+
+Assumptions: small-signal cubic region (the carrier levels are the drive-referred levels; compression of the output carriers, fifth-order terms and AM/PM are not in the law), the reference condition `P_eq`, `C/IM3` measured or computed for equal tones, narrow carriers (the width rule is the support of the convolution, not a spectral shape). Products 2 f_i - f_j + f_k of three different tones and 2 f_i + f_j - ... fifth-order products are not generated.
+
+## implied-series-cn
+
+Row: `impliedSeriesCarrierToNoiseDb`. Published starting point: the reciprocal sum behind `combineCarrierToNoiseDb`, `1/(C/N)_total = sum 1/(C/N)_k` for independent noise sources in series (Maral and Bousquet, overall C/N0 of an uplink and downlink; this row's own evidence does not rely on that book).
+
+Derivation. With ratios as linear numbers, `1/T = 1/K + 1/N` gives `1/N = 1/T - 1/K`, so `N = 1 / (1/T - 1/K)`, and in dB `N_dB = -10 log10(10^(-T_dB/10) - 10^(-K_dB/10))`. It is positive only when `1/T > 1/K`, that is `T < K`; `T = K` gives `1/N = 0`, `N = +Infinity`; `T > K` has no non-negative solution. Rewriting as `N_dB = T_dB - 10 log10(1 - 10^((T_dB - K_dB)/10))` and evaluating the bracket with `expm1` keeps the result accurate when T and K are close.
+
+Independent check: `validation/benchmarks/gap-small-closed-forms.py` evaluates the first form with 40-digit mpmath. Named tests: `test/gap-small-closed-forms.test.ts`.
+
+Assumptions: independent, additive noise terms on a common reference plane and bandwidth.

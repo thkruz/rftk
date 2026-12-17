@@ -315,6 +315,10 @@
         {
           "id": "closed form",
           "coveredBy": "mpmath benchmark"
+        },
+        {
+          "id": "implied series term (inverse)",
+          "coveredBy": "40-digit mpmath benchmark (gap-small-closed-forms.py)"
         }
       ]
     },
@@ -372,6 +376,10 @@
         {
           "id": "OIP3 line",
           "coveredBy": "analytical"
+        },
+        {
+          "id": "multi-carrier 2fi - fj products (small-signal law)",
+          "coveredBy": "FFT of a cubic with three unequal tones (gap-small-closed-forms.py)"
         }
       ]
     },

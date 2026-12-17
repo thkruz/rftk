@@ -172,3 +172,21 @@ export function addedNoiseTemperatureForRiseK(params: { baseTemperatureK: number
   requireNonNegative('riseDb', params.riseDb, 'dB');
   return params.baseTemperatureK * Math.expm1((params.riseDb * Math.LN10) / 10);
 }
+
+/**
+ * The series term N (all C/X in dB) that, combined with a known term, gives a total: 1/total = 1/known + 1/N, so
+ * N = -10 log10(10^(-total/10) - 10^(-known/10)). Inverse of {@link combineCarrierToNoiseDb} for two terms. Equal total
+ * and known give +Infinity (the other term is noise-free). Throws when total is above known: no non-negative noise
+ * ratio can raise the combined C/N above one of its parts.
+ */
+export function impliedSeriesCarrierToNoiseDb(params: { totalDb: number; knownDb: number }): number {
+  requireFinite('totalDb', params.totalDb);
+  requireFinite('knownDb', params.knownDb);
+  if (params.totalDb > params.knownDb) {
+    throw new RftkDomainError(`totalDb ${params.totalDb} exceeds knownDb ${params.knownDb}: a series term cannot raise C/N`);
+  }
+  if (params.totalDb === params.knownDb) return Number.POSITIVE_INFINITY;
+  // Extremum-referenced so a 100 dB gap does not lose the small difference: factor out 10^(-total/10).
+  const residual = -Math.expm1(((params.totalDb - params.knownDb) * Math.LN10) / 10);
+  return params.totalDb - 10 * Math.log10(residual);
+}

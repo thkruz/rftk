@@ -7,7 +7,7 @@
  * adds an implementation loss that this table does not contain; the caller states it.
  * Only the printed entries exist: there is no interpolation for code rates the standard does not list.
  */
-import { requireFinite, requirePositive, requireRange } from '../core/validate';
+import { RftkDomainError, requireFinite, requirePositive, requireRange } from '../core/validate';
 
 export type Dvbs2Family = 'QPSK' | '8PSK' | '16APSK' | '32APSK';
 export type Dvbs2CodeRate = '1/4' | '1/3' | '2/5' | '1/2' | '3/5' | '2/3' | '3/4' | '4/5' | '5/6' | '8/9' | '9/10';
@@ -218,4 +218,29 @@ export function dvbS2TotalSpectralEfficiency(params: {
   const slots = nldpc / (DVB_S2_BITS_PER_SYMBOL[params.family] * 90);
   const plframe = 90 * (slots + 1) + (params.pilots ? 36 * Math.floor((slots - 1) / 16) : 0);
   return (kbch - 80) / plframe;
+}
+
+/**
+ * Physical-layer frame rate, frames per second: symbol rate over the PLFRAME length in symbols. The XFECFRAME of
+ * n_ldpc / bits-per-symbol symbols is cut into S = n_ldpc / (bps x 90) slots; PLFRAME = 90 (S + 1) + 36 int((S - 1) / 16)
+ * [pilots only] (ETSI EN 302 307-1 V1.4.1 clause 5.5, Table 11), the same length used by
+ * {@link dvbS2TotalSpectralEfficiency}. QPSK normal: 32 490 symbols (33 282 with pilots). The rate counts every
+ * PLFRAME, so it falls below Rs x bps / n_ldpc by the PLHEADER and pilot share. Throws a RangeError for a non-positive
+ * symbol rate, a family other than QPSK, 8PSK, 16APSK and 32APSK (2 to 5 bits per symbol, EN 302 307-1), or an unknown
+ * frame length.
+ */
+export function dvbS2PlFrameRateHz(params: { symbolRateHz: number; family: Dvbs2Family; frame: Dvbs2Frame; pilots: boolean }): number {
+  requirePositive('symbolRateHz', params.symbolRateHz, 'Hz');
+  const nldpc = DVB_S2_NLDPC[params.frame];
+  if (nldpc === undefined) throw new RftkDomainError(`frame must be 'normal' or 'short', got ${String(params.frame)}`);
+  if (!Object.hasOwn(DVB_S2_BITS_PER_SYMBOL, params.family)) {
+    throw new RftkDomainError(`family must be 'QPSK', '8PSK', '16APSK' or '32APSK', got ${String(params.family)}`);
+  }
+  const bitsPerSymbol = DVB_S2_BITS_PER_SYMBOL[params.family];
+  const slots = nldpc / (bitsPerSymbol * 90);
+  if (!Number.isInteger(slots)) {
+    throw new RftkDomainError(`${nldpc} bits at ${bitsPerSymbol} bit/symbol is not a whole number of 90-symbol slots`);
+  }
+  const plframe = 90 * (slots + 1) + (params.pilots ? 36 * Math.floor((slots - 1) / 16) : 0);
+  return params.symbolRateHz / plframe;
 }

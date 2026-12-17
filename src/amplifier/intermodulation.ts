@@ -7,7 +7,7 @@
  * products. The integrals use a fixed 512-point midpoint rule, which is spectrally accurate for this smooth,
  * periodic integrand (verified in test/amplifier-intermodulation.test.ts against the cubic closed form).
  */
-import { RftkDomainError, requireFinite } from '../core/validate';
+import { RftkDomainError, requireFinite, requireNonNegative } from '../core/validate';
 import { type AmplifierModel, envelopeResponse } from './models';
 
 const TWO_TONE_SAMPLES = 512;
@@ -88,4 +88,60 @@ export function cubicIp3AboveCompressionInputDb(compressionDb = 1): number {
  */
 export function cubicIp3AboveCompressionOutputDb(compressionDb = 1): number {
   return cubicIp3AboveCompressionInputDb(compressionDb) + compressionDb;
+}
+
+/** One carrier of a multi-carrier load: centre frequency, occupied bandwidth and power, all at the amplifier output. */
+export interface Im3Carrier {
+  frequencyHz: number;
+  bandwidthHz: number;
+  powerDbm: number;
+}
+
+/** A third-order product 2 f_i - f_j of carriers i and j (indices into the input list). */
+export interface Im3Product {
+  i: number;
+  j: number;
+  /** 2 f_i - f_j, Hz. Negative when f_j > 2 f_i (the product then appears mirrored at its absolute value). */
+  frequencyHz: number;
+  /** Occupied width 2 B_i + B_j, Hz (convolution of two copies of carrier i with carrier j). */
+  bandwidthHz: number;
+  powerDbm: number;
+}
+
+/**
+ * Third-order intermodulation products 2 f_i - f_j of a multi-carrier load, for every ordered pair i != j.
+ * A cubic nonlinearity gives the component at 2 f_i - f_j an amplitude proportional to a_i^2 a_j, so the product power
+ * is P_im = P_im,eq + 2 (P_i - P_eq) + (P_j - P_eq), dBm, with P_eq the per-tone power of the reference equal-tone
+ * condition and P_im,eq = P_eq - C/IM3 the product level there (the 2:1 slope per tone, Keysight AN 150 chapter 6; the
+ * same derivation as {@link carrierToIm3FromOip3Db}). With all tones at P_eq the result is P_eq - C/IM3. The pair order
+ * is i outer, j inner; the 2 f_i - f_j + f_k products of three tones and higher orders are not generated.
+ * Single-carrier spectral regrowth is not a 2 f_i - f_j product and is the caller's.
+ */
+export function im3ProductsDbm(params: {
+  carriers: readonly Im3Carrier[];
+  perToneEquivalentDbm: number;
+  carrierToIm3Db: number;
+}): Im3Product[] {
+  requireFinite('perToneEquivalentDbm', params.perToneEquivalentDbm);
+  requireFinite('carrierToIm3Db', params.carrierToIm3Db);
+  for (const c of params.carriers) {
+    requireFinite('frequencyHz', c.frequencyHz);
+    requireNonNegative('bandwidthHz', c.bandwidthHz, 'Hz');
+    requireFinite('powerDbm', c.powerDbm);
+  }
+  const imEqDbm = params.perToneEquivalentDbm - params.carrierToIm3Db;
+  const products: Im3Product[] = [];
+  params.carriers.forEach((ci, i) => {
+    params.carriers.forEach((cj, j) => {
+      if (i === j) return;
+      products.push({
+        i,
+        j,
+        frequencyHz: 2 * ci.frequencyHz - cj.frequencyHz,
+        bandwidthHz: 2 * ci.bandwidthHz + cj.bandwidthHz,
+        powerDbm: imEqDbm + 2 * (ci.powerDbm - params.perToneEquivalentDbm) + (cj.powerDbm - params.perToneEquivalentDbm),
+      });
+    });
+  });
+  return products;
 }
