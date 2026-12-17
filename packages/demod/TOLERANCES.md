@@ -94,3 +94,36 @@ expected to be tight; 10 percent is the requirement.
 | --- | --- | --- |
 | WFM at 500 kHz input / 50 kHz audio, 20 ms blocks, one core | < 5 percent of real time, asserted on the mean of the fastest quarter of 500 blocks (measured 2.6 percent; the mean over all blocks was 3.8 percent on the development machine) | Requirement. The figure depends on the machine; see README. |
 | `latencyS`, every mode at 500000 / 50000 | between 0 and 150 ms | The planned antenna-to-speaker budget; receiver filters are a small part of it. |
+
+## stereo.test.ts (`StereoDecoder`)
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Separation at 1 kHz, 0.5 amplitude, one channel at a time, 192/48, 250/50, 114/38, 500/50 kS/s (formula composite, no de-emphasis) | >= 40 dB, level within 0.1 dB | Requirement. Measured 54 to 77 dB, level 0.499 to 0.501 (the small left-right difference is the PLL's residual phase error). |
+| Flat response, 100 Hz to 15 kHz, no de-emphasis | within 0.1 dB at 192/48; 0.3 dB at 114/38 | Filter passband ripple plus the 15 kHz edge. |
+| Pilot level and detection with a 0.09 pilot | level within 0.005, lock quality > 0.99, detected | Level estimator. |
+| No pilot | not detected, level < 0.005, L and R identical sample for sample | Mono fallback. |
+| True mono composite (no pilot, 1 kHz at 0.3) | amplitude 0.3 within 0.0005; a pilotless composite scaled by 0.91 comes out at 0.91 x 0.3 | The `1 / (1 - p)` gain applies only with a detected pilot (it was 0.82 dB hot before). |
+| Pilot fading in over 0.1 s on a 100 Hz tone | largest output step < 0.0045 (tone's own maximum 0.0039); final amplitude 0.3 within 0.005 | The gain follows the 10 ms blend, no click. |
+| 0.03 pilot (between 0.025 and 0.04) | stays detected if already detected; not detected from a fresh decoder; 0.01 drops it; 0.09 regains it | Hysteresis. |
+| Pilot removed mid-stream | L = R exactly 150 ms later | The difference channel fades in 10 ms. |
+| Chunking 1, 3, 7+13, 999, 1000+4097, 8192+8193+5, 20000 | output bit-identical to one call; count `floor(n / 5)`; cumulative count exact after every call | Requirement. |
+| Tone amplitude against the SciPy pre-warped de-emphasis response, 4 cases (192/48 75 us, 250/50 75 us, 240/48 50 us, 228/38 none) | within 0.5 percent (measured 0.19 percent at most), phase within 0.02 rad (measured 3e-4), other channel < -40 dB | 0.16 to 0.19 percent is the stereo gain being `1 / 0.91` exactly against a residual PLL phase error; the phase comparison uses the filter's known linear-phase delay. |
+| Cost, 2 s of composite | < 0.25 s per second | Measured 75 ms (250/50) and 55 ms (192/48) per second of audio. |
+
+## rds.test.ts (`RdsDecoder`)
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Clean encoder to decoder, 6 s at 192 kHz | zero bad blocks; PI, name, PTY, radio text exact | Requirement. |
+| Time to first valid group | < 1.0 s | Measured 0.177 s (Costas pull-in plus two blocks plus a group), unchanged after the loop bandwidth fix. |
+| `reset()` after a decode with `loopBandwidthHz: 8` | same state as a fresh decoder with that configuration; callback still called | Configuration is kept. |
+| Clean stream group stream | first group words[0] = PI and bitIndex < 120, then every group exactly 104 bits after the last | The block that started the sync pair is stored: no group is lost. |
+| Chunk sizes 1, 7, 333, 4097 vs one call | groups and state exactly equal | All state advances per sample. Chunk 1 uses the first 40000 samples. |
+| Subcarrier SNR 12 dB (noise power in 4.75 kHz band) | block error rate < 0.01 | Measured 0 over 20 s. Measured elsewhere with the corrected 30 Hz loop (argmax timing): 3 dB 0.000, 1 dB 0.024, 0 dB 0.060, -2 dB 0.325, -4 dB 46 sync losses. Before the fixes (loop actually 47 Hz): 3 dB 0.001, 1 dB 0.018, 0 dB 0.066, -2 dB 0.32, -4 dB 45 losses. |
+| SNR 0 dB, 12 s | rate < 0.15, name assembled | Measured 0.060 over 20 s (0.066 before the loop fix). |
+| SNR -2 dB, 15 s | every delivered group equals a transmitted group | Error detection; at -4 dB sync is lost 45 times in 20 s. |
+| Subcarrier offset -6, -3, 2, 5 Hz (bit clock follows) | name assembled, at most 2 bad blocks, loop estimate within 1.5 Hz | Measured offsets exact to 0.01 Hz. Pull-in measured separately: +-70 Hz clean, +-100 Hz with up to 6 bad blocks, +-150 Hz fails. |
+| 19 kHz pilot + 1 kHz audio + 38 kHz DSB tone in the composite | error rate < 0.05 | Front-end filter rejection. |
+| Bit-level vectors vs Python | each accepted group equals an expected one (index and words); count exactly equal to expected | Measured: exactly the expected number (the first group is no longer lost at sync). False groups are never allowed. |
+| Cost, 6 s of composite | < 50 percent of real time | Measured 1.7 percent per second of audio on one core; generous for loaded machines. |

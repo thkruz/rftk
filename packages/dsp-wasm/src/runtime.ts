@@ -86,6 +86,8 @@ interface Exports {
   rfw_captured_take(h: number, dst: number, cap: number): number;
   rfw_nco_phase(h: number): number;
   rfw_convert(fmt: number, src: number, n: number, dst: number, cap: number): number;
+  /** Optional: absent in artifacts built before per-call formats existed. */
+  rfw_set_format?(h: number, format: number): number;
   /** Optional: absent in artifacts built before the estimator existed. */
   rfw_estimate_tones?(src: number, n: number, count: number, dst: number, cap: number): number;
   /** Optional: absent in artifacts built before the measurement kernels existed. */
@@ -369,7 +371,7 @@ export class WasmPipeline {
   private readonly metaP: number;
   private readonly evP: number;
   private readonly auxP: number;
-  private readonly bps: number;
+  private bps: number;
   private captureOn: boolean;
   private takeP = 0;
   private takeCap = 0;
@@ -472,6 +474,21 @@ export class WasmPipeline {
       what,
     );
     return rc === 0 ? null : wordsOf(new Uint8Array(be.ex.memory.buffer.slice(this.auxP, this.auxP + n * 8)));
+  }
+  /**
+   * Sets the wire format of the frames that follow; filter, decimation, NCO and spectrum state carry on. Call between frames.
+   * `maxFrameBytes` stays a byte limit, so the largest frame holds fewer samples in a wider format.
+   */
+  setFormat(format: IqFormat): void {
+    if (!this.h) throw new DspError('Disposed', 'pipeline is disposed');
+    if (!Object.hasOwn(FORMAT_CODE, format)) throw new DspError('InvalidParameter', `unknown format ${String(format)}`);
+    const set = this.be.ex.rfw_set_format;
+    if (!set) throw new DspError('BackendIncompatible', 'this wasm build predates setFormat; rebuild dsp-wasm');
+    this.be.status(
+      this.be.guard(() => set(this.h, FORMAT_CODE[format])),
+      'set format',
+    );
+    this.bps = BYTES_PER_SAMPLE[format];
   }
   /** Sets the RF centre before the first frame; null = unknown. */
   setCenterFrequencyHz(hz: number | null): void {

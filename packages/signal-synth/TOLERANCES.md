@@ -41,3 +41,83 @@ Every tolerance asserted by `test/fm-tone.test.ts`, its value, and why. Referenc
 | `peakDeviationHz` | within [0.97, 1.001] of the largest per-sample frequency measured from the rendered phase; at least 0.99 * 8.2 * 0.1 * 75 kHz for an alternating clip | Instantaneous frequency of the cubic is bounded by the reported peak. |
 | NaN and infinite audio samples | RangeError, previous audio kept | Input check. |
 | Performance, fastest quarter of 200 warmed-up 131072-sample blocks at 8 MS/s | < 1.5 ms | Requirement. Measured mean 0.92 ms, worst 4.8 ms on a loaded machine (machine dependent). |
+
+## noise.test.ts (`GaussianNoiseSource`)
+
+Statistical limits are 5 sigma of the estimator unless stated, with fixed seeds, so a failure means a defect and not bad luck.
+
+| Check | Limit | Why |
+| --- | --- | --- |
+| Hash words vs Python (5 seeds x 10 counters, to 2^64 - 1) | exactly equal | Integer arithmetic. |
+| First 16 samples vs Python, both methods, starts near 2^32, 2^53, 2^64 | within 2e-6 relative | Float32 rounding of the output (6e-8) plus the float32 table. |
+| Block cut and seek, starts 0, 1, 2^32 - 100, 3 * 2^32 + 1, 2^53 - 100, 2^53 + 7, 2^63 - 3, 2^64 - 100 (wrapping) | bytes identical | Output is a function of (seed, n). |
+| Mean, variance, I/Q correlation (2^20 samples, unit variance) | mean and correlation < 5 / sqrt(N); variance within 5 sqrt(2 / N) | Estimator standard errors. Measured exact: variance 0.9982, mean 3.7e-4. |
+| Autocorrelation of I, of Q, and I/Q cross-correlation, lags 1 to 64 | < 5 / sqrt(N) = 4.9e-3 | Measured worst I lag 2.7e-3 (exact), 2.0e-3 (fast). |
+| Kurtosis | within 0.03 of 3 | Standard error 0.0034 over 2^21 values. Measured 2.9994 (exact), 3.0034 (fast). |
+| Largest component | exact < 6.77 and fast < 4.33 sd | Documented tail limits. Measured 5.17 (exact), 4.325 (fast, the table end). |
+| Chi-square, 100 equiprobable bins, 2^21 values | < 148.2 | 0.001 critical value, 99 degrees of freedom. |
+| Kolmogorov-Smirnov D, 2^21 values | < 1.95 / sqrt(n) | 0.001 critical value. The test CDF is accurate to 1.5e-7. |
+| Spectral flatness, 512 averaged 1024-point periodograms | > 0.995; no bin more than 25 percent off the mean | Expected 0.999; bin scatter 1 / sqrt(512) = 4.4 percent. |
+| Six seeds (including seeds differing only in the high word) pairwise, 2^18 samples | correlation < 5 / sqrt(L) | Independence of streams. |
+| Block starting at 2^k and 2^k + 1 (k up to 62) vs block at 0, 2^14 samples | correlation < 5 / sqrt(L) | The power-of-two weakness of the old generator. |
+| Power over 2^22 samples at -3, -20, -61.7 dBFS | within 0.05 dB | Standard error is about 0.002 dB. |
+| Performance, fastest quarter of 200 warmed-up 131072-sample blocks | assertion: fast < 2.5 ms; exact < 20 ms (no budget claim). Reported figure on an idle machine: fast < 1.0 ms | The 1.0 ms budget is the requirement on an idle machine; 2.5 ms in the test keeps load from failing it (the old 1.0 ms had 25 percent margin). Measured 0.75 ms and 6.5 ms. |
+
+## AM, SSB and CW sources (`test/am-ssb-cw.test.ts`)
+
+Fixtures from `reference/make_am_ssb_cw_fixtures.py` (1500 random indices per case, fs 480 kHz or 48 kHz).
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Block-cut and seek invariance, loop and once, start near 1e12, all three sources | exactly equal | Required; same carrier grid and integer positions. |
+| Samples vs reference, AM (2 cases) | complex difference < 2e-6 | Float32 output; measured 6e-8. |
+| Samples vs reference, SSB (usb, lsb, loop, once), amplitude 0.6 | < 2e-6 | Float32 table and output rounding; measured 3.0e-8, so about 70 times margin (the old 1e-5 was 600 times the measurement). |
+| SSB level of a full-scale in-band tone | between 0.95 and 1.05 (measured 1.00) | The analytic signal has unit gain; the old 0.45 to 0.55 passed a filter that was 6 dB low. |
+| SSB overlap-save over several blocks vs direct convolution, once and looped, at block seams | < 2e-6 | Float64 sums against float32 output. |
+| Samples vs reference, CW (8 cases, including a loop-boundary key-down, a steady loop and a 0.2 s fall) and the key-down intervals | < 2e-6, intervals identical | Measured 4e-8. |
+| CW fall of 0.2 s vs the maximum over all intervals (text EEE, 25 wpm) | < 2e-6 | Float32 output. |
+| AM envelope clamp (audio -1.5, m = 1) | output exactly 0 | An inverted carrier would give a non-zero output. |
+| `startSample` not a bigint, `audioLowHz` < 50, `riseS` or `fallS` > 10 s | TypeError, RangeError, RangeError | Input checks. |
+| AM interpolation error, 1 kHz at 48 kHz | < 0.05 (2 pi f / fa)^3 = 1.1e-4 | Third-order cubic; measured 3.6e-5. |
+| Loop repeat after one audio period (AM, SSB), rotated by the carrier | < 1e-5 | Float32 rounding. |
+| SSB opposite-sideband and carrier suppression, 400, 1000, 2500 Hz, usb and lsb | >= 50 dB | Requirement. Measured 121 and 114 dB or better. |
+| Round trip am (m 0.5 and 1) | SINAD >= 40 dB, level ratio 0.48 to 0.52 | Measured 55 dB, ratio 0.5. |
+| Round trip usb, lsb | SINAD >= 40 dB, wrong sideband < -40 dB | Measured 70 dB and -62 dB. |
+| CW element timing, PARIS 20 wpm at 48 kHz | exact sample indices | 2880 samples per unit. |
+| CW power beyond 2 / T of the carrier (T = rise = fall, 5 ms and 10 ms, PARIS PARIS 20 wpm) | < 1e-5, and hard keying > 100 times larger | Measured 1.4e-6, 2.8e-6 and 2.8e-3. |
+| Round trip cw (default pitch 700 Hz) | run count equal, durations within 10 ms | Receiver AGC and 500 Hz filter smear edges up to about 6 ms; measured 6 ms worst. |
+| Performance, fastest quarter of 200 warmed-up 131072-sample blocks at 8 MS/s | < 4 ms each | Measured 1.25 ms (AM), 2.18 ms (SSB), 2.30 ms (CW), a loaded shared machine; limits are loose because the file runs beside others. |
+
+## fm-stereo.test.ts (`stereoMultiplex` with `StereoDecoder`)
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Pilot amplitude, 1 kHz left-only line 0.91 * 0.25, sidebands at 37 and 39 kHz 0.91 * 0.125, 38 kHz carrier | within 0.002 / 0.001 / < 0.002 | Definition of the composite; whole-period window at 192 kS/s. |
+| `startSample` | pilot term shifts by exactly the phase difference; same index modulo the pilot period gives equal output (< 1e-6) | Determinism in the absolute index. |
+| Encoder then decoder, 1 kHz at 0.5, 75 us both ends, one channel only | separation >= 40 dB; level within 3 percent | Requirement. Measured 56.0 and 55.7 dB, level 0.502 and 0.504. |
+| Same, per-channel response at 100 Hz to 15 kHz with 75 us pre- and de-emphasis, against 100 Hz | within 0.5 dB | Backward difference at 192 kS/s against the receiver's pre-warped bilinear de-emphasis. Measured +0.05, +0.19, +0.23, +0.17, +0.07, -0.09 dB at 1, 3, 6, 10, 13, 15 kHz (both channels equal). |
+| Pre- and de-emphasis off | within 0.15 dB to 15 kHz | FIR passband ripple of the two 15 kHz filters. |
+| Mono receiver chain (de-emphasis, 15 kHz low-pass) on a stereo composite | 1 and 3 kHz within 3 and 4 percent of `0.91 (L + R) / 2`; 19 kHz residue < 1 percent of that | Mono compatibility. |
+| Through `FmAudioSource` at 8 MS/s (500 kHz offset, 75 kHz deviation, `preemphasisS: 0`), 32x decimation to 250 kS/s, quadrature discriminator, composite at 384 kS/s | separation >= 30 dB | Requirement. Measured 33.2 and 34.7 dB. |
+| Same, composite at 192 kS/s | separation >= 25 dB | Measured 29.2 and 30.2 dB. Cause: Catmull-Rom response about `1 - (pi nu)^4 / 5` is -0.24 dB at 38 kHz (192 kS/s) and -0.02 dB (384 kS/s), and the test discriminator (one phase difference per sample at 250 kS/s) droops as `sinc(f / fs)`, -0.33 dB; together they predict 29.6 dB and 34.4 dB. The floor is mostly the test receiver. |
+| Same, IQ decimated to 1 MS/s (discriminator droop -0.02 dB), composite at 384 and 192 kS/s | separation >= 40 and >= 33 dB | Measured 47.9 and 70.5 dB at 384 kS/s, 35.5 and 37.7 dB at 192 kS/s. |
+| `loop: true`, 4800 samples at 48 kHz | two renders end to end equal one render of twice the audio (< 1e-6); seam step no larger than the largest step inside; length 4805 throws naming 4800 and 4848 | Circular filter and pre-emphasis plus a whole number of pilot periods. |
+| `startSample` = 2^40 + 123 | identical to `startSample` modulo the output rate; pilot equals an exact BigInt phase (< 1e-7) | Start reduced before the product with 19000. |
+| Mono `ChannelReceiver` (wfm, 500 kS/s, 50 kS/s) on a stereo station | level within 5 percent of `0.91 (L + R) / 2` | Measured 0.2747 against 0.2730. |
+| Composite against the NumPy / SciPy reference, three cases | < 1e-5 of full scale at 1500 random indices | Different code, same definition and filter design; measured 7e-8. |
+| Encoder cost, 2 s of audio | < 0.5 s per second | Measured 32 ms per second of audio. |
+
+## rds.test.ts (`rdsBaseband`)
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Syndrome of valid blocks, 2000 random words x 5 offsets | equals the offset word exactly | Self-consistency of the checkword arithmetic. |
+| Every burst error of 1 to 10 bits | never a valid block of the original type | Property of a degree-10 generator; guards the polynomial constant. |
+| Tabulated syndromes 0x3D8, 0x3D4, 0x25C, 0x3CC, 0x258 | `rdsPolyMod(syndrome, 10, 16)` equals the offset word, all five | Offset = syndrome x^16 mod g (checked by hand). |
+| Checkwords of information words 0x0000 and 0x0001 with offset A | 0x0FC and 0x145 | Hand worked: x^10 mod g = 0x1B9, XOR 0x0FC. |
+| Stereo flag | DI bit d0 set in segment 3 of group 0A only, nothing else changes | Decoder identification. |
+| Pieces rendered with `startSample` at cuts 1, 777, 40000, 40001, 100123 | join to the single render within 1e-6 | Measured 4.7e-10 (float rounding). Needed the pulse truncation edge widened by 1e-6 bit periods: a sample exactly on the edge was in or out depending on rounding, an error of 2.5e-5 of full scale. |
+| Checkwords, 26-bit blocks, differential bits vs Python | identical | Integer arithmetic, no tolerance. |
+| Subcarrier samples vs Python (fs 192 kHz, 0.02 injection) | < 1e-4 | Pulse tail truncation and float32 rounding; measured well below. |
+| Peak and RMS at injection 0.02 | peak in (0.02, 0.06), RMS in (0.004, 0.02) | Measured 0.0227 and 0.0111. |
+| Energy outside 54.6 to 59.4 kHz (50 to 64 kHz scan) / inside | < 0.01 | Cosine spectrum is zero beyond 2.4 kHz; truncation leaks a little. |
