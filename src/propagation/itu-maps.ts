@@ -47,6 +47,19 @@ function validateGrid(grid: ItuMapGrid): void {
 }
 
 /**
+ * Reduce a longitude offset to [0, 360). An offset already in range is returned unchanged (exact); otherwise the
+ * remainder is exact (`%` is exact in IEEE 754) and at most one rounding follows, from adding 360 to a negative remainder.
+ */
+function wrapLonOffset(offsetDeg: number): number {
+  const r = offsetDeg % 360;
+  if (r < 0) {
+    const w = r + 360;
+    return w >= 360 ? 0 : w; // a tiny negative remainder rounds to 360; that is the 0 degree edge
+  }
+  return r;
+}
+
+/**
  * Bilinear interpolation of a map at a location, from the four surrounding grid points, as specified by Annex 1 of
  * ITU-R P.1144 and cited by P.837-8, P.839-4, P.840-9 and P.2145-0. At a grid point the grid value is returned
  * unchanged. Longitude is taken modulo 360 degrees into the grid's own longitude span. A location outside the
@@ -64,7 +77,7 @@ export function gridValueBilinearP1144(grid: ItuMapGrid, latDeg: number, lonDeg:
   if (rowF < -EDGE_TOLERANCE || rowF > grid.rows - 1 + EDGE_TOLERANCE) {
     throw new RftkDomainError(`latDeg = ${latDeg} is outside the map latitude span`);
   }
-  const lonRel = (((lonDeg - grid.lonStartDeg) % 360) + 360) % 360;
+  const lonRel = wrapLonOffset(lonDeg - grid.lonStartDeg);
   const colF = lonRel / grid.lonStepDeg;
   if (colF > grid.cols - 1 + EDGE_TOLERANCE) {
     throw new RftkDomainError(`lonDeg = ${lonDeg} is outside the map longitude span`);
@@ -103,7 +116,7 @@ export function gridCellP1144(grid: ItuMapGrid, latDeg: number, lonDeg: number):
   if (rowF < -EDGE_TOLERANCE || rowF > grid.rows - 1 + EDGE_TOLERANCE) {
     throw new RftkDomainError(`latDeg = ${latDeg} is outside the map latitude span`);
   }
-  const lonRel = (((lonDeg - grid.lonStartDeg) % 360) + 360) % 360;
+  const lonRel = wrapLonOffset(lonDeg - grid.lonStartDeg);
   const colF = lonRel / grid.lonStepDeg;
   if (colF > grid.cols - 1 + EDGE_TOLERANCE) {
     throw new RftkDomainError(`lonDeg = ${lonDeg} is outside the map longitude span`);

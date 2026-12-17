@@ -59,11 +59,8 @@ const grid = (latStartDeg: number, lonStartDeg: number, values: number[]): ItuMa
 });
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
 
-// Public synthetic eq 42-43: double-precision arithmetic against 40-digit values, bound 1e-13 as in the neighbouring Annex 2
-// statistical tests. Public synthetic maps: 1e-12, because gridCellP1144 wraps the longitude offset as ((x % 360) + 360) % 360,
-// which adds up to 1e-13 (cells) of rounding to the bilinear weight (observed 4.1e-13 worst relative error on lambda_V).
+// Public synthetic maps and eq 42-43: double-precision arithmetic against 40-digit values, bound 1e-13.
 const TOL_PUBLIC = 1e-13;
-const TOL_PUBLIC_MAP = 1e-12;
 
 describe('P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)', () => {
   it('scales lambda_V by vsch and leaves k_V unscaled before bilinear interpolation (synthetic maps, 30 cells)', () => {
@@ -84,8 +81,8 @@ describe('P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 se
       worstScale = Math.max(worstScale, rel(r.scaleKgM2, Number(c.expectedScale)));
       worstShape = Math.max(worstShape, rel(r.shape, Number(c.expectedShape)));
     }
-    expect(worstScale).toBeLessThan(TOL_PUBLIC_MAP);
-    expect(worstShape).toBeLessThan(TOL_PUBLIC_MAP);
+    expect(worstScale).toBeLessThan(TOL_PUBLIC);
+    expect(worstShape).toBeLessThan(TOL_PUBLIC);
     const differing = synth.mapCases.filter((c) => rel(Number(c.expectedScale), Number(c.wrongScaleUnscaled)) > 1e-3).length;
     expect(differing).toBeGreaterThan(20);
     expect(synth.mapCases.filter((c) => rel(Number(c.expectedShape), Number(c.wrongShapeScaled)) > 1e-3).length).toBeGreaterThan(20);
