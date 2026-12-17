@@ -2141,6 +2141,39 @@
         }
       ],
       "notes": "Conversions between S and ABCD with equal real reference impedances are derived in the reference script from the wave definitions, not copied from a table."
+    },
+    {
+      "id": "aicte-chatterjee-2022",
+      "type": "book",
+      "title": "Electrical Circuit Analysis and Network Theory",
+      "authors": [
+        "Shouri Chatterjee"
+      ],
+      "organisation": "All India Council for Technical Education (AICTE)",
+      "edition": "November 2022, ISBN 978-81-959863-8-5",
+      "year": 2022,
+      "url": "https://zealpolytechnic.com/wp-content/uploads/2023/04/Electrical-Circuit-Analysis-Network-Theory.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 8.1.1 Low pass filters, printed pp. 283-284",
+          "used": "Butterworth prototype element values 2 cos(k pi / n) for equal 1 ohm terminations (5th and 6th order printed values)"
+        },
+        {
+          "where": "section 8.4.1 Low-pass to band-stop, printed pp. 292-293",
+          "used": "mapping Omega = BW w / (w^2 - w0^2) and the three-step element recipe (parallel LC for an inductor, series LC for a capacitor, impedance scaling)"
+        },
+        {
+          "where": "Example 8.5, printed p. 293",
+          "used": "first-order band-stop: 707 nH and 1.59 F"
+        },
+        {
+          "where": "Example 8.6, printed p. 294",
+          "used": "eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found."
     }
   ]
 }

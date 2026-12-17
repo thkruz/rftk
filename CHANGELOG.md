@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added: band-stop LC ladder (FILT-BUTTER-01-MISSING-6)
+
+- `lowpassToBandstopLc(params)`, `butterworthBandstopLc(params)`, `butterworthPrototypeElements(order)`,
+  `bandstopLcPowerTransmission(params)`; types `BandstopLcBranch`, `BandstopLcParams`, `LcFirstElement`. Low-pass to band-stop
+  element transformation of a doubly terminated LC ladder (Chatterjee section 8.4.1) with its ABCD response. Verified against
+  Example 8.6 (eight printed values, all equal to the exact values rounded to the printed digits) and a 40-digit mpmath script.
+
 ### Breaking: ITU runtime coefficient tables are caller-supplied (owner decision 2026-12-16)
 
 The P.372-18 `Tmr_approx.txt` coefficients (399 rows) and the P.676-13 Part 2 K_V coefficients (699 rows) are no longer in the

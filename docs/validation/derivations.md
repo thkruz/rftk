@@ -898,3 +898,13 @@ Define `H_i = h_i - d_i^2 / (2 a_e)`. Then `(H_i - H_s) / d_si = (h_i - h_s) / d
 Ties (implementation policy, not printed). When two samples have exactly the same highest e_i from s they are collinear with s in (d, H). The search takes the nearest; from that sample the farther one again has the highest slope, so every collinear contact becomes a string point. The one-pass hull reproduces this by removing a vertex only when it lies strictly below the chord of its neighbours (cross product > 0) and keeping it when the cross product is exactly 0. Ties are decided in double precision, so collinearity is detected only when the arithmetic is exact for the inputs.
 
 Independent check: `validation/reference/p526-stretched-string.py` evaluates equation 44 sample by sample in exact rational arithmetic with the nearest-maximum rule and no hull; named test `string points of 55 profiles equal the exact evaluation of equation 44` in `test/diffraction-string.test.ts`.
+
+## bandstop-lc-response
+
+Published starting point: Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, 2022), section 8.4.1: the mapping Omega = BW w / (w^2 - w0^2) and the element recipe (an inductor becomes a parallel LC, a capacitor a series LC, then impedance scaling). Under that substitution each prototype element keeps its impedance at the mapped frequency, so a doubly terminated lossless ladder has the transfer of its prototype at Omega. For the Butterworth prototype with equal terminations the power transmission is `1 / (1 + Omega^(2n))`, Omega = |BW w / (w^2 - w0^2)|, which is 1/2 at Omega = 1, i.e. at `f = (+/-B + sqrt(B^2 + 4 f0^2)) / 2` with `w0 = 2 pi f0`, `BW = 2 pi B`.
+
+Response of the ladder: the ABCD matrices multiply (series branch `[[1, z], [0, 1]]`, shunt branch `[[1, 0], [y, 1]]`); between equal real terminations `Z0`, `|S21|^2 = |2 / (A + B/Z0 + C Z0 + D)|^2` (the same relation as in two-port-s-abcd). A parallel LC has `z = 1 / (j (w C - 1 / (w L)))`, a series LC has `y = 1 / (j (w L - 1 / (w C)))`.
+
+Independent check: `validation/reference/lc-bandstop.py` multiplies the same matrices with 40-digit complex arithmetic from the section 8.4.1 element values, and separately evaluates `1 / (1 + Omega^(2n))`; the two agree to better than 1e-20 relative at every tested frequency before the tests use them. Named tests: `test/lc-bandstop.test.ts`.
+
+Assumptions: lossless elements, equal real terminations, a Butterworth prototype for the closed form (the ABCD chain holds for any prototype).

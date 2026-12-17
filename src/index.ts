@@ -22,6 +22,7 @@ export * from './filters/butterworth-phase';
 export * from './filters/chebyshev';
 export * from './filters/chebyshev2';
 export * from './filters/elliptic';
+export * from './filters/lc-bandstop';
 export * from './instruments/analyzer-averaging';
 export * from './instruments/analyzer-response';
 export * from './instruments/channel-measurements';

@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-93 entries.
+94 entries.
 
 ## itu-r-p1510-1
 
@@ -1383,4 +1383,21 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Section 15.1.3 Two-Port transformations, figure 15.1 and equations 15.10 to 15.14, PDF p. 215 (printed pp. 214 to 215): two-port current and voltage sign convention (both currents into the device), A-parameters [V1;I1] = A [V2;-I2], chain connection A = A1 A2
 - Notes: Conversions between S and ABCD with equal real reference impedances are derived in the reference script from the wave definitions, not copied from a table.
 - Rows: `sToAbcd`, `abcdToS`, `cascadeAbcd`, `cascadeS`, `seriesImpedanceAbcd`, `shuntAdmittanceAbcd`, `terminatedTwoPortResponse`, `twoPortSToMatrix`
+
+## aicte-chatterjee-2022
+
+- Title: Electrical Circuit Analysis and Network Theory
+- Type: book
+- Authors: Shouri Chatterjee
+- Edition or revision: November 2022, ISBN 978-81-959863-8-5
+- Year: 2022
+- URL: https://zealpolytechnic.com/wp-content/uploads/2023/04/Electrical-Circuit-Analysis-Network-Theory.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 8.1.1 Low pass filters, printed pp. 283-284: Butterworth prototype element values 2 cos(k pi / n) for equal 1 ohm terminations (5th and 6th order printed values)
+  - section 8.4.1 Low-pass to band-stop, printed pp. 292-293: mapping Omega = BW w / (w^2 - w0^2) and the three-step element recipe (parallel LC for an inductor, series LC for a capacitor, impedance scaling)
+  - Example 8.5, printed p. 293: first-order band-stop: 707 nH and 1.59 F
+  - Example 8.6, printed p. 294: eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values
+- Notes: Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found.
+- Rows: `lowpassToBandstopLc`, `butterworthBandstopLc`, `butterworthPrototypeElements`, `bandstopLcPowerTransmission`
 
