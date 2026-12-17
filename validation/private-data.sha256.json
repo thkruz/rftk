@@ -9,6 +9,7 @@
   "test/fixtures/p533-14-table2-cells.json": "a36a8ef90ceaea3ede1f704f046c2d7e88ce73c7e8edcf9d564bacc61a812c86",
   "validation/fixtures/itu-maps/p1510-1-tiles.json": "37cdd44715f69148166e31336d7b80757b26b5724fee4296d2c753c06e17b8e6",
   "validation/fixtures/itu-maps/p2145-0-gas-tiles.json": "eb20bf1d10760e9ac5d3248c6e9baa46e6154b17f3c2932c7cc36f6c362e3b77",
+  "validation/fixtures/itu-maps/p2145-0-weibull-tiles.json": "49256c771b589f95fe1f0a9941ea691a3283a04e3a089c977ec1071b02f62aed",
   "validation/fixtures/itu-maps/p837-8-tiles.json": "daf13ff5cb521f38ce9a82560a43a1a0664a97e2ff67590ac09f496088bdb6fb",
   "validation/fixtures/itu-maps/p839-4-h0-tiles.json": "66e161ac8e6ed2c5ede459ec9bb28cdb059cb79d4e74e07a0fbca808d921305c",
   "validation/fixtures/itu-maps/p840-9-l-tiles.json": "5dd2d3b71be5368f60f60063206edd202acdfe64b8b0d270c33f74b90f8f8488",
