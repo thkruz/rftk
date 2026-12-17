@@ -73,3 +73,34 @@ describe('audit: amplifier inverses at extreme targets (finding 5)', () => {
     expect(Math.abs(rf.inputForOutputBackoffFromSaturationDb(saleh, 170) + 190)).toBeLessThan(1e-9);
   });
 });
+
+describe('audit: adcClippingSdrLinear at severe overload (finding 12)', () => {
+  // mpmath at >= 100 digits (precision raised with the level) of SDR = a^2 / D, a = erf(g/sqrt 2), g = sqrt(2 10^(-L/10)),
+  // D = erfc(g/sqrt 2)(a + g^2) - g sqrt(2/pi) exp(-g^2/2). Limit g -> 0: 2 / (pi - 2) = 1.7519383938841087.
+  const ref: [number, number][] = [
+    [-10, 1586607.2094103034],
+    [-3, 95.603737156423683],
+    [0, 22.159415326258041],
+    [2, 11.905781178159254],
+    [3, 9.3439862287791284],
+    [3.1, 9.1387785392560054],
+    [6, 5.4411499318163203],
+    [10, 3.4923125962759341],
+    [20, 2.1618176071887986],
+    [40, 1.7886395475532487],
+    [60, 1.755569472707349],
+    [100, 1.7519746621240043], // was 1.75197437247
+    [140, 1.7519387565622567],
+    [200, 1.7519383942467868], // was 0.000286
+    [300, 1.7519383938841123], // was Infinity
+    [1000, 1.7519383938841087],
+    [5000, 1.7519383938841087],
+    [1e5, 1.7519383938841087], // g underflows to 0: the limit
+  ];
+  for (const [level, expected] of ref) {
+    it(`SDR at ${level} dBFS composite level`, () => {
+      const v = rf.adcClippingSdrLinear({ compositeLevelDbfs: level });
+      expect(Math.abs(v / expected - 1)).toBeLessThan(1e-9);
+    });
+  }
+});

@@ -41,12 +41,38 @@ export function adcQuantizationSnrInBandDb(params: {
 }
 
 /**
+ * SDR for clip level / RMS g <= 1 from the Maclaurin series of the same quantities, divided through by g and g^2 so that
+ * the result stays finite and exact as g -> 0 (the limit is the hard limiter, 2 / (pi - 2)). With
+ * a = g a', a' = sqrt(2/pi) sum (-1)^n (g^2/2)^n / (n! (2n + 1)), and
+ * E[(y - a x)^2] = g^2 D', D' = 1 - g a' - a'^2 + I', I' = sqrt(2/pi) g sum (-1)^n (g^2/2)^n / (n! (2n + 3)),
+ * from E[y^2] = int_{|x|<g} x^2 phi dx + g^2 (1 - a). Direct evaluation through erfc loses digits to cancellation
+ * as g -> 0; this form has none.
+ */
+function clippingSdrSmallClip(g: number): number {
+  const h = (g * g) / 2;
+  let term = 1; // (-h)^n / n!
+  let sumA = 0;
+  let sumI = 0;
+  for (let n = 0; n < 60; n++) {
+    sumA += term / (2 * n + 1);
+    sumI += term / (2 * n + 3);
+    term *= -h / (n + 1);
+    if (Math.abs(term) < 1e-18) break;
+  }
+  const c = Math.sqrt(2 / Math.PI);
+  const aPrime = c * sumA;
+  const dPrime = 1 - g * aPrime - aPrime * aPrime + c * g * sumI;
+  return (aPrime * aPrime) / dPrime;
+}
+
+/**
  * Signal-to-distortion ratio (linear) of a Gaussian composite at `compositeLevelDbfs` clipped at full scale.
  * Returns Infinity when the distortion is below double-precision resolution (very low drive).
  */
 export function adcClippingSdrLinear(params: { compositeLevelDbfs: number }): number {
   requireFinite('compositeLevelDbfs', params.compositeLevelDbfs);
   const g = Math.sqrt(2 * 10 ** (-params.compositeLevelDbfs / 10)); // clip level / RMS
+  if (g <= 1) return clippingSdrSmallClip(g);
   const tail = erfc(g / Math.SQRT2); // P(|x| > clip level)
   const a = 1 - tail; // erf(g / sqrt 2)
   // Distortion power E[(y - a x)^2] / sigma^2 = E[y^2] - a^2 with E[y^2] = a - g sqrt(2/pi) exp(-g^2/2) + g^2 tail.
