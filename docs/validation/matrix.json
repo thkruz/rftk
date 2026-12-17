@@ -11852,6 +11852,17 @@
           "class": "regression",
           "origin": "One-shot and prepared profile with synthetic lines agree bit for bit; a missing table throws before integrating.",
           "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "positive and low elevation: attenuation, bending, layer set and scale m (one-shot and prepared profile)",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12021,6 +12032,17 @@
             "P.676-13 Annex 1 slant path between heights (A_Gas_A1_2.2.1b, eq. 16a-d)"
           ],
           "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "positive and low elevation: attenuation, bending, layer set and scale m (one-shot and prepared profile)",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12165,6 +12187,17 @@
           "origin": "Monotonic physical behaviour and domain contract.",
           "independent": true,
           "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "negative elevation: grazing height (eq. 20), Path 1, Path 2 and the sum",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 20 by 160-step bisection, Path 1 and Path 2 as section 2.2.1 legs at 0 deg, made-up line table, 40-digit arithmetic; 3 cases (-1, -2, -4.5 deg); public, no private data.",
+          "independent": true
         }
       ],
       "tolerance": {
