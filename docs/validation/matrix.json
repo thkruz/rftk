@@ -11887,7 +11887,8 @@
       "mathematicalDomain": "elevation 0-90 deg; 'fixed' needs hl=0, hu=100; throws otherwise; negative elevation throws",
       "testedDomain": "A1a: 28 GHz, 0 to 100 km, 30 degrees. A1b: the two published height pairs. Elevation 0 and 90 only by non-published checks.",
       "limitations": [
-        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run.",
+        "When the ray reaches a layer boundary with sin(beta) = (n_k / n_(k+1)) sin(alpha) > 1 in eq. 19 (a ray at or near 0 degrees through a steeply decreasing refractive index, e.g. 0 degrees with 50 g/m3 surface water-vapour density), the ray is totally reflected and the layer integral is undefined: the function throws RftkDomainError instead of returning NaN. P.676 does not say how to treat such a ray; a trapped-ray model is an owner decision."
       ],
       "defects": []
     },
@@ -12043,6 +12044,17 @@
           "class": "analytical",
           "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-trapped-ray.test.ts",
+          "testName": "50 g/m3 at 0 deg throws RftkDomainError naming eq. 19",
+          "describe": [
+            "P.676-13 Annex 1 ray that cannot traverse the next layer (synthetic lines)"
+          ],
+          "class": "analytical",
+          "origin": "Domain statement from eq. 19 (Snell's law needs |sin beta| <= 1); no value comes from rftk.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12067,7 +12079,8 @@
       "mathematicalDomain": "elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km",
       "testedDomain": "workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only check recomputes the geometry from rftk per-layer values, so it is not independent.",
       "limitations": [
-        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run.",
+        "When the ray reaches a layer boundary with sin(beta) = (n_k / n_(k+1)) sin(alpha) > 1 in eq. 19 (a ray at or near 0 degrees through a steeply decreasing refractive index, e.g. 0 degrees with 50 g/m3 surface water-vapour density), the ray is totally reflected and the layer integral is undefined: the function throws RftkDomainError instead of returning NaN. P.676 does not say how to treat such a ray; a trapped-ray model is an owner decision."
       ],
       "defects": []
     },

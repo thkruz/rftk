@@ -314,7 +314,15 @@ export function prepareSlantPathP676Annex1(input: SlantPathAnnex1ProfileInput): 
         const alpha = Math.asin((r / (r + d)) * Math.sin(beta)); // eq. 18b
         attenuationDb += a * (gamma[k] as number); // eq. 13
         if (k + 1 < n) {
-          const next = Math.asin(((index[k] as number) / (index[k + 1] as number)) * Math.sin(alpha)); // eq. 19
+          const sinNext = ((index[k] as number) / (index[k + 1] as number)) * Math.sin(alpha);
+          if (!(sinNext <= 1)) {
+            // Snell's law (eq. 19) has no real refraction angle: the ray reaching layer k + 2 from the denser layer k + 1
+            // below it is totally reflected (trapped), so the straight-through integral of eq. 13 does not describe it.
+            throw new RftkDomainError(
+              `ray at elevation ${elevationDeg} deg cannot enter layer ${iLower + k + 1}: sin(beta) = ${sinNext} > 1 in eq. 19 (total reflection; the P.676 Annex 1 ray model is undefined for this profile and elevation)`,
+            );
+          }
+          const next = Math.asin(sinNext); // eq. 19
           bendingRad += next - alpha;
           beta = next;
         }
