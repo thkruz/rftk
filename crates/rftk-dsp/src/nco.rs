@@ -34,6 +34,12 @@ impl Nco {
     }
     /// Mixes `n` interleaved complex samples in place.
     pub fn mix(&mut self, buf: &mut [f32], n: usize) {
+        // Bypass: step 0 at phase 0 multiplies every sample by exactly 1+0j and the phase never moves. The f64 product
+        // gives the input back exactly, so skipping it changes nothing except a NaN/Inf in one component (which the
+        // multiply turned into NaN in the other) and the sign of a -0.0 result.
+        if self.step == 0.0 && self.phase == 0.0 {
+            return;
+        }
         for i in 0..n {
             let (s, c) = (2.0 * PI * self.phase).sin_cos();
             let xr = buf[2 * i] as f64;

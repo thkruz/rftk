@@ -82,6 +82,14 @@ impl Pipeline {
     pub fn fft_backend(&self) -> (&'static str, &'static str) {
         self.spectrum.fft_name()
     }
+    /// Wire format of the next frames. Only `process`/`push` read it (sample count and conversion), and the conversion runs
+    /// before the mixer, so filter, decimation, NCO and spectrum state carry across the change untouched. Call between frames.
+    pub fn set_format(&mut self, format: Format) {
+        self.format = format;
+    }
+    pub fn format(&self) -> Format {
+        self.format
+    }
     pub fn nco_phase(&self) -> f64 {
         self.nco.phase()
     }

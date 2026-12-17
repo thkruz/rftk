@@ -426,6 +426,24 @@ pub extern "C" fn rfw_set_center(h: u32, has: u32, hz: f64) -> i32 {
     })
 }
 
+/// Sets the wire format (0 cf32, 1 cs16, 2 cs8, 3 cu8) of the frames that follow; pipeline state is kept. Call between frames.
+#[no_mangle]
+pub extern "C" fn rfw_set_format(h: u32, format: u32) -> i32 {
+    ST.with(|s| {
+        let mut st = s.borrow_mut();
+        let Some(f) = fmt_of(format) else {
+            return fail(&mut st, E_FORMAT, "unknown format code");
+        };
+        match slot(&mut st, h) {
+            Some(sl) => {
+                sl.pipe.as_mut().unwrap().set_format(f);
+                0
+            }
+            None => fail(&mut st, E_HANDLE, "stale or invalid pipeline handle"),
+        }
+    })
+}
+
 /// Number of segment records so far.
 #[no_mangle]
 pub extern "C" fn rfw_segment_count(h: u32) -> i32 {
