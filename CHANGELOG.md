@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added: finite-Q LC ladders (FILT-BUTTER-01-MISSING-7)
+
+- `lowpassLcLadder(params)`, `butterworthLowpassLc(params)`, `inductorSeriesResistanceOhm(params)`,
+  `capacitorShuntConductanceS(params)`, `lossyLcPowerTransmission(params)`; type `FiniteQLcBranch`. A fixed series resistance
+  R = w0 L / Q per inductor and a fixed parallel conductance G = w0 C / Q per capacitor, from the unloaded Q at a
+  caller-given reference frequency (Steer section 5.2.2; Robertson, Simple Discrete-Time Modeling of Lossy LC Filters).
+  Works on low-pass ladders and on `BandstopLcBranch` ladders. Verified against the Robertson fifth-order Butterworth
+  example and a 40-digit mpmath script. The middle capacitor printed there (31.8 pF) is a suspected publication error; the
+  exact value is 318.3 pF. Frequency-dependent loss and predistortion stay FILT-BUTTER-01-MISSING-8.
+
 ### Added: band-stop LC ladder (FILT-BUTTER-01-MISSING-6)
 
 - `lowpassToBandstopLc(params)`, `butterworthBandstopLc(params)`, `butterworthPrototypeElements(order)`,
