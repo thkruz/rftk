@@ -79,12 +79,12 @@ describe('elliptic near unit modulus (audit 2)', () => {
 
 describe('elliptic low-pass far in the stop band (audit 3)', () => {
   const base = { cornerHz: 1, rippleDb: 1, stopbandDb: 60 };
-  it('order 30 at 1 MHz is finite and matches mpmath (9.9999999996739294e-7)', () => {
-    expect(rel(ellipticLowpassPowerRatio({ ...base, order: 30, frequencyHz: 1e6 }), 9.9999999996739294e-7)).toBeLessThan(1e-12);
+  it('order 30 at 1 MHz is finite and matches mpmath (9.99999999967393e-7)', () => {
+    expect(rel(ellipticLowpassPowerRatio({ ...base, order: 30, frequencyHz: 1e6 }), 9.99999999967393e-7)).toBeLessThan(1e-12);
   });
-  it('even-order high-frequency limit is 10^(-Rs/10) and odd order decays as w^-2 (mpmath 3.2607146000787688e-17 at 1e6)', () => {
+  it('even-order high-frequency limit is 10^(-Rs/10) and odd order decays as w^-2 (mpmath 3.26071460007877e-17 at 1e6)', () => {
     expect(rel(ellipticLowpassPowerRatio({ ...base, order: 30, frequencyHz: 1e150 }), 1e-6)).toBeLessThan(1e-12);
-    expect(rel(ellipticLowpassPowerRatio({ ...base, order: 29, frequencyHz: 1e6 }), 3.2607146000787688e-17)).toBeLessThan(1e-12);
+    expect(rel(ellipticLowpassPowerRatio({ ...base, order: 29, frequencyHz: 1e6 }), 3.26071460007877e-17)).toBeLessThan(1e-12);
     expect(rel(ellipticLowpassPowerRatio({ ...base, order: 29, frequencyHz: 1e150 }), 3.260714600112036e-305)).toBeLessThan(1e-12);
   });
 });
