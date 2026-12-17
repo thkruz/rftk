@@ -139,3 +139,36 @@ describe('audit: antenna ratio overflow and cutoff (finding 17)', () => {
     });
   }
 });
+
+describe('audit: output-sized loops (finding 10)', () => {
+  // Old code: phaseStepRad 1e18 with spacing 0.5 never returned (m + 1 === m at m ~ 1.6e17; killed after 20 s).
+  // Expected angles: mpmath at 400 digits, lobes m with |2 pi m - delta| <= k a for the exact double delta.
+  const cases: [number, number, number[]][] = [
+    [0.5, 1e18, [62.468740995375813]],
+    [3, 1e18, [41.951976170436236, 65.771789644014844, 85.581627165839345, 104.85030910207747, 126.13060880041685, 157.36291022400089]],
+    [0.5, -1e18, [117.53125900462419]],
+    [2, 1.2345678901234568e22, [31.59797364993561, 69.405887219850233, 98.525787826328369, 130.41013019079843]],
+    [0.5, 1e300, [45.960971840591043]],
+  ];
+  for (const [a, delta, expected] of cases) {
+    it(`uniformLinearArrayLobeAnglesDeg spacing ${a}, phase step ${delta} rad`, () => {
+      const v = rf.uniformLinearArrayLobeAnglesDeg({ spacingWavelengths: a, phaseStepRad: delta });
+      expect(v.length).toBe(expected.length);
+      v.forEach((x, i) => expect(Math.abs(x - (expected[i] as number))).toBeLessThan(1e-9));
+    });
+  }
+  it('uniformLinearArrayLobeAnglesDeg: a result of more than 1e6 lobes is a domain error, checked before the loop', () => {
+    expect(() => rf.uniformLinearArrayLobeAnglesDeg({ spacingWavelengths: 1e18, phaseStepRad: 0 })).toThrow(RftkDomainError);
+    expect(() => rf.uniformLinearArrayLobeAnglesDeg({ spacingWavelengths: 2e6, phaseStepRad: 0 })).toThrow(RftkDomainError);
+    expect(rf.uniformLinearArrayLobeAnglesDeg({ spacingWavelengths: 1e5, phaseStepRad: 0 }).length).toBe(200001);
+  });
+  it('mixerSpurTable: maxOrder above 1000 (about 1e6 rows) is a domain error instead of an unbounded loop', () => {
+    expect(() => rf.mixerSpurTable({ loHz: 1e9, rfHz: 1.1e9, maxOrder: 1e9 })).toThrow(RftkDomainError);
+    expect(() => rf.mixerSpurTable({ loHz: 1e9, rfHz: 1.1e9, maxOrder: 1001 })).toThrow(RftkDomainError);
+    expect(rf.mixerSpurTable({ loHz: 1e9, rfHz: 1.1e9, maxOrder: 3 }).length).toBeGreaterThan(0);
+  });
+  it('s1528TaylorCoefficients: sideLobeCount above 1000 is a domain error (the root search is quadratic in it)', () => {
+    expect(() => rf.s1528TaylorCoefficients({ sideLobeRatioDb: 25, sideLobeCount: 1e9 })).toThrow(RftkDomainError);
+    expect(() => rf.s1528TaylorCoefficients({ sideLobeRatioDb: 25, sideLobeCount: 1001 })).toThrow(RftkDomainError);
+  });
+});

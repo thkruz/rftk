@@ -74,13 +74,71 @@ export function uniformLinearArrayLobeAnglesDeg(params: Omit<UniformLinearArrayP
   requirePositive('spacingWavelengths', params.spacingWavelengths, 'wavelengths');
   requireFinite('phaseStepRad', params.phaseStepRad);
   const ka = 2 * Math.PI * params.spacingWavelengths;
+  // Shifting delta by 2 pi k only renumbers the lobes (m -> m - k), so the phase step is reduced modulo 2 pi (exactly,
+  // from the binary value of the double) and the first and last lobe index follow from |2 pi m - delta| <= k a.
+  const delta = reducePhaseToPi(params.phaseStepRad);
+  const mFirst = Math.ceil((delta - ka) / (2 * Math.PI));
+  const mLast = Math.floor((delta + ka) / (2 * Math.PI));
+  const count = mLast - mFirst + 1;
+  if (!(count <= MAX_LOBES)) {
+    throw new RftkDomainError(
+      `spacingWavelengths = ${params.spacingWavelengths} gives about ${count} lobes, more than the supported ${MAX_LOBES}`,
+    );
+  }
   const out: number[] = [];
-  const mMax = Math.ceil((ka + Math.abs(params.phaseStepRad)) / (2 * Math.PI)) + 1;
-  for (let m = -mMax; m <= mMax; m += 1) {
-    const c = (2 * Math.PI * m - params.phaseStepRad) / ka;
+  for (let m = mFirst; m <= mLast; m += 1) {
+    const c = (2 * Math.PI * m - delta) / ka;
     if (c >= -1 && c <= 1) out.push(Math.acos(c) / DEG);
   }
   return out.sort((x, y) => x - y);
+}
+
+/** Largest number of lobes uniformLinearArrayLobeAnglesDeg will list (a spacing of about 5e5 wavelengths). */
+const MAX_LOBES = 1_000_000;
+
+let piFixed: bigint | undefined;
+const PI_BITS = 2400n; // fractional bits of pi: the reduction of a double up to 1.8e308 (2^1024) needs 1024 + 1074 + guard
+
+/** pi to PI_BITS fractional bits (Machin: 16 atan(1/5) - 4 atan(1/239)). */
+function fixedPi(): bigint {
+  if (piFixed !== undefined) return piFixed;
+  const one = 1n << (PI_BITS + 64n);
+  const atanInv = (x: bigint): bigint => {
+    const x2 = x * x;
+    let term = one / x;
+    let sum = term;
+    for (let k = 1n; term !== 0n; k += 1n) {
+      term /= x2;
+      const t = term / (2n * k + 1n);
+      sum += k % 2n === 1n ? -t : t;
+    }
+    return sum;
+  };
+  piFixed = (16n * atanInv(5n) - 4n * atanInv(239n)) >> 64n;
+  return piFixed;
+}
+
+/**
+ * x reduced modulo 2 pi into [-pi, pi], from the exact binary value of x and pi to 2400 bits, so that a phase of 1e18 rad
+ * (a double that is itself only resolved to 128 rad) still maps to the right place within one rounding of the result.
+ */
+function reducePhaseToPi(x: number): number {
+  if (Math.abs(x) <= Math.PI) return x;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(x));
+  const bits = view.getBigUint64(0);
+  const biasedExponent = Number((bits >> 52n) & 0x7ffn);
+  const mantissa = (bits & 0xfffffffffffffn) | (biasedExponent === 0 ? 0n : 1n << 52n);
+  const exponent = (biasedExponent === 0 ? 1 : biasedExponent) - 1075; // |x| = mantissa 2^exponent
+  const shift = PI_BITS; // fractional bits of the fixed-point remainder; shift + exponent >= 0 for every double
+  const value = mantissa << BigInt(Number(shift) + exponent);
+  const twoPi = fixedPi() << 1n;
+  const rem = value % twoPi;
+  // keep 64 significant bits of the remainder, then scale by 2^-(shift - drop) (a power of two, exact)
+  const drop = BigInt(Math.max(0, rem.toString(2).length - 64));
+  let r = Number(rem >> drop) * 2 ** -Number(shift - drop);
+  if (r > Math.PI) r -= 2 * Math.PI;
+  return x < 0 ? -r : r;
 }
 
 /**

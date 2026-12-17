@@ -230,11 +230,16 @@ export interface S1528TaylorCoefficients {
   sigma: number;
 }
 
+/** Largest sideLobeCount: the Bessel root search is quadratic in it (about 0.2 s at 1000). */
+const MAX_TAYLOR_SIDELOBES = 1000;
+
 /** ITU-R S.1528-1 recommends 1.4: the constants A and sigma of the circular Taylor illumination pattern. */
 export function s1528TaylorCoefficients(params: S1528TaylorParams): S1528TaylorCoefficients {
   requirePositive('sideLobeRatioDb', params.sideLobeRatioDb, 'dB');
   const l = params.sideLobeCount;
-  if (!Number.isInteger(l) || l < 2) throw new RftkDomainError(`sideLobeCount = ${l} must be an integer >= 2`);
+  if (!Number.isInteger(l) || l < 2 || l > MAX_TAYLOR_SIDELOBES) {
+    throw new RftkDomainError(`sideLobeCount = ${l} must be an integer from 2 to ${MAX_TAYLOR_SIDELOBES}`);
+  }
   const a = Math.acosh(10 ** (params.sideLobeRatioDb / 20)) / Math.PI;
   const mu = j1Roots(l);
   return { a, sigma: (mu[l - 1] as number) / Math.sqrt(a * a + (l - 0.5) ** 2) };

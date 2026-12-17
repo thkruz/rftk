@@ -48,12 +48,18 @@ export interface MixerSpur {
   kind: 'sum' | 'difference';
 }
 
+/** Largest maxOrder of mixerSpurTable: about 1e6 rows, a fraction of a second. */
+const MAX_SPUR_ORDER = 1000;
+
 /**
  * Spur chart: every product of order 1 to `maxOrder` (m, n >= 0, m + n <= maxOrder), sorted by frequency then order.
  * `minHz` and `maxHz` (inclusive) keep only the products in a band, for example the IF passband. The (0, 0) term is not a product.
  */
 export function mixerSpurTable(params: { loHz: number; rfHz: number; maxOrder: number; minHz?: number; maxHz?: number }): MixerSpur[] {
   requireOrderIndex('maxOrder', params.maxOrder);
+  if (params.maxOrder > MAX_SPUR_ORDER) {
+    throw new RftkDomainError(`maxOrder = ${params.maxOrder} exceeds ${MAX_SPUR_ORDER} (the table has about maxOrder^2 rows)`);
+  }
   requirePositive('loHz', params.loHz, 'Hz');
   requirePositive('rfHz', params.rfHz, 'Hz');
   const minHz = params.minHz ?? Number.NEGATIVE_INFINITY;
