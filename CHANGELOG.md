@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed: Bessel numerics and Chebyshev II at extreme ratios
+
+- `besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`: the poles are now polished with Newton steps in double-double arithmetic. The reverse Bessel roots are ill-conditioned and plain double Aberth iteration left relative root errors up to 1.6e-7, so DC power was off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (up to 6e-6 in power with the magnitude normalisation). Every order 1 to 20 and normalisation is now within 3e-14 of a 60-digit reference.
+- `besselBandstopPowerRatio` accepts orders 1 to 20 (the cap of 12 is lifted; orders above 20 are still refused).
+- `chebyshevIILowpassPowerRatio` no longer returns NaN for a frequency ratio below about 1e-155 (order 1), 1e-77 (order 2) or 1e-31 (order 5); it returns the limit 1.
+
 ### Added: band-stop magnitude responses (FILT-BUTTER-01-MISSING-9)
 
 - `butterworthBandstopPowerRatio(params)`, `butterworthBandstopAttenuationDb(params)`, `chebyshevBandstopPowerRatio(params)`,
