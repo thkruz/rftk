@@ -15,8 +15,10 @@
  *    sec. 9.4-2).
  * Amplitude response only: group delay is not modelled. The Nyquist zone is sampled at `zonePoints` midpoints
  * (numerical integration of a smooth function; the default resolves the RC skirt to better than 1e-6).
+ * Domain: zonePoints must be an integer; a power response that is zero over the whole zone (no signal, no noise, no
+ * ISI) makes the SNR 0/0 and throws RftkDomainError for both equalisers.
  */
-import { requirePositive, requireRange } from '../core/validate';
+import { RftkDomainError, requirePositive, requireRange } from '../core/validate';
 
 export type DemodEqualizer = 'mmse' | 'none';
 
@@ -57,6 +59,7 @@ export function demodFilterDistortion(params: {
   requirePositive('symbolRateHz', symbolRateHz, 'Hz');
   requireRange('rollOff', rollOff, 0, 1, '');
   requireRange('zonePoints', zonePoints, 16, 1_000_000, 'points');
+  if (!Number.isInteger(zonePoints)) throw new RftkDomainError(`zonePoints = ${zonePoints} must be an integer`);
   let sumG = 0;
   let sumG2 = 0;
   let sumN = 0;
@@ -78,6 +81,11 @@ export function demodFilterDistortion(params: {
     sumN += n;
     const snrF = n > 0 ? (esN0Linear * g * g) / n : 0;
     sumMmse += 1 / (1 + snrF);
+  }
+  if (sumG === 0 && sumN === 0) {
+    throw new RftkDomainError(
+      'powerResponse is zero over the whole Nyquist zone: signal, noise and ISI are all zero and the decision-point SNR is 0/0',
+    );
   }
   const meanG = sumG / zonePoints;
   const signalRel = meanG * meanG;
