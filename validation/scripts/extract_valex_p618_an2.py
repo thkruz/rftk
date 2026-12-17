@@ -133,7 +133,7 @@ def main():
            "publishedCells": "D22,E22,H22,I22 (site, R0.01, Prain); D26,E26,K26 (f1, theta, f2); H27,I27,O27,P27 "
                              "(fitted mu and sigma); R27,S27 (xi, sigma2/1); V28,V29,V31 (worked example)",
            "note": "Rows 29-40: P_i, A1 at 20 GHz, A2 at 30 GHz and the transformed abscissa Q^-1(P_i/Prain), "
-                   "Prain = 7.0202183708733 % (cell I22). Step 4 least-squares fits give the published mu and sigma."},
+                   "Prain is the workbook value at cell I22. Step 4 least-squares fits give the published mu and sigma."},
           cols, table(ws, range(29, 41), cols), digest)
 
     write(out_dir, "p618-14-frequency-scaling-conditional-probability.json",

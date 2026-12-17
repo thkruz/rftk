@@ -11827,7 +11827,8 @@
           "independent": true,
           "describe": [
             "prepareSlantPathP676Annex1 against the published SG3 examples"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -11838,7 +11839,30 @@
           "independent": true,
           "describe": [
             "prepareSlantPathP676Annex1 against the published SG3 examples"
-          ]
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "the slant path functions accept the table and validate it before integrating",
+          "describe": [
+            "P.676-13 Annex 1 line summation with caller-supplied line tables (synthetic lines)"
+          ],
+          "class": "regression",
+          "origin": "One-shot and prepared profile with synthetic lines agree bit for bit; a missing table throws before integrating.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "positive and low elevation: attenuation, bending, layer set and scale m (one-shot and prepared profile)",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -11862,7 +11886,9 @@
       ],
       "mathematicalDomain": "elevation 0-90 deg; 'fixed' needs hl=0, hu=100; throws otherwise; negative elevation throws",
       "testedDomain": "A1a: 28 GHz, 0 to 100 km, 30 degrees. A1b: the two published height pairs. Elevation 0 and 90 only by non-published checks.",
-      "limitations": [],
+      "limitations": [
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+      ],
       "defects": []
     },
     {
@@ -11892,7 +11918,8 @@
           "independent": true,
           "describe": [
             "P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -11938,7 +11965,8 @@
           "independent": true,
           "describe": [
             "P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -11990,7 +12018,8 @@
           "independent": true,
           "describe": [
             "P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12001,7 +12030,19 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 1 slant path between heights (A_Gas_A1_2.2.1b, eq. 16a-d)"
-          ]
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "positive and low elevation: attenuation, bending, layer set and scale m (one-shot and prepared profile)",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12025,7 +12066,9 @@
       ],
       "mathematicalDomain": "elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km",
       "testedDomain": "workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only check recomputes the geometry from rftk per-layer values, so it is not independent.",
-      "limitations": [],
+      "limitations": [
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+      ],
       "defects": []
     },
     {
@@ -12067,7 +12110,8 @@
           ],
           "class": "analytical",
           "origin": "Contract: a ray whose grazing height is below 0 km, a station below 0 km or an elevation above 0 throw.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -12117,7 +12161,8 @@
           ],
           "class": "analytical",
           "origin": "Bouguer invariant closed-form chords (Born and Wolf 3.2.1) over layers rebuilt from eq. 16a-16c, written in the test; per-layer index and gamma from the workbook-verified functions.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12128,7 +12173,8 @@
           ],
           "class": "analytical",
           "origin": "Limit: at 0 deg the grazing height is the station height and Path 2 is the section 2.2.1 result at 0 deg.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12139,6 +12185,18 @@
           ],
           "class": "analytical",
           "origin": "Monotonic physical behaviour and domain contract.",
+          "independent": true,
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-layered-synthetic.test.ts",
+          "testName": "negative elevation: grazing height (eq. 20), Path 1, Path 2 and the sum",
+          "describe": [
+            "P.676-13 Annex 1 layered slant path on synthetic lines (independent 40-digit reference)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 20 by 160-step bisection, Path 1 and Path 2 as section 2.2.1 legs at 0 deg, made-up line table, 40-digit arithmetic; 3 cases (-1, -2, -4.5 deg); public, no private data.",
           "independent": true
         }
       ],
@@ -12160,7 +12218,8 @@
       "mathematicalDomain": "1 to 1000 GHz, station height 0 to 100 km, apparent elevation -90 to 0 deg, ray must not meet the surface",
       "testedDomain": "11.7, 22.235, 30 and 60 GHz; stations at 1.5, 3 and 8 km; elevations -0.1 to -2 deg; water vapour 7.5 g/m3",
       "limitations": [
-        "The Recommendation says eqs. 16a-16d lose accuracy for paths shorter than 50 layers; Path 1 for a station close to its grazing height is such a path."
+        "The Recommendation says eqs. 16a-16d lose accuracy for paths shorter than 50 layers; Path 1 for a station close to its grazing height is such a path.",
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
       ],
       "defects": []
     },
@@ -12191,7 +12250,30 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 instantaneous slant path, SG3 rev 8.3.0 A_Gas_A2_INST"
-          ]
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "instantaneous slant path: gamma_o, gamma_w, h_o (interpolated), h_w, zenith values and attenuation equal the 40-digit equations at 5 cases",
+          "describe": [
+            "P.676-13 Annex 2 with caller-supplied line and h0 tables (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-line-synthetic.py: eq. 30, 31, 36, 37 on made-up line and h0 tables (uneven h0 grid), 40-digit arithmetic; public.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "h0 interpolation is linear between the supplied rows on an uneven grid and reproduces a node exactly",
+          "describe": [
+            "P.676-13 Annex 2 with caller-supplied line and h0 tables (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "Linear interpolation of a synthetic uneven grid, evaluated from the printed eq. 31 in the test.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12213,7 +12295,8 @@
       "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees",
       "testedDomain": "38.5 and 39.5 GHz at 45 degrees, ten published rows only. Water-vapour hw (eq 37) at 22.235 and 183 GHz, other Table 4 nodes and other elevations are not covered by any published number.",
       "limitations": [
-        "Published coverage is two table-node frequencies at one elevation; Annex 2 section 2 (statistical variants) is not implemented."
+        "Published coverage is two table-node frequencies at one elevation; Annex 2 section 2 (statistical variants) is not implemented.",
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
       ],
       "defects": []
     },
@@ -12244,7 +12327,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12255,7 +12339,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12266,7 +12351,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12289,6 +12375,17 @@
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "statistical oxygen term: gamma_o at the mean, h_o at the exceedance conditions, 3 cases",
+          "describe": [
+            "P.676-13 Annex 2 with caller-supplied line and h0 tables (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-line-synthetic.py: eq. 32-34 on made-up tables, 40-digit arithmetic; public.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12309,7 +12406,8 @@
       "limitations": [
         "gamma_o is the library's line-by-line oxygen attenuation (eq 30); the reference does not recompute it, so the zenith oxygen value is checked against the published gamma_o only through the ValEx rows (1.3e-14).",
         "The ValEx monthly h_o disagrees with its own printed inputs by up to 1.7e-10 (see tolerance); the bound there is the workbook's, not a looser library result.",
-        "The sheet has no rows above 94 GHz or below 20 degrees elevation; the 72 reference cases cover the whole domain for h_o only."
+        "The sheet has no rows above 94 GHz or below 20 degrees elevation; the 72 reference cases cover the whole domain for h_o only.",
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
       ],
       "defects": []
     },
@@ -12340,7 +12438,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12351,7 +12450,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12362,7 +12462,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12385,6 +12486,28 @@
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "K_V interpolation, zenith attenuation and slant scaling match exact rational arithmetic at 5 synthetic cases",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/frequency-table-synthetic.py: exact rational arithmetic (fractions) of the printed equation on a SYNTHETIC table of made-up numbers with uneven frequency spacing; not ITU data; written from the Recommendation text, not from rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "a missing K_V table throws an error naming the table, and so does a table that does not cover the frequency",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: the Part 2 K_V table is a required caller input",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12398,10 +12521,11 @@
       "auditRows": [
         "PROP-GAS-MISS-02"
       ],
-      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees, V_s(p) >= 0 kg/m2; the Part 2 coefficients are used as published (embedded in WATER_VAPOUR_KV_COEFFICIENTS, 699 rows)",
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees, V_s(p) >= 0 kg/m2; the Part 2 coefficients are used as published and supplied by the caller as `kvTable` (699 rows in the published file; not shipped)",
       "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, V_s(p) 1.2 to 76 kg/m2; reference: 72 frequencies across 1 to 350 GHz.",
       "limitations": [
-        "The Weibull approximation of section 2.4 (eq 42 and 43) is a separate method and is not implemented (matrix row PROP-GAS-MISS-03)."
+        "The Weibull approximation of section 2.4 (eq 42 and 43) is a separate method and is not implemented (matrix row PROP-GAS-MISS-03).",
+        "The Part 2 K_V data file is not shipped (owner decision 2026-12-16); the caller supplies it as `kvTable` (`parseP676Part2KvTable`, or `readP676Part2KvTable` from `rftk/itu-tables-node`). Tests marked data private run only against the private data set; public tests use a synthetic table."
       ],
       "defects": []
     },
@@ -12432,7 +12556,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12443,7 +12568,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12455,6 +12581,17 @@
           "describe": [
             "P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "the combined statistical gas function passes its K_V table to the water vapour term",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/frequency-table-synthetic.py: exact rational arithmetic (fractions) of the printed equation on a SYNTHETIC table of made-up numbers with uneven frequency spacing; not ITU data; written from the Recommendation text, not from rftk",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12472,7 +12609,9 @@
       "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees",
       "testedDomain": "ValEx: 154 rows, 14.5 to 94 GHz, elevations 20 to 90 degrees.",
       "limitations": [
-        "Sum of the two verified terms; the sheet's A_gas column is the sum. Section 2.4 Weibull is not included."
+        "Sum of the two verified terms; the sheet's A_gas column is the sum. Section 2.4 Weibull is not included.",
+        "Needs the P.676-13 Part 2 K_V data file as the caller input `kvTable` (not shipped, owner decision 2026-12-16).",
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
       ],
       "defects": []
     },
@@ -12536,7 +12675,8 @@
           "independent": true,
           "describe": [
             "P.676-13 Annex 1 specific attenuation, SG3 rev 8.3.0 SpAtt sweep 1-350 GHz"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12547,7 +12687,30 @@
           "independent": true,
           "describe": [
             "P.835-6 reference atmosphere, P.453 index and per-layer specific attenuation (A_Gas_A1_2.2.1a, 922 layers, 28 GHz)"
-          ]
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "specific attenuation: e, d, N\", gamma_o and gamma_w equal the 40-digit equations 1-9 at 9 synthetic cases",
+          "describe": [
+            "P.676-13 Annex 1 line summation with caller-supplied line tables (synthetic lines)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p676-line-synthetic.py: equations 1-9 of P.676-13 in 40-digit arithmetic on made-up line tables (not ITU data); public, no private data.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "vacuum (p = 0, rho = 0) gives exactly zero for any line table",
+          "describe": [
+            "P.676-13 Annex 1 line summation with caller-supplied line tables (synthetic lines)"
+          ],
+          "class": "analytical",
+          "origin": "Limit: no gas, no absorption.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12566,7 +12729,9 @@
       ],
       "mathematicalDomain": "1 to 1000 GHz, p >= 0, T > 0, rho >= 0",
       "testedDomain": "1 to 350 GHz in 1 GHz steps at one atmosphere (1013.25 hPa, 288.15 K, 7.5 g/m3), and per-layer values 0 to 100 km at 28 GHz. 350 to 1000 GHz is untested.",
-      "limitations": [],
+      "limitations": [
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+      ],
       "defects": []
     },
     {
@@ -12596,7 +12761,8 @@
           "independent": true,
           "describe": [
             "vapourPressureHPa and gas domain constants against printed values"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -12812,7 +12978,8 @@
           "independent": true,
           "describe": [
             "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12823,7 +12990,8 @@
           "independent": true,
           "describe": [
             "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -12865,13 +13033,14 @@
         {
           "kind": "test",
           "testFile": "test/rain.test.ts",
-          "testName": "London benchmark: sheet P.618-14 A_Rain cell U29 = 6.79807226654774 dB",
+          "testName": "London benchmark: sheet P.618-14 A_Rain cell U29",
           "class": "published",
-          "origin": "SG3 ValEx A_Rain cell U29 = 6.79807226654774 dB",
+          "origin": "SG3 ValEx A_Rain cell U29",
           "independent": true,
           "describe": [
             "P.618-14 section 2.2.1.1 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12882,7 +13051,8 @@
           "independent": true,
           "describe": [
             "P.618-14 section 2.2.1.1 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -12932,7 +13102,8 @@
           "independent": true,
           "describe": [
             "P.838-3 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -12982,7 +13153,8 @@
           "independent": true,
           "describe": [
             "published: P.838-3 Table 5 and eq 4-5 (validation/benchmarks/rain-p838-p618.py)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -12993,7 +13165,8 @@
           "independent": true,
           "describe": [
             "P.838-3 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -13039,7 +13212,8 @@
           "independent": true,
           "describe": [
             "P.618-14 section 2.2.1.1 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -13098,7 +13272,8 @@
           "independent": true,
           "describe": [
             "P.838-3 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -13196,13 +13371,14 @@
         {
           "kind": "test",
           "testFile": "test/scintillation.test.ts",
-          "testName": "sheet A_Scint cell R21 = 0.261931888971004 dB (London, 14.25 GHz, p = 1 %)",
+          "testName": "sheet A_Scint cell R21 (London, 14.25 GHz, p = 1 %)",
           "class": "published",
           "origin": "SG3 ValEx workbook rev 8.3.0, sheet A_Scint cell R21 (rev 8.3.1 identical in referenced cells); the 48 table-driven rows (f 14.25 and 20 GHz, D 1 m, eta 0.65) run in the same describe but cannot be named",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.1 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -13377,7 +13553,8 @@
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.1 against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -13597,7 +13774,8 @@
           "independent": true,
           "describe": [
             "published: P.452-18 Ldsph (applies the P.526 section 3.2 method) against SG3 validation examples"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -18435,7 +18613,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.1510 Surf_temp, columns E to Q; grid cells from T_Annual.TXT and T_Month01..12.TXT via validation/reference/itu-maps-p1510.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18446,7 +18625,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p1510.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18457,7 +18637,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx sheet P.837-7 Rp: T_ii (columns R to AC) and R_p at p = 0.01 % (column AQ); cells from the P.837-8 and P.1510-1 supplement maps",
-          "independent": true
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -18513,7 +18694,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet columns G and N, rows 29-40, in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json (24 values).",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18692,7 +18874,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet cells H27, I27, O27, P27 (fits of the 12 printed [P, A] pairs, columns D-E and K-L), validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-fit.json.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18764,7 +18947,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet R27 (xi), S27 (sigma2/1), V31 (worked example), 20 to 30 GHz, 10 deg elevation.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18823,7 +19007,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet AC30:AV49 (400 values, a1 0.5 to 10 dB by a2 0.5 to 10 dB) in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-conditional-probability.json.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18882,7 +19067,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Freq Scaling sheet AC55:AV74 (400 values) in validation/fixtures/sg3-valex-8.3.0/p618-14-frequency-scaling-a2-grid.json.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -18941,7 +19127,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 SD-Gain sheet rows 21-41 (a, b, Gd, Gf, Gtheta, Gpsi and G), validation/fixtures/sg3-valex-8.3.0/p618-14-site-diversity-gain.json.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -19089,7 +19276,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 SD-JP sheet rows 43-54 (sites A-B at 14.5, 18 and 29 GHz, 44 km; C-D at 29 GHz, 10 km; rhoA, rhoR, R1, R2, Pr, Pa, joint), validation/fixtures/sg3-valex-8.3.0/p618-14-site-diversity-joint-probability.json.",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -19161,8 +19349,9 @@
             "ITU-R P.618-14 non-geostationary exceedance (section 8)"
           ],
           "class": "published",
-          "origin": "SG3 ValEx rev 8.3.0 A_Rain (non-GSO) sheet: 85 one-degree increments, column L (visible), Q (exceeded), R (product), S25 (sum 0.37942065574791406 %), validation/fixtures/sg3-valex-8.3.0/p618-14-non-gso-exceedance.json.",
-          "independent": true
+          "origin": "SG3 ValEx rev 8.3.0 A_Rain (non-GSO) sheet: 85 one-degree increments, column L (visible), Q (exceeded), R (product), S25 (sum cell S25), validation/fixtures/sg3-valex-8.3.0/p618-14-non-gso-exceedance.json.",
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -19328,13 +19517,14 @@
         {
           "kind": "test",
           "testFile": "test/nongso-statistics.test.ts",
-          "testName": "rain exceedance of one increment at the SG3 ValEx point (6.79807226654774 dB at 0.01 %, 31.076991235657 degrees) is 0.01 %",
+          "testName": "rain exceedance of one increment at the SG3 ValEx point (cell U29 of A_Rain at 0.01 %) is 0.01 %",
           "describe": [
             "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity"
           ],
           "class": "published",
-          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Rain cell U29 (6.79807226654774 dB at p = 0.01 %, elevation 31.076991235657 degrees): one increment holding 100 % of the time gives 0.01 %.",
-          "independent": true
+          "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Rain cell U29 (p = 0.01 %): one increment holding 100 % of the time gives 0.01 %.",
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23301,7 +23491,8 @@
           "independent": true,
           "describe": [
             "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23347,7 +23538,8 @@
           "independent": true,
           "describe": [
             "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23391,7 +23583,8 @@
           "independent": true,
           "describe": [
             "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23439,7 +23632,8 @@
           "independent": true,
           "describe": [
             "P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -23498,7 +23692,8 @@
           "independent": true,
           "describe": [
             "P.839-4 rain height against SG3 ValEx rev 8.3.1 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23544,7 +23739,8 @@
           "independent": true,
           "describe": [
             "P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-edition: equations equal in P.837-8)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -23590,7 +23786,8 @@
           "independent": true,
           "describe": [
             "P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-edition: equations equal in P.837-8)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -23643,35 +23840,38 @@
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet Att_Tot cell S29 = 2.371148082600565 dB (London, 13.75 GHz, p = 0.1 %)",
+          "testName": "sheet Att_Tot cell S29 (London, 13.75 GHz, p = 0.1 %)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet; 48 rows plus a 20-row percent sweep in validation/fixtures/sg3-valex-8.3.0/p618-14-total-attenuation*.json",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet Att_Tot cell K92 = 1.210194016028658 dB at p = 5 % (eq 65 includes rain at the 5 % edge)",
+          "testName": "sheet Att_Tot cell K92 at p = 5 % (eq 65 includes rain at the 5 % edge)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet, p = 5 % edge",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet Att_Tot cell K88 = 0.37420468774569243 dB at p = 50 % (eq 66, no rain term)",
+          "testName": "sheet Att_Tot cell K88 at p = 50 % (eq 66, no rain term)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 Att_Tot sheet, p = 50 % branch",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -23822,13 +24022,14 @@
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet XPD cell T24 = 40.203026378451234 dB (London, 14.25 GHz, p = 0.1 %)",
+          "testName": "sheet XPD cell T24 (London, 14.25 GHz, p = 0.1 %)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 XPD sheet; 56 rows with elevation 60 degrees or lower in validation/fixtures/sg3-valex-8.3.0/p618-14-xpd.json",
           "independent": true,
           "describe": [
             "published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -23861,7 +24062,8 @@
           "independent": true,
           "describe": [
             "published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -24082,13 +24284,14 @@
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet A_Rain cell U29 = 6.79807226654774 dB at p = 0.01 % inverts to p = 0.01 %",
+          "testName": "sheet A_Rain cell U29 at p = 0.01 % inverts to p = 0.01 %",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 A_Rain sheet: the published A_p used as the margin returns the published p (60 usable rows in the fixture)",
           "independent": true,
           "describe": [
             "published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -24121,7 +24324,8 @@
           "independent": true,
           "describe": [
             "published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -24167,13 +24371,14 @@
         {
           "kind": "test",
           "testFile": "test/p618-b1.test.ts",
-          "testName": "sheet A_scint_Deep cell O23 = 34.4047692214991 dB (68.4 N, 14.5 GHz, p = 1 %)",
+          "testName": "sheet A_scint_Deep cell O23 (68.4 N, 14.5 GHz, p = 1 %)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 A_scint_Deep sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-deep.json",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.2 deep fading against SG3 ValEx rev 8.3.0 (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -24238,13 +24443,14 @@
         {
           "kind": "test",
           "testFile": "test/scintillation-shallow.test.ts",
-          "testName": "sheet A_Scint_Shallow cell AA28 = 24.3599580296861 dB (68.4 N, 14.5 GHz, p = 1 %)",
+          "testName": "sheet A_Scint_Shallow cell AA28 (68.4 N, 14.5 GHz, p = 1 %)",
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 P.618-14 A_Scint_Shallow sheet; 54 rows in validation/fixtures/sg3-valex-8.3.0/p618-14-scintillation-shallow.json",
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -24255,7 +24461,8 @@
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -24451,7 +24658,8 @@
           "independent": true,
           "describe": [
             "published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -28755,7 +28963,8 @@
           ],
           "class": "analytical",
           "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -28766,6 +28975,18 @@
           ],
           "class": "analytical",
           "origin": "validation/reference/p372-tmr.py: reads the ITU data file Tmr_approx.txt directly, checks 399 rows and records exact column sums, every tenth row, and eq. 11/13 with linear interpolation at 40 digits; written from the Recommendation text, not from rftk or the generated table",
+          "independent": true,
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear-sky T_mr interpolates a synthetic non-uniform table and matches exact rational arithmetic at 7 cases",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/frequency-table-synthetic.py: exact rational arithmetic (fractions) of the printed equation on a SYNTHETIC table of made-up numbers with uneven frequency spacing; not ITU data; written from the Recommendation text, not from rftk",
           "independent": true
         },
         {
@@ -28789,10 +29010,21 @@
           "class": "analytical",
           "origin": "Contract: physical domain of the surface inputs",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear weather without a table, or with a table that does not cover the frequency, throws an error naming the table",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "Contract: the Tmr_approx.txt table is a required caller input for clear weather",
+          "independent": true
         }
       ],
       "tolerance": {
-        "value": "relative 1e-12 (64 cases); table columns relative 1e-12 and every tenth row exact",
+        "value": "relative 1e-12 (64 cases); table columns relative 1e-12 and every tenth row exact; synthetic table relative 1e-14 (7 cases, public)",
         "justification": "one linear interpolation of four coefficients and a four-term sum in double precision against 40-digit mpmath of the same printed 7-digit coefficients"
       },
       "gaps": [],
@@ -28803,9 +29035,9 @@
         "FUND-TMR-01"
       ],
       "mathematicalDomain": "f 1 to 200 GHz (clear) or 1 to 55 GHz (rain); T_s, P_s above 0; rho_ws at least 0. The regression is valid only for the climates it was fitted to; the Recommendation states no surface range.",
-      "testedDomain": "f 1 to 200 GHz (16 frequencies including off-grid, 1 and 200), T_s 230 to 305 K, P_s 600 to 1013 hPa, rho_ws 0 to 25 g/m3",
+      "testedDomain": "f 1 to 200 GHz (16 frequencies including off-grid, 1 and 200), T_s 230 to 305 K, P_s 600 to 1013 hPa, rho_ws 0 to 25 g/m3 (private data set); public: synthetic 5-row table, f 10 to 20 GHz on an uneven grid",
       "limitations": [
-        "Embeds the 399-row coefficient table of the Recommendation's data file Tmr_approx.txt (about 22 kB of source; sha256 in the file header). The table is an integral part of P.372-18.",
+        "The 399-row coefficient table of the Recommendation's data file Tmr_approx.txt is not shipped (owner decision 2026-12-16). The caller supplies it as `table` (`parseP372TmrTable`, or `readP372TmrTable` from `rftk/itu-tables-node`); the two data-file tests (marked data private) run only against the private data set, the public tests use a synthetic table.",
         "T_s, P_s and rho_ws are caller inputs; whether they are instantaneous (eq. 11) or mean (eq. 13) is the caller's choice and the formula is identical.",
         "Not clamped: the regression can leave the physical range far from its fitted climates.",
         "The rain value 275 K is the printed constant; there is no per-climate choice. P.618-14 eq. 70 (meanRadiatingTemperatureK) is a different, frequency-independent estimate; the two are not interchangeable.",
@@ -28872,6 +29104,850 @@
       "defects": []
     },
     {
+      "id": "parseP372TmrTable",
+      "kind": "export",
+      "export": "parseP372TmrTable",
+      "module": "src/link/p372-18-tmr-table.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse the P.372-18 Tmr_approx.txt table (text or JSON) into a validated table",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "parses the ITU text layout, CRLF line endings and the JSON layout to the same rows",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of a hand-typed three-row table in both layouts",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "the node loaders read a caller-named file and give the same rows as the text parsers",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables through a temporary file",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "synthetic 5-row table, CRLF, JSON layout, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "validateP372TmrTable",
+      "kind": "export",
+      "export": "validateP372TmrTable",
+      "module": "src/link/p372-18-tmr-table.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Validate a caller-built P.372-18 Tmr_approx table object",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear weather without a table, or with a table that does not cover the frequency, throws an error naming the table",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "regression",
+          "origin": "Contract: the Tmr_approx.txt table is a required caller input for clear weather",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "missing table, short rows, uncovered frequency",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P372_TMR_TABLE_SPEC",
+      "kind": "export",
+      "export": "P372_TMR_TABLE_SPEC",
+      "module": "src/link/p372-18-tmr-table.ts",
+      "area": "link",
+      "exportKind": "const",
+      "quantity": "Layout of the P.372-18 Tmr_approx table: name and four coefficient columns",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.372-18, Radio noise, with its data file Tmr_approx.txt",
+        "revision": "P.372-18",
+        "section": "3.1.1 and 3.1.2",
+        "equation": "(11), (13)",
+        "refId": "itu-r-p372-18",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "error message names the table",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseP676Part2KvTable",
+      "kind": "export",
+      "export": "parseP676Part2KvTable",
+      "module": "src/propagation/p676-13-kv-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse the P.676-13 Part 2 K_V table (text or JSON) into a validated table",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3",
+        "equation": "(41)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "parses the ITU text layout, CRLF line endings and the JSON layout to the same rows",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of a hand-typed three-row table in both layouts",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "the node loaders read a caller-named file and give the same rows as the text parsers",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables through a temporary file",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "synthetic 4-row table, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "validateP676Part2KvTable",
+      "kind": "export",
+      "export": "validateP676Part2KvTable",
+      "module": "src/propagation/p676-13-kv-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Validate a caller-built P.676-13 Part 2 K_V table object",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3",
+        "equation": "(41)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "a missing K_V table throws an error naming the table, and so does a table that does not cover the frequency",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: the Part 2 K_V table is a required caller input",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "missing table, uncovered frequency",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P676_PART2_KV_TABLE_SPEC",
+      "kind": "export",
+      "export": "P676_PART2_KV_TABLE_SPEC",
+      "module": "src/propagation/p676-13-kv-table.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Layout of the P.676-13 Part 2 K_V table: name and four coefficient columns",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3",
+        "equation": "(41)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "error message names the table",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseP676LineTables",
+      "kind": "export",
+      "export": "parseP676LineTables",
+      "module": "src/propagation/p676-13-line-tables.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse both P.676-13 Annex 1 line tables (JSON) into a validated table pair",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 1 Tables 1 and 2",
+        "revision": "P.676-13",
+        "section": "Annex 1, 1",
+        "equation": "(2)-(9)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "parsers: combined JSON, ITU-Rpy style CSV with header, whitespace rows, JSON rows; malformed input is rejected",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables in every accepted layout; malformed rows rejected with the table name",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "node loaders read the combined JSON, the two native line files and the h0 file",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic tables through temporary files",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-01"
+      ],
+      "mathematicalDomain": "oxygen and water vapour rows of 7 finite numbers",
+      "testedDomain": "synthetic 3+3 line tables, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseP676OxygenLines",
+      "kind": "export",
+      "export": "parseP676OxygenLines",
+      "module": "src/propagation/p676-13-line-tables.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse the P.676-13 oxygen line table (Table 1; CSV with header, whitespace rows or JSON)",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 1 Tables 1 and 2",
+        "revision": "P.676-13",
+        "section": "Annex 1, Table 1",
+        "equation": "(3)-(7)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "parsers: combined JSON, ITU-Rpy style CSV with header, whitespace rows, JSON rows; malformed input is rejected",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables in every accepted layout; malformed rows rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-01"
+      ],
+      "mathematicalDomain": "rows of 7 finite numbers, f0 > 0",
+      "testedDomain": "synthetic oxygen rows, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseP676WaterVapourLines",
+      "kind": "export",
+      "export": "parseP676WaterVapourLines",
+      "module": "src/propagation/p676-13-line-tables.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse the P.676-13 water vapour line table (Table 2; CSV with header, whitespace rows or JSON)",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 1 Tables 1 and 2",
+        "revision": "P.676-13",
+        "section": "Annex 1, Table 2",
+        "equation": "(3)-(7)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "parsers: combined JSON, ITU-Rpy style CSV with header, whitespace rows, JSON rows; malformed input is rejected",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables in every accepted layout; malformed rows rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-01"
+      ],
+      "mathematicalDomain": "rows of 7 finite numbers, f0 > 0",
+      "testedDomain": "synthetic water vapour rows, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "validateP676LineTables",
+      "kind": "export",
+      "export": "validateP676LineTables",
+      "module": "src/propagation/p676-13-line-tables.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Validate caller-built P.676-13 Annex 1 line tables",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 1 Tables 1 and 2",
+        "revision": "P.676-13",
+        "section": "Annex 1, Tables 1 and 2",
+        "equation": "(3)-(7)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "a missing or incomplete line table throws RftkDomainError naming the table",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Contract: both line tables are required caller inputs",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-01"
+      ],
+      "mathematicalDomain": "oxygen and water vapour rows of 7 finite numbers, line frequency positive",
+      "testedDomain": "missing table, missing oxygen, missing water vapour, short row, empty table",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseP676H0Table",
+      "kind": "export",
+      "export": "parseP676H0Table",
+      "module": "src/propagation/p676-13-h0-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse the P.676-13 Annex 2 h0 coefficient table (text with optional header, or JSON) into a validated table",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 2 Part 1 coefficient data file",
+        "revision": "P.676-13",
+        "section": "Annex 2, 1.1",
+        "equation": "(31)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "parsers: combined JSON, ITU-Rpy style CSV with header, whitespace rows, JSON rows; malformed input is rejected",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic reference tables in every accepted layout; malformed rows rejected with the table name",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "node loaders read the combined JSON, the two native line files and the h0 file",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Round trip of the synthetic tables through temporary files",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-02"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "synthetic 4-row uneven table, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "validateP676H0Table",
+      "kind": "export",
+      "export": "validateP676H0Table",
+      "module": "src/propagation/p676-13-h0-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Validate a caller-built P.676-13 Annex 2 h0 coefficient table object",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 2 Part 1 coefficient data file",
+        "revision": "P.676-13",
+        "section": "Annex 2, 1.1",
+        "equation": "(31)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "a missing h0 table throws RftkDomainError naming the table; a table that does not cover the frequency throws",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Contract: the h0 coefficient table is a required caller input for Annex 2",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-02"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 5 finite numbers",
+      "testedDomain": "missing table, uncovered frequency",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P676_H0_TABLE_SPEC",
+      "kind": "export",
+      "export": "P676_H0_TABLE_SPEC",
+      "module": "src/propagation/p676-13-h0-table.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Layout of the P.676-13 Annex 2 h0 table: name and four coefficient columns",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, Annex 2 Part 1 coefficient data file",
+        "revision": "P.676-13",
+        "section": "Annex 2, 1.1",
+        "equation": "(31)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, caller-supplied rows), not a new equation: the equations live in the functions that use the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-synthetic.test.ts",
+          "testName": "a missing h0 table throws RftkDomainError naming the table; a table that does not cover the frequency throws",
+          "describe": [
+            "P.676-13 line and h0 table provider: missing tables, parsing and loaders"
+          ],
+          "class": "regression",
+          "origin": "Contract: the h0 coefficient table is a required caller input for Annex 2",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-TAB-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "error message names the table",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "parseFrequencyTable",
+      "kind": "export",
+      "export": "parseFrequencyTable",
+      "module": "src/propagation/frequency-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Parse a frequency-keyed coefficient table (ITU text layout or JSON) against a layout",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3",
+        "equation": "(41)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "parses the ITU text layout, CRLF line endings and the JSON layout to the same rows",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Round trip of a hand-typed three-row table in both layouts",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02",
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 1 + n finite numbers",
+      "testedDomain": "CRLF, blank lines, JSON, malformed rows",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "validateFrequencyTable",
+      "kind": "export",
+      "export": "validateFrequencyTable",
+      "module": "src/propagation/frequency-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Validate a frequency-keyed coefficient table against a layout",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3",
+        "equation": "(41)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "A data-provider interface (file layout, validation, interpolation of caller-supplied rows), not a new equation: the equation lives in the function that uses the table."
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "rejects malformed tables with an error that names the table",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "regression",
+          "origin": "Contract: a malformed table is rejected with the table name",
+          "independent": false
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "Text to double conversion and row validation."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02",
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "strictly increasing frequency rows of 1 + n finite numbers",
+      "testedDomain": "missing, short, non-finite, non-monotonic, duplicate frequency",
+      "limitations": [
+        "A data-provider interface, not mathematics. rftk ships no table data (owner decision 2026-12-16); the table is a caller input."
+      ],
+      "defects": []
+    },
+    {
+      "id": "interpolateFrequencyTable",
+      "kind": "export",
+      "export": "interpolateFrequencyTable",
+      "module": "src/propagation/frequency-table.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Linear interpolation of the coefficient columns of a frequency table between the two enclosing rows",
+      "units": null,
+      "source": {
+        "publication": "Recommendation ITU-R P.676-13, Attenuation by atmospheric gases and related effects, with its data file Part 2",
+        "revision": "P.676-13",
+        "section": "Annex 2, 2.3 and data file Part 2",
+        "equation": "linear interpolation of the data-file rows in frequency (no equation number)",
+        "refId": "itu-r-p676-13",
+        "sourceException": "Linear interpolation between rows of a data file, as the Recommendations instruct; no printed equation number.",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/frequency-table.test.ts",
+          "testName": "K_V interpolation, zenith attenuation and slant scaling match exact rational arithmetic at 5 synthetic cases",
+          "describe": [
+            "runtime coefficient table provider (synthetic tables)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/frequency-table-synthetic.py: exact rational arithmetic (fractions) of eq. 40-41 on a SYNTHETIC table; not ITU data",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/mean-radiating-temperature.test.ts",
+          "testName": "clear-sky T_mr interpolates a synthetic non-uniform table and matches exact rational arithmetic at 7 cases",
+          "describe": [
+            "ITU-R P.372-18 mean radiating temperature (equations 11 and 13)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/frequency-table-synthetic.py: exact rational arithmetic (fractions) of eq. 11/13 on a SYNTHETIC table; not ITU data",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "One linear interpolation in double precision against exact rational arithmetic of the same rows."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "PROP-GAS-MISS-02",
+        "FUND-TMR-01"
+      ],
+      "mathematicalDomain": "frequency within the range the supplied table covers; outside it throws",
+      "testedDomain": "synthetic uneven grids 2 to 9 GHz and 10 to 20 GHz, at rows, inside intervals and at both ends",
+      "limitations": [
+        "Linear interpolation is the Recommendations' instruction for both data files; no extrapolation."
+      ],
+      "defects": []
+    },
+    {
       "kind": "export",
       "gaps": [],
       "deps": [],
@@ -28903,7 +29979,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 column G; grid cells from the P.840-9 supplement maps via validation/reference/itu-maps-p840.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -28914,7 +29991,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P840_9_L, rows 24 to 59 columns P to S (months 2, 5, 8, 11)",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -28925,7 +30003,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator and numpy log10 interpolation in validation/reference/itu-maps-p840.py, written from the 4.2.1 text",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -28986,7 +30065,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p840.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29008,7 +30088,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx rev 8.3.0 sheet P840_9_L",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29077,7 +30158,8 @@
           "independent": true,
           "describe": [
             "P.2145-0 section 2 gas-attenuation map interpolation"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -29125,7 +30207,8 @@
           "independent": true,
           "describe": [
             "P.2145-0 section 2 gas-attenuation map interpolation"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29200,7 +30283,8 @@
           "independent": true,
           "describe": [
             "P.2145-0 section 2 gas-attenuation map interpolation"
-          ]
+          ],
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29274,7 +30358,8 @@
           "independent": true,
           "describe": [
             "P.2145-0 section 2 gas-attenuation map interpolation"
-          ]
+          ],
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -29372,7 +30457,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.839-4 Rain_Height, columns F and G; grid cells from h0.txt via validation/reference/itu-maps-p839.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29383,7 +30469,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p839.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -29432,7 +30519,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx CG-3M3J-13 rev 8.3.0 sheet P.837-7 Rp, columns F to Q; grid cells from MT_Month01..12.TXT via validation/reference/itu-maps-p837.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29443,7 +30531,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -29493,7 +30582,8 @@
           ],
           "class": "analytical",
           "origin": "scipy RegularGridInterpolator in validation/reference/itu-maps-p837.py",
-          "independent": true
+          "independent": true,
+          "data": "private"
         },
         {
           "kind": "test",
@@ -29504,7 +30594,8 @@
           ],
           "class": "published",
           "origin": "SG3 ValEx sheet P.837-7 Rp column AQ at p = 0.01 %, full-method values; bound 0.3 mm/h from P.837-8 Annex 1 note 1",
-          "independent": true
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -31095,12 +32186,14 @@
       "auditRows": [
         "PROP-GAS-TAB-01"
       ],
-      "internalName": "OXYGEN_LINES, WATER_VAPOUR_LINES (p676-13-tables.ts:11,59)",
+      "internalName": "OXYGEN_LINES, WATER_VAPOUR_LINES: caller-supplied P676LineTables (p676-13-line-tables.ts); no data in the package",
       "evidence": [],
       "kind": "internal",
       "mathematicalDomain": "table data",
       "testedDomain": "",
-      "limitations": [],
+      "limitations": [
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+      ],
       "downgrade": {
         "from": "Verified",
         "reason": "No evidence entries recorded."
@@ -31130,12 +32223,13 @@
       "auditRows": [
         "PROP-GAS-TAB-02"
       ],
-      "internalName": "OXYGEN_H0_COEFFICIENTS (p676-13-tables.ts:98)",
+      "internalName": "OXYGEN_H0_COEFFICIENTS: caller-supplied P676H0Table (p676-13-h0-table.ts); no data in the package",
       "evidence": [],
       "kind": "internal",
       "mathematicalDomain": "1-350 GHz",
       "testedDomain": "No. Interpolation between nodes and the 118.75 node untested against published numbers.",
       "limitations": [
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run.",
         "Linear interpolation between nodes is rftk's choice; the Recommendation's wording not re-read for it (suspected acceptable)"
       ],
       "defects": []

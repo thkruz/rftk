@@ -6,6 +6,8 @@ import {
   nonGsoVisibilityStatisticsP618,
   RftkDomainError,
 } from '../src/index';
+import { loadFixture } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 
 type Case = {
   lo: number;
@@ -73,8 +75,14 @@ describe('ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-ele
     expect(v.increments.map((b) => b.visiblePercent)).toEqual([75, 0, 25]);
     expect(() => nonGsoVisibilityStatisticsP618({ ...base, steps: [{ weight: 1, elevationsDeg: [10, 20] }] })).toThrow(RftkDomainError);
   });
-  it('rain exceedance of one increment at the SG3 ValEx point (6.79807226654774 dB at 0.01 %, 31.076991235657 degrees) is 0.01 %', () => {
-    const el = 31.076991235657;
+  it.skipIf(PRIVATE_ABSENT)('rain exceedance of one increment at the SG3 ValEx point (cell U29 of A_Rain at 0.01 %) is 0.01 %', () => {
+    const fx = loadFixture(
+      'sg3-valex-8.3.0/p618-14-rain-attenuation.json',
+      { lat: 'deg', hs: 'km', f: 'GHz', el: 'deg', tau: 'deg', p: '%', hR: 'km', R001: 'mm/h', Ap: 'dB', A001: 'dB' },
+      64,
+    );
+    const w = (fx.rows.find((r) => r.sourceRow === 29) as { values: Record<string, number> }).values;
+    const el = w.el!;
     const v = nonGsoVisibilityStatisticsP618({
       steps: [{ weight: 1, elevationsDeg: [el] }],
       minElevationDeg: el - 1,
@@ -83,13 +91,13 @@ describe('ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-ele
       selection: 'highest',
     });
     const total = nonGsoRainExceedancePercentP618(v, {
-      frequencyGHz: 14.25,
-      tiltDeg: 0,
-      latitudeDeg: 51.5,
-      stationHeightKm: 0.031382983999999,
-      rainHeightKm: 2.45273333333333,
-      rainRate001MmPerH: 26.48052,
-      marginDb: 6.79807226654774,
+      frequencyGHz: w.f!,
+      tiltDeg: w.tau!,
+      latitudeDeg: w.lat!,
+      stationHeightKm: w.hs!,
+      rainHeightKm: w.hR!,
+      rainRate001MmPerH: w.R001!,
+      marginDb: w.Ap!,
     });
     expect(rel(total, 0.01)).toBeLessThan(1e-9);
   });

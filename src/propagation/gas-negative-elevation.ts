@@ -12,6 +12,7 @@
 import { DEG_TO_RAD } from '../core/constants';
 import { RftkDomainError, requireRange } from '../core/validate';
 import { radioRefractiveIndexP453, referenceAtmosphereP835, slantPathGasAttenuationP676Annex1 } from './gas';
+import type { P676LineTables } from './p676-13-line-tables';
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -60,6 +61,8 @@ export interface NegativeElevationGasInput {
   elevationDeg: number;
   /** Surface water-vapour density for the P.835-6 profile, g/m^3 (global mean 7.5). */
   surfaceWaterVapourDensityGm3: number;
+  /** Annex 1 Table 1 and Table 2 line data. Required. */
+  lines: P676LineTables;
 }
 
 export interface NegativeElevationGasResult {
@@ -81,7 +84,7 @@ export interface NegativeElevationGasResult {
  * layers; that note applies to Path 1 for stations a few metres above the grazing height.
  */
 export function slantPathGasAttenuationP676Annex1NegativeElevation(input: NegativeElevationGasInput): NegativeElevationGasResult {
-  const { frequencyGHz, stationHeightKm: h1, elevationDeg, surfaceWaterVapourDensityGm3 } = input;
+  const { frequencyGHz, stationHeightKm: h1, elevationDeg, surfaceWaterVapourDensityGm3, lines } = input;
   requireRange('elevationDeg', elevationDeg, -90, 0, 'deg');
   const hg = grazingHeightP676({ stationHeightKm: h1, elevationDeg, surfaceWaterVapourDensityGm3 });
   const leg = (lowerHeightKm: number, upperHeightKm: number): number =>
@@ -92,6 +95,7 @@ export function slantPathGasAttenuationP676Annex1NegativeElevation(input: Negati
       upperHeightKm,
       surfaceWaterVapourDensityGm3,
       layering: 'scaled',
+      lines,
     }).attenuationDb;
   const path1Db = h1 > hg ? leg(hg, h1) : 0;
   const path2Db = leg(hg, 100);

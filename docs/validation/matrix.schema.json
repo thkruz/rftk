@@ -328,6 +328,9 @@
         "independent": {
           "type": "boolean"
         },
+        "data": {
+          "const": "private"
+        },
         "note": {
           "type": "string"
         },

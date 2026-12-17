@@ -2,6 +2,60 @@
 
 ## Unreleased
 
+### Breaking: ITU runtime coefficient tables are caller-supplied (owner decision 2026-12-16)
+
+The P.372-18 `Tmr_approx.txt` coefficients (399 rows) and the P.676-13 Part 2 K_V coefficients (699 rows) are no longer in the
+source or the package. The mathematics is unchanged; the tables become an explicit argument (see `docs/data-providers.md`).
+There is no default table: a missing table throws `RftkDomainError` naming it, and a frequency outside the table's range
+throws instead of extrapolating. Obtain the files from the Recommendations and pass them in.
+
+- `meanRadiatingTemperatureP372(input)`: `input` is now a union on `weather`. For `weather: 'clear'` the new field
+  `table: P372TmrTable` is required; for `'rain'` it is optional and unused (275 K).
+- `waterVapourStatisticalAttenuationP676Annex2(input)`: `WaterVapourStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`.
+- `slantPathGasAttenuationStatisticalP676Annex2(input)`: `GasStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`. `oxygenStatisticalAttenuationP676Annex2` is unchanged (it uses the Part 1 `h0` table, which stays).
+- Removed from the source: `P372_TMR_COEFFICIENTS` (`src/link/p372-18-tmr-table.ts`, was internal, not exported from the package
+  entry) and `WATER_VAPOUR_KV_COEFFICIENTS` (`src/propagation/p676-13-tables.ts`, internal).
+- New exports: `P372TmrTable`, `P372_TMR_TABLE_SPEC`, `parseP372TmrTable`, `validateP372TmrTable`, `P676Part2KvTable`,
+  `P676_PART2_KV_TABLE_SPEC`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `FrequencyCoefficientTable`,
+  `FrequencyTableSpec`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`; new Node-only subpath
+  `rftk/itu-tables-node` with `readP372TmrTable(path)` and `readP676Part2KvTable(path)`.
+- The git history, tags and published packages before this change still contain the tables; this change does not rewrite them.
+
+### Breaking: P.676-13 line tables and h0 coefficients are caller-supplied (owner decision 2026-12-16)
+
+The 779 rows of `src/propagation/p676-13-tables.ts` (44 oxygen lines, 35 water vapour lines, 700 h0 coefficient rows, transcribed
+from ITU-Rpy) are no longer in the source or the package; the file is deleted. The mathematics is unchanged. Two kinds of
+data, kept apart: the Annex 1 spectral line tables (`lines: P676LineTables`, own schema and parsers) and the Annex 2 h0
+coefficient table (`h0Table: P676H0Table`, a frequency-keyed coefficient table like the K_V table). A missing table
+throws `RftkDomainError` naming it; an h0 frequency outside the supplied table throws instead of extrapolating. Obtain the
+data (Recommendation tables, or ITU-Rpy's `v13_lines_*.txt` and `v13_h0_coefficients.txt`, which `parseP676OxygenLines`,
+`parseP676WaterVapourLines` and `parseP676H0Table` read as published) and pass it in. See `docs/data-providers.md`.
+
+Breaking signatures (every function that reaches the tables):
+
+- `specificGasAttenuationP676(input)`: `SpecificGasInput` gains the required field `lines: P676LineTables`.
+- `slantPathGasAttenuationP676Annex1(input)` and `prepareSlantPathP676Annex1(input)`: `SlantPathAnnex1Input` (and so
+  `SlantPathAnnex1ProfileInput`) gain the required field `lines: P676LineTables`.
+- `slantPathGasAttenuationP676Annex1NegativeElevation(input)`: `NegativeElevationGasInput` gains the required field
+  `lines: P676LineTables`. `grazingHeightP676` is unchanged.
+- `slantPathGasAttenuationP676Annex2(input)`: `SlantPathAnnex2Input` gains the required fields `lines: P676LineTables` (gamma_o
+  and gamma_w, eq. 30 and 36 call Annex 1) and `h0Table: P676H0Table` (eq. 31).
+- `oxygenStatisticalAttenuationP676Annex2(input)`: `OxygenStatisticalAnnex2Input` gains the required fields `lines` and
+  `h0Table` (this function was unchanged by the K_V change above; it now changes).
+- `slantPathGasAttenuationStatisticalP676Annex2(input)`: `GasStatisticalAnnex2Input` gains the required fields `lines` and
+  `h0Table` next to `kvTable`.
+- `waterVapourStatisticalAttenuationP676Annex2` is unchanged by this entry (it needs only `kvTable`).
+- Removed from the source: `OXYGEN_LINES`, `WATER_VAPOUR_LINES`, `OXYGEN_H0_COEFFICIENTS` (`src/propagation/p676-13-tables.ts`,
+  internal, not exported from the package entry).
+- New exports: `P676LineTables`, `P676LineRows`, `parseP676LineTables`, `validateP676LineTables`, `parseP676OxygenLines`,
+  `parseP676WaterVapourLines`, `P676H0Table`, `P676_H0_TABLE_SPEC`, `parseP676H0Table`, `validateP676H0Table`; new loaders in
+  `rftk/itu-tables-node`: `readP676LineTables(path)`, `readP676LineTableFiles(oxygenPath, waterVapourPath)`, `readP676H0Table(path)`.
+  `parseFrequencyTable` now also accepts comma separators and one leading header line that starts with a letter.
+- `NOTICE`: the ITU-Rpy entry now describes only the equation lineage of `gas.ts` and carries the full MIT licence text of ITU-Rpy.
+- The git history, tags and published packages before this change still contain the tables; this change does not rewrite them.
+
 ### Changed (breaking for inconsistent input)
 
 - `amplifierFromDatasheet` with `kind: 'saleh'` now throws `RftkDomainError` when `psatDbm` is given and differs from the

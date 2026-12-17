@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   ccdfMapValueP840,
@@ -9,6 +8,7 @@ import {
   RftkDomainError,
 } from '../src/index';
 import { P840_ANNUAL_LEVELS, P840_MAP_SPEC, readItuMapFile } from '../src/node/itu-maps-node';
+import { PRIVATE_ABSENT, readPrivateJson } from '../validation/lib/private-data';
 
 // Fixture: only the 2 x 2 grid cells around each ValEx location, from the ITU-R P.840-9 supplement L_*.TXT maps, built by
 // validation/reference/itu-maps-p840.py. Expected values: SG3 ValEx rev 8.3.0 sheet P840_9_L (workbook) and, for points
@@ -33,7 +33,7 @@ interface Fx {
   monthlyCases: { sheetRow: number; lat: number; lon: number; percent: number; expected: Record<string, number> }[];
   probes: { lat: number; lon: number; percent: number; month: number | null; expected: number }[];
 }
-const fx = JSON.parse(readFileSync(new URL('../validation/fixtures/itu-maps/p840-9-l-tiles.json', import.meta.url), 'utf8')) as Fx;
+const fx = readPrivateJson<Fx>('validation/fixtures/itu-maps/p840-9-l-tiles.json', {} as Fx);
 
 const grid = (t: Tile): ItuMapGrid => ({
   latStartDeg: t.latStartDeg,
@@ -56,13 +56,13 @@ const TOL = 1e-10;
 const TOL_MONTHLY = 1e-7;
 
 describe('P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup', () => {
-  it('annual L(p) matches SG3 ValEx P840_9_L case 1', () => {
+  it.skipIf(PRIVATE_ABSENT)('annual L(p) matches SG3 ValEx P840_9_L case 1', () => {
     for (const c of fx.annualCases) {
       const v = ccdfMapValueP840(levelsAt(fx.annualLevels, c.lat, c.lon), c.percent, c.lat, c.lon);
       expect(Math.abs(v - c.expected), `row ${c.sheetRow}`).toBeLessThan(TOL);
     }
   });
-  it('monthly L(p) matches SG3 ValEx P840_9_L case 2', () => {
+  it.skipIf(PRIVATE_ABSENT)('monthly L(p) matches SG3 ValEx P840_9_L case 2', () => {
     for (const c of fx.monthlyCases) {
       for (const m of ['2', '5', '8', '11']) {
         const v = ccdfMapValueP840(levelsAt(fx.monthlyLevels[m] as Level[], c.lat, c.lon), c.percent, c.lat, c.lon);
@@ -70,7 +70,7 @@ describe('P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup', () =
       }
     }
   });
-  it('off-node points match scipy bilinear plus numpy log10 interpolation', () => {
+  it.skipIf(PRIVATE_ABSENT)('off-node points match scipy bilinear plus numpy log10 interpolation', () => {
     for (const p of fx.probes) {
       const levels = p.month === null ? fx.annualLevels : (fx.monthlyLevels[String(p.month)] as Level[]);
       const loc = fx.locations.find((l) => p.lat >= l.lat && p.lat <= l.lat + 0.25 && p.lon >= l.lon && p.lon <= l.lon + 0.25);
@@ -79,7 +79,11 @@ describe('P.840-9 section 4.2.1 integrated cloud liquid water L(p) lookup', () =
     }
   });
   it('rejects a probability outside the tabulated range and a location outside the tile', () => {
-    const lv = levelsAt(fx.annualLevels, 0, 0);
+    const sg = { latStartDeg: 0, latStepDeg: 0.25, lonStartDeg: 0, lonStepDeg: 0.25, rows: 2, cols: 2, values: [1, 2, 3, 4] };
+    const lv: ItuCcdfMapLevel[] = [0.1, 1, 10].map((p, k) => ({
+      exceedancePercent: p,
+      grid: { ...sg, values: sg.values.map((x) => x / (k + 1)) },
+    }));
     expect(() => ccdfMapValueP840(lv, 0.005, 0, 0)).toThrow(RftkDomainError);
     expect(() => ccdfMapValueP840(lv, 90, 0, 0)).toThrow(RftkDomainError);
     expect(() => ccdfMapValueP840(lv, 1, 10, 0)).toThrow(RftkDomainError);
@@ -117,7 +121,7 @@ describe('bilinear grid interpolation (P.1144 Annex 1 as cited by P.837-8, P.839
 // Optional heavy test: the full ITU maps, read from a directory the caller owns (never shipped with rftk).
 // RFTK_ITU_P840_ANNUAL_DIR holds the extracted annual L_*.TXT files of the P.840-9 supplement.
 const dir = process.env.RFTK_ITU_P840_ANNUAL_DIR;
-describe.skipIf(!dir)('P.840-9 L(p) from the full annual maps (RFTK_ITU_P840_ANNUAL_DIR)', () => {
+describe.skipIf(!dir || PRIVATE_ABSENT)('P.840-9 L(p) from the full annual maps (RFTK_ITU_P840_ANNUAL_DIR)', () => {
   it('matches the SG3 ValEx annual cases', () => {
     const levels = P840_ANNUAL_LEVELS.map((l) => ({
       exceedancePercent: l.percent,

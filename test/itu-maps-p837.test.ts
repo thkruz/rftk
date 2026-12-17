@@ -1,7 +1,7 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type ItuMapGrid, monthlyRainfallMapValueP837, rainRate001MapValueP837 } from '../src/index';
 import { P837_MT_MAP_SPEC, P837_R001_MAP_SPEC, readItuMapFile } from '../src/node/itu-maps-node';
+import { PRIVATE_ABSENT, readPrivateJson } from '../validation/lib/private-data';
 
 // Fixture: 2 x 2 cells of MT_Month01..12.TXT and R001.TXT (ITU-R P.837-8 supplement) around eight SG3 ValEx sites, built by
 // validation/reference/itu-maps-p837.py. Expected values: SG3 ValEx rev 8.3.0 sheet "P.837-7 Rp" (MT_ii columns F to Q, R_p at
@@ -19,7 +19,7 @@ interface Fx {
   r001Tiles: Tile[];
   probes: { kind: 'mt' | 'r001'; siteIndex: number; lat: number; lon: number; month?: number; expected: number }[];
 }
-const fx = JSON.parse(readFileSync(new URL('../validation/fixtures/itu-maps/p837-8-tiles.json', import.meta.url), 'utf8')) as Fx;
+const fx = readPrivateJson<Fx>('validation/fixtures/itu-maps/p837-8-tiles.json', {} as Fx);
 const grid = (t: Tile, step: number): ItuMapGrid => ({
   latStartDeg: t.latStartDeg,
   latStepDeg: step,
@@ -35,7 +35,7 @@ const TOL_MT = 1e-10;
 const NOTE1_MM_PER_H = 0.3;
 
 describe('P.837-8 map lookups', () => {
-  it('MT_ii matches SG3 ValEx at the eight sites for all twelve months', () => {
+  it.skipIf(PRIVATE_ABSENT)('MT_ii matches SG3 ValEx at the eight sites for all twelve months', () => {
     fx.sites.forEach((s, i) => {
       s.mt.forEach((expected, m) => {
         const v = monthlyRainfallMapValueP837(grid((fx.mtTiles[m] as Tile[])[i] as Tile, 0.25), s.lat, s.lon);
@@ -43,13 +43,13 @@ describe('P.837-8 map lookups', () => {
       });
     });
   });
-  it('R_0.01 map value agrees with the ValEx full-method R_p within the P.837-8 note 1 bound', () => {
+  it.skipIf(PRIVATE_ABSENT)('R_0.01 map value agrees with the ValEx full-method R_p within the P.837-8 note 1 bound', () => {
     fx.sites.forEach((s, i) => {
       const v = rainRate001MapValueP837(grid(fx.r001Tiles[i] as Tile, 0.125), s.lat, s.lon);
       expect(Math.abs(v - s.rp001), `row ${s.sheetRow}`).toBeLessThan(NOTE1_MM_PER_H);
     });
   });
-  it('off-node points match scipy bilinear interpolation of the same cells', () => {
+  it.skipIf(PRIVATE_ABSENT)('off-node points match scipy bilinear interpolation of the same cells', () => {
     for (const p of fx.probes) {
       const g =
         p.kind === 'mt'
@@ -63,7 +63,7 @@ describe('P.837-8 map lookups', () => {
 
 // Optional heavy test: the full maps from a directory the caller owns. RFTK_ITU_P837_DIR holds R001.TXT and MT_Month01..12.TXT.
 const dir = process.env.RFTK_ITU_P837_DIR;
-describe.skipIf(!dir)('P.837-8 from the full maps (RFTK_ITU_P837_DIR)', () => {
+describe.skipIf(!dir || PRIVATE_ABSENT)('P.837-8 from the full maps (RFTK_ITU_P837_DIR)', () => {
   it('matches SG3 ValEx', () => {
     const r = readItuMapFile(dir as string, 'R001.TXT', P837_R001_MAP_SPEC);
     const mt = Array.from({ length: 12 }, (_, m) =>
