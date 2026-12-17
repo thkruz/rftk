@@ -13,7 +13,7 @@
  * and transform are textbook (SciPy documents the same construction, scipy.signal.butter and lp2bp_zpk); the test
  * references use SciPy's zpk form built from the band edges, not these formulas.
  */
-import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { requireFinite, requirePositive } from '../core/validate';
 import type { BandpassParams } from './butterworth';
 import { bandpassDelaySum, bandpassVariable, requireFeasibleOrder } from './prototype-response';
 

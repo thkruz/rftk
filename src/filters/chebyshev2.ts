@@ -13,7 +13,7 @@
  * same pole construction as SciPy 1.15.3 cheb2ap; the response test uses the closed form above and SciPy as the reference).
  * Lossless prototype; frequency scaling only (no band-pass or high-pass transform).
  */
-import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { requireFinite, requirePositive } from '../core/validate';
 import { type Prototype, prototypeDelay, prototypePhase, requireFeasibleOrder } from './prototype-response';
 
 export interface ChebyshevIILowpassParams {
