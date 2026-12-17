@@ -16471,16 +16471,857 @@
       "limitations": []
     },
     {
+      "id": "P533_EXCESS_LOSS_DB",
+      "kind": "export",
+      "export": "P533_EXCESS_LOSS_DB",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Recommended excess loss L_z of the P.533-14 method",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Note 1",
+        "equation": "L_z = 8.72 dB",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "P533_EXCESS_LOSS_DB is 8.72 and the standard wrapper uses it unless overridden",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "8.72",
+      "limitations": [
+        "Calibrated for the other elements of the P.533-14 method (Note 1: changes in those elements should be accompanied by revision of L_z); not a universal HF constant."
+      ]
+    },
+    {
+      "id": "virtualSlantRangeKmP533",
+      "kind": "export",
+      "export": "virtualSlantRangeKmP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Virtual slant range p' of an n-hop mode",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(19)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "virtual slant range, equation 19, matches 40 digits (relative 1e-13)",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-13",
+        "justification": "trigonometric functions and one product in double precision against a 40-digit evaluation"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "hop length > 0, integer hops >= 1, Delta + d/2R0 < 90 deg",
+      "testedDomain": "d 300 to 4000 km, n 1 to 6, Delta 0 to 40 deg",
+      "limitations": [
+        "All hops share one length and elevation (the printed summand has no hop index).",
+        "The SG3 reference code follows P.533-12 and was not used as an oracle."
+      ]
+    },
+    {
+      "id": "basicTransmissionLossDbP533",
+      "kind": "export",
+      "export": "basicTransmissionLossDbP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Ray-path basic transmission loss L_b of a mode with all loss terms explicit",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(18)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "L_b and E_w, equations 18 and 17, match 40 digits (absolute 1e-11 dB)",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-11 dB",
+        "justification": "two logarithms and a sum of order 100 dB in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, p' > 0, finite losses",
+      "testedDomain": "f 3 to 30 MHz, p' 500 to 12000 km, losses 0 to 60 dB",
+      "limitations": [
+        "L_i, L_m, L_g, L_h, L_z are caller inputs; none is defaulted or clamped.",
+        "The SG3 reference code follows P.533-12 and was not used as an oracle."
+      ]
+    },
+    {
+      "id": "modeFieldStrengthDbuvmP533",
+      "kind": "export",
+      "export": "modeFieldStrengthDbuvmP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Median field strength E_w of one mode",
+      "units": "dB(1 uV/m)",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(17)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "L_b and E_w, equations 18 and 17, match 40 digits (absolute 1e-11 dB)",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-11 dB",
+        "justification": "one logarithm and a sum in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "f > 0, finite inputs",
+      "testedDomain": "f 3 to 30 MHz, P_t -10 to 20 dB(kW), G_t -5 to 20 dB",
+      "limitations": [
+        "The SG3 reference code follows P.533-12 and was not used as an oracle."
+      ]
+    },
+    {
+      "id": "combineModeFieldStrengthsP533",
+      "kind": "export",
+      "export": "combineModeFieldStrengthsP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Overall field strength E_s from the unscreened modes",
+      "units": "dB(1 uV/m)",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(28)",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "mode combination, equation 28, matches 40 digits and excludes screened modes (40 cases)",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-12 dB",
+        "justification": "power sum of at most 8 terms in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "at least one unscreened mode",
+      "testedDomain": "1 to 8 modes, -20 to 60 dB(1 uV/m), screened flags mixed",
+      "limitations": [
+        "Modes and the per-mode screened flag are the caller's. With no unscreened mode the function throws; the Recommendation does not define an empty sum."
+      ]
+    },
+    {
+      "id": "auroralLossSeasonP533",
+      "kind": "export",
+      "export": "auroralLossSeasonP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Season of a month for Table 2, with the Southern Hemisphere reversal",
+      "units": "n/a",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "L_h paragraph",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "seasons: December to February winter, June to August summer, reversed in the south, equinox unchanged",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed month lists.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "selects the printed cell for 200 random points (range class, season incl. Southern reversal, latitude and time bin, time wrap, sign of G_n)",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "discrete selection"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "months 1 to 12, hemisphere N or S",
+      "testedDomain": "all months both hemispheres via 200 random points",
+      "limitations": [
+        "The Recommendation does not say whether the hemisphere is geographic or geomagnetic; it is a caller input."
+      ]
+    },
+    {
+      "id": "auroralLossLatitudeBinP533",
+      "kind": "export",
+      "export": "auroralLossLatitudeBinP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Geomagnetic-latitude bin of Table 2",
+      "units": "index",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed bin edges.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "discrete selection"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "42.5 <= |G_n| <= 90",
+      "testedDomain": "all eight bins and their edges",
+      "limitations": [
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved)."
+      ]
+    },
+    {
+      "id": "auroralLossTimeBinP533",
+      "kind": "export",
+      "export": "auroralLossTimeBinP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Local-time bin of Table 2",
+      "units": "index",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed bin edges.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "discrete selection"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "any finite t, reduced modulo 24 h",
+      "testedDomain": "all eight bins, edges and the 22 to 01 wrap",
+      "limitations": [
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved)."
+      ]
+    },
+    {
+      "id": "auroralLossPointDbP533",
+      "kind": "export",
+      "export": "auroralLossPointDbP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "L_h at one point from a caller-supplied Table 2",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "L_h paragraph, Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "selects the printed cell for 200 random points (range class, season incl. Southern reversal, latitude and time bin, time wrap, sign of G_n)",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin edges: range 2500 km is part a), 42.5 deg is in the lowest bin, t = 22 and t = 0.5 are in the 22-01 bin",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "is exactly 0 dB below 42.5 deg absolute geomagnetic latitude, in either hemisphere",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed rule.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact (table lookup)",
+        "justification": "no arithmetic on the values"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "range > 0, |G_n| <= 90, month 1 to 12",
+      "testedDomain": "22 transcribed cells, both range classes, all three seasons, both hemispheres, 0 dB below 42.5 deg",
+      "limitations": [
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved).",
+        "Which local time (mid-path or per control point) is used is the caller's choice."
+      ]
+    },
+    {
+      "id": "auroralLossDbP533",
+      "kind": "export",
+      "export": "auroralLossDbP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "L_h of a mode: mean of the Table 2 values at the Table 1d control points",
+      "units": "dB",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 1d and Table 2",
+        "equation": "L_h paragraph",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "mean over control points (60 cases of 1 to 5 points, some below 42.5 deg counted as 0): relative 1e-14",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-14 dB (relative for values above 1)",
+        "justification": "a mean of at most 5 values in double precision"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "1 or more control points",
+      "testedDomain": "60 cases of 1 to 5 points",
+      "limitations": [
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved).",
+        "A control point below 42.5 deg contributes 0 dB to the mean (literal reading of the text; an alternative would exclude it).",
+        "Control-point locations, their local times and geomagnetic latitudes are the caller's."
+      ]
+    },
+    {
+      "id": "auroralLossControlPointsP533",
+      "kind": "export",
+      "export": "auroralLossControlPointsP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Control points of Table 1d for a mode and path length",
+      "units": "labels",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 1d",
+        "equation": "Table 1d",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "Table 1d control points by mode and path length",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed table.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "discrete selection"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "E modes up to 4000 km, F2 modes below 9000 km",
+      "testedDomain": "all printed rows and both error ranges",
+      "limitations": [
+        "Returns point labels; locating them is the caller's."
+      ]
+    },
+    {
+      "id": "geomagneticLatitudeDegP533",
+      "kind": "export",
+      "export": "geomagneticLatitudeDegP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Geomagnetic latitude G_n for the dipole of section 5.2.2",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "dipole pole 78.5 N, 68.2 W",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "dipole geomagnetic latitude matches the 40-digit evaluation (60 points)",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-11 deg",
+        "justification": "asin of a dot product in double precision, conditioned worst near the poles"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "all latitudes and longitudes",
+      "testedDomain": "60 random points over the globe plus the pole itself",
+      "limitations": [
+        "The dipole formula follows the stated pole; the P.533 text gives no formula, the spherical-trigonometry form is standard."
+      ]
+    },
+    {
+      "id": "standardModeFieldStrengthP533",
+      "kind": "export",
+      "export": "standardModeFieldStrengthP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "P.533-14 median field strength of one mode with Table 2 supplied by the caller",
+      "units": "dB(1 uV/m)",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination",
+        "equation": "(17), (18), Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "P533_EXCESS_LOSS_DB is 8.72 and the standard wrapper uses it unless overridden",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "published",
+          "origin": "Hand sum of the printed equations.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "L_b and E_w, equations 18 and 17, match 40 digits (absolute 1e-11 dB)",
+          "describe": [
+            "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
+          ],
+          "class": "analytical",
+          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "absolute 1e-11 dB",
+        "justification": "composition of verified pieces"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "as its parts",
+      "testedDomain": "hand case plus the verified parts",
+      "limitations": [
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved).",
+        "L_z defaults to 8.72 dB only because this is the P.533-14 wrapper."
+      ]
+    },
+    {
+      "id": "P533_AURORAL_LOSS_MIN_GEOMAGNETIC_LATITUDE_DEG",
+      "kind": "export",
+      "export": "P533_AURORAL_LOSS_MIN_GEOMAGNETIC_LATITUDE_DEG",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Geomagnetic latitude below which L_h = 0",
+      "units": "deg",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "42.5",
+      "limitations": []
+    },
+    {
+      "id": "P533_AURORAL_LOSS_SHORT_RANGE_LIMIT_KM",
+      "kind": "export",
+      "export": "P533_AURORAL_LOSS_SHORT_RANGE_LIMIT_KM",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Longest range of Table 2 part a)",
+      "units": "km",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "2500",
+      "limitations": []
+    },
+    {
+      "id": "P533_AURORAL_LOSS_LATITUDE_BINS",
+      "kind": "export",
+      "export": "P533_AURORAL_LOSS_LATITUDE_BINS",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Latitude bins of Table 2",
+      "units": "count",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "8",
+      "limitations": []
+    },
+    {
+      "id": "P533_AURORAL_LOSS_TIME_BINS",
+      "kind": "export",
+      "export": "P533_AURORAL_LOSS_TIME_BINS",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Local-time bins of Table 2",
+      "units": "count",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination, Table 2",
+        "equation": "Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+          ],
+          "class": "published",
+          "origin": "Printed constant.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "8",
+      "limitations": []
+    },
+    {
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "P.533-14 sky-wave field-strength assembly: E_w and L_b (equations 17, 18 and 28) with L_h (Table 2) and L_z",
+      "quantity": "P.533-14 Table 2 L_h data embedded in rftk (redistribution unresolved; caller-supplied for now)",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.533-14",
         "revision": "P.533-14",
         "section": "5.2",
-        "equation": "17, 18, 28"
+        "equation": "Table 2"
       },
       "status": "Missing",
       "evidence": [],
@@ -16489,15 +17330,15 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Done: F2 mirror height (14 to 16), absorption (20, 21, 23), higher-order scaling (7, 8), above-the-MUF loss (24 to 26) and ground-reflection loss (27), all Verified.",
-        "Not done: the field-strength assembly that combines them, E_w and L_b (equations 17, 18 and 28). It needs the L_h values of Table 2 and L_z = 8.72 dB as parameters or tables.",
+        "Done 2026-12-16: equations 17, 18, 19 and 28, the L_h lookup algorithm (Table 1d control points, Table 2 bins, Southern Hemisphere reversal, 0 dB below 42.5 deg) and L_z = 8.72 dB as P533_EXCESS_LOSS_DB, all Verified with the Table 2 values as a caller-supplied argument.",
+        "Not done: the printed Table 2 values (both parts, three seasons, 8 latitude by 8 local-time bins) are not embedded in rftk because redistribution of the table is unresolved; the owner decides separately.",
         "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "propagation/hf field-strength assembly; L_h and L_z as caller parameters or printed tables",
+      "proposal": "embed the Table 2 data in rftk once redistribution is settled; until then callers supply AuroralLossTableP533",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [],
