@@ -106,6 +106,31 @@ describe('ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)', () =>
     for (const p of [0, 1, -0.1, 1.2, Number.NaN]) expect(() => inverseQFunction(p)).toThrow(RftkDomainError);
     for (const rho of [1, -1, 1.5]) expect(() => bivariateNormalUpperTail(0, 0, rho)).toThrow(RftkDomainError);
   });
+  describe('bivariate normal near-singular correlation (audit item 9)', () => {
+    const ns = JSON.parse(
+      readFileSync(new URL('../validation/reference/p618-bivariate-nearsingular-reference.json', import.meta.url), 'utf8'),
+    ) as { cases: { h: number; k: number; rho: number; value: string; qh: string; qk: string }[] };
+    it('matches the 40-digit conditioning integral for |rho| within 1e-6 of 1 (13 cases)', () => {
+      expect(ns.cases.length).toBe(13);
+      for (const c of ns.cases) {
+        expect(rel(bivariateNormalUpperTail(c.h, c.k, c.rho), Number(c.value)), JSON.stringify(c)).toBeLessThan(1e-12);
+      }
+    });
+    it('respects the Frechet upper bound min(Q(h), Q(k)) and is symmetric in (h, k)', () => {
+      for (const c of ns.cases) {
+        const v = bivariateNormalUpperTail(c.h, c.k, c.rho);
+        expect(v, JSON.stringify(c)).toBeLessThanOrEqual(Math.min(Number(c.qh), Number(c.qk)) * (1 + 1e-14));
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(Math.abs(bivariateNormalUpperTail(c.k, c.h, c.rho) - v)).toBeLessThanOrEqual(1e-14 * v);
+      }
+    });
+    it('tends to the comonotone limit Q(max(h, k)) as rho -> 1 and to the lower Frechet bound as rho -> -1', () => {
+      const qk = Number(ns.cases[0]?.qk);
+      expect(rel(bivariateNormalUpperTail(1, 1.00001, 1 - 2 ** -53), qk)).toBeLessThan(1e-9);
+      // h + k >= 0: the lower bound max(0, Q(h) + Q(k) - 1) = 0 is approached from above
+      expect(bivariateNormalUpperTail(1, 1.00001, -(1 - 2 ** -53))).toBeLessThan(1e-12);
+    });
+  });
 });
 
 describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', () => {

@@ -20205,6 +20205,42 @@
           "class": "analytical",
           "origin": "Closed forms: independence; Sheppard's orthant formula.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "matches the 40-digit conditioning integral for |rho| within 1e-6 of 1 (13 cases)",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "respects the Frechet upper bound min(Q(h), Q(k)) and is symmetric in (h, k)",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "tends to the comonotone limit Q(max(h, k)) as rho -> 1 and to the lower Frechet bound as rho -> -1",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -20223,7 +20259,8 @@
       "testedDomain": "h, k from -1.5 to 7; rho from -0.9 to 0.9999",
       "limitations": [
         "|rho| = 1 throws (the density is singular).",
-        "For rho < 0 and h + k >= 0 the integral starts at rho = -1 to avoid cancellation."
+        "For rho < 0 and h + k >= 0 the integral starts at rho = -1 to avoid cancellation.",
+        "The integral is evaluated in s = pi/2 - |t| with adaptive Gauss-Legendre bisection, so correlations within 1e-16 of 1 stay at or below the smaller marginal (checked to 1e-12 relative against 40 digits for 1 - |rho| down to 1.1e-16)."
       ]
     },
     {
