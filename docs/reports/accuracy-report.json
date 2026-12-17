@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "90d5c4e",
- "generated": "2026-12-17T05:19:50.351Z",
+ "revision": "9ee3f31",
+ "generated": "2026-12-17T05:38:02.647Z",
  "node": "v24.22.1",
  "totalCases": 11765,
  "problems": [],
@@ -5305,7 +5305,7 @@
    "failed": 0,
    "maxAbsError": 1.7763568394002505e-15,
    "maxRelError": null,
-   "meanSignedError": 1.7763568394002505e-15,
+   "meanSignedError": -1.7763568394002505e-15,
    "worstCase": "HPA01-FROM-P1DB",
    "errorPercentiles": {
     "p50": 1.7763568394002505e-15,
@@ -5328,14 +5328,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 4.440892098500626e-15,
-   "maxRelError": 1.079158137003834e-15,
-   "meanSignedError": 4.440892098500626e-15,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 2.158316274007668e-16,
+   "meanSignedError": 8.881784197001252e-16,
    "worstCase": "HPA01-FROM-SAT",
    "errorPercentiles": {
-    "p50": 4.440892098500626e-15,
-    "p95": 4.440892098500626e-15,
-    "max": 4.440892098500626e-15
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
    },
    "domain": {}
   },
@@ -5478,14 +5478,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 6.661338147750939e-16,
-   "maxRelError": 6.661338147750939e-16,
-   "meanSignedError": -6.661338147750939e-16,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
    "worstCase": "P1DB-COMPRESSION-rapp-2",
    "errorPercentiles": {
-    "p50": 6.661338147750939e-16,
-    "p95": 6.661338147750939e-16,
-    "max": 6.661338147750939e-16
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },
@@ -5503,14 +5503,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 4.440892098500626e-16,
-   "maxRelError": 4.440892098500626e-16,
-   "meanSignedError": 4.440892098500626e-16,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
    "worstCase": "P1DB-COMPRESSION-rapp-3.5",
    "errorPercentiles": {
-    "p50": 4.440892098500626e-16,
-    "p95": 4.440892098500626e-16,
-    "max": 4.440892098500626e-16
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },
@@ -5555,7 +5555,7 @@
    "failed": 0,
    "maxAbsError": 8.881784197001252e-16,
    "maxRelError": 8.881784197001252e-16,
-   "meanSignedError": 8.881784197001252e-16,
+   "meanSignedError": -8.881784197001252e-16,
    "worstCase": "P1DB-COMPRESSION-saleh-1",
    "errorPercentiles": {
     "p50": 8.881784197001252e-16,
@@ -5828,14 +5828,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 3.552713678800501e-15,
-   "maxRelError": 3.8888057332123646e-16,
-   "meanSignedError": -3.552713678800501e-15,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": 1.9444028666061823e-16,
+   "meanSignedError": -1.7763568394002505e-15,
    "worstCase": "P1DB-IBO-SALEH",
    "errorPercentiles": {
-    "p50": 3.552713678800501e-15,
-    "p95": 3.552713678800501e-15,
-    "max": 3.552713678800501e-15
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
    },
    "domain": {}
   },
