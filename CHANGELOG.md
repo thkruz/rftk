@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed: log-domain sums and formulas no longer overflow
+
+- `combinePhaseNoiseDbcHz`, `combineSnrDb`, `combineCarrierToNoiseDb`, `signalPlusNoiseReadingDbm` and `signalPowerFromReadingDbm` reference their sums to the largest level (new internal `core/log-sum`), so a single level of -4000 dBc/Hz or 4000 dB returns itself (it returned -Infinity or Infinity) and two -4000 dBm powers sum to -3996.9897 dBm. `freeSpacePathLossDb` sums logarithms (1e155 m at 1e155 Hz gives 6052.4478 dB, was Infinity) and `ruzeLossDb` uses 10 x^2 log10(e) directly (100 GHz, 0.01 m rms gives 7630.6693 dB, was Infinity).
+
+### Fixed: small dB differences keep their precision
+
+- `teeAttenuatorPad`, `piAttenuatorPad` (hyperbolic forms tanh, sinh), `couplerThroughLossDb`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `imageRejectionRatioDb`, `signalPowerFromReadingDbm` and `mismatchFromReflection` use expm1 and log1p. At 1e-16 dB the pads were 0 and Infinity ohm, the noise temperature 0 K, the image rejection Infinity (now 344.797 dB at zero phase error), the recovered signal -Infinity (now -166.378 dBm) and the mismatch loss at |Gamma| = 1e-9 was 0 (now 4.34e-18 dB).
+
 ### Fixed: narrow-interval phase-noise integration
 
 - `phaseNoiseResidualJitterRad2`, `phaseNoiseProfileResidualJitterRad2` and `phaseNoiseProfileSsbPowerDbc` keep their precision over an interval that is tiny against its offset: the 1/f^2 term uses the endpoint difference (upper - lower)/(lower upper), and the profile integral uses `log1p` of the endpoint difference and `expm1(t)/t` for every nonzero exponent. A 1e-9 Hz band at 1e6 Hz, -80 dBc/Hz, was 1.05% (1/f^2) and 6.0% (flat profile) off the 60-digit value and now agrees within 1e-13.
