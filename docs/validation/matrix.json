@@ -14767,12 +14767,12 @@
       "id": "FILT-BUTTER-01-MISSING-6",
       "kind": "missing",
       "area": "filters",
-      "quantity": "Exact band-stop transform, LC filters with finite Q (Chebyshev II, Bessel and elliptic low-pass are now implemented)",
+      "quantity": "Exact band-stop transform of the analog low-pass families (Chebyshev II, Bessel and elliptic band-pass are also not implemented)",
       "units": null,
       "source": {
-        "publication": "Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis (neither is in the local source library)",
+        "publication": "Microwave Transmission Line Circuits (Artech House, 2012), Example 5.7, p. 148",
         "revision": "",
-        "section": "sec. 8.3",
+        "section": "Example 5.7",
         "equation": ""
       },
       "status": "Missing",
@@ -14782,15 +14782,82 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Butterworth, Chebyshev type I, Chebyshev type II, Bessel and elliptic low-pass magnitude, phase and group delay are implemented (Chebyshev II, Bessel and elliptic in batch PF1). Band-pass and band-stop transforms exist for Butterworth and Chebyshev I only.",
-        "Deferred, source needed: exact band-stop transform (not printed in any library source). Chebyshev II, Bessel and elliptic band-pass are not implemented.",
-        "Deferred, owner decision: finite-Q LC. Two defensible models: per-element dissipation 1/Q_L and 1/Q_C in a ladder, or a uniform pole shift s -> s + w0/(2 Q); they give different responses."
+        "Butterworth, Chebyshev type I, Chebyshev type II, Bessel and elliptic low-pass magnitude, phase and group delay are implemented. Band-pass and band-stop transforms exist for Butterworth and Chebyshev I only (band-stop approximate).",
+        "Blocked, source missing (owner decision 2026-12-16): the numerical test is to come from Example 5.7, p. 148 of Microwave Transmission Line Circuits (Artech House, 2012). That book is not in the local source library, so no expected values exist yet and nothing was implemented or substituted."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Exact band-stop transformation, LC with finite Q",
+      "proposal": "Exact band-stop transformation, validated against the printed example once the source is supplied",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "FILT-BUTTER-01-MISSING-7",
+      "kind": "missing",
+      "area": "filters",
+      "quantity": "LC filters with finite component Q (series resistance per inductor, parallel conductance per capacitor)",
+      "units": null,
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks, section 5.2.2 (Q of lumped elements) and Robertson fifth-order Butterworth example",
+        "revision": "",
+        "section": "section 5.2.2",
+        "equation": "Steer 5.2.2, eqs 6-7 (Q definitions); R = w0 L/Q and G = w0 C/Q are derived equivalences",
+        "sourceClass": "published-equation"
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Model decided by the owner 2026-12-16: fixed equivalent series resistance R = w0 L / Q per inductor and fixed parallel conductance G = w0 C / Q per capacitor, from the unloaded Q at a caller-given reference frequency w0 (Steer 5.2.2, eqs 6 and 7; the section prints the definitions Q = wL/R and Q = wC/G).",
+        "Blocked, source missing: the validation example is Robertson's fifth-order Butterworth filter with finite Q, which is not in the local source library (it appears there only as a reference-list entry in Steer). Nothing was implemented, because no independent expected values exist. When the example is supplied, the middle capacitor value printed there is expected to be a publication misprint; record it as a suspected publication error with evidence, never adjust the expected value to it and never loosen the tolerance."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "proposal": "Finite-Q LC ladder response with R = w0 L / Q and G = w0 C / Q",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [
+        "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "FILT-BUTTER-01-MISSING-8",
+      "kind": "missing",
+      "area": "filters",
+      "quantity": "Predistortion and frequency-dependent component models for finite-Q LC filters",
+      "units": null,
+      "source": {
+        "publication": "Not yet selected",
+        "revision": "",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Outside the finite-Q row by owner decision 2026-12-16: component loss that varies with frequency (R proportional to sqrt(f), constant capacitor Q) and passband predistortion of element values stay Missing until a model and source are chosen."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "proposal": "Predistortion and frequency-dependent loss models",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
       "limitations": [
@@ -21072,7 +21139,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1",
       "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5; f from 0.2 f0 to 3 f0",
       "limitations": [
-        "Butterworth only; other families, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Butterworth only; band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6, -7, -8)."
       ],
       "defects": []
     },
