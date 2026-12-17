@@ -528,6 +528,126 @@
       }
     },
     {
+      "name": "nfm_dev2k5_bw12k5",
+      "kind": "positive",
+      "config": {
+        "mode": "nfm",
+        "inputRateHz": 500000,
+        "audioRateHz": 50000,
+        "bandwidthHz": 12500
+      },
+      "seconds": 0.3,
+      "skipS": 0.08,
+      "signal": {
+        "components": [
+          {
+            "type": "fm",
+            "offsetHz": 0,
+            "devHz": 2500,
+            "toneHz": 1000,
+            "amp": 0.5
+          }
+        ]
+      },
+      "measureHz": [1000],
+      "ref": {
+        "amplitude": {
+          "1000": 0.4979588345746
+        },
+        "sinadDb": 57.76159939316324
+      }
+    },
+    {
+      "name": "nfm_dev5k_bw16k",
+      "kind": "positive",
+      "config": {
+        "mode": "nfm",
+        "inputRateHz": 500000,
+        "audioRateHz": 50000,
+        "bandwidthHz": 16000
+      },
+      "seconds": 0.3,
+      "skipS": 0.08,
+      "signal": {
+        "components": [
+          {
+            "type": "fm",
+            "offsetHz": 0,
+            "devHz": 5000,
+            "toneHz": 1000,
+            "amp": 0.5
+          }
+        ]
+      },
+      "measureHz": [1000],
+      "ref": {
+        "amplitude": {
+          "1000": 0.9955278756358948
+        },
+        "sinadDb": 44.12609919241604
+      }
+    },
+    {
+      "name": "nfm_dev5k_bw25k",
+      "kind": "positive",
+      "config": {
+        "mode": "nfm",
+        "inputRateHz": 500000,
+        "audioRateHz": 50000,
+        "bandwidthHz": 25000
+      },
+      "seconds": 0.3,
+      "skipS": 0.08,
+      "signal": {
+        "components": [
+          {
+            "type": "fm",
+            "offsetHz": 0,
+            "devHz": 5000,
+            "toneHz": 1000,
+            "amp": 0.5
+          }
+        ]
+      },
+      "measureHz": [1000],
+      "ref": {
+        "amplitude": {
+          "1000": 0.9959742146243804
+        },
+        "sinadDb": 82.42485868098102
+      }
+    },
+    {
+      "name": "nfm_dev5k_bw12k5",
+      "kind": "positive",
+      "config": {
+        "mode": "nfm",
+        "inputRateHz": 500000,
+        "audioRateHz": 50000,
+        "bandwidthHz": 12500
+      },
+      "seconds": 0.3,
+      "skipS": 0.08,
+      "signal": {
+        "components": [
+          {
+            "type": "fm",
+            "offsetHz": 0,
+            "devHz": 5000,
+            "toneHz": 1000,
+            "amp": 0.5
+          }
+        ]
+      },
+      "measureHz": [1000],
+      "ref": {
+        "amplitude": {
+          "1000": 0.9895272041001499
+        },
+        "sinadDb": 25.820941425755173
+      }
+    },
+    {
       "name": "nfm_adjacent_12k5",
       "kind": "negative",
       "config": {

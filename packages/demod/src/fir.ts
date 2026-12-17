@@ -107,8 +107,12 @@ export function responseMagnitudeComplex(taps: ComplexTaps, fHz: number, rateHz:
   return Math.hypot(re, im);
 }
 
+/** Grows buf to hold at least n values, keeping its contents (the filter state is stored at the front). */
 function ensure(buf: Float64Array, n: number): Float64Array {
-  return buf.length >= n ? buf : new Float64Array(Math.max(n, buf.length * 2));
+  if (buf.length >= n) return buf;
+  const grown = new Float64Array(Math.max(n, buf.length * 2));
+  grown.set(buf);
+  return grown;
 }
 
 /** Streaming decimating FIR for a real stream. Output k uses the newest input sample index k * decim + decim - 1. */
@@ -136,6 +140,11 @@ export class DecimatingFir {
   reset(): void {
     this.buf.fill(0);
     this.cnt = 0;
+  }
+
+  /** Sets the decimation phase as if p input samples had already been consumed (the next output is at the end of a group). */
+  setStreamPosition(p: number): void {
+    this.cnt = ((p % this.decim) + this.decim) % this.decim;
   }
 
   /** Filters n input samples into out (which must hold ceil(n / decim) + 1 values). Returns the output count. */
@@ -190,6 +199,11 @@ export class ComplexDecimatingFir {
   reset(): void {
     this.buf.fill(0);
     this.cnt = 0;
+  }
+
+  /** Sets the decimation phase as if p input samples had already been consumed (the next output is at the end of a group). */
+  setStreamPosition(p: number): void {
+    this.cnt = ((p % this.decim) + this.decim) % this.decim;
   }
 
   /** Filters n complex input samples (2n values) into out (2 * (ceil(n / decim) + 1) values). Returns the output count. */

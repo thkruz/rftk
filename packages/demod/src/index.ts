@@ -25,6 +25,7 @@ export {
   DEFAULT_BANDWIDTH_HZ,
   type DemodMode,
   FM_FULL_SCALE_DEVIATION_HZ,
+  MODE_CROSSFADE_S,
   SSB_AUDIO_LOW_HZ,
   SSB_REJECT_GUARD_HZ,
 } from './receiver.js';

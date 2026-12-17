@@ -123,6 +123,33 @@ describe('positive fixtures: the right signal is recovered', () => {
     expect(Math.abs(r.amp(1000) / c.ref.amplitude['1000']! - 1)).toBeLessThan(0.02);
   });
 
+  // Deviation each NFM width carries at 40 dB SINAD (noise free, 1 kHz tone); the numbers are in the README.
+  for (const [name, minSinad] of [
+    ['nfm_dev2k5_bw12k5', 40],
+    ['nfm_dev5k_bw16k', 40],
+    ['nfm_dev5k_bw25k', 40],
+  ] as const) {
+    it(`${name}: SINAD >= ${minSinad} dB and amplitude within 2 percent of the reference`, () => {
+      const c = byName(name);
+      const r = run(c);
+      report(
+        c.name,
+        `SINAD ${r.sinad.toFixed(1)} dB (reference ${c.ref.sinadDb.toFixed(1)}), amp ${r.amp(1000).toFixed(4)} (ref ${c.ref.amplitude['1000']!.toFixed(4)})`,
+      );
+      expect(r.sinad).toBeGreaterThanOrEqual(minSinad);
+      expect(Math.abs(r.amp(1000) / c.ref.amplitude['1000']! - 1)).toBeLessThan(0.02);
+    });
+  }
+
+  it('nfm 5 kHz deviation in the default 12.5 kHz channel is below 40 dB SINAD (documented limit), in the receiver and in the reference', () => {
+    const c = byName('nfm_dev5k_bw12k5');
+    const r = run(c);
+    report(c.name, `SINAD ${r.sinad.toFixed(1)} dB (reference ${c.ref.sinadDb.toFixed(1)})`);
+    expect(r.sinad).toBeGreaterThan(30);
+    expect(r.sinad).toBeLessThan(40);
+    expect(c.ref.sinadDb).toBeLessThan(40);
+  });
+
   it('am 100 percent modulation at a 30 kHz offset: amplitude 1.0 within 3 percent, SINAD >= 40 dB', () => {
     const c = byName('am_tone_1k_100pct');
     const r = run(c);
@@ -161,7 +188,13 @@ describe('waveform agreement with the reference after delay alignment', () => {
     const ref = Float64Array.from(ex.values);
     const ts = r.audio;
     const ratio = c.config.inputRateHz / c.config.audioRateHz;
-    const predicted = c.config.audioRateHz * r.rx.latencyS - (ratio - 1) / ratio;
+    // Absolute receiver delay in audio samples = FIR delays - (ratio - 1) / ratio (the first output uses the last input
+    // sample of its group) + 0.5 discriminator-rate sample (backward difference: the value at n is the frequency at n - 1/2).
+    // The reference is a forward difference at the input rate (0.5 / ratio audio sample earlier), so the fitted lag is the
+    // receiver delay minus the reference delay.
+    const fm = c.config.mode === 'wfm' || c.config.mode === 'nfm';
+    const discHalf = fm ? 0.5 * (c.config.audioRateHz / r.rx.channelRateHz) + 0.5 / ratio : 0;
+    const predicted = c.config.audioRateHz * r.rx.latencyS - (ratio - 1) / ratio + discHalf;
     // A CW tone has an arbitrary phase (the pitch oscillator starts at phase 0 after the filter delay), so its delay is
     // only defined modulo one pitch period: search a full period there, +-1.5 audio samples elsewhere.
     const span = c.config.mode === 'cw' ? 40 : 1.5;
@@ -221,7 +254,7 @@ describe('waveform agreement with the reference after delay alignment', () => {
   };
 
   for (const c of cases.filter((x) => x.ref.excerpt)) {
-    it(`${c.name}: relative rms error <= ${waveTol[c.name]} and the fitted delay matches latencyS within 1.1 audio samples (0.5 for non-FM modes)`, () => {
+    it(`${c.name}: relative rms error <= ${waveTol[c.name]} and the fitted delay matches the predicted delay within 0.1 audio sample (0.5 for AM, SSB)`, () => {
       const agc = ['am', 'usb', 'lsb', 'cw'].includes(c.config.mode);
       const { lag, err, predicted } = alignedError(c, agc);
       report(
@@ -229,9 +262,9 @@ describe('waveform agreement with the reference after delay alignment', () => {
         `waveform rms error ${(100 * err).toFixed(2)} percent, fitted lag ${lag.toFixed(2)} samples, predicted ${predicted.toFixed(2)}`,
       );
       expect(err).toBeLessThanOrEqual(waveTol[c.name]!);
-      // The FM discriminator is a backward difference, the reference a forward one: up to one sample at the discriminator rate.
-      const fmMode = c.config.mode === 'wfm' || c.config.mode === 'nfm';
-      if (c.config.mode !== 'cw') expect(Math.abs(lag - predicted)).toBeLessThan(fmMode ? 1.1 : 0.5);
+      // The prediction includes the discriminator half-sample offsets (see above): FM lags match to the 0.05 sample search grid.
+      if (c.config.mode !== 'cw')
+        expect(Math.abs(lag - predicted)).toBeLessThan(c.config.mode === 'wfm' || c.config.mode === 'nfm' ? 0.1 : 0.5);
     });
   }
 });
