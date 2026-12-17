@@ -1,0 +1,29 @@
+# Numerical tolerances
+
+Every tolerance asserted by `test/stages.test.ts` (closed forms, one stage at a time) and
+`test/regression-v3.test.ts` (whole chain against one unit's measurements, synthetic input), its value, and why.
+Measurements: one RTL-SDR Blog V3, 2026-12-17, antenna connected, uncalibrated.
+
+| Check | Value | Why |
+| ----- | ----- | --- |
+| Output change per gain step (processFloat) | 1e-9 dB | exact by construction; float rounding only |
+| dBm to dBFS and back | 1e-12 dB | float rounding only |
+| Quantisation error variance | 1/12 +- 5e-4 LSB^2 | standard error of the estimate is 1.2e-4 at 4e5 values |
+| Quantisation error mean | +- 3e-3 LSB | standard error 4.6e-4 |
+| Gaussian rail fraction | 5 sigma binomial + 1 % | closed form 2 (1 - Phi(127/127.5/sigma)); 1 % for the test generator |
+| Low-gain rms per branch | 0.48 to 0.50 LSB | closed form 0.490 for sigma 0.323 through the quantiser; measured 0.49 |
+| Low-gain mean per branch | -0.135 to -0.117 LSB | closed form -0.126; measured -0.128 |
+| Frequency offset | 1e-6 Hz | phase-difference estimator on a noise-free tone |
+| Drift bound | 1e-12 ppm | sum of sinusoid amplitudes, exact |
+| Drift rate against integral | 1e-6 ppm | central difference of the closed-form integral |
+| Chunked clock phase | 1e-6 rad at chunk starts, 9e-4 rad inside | linear phase inside a 4096-sample chunk: error <= phi''max T^2 / 8 = 8.8e-4 rad at 1.5 GHz, 250 kS/s (1.4e-5 at 2.4 MS/s) |
+| Limiter against numeric first harmonic | 1e-6 | 20000-point quadrature of the clipped cosine |
+| FIR against measured roll-off, 25 to 90 % Nyquist | 0.3 dB | the measurement carries +-0.3 dB; 63 taps fit well inside it |
+| Spur level | 1e-6 dB | coherent single-frequency correlation, noise-free |
+| Image level | 1e-6 dB | coherent correlation, noise-free |
+| Floor per step, 435 MHz | 1.0 dB | passband ripple in the measured window, quantiser, extrapolated low steps; model built from the same table |
+| rms per branch at 0.9 and 49.6 dB | 10 % | 49.6 dB capture includes unseparated antenna content |
+| Clipping onset (byte rails > 0.1 %) | 32.8 dB +- one step | clip fitted on one station, nominal step sizes; measured steps differ by 0.7 to 3.8 dB |
+| Byte rail fraction at 49.6 dB | 10 % to 45 % (measured 27.8, model 26.9) | depends on the unknown spectrum of the other content |
+| Median envelope at 29.7 dB | 10 % (measured 0.566, model 0.541) | scene fitted to station and total power only |
+| Passband edges at 50, 75, 90 % Nyquist | 1.0 dB | FIR fit 0.3 dB, measurement noise 0.3 dB, estimator on noise input |
