@@ -1,10 +1,10 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "c971566-dirty",
- "generated": "2026-12-17T11:45:29.036Z",
+ "revision": "b7dd179-dirty",
+ "generated": "2026-12-17T12:22:33.716Z",
  "node": "v24.22.1",
- "totalCases": 12089,
+ "totalCases": 12235,
  "problems": [],
  "models": [
   {
@@ -854,7 +854,7 @@
    "id": "INST-RBW-RC",
    "title": "Raised-cosine carrier read through a Gaussian RBW",
    "status": "validated",
-   "method": "quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw)",
+   "method": "closed-form flat top plus roll-off bands (whole-line closed form inside a band, short Gauss-Legendre quadrature near the corner frequencies) of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response; single-point and trace functions share the code (derivations.md#raised-cosine-through-gaussian-rbw)",
    "domain": "roll-off 0 to 1, any RBW; offset up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError), ideal Gaussian RBW and ideal raised-cosine spectrum",
    "approximations": [
     "Ideal Gaussian filter (real analyzers are near-Gaussian)",
@@ -879,10 +879,14 @@
     {
      "id": "far tail",
      "coveredBy": "scaled quadrature, finite result; 1e11 Hz leading-exponent check; offsets past 1e7 sigma (6e13, 1e140 Hz) throw RftkDomainError"
+    },
+    {
+     "id": "trace over many offsets (gaussianRbwRaisedCosineTraceDbm)",
+     "coveredBy": "validation/benchmarks/rc-gaussian-rbw.py TRACE_CASES (mpmath, edges, band interiors, far tails); regression check that every element equals the single-point function; closed-form limits"
     }
    ],
-   "outputs": 9,
-   "cases": 42,
+   "outputs": 21,
+   "cases": 188,
    "failed": 0,
    "uncoveredBranches": []
   }
@@ -6652,14 +6656,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 9.313225746154785e-10,
-   "maxRelError": 4.402412151307603e-15,
-   "meanSignedError": -9.313225746154785e-10,
+   "maxAbsError": 3.4924596548080444e-10,
+   "maxRelError": 1.6509045567403512e-15,
+   "meanSignedError": -3.4924596548080444e-10,
    "worstCase": "FAR-TAIL-8",
    "errorPercentiles": {
-    "p50": 9.313225746154785e-10,
-    "p95": 9.313225746154785e-10,
-    "max": 9.313225746154785e-10
+    "p50": 3.4924596548080444e-10,
+    "p95": 3.4924596548080444e-10,
+    "max": 3.4924596548080444e-10
    },
    "domain": {}
   },
@@ -6677,14 +6681,189 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 236.26171875,
-   "maxRelError": 1.962137591923094e-11,
-   "meanSignedError": -236.26171875,
+   "maxAbsError": 236.265625,
+   "maxRelError": 1.9621700330650995e-11,
+   "meanSignedError": -236.265625,
    "worstCase": "FAR-TAIL-1E11-42",
    "errorPercentiles": {
-    "p50": 236.26171875,
-    "p95": 236.26171875,
-    "max": 236.26171875
+    "p50": 236.265625,
+    "p95": 236.265625,
+    "max": 236.265625
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-A",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 12,
+   "distinctInputs": 12,
+   "passed": 12,
+   "failed": 0,
+   "maxAbsError": 5.684341886080801e-13,
+   "maxRelError": 1.519228600338184e-15,
+   "meanSignedError": -3.937590994003889e-14,
+   "worstCase": "MPMATH-TRACE-A-12",
+   "errorPercentiles": {
+    "p50": 3.907985046680551e-14,
+    "p95": 5.684341886080801e-13,
+    "max": 5.684341886080801e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-B",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 10,
+   "distinctInputs": 10,
+   "passed": 10,
+   "failed": 0,
+   "maxAbsError": 3.637978807091713e-12,
+   "maxRelError": 1.5461969168530474e-15,
+   "meanSignedError": 3.097966327914037e-13,
+   "worstCase": "MPMATH-TRACE-B-22",
+   "errorPercentiles": {
+    "p50": 4.973799150320701e-14,
+    "p95": 3.637978807091713e-12,
+    "max": 3.637978807091713e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-C",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 7,
+   "distinctInputs": 7,
+   "passed": 7,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 2.1432781525170957e-15,
+   "meanSignedError": -8.32350061890403e-14,
+   "worstCase": "MPMATH-TRACE-C-29",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-D",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 4,
+   "distinctInputs": 4,
+   "passed": 4,
+   "failed": 0,
+   "maxAbsError": 4.618527782440651e-14,
+   "maxRelError": 2.124774046970192e-15,
+   "meanSignedError": 6.217248937900877e-15,
+   "worstCase": "MPMATH-TRACE-D-33",
+   "errorPercentiles": {
+    "p50": 4.263256414560601e-14,
+    "p95": 4.618527782440651e-14,
+    "max": 4.618527782440651e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-E far tails",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 4,
+   "distinctInputs": 4,
+   "passed": 4,
+   "failed": 0,
+   "maxAbsError": 3.5762786865234375e-7,
+   "maxRelError": 5.01252589585868e-14,
+   "meanSignedError": 1.0502412806090433e-7,
+   "worstCase": "MPMATH-TRACE-E far tails-37",
+   "errorPercentiles": {
+    "p50": 5.960464477539063e-8,
+    "p95": 3.5762786865234375e-7,
+    "max": 3.5762786865234375e-7
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-F narrow RBW",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 5,
+   "distinctInputs": 5,
+   "passed": 5,
+   "failed": 0,
+   "maxAbsError": 2.2737367544323206e-13,
+   "maxRelError": 2.452561416336899e-15,
+   "meanSignedError": 3.552713678800501e-14,
+   "worstCase": "MPMATH-TRACE-F narrow RBW-41",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-14,
+    "p95": 2.2737367544323206e-13,
+    "max": 2.2737367544323206e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "MPMATH-TRACE-G 36 MHz",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1"
+   ],
+   "total": 8,
+   "distinctInputs": 8,
+   "passed": 8,
+   "failed": 0,
+   "maxAbsError": 3.410605131648481e-13,
+   "maxRelError": 2.271887924129072e-15,
+   "meanSignedError": 6.483702463810914e-14,
+   "worstCase": "MPMATH-TRACE-G 36 MHz-49",
+   "errorPercentiles": {
+    "p50": 2.1316282072803006e-14,
+    "p95": 3.410605131648481e-13,
+    "max": 3.410605131648481e-13
    },
    "domain": {}
   },
@@ -6727,14 +6906,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 5.684341886080801e-13,
-   "maxRelError": 9.060303626901768e-15,
-   "meanSignedError": 5.684341886080801e-13,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
    "worstCase": "NARROW-RBW-ROLLOFF-HALF-17",
    "errorPercentiles": {
-    "p50": 5.684341886080801e-13,
-    "p95": 5.684341886080801e-13,
-    "max": 5.684341886080801e-13
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },
@@ -6752,14 +6931,14 @@
    "distinctInputs": 7,
    "passed": 7,
    "failed": 0,
-   "maxAbsError": 4.831690603168681e-13,
-   "maxRelError": 4.7925783072361254e-15,
-   "meanSignedError": -7.33381609409532e-14,
+   "maxAbsError": 4.973799150320701e-13,
+   "maxRelError": 4.93353649274307e-15,
+   "meanSignedError": -7.562204830589637e-14,
    "worstCase": "QUADRATURE-3",
    "errorPercentiles": {
     "p50": 3.552713678800501e-14,
-    "p95": 4.831690603168681e-13,
-    "max": 4.831690603168681e-13
+    "p95": 4.973799150320701e-13,
+    "max": 4.973799150320701e-13
    },
    "domain": {}
   },
@@ -6827,14 +7006,139 @@
    "distinctInputs": 20,
    "passed": 20,
    "failed": 0,
-   "maxAbsError": 5.4569682106375694e-12,
-   "maxRelError": 2.5330735228343983e-15,
-   "meanSignedError": 6.858513756924367e-13,
+   "maxAbsError": 4.547473508864641e-12,
+   "maxRelError": 2.2164393324800985e-15,
+   "meanSignedError": 5.524469770534779e-13,
    "worstCase": "ROLLOFF-CONTINUITY-30",
    "errorPercentiles": {
     "p50": 3.552713678800501e-15,
-    "p95": 5.4569682106375694e-12,
-    "max": 5.4569682106375694e-12
+    "p95": 4.547473508864641e-12,
+    "max": 4.547473508864641e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "TRACE-NARROW-FLAT-TOP",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc-trace@1"
+   ],
+   "total": 3,
+   "distinctInputs": 3,
+   "passed": 3,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "TRACE-NARROW-FLAT-TOP-140",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "TRACE-NARROW-ROLLOFF-HALF",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc-trace@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "TRACE-NARROW-ROLLOFF-HALF-143",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "TRACE-ROLLOFF-0-RECTANGLE",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "rftk single-point and rectangle functions (regression, not independent) rftk-rbw-rc-trace@1"
+   ],
+   "total": 9,
+   "distinctInputs": 9,
+   "passed": 9,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.2266847549700466e-16,
+   "meanSignedError": -7.894919286223335e-16,
+   "worstCase": "TRACE-ROLLOFF-0-RECTANGLE-137",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "TRACE-VS-SINGLE",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "rftk single-point and rectangle functions (regression, not independent) rftk-rbw-rc-trace@1"
+   ],
+   "total": 80,
+   "distinctInputs": 80,
+   "passed": 80,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "TRACE-VS-SINGLE-51",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "TRACE-WIDE-RBW-CW",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc-trace@1"
+   ],
+   "total": 3,
+   "distinctInputs": 3,
+   "passed": 3,
+   "failed": 0,
+   "maxAbsError": 0.000001073288046882226,
+   "maxRelError": 5.3664402344111296e-8,
+   "meanSignedError": -3.9877694272642355e-7,
+   "worstCase": "TRACE-WIDE-RBW-CW-144",
+   "errorPercentiles": {
+    "p50": 5.37646549503279e-7,
+    "p95": 0.000001073288046882226,
+    "max": 0.000001073288046882226
    },
    "domain": {}
   },
@@ -6852,14 +7156,14 @@
    "distinctInputs": 3,
    "passed": 3,
    "failed": 0,
-   "maxAbsError": 0.0000010732879260899608,
-   "maxRelError": 5.366439630449804e-8,
-   "meanSignedError": -3.987765436382536e-7,
+   "maxAbsError": 0.000001073288046882226,
+   "maxRelError": 5.3664402344111296e-8,
+   "meanSignedError": -3.9877694272642355e-7,
    "worstCase": "WIDE-RBW-CW-18",
    "errorPercentiles": {
-    "p50": 5.376465175288558e-7,
-    "p95": 0.0000010732879260899608,
-    "max": 0.0000010732879260899608
+    "p50": 5.37646549503279e-7,
+    "p95": 0.000001073288046882226,
+    "max": 0.000001073288046882226
    },
    "domain": {}
   },

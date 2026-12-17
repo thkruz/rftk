@@ -6225,7 +6225,7 @@
       ],
       "tolerance": {
         "value": "1e-9",
-        "justification": "16-point Gauss-Legendre panels sized so the Gaussian changes by at most e^4 across a panel; observed agreement with 40-digit mpmath quadrature is below 1e-9 dB (far tail below 1e-9 relative). Truncation of the integrand below e^-80 of its peak."
+        "justification": "Flat top in closed form, roll-off bands by the whole-line closed form inside a band and 10-point Gauss-Legendre panels of at most 2 sigma elsewhere (shared with gaussianRbwRaisedCosineTraceDbm); observed agreement with 40-digit mpmath quadrature is below 1e-9 dB (far tail below 1e-9 relative). Truncation of the integrand below exp(-40) of its value at the support point nearest the offset."
       },
       "gaps": [],
       "deps": [
@@ -6240,6 +6240,104 @@
       "limitations": [
         "Ideal Gaussian filter; real near-Gaussian RBW shapes differ slightly.",
         "The carrier is assumed to have the ideal RC spectrum (no spectral regrowth, no pilot or PLHEADER structure)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "gaussianRbwRaisedCosineTraceDbm",
+      "kind": "export",
+      "export": "gaussianRbwRaisedCosineTraceDbm",
+      "module": "src/instruments/spectrum-analyzer.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Readings of a raised-cosine carrier through a Gaussian RBW at many offsets (a display trace)",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), RBW defined at the 3 dB points; raised-cosine spectrum per ETSI EN 302 307-1 V1.4.1 clause 5.6 (see raisedCosineSpectrum)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 2 p. 19 (RBW filter); derivation docs/validation/derivations.md#raised-cosine-through-gaussian-rbw",
+        "equation": null,
+        "sourceException": "The reading of a shaped carrier is the convolution of its power spectral density with the filter power response; it is not printed as a closed form and is derived in-repo.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#raised-cosine-through-gaussian-rbw",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw-trace.test.ts",
+          "testName": "[numerical] matches the mpmath bin-by-bin quadrature (1e-9 dB, 1e-9 relative below -1e3 dB)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/rc-gaussian-rbw.py TRACE_CASES (mpmath 40 digits bin-by-bin quadrature of RC times the Gaussian; imports no rftk code)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineTraceDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw-trace.test.ts",
+          "testName": "[regression] every element equals the single-point function at the same offset (array and start/step forms)",
+          "class": "regression",
+          "origin": "Compares with gaussianRbwRaisedCosineReadingDbm (rftk, same core code): a regression check, not independent evidence.",
+          "independent": false,
+          "describe": [
+            "gaussianRbwRaisedCosineTraceDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw-trace.test.ts",
+          "testName": "[regression] roll-off 0 equals the flat rectangle of width Rs read through the same filter",
+          "class": "regression",
+          "origin": "Definition: RC at roll-off 0 is the rectangle of width Rs; compared with gaussianRbwSignalReadingDbm (rftk): a regression check, not independent evidence.",
+          "independent": false,
+          "describe": [
+            "gaussianRbwRaisedCosineTraceDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw-trace.test.ts",
+          "testName": "[analytical] an RBW far below the carrier reads P ENBW / Rs across the flat top and P RC(f) ENBW / Rs at the half-power corner",
+          "class": "analytical",
+          "origin": "Closed form: narrow filter sees the constant density over its noise bandwidth sqrt(pi/(4 ln2)) RBW (docs/validation/derivations.md#gaussian-rbw-enbw-factor)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineTraceDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw-trace.test.ts",
+          "testName": "[analytical] an RBW far above the carrier reads the CW value P exp(-4 ln2 offset^2 / rbw^2)",
+          "class": "analytical",
+          "origin": "Closed form: a filter much wider than the carrier sees a line (docs/validation/derivations.md#raised-cosine-through-gaussian-rbw)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineTraceDbm"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9",
+        "justification": "Flat top in closed form (normal-interval probability, scaled erfcx beyond 20 sigma); roll-off bands by the whole-line closed form inside a band and 10-point Gauss-Legendre panels of at most 2 sigma elsewhere, truncated where the Gaussian is below exp(-40) of its value at the nearest support point. Observed agreement with 40-digit mpmath quadrature: below 3e-10 dB over 60 seeded random carriers and 1e-9 relative (or 1e-9 dB) on the named trace cases, including far tails."
+      },
+      "gaps": [],
+      "deps": [
+        "gaussianRbwRaisedCosineReadingDbm",
+        "raisedCosineSpectrum"
+      ],
+      "auditRows": [
+        "SA-RBW-RC-02"
+      ],
+      "mathematicalDomain": "signalPowerDbm finite, symbolRateHz > 0, rollOff in [0, 1], rbwHz > 0, offsets finite and up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError); give offsetsHz or startOffsetHz + stepHz + count (1 to 2^27 bins); ideal Gaussian filter and ideal Nyquist raised-cosine power spectrum.",
+      "testedDomain": "Roll-offs 0 to 1, RBW from 1e-4 Rs to 4 Rs, offsets from 0 to 1e5 sigma beyond the edge on the named cases, seeded random cases against mpmath; empty offset list; invalid carrier, count, step and offset inputs.",
+      "limitations": [
+        "Ideal Gaussian filter; real near-Gaussian RBW shapes differ slightly.",
+        "The carrier is assumed to have the ideal RC spectrum (no spectral regrowth, no pilot or PLHEADER structure).",
+        "One bin beyond 1e7 sigma from the carrier edge makes the whole call throw, as the single-point function does; callers clamp offsets first."
       ],
       "defects": []
     },

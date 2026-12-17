@@ -36,3 +36,16 @@ export function normalIntervalProbability(lo: number, hi: number): number {
   if (hi < 0) return normalUpperTail(-hi) - normalUpperTail(-lo);
   return 1 - normalUpperTail(hi) - normalUpperTail(-lo);
 }
+
+/**
+ * Scaled complementary error function erfcx(x) = exp(x^2) erfc(x) for x >= 5, from the continued fraction
+ * erfcx(x) = 1 / (sqrt(pi) (x + (1/2)/(x + 1/(x + (3/2)/(x + ...))))) (60 terms, converged to double precision for
+ * x >= 5). It does not underflow where erfc does, so far-tail Gaussian integrals stay representable. Smaller x throws.
+ */
+export function erfcxLargeArgument(x: number): number {
+  if (!(x >= 5)) throw new RftkDomainError(`erfcxLargeArgument needs x >= 5, got ${x}`);
+  if (x === Number.POSITIVE_INFINITY) return 0;
+  let t = x;
+  for (let k = 60; k >= 1; k -= 1) t = x + k / 2 / t;
+  return 1 / (Math.sqrt(Math.PI) * t);
+}

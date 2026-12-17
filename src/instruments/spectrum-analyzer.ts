@@ -13,7 +13,7 @@
  */
 import { BOLTZMANN_J_PER_K, REFERENCE_TEMPERATURE_K } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
-import { normalIntervalProbability } from './special';
+import { erfcxLargeArgument, normalIntervalProbability } from './special';
 
 /** Euler-Mascheroni constant (Abramowitz and Stegun 6.1.3). */
 const EULER_GAMMA = 0.577_215_664_901_532_9;
@@ -192,8 +192,8 @@ export function gaussianRbwSignalReadingDbm(params: {
   return signalPowerDbm + 10 * Math.log10((fraction * enbwHz) / occupiedBandwidthHz);
 }
 
-/** Points per Gauss-Legendre panel used by gaussianRbwRaisedCosineReadingDbm. */
-const GAUSS_LEGENDRE_ORDER = 16;
+/** Points of the Gauss-Legendre rule used on each quadrature panel of the raised-cosine reading. */
+const GAUSS_LEGENDRE_ORDER = 10;
 
 /**
  * Nodes and weights of the n-point Gauss-Legendre rule on [-1, 1], found by Newton iteration on the Legendre
@@ -227,13 +227,135 @@ function gaussLegendreRule(n: number): { nodes: number[]; weights: number[] } {
 const GAUSS_LEGENDRE = gaussLegendreRule(GAUSS_LEGENDRE_ORDER);
 
 /**
- * Largest distance beyond the carrier's outer edge, in Gaussian standard deviations, that
- * gaussianRbwRaisedCosineReadingDbm evaluates. Past it the reading is below -1e13 dB, and the support points can no
- * longer be told apart in double precision across the panel width (tail width 80 sigma / z against an ulp of o).
+ * Largest distance beyond the carrier's outer edge, in Gaussian standard deviations, that the raised-cosine reading
+ * evaluates. Past it the reading is below -1e13 dB, and the support points can no longer be told apart in double
+ * precision across the integration window.
  */
 const MAX_OFFSET_BEYOND_EDGE_SIGMAS = 1e7;
-/** Most Gauss-Legendre panels for one band, so an extreme symbol-rate-to-RBW ratio throws instead of running for hours. */
-const MAX_PANELS = 20_000_000;
+/** The integrand is dropped where the Gaussian, relative to its value at the support point nearest the offset, is below exp(-40). */
+const WINDOW_EXPONENT = 80;
+/** Beyond this many sigma from the carrier edge the flat-top term switches to the scaled form erfcx, which cannot overflow. */
+const SCALED_FLAT_TOP_SIGMAS = 20;
+/** Panels are no wider than this many sigma (10-point Gauss-Legendre error below 1e-15 relative at 2 sigma). */
+const MAX_PANEL_SIGMAS = 2;
+
+interface RaisedCosineRbwContext {
+  signalPowerDbm: number;
+  symbolRateHz: number;
+  rollOff: number;
+  sigmaHz: number;
+  innerHz: number;
+  outerHz: number;
+  /** Roll-off width rollOff Rs, Hz. */
+  widthHz: number;
+  /** Angular wavenumber of the roll-off cosine, pi / width, rad/Hz. */
+  k: number;
+  /** exp(-k^2 sigma^2 / 2): the Gaussian-filtered amplitude of the roll-off cosine. */
+  cosineGain: number;
+}
+
+function raisedCosineRbwContext(params: {
+  signalPowerDbm: number;
+  symbolRateHz: number;
+  rollOff: number;
+  rbwHz: number;
+}): RaisedCosineRbwContext {
+  const { signalPowerDbm, symbolRateHz, rollOff, rbwHz } = params;
+  requireFinite('signalPowerDbm', signalPowerDbm);
+  requirePositive('symbolRateHz', symbolRateHz, 'Hz');
+  requireRange('rollOff', rollOff, 0, 1, '');
+  requirePositive('rbwHz', rbwHz, 'Hz');
+  const sigmaHz = rbwHz / (2 * Math.sqrt(2 * Math.LN2));
+  const widthHz = rollOff * symbolRateHz;
+  const k = widthHz > 0 ? Math.PI / widthHz : 0;
+  return {
+    signalPowerDbm,
+    symbolRateHz,
+    rollOff,
+    sigmaHz,
+    innerHz: ((1 - rollOff) * symbolRateHz) / 2,
+    outerHz: ((1 + rollOff) * symbolRateHz) / 2,
+    widthHz,
+    k,
+    cosineGain: Math.exp(-0.5 * k * k * sigmaHz * sigmaHz),
+  };
+}
+
+/**
+ * Scaled integral over the upper roll-off band [inner, outer] of RC(f) exp(-((f - centre)^2 - nearest^2) / (2 sigma^2)),
+ * RC = sin^2(k (outer - f) / 2) (equal to (1 + cos(k (f - inner))) / 2, but exact at the outer edge where RC -> 0).
+ * Only the window [centre - reach, centre + reach] matters. A window wholly inside the band uses the whole-line closed
+ * form sigma sqrt(2 pi) (1 + exp(-k^2 sigma^2 / 2) cos(k (centre - inner))) / 2; otherwise composite 10-point
+ * Gauss-Legendre over the window clipped to the band.
+ */
+function rollOffBandIntegral(c: RaisedCosineRbwContext, centre: number, nearestHz: number, reachHz: number, panelHz: number): number {
+  const { sigmaHz, innerHz, outerHz, k } = c;
+  const lo = Math.max(innerHz, centre - reachHz);
+  const hi = Math.min(outerHz, centre + reachHz);
+  if (!(hi > lo)) return 0;
+  if (centre - reachHz >= innerHz && centre + reachHz <= outerHz) {
+    return 0.5 * sigmaHz * Math.sqrt(2 * Math.PI) * (1 + c.cosineGain * Math.cos(k * (centre - innerHz)));
+  }
+  const exponentScale = 1 / (2 * sigmaHz * sigmaHz);
+  const panels = Math.max(1, Math.ceil((hi - lo) / panelHz));
+  const panelWidth = (hi - lo) / panels;
+  const halfWidth = panelWidth / 2;
+  let sum = 0;
+  for (let p = 0; p < panels; p += 1) {
+    const mid = lo + (p + 0.5) * panelWidth;
+    let panelSum = 0;
+    for (let q = 0; q < GAUSS_LEGENDRE_ORDER; q += 1) {
+      const f = mid + halfWidth * (GAUSS_LEGENDRE.nodes[q] as number);
+      const d = Math.abs(f - centre);
+      const s = Math.sin(0.5 * k * (outerHz - f));
+      panelSum += (GAUSS_LEGENDRE.weights[q] as number) * s * s * Math.exp(-exponentScale * ((d - nearestHz) * (d + nearestHz)));
+    }
+    sum += panelSum * halfWidth;
+  }
+  return sum;
+}
+
+/** Reading, dBm, of the raised-cosine carrier at one offset; the shared core of the single-point and trace functions. */
+function raisedCosineRbwReadingDbm(c: RaisedCosineRbwContext, offsetHz: number): number {
+  const { sigmaHz, innerHz, outerHz } = c;
+  const o = Math.abs(offsetHz); // RC is even, so fold to a non-negative offset
+  const nearestHz = Math.max(0, o - outerHz);
+  const zNearest = nearestHz / sigmaHz;
+  if (zNearest > MAX_OFFSET_BEYOND_EDGE_SIGMAS)
+    throw new RftkDomainError(
+      `offsetHz = ${offsetHz} Hz is ${zNearest.toExponential(2)} sigma beyond the carrier edge, more than ${MAX_OFFSET_BEYOND_EDGE_SIGMAS} sigma (rbwHz = ${(sigmaHz * 2 * Math.sqrt(2 * Math.LN2)).toPrecision(6)} Hz)`,
+    );
+  // Distance beyond the nearest support point after which the Gaussian, relative to its value there, is below exp(-40);
+  // the cancellation-free form of sigma (sqrt(z^2 + 80) - z).
+  const tailHz = (WINDOW_EXPONENT * sigmaHz) / (Math.sqrt(zNearest * zNearest + WINDOW_EXPONENT) + zNearest);
+  const reachHz = nearestHz + tailHz;
+  const panelHz = Math.min(MAX_PANEL_SIGMAS * sigmaHz, tailHz / 6);
+  const sqrt2Pi = Math.sqrt(2 * Math.PI);
+  const scale = 0.5 * zNearest * zNearest; // the Gaussian is multiplied by exp(scale) throughout
+
+  // Flat top: sigma sqrt(2 pi) times the probability that a normal centred on the offset lies in [-inner, inner].
+  let flat: number;
+  if (o + reachHz <= innerHz) {
+    flat = sigmaHz * sqrt2Pi; // the Gaussian's whole window lies inside the flat top
+  } else if (zNearest <= SCALED_FLAT_TOP_SIGMAS) {
+    flat = sigmaHz * sqrt2Pi * normalIntervalProbability((-innerHz - o) / sigmaHz, (innerHz - o) / sigmaHz) * Math.exp(scale);
+  } else {
+    // Both support ends lie on the same side of the offset: difference of two scaled upper tails.
+    const root2Sigma = Math.SQRT2 * sigmaHz;
+    const d1 = o - innerHz;
+    const d2 = o + innerHz;
+    const t1 = erfcxLargeArgument(d1 / root2Sigma) * Math.exp(-((d1 - nearestHz) * (d1 + nearestHz)) / (2 * sigmaHz * sigmaHz));
+    const t2 = erfcxLargeArgument(d2 / root2Sigma) * Math.exp(-((d2 - nearestHz) * (d2 + nearestHz)) / (2 * sigmaHz * sigmaHz));
+    flat = sigmaHz * Math.sqrt(Math.PI / 2) * (t1 - t2);
+  }
+
+  let weighted = flat;
+  if (c.widthHz > 0) {
+    weighted += rollOffBandIntegral(c, o, nearestHz, reachHz, panelHz);
+    weighted += rollOffBandIntegral(c, -o, nearestHz, reachHz, panelHz);
+  }
+  return c.signalPowerDbm + 10 * Math.log10(weighted / c.symbolRateHz) - DB_PER_NEPER_POWER * scale;
+}
 
 /**
  * Power, dBm, that a Gaussian RBW filter (peak-normalised, -3 dB width = rbwHz) reads at offsetHz from the centre
@@ -243,14 +365,16 @@ const MAX_PANELS = 20_000_000;
  * (raisedCosineSpectrum) and the integral of RC over f is Rs (the Nyquist sum is 1), so S integrates to P. The
  * reading is the filter-weighted power
  *   P_read = integral S(f) exp(-4 ln2 (f - offset)^2 / rbw^2) df.
- * The integral is evaluated by composite 16-point Gauss-Legendre quadrature over the flat top and the two
- * roll-off bands separately (RC has continuous value but a kink in slope at the corner frequencies), with panels
- * sized so the Gaussian falls by at most e^4 across a panel (and no wider than its standard deviation
- * sigma = rbw / (2 sqrt(2 ln 2))). Only the part of the support where the Gaussian, relative to its value at the
- * support point nearest the offset, is above exp(-80) is integrated, and the Gaussian is scaled by that nearest-point
- * value, so a far-off offset returns a very negative but finite dB value instead of underflowing to -Infinity.
- * Domain limit: an offset more than 1e7 sigma beyond the carrier's outer edge (a reading below -1e13 dB), or a
- * symbol-rate-to-RBW ratio needing over 2e7 panels, throws RftkDomainError (double precision cannot resolve the tail there).
+ * Method. The flat top is a closed form, sigma sqrt(2 pi) times a normal-interval probability (sigma = rbw /
+ * (2 sqrt(2 ln 2))). Each roll-off band, RC = sin^2(pi (outer - f) / (2 rollOff Rs)), is integrated against the
+ * Gaussian only over the window where the Gaussian, relative to its value at the support point nearest the offset,
+ * exceeds exp(-40); where that window lies wholly inside a band the integral is the closed form
+ * sigma sqrt(2 pi) (1 + exp(-k^2 sigma^2 / 2) cos(k (offset - inner))) / 2 (k = pi / (rollOff Rs)), and elsewhere it is
+ * composite 10-point Gauss-Legendre over panels no wider than 2 sigma. The Gaussian is scaled by its value at the
+ * nearest support point, so a far-off offset returns a very negative but finite dB value instead of underflowing to
+ * -Infinity. gaussianRbwRaisedCosineTraceDbm runs the same code over many offsets.
+ * Domain limit: an offset more than 1e7 sigma beyond the carrier's outer edge (a reading below -1e13 dB) throws
+ * RftkDomainError (double precision cannot resolve the tail there).
  *
  * Limits: roll-off 0 equals gaussianRbwSignalReadingDbm with a flat bandwidth of symbolRateHz; an RBW much
  * narrower than the carrier reads the flat-top level P ENBW / Rs at the centre (ENBW = 1.0645 rbw); an RBW much
@@ -265,64 +389,61 @@ export function gaussianRbwRaisedCosineReadingDbm(params: {
   rbwHz: number;
   offsetHz?: number;
 }): number {
-  const { signalPowerDbm, symbolRateHz, rollOff, rbwHz } = params;
   const offsetHz = params.offsetHz ?? 0;
-  requireFinite('signalPowerDbm', signalPowerDbm);
-  requirePositive('symbolRateHz', symbolRateHz, 'Hz');
-  requireRange('rollOff', rollOff, 0, 1, '');
-  requirePositive('rbwHz', rbwHz, 'Hz');
+  const context = raisedCosineRbwContext(params);
   requireFinite('offsetHz', offsetHz);
+  return raisedCosineRbwReadingDbm(context, offsetHz);
+}
 
-  const sigmaHz = rbwHz / (2 * Math.sqrt(2 * Math.LN2));
-  const innerHz = ((1 - rollOff) * symbolRateHz) / 2;
-  const outerHz = ((1 + rollOff) * symbolRateHz) / 2;
-  const o = Math.abs(offsetHz); // RC is even, so fold to a non-negative offset
-  const nearestHz = Math.max(0, o - outerHz);
-  // Distance beyond the nearest support point after which exp(-(x^2 + 2 z sigma x) / (2 sigma^2)) < exp(-80), z = nearest / sigma.
-  const zNearest = nearestHz / sigmaHz;
-  if (zNearest > MAX_OFFSET_BEYOND_EDGE_SIGMAS)
-    throw new RftkDomainError(
-      `offsetHz = ${offsetHz} Hz is ${zNearest.toExponential(2)} sigma beyond the carrier edge, more than ${MAX_OFFSET_BEYOND_EDGE_SIGMAS} sigma (rbwHz = ${rbwHz} Hz)`,
-    );
-  // Cancellation-free form of sigma (sqrt(z^2 + 160) - z).
-  const tailHz = (160 * sigmaHz) / (Math.sqrt(zNearest * zNearest + 160) + zNearest);
-  const reachHz = nearestHz + tailHz;
-  const panelHz = Math.min(sigmaHz, tailHz / 20);
-  const exponentScale = 1 / (2 * sigmaHz * sigmaHz);
-  const rollOffWidthHz = rollOff * symbolRateHz;
+/** Most bins one gaussianRbwRaisedCosineTraceDbm call accepts (a 64-bit array of this size is 1 GB). */
+const MAX_TRACE_BINS = 1 << 27;
 
-  const rc = (f: number): number => (f <= innerHz ? 1 : 0.5 * (1 + Math.cos((Math.PI / rollOffWidthHz) * (f - innerHz))));
-  // Integral over [lo, hi] of weight(f) exp(-exponentScale ((f - o)^2 - nearest^2)) df.
-  const integrate = (loIn: number, hiIn: number, weight: (f: number) => number): number => {
-    const lo = Math.max(loIn, o - reachHz);
-    const hi = Math.min(hiIn, o + reachHz);
-    if (!(hi > lo)) return 0;
-    const panels = Math.max(1, Math.ceil((hi - lo) / panelHz));
-    if (!Number.isFinite(panels) || panels > MAX_PANELS)
-      throw new RftkDomainError(
-        `symbolRateHz = ${symbolRateHz} Hz over rbwHz = ${rbwHz} Hz needs more than ${MAX_PANELS} quadrature panels`,
-      );
-    const panelWidth = (hi - lo) / panels;
-    let sum = 0;
-    for (let p = 0; p < panels; p += 1) {
-      const centre = lo + (p + 0.5) * panelWidth;
-      const halfWidth = panelWidth / 2;
-      for (let q = 0; q < GAUSS_LEGENDRE_ORDER; q += 1) {
-        const f = centre + halfWidth * (GAUSS_LEGENDRE.nodes[q] as number);
-        const d = f - o;
-        sum +=
-          (GAUSS_LEGENDRE.weights[q] as number) *
-          halfWidth *
-          weight(f) *
-          Math.exp(-exponentScale * ((Math.abs(d) - nearestHz) * (Math.abs(d) + nearestHz)));
-      }
+/**
+ * Readings, dBm, of a raised-cosine carrier through a Gaussian RBW at many offsets: element i equals
+ * gaussianRbwRaisedCosineReadingDbm at offsetsHz[i] (or startOffsetHz + i stepHz) to better than 1e-9 dB, computed
+ * by the same code with the carrier constants set up once, so a display trace of thousands of bins costs about a
+ * millisecond (bins well inside the flat top or inside a roll-off band cost O(1); only bins within about 9 sigma of a
+ * corner frequency run the short Gauss-Legendre quadrature). Give either offsetsHz or startOffsetHz, stepHz and count
+ * (count a positive integer, stepHz finite and may be negative or zero), not both. Offsets are from the carrier centre,
+ * Hz. A bin more than 1e7 sigma beyond the carrier edge throws RftkDomainError, as the single-point function does.
+ */
+export function gaussianRbwRaisedCosineTraceDbm(
+  params: {
+    signalPowerDbm: number;
+    symbolRateHz: number;
+    rollOff: number;
+    rbwHz: number;
+  } & (
+    | { offsetsHz: ArrayLike<number>; startOffsetHz?: undefined; stepHz?: undefined; count?: undefined }
+    | { startOffsetHz: number; stepHz: number; count: number; offsetsHz?: undefined }
+  ),
+): Float64Array {
+  const context = raisedCosineRbwContext(params);
+  if (params.offsetsHz !== undefined) {
+    if (params.startOffsetHz !== undefined || params.stepHz !== undefined || params.count !== undefined)
+      throw new RftkDomainError('give offsetsHz or startOffsetHz, stepHz and count, not both');
+    const { offsetsHz } = params;
+    const out = new Float64Array(offsetsHz.length);
+    for (let i = 0; i < offsetsHz.length; i += 1) {
+      const offsetHz = offsetsHz[i] as number;
+      requireFinite('offsetsHz[]', offsetHz);
+      out[i] = raisedCosineRbwReadingDbm(context, offsetHz);
     }
-    return sum;
-  };
-
-  // Flat top [-inner, inner], then the two roll-off bands (RC is even, so the weight uses |f|).
-  const positiveHalf = integrate(-innerHz, innerHz, () => 1) + (rollOff > 0 ? integrate(innerHz, outerHz, rc) : 0);
-  const mirrorHalf = rollOff > 0 ? integrate(-outerHz, -innerHz, (f) => rc(-f)) : 0;
-  const weighted = positiveHalf + mirrorHalf;
-  return signalPowerDbm + 10 * Math.log10(weighted / symbolRateHz) - DB_PER_NEPER_POWER * exponentScale * nearestHz * nearestHz;
+    return out;
+  }
+  const { startOffsetHz, stepHz, count } = params;
+  if (startOffsetHz === undefined || stepHz === undefined || count === undefined)
+    throw new RftkDomainError('give offsetsHz or all of startOffsetHz, stepHz and count');
+  requireFinite('startOffsetHz', startOffsetHz);
+  requireFinite('stepHz', stepHz);
+  requireFinite('count', count);
+  if (!Number.isInteger(count) || count < 1 || count > MAX_TRACE_BINS)
+    throw new RftkDomainError(`count must be an integer from 1 to ${MAX_TRACE_BINS}, got ${count}`);
+  const out = new Float64Array(count);
+  for (let i = 0; i < count; i += 1) {
+    const offsetHz = startOffsetHz + i * stepHz;
+    requireFinite('startOffsetHz + i stepHz', offsetHz);
+    out[i] = raisedCosineRbwReadingDbm(context, offsetHz);
+  }
+  return out;
 }

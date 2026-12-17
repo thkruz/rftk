@@ -722,7 +722,7 @@
       "id": "INST-RBW-RC",
       "title": "Raised-cosine carrier read through a Gaussian RBW",
       "status": "validated",
-      "method": "quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw)",
+      "method": "closed-form flat top plus roll-off bands (whole-line closed form inside a band, short Gauss-Legendre quadrature near the corner frequencies) of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response; single-point and trace functions share the code (derivations.md#raised-cosine-through-gaussian-rbw)",
       "domain": "roll-off 0 to 1, any RBW; offset up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError), ideal Gaussian RBW and ideal raised-cosine spectrum",
       "approximations": [
         "Ideal Gaussian filter (real analyzers are near-Gaussian)",
@@ -747,6 +747,10 @@
         {
           "id": "far tail",
           "coveredBy": "scaled quadrature, finite result; 1e11 Hz leading-exponent check; offsets past 1e7 sigma (6e13, 1e140 Hz) throw RftkDomainError"
+        },
+        {
+          "id": "trace over many offsets (gaussianRbwRaisedCosineTraceDbm)",
+          "coveredBy": "validation/benchmarks/rc-gaussian-rbw.py TRACE_CASES (mpmath, edges, band interiors, far tails); regression check that every element equals the single-point function; closed-form limits"
         }
       ]
     }

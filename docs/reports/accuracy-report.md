@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision c971566-dirty, 2026-12-17T11:45:29.036Z, Node v24.22.1. 12089 recorded checks.
+Version 0.0.0-development, revision b7dd179-dirty, 2026-12-17T12:22:33.716Z, Node v24.22.1. 12235 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -40,7 +40,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | LINK-AVAIL-P618 | validated | ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p | 1 | 60 | 0 | none | none |
 | LINK-LOSSY-LINE-ABCD | validated | Telegrapher's solution, chain matrix [[cosh gl, Z0 sinh gl], [sinh gl / Z0, cosh gl]]; derived in derivations.md#lossy-line-abcd and checked against Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3 (input impedance of a lossy line) | 127 | 127 | 0 | none | Complex characteristic impedance; Frequency dependence of alpha and beta |
 | PROP-TDOA-FDOA-RELAYED | validated | In-repo derivation (derivations.md#relayed-tdoa-fdoa): path L = |p_e - p_k| + |p_k - p_s|, TDOA = (L1 - L2) / c, FDOA = -(1/c)[f_up (dU1/dt - dU2/dt) + f_dn (dD1/dt - dD2/dt)] with U the uplink leg, D the downlink leg, f_up and f_dn the uplink and downlink carrier frequencies (a transponder translates the carrier) | 155 | 155 | 0 | none | Unequal relay frequency translation offsets; Earth blockage of a leg |
-| INST-RBW-RC | validated | quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw) | 9 | 42 | 0 | none | non-Nyquist or regrown spectra |
+| INST-RBW-RC | validated | closed-form flat top plus roll-off bands (whole-line closed form inside a band, short Gauss-Legendre quadrature near the corner frequencies) of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response; single-point and trace functions share the code (derivations.md#raised-cosine-through-gaussian-rbw) | 21 | 188 | 0 | none | non-Nyquist or regrown spectra |
 
 ## Outputs
 
@@ -276,14 +276,26 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | FUND-MISMATCH | gamma | public | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | FUND-MISMATCH | reflectedFraction | public | 1 | 1 | 1 | 1 | 0 | 6.94e-18 | 1.73e-16 | 6.94e-18 | 6.94e-18 | independent-benchmark |  |
 | FUND-MISMATCH | vswr | public | 1 | 1 | 1 | 1 | 0 | 2.22e-16 | 1.48e-16 | -2.22e-16 | 2.22e-16 | independent-benchmark |  |
-| INST-RBW-RC | FAR-TAIL | public | dBm | 1 | 1 | 1 | 0 | 9.31e-10 | 4.40e-15 | -9.31e-10 | 9.31e-10 | independent-benchmark |  |
+| INST-RBW-RC | FAR-TAIL | public | dBm | 1 | 1 | 1 | 0 | 3.49e-10 | 1.65e-15 | -3.49e-10 | 3.49e-10 | independent-benchmark |  |
 | INST-RBW-RC | FAR-TAIL-1E11 | public | dBm | 1 | 1 | 1 | 0 | 2.36e+2 | 1.96e-11 | -2.36e+2 | 2.36e+2 | analytical-limit |  |
+| INST-RBW-RC | MPMATH-TRACE-A | public | dBm | 12 | 12 | 12 | 0 | 5.68e-13 | 1.52e-15 | -3.94e-14 | 5.68e-13 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-B | public | dBm | 10 | 10 | 10 | 0 | 3.64e-12 | 1.55e-15 | 3.10e-13 | 3.64e-12 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-C | public | dBm | 7 | 7 | 7 | 0 | 9.09e-13 | 2.14e-15 | -8.32e-14 | 9.09e-13 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-D | public | dBm | 4 | 4 | 4 | 0 | 4.62e-14 | 2.12e-15 | 6.22e-15 | 4.62e-14 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-E far tails | public | dBm | 4 | 4 | 4 | 0 | 3.58e-7 | 5.01e-14 | 1.05e-7 | 3.58e-7 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-F narrow RBW | public | dBm | 5 | 5 | 5 | 0 | 2.27e-13 | 2.45e-15 | 3.55e-14 | 2.27e-13 | independent-benchmark |  |
+| INST-RBW-RC | MPMATH-TRACE-G 36 MHz | public | dBm | 8 | 8 | 8 | 0 | 3.41e-13 | 2.27e-15 | 6.48e-14 | 3.41e-13 | independent-benchmark |  |
 | INST-RBW-RC | NARROW-RBW-CENTRE | public | dBm | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
-| INST-RBW-RC | NARROW-RBW-ROLLOFF-HALF | public | dBm | 1 | 1 | 1 | 0 | 5.68e-13 | 9.06e-15 | 5.68e-13 | 5.68e-13 | analytical-limit |  |
-| INST-RBW-RC | QUADRATURE | public | dBm | 7 | 7 | 7 | 0 | 4.83e-13 | 4.79e-15 | -7.33e-14 | 4.83e-13 | independent-benchmark |  |
+| INST-RBW-RC | NARROW-RBW-ROLLOFF-HALF | public | dBm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| INST-RBW-RC | QUADRATURE | public | dBm | 7 | 7 | 7 | 0 | 4.97e-13 | 4.93e-15 | -7.56e-14 | 4.97e-13 | independent-benchmark |  |
 | INST-RBW-RC | ROLLOFF-0-RECTANGLE | public | dBm | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
 | INST-RBW-RC | ROLLOFF-1-NARROW-RBW | public | dBm | 1 | 1 | 1 | 0 | 1.93e-8 | 3.24e-10 | -1.93e-8 | 1.93e-8 | analytical-limit |  |
-| INST-RBW-RC | ROLLOFF-CONTINUITY | public | dBm | 20 | 20 | 20 | 0 | 5.46e-12 | 2.53e-15 | 6.86e-13 | 5.46e-12 | physical-property |  |
+| INST-RBW-RC | ROLLOFF-CONTINUITY | public | dBm | 20 | 20 | 20 | 0 | 4.55e-12 | 2.22e-15 | 5.52e-13 | 4.55e-12 | physical-property |  |
+| INST-RBW-RC | TRACE-NARROW-FLAT-TOP | public | dBm | 3 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| INST-RBW-RC | TRACE-NARROW-ROLLOFF-HALF | public | dBm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| INST-RBW-RC | TRACE-ROLLOFF-0-RECTANGLE | public | dBm | 9 | 9 | 9 | 0 | 3.55e-15 | 1.23e-16 | -7.89e-16 | 3.55e-15 | cross-edition-regression |  |
+| INST-RBW-RC | TRACE-VS-SINGLE | public | dBm | 80 | 80 | 80 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| INST-RBW-RC | TRACE-WIDE-RBW-CW | public | dBm | 3 | 3 | 3 | 0 | 1.07e-6 | 5.37e-8 | -3.99e-7 | 1.07e-6 | analytical-limit |  |
 | INST-RBW-RC | WIDE-RBW-CW | public | dBm | 3 | 3 | 3 | 0 | 1.07e-6 | 5.37e-8 | -3.99e-7 | 1.07e-6 | analytical-limit |  |
 | LINK-AVAIL-P618 | p | private | % | 60 | 60 | 60 | 0 | 6.22e-15 | 1.65e-14 | 8.89e-17 | 4.66e-15 | published-vector | documented model domain: margin between A(5 %) and A(0.001 %) |
 | LINK-COMBINE | CNI | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
@@ -697,6 +709,9 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 - rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1
 - validation/benchmarks/rc-gaussian-rbw.py (mpmath, 40 digits) rftk-rbw-rc@1
 - closed-form limit written in test rftk-rbw-rc@1
+- validation/benchmarks/rc-gaussian-rbw.py trace cases (mpmath, 40 digits) rftk-rbw-rc-trace@1
+- closed-form limit written in test rftk-rbw-rc-trace@1
+- rftk single-point and rectangle functions (regression, not independent) rftk-rbw-rc-trace@1
 - itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0
 - Steer, Microwave and RF Design II: Transmission Lines section 2.5.3
 - itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1

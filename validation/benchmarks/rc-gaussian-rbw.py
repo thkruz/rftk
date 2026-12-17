@@ -48,3 +48,18 @@ CASES = [
 ]
 for name, p, rs, a, rbw, off in CASES:
     print(f"{name}: {mp.nstr(reading_dbm(p, rs, a, rbw, off), 15)}")
+
+# Trace cases for gaussianRbwRaisedCosineTraceDbm: one carrier and RBW, many offsets (edges, band interiors, far tails).
+# Same definition as above, evaluated bin by bin at 40 digits; no rftk code.
+TRACE_CASES = [
+    ("trace A", -20, 1e6, 0.35, 1e5, [0, 1e5, 3e5, 3.25e5, 4e5, 5e5, 6.75e5, 7e5, 8e5, 1e6, -4e5, 1.5e6]),
+    ("trace B", -20, 1e6, 0.2, 2e4, [0, 3.9e5, 4e5, 4.1e5, 5e5, 5.9e5, 6e5, 6.1e5, 7e5, -1e6]),
+    ("trace C", -20, 1e6, 1.0, 5e4, [0, 1e5, 5e5, 9e5, 1e6, 1.1e6, 2e6]),
+    ("trace D", -20, 1e6, 0.25, 4e6, [0, 1e6, 2e6, -3e6]),
+    ("trace E", -20, 36e6, 0.35, 1e3, [2.43e7 + 1e4, 25e6, -27e6, 3e7]),
+    ("trace F", -20, 1e6, 0.35, 1e2, [2e5, 3.3e5, 5e5, 6.7e5, -6e5]),
+    ("trace G", -20, 36e6, 0.35, 1e5, [0, 1e7, 1.17e7, 1.2e7, 1.8e7, 2.43e7, 2.5e7, 2.8e7]),
+]
+for name, p, rs, a, rbw, offs in TRACE_CASES:
+    vals = ", ".join(mp.nstr(reading_dbm(p, rs, a, rbw, o), 15) for o in offs)
+    print(f"{name}: [{vals}]")
