@@ -345,7 +345,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
   - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
   - Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2: statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `P676_PART2_KV_TABLE_SPEC`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`
 
 ## itu-r-p835-6
 
@@ -781,9 +781,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
-  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, supplied by the caller through the P372TmrTable data provider; not shipped); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
 - Notes: Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder.
-- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`
+- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`, `parseP372TmrTable`, `validateP372TmrTable`, `P372_TMR_TABLE_SPEC`
 
 ## mit-ocw-6661-staelin
 

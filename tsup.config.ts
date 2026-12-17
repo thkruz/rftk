@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: { index: 'src/index.ts', 'node/itu-maps-node': 'src/node/itu-maps-node.ts' },
+  entry: { index: 'src/index.ts', 'node/itu-maps-node': 'src/node/itu-maps-node.ts', 'node/itu-tables-node': 'src/node/itu-tables-node.ts' },
   format: ['esm', 'cjs'],
   dts: true,
   sourcemap: true,

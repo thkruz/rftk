@@ -2,6 +2,8 @@
  "schema": "rftk-private-data-digests/1",
  "note": "SHA-256 of each private validation file, keyed by its path relative to RFTK_PRIVATE_DATA. Digests identify the data; they are not the data.",
  "files": {
+  "runtime/p372-18-tmr.json": "b462bb1dbbb994804fe585513b9662986dc1fb46d1f654bcb33451269eac3ccf",
+  "runtime/p676-13-part2-kv.json": "0350e7facfa142734a76be3103bfbc8881d9efa0565500791200dfc7a975d242",
   "validation/fixtures/itu-maps/p1510-1-tiles.json": "37cdd44715f69148166e31336d7b80757b26b5724fee4296d2c753c06e17b8e6",
   "validation/fixtures/itu-maps/p2145-0-gas-tiles.json": "eb20bf1d10760e9ac5d3248c6e9baa46e6154b17f3c2932c7cc36f6c362e3b77",
   "validation/fixtures/itu-maps/p837-8-tiles.json": "daf13ff5cb521f38ce9a82560a43a1a0664a97e2ff67590ac09f496088bdb6fb",
