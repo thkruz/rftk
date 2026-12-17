@@ -10,6 +10,7 @@
  * into a x + d with d uncorrelated with x, a = erf(g / sqrt 2), g = clip level / RMS; the signal-to-distortion
  * ratio is a^2 / E[d^2] / sigma^2. Independent distortion terms add as 1/SNR = sum of 1/SNR_i.
  */
+import { powerSumDb } from '../core/log-sum';
 import { requireFinite, requirePositive, requireRange } from '../core/validate';
 import { erfc } from './error-rate';
 
@@ -60,13 +61,14 @@ export function adcClippingSdrLinear(params: { compositeLevelDbfs: number }): nu
 /** Effective Es/N0 (dB) after independent ADC distortion terms: 1/SNR_eff = 1/SNR + sum 1/SNR_i. */
 export function combineSnrDb(termsDb: readonly number[]): number {
   if (termsDb.length === 0) throw new RangeError('combineSnrDb needs at least one term');
-  let inv = 0;
+  const finite: number[] = [];
   for (const t of termsDb) {
     if (t === Number.POSITIVE_INFINITY) continue;
     requireFinite('termDb', t);
-    inv += 10 ** (-t / 10);
+    finite.push(-t);
   }
-  return inv === 0 ? Number.POSITIVE_INFINITY : -10 * Math.log10(inv);
+  // 1/SNR_eff in dB, referenced to its largest term so a 4000 dB single term returns itself.
+  return finite.length === 0 ? Number.POSITIVE_INFINITY : -powerSumDb(finite);
 }
 
 /** Es/N0 penalty (dB, >= 0) a carrier takes from independent distortion terms (each a SNR in dB). */

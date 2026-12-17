@@ -20,10 +20,11 @@ export interface PiPad {
   shuntOhms: number;
 }
 
-function amplitudeRatio(attenuationDb: number): number {
+/** a = ln K = A ln(10) / 20, with K = 10^(A/20) the amplitude ratio; the pad formulas below are written in hyperbolic functions of a. */
+function logAmplitudeRatio(attenuationDb: number): number {
   requireFinite('attenuationDb', attenuationDb);
   if (!(attenuationDb > 0)) throw new RftkDomainError(`attenuationDb = ${attenuationDb} must be > 0 (a 0 dB pad is a through connection)`);
-  return 10 ** (attenuationDb / 20);
+  return (attenuationDb * Math.LN10) / 20;
 }
 
 /**
@@ -32,17 +33,19 @@ function amplitudeRatio(attenuationDb: number): number {
  */
 export function teeAttenuatorPad(params: { attenuationDb: number; impedanceOhms: number }): TeePad {
   requirePositive('impedanceOhms', params.impedanceOhms, 'ohm');
-  const k = amplitudeRatio(params.attenuationDb);
+  const a = logAmplitudeRatio(params.attenuationDb);
   const z0 = params.impedanceOhms;
-  return { seriesOhms: (z0 * (k - 1)) / (k + 1), shuntOhms: (2 * z0 * k) / (k * k - 1) };
+  // (K - 1)/(K + 1) = tanh(a/2) and 2K/(K^2 - 1) = 1/sinh(a): no 1 - 1 cancellation for a small attenuation.
+  return { seriesOhms: z0 * Math.tanh(a / 2), shuntOhms: z0 / Math.sinh(a) };
 }
 
 /** Resistors of a symmetric Pi pad matched to `impedanceOhms` with `attenuationDb` insertion loss, K = 10^(A/20). Throws for A <= 0. */
 export function piAttenuatorPad(params: { attenuationDb: number; impedanceOhms: number }): PiPad {
   requirePositive('impedanceOhms', params.impedanceOhms, 'ohm');
-  const k = amplitudeRatio(params.attenuationDb);
+  const a = logAmplitudeRatio(params.attenuationDb);
   const z0 = params.impedanceOhms;
-  return { seriesOhms: (z0 * (k * k - 1)) / (2 * k), shuntOhms: (z0 * (k + 1)) / (k - 1) };
+  // (K^2 - 1)/(2K) = sinh(a) and (K + 1)/(K - 1) = 1/tanh(a/2).
+  return { seriesOhms: z0 * Math.sinh(a), shuntOhms: z0 / Math.tanh(a / 2) };
 }
 
 /**
@@ -53,7 +56,10 @@ export function piAttenuatorPad(params: { attenuationDb: number; impedanceOhms: 
 export function couplerThroughLossDb(couplingDb: number): number {
   requireFinite('couplingDb', couplingDb);
   if (!(couplingDb > 0)) throw new RftkDomainError(`couplingDb = ${couplingDb} must be > 0`);
-  return -10 * Math.log10(1 - 10 ** (-couplingDb / 10));
+  // -10 log10(1 - e^-c) with c = C ln(10)/10: expm1 for c < ln 2, log1p for a weak coupling.
+  const c = (couplingDb * Math.LN10) / 10;
+  const ln1m = c < Math.LN2 ? Math.log(-Math.expm1(-c)) : Math.log1p(-Math.exp(-c));
+  return (-10 * ln1m) / Math.LN10;
 }
 
 /**

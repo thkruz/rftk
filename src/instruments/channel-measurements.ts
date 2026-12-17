@@ -17,6 +17,7 @@
  * is piecewise linear in frequency. Readings must be true power readings: log-detected noise bias is not corrected.
  */
 
+import { powerDifferenceDb, powerSumDb } from '../core/log-sum';
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 import { channelPowerDbm } from './spectrum-analyzer';
 
@@ -101,7 +102,7 @@ export function adjacentChannelPowerRatioDb(params: {
 export function signalPlusNoiseReadingDbm(params: { signalDbm: number; noiseDbm: number }): number {
   requireFinite('signalDbm', params.signalDbm);
   requireFinite('noiseDbm', params.noiseDbm);
-  return 10 * Math.log10(10 ** (params.signalDbm / 10) + 10 ** (params.noiseDbm / 10));
+  return powerSumDb([params.signalDbm, params.noiseDbm]);
 }
 
 /**
@@ -115,7 +116,7 @@ export function signalPowerFromReadingDbm(params: { readingDbm: number; noiseDbm
   if (!(params.readingDbm > params.noiseDbm)) {
     throw new RftkDomainError(`readingDbm = ${params.readingDbm} must exceed noiseDbm = ${params.noiseDbm}`);
   }
-  return 10 * Math.log10(10 ** (params.readingDbm / 10) - 10 ** (params.noiseDbm / 10));
+  return powerDifferenceDb(params.readingDbm, params.noiseDbm);
 }
 
 /**
