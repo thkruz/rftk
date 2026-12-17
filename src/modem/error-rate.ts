@@ -31,6 +31,35 @@ export function erfc(x: number): number {
   return Math.exp(-x * x) / (Math.sqrt(Math.PI) * t);
 }
 
+/**
+ * Error function erf(x) = 2/sqrt(pi) integral from 0 to x of e^(-t^2) dt (DLMF 7.2.1). The same series as erfc for
+ * |x| < 2, summed directly (no cancellation near 0, so the relative error stays about 1e-14 there), and 1 - erfc(x)
+ * beyond. Odd: erf(-x) = -erf(x). Saturates to +-1 for |x| above about 6.
+ */
+export function erf(x: number): number {
+  requireFinite('x', x);
+  if (x < 0) return -erf(-x);
+  if (x < 2) {
+    let term = x;
+    let sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= (2 * x * x) / (2 * n + 1);
+      sum += term;
+      if (term < sum * 1e-17) break;
+    }
+    return TWO_OVER_SQRT_PI * Math.exp(-x * x) * sum;
+  }
+  return 1 - erfc(x);
+}
+
+/**
+ * Standard normal cumulative distribution Phi(z) = P(N(0,1) <= z) = erfc(-z / sqrt 2) / 2 (the lower tail is evaluated
+ * through erfc, so it keeps its relative accuracy far below 1e-16; compare qFunction for the upper tail).
+ */
+export function standardNormalCdf(z: number): number {
+  return 0.5 * erfc(-z / Math.SQRT2);
+}
+
 /** Gaussian tail probability Q(x) = P(N(0,1) > x) = erfc(x / sqrt 2) / 2. */
 export function qFunction(x: number): number {
   return 0.5 * erfc(x / Math.SQRT2);

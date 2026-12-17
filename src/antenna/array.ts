@@ -162,3 +162,22 @@ export function phasedArrayScanLossDb(params: { scanAngleDeg: number; exponent: 
   if (Math.abs(params.scanAngleDeg) === 90) return params.exponent === 0 ? 0 : Number.POSITIVE_INFINITY;
   return -10 * params.exponent * Math.log10(Math.cos(params.scanAngleDeg * DEG)) + 0;
 }
+
+/**
+ * Half-power beamwidth, degrees, of a planar or linear phased array scanned `scanAngleDeg` off broadside:
+ * broadsideBeamwidthDeg / cos(scan). The array factor depends on the direction only through the sine of the angle from
+ * broadside, so its half-power width in sin(theta) is constant and the width in angle grows as 1 / cos(scan)
+ * (derived in docs/validation/derivations.md, "phased-array-scanned-beamwidth", and checked against a 50-digit phasor sum of the
+ * array factor; no textbook equation number is cited for the 1 / cos law). A small-width
+ * approximation: it is accurate for a beamwidth well below the scan angle's distance from 90 degrees. The scan is a
+ * range of -90 to 90 degrees; at +-90 the width is unbounded and the function throws. The result can exceed 180 degrees
+ * near end-fire; the caller limits it.
+ */
+export function phasedArrayScannedBeamwidthDeg(params: { broadsideBeamwidthDeg: number; scanAngleDeg: number }): number {
+  requirePositive('broadsideBeamwidthDeg', params.broadsideBeamwidthDeg, 'deg');
+  requireRange('scanAngleDeg', params.scanAngleDeg, -90, 90, 'deg');
+  if (Math.abs(params.scanAngleDeg) === 90) {
+    throw new RftkDomainError('scanAngleDeg = +-90: the scanned beamwidth is unbounded');
+  }
+  return params.broadsideBeamwidthDeg / Math.cos(params.scanAngleDeg * DEG);
+}

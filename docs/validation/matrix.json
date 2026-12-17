@@ -143,6 +143,79 @@
       "defects": []
     },
     {
+      "id": "im3ProductsDbm",
+      "kind": "export",
+      "export": "im3ProductsDbm",
+      "module": "src/amplifier/intermodulation.ts",
+      "area": "amplifier",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Frequency, width and power of the third-order products 2 fi - fj of a multi-carrier load",
+      "units": "Hz, Hz, dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), chapter 6 Dynamic range (third-order distortion)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 6, pp. 89-91: third-order product slope relative to the fundamentals (two equal tones); unequal-tone law derived in docs/validation/derivations.md",
+        "equation": null,
+        "sourceException": "AN 150 prints the two-equal-tone slope; the extension to unequal tones (product amplitude 3/4 |c3| ai^2 aj) is a short trigonometric expansion of a cubic, kept in derivations.md and checked against an FFT.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#multi-carrier-im3",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "unequal three-tone load: product power matches the FFT of the cubic to 1e-9 dB, frequency and width 2fi-fj, 2Bi+Bj",
+          "class": "analytical",
+          "origin": "validation/benchmarks/gap-small-closed-forms.py (NumPy FFT of a cubic nonlinearity driven by three tones; not computed from rftk)",
+          "independent": true,
+          "describe": [
+            "im3ProductsDbm [benchmark: FFT of a cubic nonlinearity, gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "equal tones: every product sits C/IM3 below the carrier (AN 150 ch. 6 two-tone definition), 3 dB per dB per product pair",
+          "class": "analytical",
+          "origin": "Hand arithmetic from the definition of C/IM3 (product = carrier - C/IM3) and the AN 150 p. 90 slope (3 dB per dB).",
+          "independent": true,
+          "describe": [
+            "im3ProductsDbm [benchmark: FFT of a cubic nonlinearity, gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "one carrier gives no products, an empty load gives none",
+          "class": "analytical",
+          "origin": "Definition: a product needs an ordered pair i != j.",
+          "independent": true,
+          "describe": [
+            "im3ProductsDbm [benchmark: FFT of a cubic nonlinearity, gap-small-closed-forms.py]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "The cubic has no higher-order terms so the law is exact for it; FFT rounding is about 1e-12 dB on the weakest product tested (about 130 dB below the strongest tone drive); 1e-9 dB is not widened."
+      },
+      "gaps": [
+        "Small-signal law: drive-referred carrier levels, no output-carrier compression, AM/PM or fifth-order terms; products of three different tones are not generated; a negative 2 fi - fj is returned as is."
+      ],
+      "deps": [],
+      "auditRows": [
+        "AMP-IM3-01"
+      ],
+      "mathematicalDomain": "finite frequencies and powers, bandwidth >= 0; any number of carriers (n (n - 1) products)",
+      "testedDomain": "three carriers of unequal power, bandwidth and spacing; equal tones; one and zero carriers; NaN, infinite and negative inputs throw",
+      "limitations": [
+        "The caller sets the reference condition (perToneEquivalentDbm and carrierToIm3Db) and any cap on the number of carriers; single-carrier spectral regrowth is outside this function."
+      ],
+      "defects": []
+    },
+    {
       "id": "twoToneResponse",
       "kind": "export",
       "export": "twoToneResponse",
@@ -7108,6 +7181,76 @@
       "defects": []
     },
     {
+      "id": "impliedSeriesCarrierToNoiseDb",
+      "kind": "export",
+      "export": "impliedSeriesCarrierToNoiseDb",
+      "module": "src/link/noise.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "The series C/N term N that combines with a known term to give a total: 1/total = 1/known + 1/N",
+      "units": "dB",
+      "source": {
+        "publication": "Reciprocal sum of independent noise terms (the relation behind combineCarrierToNoiseDb), inverted algebraically",
+        "revision": "n/a",
+        "section": "n/a",
+        "equation": null,
+        "sourceException": "The inverse of a published reciprocal sum is one line of algebra, kept in derivations.md; the starting relation is the one the combineCarrierToNoiseDb row cites.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#implied-series-cn"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "total %f dB with known term %f dB implies %f dB",
+          "class": "analytical",
+          "origin": "validation/benchmarks/gap-small-closed-forms.py (40-digit mpmath of N = -10 log10(10^(-T/10) - 10^(-K/10)); not computed from rftk).",
+          "independent": true,
+          "describe": [
+            "impliedSeriesCarrierToNoiseDb [benchmark: 40-digit mpmath, gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "limits: total equal to known gives +Infinity; equal terms (total = known - 3.0103 dB) imply the known value",
+          "class": "analytical",
+          "origin": "Hand limits: 1/N = 0 at T = K; two equal terms halve the power ratio (3.0103 dB).",
+          "independent": true,
+          "describe": [
+            "impliedSeriesCarrierToNoiseDb [benchmark: 40-digit mpmath, gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "invalid inputs throw: total above known, NaN or infinite terms",
+          "class": "analytical",
+          "origin": "Function contract: no non-negative N exists for T > K.",
+          "independent": true,
+          "describe": [
+            "impliedSeriesCarrierToNoiseDb [benchmark: 40-digit mpmath, gap-small-closed-forms.py]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 dB",
+        "justification": "expm1 form is accurate to a few ulp on every tested pair (gap 0.001 dB included); the reference has 40 digits."
+      },
+      "gaps": [],
+      "deps": [
+        "combineCarrierToNoiseDb"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "finite total <= known (dB, same reference plane and bandwidth)",
+      "testedDomain": "gaps from 0.001 to 40 dB, totals from -3 to 20 dB; equality returns +Infinity; total above known, NaN and infinite throw",
+      "limitations": [
+        "A caller that wants NaN or a display fallback for total >= known keeps its own guard."
+      ],
+      "defects": []
+    },
+    {
       "id": "ebN0Db",
       "kind": "export",
       "export": "ebN0Db",
@@ -8432,6 +8575,75 @@
       "mathematicalDomain": "IF > 0, LO > 0, lower sideband needs LO > IF",
       "testedDomain": "100 kHz carrier with 5 kHz, 10/11 Hz, 5.3 GHz with 1.1 GHz; lower sideband at IF = LO and above throws; unknown sideband, zero and negative inputs throw",
       "limitations": [],
+      "defects": []
+    },
+    {
+      "id": "loFrequencyForIfHz",
+      "kind": "export",
+      "export": "loFrequencyForIfHz",
+      "module": "src/mixers/frequency-plan.ts",
+      "area": "mixers",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "LO frequency that maps a wanted RF to a chosen IF: RF - IF (low-side) or RF + IF (high-side)",
+      "units": "Hz",
+      "source": {
+        "publication": "NEETS Module 12 Modulation Principles ch. 1 (heterodyning, Fig. 1-18); NAWCWD TP 8347, EW and Radar Systems Engineering Handbook",
+        "revision": "NEETS (1998); 4th edition (October 2013)",
+        "section": "NEETS 12 ch. 1: a 100 kHz carrier with 5 kHz gives 95 kHz and 105 kHz side frequencies; Fig. 1-18: 10 Hz and 11 Hz give 21 Hz and 1 Hz; the relation is read backwards for the LO",
+        "equation": "f_LO = f_RF - f_IF (low-side), f_LO = f_RF + f_IF (high-side) (the printed sideband relation f = LO +/- IF solved for LO)",
+        "refId": "neets-module-12"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "NEETS 12 ch. 1: 100 kHz LO with 5 kHz IF has RF 105 kHz (low-side LO) and 95 kHz (high-side LO); Fig. 1-18: RF 21 Hz, IF 11 Hz needs LO 10 Hz",
+          "class": "published",
+          "origin": "Values printed in NEETS 12 ch. 1 and Fig. 1-18 (105 kHz, 95 kHz, 21 Hz), typed in the test.",
+          "independent": true,
+          "describe": [
+            "loFrequencyForIfHz [NEETS 12 printed heterodyne values and hand arithmetic]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "Ku-band hand arithmetic: 14.25 GHz to a 1.1 GHz IF needs 13.15 GHz (low) or 15.35 GHz (high); an IF above RF is rejected for low-side",
+          "class": "analytical",
+          "origin": "Hand subtraction and addition.",
+          "independent": true,
+          "describe": [
+            "loFrequencyForIfHz [NEETS 12 printed heterodyne values and hand arithmetic]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "invalid inputs throw: non-positive or NaN frequencies and an unknown injection name",
+          "class": "analytical",
+          "origin": "Function contract.",
+          "independent": true,
+          "describe": [
+            "loFrequencyForIfHz [NEETS 12 printed heterodyne values and hand arithmetic]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact for printed values; 1e-6 relative on random round trips",
+        "justification": "One addition or subtraction of doubles; the round-trip property carries the cancellation of RF - LO for small IF, bounded by 1e-6 of the IF in the test."
+      },
+      "gaps": [],
+      "deps": [
+        "downconvertIfFrequencyHz",
+        "mixerSidebandFrequencyHz"
+      ],
+      "auditRows": [],
+      "mathematicalDomain": "RF > 0 and IF > 0; low-side injection needs RF > IF",
+      "testedDomain": "kHz to 30 GHz RF, kHz to 900 kHz IF in the round trip; Ku-band hand values; NaN, zero, negative and unknown injection throw",
+      "limitations": [
+        "Which sideband the converter keeps is the caller's filter, not this function; the choice of IF and LO rounding stays with the caller."
+      ],
       "defects": []
     },
     {
@@ -9896,6 +10108,75 @@
         "The short-frame values are not printed in an efficiency table (Table 13 is normal frame, no pilots); they rest on the clause 5.5 layout and Table 5b Kbch.",
         "Short-frame QEF Es/N0 is not tabulated: dvbS2QefEsN0Db is the normal-frame Table 13 and is used here only to check that the MODCOD exists.",
         "Dummy PLFRAMEs, VCM/ACM and S2X are not covered."
+      ],
+      "defects": []
+    },
+    {
+      "id": "dvbS2PlFrameRateHz",
+      "kind": "export",
+      "export": "dvbS2PlFrameRateHz",
+      "module": "src/modem/dvbs2-modcod.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "DVB-S2 physical-layer frame rate: symbol rate over PLFRAME length",
+      "units": "Hz (frames per second)",
+      "source": {
+        "publication": "ETSI EN 302 307-1 V1.4.1 (2014-11), clause 5.5 and Figure 13, Table 11, clause 5.5.3 (pilots)",
+        "revision": "EN 302 307-1 V1.4.1 (2014-11)",
+        "section": "5.5, 5.5.2, 5.5.3, Table 11",
+        "equation": "PLFRAME = 90(S+1) + P int{(S-1)/16}, P = 36 pilots only (Figure 13); S = n_ldpc/(bits per symbol x 90) (Table 11); frame rate = Rs / PLFRAME",
+        "sourceClass": "published-equation",
+        "refId": "etsi-en302307-1"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "PLFRAME %s: 30 Msym/s over the printed-structure symbol count",
+          "class": "analytical",
+          "origin": "Integer PLFRAME lengths from validation/benchmarks/gap-small-closed-forms.py (exact Fractions from the clause 5.5 structure, not rftk); QPSK 32490 and 8370 short with pilots agree with the Table 11 S values and the pilot rule.",
+          "independent": true,
+          "describe": [
+            "dvbS2PlFrameRateHz [ETSI EN 302 307-1 V1.4.1 clause 5.5, integer PLFRAME lengths from gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "limit: the header and pilot share lowers the rate below Rs bps / n_ldpc, by 1/S (no pilots) and more with pilots",
+          "class": "analytical",
+          "origin": "Hand limit: PLFRAME / (n_ldpc / bps) = (S + 1) / S = 361/360 for normal QPSK without pilots.",
+          "independent": true,
+          "describe": [
+            "dvbS2PlFrameRateHz [ETSI EN 302 307-1 V1.4.1 clause 5.5, integer PLFRAME lengths from gap-small-closed-forms.py]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-closed-forms.test.ts",
+          "testName": "invalid inputs throw: non-positive symbol rate, a family outside QPSK, 8PSK, 16APSK and 32APSK, unknown frame",
+          "class": "analytical",
+          "origin": "Function contract: slots must be a whole number.",
+          "independent": true,
+          "describe": [
+            "dvbS2PlFrameRateHz [ETSI EN 302 307-1 V1.4.1 clause 5.5, integer PLFRAME lengths from gap-small-closed-forms.py]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 relative",
+        "justification": "One floating-point division of exact integers."
+      },
+      "gaps": [
+        "Dummy PLFRAMEs, DVB-S2X super-frames and VCM/ACM switching are not modelled; the rate counts consecutive normal PLFRAMEs of one type."
+      ],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Rs > 0; constellation family QPSK, 8PSK, 16APSK or 32APSK (2 to 5 bits per symbol, EN 302 307-1); normal or short frame",
+      "testedDomain": "normal and short frames, families QPSK to 32APSK, pilots on and off at 30 Msym/s; 0, NaN, an unknown family (BPSK, 64APSK, 1, 6) and an unknown frame throw",
+      "limitations": [
+        "The 1/S header share is 0.28 percent for normal QPSK; pilots add about 2.4 percent."
       ],
       "defects": []
     },
@@ -27461,6 +27742,304 @@
       "defects": []
     },
     {
+      "id": "dishMainLobeEdgeDeg",
+      "kind": "export",
+      "export": "dishMainLobeEdgeDeg",
+      "module": "src/antenna/dish.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Off-axis angle where the parabolic main lobe meets a sidelobe level, bw sqrt((peak - G1) / 12)",
+      "units": "deg",
+      "source": {
+        "publication": "ITU-R S.672-4, Satellite antenna radiation pattern for use as a design objective in the fixed-satellite service employing geostationary satellites",
+        "revision": "S.672-4 (09/1997)",
+        "section": "Annex 1, recommends 1, eq. (1) solved for psi at G = G1",
+        "equation": null,
+        "sourceException": "The inverse of the printed main-lobe parabola; the closed form is derived in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#dish-main-lobe-edge",
+        "refId": "itu-r-s672-4"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "equals the root of ITU-R S.672-4 eq. (1) G(psi) = G1 solved numerically in mpmath within 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk): findroot on the printed equation",
+          "independent": true,
+          "describe": [
+            "dishMainLobeEdgeDeg"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "analytical limit: a 12 dB drop puts the edge at one beamwidth, a 3 dB drop at half of it",
+          "class": "analytical",
+          "origin": "Hand arithmetic from G = Gm - 12 (psi / bw)^2: sqrt(12 / 12) = 1, sqrt(3 / 12) = 1/2",
+          "independent": true,
+          "describe": [
+            "dishMainLobeEdgeDeg"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12",
+        "justification": "One subtraction, a division and a square root at double precision; observed error is a few ulp."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "peakGainDbi >= firstSidelobeDbi (both finite), beamwidthDeg > 0; throws if the peak is below the sidelobe level.",
+      "testedDomain": "Drops of 0 to 28 dB, beamwidths 0.117 to 2 deg.",
+      "limitations": [
+        "Only the S.672-4 main-lobe parabola; whether the real pattern follows it out to the edge is not validated.",
+        "No minimum drop is imposed: a caller that wants a 3 dB floor applies it before calling."
+      ],
+      "defects": []
+    },
+    {
+      "id": "phasedArrayScannedBeamwidthDeg",
+      "kind": "export",
+      "export": "phasedArrayScannedBeamwidthDeg",
+      "module": "src/antenna/array.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Half-power beamwidth of a phased array scanned off broadside, bw0 / cos(scan)",
+      "units": "deg",
+      "source": {
+        "publication": "Independently derived: array factor depends on direction only through sin(theta) from broadside; derivation and 50-digit phasor-sum check in this repository (no textbook equation number is cited)",
+        "revision": "closed form",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The array factor depends on cos(theta) only through u - u0, so its half-power width in u is constant and the angular width scales as 1 / sin(theta0) = 1 / cos(scan); derived in derivations.md and checked against a 50-digit phasor sum. Textbook statements of the 1 / cos(scan) broadening (Mailloux, Hansen) and Staelin equation numbers for it were not confirmed, so none is cited.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#phased-array-scanned-beamwidth"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "equals broadside beamwidth / cos(scan) in mpmath within 1e-13 relative",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk)",
+          "independent": true,
+          "describe": [
+            "phasedArrayScannedBeamwidthDeg"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "describes the half-power width of a steered uniform linear array (50-digit phasor sum, root-found) within 0.1 percent at 60 degrees, N = 100 and 400",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk): 50-digit phasor sum of N elements (Staelin eq. 10.4.7), both half-power points by root-finding",
+          "independent": true,
+          "describe": [
+            "phasedArrayScannedBeamwidthDeg"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "analytical limits: unchanged at broadside, doubled at 60 degrees, symmetric in the scan sign",
+          "class": "analytical",
+          "origin": "Hand arithmetic: cos 0 = 1, cos 60 deg = 1/2",
+          "independent": true,
+          "describe": [
+            "phasedArrayScannedBeamwidthDeg"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-13 against the closed form; 1e-3 against the array factor",
+        "justification": "The first is one cosine and a division; the second is the small-beamwidth approximation error (observed 5e-4 at N = 100, 60 degrees)."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "broadsideBeamwidthDeg > 0, scan -90 to 90 deg exclusive (throws at +-90).",
+      "testedDomain": "Scan 0 to 89 deg for the closed form; array factor N = 100 and 400, a = 0.5 lambda, scan 0 to 60 deg.",
+      "limitations": [
+        "Small-beamwidth approximation: the exact half-power width of a steered array differs at order bw tan(scan).",
+        "Array factor only: an element pattern narrows the beam further. Can exceed 180 deg near end-fire; the caller limits it."
+      ],
+      "defects": []
+    },
+    {
+      "id": "angularSeparationDeg",
+      "kind": "export",
+      "export": "angularSeparationDeg",
+      "module": "src/antenna/pointing.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Great-circle angle between two azimuth/elevation directions",
+      "units": "deg",
+      "source": {
+        "publication": "Independently derived: the angle between two unit vectors, atan2 of the cross-product magnitude and the dot product (Lagrange's identity)",
+        "revision": "derived (see derivation)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "Definition of the angle between two directions; the formula and its azimuth-difference reduction are derived in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#angular-separation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "equals the angle between the unit vectors in mpmath (acos of the dot product, atan2 of the cross product)",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk): unit vectors, acos(dot) and atan2(|cross|, dot) asserted equal",
+          "independent": true,
+          "describe": [
+            "angularSeparationDeg"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "analytical limits: 0 for the same direction, 90 for a quarter turn, 180 for antipodes, poles separate by 180",
+          "class": "analytical",
+          "origin": "Geometry: orthogonal axes 90 deg, antipodes 180 deg, the two poles 180 deg",
+          "independent": true,
+          "describe": [
+            "angularSeparationDeg"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 relative or 1e-12 deg absolute",
+        "justification": "A handful of trigonometric operations at double precision; observed error below 1e-13 deg including separations of 1e-4 deg."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Any finite azimuths (wrap included), elevations -90 to 90 deg.",
+      "testedDomain": "15 cases: quarter turns, antipodes, poles, azimuth wrap, separations from 3e-5 to 180 deg.",
+      "limitations": [
+        "Spherical angle only: refraction, mount geometry and azimuth conventions are the caller's."
+      ],
+      "defects": []
+    },
+    {
+      "id": "erf",
+      "kind": "export",
+      "export": "erf",
+      "module": "src/modem/error-rate.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Error function",
+      "units": "dimensionless (-1 to 1)",
+      "source": {
+        "publication": "NIST Digital Library of Mathematical Functions (DLMF), ch. 7 Error Functions and Fresnel Integrals",
+        "revision": "DLMF online edition, read 2026-12-14",
+        "section": "7.2 (7.2.1 definition), 7.6.2 series, 7.2.2 relation to erfc",
+        "equation": "7.2.1; series 7.6.2",
+        "refId": "nist-dlmf"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "erf matches mpmath 40-digit values within 1e-13 relative, x from -6 to 8 across the series/erfc join at 2",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk): mpmath erf",
+          "independent": true,
+          "describe": [
+            "erf and standardNormalCdf"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "erf analytical limits: odd, 0 at 0, saturates at 1, erf + erfc = 1",
+          "class": "analytical",
+          "origin": "DLMF 7.2.2 (erf + erfc = 1) and oddness of the integral",
+          "independent": true,
+          "describe": [
+            "erf and standardNormalCdf"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-13 relative",
+        "justification": "The series for |x| < 2 is summed directly (relative error about 1e-14); beyond 2 it is 1 - erfc, absolute error about 1e-16."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Any finite x (throws on NaN and Infinity).",
+      "testedDomain": "x in -6 to 8 including 1e-8, 1e-3, 1.99, 2, 2.01.",
+      "limitations": [
+        "Beyond |x| of about 6 the result is exactly +-1 in double precision."
+      ],
+      "defects": []
+    },
+    {
+      "id": "standardNormalCdf",
+      "kind": "export",
+      "export": "standardNormalCdf",
+      "module": "src/modem/error-rate.ts",
+      "area": "modem",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Standard normal cumulative distribution Phi(z)",
+      "units": "probability",
+      "source": {
+        "publication": "Independently derived: Phi(z) = erfc(-z / sqrt 2) / 2 from the normal density and NIST DLMF 7.2.1 and 7.2.2",
+        "revision": "derived (see derivation)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The normal CDF is the integral of the standard normal density; the substitution to erfc is in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#erf-normal-cdf",
+        "refId": "nist-dlmf"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "standardNormalCdf matches mpmath Phi within 1e-13 relative from z = -8 (lower tail 6e-16) to 8",
+          "class": "analytical",
+          "origin": "validation/reference/antenna-pointing-erf.py -> validation/reference/antenna-pointing-erf-reference.json (mpmath 50 digits, written from the printed or defining relation, not from rftk): (1 + erf(z / sqrt 2)) / 2",
+          "independent": true,
+          "describe": [
+            "erf and standardNormalCdf"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/antenna-pointing-erf.test.ts",
+          "testName": "standardNormalCdf published values: Phi(0) = 0.5 and Phi(1.959963984540054) = 0.975; Phi(z) + Phi(-z) = 1",
+          "class": "published",
+          "origin": "The 97.5th percentile 1.959964 of the standard normal distribution (printed in standard statistical tables)",
+          "independent": true,
+          "describe": [
+            "erf and standardNormalCdf"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-13 relative",
+        "justification": "Evaluated through erfc, whose relative error is about 1e-14 over the real line, so the lower tail keeps relative accuracy."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Any finite z (throws on NaN and Infinity). Underflows to 0 below about z = -38.",
+      "testedDomain": "z from -8 to 8.",
+      "limitations": [
+        "Upper tail near 1 is limited by double precision (use qFunction for small upper tails)."
+      ],
+      "defects": []
+    },
+    {
       "id": "phasedArrayScanLossDb",
       "kind": "export",
       "export": "phasedArrayScanLossDb",
@@ -27799,6 +28378,332 @@
         "Matches the constructive model only: no agreement with a measured cable has been shown. The datasheet value of a real cable (braid, roughness, foam dielectric) can differ by tens of percent.",
         "The loss tangent and conductivity are caller inputs and are taken at the evaluation frequency; their frequency dependence, conductor internal inductance and surface roughness are not modelled.",
         "The SignalRange coefficients per cable type are equipment data (policy), supplied by the caller."
+      ],
+      "defects": []
+    },
+    {
+      "id": "halfWaveDipoleResonanceHz",
+      "kind": "export",
+      "export": "halfWaveDipoleResonanceHz",
+      "module": "src/antenna/wire.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Resonant frequency of a wire dipole from its total length and end-effect factor",
+      "units": "Hz",
+      "source": {
+        "publication": "Independently derived: half-wavelength resonance of a wire dipole with an end-effect factor. Context only: Balanis, Antenna Theory 4th ed., section 4.6 (half-wave dipole Zin about 73 + j42.5 ohm, so k = 1 is not resonant) and the ARRL Antenna Book dipole chapter (468/f rule, k about 0.95)",
+        "revision": "closed form",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "Resonance at a length of k lambda / 2 with lambda = c / f; k is the caller's end-effect factor (k = 1 is the free-space half wavelength, not resonant; about 0.95 for thin wire). The cited books were not read for this validation; the 0.95 value is not independently validated, only the relation f0 = k c / (2 L).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#wire-resonance-and-series-rlc"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "halfWaveDipoleResonanceHz and halfWaveDipoleLengthM reproduce f0 = k c / (2 L) at 50 digits",
+          "class": "analytical",
+          "origin": "validation/reference/gap-small-a.py: k c / (2 L) in mpmath at 50 digits for 24 length and factor pairs; the length is the inverse",
+          "independent": true,
+          "describe": [
+            "wire dipole resonance"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "k = 1 is the free-space half wavelength and k = 0.9517 (468 ft MHz over c / 2) reproduces the ARRL 468/f rule within its rounding",
+          "class": "analytical",
+          "origin": "Derivation: the ARRL rule L(ft) = 468 / f(MHz) is f0 = k c / (2 L) with k = 468 / (c / 2 in ft MHz) = 0.9517; the case restates the rule, so it is analytical consistency, not a published measurement. c/2 = 149 896 229 Hz m exactly.",
+          "independent": true,
+          "describe": [
+            "wire dipole resonance"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-14 against the 50-digit value; 0.5 percent against the ARRL 468 constant",
+        "justification": "one multiplication and one division at double precision; the 468 rule carries three significant digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Length, frequency and factor all finite and > 0; the factor is not clamped to 1.",
+      "testedDomain": "Lengths 0.5 to 143 m, factors 0.9 to 1; inverse round trip over a seeded property.",
+      "limitations": [
+        "The end-effect factor depends on wire diameter and is a caller input; the function does not predict it.",
+        "Resonance of the thin-wire sinusoidal-current model; no ground, height or feed-gap effects.",
+        "Evidence is analytical only: the relation f0 = k c / (2 L) is verified, the value of k is not. The ARRL test case restates the 468 rule with k = 0.9517 and is not independent evidence for k."
+      ],
+      "defects": []
+    },
+    {
+      "id": "halfWaveDipoleLengthM",
+      "kind": "export",
+      "export": "halfWaveDipoleLengthM",
+      "module": "src/antenna/wire.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Total length of a wire dipole resonant at a frequency, for an end-effect factor",
+      "units": "m",
+      "source": {
+        "publication": "Independently derived: half-wavelength resonance of a wire dipole with an end-effect factor. Context only: Balanis, Antenna Theory 4th ed., section 4.6 (half-wave dipole Zin about 73 + j42.5 ohm, so k = 1 is not resonant) and the ARRL Antenna Book dipole chapter (468/f rule, k about 0.95)",
+        "revision": "closed form",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "Resonance at a length of k lambda / 2 with lambda = c / f; k is the caller's end-effect factor (k = 1 is the free-space half wavelength, not resonant; about 0.95 for thin wire). The cited books were not read for this validation; the 0.95 value is not independently validated, only the relation f0 = k c / (2 L).",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#wire-resonance-and-series-rlc"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "halfWaveDipoleResonanceHz and halfWaveDipoleLengthM reproduce f0 = k c / (2 L) at 50 digits",
+          "class": "analytical",
+          "origin": "validation/reference/gap-small-a.py: k c / (2 L) in mpmath at 50 digits for 24 length and factor pairs; the length is the inverse",
+          "independent": true,
+          "describe": [
+            "wire dipole resonance"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "k = 1 is the free-space half wavelength and k = 0.9517 (468 ft MHz over c / 2) reproduces the ARRL 468/f rule within its rounding",
+          "class": "analytical",
+          "origin": "Derivation: the ARRL rule L(ft) = 468 / f(MHz) is f0 = k c / (2 L) with k = 468 / (c / 2 in ft MHz) = 0.9517; the case restates the rule, so it is analytical consistency, not a published measurement. c/2 = 149 896 229 Hz m exactly.",
+          "independent": true,
+          "describe": [
+            "wire dipole resonance"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-14 against the 50-digit value; 0.5 percent against the ARRL 468 constant",
+        "justification": "one multiplication and one division at double precision; the 468 rule carries three significant digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Length, frequency and factor all finite and > 0; the factor is not clamped to 1.",
+      "testedDomain": "Lengths 0.5 to 143 m, factors 0.9 to 1; inverse round trip over a seeded property.",
+      "limitations": [
+        "The end-effect factor depends on wire diameter and is a caller input; the function does not predict it.",
+        "Resonance of the thin-wire sinusoidal-current model; no ground, height or feed-gap effects.",
+        "Evidence is analytical only: the relation f0 = k c / (2 L) is verified, the value of k is not. The ARRL test case restates the 468 rule with k = 0.9517 and is not independent evidence for k."
+      ],
+      "defects": []
+    },
+    {
+      "id": "seriesRlcImpedance",
+      "kind": "export",
+      "export": "seriesRlcImpedance",
+      "module": "src/antenna/wire.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Series-resonant feed-point impedance from R, resonant frequency and Q",
+      "units": "ohm (real and imaginary parts)",
+      "source": {
+        "publication": "Independently derived: series R-L-C circuit written with resonant frequency and quality factor; context Pozar, Microwave Engineering 4th ed., section 6.1 (series resonant circuit, Q0 = w0 L / R)",
+        "revision": "closed form",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "Z = R + j (w L - 1/(w C)) with L = Q R / w0 and C = 1 / (w0^2 L) reduces exactly to R + j R Q (f/f0 - f0/f). Pozar was not read for this validation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#wire-resonance-and-series-rlc"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "equals the impedance of the R, L and C elements built from R, f0 and Q (mpmath, 189 cases)",
+          "class": "analytical",
+          "origin": "validation/reference/gap-small-a.py: complex Z = R + jwL + 1/(jwC) from element values, 189 cases over R 5 to 73.1 ohm, f0 7.1 MHz to 1 GHz, Q 1 to 40, f/f0 0.5 to 3",
+          "independent": true,
+          "describe": [
+            "seriesRlcImpedance"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "has zero reactance at resonance, and reactance of magnitude R at the half-power offsets f/f0 - f0/f = +-1/Q",
+          "class": "analytical",
+          "origin": "hand calculation: X = 0 at f0; x - 1/x = 1/Q gives x = (1/Q + sqrt(1/Q^2 + 4)) / 2 and X = R",
+          "independent": true,
+          "describe": [
+            "seriesRlcImpedance"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "re exact; im 1e-9 relative to max(|X|, R)",
+        "justification": "the reactance is a difference of two near-equal terms near resonance; the bound is relative to the larger of |X| and R"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "R, f0, Q and f finite and > 0.",
+      "testedDomain": "f/f0 0.5 to 3, Q 1 to 40; odd symmetry in f/f0 -> f0/f by seeded property.",
+      "limitations": [
+        "One lumped resonance: a real antenna's reactance departs from it far from f0, and its resistance varies with frequency (constant here).",
+        "The resonance and Q per antenna are caller inputs."
+      ],
+      "defects": []
+    },
+    {
+      "id": "lineLossSplitFromTwoPointsDb",
+      "kind": "export",
+      "export": "lineLossSplitFromTwoPointsDb",
+      "module": "src/antenna/feed-line.ts",
+      "area": "antenna",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Conductor and dielectric loss of a line at a reference frequency from two matched-loss points",
+      "units": "dB",
+      "source": {
+        "publication": "Independently derived: lossy coaxial line, conductor loss proportional to sqrt(f) and dielectric loss proportional to f; context Pozar, Microwave Engineering 4th ed., section 2.7",
+        "revision": "closed form",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "L(f) = a sqrt(f) + b f solved exactly through two points; the two exponents follow from the skin-effect surface resistance and a constant loss tangent. Pozar was not read for this validation.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#line-loss-two-point-split"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "recovers the conductor and dielectric terms of an RLGC coax from two sums, and predicts a third frequency",
+          "class": "analytical",
+          "origin": "validation/reference/gap-small-a.py: mpmath 50-digit RLGC coax low-loss terms R/(2 Z0) and G Z0/2 at three frequencies for three geometries and five frequency triples (15 cases); two sums in, split at the first frequency and sum at the third out",
+          "independent": true,
+          "describe": [
+            "lineLossSplitFromTwoPointsDb"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "hand case: 1.5 sqrt(f/100 MHz) + 0.25 f/100 MHz through 100 MHz and 400 MHz",
+          "class": "analytical",
+          "origin": "hand calculation 1.5 + 0.25 = 1.75 dB and 3 + 1 = 4 dB",
+          "independent": true,
+          "describe": [
+            "lineLossSplitFromTwoPointsDb"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "rounding noise: 14 MHz and 450 MHz on a pure 1.1 sqrt(f / 100 MHz) line gives zero dielectric term, not a throw",
+          "class": "analytical",
+          "origin": "Hand arithmetic: loss = 1.1 sqrt(f / 100 MHz) is a pure conductor term, so the dielectric term is exactly 0 and the conductor term equals loss1.",
+          "independent": true,
+          "describe": [
+            "lineLossSplitFromTwoPointsDb"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "seeded property: pure k sqrt(f) and pure k f inputs never throw and return a zero other term",
+          "class": "analytical",
+          "origin": "Closed form: a pure k sqrt(f/f0) or k f/f0 input has an exactly zero other term by construction; the expected values are the inputs themselves.",
+          "independent": true,
+          "describe": [
+            "lineLossSplitFromTwoPointsDb"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "a genuinely negative term still throws",
+          "class": "analytical",
+          "origin": "Hand arithmetic: c + d = 2 and 2c + 4d = 3 give d = -0.5 dB, far above the rounding bound.",
+          "independent": true,
+          "describe": [
+            "lineLossSplitFromTwoPointsDb"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 on the split and on the prediction; 1e-12 on the hand case",
+        "justification": "the solve divides the difference of two per-frequency loss ratios, losing up to about 3 digits for close frequencies; the reference geometry spans a factor of 3 to 80 in frequency"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Frequencies > 0 and different; losses >= 0 for the same length; throws where either term would be negative.",
+      "testedDomain": "Frequency ratios 3 to 12 for the matched pair; extrapolation to 0.33 to 10 times the reference frequency.",
+      "limitations": [
+        "Valid while the loss tangent and conductivity are constant in frequency; a real cable's loss tangent varies, so a third frequency far from both points is an extrapolation of the model.",
+        "Approximation: a term with magnitude at most 16 eps max(loss1, loss2) (1 + (s1 + s2) / |s1 - s2|), s = sqrt(f) and eps = 2^-52, is treated as 0 before the negativity check, so inputs on a single exact loss term (pure k sqrt(f) or pure k f) return 0 for the other term instead of throwing on rounding noise. The bound is the rounding of the two-point solve (relative error eps on each loss, amplified by the condition factor of the 1 / sqrt(f) difference); a negative term above it still throws."
+      ],
+      "defects": []
+    },
+    {
+      "id": "sMeterFromDbm",
+      "kind": "export",
+      "export": "sMeterFromDbm",
+      "module": "src/instruments/s-meter.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "S-meter reading (S units and dB over S9) from receiver input power",
+      "units": "S units; dB",
+      "source": {
+        "publication": "IARU Region 1 Technical Recommendation R.1, S-meter calibration",
+        "revision": "1981",
+        "section": "S9 definition",
+        "equation": null,
+        "sourceException": "Defines S9 as -73 dBm (50 uV across 50 ohm) below 30 MHz and -93 dBm (5 uV across 50 ohm) above, 6 dB per S unit. The primary document was not read; the values are as cited by secondary sources and cross-checked by hand (P = V^2 / R).",
+        "sourceClass": "published-definition",
+        "refId": "iaru-r1-technical-recommendation-r1"
+      },
+      "status": "Implemented",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "follows IARU Region 1 R.1: S9 at -73 dBm below 30 MHz and -93 dBm above, 6 dB per unit, dB over S9 above",
+          "class": "published",
+          "origin": "S9 -73 dBm HF and -93 dBm VHF, 6 dB per unit; published HF table S8 -79, S7 -85, S1 -121 dBm (secondary sources); hand check (50e-6 V)^2 / 50 ohm = 5e-11 W = -73.0 dBm",
+          "independent": true,
+          "describe": [
+            "sMeterFromDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gap-small-a.test.ts",
+          "testName": "the two bands differ by exactly 20 dB (50 uV against 5 uV) and the scale is monotonic (seeded property)",
+          "class": "analytical",
+          "origin": "20 dB = 20 log10(50 uV / 5 uV)",
+          "independent": true,
+          "describe": [
+            "sMeterFromDbm"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 absolute (exact arithmetic on integers)",
+        "justification": "a subtraction and a division by 6"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "Finite power; band hf (below 30 MHz) or vhf (30 MHz and above).",
+      "testedDomain": "-141 to -53 dBm in both bands.",
+      "limitations": [
+        "Status Implemented: the primary recommendation was not read, so the row cannot be Verified under the bibliography rules.",
+        "The scale below S1 is an extrapolation; the recommendation defines S1 to S9.",
+        "The S9+10 text rounding is a caller concern."
       ],
       "defects": []
     },

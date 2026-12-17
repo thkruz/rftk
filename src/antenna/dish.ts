@@ -117,6 +117,24 @@ export function dishMainLobeGainDbi(params: { peakGainDbi: number; offAxisDeg: n
 }
 
 /**
+ * Off-axis angle, degrees, at which the parabolic main lobe of `dishMainLobeGainDbi` has fallen to `firstSidelobeDbi`:
+ * the inverse theta = beamwidth sqrt((peak - G1) / 12) of G = peak - 12 (theta / beamwidth)^2 (ITU-R S.672-4 Annex 1
+ * eq. (1) with psi_b = beamwidth / 2). It is the point where the main-lobe parabola meets a sidelobe plateau. 0 when the
+ * two levels are equal. A peak below the sidelobe level has no main lobe above the plateau and throws. No minimum drop
+ * (such as 3 dB) is imposed: that is caller policy.
+ */
+export function dishMainLobeEdgeDeg(params: { peakGainDbi: number; firstSidelobeDbi: number; beamwidthDeg: number }): number {
+  requireFinite('peakGainDbi', params.peakGainDbi);
+  requireFinite('firstSidelobeDbi', params.firstSidelobeDbi);
+  requirePositive('beamwidthDeg', params.beamwidthDeg, 'deg');
+  const drop = params.peakGainDbi - params.firstSidelobeDbi;
+  if (drop < 0) {
+    throw new RftkDomainError(`peakGainDbi = ${params.peakGainDbi} is below firstSidelobeDbi = ${params.firstSidelobeDbi}`);
+  }
+  return params.beamwidthDeg * Math.sqrt(drop / 12);
+}
+
+/**
  * Composite dish pattern used for off-axis (pointing and adjacent-satellite) loss, dBi. It is an engineering
  * composite, not a standard pattern: the larger of the parabolic main lobe and the sidelobe floor, where the floor is
  * the lower of G1 and the chosen ITU envelope, all capped at the peak. The ITU envelopes are maxima, so the floor

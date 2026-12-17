@@ -96,3 +96,42 @@ export function scaleLineLossDb(params: {
   const ratio = params.frequencyHz / params.referenceFrequencyHz;
   return params.referenceConductorLossDb * Math.sqrt(ratio) + params.referenceDielectricLossDb * ratio;
 }
+
+/**
+ * Splits a line's loss into its conductor and dielectric parts from two matched-loss values at two frequencies, by solving
+ * L(f) = a sqrt(f) + b f (conductor term proportional to sqrt f through the skin-effect surface resistance, dielectric term
+ * proportional to f for a constant loss tangent; Pozar, Microwave Engineering 4th ed., section 2.7 and the derivation in
+ * docs/validation/derivations.md, "coax-attenuation"). The split is returned at the first frequency, in the form
+ * {@link scaleLineLossDb} takes. The two losses must be given for the same length. Throws if either term would be negative
+ * (the two points are then not consistent with this model), rather than clamping it to zero.
+ *
+ * Approximation: a term whose magnitude is at most 16 * epsilon * max(loss1, loss2) * (1 + (s1 + s2) / |s1 - s2|), with
+ * s = sqrt(f) and epsilon = 2^-52, is treated as exactly 0 before the negativity check. The bound is the rounding of the
+ * solve: the loss values carry a relative error of about epsilon, and the two-point solve amplifies it by at most the
+ * condition factor (s1 + s2) / |s1 - s2| of the 1 / sqrt(f) difference, with 16 as margin for the few operations involved.
+ * Inputs that follow a single loss term exactly (pure sqrt(f) or pure f) therefore return a 0 for the other term instead of
+ * a rounding residue of either sign; a genuinely negative term, larger than this bound, still throws.
+ */
+export function lineLossSplitFromTwoPointsDb(params: { f1Hz: number; loss1Db: number; f2Hz: number; loss2Db: number }): {
+  referenceFrequencyHz: number;
+  conductorLossDb: number;
+  dielectricLossDb: number;
+} {
+  requirePositive('f1Hz', params.f1Hz, 'Hz');
+  requirePositive('f2Hz', params.f2Hz, 'Hz');
+  requireNonNegative('loss1Db', params.loss1Db, 'dB');
+  requireNonNegative('loss2Db', params.loss2Db, 'dB');
+  if (params.f1Hz === params.f2Hz) throw new RftkDomainError('f1Hz and f2Hz must differ');
+  const s1 = Math.sqrt(params.f1Hz);
+  const s2 = Math.sqrt(params.f2Hz);
+  // L / f = a / sqrt(f) + b, a straight line in 1 / sqrt(f)
+  const a = (params.loss1Db / params.f1Hz - params.loss2Db / params.f2Hz) / (1 / s1 - 1 / s2);
+  let conductorLossDb = a * s1;
+  let dielectricLossDb = params.loss1Db - conductorLossDb;
+  const noise = 16 * Number.EPSILON * Math.max(params.loss1Db, params.loss2Db) * (1 + (s1 + s2) / Math.abs(s1 - s2));
+  if (Math.abs(conductorLossDb) <= noise) conductorLossDb = 0;
+  if (Math.abs(dielectricLossDb) <= noise) dielectricLossDb = 0;
+  if (conductorLossDb < 0) throw new RftkDomainError('the two loss points imply a negative conductor loss');
+  if (dielectricLossDb < 0) throw new RftkDomainError('the two loss points imply a negative dielectric loss');
+  return { referenceFrequencyHz: params.f1Hz, conductorLossDb, dielectricLossDb };
+}

@@ -74,3 +74,23 @@ export function loFrequencyErrorHz(params: { loHz: number; fractionalError: numb
 export function effectiveLoFrequencyHz(params: { loHz: number; fractionalError: number }): number {
   return params.loHz + loFrequencyErrorHz(params);
 }
+
+/**
+ * LO frequency that puts a wanted RF on a chosen IF, Hz: the inverse of {@link downconvertIfFrequencyHz} for the named
+ * injection. Low-side injection has the LO below the RF (LO = RF - IF, spectrum kept); high-side injection has it above
+ * (LO = RF + IF, spectrum inverted, see {@link downconvertInvertsSpectrum}). Low-side needs RF > IF. The same relation
+ * gives the LO of an up-converter that must reach a wanted RF from an IF (LO = RF - IF for the upper sideband,
+ * LO = RF + IF for the lower, see {@link mixerSidebandFrequencyHz}).
+ */
+export function loFrequencyForIfHz(params: { rfHz: number; ifHz: number; injection: 'low' | 'high' }): number {
+  requirePositive('rfHz', params.rfHz, 'Hz');
+  requirePositive('ifHz', params.ifHz, 'Hz');
+  if (params.injection === 'high') return params.rfHz + params.ifHz;
+  if (params.injection === 'low') {
+    if (!(params.rfHz > params.ifHz)) {
+      throw new RftkDomainError(`low-side LO = RF - IF = ${params.rfHz - params.ifHz} Hz is not above 0 Hz`);
+    }
+    return params.rfHz - params.ifHz;
+  }
+  throw new RftkDomainError(`injection must be 'low' or 'high', got ${String(params.injection)}`);
+}

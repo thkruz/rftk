@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-96 entries.
+97 entries.
 
 ## itu-r-p1510-1
 
@@ -196,7 +196,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - recommends 1, Table 1: edge factor a for z > 1
   - recommends 2.1, 2.2, 2.3: multiple-feed class A and class B patterns
 - Notes: PDF read in full 2026-12-14 (dish Phase 3); equations of recommends 2 and Table 1 read from rendered pages 2026-12-16.
-- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`, `s672EdgeFactorA`, `s672MultiFeedPatternDbi`
+- Rows: `dishMainLobeGainDbi`, `s672SingleFeedPatternDbi`, `dishMainLobeEdgeDeg`, `s672EdgeFactorA`, `s672MultiFeedPatternDbi`
 
 ## itu-r-s580-6
 
@@ -418,7 +418,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 2, trace averaging, p. 43: A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number
   - chapter 5, preamplifiers, pp. 78 to 79: limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
+- Rows: `carrierToIm3FromOip3Db`, `im3ProductsDbm`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 
@@ -436,7 +436,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 5.4.3 and 5.4.4, figures 11 and 12, tables 9 and 10: 16APSK and 32APSK ring point counts, phases, ring-ratio tables, unit-energy normalisation
   - section 6, Table 13 and its note: printed eta_tot; spectral efficiencies are per unit symbol rate
 - Notes: The roll-off 0 case is not covered by the printed formula (division by a).
-- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `dvbs2ApskPoints`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`, `dvbs2ApskLabels`
+- Rows: `codeRateValue`, `DVB_S2_BITS_PER_SYMBOL`, `DVB_S2_QEF_ES_N0_DB`, `dvbS2QefEsN0Db`, `informationRateBpsAtEfficiency`, `esN0DbFromEbN0DbAtEfficiency`, `ebN0DbFromEsN0DbAtEfficiency`, `DVB_S2_KBCH_NORMAL`, `dvbS2SpectralEfficiency`, `dvbS2LdpcRate`, `dvbS2FecRate`, `dvbS2TotalSpectralEfficiency`, `dvbS2PlFrameRateHz`, `dvbs2ApskPoints`, `raisedCosineSpectrum`, `rootRaisedCosineSpectrum`, `rootRaisedCosineUnitEnergySpectrum`, `dvbs2ApskLabels`
 
 ## etsi-en302307-2
 
@@ -462,7 +462,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-14 (hq-library)
 - Locations used:
   - chapter 1, Fig. 1-18: heterodyning: sum and difference outputs LO + IF and LO - IF
-- Rows: `mixerSidebandFrequencyHz`, `upconvertInvertsSpectrum`
+- Rows: `mixerSidebandFrequencyHz`, `loFrequencyForIfHz`, `upconvertInvertsSpectrum`
 
 ## neets-module-17
 
@@ -489,7 +489,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - chapter 7, 7.2.2, 7.6.2: erfc definition and series branch
   - 5.4.12, polygamma and zeta chapters (25), Beta and Gamma functions (5): Euler gamma, log-detected noise bias and standard deviation, Butterworth noise bandwidth
-- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`, `qFunction`
+- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`, `qFunction`, `erf`, `standardNormalCdf`
 
 ## abramowitz-stegun-1964
 
@@ -586,6 +586,20 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 4 and as cited: Q function, error-rate formulas (as cited by Implemented rows)
 - Notes: Cited by matrix rows; not read for this validation.
 - Rows: none cite this entry by refId
+
+## iaru-r1-technical-recommendation-r1
+
+- Title: IARU Region 1 Technical Recommendation R.1: S-meter calibration
+- Type: standard
+- Organisation: IARU Region 1
+- Edition or revision: 1981 (Brighton)
+- Year: 1981
+- URL: none recorded
+- Retrieved: never read (not-read)
+- Locations used:
+  - S9 definition: S9 = -73 dBm below 30 MHz, -93 dBm above, 6 dB per S unit (as cited by secondary sources)
+- Notes: Not read; figures cross-checked from 50 uV and 5 uV across 50 ohm.
+- Rows: `sMeterFromDbm`
 
 ## balanis-antenna-theory-4e
 
