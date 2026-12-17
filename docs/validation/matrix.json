@@ -6125,6 +6125,125 @@
       "defects": []
     },
     {
+      "id": "gaussianRbwRaisedCosineReadingDbm",
+      "kind": "export",
+      "export": "gaussianRbwRaisedCosineReadingDbm",
+      "module": "src/instruments/spectrum-analyzer.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Reading of a raised-cosine carrier through a Gaussian RBW at an offset",
+      "units": "dBm",
+      "source": {
+        "publication": "Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), RBW defined at the 3 dB points; raised-cosine spectrum per ETSI EN 302 307-1 V1.4.1 clause 5.6 (see raisedCosineSpectrum)",
+        "revision": "5952-0292, Feb 11, 2026",
+        "section": "Chapter 2 p. 19 (RBW filter); derivation docs/validation/derivations.md#raised-cosine-through-gaussian-rbw",
+        "equation": null,
+        "sourceException": "The reading of a shaped carrier is the convolution of its power spectral density with the filter power response; it is not printed as a closed form and is derived in-repo.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#raised-cosine-through-gaussian-rbw",
+        "refId": "keysight-an150"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[numerical] matches the mpmath quadrature of RC times the Gaussian (1e-9 dB)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/rc-gaussian-rbw.py (mpmath 40 digits adaptive quadrature of RC times the Gaussian; imports no rftk code)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[numerical] a far tail stays finite and matches the scaled quadrature (a 300 sigma offset)",
+          "class": "analytical",
+          "origin": "validation/benchmarks/rc-gaussian-rbw.py (mpmath 40 digits adaptive quadrature of RC times the Gaussian; imports no rftk code)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[regression] roll-off 0 equals the flat rectangle of width Rs read through the same filter",
+          "class": "regression",
+          "origin": "Definition: RC at roll-off 0 is the rectangle of width Rs; compared with the independent closed form of the flat-rectangle row (normal-interval probability), docs/validation/derivations.md#raised-cosine-through-gaussian-rbw Compares with gaussianRbwSignalReadingDbm (rftk): a regression check, not independent evidence.",
+          "independent": false,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[analytical] an RBW far below the carrier reads the flat-top density times the ENBW at the centre",
+          "class": "analytical",
+          "origin": "Closed form: narrow filter sees the constant density P/Rs over its noise bandwidth sqrt(pi/(4 ln2)) RBW (docs/validation/derivations.md#gaussian-rbw-enbw-factor)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[analytical] an RBW far above the carrier reads the CW value P exp(-4 ln2 offset^2 / rbw^2)",
+          "class": "analytical",
+          "origin": "Closed form: a filter much wider than the carrier sees a line (docs/validation/derivations.md#raised-cosine-through-gaussian-rbw)",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[numerical] an offset beyond 1e7 sigma past the carrier edge throws instead of returning -Infinity or hanging (6e13 Hz and 1e140 Hz)",
+          "class": "analytical",
+          "origin": "Domain check: offsets 6e13, 1e140, 1e160 and 1e300 Hz throw RftkDomainError in under a second.",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/instruments-rc-gaussian-rbw.test.ts",
+          "testName": "[numerical] an offset just inside the limit (3e6 sigma) stays finite and very negative",
+          "class": "analytical",
+          "origin": "Leading Gaussian exponent 10 log10(e) z^2 / 2 at 1e11 Hz, written in the test.",
+          "independent": true,
+          "describe": [
+            "gaussianRbwRaisedCosineReadingDbm"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9",
+        "justification": "16-point Gauss-Legendre panels sized so the Gaussian changes by at most e^4 across a panel; observed agreement with 40-digit mpmath quadrature is below 1e-9 dB (far tail below 1e-9 relative). Truncation of the integrand below e^-80 of its peak."
+      },
+      "gaps": [],
+      "deps": [
+        "raisedCosineSpectrum",
+        "gaussianRbwSignalReadingDbm"
+      ],
+      "auditRows": [
+        "SA-RBW-RC-01"
+      ],
+      "mathematicalDomain": "signalPowerDbm finite, symbolRateHz > 0, rollOff in [0, 1], rbwHz > 0, offset up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError); ideal Gaussian filter and an ideal Nyquist raised-cosine power spectrum (unit-peak RC, integral Rs).",
+      "testedDomain": "Roll-offs 0 to 1, RBW from 0.001 Rs to 4 Rs, offsets from 0 to 300 sigma outside the support; seeded random cases for evenness, bound and monotonicity.",
+      "limitations": [
+        "Ideal Gaussian filter; real near-Gaussian RBW shapes differ slightly.",
+        "The carrier is assumed to have the ideal RC spectrum (no spectral regrowth, no pilot or PLHEADER structure)."
+      ],
+      "defects": []
+    },
+    {
       "id": "LOG_DETECTED_NOISE_BIAS_DB",
       "kind": "export",
       "export": "LOG_DETECTED_NOISE_BIAS_DB",
@@ -7651,6 +7770,17 @@
           "independent": true,
           "describe": [
             "P2 link noise: cascade, system temperature, G/T and sky noise"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "skyNoiseTemperatureK with background 0 equals Tm (1 - 1/A) within 1e-12 relative from 1e-12 dB to 60 dB",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation 1 - 10^(-L/10), not from rftk)",
+          "independent": true,
+          "describe": [
+            "small-loss precision (expm1 form)"
           ]
         }
       ],
@@ -15145,6 +15275,28 @@
           "describe": [
             "Antenna noise temperature"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "antennaTemperatureAtReceiverInputK with TA = 0 equals Tp (1 - 1/a) within 1e-12 relative from 1e-12 dB to 60 dB",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation 1 - 10^(-L/10), not from rftk)",
+          "independent": true,
+          "describe": [
+            "small-loss precision (expm1 form)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "antennaTemperatureAtReceiverInputK with TA > 0 equals TA + (Tp - TA)(1 - 1/a) to 1e-15 relative at 1e-9 dB",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation 1 - 10^(-L/10), not from rftk)",
+          "independent": true,
+          "describe": [
+            "small-loss precision (expm1 form)"
+          ]
         }
       ],
       "tolerance": {
@@ -16853,6 +17005,343 @@
       "testedDomain": "f0 0.1 to 14 GHz, speeds up to 7.5 km/s",
       "limitations": [
         "Non-relativistic Doppler (relative error about v/2c, 1.7e-5 at 10 km/s, as for dopplerShiftHz); no oscillator offset or drift."
+      ]
+    },
+    {
+      "id": "relayedPathLengthM",
+      "kind": "export",
+      "export": "relayedPathLengthM",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Two-hop path length emitter to relay to station",
+      "units": "m",
+      "source": {
+        "publication": "In-repo derivation (two-hop extension of the straight-line TDOA / FDOA model)",
+        "revision": "derivations.md, 2026-12-17",
+        "section": "derivations.md#relayed-tdoa-fdoa",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relayed-tdoa-fdoa",
+        "sourceException": "No printed source in the library gives the two-hop TDOA or FDOA equations (Ho and Chan, IEEE Trans. AES 1997, is not in the library and was not read). The formulas are the path length L_k = |p_e - p_k| + |p_k - p_s| and its time derivative, derived in derivations.md from the single-hop definitions; the receiver order and sign are stated conventions shared with tdoaS and fdoaHz."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "path length, TDOA, path rate and FDOA match the 40-digit evaluation with a numerical derivative (24 GEO and LEO relay geometries)",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "40-digit paths and numerical derivative in validation/reference/tdoa-fdoa-relayed.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "hand 3-4-5 geometry: emitter and station at the origin, relays at (3,4,0) and (5,12,0) Mm give paths 10 and 26 Mm",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Hand 3-4-5 geometry.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-7 m (measured below 1e-8 m at 4e7 m)",
+        "justification": "sum of two ranges of up to 4.5e7 m in double precision (eps x range); reference is 40-digit"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct emitter-relay and relay-station positions",
+      "testedDomain": "GEO-like (4.2e7 m) and LEO-like (7e6 m) relays, ground emitter and station",
+      "limitations": [
+        "Straight legs at the reception instant: no light-time iteration, atmosphere or Earth blockage check; relay frequency translation offsets must be equal or removed by the caller."
+      ]
+    },
+    {
+      "id": "relayedPathRateMPerS",
+      "kind": "export",
+      "export": "relayedPathRateMPerS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rate of change of the two-hop path length",
+      "units": "m/s",
+      "source": {
+        "publication": "In-repo derivation (two-hop extension of the straight-line TDOA / FDOA model)",
+        "revision": "derivations.md, 2026-12-17",
+        "section": "derivations.md#relayed-tdoa-fdoa",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relayed-tdoa-fdoa",
+        "sourceException": "No printed source in the library gives the two-hop TDOA or FDOA equations (Ho and Chan, IEEE Trans. AES 1997, is not in the library and was not read). The formulas are the path length L_k = |p_e - p_k| + |p_k - p_s| and its time derivative, derived in derivations.md from the single-hop definitions; the receiver order and sign are stated conventions shared with tdoaS and fdoaHz."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "path length, TDOA, path rate and FDOA match the 40-digit evaluation with a numerical derivative (24 GEO and LEO relay geometries)",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "40-digit paths and numerical derivative in validation/reference/tdoa-fdoa-relayed.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "hand FDOA: primary relay closing at 7 km/s on both legs, adjacent relay tangential, 1 GHz carrier gives 14000 f0 / c",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Hand velocities along and across the line of sight.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-9 m/s",
+        "justification": "sum of two analytic range rates; reference is a 40-digit numerical derivative that does not share the analytic formula"
+      },
+      "gaps": [],
+      "deps": [
+        "emitterRangeRateMPerS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct emitter-relay and relay-station positions",
+      "testedDomain": "GEO-like (4.2e7 m) and LEO-like (7e6 m) relays, ground emitter and station",
+      "limitations": [
+        "Straight legs at the reception instant: no light-time iteration, atmosphere or Earth blockage check; relay frequency translation offsets must be equal or removed by the caller."
+      ]
+    },
+    {
+      "id": "relayedTdoaS",
+      "kind": "export",
+      "export": "relayedTdoaS",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Relayed time difference of arrival (primary minus adjacent relay path) / c",
+      "units": "s",
+      "source": {
+        "publication": "In-repo derivation (two-hop extension of the straight-line TDOA / FDOA model)",
+        "revision": "derivations.md, 2026-12-17",
+        "section": "derivations.md#relayed-tdoa-fdoa",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relayed-tdoa-fdoa",
+        "sourceException": "No printed source in the library gives the two-hop TDOA or FDOA equations (Ho and Chan, IEEE Trans. AES 1997, is not in the library and was not read). The formulas are the path length L_k = |p_e - p_k| + |p_k - p_s| and its time derivative, derived in derivations.md from the single-hop definitions; the receiver order and sign are stated conventions shared with tdoaS and fdoaHz."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "path length, TDOA, path rate and FDOA match the 40-digit evaluation with a numerical derivative (24 GEO and LEO relay geometries)",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "40-digit paths and numerical derivative in validation/reference/tdoa-fdoa-relayed.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "hand 3-4-5 geometry: emitter and station at the origin, relays at (3,4,0) and (5,12,0) Mm give paths 10 and 26 Mm",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Hand 3-4-5 geometry.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "[regression] limit: when both relays are equally far from the station the relayed TDOA equals the single-hop tdoaS",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "regression",
+          "origin": "Limit: equal station legs reduce to the single-hop tdoaS. Compares rftk outputs with each other: a regression check, not independent evidence.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "[regression] symmetries: swapping relays flips both signs; a common velocity on every platform leaves FDOA unchanged",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "regression",
+          "origin": "Antisymmetry in the relay order. Compares rftk outputs with each other: a regression check, not independent evidence.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-15 s on the 40-digit cases (path difference 1e-7 m / c); 1e-17 s on the hand and limit cases",
+        "justification": "cancellation of two paths of up to 9e7 m in double precision (eps x path / c)"
+      },
+      "gaps": [],
+      "deps": [
+        "relayedPathLengthM"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct emitter-relay and relay-station positions",
+      "testedDomain": "GEO-like (4.2e7 m) and LEO-like (7e6 m) relays, ground emitter and station",
+      "limitations": [
+        "Straight legs at the reception instant: no light-time iteration, atmosphere or Earth blockage check; relay frequency translation offsets must be equal or removed by the caller."
+      ]
+    },
+    {
+      "id": "relayedFdoaHz",
+      "kind": "export",
+      "export": "relayedFdoaHz",
+      "module": "src/propagation/tdoa-fdoa.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Relayed frequency difference of arrival -(1/c)[f_up (dU_primary/dt - dU_adjacent/dt) + f_down (dD_primary/dt - dD_adjacent/dt)]",
+      "units": "Hz",
+      "source": {
+        "publication": "In-repo derivation (two-hop extension of the straight-line TDOA / FDOA model)",
+        "revision": "derivations.md, 2026-12-17",
+        "section": "derivations.md#relayed-tdoa-fdoa",
+        "equation": null,
+        "refId": "nawcwd-tp8347",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#relayed-tdoa-fdoa",
+        "sourceException": "No printed source in the library gives the two-hop TDOA or FDOA equations (Ho and Chan, IEEE Trans. AES 1997, is not in the library and was not read). The formulas are the path length L_k = |p_e - p_k| + |p_k - p_s| and its time derivative, derived in derivations.md from the single-hop definitions; the receiver order and sign are stated conventions shared with tdoaS and fdoaHz."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "path length, TDOA, path rate and FDOA match the 40-digit evaluation with a numerical derivative (24 GEO and LEO relay geometries)",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "40-digit paths and numerical derivative in validation/reference/tdoa-fdoa-relayed.py",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "C-band GEO case (6 GHz up, 3.775 GHz down): FDOA matches the independent two-frequency mpmath value; equal frequencies reduce to the single-carrier result",
+          "class": "analytical",
+          "origin": "validation/reference/tdoa-fdoa-relayed.py (mpmath 40 digits, each leg differentiated separately with its own carrier frequency; imports no rftk code)",
+          "independent": true,
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "hand FDOA: primary relay closing at 7 km/s on both legs, adjacent relay tangential, 1 GHz carrier gives 14000 f0 / c",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Hand velocities, FDOA = 14000 f0 / c.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "[regression] FDOA equals -f0 times the central difference of the relayed TDOA over time (equations only, no analytic range rate)",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "regression",
+          "origin": "Central difference of relayedTdoaS positions at t +/- 0.01 s, an independent route to the same derivative. Compares rftk outputs with each other: a regression check, not independent evidence.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "[regression] symmetries: swapping relays flips both signs; a common velocity on every platform leaves FDOA unchanged",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "regression",
+          "origin": "Antisymmetry and Galilean invariance. Compares rftk outputs with each other: a regression check, not independent evidence.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/tdoa-fdoa-relayed.test.ts",
+          "testName": "rejects coincident positions, non-finite components and a non-positive carrier",
+          "describe": [
+            "relayed (two-hop) TDOA / FDOA"
+          ],
+          "class": "analytical",
+          "origin": "Contract.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-6 Hz on the 40-digit cases (carriers to 14 GHz); 1e-3 Hz on the central-difference check",
+        "justification": "path-rate difference to 1e-9 m/s times f / c at 14 GHz is 5e-8 Hz; the central difference carries O(h^2) truncation and eps / h roundoff"
+      },
+      "gaps": [],
+      "deps": [
+        "relayedPathRateMPerS",
+        "emitterRangeRateMPerS"
+      ],
+      "defects": [],
+      "auditRows": [
+        "PROP-DOPPLER-02"
+      ],
+      "mathematicalDomain": "distinct emitter-relay and relay-station positions",
+      "testedDomain": "GEO-like (4.2e7 m) and LEO-like (7e6 m) relays, ground emitter and station; unequal uplink and downlink frequencies including the C-band 6 / 3.775 GHz GEO case",
+      "limitations": [
+        "Straight legs at the reception instant: no light-time iteration, atmosphere or Earth blockage check; relay frequency translation offsets must be equal or removed by the caller."
       ]
     },
     {
@@ -28040,6 +28529,86 @@
       "defects": []
     },
     {
+      "id": "normalIntervalProbability",
+      "kind": "export",
+      "export": "normalIntervalProbability",
+      "module": "src/instruments/special.ts",
+      "area": "instruments",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Probability that a standard normal lies in [lo, hi]",
+      "units": "probability",
+      "source": {
+        "publication": "Independently derived: Q(z) = erfc(z / sqrt 2) / 2 from the normal density and NIST DLMF 7.2.1 and 7.2.2",
+        "revision": "derived (see derivation)",
+        "section": "derivation",
+        "equation": null,
+        "sourceException": "The normal tail is the integral of the standard normal density; the substitution to erfc is in derivations.md",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#erf-normal-cdf",
+        "refId": "nist-dlmf"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "normalIntervalProbability matches mpmath within 1e-13 relative, including a far tail (4, 5)",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation, not from rftk)",
+          "independent": true,
+          "describe": [
+            "normalUpperTail and normalIntervalProbability"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "normalIntervalProbability: whole line is 1, empty interval is 0, symmetric, reversed or NaN bounds throw",
+          "class": "analytical",
+          "origin": "Defining properties of a probability measure on the real line",
+          "independent": true,
+          "describe": [
+            "normalUpperTail and normalIntervalProbability"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "normalUpperTail matches mpmath Q(z) within 1e-13 relative (z = -2, 0, 1, 3, 5, 6)",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation, not from rftk)",
+          "independent": true,
+          "describe": [
+            "normalUpperTail and normalIntervalProbability"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "normalUpperTail at the 97.5th percentile: Q(1.959963984540054) = 0.025 (mpmath 0.025000000000000014); limits at +-Infinity; NaN throws",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits: Q(1.959963984540054) = 0.025000000000000014)",
+          "independent": true,
+          "describe": [
+            "normalUpperTail and normalIntervalProbability"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "1e-13 relative",
+        "justification": "Evaluated through the shared erfc, whose relative error is about 1e-14 over the real line."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "lo <= hi, infinite bounds allowed; reversed or NaN bounds throw.",
+      "testedDomain": "Intervals within [-3, 3], [1, 2], [4, 5] and the whole line.",
+      "limitations": [
+        "Intervals straddling 0 are a difference from 1, so tiny probabilities there lose relative accuracy."
+      ],
+      "defects": []
+    },
+    {
       "id": "phasedArrayScanLossDb",
       "kind": "export",
       "export": "phasedArrayScanLossDb",
@@ -29168,6 +29737,28 @@
           "class": "analytical",
           "origin": "Contract: empty list and negative noise figure throw.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "cascadeNoiseFigureDb of one stage with a tiny noise figure returns it to 1e-12 relative",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation 1 - 10^(-L/10), not from rftk)",
+          "independent": true,
+          "describe": [
+            "small-loss precision (expm1 form)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/small-loss-precision.test.ts",
+          "testName": "cascadeNoiseFigureDb second-stage excess (F2 - 1)/G1 is exact for tiny F2: F = F1 + (F2-1)/G1",
+          "class": "analytical",
+          "origin": "validation/reference/small-loss-and-normal-tail.py (mpmath, 50 digits, from the defining relation 1 - 10^(-L/10), not from rftk)",
+          "independent": true,
+          "describe": [
+            "small-loss precision (expm1 form)"
+          ]
         }
       ],
       "tolerance": {
@@ -34328,6 +34919,165 @@
       "testedDomain": "10, 15 and 25 ohm",
       "limitations": [
         "Lumped series element, no frequency model."
+      ],
+      "defects": []
+    },
+    {
+      "id": "lossyLineAbcd",
+      "kind": "export",
+      "export": "lossyLineAbcd",
+      "module": "src/link/two-port-sparam.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Chain matrix of a lossy transmission-line section (cosh/sinh form)",
+      "units": null,
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design II: Transmission Lines",
+        "revision": "3rd edition (LibreTexts compilation, 2019)",
+        "section": "section 2.5.3 Input Impedance of a Lossy Line",
+        "equation": "Zin = Z0 (ZL + Z0 tanh(gl))/(Z0 + ZL tanh(gl)) (Steer); chain matrix [[cosh gl, Z0 sinh gl],[sinh gl / Z0, cosh gl]] derived in derivations.md#lossy-line-abcd",
+        "refId": "steer-rf-ii-transmission-lines",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#lossy-line-abcd",
+        "sourceException": "Steer section 2.5.3 prints only the input impedance of a lossy line (the tanh form), not the chain matrix; the matrix follows from the telegrapher's solution at x = 0 and x = l, derived in derivations.md, and reproduces Steer's Zin as its check."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "lossless eighth-wave 50 ohm line on 100 ohm gives Zin = 40 - j30 ohm (hand: 50 (100 + j50) / (50 + j100))",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value from the lossless input-impedance formula.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "lossless quarter-wave line gives Zin = Z0^2 / ZL (50 ohm line on 100 ohm gives 25 ohm)",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Quarter-wave transformer limit, hand value.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "lossless half-wave line repeats the load impedance",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Half-wave limit, hand value.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "a line terminated in its own Z0 is matched for any loss and length",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Matched-load limit: Zin = Z0 exactly.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "shorted lossy line gives Z0 tanh(gl) (identity tanh(a + jb) = (sinh 2a + j sin 2b) / (cosh 2a + cos 2b))",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Closed-form tanh of a complex argument written in the test, not from rftk.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "[regression] two sections cascade to one section of the summed length (exp(g l1) exp(g l2) = exp(g (l1 + l2)))",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "regression",
+          "origin": "Group property of the exponential, hand identity. Compares lossyLineAbcd with itself: a regression check, not independent evidence.",
+          "independent": false
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "is reciprocal: A D - B C = 1 (cosh^2 - sinh^2 = 1) over a seeded sweep",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Hyperbolic identity; seeded linear congruential sweep.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "multi-bounce: a quarter-wave 70.71 ohm transformer after any 50 ohm lead matches 100 ohm exactly (Gamma_in = 0)",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Quarter-wave transformer sqrt(Z1 Z2), hand value; a single-bounce sum would not give zero.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "multi-bounce: lossless quarter-wave 100 ohm section on 200 ohm shows 50 ohm; a shunt 100 ohm stub adds 1/100 S (hand)",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Hand value 1 / (1/50 + 1/100) = 100/3 ohm.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "LossyLine-style input (matched loss in dB, electrical length in rad) gives cosh/sinh of (dB ln10 / 20 + j rad), hand values",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Hand cosh and sinh of 1 Np + j 0.6 rad written in the test; 20 log10(e) dB per neper.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lossy-line-abcd.test.ts",
+          "testName": "alpha l above 700 Np throws RftkDomainError instead of returning NaN",
+          "describe": [
+            "lossyLineAbcd (cosh/sinh section, Steer 2.5.3)"
+          ],
+          "class": "analytical",
+          "origin": "Domain check: alpha l above 700 Np throws, 600 Np stays finite.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "1e-12 absolute (1e-9 for the sweep and matched-load checks)",
+        "justification": "Closed-form cosh/sinh arithmetic; the checked outputs agree to a few ulp, the looser checks accumulate the product of several terms."
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "real Z0 > 0, alpha >= 0, beta >= 0, length >= 0, all finite",
+      "testedDomain": "lossless and lossy sections, alpha l 0 to 2 Np, beta l up to 9 rad",
+      "limitations": [
+        "Real characteristic impedance (low-loss line); frequency dependence of alpha and beta is the caller's.",
+        "Invalid input (non-positive Z0, negative alpha, beta or length, non-finite values) throws RftkDomainError.",
+        "Real Z0: the neglected imaginary part of Z0 is about alpha / beta relative (G = 0 line), so Zin is accurate to order alpha / beta; a line with alpha / beta of 0.1 or more needs a complex Z0 (unsupported). See derivations.md#lossy-line-abcd."
       ],
       "defects": []
     },

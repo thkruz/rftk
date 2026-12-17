@@ -645,6 +645,110 @@
           "coveredBy": "throws; asserted in test/p618-b1.test.ts"
         }
       ]
+    },
+    {
+      "id": "LINK-LOSSY-LINE-ABCD",
+      "title": "Lossy transmission-line section as a chain-matrix two-port",
+      "status": "validated",
+      "method": "Telegrapher's solution, chain matrix [[cosh gl, Z0 sinh gl], [sinh gl / Z0, cosh gl]]; derived in derivations.md#lossy-line-abcd and checked against Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3 (input impedance of a lossy line)",
+      "domain": "real Z0 > 0, alpha >= 0, beta >= 0, length >= 0 (validated: alpha l 0 to 2 Np, beta l up to 9 rad)",
+      "approximations": [
+        "Real characteristic impedance (low-loss line, G = 0): the neglected imaginary part of Z0 is -alpha/beta relative to first order, so the chain matrix and Zin carry an error of order alpha/beta (relative); alpha and beta are supplied by the caller at one frequency",
+        "alpha l above 700 Np throws RftkDomainError (cosh overflow)"
+      ],
+      "unsupported": [
+        "Complex characteristic impedance",
+        "Frequency dependence of alpha and beta"
+      ],
+      "branches": [
+        {
+          "id": "lossless limits (eighth, quarter, half wave)",
+          "coveredBy": "test/lossy-line-abcd.test.ts hand values"
+        },
+        {
+          "id": "matched load",
+          "coveredBy": "test/lossy-line-abcd.test.ts Zin = Z0 for any loss"
+        },
+        {
+          "id": "shorted lossy line",
+          "coveredBy": "test/lossy-line-abcd.test.ts tanh identity"
+        },
+        {
+          "id": "multi-section cascade (multiple bounces)",
+          "coveredBy": "test/lossy-line-abcd.test.ts quarter-wave transformer and shunt stub"
+        },
+        {
+          "id": "zero length",
+          "coveredBy": "test/lossy-line-abcd.test.ts identity matrix"
+        }
+      ]
+    },
+    {
+      "id": "PROP-TDOA-FDOA-RELAYED",
+      "title": "Relayed (two-hop) TDOA and FDOA",
+      "status": "validated",
+      "method": "In-repo derivation (derivations.md#relayed-tdoa-fdoa): path L = |p_e - p_k| + |p_k - p_s|, TDOA = (L1 - L2) / c, FDOA = -(1/c)[f_up (dU1/dt - dU2/dt) + f_dn (dD1/dt - dD2/dt)] with U the uplink leg, D the downlink leg, f_up and f_dn the uplink and downlink carrier frequencies (a transponder translates the carrier)",
+      "domain": "distinct emitter, relay and station positions; GEO-like and LEO-like relays tested (4.2e7 and 7e6 m)",
+      "approximations": [
+        "Straight legs at the reception instant: no light-time iteration, atmosphere or relativistic term",
+        "Non-relativistic Doppler on both legs",
+        "Relay translation offsets assumed equal",
+        "First order in v/c: the downlink-leg Doppler is scaled by the downlink frequency f_dn and the uplink-leg Doppler by f_up; a single carrier applied to both legs is wrong (22 percent in the C-band reference case, 6 GHz up and 3.775 GHz down)"
+      ],
+      "unsupported": [
+        "Unequal relay frequency translation offsets",
+        "Earth blockage of a leg"
+      ],
+      "branches": [
+        {
+          "id": "equal station legs reduce to single-hop tdoaS",
+          "coveredBy": "test/tdoa-fdoa-relayed.test.ts limit case (regression check)"
+        },
+        {
+          "id": "FDOA against central difference of TDOA",
+          "coveredBy": "test/tdoa-fdoa-relayed.test.ts (regression check, equal frequencies)"
+        },
+        {
+          "id": "coincident positions or non-positive carrier",
+          "coveredBy": "throws RftkDomainError; asserted in test/tdoa-fdoa-relayed.test.ts"
+        },
+        {
+          "id": "unequal uplink and downlink frequencies (C-band 6 / 3.775 GHz GEO case)",
+          "coveredBy": "test/tdoa-fdoa-relayed.test.ts C-band case against the independent mpmath two-frequency value"
+        }
+      ]
+    },
+    {
+      "id": "INST-RBW-RC",
+      "title": "Raised-cosine carrier read through a Gaussian RBW",
+      "status": "validated",
+      "method": "quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw)",
+      "domain": "roll-off 0 to 1, any RBW; offset up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError), ideal Gaussian RBW and ideal raised-cosine spectrum",
+      "approximations": [
+        "Ideal Gaussian filter (real analyzers are near-Gaussian)",
+        "Ideal Nyquist raised-cosine spectrum"
+      ],
+      "unsupported": [
+        "non-Nyquist or regrown spectra"
+      ],
+      "branches": [
+        {
+          "id": "quadrature against mpmath",
+          "coveredBy": "validation/benchmarks/rc-gaussian-rbw.py"
+        },
+        {
+          "id": "roll-off 0 (rectangle)",
+          "coveredBy": "regression check against gaussianRbwSignalReadingDbm (rftk, not independent); the independent coverage is the mpmath quadrature"
+        },
+        {
+          "id": "RBW much narrower / much wider than the carrier",
+          "coveredBy": "analytical limits"
+        },
+        {
+          "id": "far tail",
+          "coveredBy": "scaled quadrature, finite result; 1e11 Hz leading-exponent check; offsets past 1e7 sigma (6e13, 1e140 Hz) throw RftkDomainError"
+        }
+      ]
     }
   ]
 }

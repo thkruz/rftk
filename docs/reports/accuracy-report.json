@@ -1,10 +1,10 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "3fec12a-dirty",
- "generated": "2026-12-17T11:10:49.068Z",
+ "revision": "c971566-dirty",
+ "generated": "2026-12-17T11:45:29.036Z",
  "node": "v24.22.1",
- "totalCases": 11765,
+ "totalCases": 12089,
  "problems": [],
  "models": [
   {
@@ -767,6 +767,122 @@
    ],
    "outputs": 1,
    "cases": 60,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "LINK-LOSSY-LINE-ABCD",
+   "title": "Lossy transmission-line section as a chain-matrix two-port",
+   "status": "validated",
+   "method": "Telegrapher's solution, chain matrix [[cosh gl, Z0 sinh gl], [sinh gl / Z0, cosh gl]]; derived in derivations.md#lossy-line-abcd and checked against Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3 (input impedance of a lossy line)",
+   "domain": "real Z0 > 0, alpha >= 0, beta >= 0, length >= 0 (validated: alpha l 0 to 2 Np, beta l up to 9 rad)",
+   "approximations": [
+    "Real characteristic impedance (low-loss line, G = 0): the neglected imaginary part of Z0 is -alpha/beta relative to first order, so the chain matrix and Zin carry an error of order alpha/beta (relative); alpha and beta are supplied by the caller at one frequency",
+    "alpha l above 700 Np throws RftkDomainError (cosh overflow)"
+   ],
+   "unsupported": [
+    "Complex characteristic impedance",
+    "Frequency dependence of alpha and beta"
+   ],
+   "branches": [
+    {
+     "id": "lossless limits (eighth, quarter, half wave)",
+     "coveredBy": "test/lossy-line-abcd.test.ts hand values"
+    },
+    {
+     "id": "matched load",
+     "coveredBy": "test/lossy-line-abcd.test.ts Zin = Z0 for any loss"
+    },
+    {
+     "id": "shorted lossy line",
+     "coveredBy": "test/lossy-line-abcd.test.ts tanh identity"
+    },
+    {
+     "id": "multi-section cascade (multiple bounces)",
+     "coveredBy": "test/lossy-line-abcd.test.ts quarter-wave transformer and shunt stub"
+    },
+    {
+     "id": "zero length",
+     "coveredBy": "test/lossy-line-abcd.test.ts identity matrix"
+    }
+   ],
+   "outputs": 127,
+   "cases": 127,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "PROP-TDOA-FDOA-RELAYED",
+   "title": "Relayed (two-hop) TDOA and FDOA",
+   "status": "validated",
+   "method": "In-repo derivation (derivations.md#relayed-tdoa-fdoa): path L = |p_e - p_k| + |p_k - p_s|, TDOA = (L1 - L2) / c, FDOA = -(1/c)[f_up (dU1/dt - dU2/dt) + f_dn (dD1/dt - dD2/dt)] with U the uplink leg, D the downlink leg, f_up and f_dn the uplink and downlink carrier frequencies (a transponder translates the carrier)",
+   "domain": "distinct emitter, relay and station positions; GEO-like and LEO-like relays tested (4.2e7 and 7e6 m)",
+   "approximations": [
+    "Straight legs at the reception instant: no light-time iteration, atmosphere or relativistic term",
+    "Non-relativistic Doppler on both legs",
+    "Relay translation offsets assumed equal",
+    "First order in v/c: the downlink-leg Doppler is scaled by the downlink frequency f_dn and the uplink-leg Doppler by f_up; a single carrier applied to both legs is wrong (22 percent in the C-band reference case, 6 GHz up and 3.775 GHz down)"
+   ],
+   "unsupported": [
+    "Unequal relay frequency translation offsets",
+    "Earth blockage of a leg"
+   ],
+   "branches": [
+    {
+     "id": "equal station legs reduce to single-hop tdoaS",
+     "coveredBy": "test/tdoa-fdoa-relayed.test.ts limit case (regression check)"
+    },
+    {
+     "id": "FDOA against central difference of TDOA",
+     "coveredBy": "test/tdoa-fdoa-relayed.test.ts (regression check, equal frequencies)"
+    },
+    {
+     "id": "coincident positions or non-positive carrier",
+     "coveredBy": "throws RftkDomainError; asserted in test/tdoa-fdoa-relayed.test.ts"
+    },
+    {
+     "id": "unequal uplink and downlink frequencies (C-band 6 / 3.775 GHz GEO case)",
+     "coveredBy": "test/tdoa-fdoa-relayed.test.ts C-band case against the independent mpmath two-frequency value"
+    }
+   ],
+   "outputs": 155,
+   "cases": 155,
+   "failed": 0,
+   "uncoveredBranches": []
+  },
+  {
+   "id": "INST-RBW-RC",
+   "title": "Raised-cosine carrier read through a Gaussian RBW",
+   "status": "validated",
+   "method": "quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw)",
+   "domain": "roll-off 0 to 1, any RBW; offset up to 1e7 sigma beyond the carrier edge (larger throws RftkDomainError), ideal Gaussian RBW and ideal raised-cosine spectrum",
+   "approximations": [
+    "Ideal Gaussian filter (real analyzers are near-Gaussian)",
+    "Ideal Nyquist raised-cosine spectrum"
+   ],
+   "unsupported": [
+    "non-Nyquist or regrown spectra"
+   ],
+   "branches": [
+    {
+     "id": "quadrature against mpmath",
+     "coveredBy": "validation/benchmarks/rc-gaussian-rbw.py"
+    },
+    {
+     "id": "roll-off 0 (rectangle)",
+     "coveredBy": "regression check against gaussianRbwSignalReadingDbm (rftk, not independent); the independent coverage is the mpmath quadrature"
+    },
+    {
+     "id": "RBW much narrower / much wider than the carrier",
+     "coveredBy": "analytical limits"
+    },
+    {
+     "id": "far tail",
+     "coveredBy": "scaled quadrature, finite result; 1e11 Hz leading-exponent check; offsets past 1e7 sigma (6e13, 1e140 Hz) throw RftkDomainError"
+    }
+   ],
+   "outputs": 9,
+   "cases": 42,
    "failed": 0,
    "uncoveredBranches": []
   }
@@ -6523,6 +6639,231 @@
    "domain": {}
   },
   {
+   "model": "INST-RBW-RC",
+   "output": "FAR-TAIL",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py (mpmath, 40 digits) rftk-rbw-rc@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.313225746154785e-10,
+   "maxRelError": 4.402412151307603e-15,
+   "meanSignedError": -9.313225746154785e-10,
+   "worstCase": "FAR-TAIL-8",
+   "errorPercentiles": {
+    "p50": 9.313225746154785e-10,
+    "p95": 9.313225746154785e-10,
+    "max": 9.313225746154785e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "FAR-TAIL-1E11",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 236.26171875,
+   "maxRelError": 1.962137591923094e-11,
+   "meanSignedError": -236.26171875,
+   "worstCase": "FAR-TAIL-1E11-42",
+   "errorPercentiles": {
+    "p50": 236.26171875,
+    "p95": 236.26171875,
+    "max": 236.26171875
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "NARROW-RBW-CENTRE",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 4,
+   "distinctInputs": 4,
+   "passed": 4,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "NARROW-RBW-CENTRE-13",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "NARROW-RBW-ROLLOFF-HALF",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080801e-13,
+   "maxRelError": 9.060303626901768e-15,
+   "meanSignedError": 5.684341886080801e-13,
+   "worstCase": "NARROW-RBW-ROLLOFF-HALF-17",
+   "errorPercentiles": {
+    "p50": 5.684341886080801e-13,
+    "p95": 5.684341886080801e-13,
+    "max": 5.684341886080801e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "QUADRATURE",
+   "unit": "dBm",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/benchmarks/rc-gaussian-rbw.py (mpmath, 40 digits) rftk-rbw-rc@1"
+   ],
+   "total": 7,
+   "distinctInputs": 7,
+   "passed": 7,
+   "failed": 0,
+   "maxAbsError": 4.831690603168681e-13,
+   "maxRelError": 4.7925783072361254e-15,
+   "meanSignedError": -7.33381609409532e-14,
+   "worstCase": "QUADRATURE-3",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-14,
+    "p95": 4.831690603168681e-13,
+    "max": 4.831690603168681e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "ROLLOFF-0-RECTANGLE",
+   "unit": "dBm",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 4,
+   "distinctInputs": 4,
+   "passed": 4,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "ROLLOFF-0-RECTANGLE-9",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "ROLLOFF-1-NARROW-RBW",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.9324517097629723e-8,
+   "maxRelError": 3.2353833665133e-10,
+   "meanSignedError": -1.9324517097629723e-8,
+   "worstCase": "ROLLOFF-1-NARROW-RBW-21",
+   "errorPercentiles": {
+    "p50": 1.9324517097629723e-8,
+    "p95": 1.9324517097629723e-8,
+    "max": 1.9324517097629723e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "ROLLOFF-CONTINUITY",
+   "unit": "dBm",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 20,
+   "distinctInputs": 20,
+   "passed": 20,
+   "failed": 0,
+   "maxAbsError": 5.4569682106375694e-12,
+   "maxRelError": 2.5330735228343983e-15,
+   "meanSignedError": 6.858513756924367e-13,
+   "worstCase": "ROLLOFF-CONTINUITY-30",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 5.4569682106375694e-12,
+    "max": 5.4569682106375694e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "INST-RBW-RC",
+   "output": "WIDE-RBW-CW",
+   "unit": "dBm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "closed-form limit written in test rftk-rbw-rc@1"
+   ],
+   "total": 3,
+   "distinctInputs": 3,
+   "passed": 3,
+   "failed": 0,
+   "maxAbsError": 0.0000010732879260899608,
+   "maxRelError": 5.366439630449804e-8,
+   "meanSignedError": -3.987765436382536e-7,
+   "worstCase": "WIDE-RBW-CW-18",
+   "errorPercentiles": {
+    "p50": 5.376465175288558e-7,
+    "p95": 0.0000010732879260899608,
+    "max": 0.0000010732879260899608
+   },
+   "domain": {}
+  },
+  {
    "data": "private",
    "model": "LINK-AVAIL-P618",
    "output": "p",
@@ -6566,6 +6907,3181 @@
    "maxRelError": 0,
    "meanSignedError": 0,
    "worstCase": "LINK-COMBINE-01",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-a-IM",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": 1.5790830920678524e-16,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "CASCADE-a-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-a-RE",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "CASCADE-a-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-b-IM",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 1.4005898684846976e-16,
+   "meanSignedError": 7.105427357601002e-15,
+   "worstCase": "CASCADE-b-IM",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-b-RE",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 3.3571829821497464e-16,
+   "meanSignedError": 1.1102230246251565e-16,
+   "worstCase": "CASCADE-b-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-c-IM",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "CASCADE-c-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-c-RE",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.710505431213761e-20,
+   "maxRelError": 2.0490618787535072e-16,
+   "meanSignedError": 2.710505431213761e-20,
+   "worstCase": "CASCADE-c-RE",
+   "errorPercentiles": {
+    "p50": 2.710505431213761e-20,
+    "p95": 2.710505431213761e-20,
+    "max": 2.710505431213761e-20
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-d-IM",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": 1.5790830920678524e-16,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "CASCADE-d-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "CASCADE-d-RE",
+   "unit": "",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3877787807814457e-17,
+   "maxRelError": 3.6348882737034137e-16,
+   "meanSignedError": 1.3877787807814457e-17,
+   "worstCase": "CASCADE-d-RE",
+   "errorPercentiles": {
+    "p50": 1.3877787807814457e-17,
+    "p95": 1.3877787807814457e-17,
+    "max": 1.3877787807814457e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "EIGHTH-WAVE-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 2.3684757858670006e-16,
+   "meanSignedError": -7.105427357601002e-15,
+   "worstCase": "EIGHTH-WAVE-IM",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "EIGHTH-WAVE-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 1.7763568394002506e-16,
+   "meanSignedError": 7.105427357601002e-15,
+   "worstCase": "EIGHTH-WAVE-RE",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "HALF-WAVE-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 1.7763568394002506e-16,
+   "meanSignedError": -7.105427357601002e-15,
+   "worstCase": "HALF-WAVE-IM",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "HALF-WAVE-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.1842378929335003e-16,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "HALF-WAVE-RE",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "LOSSYLINE-DB-A-IM",
+   "unit": "",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 3.3462197498603646e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "LOSSYLINE-DB-A-IM",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "LOSSYLINE-DB-A-RE",
+   "unit": "",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 3.4869925050168375e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "LOSSYLINE-DB-A-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a0.05-b1.3-l7-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7642254014710419e-15,
+   "maxRelError": null,
+   "meanSignedError": -1.7642254014710419e-15,
+   "worstCase": "MATCHED-a0.05-b1.3-l7-IM",
+   "errorPercentiles": {
+    "p50": 1.7642254014710419e-15,
+    "p95": 1.7642254014710419e-15,
+    "max": 1.7642254014710419e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a0.05-b1.3-l7-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 2.842170943040401e-16,
+   "meanSignedError": -1.4210854715202004e-14,
+   "worstCase": "MATCHED-a0.05-b1.3-l7-RE",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a0.4-b0.2-l2.5-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "MATCHED-a0.4-b0.2-l2.5-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a0.4-b0.2-l2.5-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 1.4210854715202004e-16,
+   "meanSignedError": -7.105427357601002e-15,
+   "worstCase": "MATCHED-a0.4-b0.2-l2.5-RE",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a2-b9-l1-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "MATCHED-a2-b9-l1-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "MATCHED-a2-b9-l1-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "MATCHED-a2-b9-l1-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "QUARTER-WAVE-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.296212748401287e-15,
+   "maxRelError": null,
+   "meanSignedError": -2.296212748401287e-15,
+   "worstCase": "QUARTER-WAVE-IM",
+   "errorPercentiles": {
+    "p50": 2.296212748401287e-15,
+    "p95": 2.296212748401287e-15,
+    "max": 2.296212748401287e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "QUARTER-WAVE-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "QUARTER-WAVE-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "QUARTER-WAVE-TRANSFORMER-GAMMA",
+   "unit": "",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.944109290391274e-17,
+   "maxRelError": null,
+   "meanSignedError": 7.944109290391274e-17,
+   "worstCase": "QUARTER-WAVE-TRANSFORMER-GAMMA",
+   "errorPercentiles": {
+    "p50": 7.944109290391274e-17,
+    "p95": 7.944109290391274e-17,
+    "max": 7.944109290391274e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-0-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.469446951953614e-18,
+   "maxRelError": null,
+   "meanSignedError": -3.469446951953614e-18,
+   "worstCase": "RECIPROCITY-0-IM",
+   "errorPercentiles": {
+    "p50": 3.469446951953614e-18,
+    "p95": 3.469446951953614e-18,
+    "max": 3.469446951953614e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-0-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.3306690738754696e-16,
+   "maxRelError": 3.3306690738754696e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "RECIPROCITY-0-RE",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 3.3306690738754696e-16,
+    "max": 3.3306690738754696e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-1-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-1-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-1-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-1-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-10-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": null,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-10-IM",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-10-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3322676295501878e-15,
+   "maxRelError": 1.3322676295501878e-15,
+   "meanSignedError": 1.3322676295501878e-15,
+   "worstCase": "RECIPROCITY-10-RE",
+   "errorPercentiles": {
+    "p50": 1.3322676295501878e-15,
+    "p95": 1.3322676295501878e-15,
+    "max": 1.3322676295501878e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-11-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": 2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-11-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-11-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-11-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-12-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-12-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-12-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.7763568394002505e-15,
+   "maxRelError": 1.7763568394002505e-15,
+   "meanSignedError": -1.7763568394002505e-15,
+   "worstCase": "RECIPROCITY-12-RE",
+   "errorPercentiles": {
+    "p50": 1.7763568394002505e-15,
+    "p95": 1.7763568394002505e-15,
+    "max": 1.7763568394002505e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-13-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": 2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-13-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-13-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.3306690738754696e-16,
+   "maxRelError": 3.3306690738754696e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "RECIPROCITY-13-RE",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 3.3306690738754696e-16,
+    "max": 3.3306690738754696e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-14-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": null,
+   "meanSignedError": -8.881784197001252e-16,
+   "worstCase": "RECIPROCITY-14-IM",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-14-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-15,
+   "maxRelError": 4.440892098500626e-15,
+   "meanSignedError": 4.440892098500626e-15,
+   "worstCase": "RECIPROCITY-14-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-15,
+    "p95": 4.440892098500626e-15,
+    "max": 4.440892098500626e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-15-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.469446951953614e-18,
+   "maxRelError": null,
+   "meanSignedError": 3.469446951953614e-18,
+   "worstCase": "RECIPROCITY-15-IM",
+   "errorPercentiles": {
+    "p50": 3.469446951953614e-18,
+    "p95": 3.469446951953614e-18,
+    "max": 3.469446951953614e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-15-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-15-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-16-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-16-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-16-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-16-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-17-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-17-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-17-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-17-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-18-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.551115123125783e-17,
+   "maxRelError": null,
+   "meanSignedError": 5.551115123125783e-17,
+   "worstCase": "RECIPROCITY-18-IM",
+   "errorPercentiles": {
+    "p50": 5.551115123125783e-17,
+    "p95": 5.551115123125783e-17,
+    "max": 5.551115123125783e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-18-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-18-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-19-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": 1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-19-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-19-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-19-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-2-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": null,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "RECIPROCITY-2-IM",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-2-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 8.881784197001252e-16,
+   "meanSignedError": 8.881784197001252e-16,
+   "worstCase": "RECIPROCITY-2-RE",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-20-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-20-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-20-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6645352591003757e-15,
+   "maxRelError": 2.6645352591003757e-15,
+   "meanSignedError": -2.6645352591003757e-15,
+   "worstCase": "RECIPROCITY-20-RE",
+   "errorPercentiles": {
+    "p50": 2.6645352591003757e-15,
+    "p95": 2.6645352591003757e-15,
+    "max": 2.6645352591003757e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-21-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-21-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-21-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 3.552713678800501e-15,
+   "meanSignedError": -3.552713678800501e-15,
+   "worstCase": "RECIPROCITY-21-RE",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-22-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": 2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-22-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-22-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-22-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-23-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3877787807814457e-17,
+   "maxRelError": null,
+   "meanSignedError": 1.3877787807814457e-17,
+   "worstCase": "RECIPROCITY-23-IM",
+   "errorPercentiles": {
+    "p50": 1.3877787807814457e-17,
+    "p95": 1.3877787807814457e-17,
+    "max": 1.3877787807814457e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-23-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-23-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-24-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": null,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-24-IM",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-24-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-24-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-25-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.551115123125783e-17,
+   "maxRelError": null,
+   "meanSignedError": 5.551115123125783e-17,
+   "worstCase": "RECIPROCITY-25-IM",
+   "errorPercentiles": {
+    "p50": 5.551115123125783e-17,
+    "p95": 5.551115123125783e-17,
+    "max": 5.551115123125783e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-25-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-25-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-26-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-26-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-26-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6645352591003757e-15,
+   "maxRelError": 2.6645352591003757e-15,
+   "meanSignedError": -2.6645352591003757e-15,
+   "worstCase": "RECIPROCITY-26-RE",
+   "errorPercentiles": {
+    "p50": 2.6645352591003757e-15,
+    "p95": 2.6645352591003757e-15,
+    "max": 2.6645352591003757e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-27-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-27-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-27-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.881784197001252e-16,
+   "maxRelError": 8.881784197001252e-16,
+   "meanSignedError": -8.881784197001252e-16,
+   "worstCase": "RECIPROCITY-27-RE",
+   "errorPercentiles": {
+    "p50": 8.881784197001252e-16,
+    "p95": 8.881784197001252e-16,
+    "max": 8.881784197001252e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-28-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-28-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-28-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-28-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-29-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-29-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-29-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-29-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-3-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-3-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-3-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.3306690738754696e-16,
+   "maxRelError": 3.3306690738754696e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "RECIPROCITY-3-RE",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 3.3306690738754696e-16,
+    "max": 3.3306690738754696e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-30-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-30-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-30-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-30-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-31-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-31-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-31-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.551115123125783e-16,
+   "maxRelError": 5.551115123125783e-16,
+   "meanSignedError": -5.551115123125783e-16,
+   "worstCase": "RECIPROCITY-31-RE",
+   "errorPercentiles": {
+    "p50": 5.551115123125783e-16,
+    "p95": 5.551115123125783e-16,
+    "max": 5.551115123125783e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-32-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-32-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-32-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-32-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-33-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": 1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-33-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-33-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-33-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-34-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": 1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-34-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-34-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-34-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-35-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-35-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-35-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.3306690738754696e-16,
+   "maxRelError": 3.3306690738754696e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "RECIPROCITY-35-RE",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 3.3306690738754696e-16,
+    "max": 3.3306690738754696e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-36-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-36-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-36-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-36-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-37-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": 2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-37-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-37-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-37-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-38-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-38-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-38-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.3306690738754696e-16,
+   "maxRelError": 3.3306690738754696e-16,
+   "meanSignedError": -3.3306690738754696e-16,
+   "worstCase": "RECIPROCITY-38-RE",
+   "errorPercentiles": {
+    "p50": 3.3306690738754696e-16,
+    "p95": 3.3306690738754696e-16,
+    "max": 3.3306690738754696e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-39-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-39-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-39-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-39-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-4-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-4-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-4-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 1.4210854715202004e-14,
+   "meanSignedError": -1.4210854715202004e-14,
+   "worstCase": "RECIPROCITY-4-RE",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-40-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-40-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-40-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-40-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-41-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-41-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-41-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 7.105427357601002e-15,
+   "maxRelError": 7.105427357601002e-15,
+   "meanSignedError": -7.105427357601002e-15,
+   "worstCase": "RECIPROCITY-41-RE",
+   "errorPercentiles": {
+    "p50": 7.105427357601002e-15,
+    "p95": 7.105427357601002e-15,
+    "max": 7.105427357601002e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-42-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-42-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-42-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": 2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-42-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-43-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-43-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-43-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-43-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-44-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.7755575615628914e-17,
+   "maxRelError": null,
+   "meanSignedError": -2.7755575615628914e-17,
+   "worstCase": "RECIPROCITY-44-IM",
+   "errorPercentiles": {
+    "p50": 2.7755575615628914e-17,
+    "p95": 2.7755575615628914e-17,
+    "max": 2.7755575615628914e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-44-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": -4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-44-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-45-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3877787807814457e-17,
+   "maxRelError": null,
+   "meanSignedError": -1.3877787807814457e-17,
+   "worstCase": "RECIPROCITY-45-IM",
+   "errorPercentiles": {
+    "p50": 1.3877787807814457e-17,
+    "p95": 1.3877787807814457e-17,
+    "max": 1.3877787807814457e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-45-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-45-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-46-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-46-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-46-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-46-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-47-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-47-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-47-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-47-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-48-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-48-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-48-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.551115123125783e-16,
+   "maxRelError": 5.551115123125783e-16,
+   "meanSignedError": -5.551115123125783e-16,
+   "worstCase": "RECIPROCITY-48-RE",
+   "errorPercentiles": {
+    "p50": 5.551115123125783e-16,
+    "p95": 5.551115123125783e-16,
+    "max": 5.551115123125783e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-49-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-49-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-49-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-49-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-5-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3877787807814457e-17,
+   "maxRelError": null,
+   "meanSignedError": 1.3877787807814457e-17,
+   "worstCase": "RECIPROCITY-5-IM",
+   "errorPercentiles": {
+    "p50": 1.3877787807814457e-17,
+    "p95": 1.3877787807814457e-17,
+    "max": 1.3877787807814457e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-5-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-5-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-6-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-6-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-6-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-6-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-7-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.168404344971009e-19,
+   "maxRelError": null,
+   "meanSignedError": -2.168404344971009e-19,
+   "worstCase": "RECIPROCITY-7-IM",
+   "errorPercentiles": {
+    "p50": 2.168404344971009e-19,
+    "p95": 2.168404344971009e-19,
+    "max": 2.168404344971009e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-7-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.220446049250313e-16,
+   "maxRelError": 2.220446049250313e-16,
+   "meanSignedError": -2.220446049250313e-16,
+   "worstCase": "RECIPROCITY-7-RE",
+   "errorPercentiles": {
+    "p50": 2.220446049250313e-16,
+    "p95": 2.220446049250313e-16,
+    "max": 2.220446049250313e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-8-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": null,
+   "meanSignedError": 1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-8-IM",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-8-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1102230246251565e-16,
+   "maxRelError": 1.1102230246251565e-16,
+   "meanSignedError": -1.1102230246251565e-16,
+   "worstCase": "RECIPROCITY-8-RE",
+   "errorPercentiles": {
+    "p50": 1.1102230246251565e-16,
+    "p95": 1.1102230246251565e-16,
+    "max": 1.1102230246251565e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-9-IM",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": null,
+   "meanSignedError": 0,
+   "worstCase": "RECIPROCITY-9-IM",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "RECIPROCITY-9-RE",
+   "unit": "",
+   "evidence": [
+    "physical-property"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.440892098500626e-16,
+   "maxRelError": 4.440892098500626e-16,
+   "meanSignedError": 4.440892098500626e-16,
+   "worstCase": "RECIPROCITY-9-RE",
+   "errorPercentiles": {
+    "p50": 4.440892098500626e-16,
+    "p95": 4.440892098500626e-16,
+    "max": 4.440892098500626e-16
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "SHORTED-LOSSY-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.552713678800501e-15,
+   "maxRelError": 1.5481622569051843e-16,
+   "meanSignedError": 3.552713678800501e-15,
+   "worstCase": "SHORTED-LOSSY-IM",
+   "errorPercentiles": {
+    "p50": 3.552713678800501e-15,
+    "p95": 3.552713678800501e-15,
+    "max": 3.552713678800501e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "SHORTED-LOSSY-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SHORTED-LOSSY-RE",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "SHUNT-QUARTER-WAVE-IM",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.041077998578922e-15,
+   "maxRelError": null,
+   "meanSignedError": -2.041077998578922e-15,
+   "worstCase": "SHUNT-QUARTER-WAVE-IM",
+   "errorPercentiles": {
+    "p50": 2.041077998578922e-15,
+    "p95": 2.041077998578922e-15,
+    "max": 2.041077998578922e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "LINK-LOSSY-LINE-ABCD",
+   "output": "SHUNT-QUARTER-WAVE-RE",
+   "unit": "ohm",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "Steer, Microwave and RF Design II: Transmission Lines section 2.5.3"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SHUNT-QUARTER-WAVE-RE",
    "errorPercentiles": {
     "p50": 0,
     "p95": 0,
@@ -6637,14 +10153,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 2.842170943040401e-14,
-   "maxRelError": 2.0517132140980123e-16,
-   "meanSignedError": 2.842170943040401e-14,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
    "worstCase": "NOISE-SKY-01",
    "errorPercentiles": {
-    "p50": 2.842170943040401e-14,
-    "p95": 2.842170943040401e-14,
-    "max": 2.842170943040401e-14
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },
@@ -8905,6 +12421,3881 @@
     "p50": 2.6645352591003757e-15,
     "p95": 5.329070518200751e-15,
     "max": 6.217248937900877e-15
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "CBAND-GEO-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "CBAND-GEO-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "CBAND-GEO-FDOA-EQUAL-FREQUENCY",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4210854715202004e-14,
+   "maxRelError": 1.68793034077765e-16,
+   "meanSignedError": 1.4210854715202004e-14,
+   "worstCase": "CBAND-GEO-FDOA-EQUAL-FREQUENCY",
+   "errorPercentiles": {
+    "p50": 1.4210854715202004e-14,
+    "p95": 1.4210854715202004e-14,
+    "max": 1.4210854715202004e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "FDOA-CENTRAL-DIFFERENCE",
+   "unit": "Hz",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "central difference of relayed TDOA rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0.0000035176853998564184,
+   "maxRelError": 1.0375560015488751e-10,
+   "meanSignedError": 0.0000035176853998564184,
+   "worstCase": "FDOA-CENTRAL-DIFFERENCE",
+   "errorPercentiles": {
+    "p50": 0.0000035176853998564184,
+    "p95": 0.0000035176853998564184,
+    "max": 0.0000035176853998564184
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "HAND-345-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand 3-4-5 geometry rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "HAND-345-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "HAND-345-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand 3-4-5 geometry rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "HAND-345-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "HAND-345-TDOA",
+   "unit": "s",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand 3-4-5 geometry rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "HAND-345-TDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "HAND-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "analytical-limit"
+   ],
+   "editions": [
+    "hand derivation rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "HAND-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "LIMIT-SINGLE-HOP-TDOA",
+   "unit": "s",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "single-hop tdoaS limit rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.6020852139652106e-18,
+   "maxRelError": 4.284892734355299e-16,
+   "meanSignedError": -2.6020852139652106e-18,
+   "worstCase": "LIMIT-SINGLE-HOP-TDOA",
+   "errorPercentiles": {
+    "p50": 2.6020852139652106e-18,
+    "p95": 2.6020852139652106e-18,
+    "max": 2.6020852139652106e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF0-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.2080845252755355e-16,
+   "meanSignedError": 1.4901161193847656e-8,
+   "worstCase": "REF0-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF0-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.2737367544323206e-13,
+   "maxRelError": 1.6149897671237033e-16,
+   "meanSignedError": -2.2737367544323206e-13,
+   "worstCase": "REF0-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 2.2737367544323206e-13,
+    "p95": 2.2737367544323206e-13,
+    "max": 2.2737367544323206e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080802e-14,
+   "maxRelError": 1.4728977880686897e-16,
+   "meanSignedError": -5.684341886080802e-14,
+   "worstCase": "REF0-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 5.684341886080802e-14,
+    "p95": 5.684341886080802e-14,
+    "max": 5.684341886080802e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF0-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.158268339717665e-17,
+   "maxRelError": 1.373897308799511e-14,
+   "meanSignedError": -6.158268339717665e-17,
+   "worstCase": "REF0-TDOA",
+   "errorPercentiles": {
+    "p50": 6.158268339717665e-17,
+    "p95": 6.158268339717665e-17,
+    "max": 6.158268339717665e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1641532182693481e-10,
+   "maxRelError": 2.1424661725621185e-16,
+   "meanSignedError": -1.1641532182693481e-10,
+   "worstCase": "REF1-FDOA",
+   "errorPercentiles": {
+    "p50": 1.1641532182693481e-10,
+    "p95": 1.1641532182693481e-10,
+    "max": 1.1641532182693481e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF1-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF1-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.2837264646642204e-16,
+   "meanSignedError": -1.8189894035458565e-12,
+   "worstCase": "REF1-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 1.7884790154262196e-16,
+   "meanSignedError": -9.094947017729282e-13,
+   "worstCase": "REF1-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF1-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.0801931945661e-19,
+   "maxRelError": 8.186534731957847e-15,
+   "meanSignedError": 9.0801931945661e-19,
+   "worstCase": "REF1-TDOA",
+   "errorPercentiles": {
+    "p50": 9.0801931945661e-19,
+    "p95": 9.0801931945661e-19,
+    "max": 9.0801931945661e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF10-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF10-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1550491084865193e-16,
+   "meanSignedError": -1.4901161193847656e-8,
+   "worstCase": "REF10-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 2.013597884215828e-16,
+   "meanSignedError": -4.547473508864641e-13,
+   "worstCase": "REF10-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 1.693360013899804e-16,
+   "meanSignedError": 4.547473508864641e-13,
+   "worstCase": "REF10-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF10-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.158268339717665e-17,
+   "maxRelError": 1.1772242487814759e-14,
+   "meanSignedError": -6.158268339717665e-17,
+   "worstCase": "REF10-TDOA",
+   "errorPercentiles": {
+    "p50": 6.158268339717665e-17,
+    "p95": 6.158268339717665e-17,
+    "max": 6.158268339717665e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF11-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF11-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.656612873077393e-10,
+   "maxRelError": 2.214203589458986e-16,
+   "meanSignedError": 4.656612873077393e-10,
+   "worstCase": "REF11-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.656612873077393e-10,
+    "p95": 4.656612873077393e-10,
+    "max": 4.656612873077393e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080801e-13,
+   "maxRelError": 8.132118822281374e-16,
+   "meanSignedError": 5.684341886080801e-13,
+   "worstCase": "REF11-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 5.684341886080801e-13,
+    "p95": 5.684341886080801e-13,
+    "max": 5.684341886080801e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 2.0761501644148885e-16,
+   "meanSignedError": 1.8189894035458565e-12,
+   "worstCase": "REF11-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF11-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3010426069826053e-18,
+   "maxRelError": 5.39487565785273e-16,
+   "meanSignedError": 1.3010426069826053e-18,
+   "worstCase": "REF11-TDOA",
+   "errorPercentiles": {
+    "p50": 1.3010426069826053e-18,
+    "p95": 1.3010426069826053e-18,
+    "max": 1.3010426069826053e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4551915228366852e-11,
+   "maxRelError": 1.1583226001024278e-16,
+   "meanSignedError": 1.4551915228366852e-11,
+   "worstCase": "REF12-FDOA",
+   "errorPercentiles": {
+    "p50": 1.4551915228366852e-11,
+    "p95": 1.4551915228366852e-11,
+    "max": 1.4551915228366852e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF12-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF12-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF12-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.526512829121202e-14,
+   "maxRelError": 4.3622665510681014e-16,
+   "meanSignedError": -8.526512829121202e-14,
+   "worstCase": "REF12-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 8.526512829121202e-14,
+    "p95": 8.526512829121202e-14,
+    "max": 8.526512829121202e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF12-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3010426069826053e-18,
+   "maxRelError": 5.413908293672109e-16,
+   "meanSignedError": -1.3010426069826053e-18,
+   "worstCase": "REF12-TDOA",
+   "errorPercentiles": {
+    "p50": 1.3010426069826053e-18,
+    "p95": 1.3010426069826053e-18,
+    "max": 1.3010426069826053e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.9112713895738125e-11,
+   "maxRelError": 3.5807409579365455e-15,
+   "meanSignedError": 4.9112713895738125e-11,
+   "worstCase": "REF13-FDOA",
+   "errorPercentiles": {
+    "p50": 4.9112713895738125e-11,
+    "p95": 4.9112713895738125e-11,
+    "max": 4.9112713895738125e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF13-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF13-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF13-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.9598939017789587e-16,
+   "meanSignedError": -1.8189894035458565e-12,
+   "worstCase": "REF13-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF13-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF13-TDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF14-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF14-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF14-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF14-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF14-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF14-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1275702593849246e-17,
+   "maxRelError": 4.217224986837308e-15,
+   "meanSignedError": 1.1275702593849246e-17,
+   "worstCase": "REF14-TDOA",
+   "errorPercentiles": {
+    "p50": 1.1275702593849246e-17,
+    "p95": 1.1275702593849246e-17,
+    "max": 1.1275702593849246e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.548361852765083e-11,
+   "maxRelError": 1.7894957311854485e-15,
+   "meanSignedError": -6.548361852765083e-11,
+   "worstCase": "REF15-FDOA",
+   "errorPercentiles": {
+    "p50": 6.548361852765083e-11,
+    "p95": 6.548361852765083e-11,
+    "max": 6.548361852765083e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF15-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF15-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 4.721968761286947e-16,
+   "meanSignedError": -9.094947017729282e-13,
+   "worstCase": "REF15-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 4.220059176730442e-16,
+   "meanSignedError": 4.547473508864641e-13,
+   "worstCase": "REF15-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF15-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.168404344971009e-19,
+   "maxRelError": 3.092149686664058e-16,
+   "meanSignedError": -2.168404344971009e-19,
+   "worstCase": "REF15-TDOA",
+   "errorPercentiles": {
+    "p50": 2.168404344971009e-19,
+    "p95": 2.168404344971009e-19,
+    "max": 2.168404344971009e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.637978807091713e-12,
+   "maxRelError": 6.898098285362373e-16,
+   "meanSignedError": -3.637978807091713e-12,
+   "worstCase": "REF16-FDOA",
+   "errorPercentiles": {
+    "p50": 3.637978807091713e-12,
+    "p95": 3.637978807091713e-12,
+    "max": 3.637978807091713e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1982177622304612e-16,
+   "meanSignedError": 1.4901161193847656e-8,
+   "worstCase": "REF16-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF16-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.684341886080802e-14,
+   "maxRelError": 1.4089992414316632e-16,
+   "meanSignedError": -5.684341886080802e-14,
+   "worstCase": "REF16-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 5.684341886080802e-14,
+    "p95": 5.684341886080802e-14,
+    "max": 5.684341886080802e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF16-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF16-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.377642775528102e-17,
+   "maxRelError": 1.4929415697694002e-14,
+   "meanSignedError": -5.377642775528102e-17,
+   "worstCase": "REF16-TDOA",
+   "errorPercentiles": {
+    "p50": 5.377642775528102e-17,
+    "p95": 5.377642775528102e-17,
+    "max": 5.377642775528102e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 5.3660187404602766e-11,
+   "maxRelError": 1.7456983664714052e-14,
+   "meanSignedError": -5.3660187404602766e-11,
+   "worstCase": "REF17-FDOA",
+   "errorPercentiles": {
+    "p50": 5.3660187404602766e-11,
+    "p95": 5.3660187404602766e-11,
+    "max": 5.3660187404602766e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF17-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.656612873077393e-10,
+   "maxRelError": 2.2058909934227543e-16,
+   "meanSignedError": -4.656612873077393e-10,
+   "worstCase": "REF17-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.656612873077393e-10,
+    "p95": 4.656612873077393e-10,
+    "max": 4.656612873077393e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.3776781409169633e-16,
+   "meanSignedError": -1.8189894035458565e-12,
+   "worstCase": "REF17-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.3493236216490658e-16,
+   "meanSignedError": 1.8189894035458565e-12,
+   "worstCase": "REF17-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF17-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.3010426069826053e-18,
+   "maxRelError": 8.517289777286546e-16,
+   "meanSignedError": -1.3010426069826053e-18,
+   "worstCase": "REF17-TDOA",
+   "errorPercentiles": {
+    "p50": 1.3010426069826053e-18,
+    "p95": 1.3010426069826053e-18,
+    "max": 1.3010426069826053e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 1.449056882829718e-16,
+   "meanSignedError": 4.547473508864641e-13,
+   "worstCase": "REF18-FDOA",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF18-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF18-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF18-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 2.1234316784559768e-16,
+   "meanSignedError": -9.094947017729282e-13,
+   "worstCase": "REF18-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF18-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.2500725161431774e-17,
+   "maxRelError": 7.04686779299646e-15,
+   "meanSignedError": -4.2500725161431774e-17,
+   "worstCase": "REF18-TDOA",
+   "errorPercentiles": {
+    "p50": 4.2500725161431774e-17,
+    "p95": 4.2500725161431774e-17,
+    "max": 4.2500725161431774e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF19-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF19-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF19-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF19-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF19-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF19-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.336808689942018e-19,
+   "maxRelError": 1.48178556799296e-16,
+   "meanSignedError": -4.336808689942018e-19,
+   "worstCase": "REF19-TDOA",
+   "errorPercentiles": {
+    "p50": 4.336808689942018e-19,
+    "p95": 4.336808689942018e-19,
+    "max": 4.336808689942018e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.0913936421275139e-11,
+   "maxRelError": 8.332484352187593e-16,
+   "meanSignedError": -1.0913936421275139e-11,
+   "worstCase": "REF2-FDOA",
+   "errorPercentiles": {
+    "p50": 1.0913936421275139e-11,
+    "p95": 1.0913936421275139e-11,
+    "max": 1.0913936421275139e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF2-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1478810546004707e-16,
+   "meanSignedError": -1.4901161193847656e-8,
+   "worstCase": "REF2-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 2.744621385832285e-16,
+   "meanSignedError": -4.547473508864641e-13,
+   "worstCase": "REF2-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 1.918597737315844e-16,
+   "meanSignedError": 4.547473508864641e-13,
+   "worstCase": "REF2-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF2-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.209238430557093e-17,
+   "maxRelError": 7.37940225921584e-15,
+   "meanSignedError": -3.209238430557093e-17,
+   "worstCase": "REF2-TDOA",
+   "errorPercentiles": {
+    "p50": 3.209238430557093e-17,
+    "p95": 3.209238430557093e-17,
+    "max": 3.209238430557093e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.637978807091713e-12,
+   "maxRelError": 1.6717487190532884e-16,
+   "meanSignedError": 3.637978807091713e-12,
+   "worstCase": "REF20-FDOA",
+   "errorPercentiles": {
+    "p50": 3.637978807091713e-12,
+    "p95": 3.637978807091713e-12,
+    "max": 3.637978807091713e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF20-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1621829857115537e-16,
+   "meanSignedError": -1.4901161193847656e-8,
+   "worstCase": "REF20-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 1.8526532862176157e-16,
+   "meanSignedError": 9.094947017729282e-13,
+   "worstCase": "REF20-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 1.788835568607624e-16,
+   "meanSignedError": -1.1368683772161603e-13,
+   "worstCase": "REF20-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.1368683772161603e-13,
+    "p95": 1.1368683772161603e-13,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF20-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.9949319973733282e-17,
+   "maxRelError": 5.16762660715441e-15,
+   "meanSignedError": -1.9949319973733282e-17,
+   "worstCase": "REF20-TDOA",
+   "errorPercentiles": {
+    "p50": 1.9949319973733282e-17,
+    "p95": 1.9949319973733282e-17,
+    "max": 1.9949319973733282e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF21-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.656612873077393e-10,
+   "maxRelError": 1.9262747083004578e-16,
+   "meanSignedError": 4.656612873077393e-10,
+   "worstCase": "REF21-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 4.656612873077393e-10,
+    "p95": 4.656612873077393e-10,
+    "max": 4.656612873077393e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.3283064365386963e-10,
+   "maxRelError": 1.122123952160286e-16,
+   "meanSignedError": 2.3283064365386963e-10,
+   "worstCase": "REF21-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 2.3283064365386963e-10,
+    "p95": 2.3283064365386963e-10,
+    "max": 2.3283064365386963e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF21-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF21-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF21-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.168404344971009e-19,
+   "maxRelError": 1.8979701419895663e-16,
+   "meanSignedError": -2.168404344971009e-19,
+   "worstCase": "REF21-TDOA",
+   "errorPercentiles": {
+    "p50": 2.168404344971009e-19,
+    "p95": 2.168404344971009e-19,
+    "max": 2.168404344971009e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF22-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF22-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF22-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF22-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.842170943040401e-14,
+   "maxRelError": 2.1335337462303645e-16,
+   "meanSignedError": 2.842170943040401e-14,
+   "worstCase": "REF22-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 2.842170943040401e-14,
+    "p95": 2.842170943040401e-14,
+    "max": 2.842170943040401e-14
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF22-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.9081958235744878e-17,
+   "maxRelError": 4.528929906744394e-15,
+   "meanSignedError": -1.9081958235744878e-17,
+   "worstCase": "REF22-TDOA",
+   "errorPercentiles": {
+    "p50": 1.9081958235744878e-17,
+    "p95": 1.9081958235744878e-17,
+    "max": 1.9081958235744878e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.637978807091713e-12,
+   "maxRelError": 5.180922860303916e-16,
+   "meanSignedError": -3.637978807091713e-12,
+   "worstCase": "REF23-FDOA",
+   "errorPercentiles": {
+    "p50": 3.637978807091713e-12,
+    "p95": 3.637978807091713e-12,
+    "max": 3.637978807091713e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.656612873077393e-10,
+   "maxRelError": 1.6930771381266344e-16,
+   "meanSignedError": 4.656612873077393e-10,
+   "worstCase": "REF23-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 4.656612873077393e-10,
+    "p95": 4.656612873077393e-10,
+    "max": 4.656612873077393e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF23-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF23-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 1.6347477813011944e-16,
+   "meanSignedError": 9.094947017729282e-13,
+   "worstCase": "REF23-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF23-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.673617379884035e-19,
+   "maxRelError": 3.4485911688476206e-16,
+   "meanSignedError": -8.673617379884035e-19,
+   "worstCase": "REF23-TDOA",
+   "errorPercentiles": {
+    "p50": 8.673617379884035e-19,
+    "p95": 8.673617379884035e-19,
+    "max": 8.673617379884035e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF3-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF3-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF3-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.3775795118710628e-16,
+   "meanSignedError": 1.8189894035458565e-12,
+   "worstCase": "REF3-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF3-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF3-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.673617379884035e-19,
+   "maxRelError": 3.3095314218976675e-16,
+   "meanSignedError": -8.673617379884035e-19,
+   "worstCase": "REF3-TDOA",
+   "errorPercentiles": {
+    "p50": 8.673617379884035e-19,
+    "p95": 8.673617379884035e-19,
+    "max": 8.673617379884035e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF4-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF4-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1650486528380028e-16,
+   "meanSignedError": -1.4901161193847656e-8,
+   "worstCase": "REF4-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF4-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 1.721361350089791e-16,
+   "meanSignedError": -9.094947017729282e-13,
+   "worstCase": "REF4-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF4-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 3.642919299551295e-17,
+   "maxRelError": 1.0831126070288154e-14,
+   "meanSignedError": -3.642919299551295e-17,
+   "worstCase": "REF4-TDOA",
+   "errorPercentiles": {
+    "p50": 3.642919299551295e-17,
+    "p95": 3.642919299551295e-17,
+    "max": 3.642919299551295e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.3655745685100555e-11,
+   "maxRelError": 4.2354050516040814e-16,
+   "meanSignedError": -4.3655745685100555e-11,
+   "worstCase": "REF5-FDOA",
+   "errorPercentiles": {
+    "p50": 4.3655745685100555e-11,
+    "p95": 4.3655745685100555e-11,
+    "max": 4.3655745685100555e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF5-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 2.3283064365386963e-10,
+   "maxRelError": 1.237847986481294e-16,
+   "meanSignedError": 2.3283064365386963e-10,
+   "worstCase": "REF5-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 2.3283064365386963e-10,
+    "p95": 2.3283064365386963e-10,
+    "max": 2.3283064365386963e-10
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF5-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF5-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF5-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 8.673617379884035e-19,
+   "maxRelError": 2.894272697091962e-16,
+   "meanSignedError": 8.673617379884035e-19,
+   "worstCase": "REF5-TDOA",
+   "errorPercentiles": {
+    "p50": 8.673617379884035e-19,
+    "p95": 8.673617379884035e-19,
+    "max": 8.673617379884035e-19
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF6-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF6-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4901161193847656e-8,
+   "maxRelError": 2.1575850503837535e-16,
+   "meanSignedError": -1.4901161193847656e-8,
+   "worstCase": "REF6-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.4901161193847656e-8,
+    "p95": 1.4901161193847656e-8,
+    "max": 1.4901161193847656e-8
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF6-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 1.2383263372076699e-16,
+   "meanSignedError": -4.547473508864641e-13,
+   "worstCase": "REF6-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF6-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.6479873021779667e-17,
+   "maxRelError": 3.804613838387143e-15,
+   "meanSignedError": -1.6479873021779667e-17,
+   "worstCase": "REF6-TDOA",
+   "errorPercentiles": {
+    "p50": 1.6479873021779667e-17,
+    "p95": 1.6479873021779667e-17,
+    "max": 1.6479873021779667e-17
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF7-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF7-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF7-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 9.094947017729282e-13,
+   "maxRelError": 1.9303203759470574e-16,
+   "meanSignedError": -9.094947017729282e-13,
+   "worstCase": "REF7-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 9.094947017729282e-13,
+    "p95": 9.094947017729282e-13,
+    "max": 9.094947017729282e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 2.1318312581250336e-16,
+   "meanSignedError": -4.547473508864641e-13,
+   "worstCase": "REF7-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF7-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF7-TDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF8-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF8-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF8-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 4.547473508864641e-13,
+   "maxRelError": 1.255798911678819e-16,
+   "meanSignedError": 4.547473508864641e-13,
+   "worstCase": "REF8-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 4.547473508864641e-13,
+    "p95": 4.547473508864641e-13,
+    "max": 4.547473508864641e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.1368683772161603e-13,
+   "maxRelError": 1.8080366715492619e-16,
+   "meanSignedError": -1.1368683772161603e-13,
+   "worstCase": "REF8-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.1368683772161603e-13,
+    "p95": 1.1368683772161603e-13,
+    "max": 1.1368683772161603e-13
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF8-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 6.938893903907228e-18,
+   "maxRelError": 1.4153897981462309e-15,
+   "meanSignedError": 6.938893903907228e-18,
+   "worstCase": "REF8-TDOA",
+   "errorPercentiles": {
+    "p50": 6.938893903907228e-18,
+    "p95": 6.938893903907228e-18,
+    "max": 6.938893903907228e-18
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.4551915228366852e-11,
+   "maxRelError": 1.3077148155161264e-16,
+   "meanSignedError": -1.4551915228366852e-11,
+   "worstCase": "REF9-FDOA",
+   "errorPercentiles": {
+    "p50": 1.4551915228366852e-11,
+    "p95": 1.4551915228366852e-11,
+    "max": 1.4551915228366852e-11
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-PATH-ADJACENT",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF9-PATH-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-PATH-PRIMARY",
+   "unit": "m",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF9-PATH-PRIMARY",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-RATE-ADJACENT",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF9-RATE-ADJACENT",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-RATE-PRIMARY",
+   "unit": "m/s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 1.8189894035458565e-12,
+   "maxRelError": 1.3431585321479393e-16,
+   "meanSignedError": 1.8189894035458565e-12,
+   "worstCase": "REF9-RATE-PRIMARY",
+   "errorPercentiles": {
+    "p50": 1.8189894035458565e-12,
+    "p95": 1.8189894035458565e-12,
+    "max": 1.8189894035458565e-12
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "REF9-TDOA",
+   "unit": "s",
+   "evidence": [
+    "independent-benchmark"
+   ],
+   "editions": [
+    "validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "REF9-TDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "SYMMETRY-COMMON-VELOCITY-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "Galilean invariance rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SYMMETRY-COMMON-VELOCITY-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "SYMMETRY-SWAP-FDOA",
+   "unit": "Hz",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "antisymmetry under relay swap rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SYMMETRY-SWAP-FDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
+   },
+   "domain": {}
+  },
+  {
+   "model": "PROP-TDOA-FDOA-RELAYED",
+   "output": "SYMMETRY-SWAP-TDOA",
+   "unit": "s",
+   "evidence": [
+    "cross-edition-regression"
+   ],
+   "editions": [
+    "antisymmetry under relay swap rftk-relayed@1"
+   ],
+   "total": 1,
+   "distinctInputs": 1,
+   "passed": 1,
+   "failed": 0,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
+   "worstCase": "SYMMETRY-SWAP-TDOA",
+   "errorPercentiles": {
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },

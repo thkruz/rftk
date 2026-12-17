@@ -4,7 +4,7 @@
  * about 1e-14); this module adds the infinite limits and rejects NaN, which the public erfc does not accept.
  */
 import { RftkDomainError } from '../core/validate';
-import { erfc as erfcFinite } from '../modem/error-rate';
+import { erfc as erfcFinite, qFunction } from '../modem/error-rate';
 
 /** Complementary error function erfc(x) = 1 - erf(x); erfc(+Infinity) = 0 and erfc(-Infinity) = 2; NaN throws. */
 export function erfc(x: number): number {
@@ -14,9 +14,15 @@ export function erfc(x: number): number {
   return erfcFinite(x);
 }
 
-/** Standard normal upper tail Q(z) = 1 - Phi(z). */
+/**
+ * Standard normal upper tail Q(z) = 1 - Phi(z): the public qFunction, which this delegates to for finite z, plus the
+ * limits Q(+Infinity) = 0 and Q(-Infinity) = 1; NaN throws.
+ */
 export function normalUpperTail(z: number): number {
-  return 0.5 * erfc(z / Math.SQRT2);
+  if (Number.isNaN(z)) throw new RftkDomainError('normalUpperTail argument is NaN');
+  if (z === Number.POSITIVE_INFINITY) return 0;
+  if (z === Number.NEGATIVE_INFINITY) return 1;
+  return qFunction(z);
 }
 
 /**

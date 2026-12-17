@@ -87,8 +87,9 @@ export function skyNoiseTemperatureK(params: {
   requireNonNegative('attenuationDb', params.attenuationDb, 'dB');
   requireNonNegative('mediumTemperatureK', params.mediumTemperatureK, 'K');
   requireNonNegative('backgroundTemperatureK', params.backgroundTemperatureK, 'K');
-  const t = 10 ** (-params.attenuationDb / 10);
-  return params.backgroundTemperatureK * t + params.mediumTemperatureK * (1 - t);
+  const x = (params.attenuationDb * Math.LN10) / 10;
+  // 1 - 1/A = -expm1(-x) keeps full precision for tiny attenuations.
+  return params.backgroundTemperatureK * Math.exp(-x) + params.mediumTemperatureK * -Math.expm1(-x);
 }
 
 /** Figure of merit G/T, dB/K, with gain and temperature at the same plane. */
@@ -143,15 +144,15 @@ export interface NoiseFigureStage {
 export function cascadeNoiseFigureDb(stages: readonly NoiseFigureStage[]): { gainDb: number; noiseFigureDb: number } {
   if (stages.length === 0) throw new RftkDomainError('cascade needs at least one stage');
   let g = 1;
-  let f = 0;
+  let excess = 0; // F - 1, kept apart so a tiny noise figure does not lose digits to the subtraction
   for (const [i, s] of stages.entries()) {
     requireFinite('gainDb', s.gainDb);
     requireNonNegative('noiseFigureDb', s.noiseFigureDb, 'dB');
-    const fi = 10 ** (s.noiseFigureDb / 10);
-    f += i === 0 ? fi : (fi - 1) / g;
+    const fiMinus1 = Math.expm1((s.noiseFigureDb * Math.LN10) / 10);
+    excess += i === 0 ? fiMinus1 : fiMinus1 / g;
     g *= 10 ** (s.gainDb / 10);
   }
-  return { gainDb: 10 * Math.log10(g), noiseFigureDb: 10 * Math.log10(f) };
+  return { gainDb: 10 * Math.log10(g), noiseFigureDb: (10 * Math.log1p(excess)) / Math.LN10 };
 }
 
 /**
