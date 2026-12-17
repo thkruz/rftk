@@ -3,42 +3,41 @@ of section 5.2.2 / Table 2 and the dipole geomagnetic latitude).
 
 Run: python -I validation/reference/p533-hf-field-strength.py   (needs mpmath)
 
-Typed from the rendered Recommendation (printed pp. 11-13 and 15-16). No rftk code and no ITU reference code (which
-follows P.533-12) is used. Only the 22 Table 2 cells that the tests need are transcribed (CELLS below); they are also
-written to test/fixtures/p533-14-table2-cells.json. The selection logic is written with explicit bin edges and month
-lists, not formulas, so it does not share structure with the implementation.
+Typed from the rendered Recommendation (printed pp. 11-13 and 15-16). No rftk code and no ITU reference code is used.
+The selection logic is written with explicit bin edges and month lists, not formulas, so it does not share structure with
+the implementation. Rules of the selection (owner rulings, which follow the ITU SG3 reference implementation
+MedianSkywaveFieldStrengthShort.c, lines 128-129, 198-200, 364-368, 1030, 1092-1096 and 1128, commit
+82017594a1c6cacfaa7e86954c4ae7b3a5825a3d; that is SG3's implementation and its header refers to P.533-12):
+  - the season of a control point comes from the hemisphere of its GEOGRAPHIC latitude (the equator counts as north);
+  - the loss band comes from the absolute GEOMAGNETIC latitude, 0 dB below 42.5 deg;
+  - one mid-path local time is used for every control point;
+  - a control point below 42.5 deg stays in the mean as 0 dB.
+
+Public output (p533-hf-field-strength-reference.json): the lookup is exercised on a SYNTHETIC table of made-up values
+(100 dB and above, deliberately outside the range of any real table). The printed Table 2 is third-party data and is not in
+the repository: when RFTK_PRIVATE_DATA names the private data set, the 22 printed cells transcribed there
+(test/fixtures/p533-14-table2-cells.json, read as input) are evaluated with the same scenarios and the expected values
+written to <private>/validation/reference/p533-hf-table2-private-reference.json (digests in
+validation/private-data.sha256.json).
 """
-import json, random, pathlib
+import json, os, random, pathlib
 from mpmath import mp, mpf, sin, cos, asin, log10, pi
 
 mp.dps = 40
 here = pathlib.Path(__file__).resolve().parent
 
-# (part a = 'short' <= 2500 km, b = 'long' > 2500 km; season; lower latitude edge; local time start hour) -> dB
-CELLS = [
-    ('short', 'winter', 77.5, 1, 2.0), ('short', 'winter', 62.5, 4, 16.0), ('short', 'winter', 67.5, 7, 12.8),
-    ('short', 'winter', 42.5, 22, 0.3), ('short', 'winter', 52.5, 10, 0.3),
-    ('short', 'equinox', 67.5, 7, 21.4), ('short', 'equinox', 62.5, 19, 10.9), ('short', 'equinox', 42.5, 13, 0.7),
-    ('short', 'equinox', 77.5, 22, 3.3),
-    ('short', 'summer', 62.5, 7, 9.0), ('short', 'summer', 72.5, 16, 4.2), ('short', 'summer', 42.5, 1, 0.8),
-    ('short', 'summer', 77.5, 19, 4.2),
-    ('long', 'winter', 62.5, 22, 10.0), ('long', 'winter', 67.5, 22, 9.6), ('long', 'winter', 77.5, 13, 0.0),
-    ('long', 'winter', 52.5, 16, 1.0),
-    ('long', 'equinox', 62.5, 10, 9.0), ('long', 'equinox', 47.5, 4, 0.6),
-    ('long', 'summer', 62.5, 4, 8.5), ('long', 'summer', 57.5, 16, 1.6), ('long', 'summer', 42.5, 10, 0.3),
-]
-assert len(CELLS) == 22
 LAT_EDGES = [42.5, 47.5, 52.5, 57.5, 62.5, 67.5, 72.5, 77.5]
 TIME_STARTS = [1, 4, 7, 10, 13, 16, 19, 22]
 N_MONTHS = {'winter': [12, 1, 2], 'equinox': [3, 4, 5, 9, 10, 11], 'summer': [6, 7, 8]}
 S_MONTHS = {'winter': [6, 7, 8], 'equinox': [3, 4, 5, 9, 10, 11], 'summer': [12, 1, 2]}
-cell = {(a, b, c, d): v for a, b, c, d, v in CELLS}
+SEASONS = ['winter', 'equinox', 'summer']
 
-pathlib.Path(here.parent.parent / 'test' / 'fixtures' / 'p533-14-table2-cells.json').write_text(json.dumps(
-    {'source': 'Recommendation ITU-R P.533-14, Table 2 (printed pp. 15-16), transcribed cells only',
-     'latitudeEdges': LAT_EDGES, 'timeStarts': TIME_STARTS,
-     'cells': [{'part': a, 'season': b, 'latLowerDeg': c, 'timeStartHour': d, 'valueDb': v} for a, b, c, d, v in CELLS]},
-    indent=1) + '\n')
+# Synthetic table: every cell made up (100.000 to 160.000 dB) from a seeded generator, so a wrong bin cannot return the
+# right value by chance and nothing here is a printed value.
+srng = random.Random(20261216)
+SYNTH = {(part, season, lo, ts): round(srng.uniform(100, 160), 3)
+         for part in ('short', 'long') for season in SEASONS for lo in LAT_EDGES for ts in TIME_STARTS}
+assert len(SYNTH) == 2 * 3 * 8 * 8 and len(set(SYNTH.values())) > 370
 
 
 def lat_bin(g):
@@ -55,93 +54,123 @@ def lat_bin(g):
 def time_bin(t):
     t = t % 24
     for s in TIME_STARTS:
-        e = s + 3
-        if s <= t < e:
+        if s <= t < s + 3:
             return s
         if s == 22 and (t >= 22 or t < 1):
             return 22
     raise AssertionError(t)
 
 
-def season_of(month, hemi):
-    tab = N_MONTHS if hemi == 'N' else S_MONTHS
+def hemi_of(lat):
+    return 'N' if lat >= 0 else 'S'
+
+
+def season_of(month, lat):
+    tab = N_MONTHS if hemi_of(lat) == 'N' else S_MONTHS
     for k, v in tab.items():
         if month in v:
             return k
 
 
-def lh_point(range_km, month, hemi, g, t):
+def lh_point(cell, range_km, month, lat, g, t):
     lo = lat_bin(g)
     if lo is None:
         return 0.0
     part = 'short' if range_km <= 2500 else 'long'
-    return cell[(part, season_of(month, hemi), lo, time_bin(t))]
+    return cell[(part, season_of(month, lat), lo, time_bin(t))]
 
 
-rng = random.Random(5335)
-cell_list = list(cell.keys())
+def scenarios(cell, seed):
+    global rng
+    rng = random.Random(seed)
+    keys = list(cell.keys())
+    points = []
+    for _ in range(200):
+        part, season, lo, ts = rng.choice(keys)
+        month = rng.choice(N_MONTHS[season] + S_MONTHS[season])
+        # the geographic latitude gives the season for this month; geomagnetic latitude is drawn independently of it
+        lat = rng.choice([0.0, rng.uniform(0, 90), -rng.uniform(1e-6, 90)])
+        if season_of(month, lat) != season:
+            lat = -lat if lat != 0 else -1.0
+        assert season_of(month, lat) == season
+        hi = 90.0 if lo == 77.5 else lo + 5
+        g = rng.choice([lo, rng.uniform(lo, hi - 1e-9)]) * rng.choice([1, -1])
+        t = rng.choice([float(ts), rng.uniform(ts, ts + 3 - 1e-9)])
+        if ts == 22 and rng.random() < 0.4:
+            t = rng.uniform(0, 1 - 1e-9)
+        t += rng.choice([0, 24, -24])
+        rk = rng.uniform(100, 2500) if part == 'short' else rng.uniform(2500.0001, 9000)
+        points.append(dict(part=part, month=month, lat=lat, g=g, t=t, rangeKm=rk,
+                           lhDb=lh_point(cell, rk, month, lat, g, t)))
+    edge = []
+    for (rk, mo, lat, g, t) in [(2500, 1, 50.0, 62.5, 4.0), (2500.0001, 1, 50.0, 62.5, 4.0), (1000, 7, -33.0, -62.5, 7.0),
+                                (1000, 7, 50.0, 62.5, 7.0), (1000, 4, 50.0, 67.5, 7.0), (1000, 12, 50.0, 42.5, 22.0),
+                                (1000, 12, 50.0, 42.5, 0.5), (1000, 12, 50.0, 42.4999, 3.0), (1000, 1, 50.0, 90.0, 2.0),
+                                # equator counts as north; geographic and geomagnetic hemisphere disagree
+                                (1000, 1, 0.0, 62.5, 4.0), (1000, 1, -0.0001, 62.5, 4.0), (1000, 1, 40.0, -62.5, 4.0),
+                                (1000, 7, -40.0, 62.5, 10.0)]:
+        try:
+            v = lh_point(cell, rk, mo, lat, g, t)
+        except KeyError:
+            continue  # cell not transcribed
+        edge.append(dict(rangeKm=rk, month=mo, lat=lat, g=g, t=t, lhDb=v))
+    zero = [dict(rangeKm=rk, month=mo, lat=lat, g=g, t=t, lhDb=0.0) for rk, mo, lat, g, t in
+            [(1000, 1, 70.0, 42.4999, 3.0), (5000, 7, -30.0, -30.0, 12.0), (1000, 4, 0.0, 0.0, 22.0),
+             (7000, 12, -60.0, -42.49, 5.0), (1000, 1, 70.0, -10.0, 3.0)]]
+    means = []
+    for _ in range(60):
+        k = rng.randint(1, 5)
+        part = rng.choice(['short', 'long'])
+        month = rng.randint(1, 12)
+        rk = rng.uniform(100, 2500) if part == 'short' else rng.uniform(2500.0001, 9000)
+        tmid = rng.uniform(0, 24)
+        pts = []
+        for _j in range(k):
+            if rng.random() < 0.25:  # below 42.5 deg geomagnetic: stays in the mean as 0 dB
+                pts.append(dict(lat=rng.uniform(-90, 90), g=rng.uniform(-42.4, 42.4)))
+                continue
+            opts = [c for c in keys if c[0] == part and c[3] == time_bin(tmid)]
+            if not opts:
+                pts.append(dict(lat=rng.uniform(-90, 90), g=rng.uniform(-42.4, 42.4)))
+                continue
+            _p, season, lo, _ts = rng.choice(opts)
+            lat = rng.choice([rng.uniform(0, 90), -rng.uniform(1e-6, 90)])
+            # keep only points whose (month, geographic latitude) season matches a transcribed cell
+            lo_g = None
+            for c in opts:
+                if c[1] == season_of(month, lat):
+                    lo_g = c[2]
+                    break
+            if lo_g is None:
+                pts.append(dict(lat=rng.uniform(-90, 90), g=rng.uniform(-42.4, 42.4)))
+                continue
+            lo_pick = [c[2] for c in opts if c[1] == season_of(month, lat)]
+            lo = rng.choice(lo_pick)
+            g = rng.uniform(lo, (90.0 if lo == 77.5 else lo + 5) - 1e-9) * rng.choice([1, -1])
+            pts.append(dict(lat=lat, g=g))
+        vals = [lh_point(cell, rk, month, p['lat'], p['g'], tmid) for p in pts]
+        means.append(dict(rangeKm=rk, month=month, midPathT=tmid, points=pts,
+                          lhDb=str(sum(mpf(v) for v in vals) / len(vals))))
+    return dict(points=points, edge=edge, zero=zero, means=means)
 
 
-def pick_point():
-    part, season, lo, ts = rng.choice(cell_list)
-    hemi = rng.choice('NS')
-    month = rng.choice((N_MONTHS if hemi == 'N' else S_MONTHS)[season])
-    hi = 90.0 if lo == 77.5 else lo + 5
-    g = rng.choice([lo, rng.uniform(lo, hi - 1e-9)]) * rng.choice([1, -1])
-    t = rng.choice([float(ts), rng.uniform(ts, ts + 3 - 1e-9)])
-    if ts == 22 and rng.random() < 0.4:
-        t = rng.uniform(0, 1 - 1e-9)
-    t += rng.choice([0, 24, -24])
-    rk = rng.uniform(100, 2500) if part == 'short' else rng.uniform(2500.0001, 9000)
-    return dict(part=part, hemi=hemi, month=month, g=g, t=t, rangeKm=rk)
+rng = None
+pub = scenarios(SYNTH, 5335)
+pub['table'] = [dict(part=a, season=b, latLowerDeg=c, timeStartHour=d, valueDb=v) for (a, b, c, d), v in SYNTH.items()]
 
+priv_dir = os.environ.get('RFTK_PRIVATE_DATA')
+if priv_dir:
+    # The 22 printed Table 2 cells are transcribed by hand into the private data set (input, never written here); the same
+    # scenarios as above are evaluated on them and the expected values are written next to them.
+    pd = pathlib.Path(priv_dir)
+    fx = json.loads((pd / 'test' / 'fixtures' / 'p533-14-table2-cells.json').read_text())
+    cell = {(c['part'], c['season'], c['latLowerDeg'], c['timeStartHour']): c['valueDb'] for c in fx['cells']}
+    assert len(cell) == 22
+    (pd / 'validation' / 'reference' / 'p533-hf-table2-private-reference.json').write_text(
+        json.dumps(scenarios(cell, 5336), indent=1) + '\n')
 
-points = []
-for _ in range(200):
-    p = pick_point()
-    p['lhDb'] = lh_point(p['rangeKm'], p['month'], p['hemi'], p['g'], p['t'])
-    points.append(p)
-# explicit edge and zero cases
-edge = []
-for (rk, mo, hm, g, t) in [(2500, 1, 'N', 62.5, 4.0), (2500.0001, 1, 'N', 62.5, 4.0), (1000, 7, 'S', -62.5, 7.0),
-                           (1000, 7, 'N', 62.5, 7.0), (1000, 4, 'N', 67.5, 7.0), (1000, 12, 'N', 42.5, 22.0),
-                           (1000, 12, 'N', 42.5, 0.5), (1000, 12, 'N', 42.4999, 3.0), (1000, 1, 'N', 90.0, 2.0)]:
-    try:
-        v = lh_point(rk, mo, hm, g, t)
-    except KeyError:
-        continue  # cell not transcribed
-    edge.append(dict(rangeKm=rk, month=mo, hemi=hm, g=g, t=t, lhDb=v))
-zero = [dict(rangeKm=rk, month=mo, hemi='N', g=g, t=t, lhDb=0.0) for rk, mo, g, t in
-        [(1000, 1, 42.4999, 3.0), (5000, 7, -30.0, 12.0), (1000, 4, 0.0, 22.0), (7000, 12, -42.49, 5.0)]]
-
-# mean over control points: points share range and month
-means = []
-for _ in range(60):
-    k = rng.randint(1, 5)
-    part = rng.choice(['short', 'long'])
-    month_season = rng.choice(['winter', 'equinox', 'summer'])
-    rk = rng.uniform(100, 2500) if part == 'short' else rng.uniform(2500.0001, 9000)
-    month = rng.choice(N_MONTHS[month_season])
-    pts = []
-    for _j in range(k):
-        if rng.random() < 0.2:
-            pts.append(dict(hemi='N', g=rng.uniform(-42.4, 42.4), t=rng.uniform(0, 24)))
-            continue
-        # choose a cell of the given part whose season is reachable for the (hemi, month) pair
-        hemi = rng.choice('NS')
-        season = season_of(month, hemi)
-        opts = [c for c in cell_list if c[0] == part and c[1] == season]
-        if not opts:
-            hemi = 'N'
-            season = season_of(month, hemi)
-            opts = [c for c in cell_list if c[0] == part and c[1] == season]
-        _p, _s, lo, ts = rng.choice(opts)
-        g = rng.uniform(lo, (90.0 if lo == 77.5 else lo + 5) - 1e-9) * rng.choice([1, -1])
-        pts.append(dict(hemi=hemi, g=g, t=rng.uniform(ts, ts + 3 - 1e-9)))
-    vals = [lh_point(rk, month, p['hemi'], p['g'], p['t']) for p in pts]
-    means.append(dict(rangeKm=rk, month=month, points=pts, lhDb=str(sum(mpf(v) for v in vals) / len(vals))))
-
-# eq 19, 18, 17, 28
+# eq 19, 18, 17, 28 (own generator, so the output does not depend on whether the private set is present)
+rng = random.Random(7001)
 R0 = mpf(6371)
 slant = []
 for _ in range(40):
@@ -177,6 +206,6 @@ for _ in range(60):
     geomag.append(dict(lat=la, lon=lo, gnDeg=str(asin(s) * 180 / pi)))
 
 out = here / 'p533-hf-field-strength-reference.json'
-out.write_text(json.dumps(dict(points=points, edge=edge, zero=zero, means=means, slant=slant, assemble=assemble,
-                               combine=combine, geomag=geomag), indent=1) + '\n')
-print(len(points), len(edge), len(zero), len(means))
+out.write_text(json.dumps(dict(table=pub['table'], points=pub['points'], edge=pub['edge'], zero=pub['zero'], means=pub['means'],
+                               slant=slant, assemble=assemble, combine=combine, geomag=geomag), indent=1) + '\n')
+print(len(pub['points']), len(pub['edge']), len(pub['zero']), len(pub['means']))

@@ -8,9 +8,10 @@
  *   (L_i, L_m, L_g, L_h, L_z) is an explicit caller input; nothing is defaulted. Screened modes are excluded through an
  *   explicit per-mode flag.
  * - Standard L_h: {@link auroralLossDbP533} selects the transmission-range, season, geomagnetic-latitude and
- *   local-time bins of Table 2, applies the Southern Hemisphere reversal and averages the control-point values.
- *   The Table 2 values themselves are NOT shipped: the caller supplies them as an {@link AuroralLossTableP533}
- *   (redistribution of the printed table is unresolved).
+ *   local-time bins of Table 2 itself from each control point's geographic latitude (season hemisphere), geomagnetic
+ *   latitude (loss band), one mid-path local time and the month, and averages the control-point values (a point below
+ *   42.5 deg stays in the mean as 0 dB). The Table 2 values themselves are NOT shipped: the caller supplies them as an
+ *   {@link AuroralLossTableP533} (the table is third-party data kept out of the library by design).
  * - {@link standardModeFieldStrengthP533} chains the pieces when the caller supplies the table.
  *
  * Frequencies are MHz, lengths km, angles degrees, losses dB.
@@ -212,6 +213,19 @@ function validateSeasonTables(label: string, t: AuroralLossSeasonTablesP533): vo
 }
 
 /**
+ * Hemisphere used for the seasonal reversal of Table 2: the GEOGRAPHIC latitude of the control point decides, the equator
+ * counting as northern. The Recommendation does not say whether geographic or geomagnetic latitude is meant; the owner
+ * follows the ITU SG3 reference implementation, which tests the geographic latitude of the control point
+ * (MedianSkywaveFieldStrengthShort.c, WhatSeasonforLh, line 1128 `if(L.lat >= 0) { // Northern hemisphere and the
+ * equator`, commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d; that file is SG3's implementation, its header refers to
+ * P.533-12).
+ */
+export function auroralLossHemisphereP533(geographicLatitudeDeg: number): HemisphereP533 {
+  requireRange('latitudeDeg', geographicLatitudeDeg, -90, 90, 'deg');
+  return geographicLatitudeDeg >= 0 ? 'N' : 'S';
+}
+
+/**
  * Season of a month for Table 2 (section 5.2.2): winter is December to February, equinox March to May and September to
  * November, summer June to August; in the Southern Hemisphere the winter and summer months are interchanged.
  * @param month calendar month 1 to 12.
@@ -250,24 +264,29 @@ export interface AuroralLossPointParamsP533 {
   rangeKm: number;
   /** Calendar month 1 to 12. */
   month: number;
-  /** Hemisphere used for the seasonal reversal at this point (the Recommendation does not say whether geographic or geomagnetic; the caller decides). */
-  hemisphere: HemisphereP533;
-  /** Geomagnetic latitude G_n of the point, degrees (sign ignored: "N or S of equator"). */
+  /** Geographic latitude of the control point, degrees: its hemisphere (equator counts as north) selects the season. */
+  latitudeDeg: number;
+  /** Geomagnetic latitude G_n of the control point, degrees; its absolute value selects the loss band ("N or S of equator"). */
   geomagneticLatitudeDeg: number;
-  /** Local time t at the point, hours (the table heading reads "Mid-path local time"; which time is used per point is the caller's). */
-  localTimeHours: number;
+  /** Mid-path local time, hours: the one time used for every control point of the path (Table 2 heading "Mid-path local time"). */
+  midPathLocalTimeHours: number;
 }
 
 /**
- * L_h at one point from Table 2: 0 dB for |G_n| < 42.5 deg, otherwise the table cell of the range class, season,
- * latitude bin (lower edge inclusive, 77.5 deg and above open-ended) and local-time bin (lower edge inclusive).
+ * L_h at one control point from Table 2: 0 dB for |G_n| < 42.5 deg, otherwise the table cell of the range class, season,
+ * loss band and local-time bin (lower edges inclusive, 77.5 deg and above open-ended). The season comes from the
+ * hemisphere of the GEOGRAPHIC latitude ({@link auroralLossHemisphereP533}), the band from |G_n|, the time bin from the
+ * mid-path local time. This follows the ITU SG3 reference implementation (MedianSkywaveFieldStrengthShort.c, FindLh:
+ * season from the geographic latitude at line 1030 and 1128, geomagnetic band at lines 1088-1096 with 0 dB returned
+ * below 42.5 deg, mid-path local time passed in at 128-129 and 198-200; commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d).
+ * That code is SG3's implementation and its header refers to P.533-12.
  */
 export function auroralLossPointDbP533(p: AuroralLossPointParamsP533): number {
   requirePositive('rangeKm', p.rangeKm, 'km');
   requireRange('geomagneticLatitudeDeg', p.geomagneticLatitudeDeg, -90, 90, 'deg');
-  const season = auroralLossSeasonP533(p.month, p.hemisphere);
+  const season = auroralLossSeasonP533(p.month, auroralLossHemisphereP533(p.latitudeDeg));
   const g = Math.abs(p.geomagneticLatitudeDeg);
-  const timeBin = auroralLossTimeBinP533(p.localTimeHours);
+  const timeBin = auroralLossTimeBinP533(p.midPathLocalTimeHours);
   if (g < P533_AURORAL_LOSS_MIN_GEOMAGNETIC_LATITUDE_DEG) return 0;
   const part = p.rangeKm <= P533_AURORAL_LOSS_SHORT_RANGE_LIMIT_KM ? p.table.shortRange : p.table.longRange;
   validateSeasonTables(p.rangeKm <= P533_AURORAL_LOSS_SHORT_RANGE_LIMIT_KM ? 'shortRange' : 'longRange', part);
@@ -275,22 +294,27 @@ export function auroralLossPointDbP533(p: AuroralLossPointParamsP533): number {
 }
 
 export interface AuroralLossControlPointP533 {
-  hemisphere: HemisphereP533;
+  /** Geographic latitude of the control point, degrees (selects the season through its hemisphere). */
+  latitudeDeg: number;
+  /** Geomagnetic latitude G_n of the control point, degrees (selects the loss band). */
   geomagneticLatitudeDeg: number;
-  localTimeHours: number;
 }
 
 export interface AuroralLossParamsP533 {
   table: AuroralLossTableP533;
   rangeKm: number;
   month: number;
+  /** Local time at the path mid-point, hours; the same value is used for every control point. */
+  midPathLocalTimeHours: number;
   /** The control points of Table 1d for the mode and path (see {@link auroralLossControlPointsP533}). */
   points: readonly AuroralLossControlPointP533[];
 }
 
 /**
  * L_h of a mode, section 5.2.2: the Table 2 value is evaluated at each control point of Table 1d and the mean of the
- * values is taken. A control point with |G_n| < 42.5 deg has L_h = 0 dB and takes part in the mean as 0.
+ * values is taken. A control point with |G_n| < 42.5 deg has L_h = 0 dB and STAYS in the mean as 0 dB (ITU SG3
+ * MedianSkywaveFieldStrengthShort.c lines 198-200 and 364-368 divide the sum of FindLh over all control points by 3 or 5
+ * whatever each value is; commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d; SG3's implementation, header refers to P.533-12).
  */
 export function auroralLossDbP533(params: AuroralLossParamsP533): number {
   if (params.points.length === 0) throw new RftkDomainError('at least one control point is needed');
@@ -300,9 +324,9 @@ export function auroralLossDbP533(params: AuroralLossParamsP533): number {
       table: params.table,
       rangeKm: params.rangeKm,
       month: params.month,
-      hemisphere: pt.hemisphere,
+      latitudeDeg: pt.latitudeDeg,
       geomagneticLatitudeDeg: pt.geomagneticLatitudeDeg,
-      localTimeHours: pt.localTimeHours,
+      midPathLocalTimeHours: params.midPathLocalTimeHours,
     });
   }
   return sum / params.points.length;
