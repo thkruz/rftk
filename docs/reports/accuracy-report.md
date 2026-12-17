@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 28d962d, 2026-12-17T05:38:27.578Z, Node v24.22.1. 11765 recorded checks.
+Version 0.0.0-development, revision bb2d56a-dirty, 2026-12-17T05:40:29.354Z, Node v24.22.1. 11765 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -224,17 +224,17 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | AMP-IM3 | saleh-noampm-8-cim3 | public | dB | 1 | 1 | 1 | 0 | 1.48e-11 | 6.36e-13 | 1.48e-11 | 1.48e-11 | independent-benchmark |  |
 | AMP-IM3 | saleh-noampm-8-im3 | public | dB | 1 | 1 | 1 | 0 | 1.50e-12 | 1.52e-13 | -1.50e-12 | 1.50e-12 | independent-benchmark |  |
 | AMP-IM3 | saleh-noampm-8-pertone | public | dB | 1 | 1 | 1 | 0 | 3.30e-12 | 9.94e-14 | 3.30e-12 | 3.30e-12 | independent-benchmark |  |
-| AMP-MODEL | HPA01-FROM-P1DB | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | n/a | 1.78e-15 | 1.78e-15 | analytical-limit |  |
-| AMP-MODEL | HPA01-FROM-SAT | public | dB | 1 | 1 | 1 | 0 | 4.44e-15 | 1.08e-15 | 4.44e-15 | 4.44e-15 | independent-benchmark |  |
+| AMP-MODEL | HPA01-FROM-P1DB | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | n/a | -1.78e-15 | 1.78e-15 | analytical-limit |  |
+| AMP-MODEL | HPA01-FROM-SAT | public | dB | 1 | 1 | 1 | 0 | 8.88e-16 | 2.16e-16 | 8.88e-16 | 8.88e-16 | independent-benchmark |  |
 | AMP-MODEL | OBO-SAT-IBO-0 | public | dB | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | independent-benchmark |  |
 | AMP-MODEL | OBO-SAT-IBO-10 | public | dB | 1 | 1 | 1 | 0 | 8.88e-16 | 1.85e-16 | 8.88e-16 | 8.88e-16 | independent-benchmark |  |
 | AMP-MODEL | OBO-SAT-IBO-3 | public | dB | 1 | 1 | 1 | 0 | 1.11e-16 | 2.19e-16 | -1.11e-16 | 1.11e-16 | independent-benchmark |  |
 | AMP-MODEL | OBO-SAT-IBO-6 | public | dB | 1 | 1 | 1 | 0 | 2.22e-16 | 1.15e-16 | 2.22e-16 | 2.22e-16 | independent-benchmark |  |
 | AMP-MODEL | P1DB-COMPRESSION-rapp-1 | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | 1.78e-15 | 1.78e-15 | 1.78e-15 | analytical-limit |  |
-| AMP-MODEL | P1DB-COMPRESSION-rapp-2 | public | dB | 1 | 1 | 1 | 0 | 6.66e-16 | 6.66e-16 | -6.66e-16 | 6.66e-16 | analytical-limit |  |
-| AMP-MODEL | P1DB-COMPRESSION-rapp-3.5 | public | dB | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | analytical-limit |  |
+| AMP-MODEL | P1DB-COMPRESSION-rapp-2 | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| AMP-MODEL | P1DB-COMPRESSION-rapp-3.5 | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
 | AMP-MODEL | P1DB-COMPRESSION-rapp-5 | public | dB | 1 | 1 | 1 | 0 | 3.55e-15 | 3.55e-15 | 3.55e-15 | 3.55e-15 | analytical-limit |  |
-| AMP-MODEL | P1DB-COMPRESSION-saleh-1 | public | dB | 1 | 1 | 1 | 0 | 8.88e-16 | 8.88e-16 | 8.88e-16 | 8.88e-16 | analytical-limit |  |
+| AMP-MODEL | P1DB-COMPRESSION-saleh-1 | public | dB | 1 | 1 | 1 | 0 | 8.88e-16 | 8.88e-16 | -8.88e-16 | 8.88e-16 | analytical-limit |  |
 | AMP-MODEL | P1DB-GAP-RAPP-1 | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | 2.59e-16 | -1.78e-15 | 1.78e-15 | independent-benchmark |  |
 | AMP-MODEL | P1DB-GAP-RAPP-1000 | public | dB | 1 | 1 | 1 | 0 | 4.86e-117 | 1.12e-14 | -4.86e-117 | 4.86e-117 | independent-benchmark |  |
 | AMP-MODEL | P1DB-GAP-RAPP-2 | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
@@ -245,7 +245,7 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | AMP-MODEL | P1DB-GAP-RAPP-50 | public | dB | 1 | 1 | 1 | 0 | 3.18e-22 | 3.66e-16 | -3.18e-22 | 3.18e-22 | independent-benchmark |  |
 | AMP-MODEL | P1DB-GAP-RAPP-5000 | public | dB | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | independent-benchmark |  |
 | AMP-MODEL | P1DB-GAP-SALEH | public | dB | 1 | 1 | 1 | 0 | 2.66e-15 | 6.47e-16 | 2.66e-15 | 2.66e-15 | independent-benchmark |  |
-| AMP-MODEL | P1DB-IBO-SALEH | public | dB | 1 | 1 | 1 | 0 | 3.55e-15 | 3.89e-16 | -3.55e-15 | 3.55e-15 | independent-benchmark |  |
+| AMP-MODEL | P1DB-IBO-SALEH | public | dB | 1 | 1 | 1 | 0 | 1.78e-15 | 1.94e-16 | -1.78e-15 | 1.78e-15 | independent-benchmark |  |
 | AMP-MODEL | RAPP-S-FOR-GAP-2 | public | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | AMP-MODEL | RAPP-S-FOR-GAP-3 | public | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | AMP-MODEL | SALEH-PEAK-R | public | sqrt(mW) | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |

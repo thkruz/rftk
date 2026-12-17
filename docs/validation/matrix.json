@@ -781,7 +781,7 @@
         "AMP-HPA-01"
       ],
       "mathematicalDomain": "target output below Psat.",
-      "testedDomain": "targets 0, 10, 20, 30, 38 dBm for 30 dB / 40 dBm models.",
+      "testedDomain": "targets 0, 10, 20, 30, 38 dBm for 30 dB / 40 dBm models; also, against 80-digit mpmath, Saleh targets 20 to 170 dB and 1e-10 dB below Psat and Rapp (s 1, 2, 4) targets 1e-16 dB to 120 dB below Psat (test/modem-audit-numerics.test.ts), both inverse compositions.",
       "limitations": [
         "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
       ],
@@ -2646,7 +2646,7 @@
         "ANT-POL-02"
       ],
       "mathematicalDomain": "Axial ratio r from 1 to infinity (linear), hand matched or opposite, against an ideal circular wave.",
-      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands. Wave assumed ideal circular; wave ellipticity is not covered.",
+      "testedDomain": "r = 1, 1.0593, 1.1220, 1.4125, 1.9953, 3.1623, 10 and infinity (AR 0 to 20 dB), both hands; also r = 1+1e-12, 1+1e-7, 2, 1e8, 1e155 and 1e160 against 60-digit mpmath (test/modem-audit-numerics.test.ts). Wave assumed ideal circular; wave ellipticity is not covered.",
       "limitations": [
         "Ideal circular wave and an elliptical antenna; two elliptical polarizations are not covered.",
         "Stutzman and Ludwig citations were not readable (unconfirmed); the independent Jones-vector reference and TP 8347 Table 1 end points carry the verification."
@@ -8535,8 +8535,8 @@
       "auditRows": [
         "RFTK-MODEM-ADC-01"
       ],
-      "mathematicalDomain": "Any finite level; very low drive returns Infinity once distortion < 1e-300.",
-      "testedDomain": "Composite level +3, 0, -3, -6, -10, -15, -20, -25 dBFS (SDR 9 to 1e141) and -30 dBFS (Infinity). Not tested: levels between those, non-Gaussian composites.",
+      "mathematicalDomain": "Any finite level; very low drive returns Infinity once distortion < 1e-300. Severe overload (clip level / RMS <= 1) uses the Maclaurin series and tends to the hard-limiter value 2 / (pi - 2) = 1.7519383938841087.",
+      "testedDomain": "Composite level +3, 0, -3, -6, -10, -15, -20, -25 dBFS (SDR 9 to 1e141) and -30 dBFS (Infinity). Also 2, 3, 3.1, 6, 10, 20, 40, 60, 100, 140, 200, 300, 1000, 5000 and 1e5 dBFS against 100+-digit mpmath (relative 1e-9; worst observed 5e-14). Not tested: non-Gaussian composites.",
       "limitations": [
         "Total distortion power is returned; the in-band share of clipping distortion (it spreads over the full sampled band, not just Rs) is not computed here, so applying this SDR directly in a symbol-rate band overstates the penalty by up to (fs/2)/Rs (suspected, not quantified for a consuming simulator use). The model assumes a Gaussian composite; a single carrier with constant envelope clips differently."
       ],
@@ -8824,7 +8824,7 @@
       "auditRows": [
         "RFTK-MODEM-DEMODFILT-01"
       ],
-      "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be finite >= 0 or throws RangeError. Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
+      "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], integer zonePoints 16 to 1e6 (a fractional count throws RftkDomainError); powerResponse must be finite >= 0 or throws RangeError, and must not be zero over the whole Nyquist zone (signal, noise and ISI are all 0, the SNR is 0/0, so RftkDomainError for both equalisers). Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
       "testedDomain": "Roll-off 0.2, 0.35, 1 (0.5 and 1 for the unfiltered case); Es/N0 5, 15, 25 dB; six filters (Butterworth 2 and 4 pole, Gaussian, an even notch, a Gaussian offset by 0.1 Rs, a one-sided notch); both equalisers; default 2048 zone points. Not tested: roll-off 0 (brick wall, covered by the existing hand-derived tests), other zonePoints, Es/N0 outside 5 to 25 dB, powerResponse with zeros inside the band.",
       "limitations": [
         "Amplitude response only (no group delay, so group-delay distortion is absent, which is a stated limit and is optimistic for real filters). Infinite-length equaliser is an upper bound for a real finite-tap equaliser. Matched-filter model uses a fixed sample phase (zero timing offset); no timing/phase error. RC edge value at roll-off 0 and |f| = Rs/2 is 1 here (raisedCosineUnit) vs 0.5 in raisedCosineSpectrum (measure-zero, no effect on the integral)."
@@ -23072,7 +23072,7 @@
         "MIX-SPUR-01",
         "MIX-IMAGE-01"
       ],
-      "mathematicalDomain": "LO, RF > 0; integer maxOrder >= 0",
+      "mathematicalDomain": "LO, RF > 0; integer maxOrder from 0 to 1000 (about maxOrder^2 rows, 1e6 rows in 0.3 s); a larger maxOrder throws RftkDomainError instead of running an unbounded loop.",
       "testedDomain": "orders 2 to 6 (set test), 2 to 4 (ordering)",
       "limitations": [
         "Lists lines, not amplitudes; which orders matter is a mixer property."
@@ -26892,7 +26892,7 @@
         "ANT-PAT-02",
         "ANT-PAT-S672"
       ],
-      "mathematicalDomain": "SLR > 0 dB, l an integer >= 2.",
+      "mathematicalDomain": "SLR > 0 dB, l an integer from 2 to 1000 (the Bessel root search is quadratic in l); a larger l throws RftkDomainError.",
       "testedDomain": "SLR 17.5, 20, 25 and 30 dB with l 3 to 6.",
       "limitations": [],
       "defects": []
@@ -26950,7 +26950,7 @@
         "ANT-PAT-02",
         "ANT-PAT-S672"
       ],
-      "mathematicalDomain": "u >= 0, SLR > 0 dB, l an integer >= 2; the log is -Infinity exactly at a null.",
+      "mathematicalDomain": "u >= 0, SLR > 0 dB, l an integer from 2 to 1000; the log is -Infinity exactly at a null.",
       "testedDomain": "SLR 17.5, 20, 25, 30 dB, l 3 to 6, u 1e-6 to 150 rad.",
       "limitations": [
         "The product limits are l - 1 terms (inferred from the garbled equation in the library copy; consistent with the printed A and sigma and with the Taylor sidelobe-ratio construction)."
@@ -27162,8 +27162,8 @@
       "auditRows": [
         "ANT-ARRAY-01"
       ],
-      "mathematicalDomain": "N integer >= 1, a > 0, any finite phase step and angle; where sin(psi/2) is below 1e-12 the value is 1.",
-      "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg.",
+      "mathematicalDomain": "N integer >= 1, a > 0, any finite phase step and angle. Evaluated as a sinc quotient about the nearest lobe centre, so no small-denominator cutoff: N may be any integer (tested to 1e13). For phase steps of order 1e15 rad and above the lobe-centre reduction loses all significant digits (the input itself is no longer resolved to a radian).",
+      "testedDomain": "N 1 to 100, a 0.5 to 2 wavelengths, delta -1.7 to 2.2 rad, theta 0.5 to 179.5 deg; also N = 1e13 with delta 1e-12 and 6e-13 rad, and N = 4 and 8 within 1e-6 rad of the first and second grating lobes, against 80-digit mpmath (relative 1e-9).",
       "limitations": [
         "Equal amplitudes and isotropic elements only. Multiply by the element power pattern for the total pattern.",
         "Mutual coupling is not modelled (ANT-ARRAY-01-MC, Excluded)."
@@ -27404,8 +27404,8 @@
       "auditRows": [
         "ANT-ARRAY-01"
       ],
-      "mathematicalDomain": "a > 0, finite delta.",
-      "testedDomain": "a 0.5 to 2 wavelengths, delta -2 to 1.3 rad.",
+      "mathematicalDomain": "a > 0, finite delta (any magnitude: reduced modulo 2 pi exactly from the binary value). The result may hold at most 1e6 lobes (a below about 5e5 wavelengths); a larger count throws RftkDomainError before any loop. For |delta| above about 1e16 rad the double itself no longer resolves the phase to a radian.",
+      "testedDomain": "a 0.5 to 2 wavelengths, delta -2 to 1.3 rad; also delta of +-1e18, 1.2e22 and 1e300 rad (a 0.5, 2, 3) against 400-digit mpmath, and the 1e6-lobe limit (test/modem-audit-numerics.test.ts).",
       "limitations": [
         "Lobes exactly on the array axis (0 and 180 deg) are included when |cos| = 1 within rounding."
       ],

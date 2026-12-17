@@ -202,7 +202,7 @@ export function amplifierFromDatasheet(params: {
 
 /**
  * Input power (dBm) that gives `targetOutputDbm` on the rising branch, closed form.
- * With o = Aout/Asat: Saleh u = (1 - sqrt(1 - o^2)) / o, u = r / r_sat, r_sat = 2 Asat / aA (peak of A);
+ * With o = Aout/Asat: Saleh u = (1 - sqrt(1 - o^2)) / o = o / (1 + sqrt(1 - o^2)) (evaluated in the second form, in logs), u = r / r_sat, r_sat = 2 Asat / aA (peak of A);
  * Rapp z^(2s) = o^(2s) / (1 - o^(2s)), z = g r / Asat.
  * Throws if the target is not below Psat (unreachable).
  */
@@ -212,15 +212,19 @@ export function inputForOutputDbm(model: AmplifierModel, targetOutputDbm: number
   if (!(targetOutputDbm < model.psatDbm)) {
     throw new RftkDomainError(`targetOutputDbm = ${targetOutputDbm} dBm must be below psatDbm = ${model.psatDbm} dBm`);
   }
-  const o = 10 ** ((targetOutputDbm - model.psatDbm) / 20);
+  // Work with ln o, o = Aout/Asat, so that neither o nor 1 - o^k is formed by subtraction or underflows:
+  // 1 - o^k = -expm1(k ln o).
+  const lnO = ((targetOutputDbm - model.psatDbm) / 20) * Math.LN10;
+  const toDb = 20 / Math.LN10;
   if (model.kind === 'saleh') {
-    const u = (1 - Math.sqrt(1 - o * o)) / o;
-    return model.psatDbm - model.gainDb + 10 * Math.log10(4) + 20 * Math.log10(u);
+    // u = (1 - sqrt(1 - o^2)) / o = o / (1 + sqrt(1 - o^2)): the second form has no cancellation for small o
+    const lnU = lnO - Math.log1p(Math.sqrt(-Math.expm1(2 * lnO)));
+    return model.psatDbm - model.gainDb + 10 * Math.log10(4) + toDb * lnU;
   }
   const s = model.smoothness;
-  const o2s = o ** (2 * s);
-  const z = (o2s / (1 - o2s)) ** (1 / (2 * s));
-  return model.psatDbm - model.gainDb + 20 * Math.log10(z);
+  const t = 2 * s * lnO; // ln o^(2s) < 0
+  const lnZ = (t - Math.log(-Math.expm1(t))) / (2 * s); // z^(2s) = o^(2s) / (1 - o^(2s))
+  return model.psatDbm - model.gainDb + toDb * lnZ;
 }
 
 // ---- Back-off. Every name states its reference; there is no unqualified "back-off". ----

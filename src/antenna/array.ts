@@ -6,6 +6,8 @@
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
 
 const DEG = Math.PI / 180;
+/** pi - Math.PI, for the lobe-centre reduction of the half phase. */
+const PI_LO = 1.2246467991473532e-16;
 
 export interface UniformLinearArrayParams {
   /** Number of equal-amplitude elements N (integer >= 1). */
@@ -27,20 +29,29 @@ function checkArray(p: UniformLinearArrayParams): void {
 /**
  * Power pattern of the array factor of N equal-amplitude isotropic elements on a line, relative to its peak (1 at a main
  * lobe, 0 at a null): sin^2(N psi / 2) / (N^2 sin^2(psi / 2)), psi = delta + k a cos(theta), theta measured from the array
- * axis (equation 10.4.11 normalised by N^2). Where sin(psi / 2) = 0 the ratio is 1 (main and grating lobes).
+ * axis (equation 10.4.11 normalised by N^2). Where sin(psi / 2) = 0 the ratio is 1 (main and grating lobes); it is evaluated
+ * as a sinc quotient about the nearest lobe centre, so there is no small-denominator shortcut and N may be any integer.
  * Multiply by the element power pattern for the total pattern.
  */
 export function uniformLinearArrayPowerPattern(params: UniformLinearArrayParams & { thetaDeg: number }): number {
   checkArray(params);
   requireFinite('thetaDeg', params.thetaDeg);
   const n = params.elementCount;
-  const psi = params.phaseStepRad + 2 * Math.PI * params.spacingWavelengths * Math.cos(params.thetaDeg * DEG);
+  // cos(theta) = sin(90 deg - theta): exact at broadside, where cos(90 deg * DEG) would carry 6e-17 into psi
+  const psi = params.phaseStepRad + 2 * Math.PI * params.spacingWavelengths * Math.sin((90 - params.thetaDeg) * DEG);
+  // Lobe centres are at half = m pi. With half = m pi + x, sin(half) = (-1)^m sin x and sin(n half) = (-1)^(n m) sin(n x),
+  // so the squared ratio is (sin(n x) / (n sin x))^2 = (sinc(n x) / sinc(x))^2, sinc(0) = 1. This is valid for any
+  // N (no cutoff on sin(half)): the main and grating lobe peaks come out as exactly 1, and a lobe narrower than 1e-12 rad
+  // (N above ~1e12) is resolved.
   const half = psi / 2;
-  // sin(half) is exactly 0 only at lobe centres; near them the ratio is evaluated from the Dirichlet kernel's own ratio
-  const den = Math.sin(half);
-  if (Math.abs(den) < 1e-12) return 1;
-  const r = Math.sin(n * half) / (n * den);
+  const m = Math.round(half / Math.PI);
+  const x = half - m * Math.PI - m * PI_LO;
+  const r = sinc(n * x) / sinc(x);
   return r * r;
+}
+
+function sinc(x: number): number {
+  return x === 0 ? 1 : Math.sin(x) / x;
 }
 
 /**
@@ -63,13 +74,71 @@ export function uniformLinearArrayLobeAnglesDeg(params: Omit<UniformLinearArrayP
   requirePositive('spacingWavelengths', params.spacingWavelengths, 'wavelengths');
   requireFinite('phaseStepRad', params.phaseStepRad);
   const ka = 2 * Math.PI * params.spacingWavelengths;
+  // Shifting delta by 2 pi k only renumbers the lobes (m -> m - k), so the phase step is reduced modulo 2 pi (exactly,
+  // from the binary value of the double) and the first and last lobe index follow from |2 pi m - delta| <= k a.
+  const delta = reducePhaseToPi(params.phaseStepRad);
+  const mFirst = Math.ceil((delta - ka) / (2 * Math.PI));
+  const mLast = Math.floor((delta + ka) / (2 * Math.PI));
+  const count = mLast - mFirst + 1;
+  if (!(count <= MAX_LOBES)) {
+    throw new RftkDomainError(
+      `spacingWavelengths = ${params.spacingWavelengths} gives about ${count} lobes, more than the supported ${MAX_LOBES}`,
+    );
+  }
   const out: number[] = [];
-  const mMax = Math.ceil((ka + Math.abs(params.phaseStepRad)) / (2 * Math.PI)) + 1;
-  for (let m = -mMax; m <= mMax; m += 1) {
-    const c = (2 * Math.PI * m - params.phaseStepRad) / ka;
+  for (let m = mFirst; m <= mLast; m += 1) {
+    const c = (2 * Math.PI * m - delta) / ka;
     if (c >= -1 && c <= 1) out.push(Math.acos(c) / DEG);
   }
   return out.sort((x, y) => x - y);
+}
+
+/** Largest number of lobes uniformLinearArrayLobeAnglesDeg will list (a spacing of about 5e5 wavelengths). */
+const MAX_LOBES = 1_000_000;
+
+let piFixed: bigint | undefined;
+const PI_BITS = 2400n; // fractional bits of pi: the reduction of a double up to 1.8e308 (2^1024) needs 1024 + 1074 + guard
+
+/** pi to PI_BITS fractional bits (Machin: 16 atan(1/5) - 4 atan(1/239)). */
+function fixedPi(): bigint {
+  if (piFixed !== undefined) return piFixed;
+  const one = 1n << (PI_BITS + 64n);
+  const atanInv = (x: bigint): bigint => {
+    const x2 = x * x;
+    let term = one / x;
+    let sum = term;
+    for (let k = 1n; term !== 0n; k += 1n) {
+      term /= x2;
+      const t = term / (2n * k + 1n);
+      sum += k % 2n === 1n ? -t : t;
+    }
+    return sum;
+  };
+  piFixed = (16n * atanInv(5n) - 4n * atanInv(239n)) >> 64n;
+  return piFixed;
+}
+
+/**
+ * x reduced modulo 2 pi into [-pi, pi], from the exact binary value of x and pi to 2400 bits, so that a phase of 1e18 rad
+ * (a double that is itself only resolved to 128 rad) still maps to the right place within one rounding of the result.
+ */
+function reducePhaseToPi(x: number): number {
+  if (Math.abs(x) <= Math.PI) return x;
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, Math.abs(x));
+  const bits = view.getBigUint64(0);
+  const biasedExponent = Number((bits >> 52n) & 0x7ffn);
+  const mantissa = (bits & 0xfffffffffffffn) | (biasedExponent === 0 ? 0n : 1n << 52n);
+  const exponent = (biasedExponent === 0 ? 1 : biasedExponent) - 1075; // |x| = mantissa 2^exponent
+  const shift = PI_BITS; // fractional bits of the fixed-point remainder; shift + exponent >= 0 for every double
+  const value = mantissa << BigInt(Number(shift) + exponent);
+  const twoPi = fixedPi() << 1n;
+  const rem = value % twoPi;
+  // keep 64 significant bits of the remainder, then scale by 2^-(shift - drop) (a power of two, exact)
+  const drop = BigInt(Math.max(0, rem.toString(2).length - 64));
+  let r = Number(rem >> drop) * 2 ** -Number(shift - drop);
+  if (r > Math.PI) r -= 2 * Math.PI;
+  return x < 0 ? -r : r;
 }
 
 /**
