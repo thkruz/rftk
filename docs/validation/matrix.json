@@ -8824,7 +8824,7 @@
       "auditRows": [
         "RFTK-MODEM-DEMODFILT-01"
       ],
-      "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], zonePoints 16 to 1e6; powerResponse must be finite >= 0 or throws RangeError. Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
+      "mathematicalDomain": "esN0Linear > 0, Rs > 0, roll-off in [0,1], integer zonePoints 16 to 1e6 (a fractional count throws RftkDomainError); powerResponse must be finite >= 0 or throws RangeError, and must not be zero over the whole Nyquist zone (signal, noise and ISI are all 0, the SNR is 0/0, so RftkDomainError for both equalisers). Only the 3 nearest Nyquist replicas (m = -1,0,1) are summed: valid for roll-off <= 1.",
       "testedDomain": "Roll-off 0.2, 0.35, 1 (0.5 and 1 for the unfiltered case); Es/N0 5, 15, 25 dB; six filters (Butterworth 2 and 4 pole, Gaussian, an even notch, a Gaussian offset by 0.1 Rs, a one-sided notch); both equalisers; default 2048 zone points. Not tested: roll-off 0 (brick wall, covered by the existing hand-derived tests), other zonePoints, Es/N0 outside 5 to 25 dB, powerResponse with zeros inside the band.",
       "limitations": [
         "Amplitude response only (no group delay, so group-delay distortion is absent, which is a stated limit and is optimistic for real filters). Infinite-length equaliser is an upper bound for a real finite-tap equaliser. Matched-filter model uses a fixed sample phase (zero timing offset); no timing/phase error. RC edge value at roll-off 0 and |f| = Rs/2 is 1 here (raisedCosineUnit) vs 0.5 in raisedCosineSpectrum (measure-zero, no effect on the integral)."

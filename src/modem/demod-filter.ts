@@ -10,7 +10,7 @@
  * With unfiltered values 1 and means taken over the zone: desired sample S = mean(Gf)^2, noise N = mean(Nf),
  * ISI = mean(Gf^2) - mean(Gf)^2 (Parseval).
  *  - 'none': SNR = S / (N / (Es/N0) + ISI).
- *  - 'mmse': SNR = 1 / mean(1 / (1 + SNR(f))) - 1 with SNR(f) = (Es/N0) Gf^2 / Nf, the unbiased output SNR
+ *  - 'mmse': SNR = mean(SNR(f)/(1 + SNR(f))) / mean(1/(1 + SNR(f))) = 1 / mean(1 / (1 + SNR(f))) - 1 with SNR(f) = (Es/N0) Gf^2 / Nf, the unbiased output SNR
  *    (1 - Jmin) / Jmin of the infinite linear equaliser (Proakis and Salehi, Digital Communications, 5th ed.,
  *    sec. 9.4-2).
  * Amplitude response only: group delay is not modelled. The Nyquist zone is sampled at `zonePoints` midpoints
@@ -60,10 +60,11 @@ export function demodFilterDistortion(params: {
   requireRange('rollOff', rollOff, 0, 1, '');
   requireRange('zonePoints', zonePoints, 16, 1_000_000, 'points');
   if (!Number.isInteger(zonePoints)) throw new RftkDomainError(`zonePoints = ${zonePoints} must be an integer`);
+  const gs = new Float64Array(zonePoints);
   let sumG = 0;
-  let sumG2 = 0;
   let sumN = 0;
-  let sumMmse = 0;
+  let sumInv = 0; // mean of 1 / (1 + SNR(f))
+  let sumMmseNum = 0; // mean of SNR(f) / (1 + SNR(f))
   for (let i = 0; i < zonePoints; i++) {
     const u = -0.5 + (i + 0.5) / zonePoints;
     let g = 0;
@@ -76,11 +77,12 @@ export function demodFilterDistortion(params: {
       g += rc * Math.sqrt(f);
       n += rc * f;
     }
+    gs[i] = g;
     sumG += g;
-    sumG2 += g * g;
     sumN += n;
     const snrF = n > 0 ? (esN0Linear * g * g) / n : 0;
-    sumMmse += 1 / (1 + snrF);
+    sumInv += 1 / (1 + snrF);
+    sumMmseNum += snrF / (1 + snrF);
   }
   if (sumG === 0 && sumN === 0) {
     throw new RftkDomainError(
@@ -90,11 +92,19 @@ export function demodFilterDistortion(params: {
   const meanG = sumG / zonePoints;
   const signalRel = meanG * meanG;
   const noiseRel = sumN / zonePoints;
-  const isiRel = Math.max(0, sumG2 / zonePoints - signalRel);
+  // ISI is the variance of Gf over the zone, summed as centred squares: E[G^2] - E[G]^2 cancels catastrophically
+  // when Gf is nearly flat, and a flat filter has exactly zero ISI.
+  let sumDev2 = 0;
+  for (let i = 0; i < zonePoints; i++) {
+    const d = (gs[i] as number) - meanG;
+    sumDev2 += d * d;
+  }
+  const isiRel = sumDev2 / zonePoints;
 
   let snrLinear: number;
   if (equalizer === 'mmse') {
-    snrLinear = Math.max(0, zonePoints / sumMmse - 1);
+    // 1 / mean(1 / (1 + s)) - 1 = mean(s / (1 + s)) / mean(1 / (1 + s)): the ratio form has no subtraction of 1
+    snrLinear = sumMmseNum / sumInv;
   } else {
     const denominator = noiseRel / esN0Linear + isiRel;
     snrLinear = denominator > 0 ? signalRel / denominator : esN0Linear;
