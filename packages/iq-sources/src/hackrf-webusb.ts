@@ -29,7 +29,7 @@ export interface UsbDeviceLike {
   selectConfiguration(configurationValue: number): Promise<void>;
   claimInterface(interfaceNumber: number): Promise<void>;
   releaseInterface(interfaceNumber: number): Promise<void>;
-  controlTransferOut(setup: UsbControlSetup, data?: BufferSource): Promise<{ status: string; bytesWritten?: number }>;
+  controlTransferOut(setup: UsbControlSetup, data?: ArrayBufferView | ArrayBuffer): Promise<{ status: string; bytesWritten?: number }>;
   controlTransferIn(setup: UsbControlSetup, length: number): Promise<{ status: string; data?: DataView | undefined }>;
   transferIn(endpointNumber: number, length: number): Promise<{ status: string; data?: DataView | undefined }>;
 }
@@ -63,6 +63,8 @@ const REQ_SET_FREQ = 16;
 const REQ_AMP_ENABLE = 17;
 const REQ_SET_LNA_GAIN = 19;
 const REQ_SET_VGA_GAIN = 20;
+/** Longest stop() waits for the read loop after releasing the interface, ms. */
+const STOP_WAIT_MS = 1000;
 const MODE_OFF = 0;
 const MODE_RECEIVE = 1;
 const ALLOWED_OUT = new Set([REQ_TRANSCEIVER_MODE, REQ_SAMPLE_RATE_SET, REQ_BASEBAND_FILTER_SET, REQ_SET_FREQ, REQ_AMP_ENABLE]);
@@ -273,7 +275,14 @@ export class HackrfWebusbSource implements IqSource {
 
   private async readLoop(sink: IqSink): Promise<void> {
     while (this.running) {
-      const r = await this.device.transferIn(IN_ENDPOINT, this.transferBytes);
+      let r: Awaited<ReturnType<UsbDeviceLike['transferIn']>>;
+      try {
+        r = await this.device.transferIn(IN_ENDPOINT, this.transferBytes);
+      } catch (e) {
+        // A read that was pending when stop() released the interface is cancelled by the browser: that is the stop, not a fault.
+        if (!this.running) return;
+        throw e;
+      }
       if (!this.running) return;
       const ev = this.pending;
       this.pending = [];
@@ -332,12 +341,15 @@ export class HackrfWebusbSource implements IqSource {
       } catch {
         /* device may be gone; carry on to release */
       }
-      await this.loop;
+      // Release before waiting for the read loop. A radio that has been told to stop sends nothing more, so a read that
+      // is already pending would never complete and the device would stay claimed (and unusable by any other program).
+      // Releasing the interface cancels that read.
       try {
         await this.device.releaseInterface(0);
       } catch {
         /* ignore */
       }
+      await Promise.race([this.loop, new Promise<void>((r) => setTimeout(r, STOP_WAIT_MS))]);
     } else await this.loop;
     this.resolveDone();
   }

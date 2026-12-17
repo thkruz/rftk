@@ -24,7 +24,10 @@ class FakeUsb implements UsbDeviceLike {
   script: Xfer[] = [];
   throwOnTransfer = false;
   lnaReply = 1;
-  private waiters: Array<(r: { status: string; data?: DataView }) => void> = [];
+  /** Like the real radio: a read pending when the radio is told to stop never completes; releasing the interface cancels it. */
+  hangOnOff = false;
+  private cancels: Array<(e: Error) => void> = [];
+  private waiters: Array<(r: { status: string; data?: DataView | undefined }) => void> = [];
   async open() {
     this.opened = true;
     this.calls.push('open');
@@ -42,11 +45,12 @@ class FakeUsb implements UsbDeviceLike {
   }
   async releaseInterface(n: number) {
     this.calls.push(`release${n}`);
+    for (const c of this.cancels.splice(0)) c(new Error('transfer cancelled'));
   }
   async controlTransferOut(s: UsbControlSetup, data?: BufferSource) {
     const d = data ? Array.from(new Uint8Array(data as ArrayBuffer)) : [];
     this.ctl.push({ dir: 'out', request: s.request, value: s.value, index: s.index, data: d });
-    if (s.request === 1 && s.value === 0)
+    if (s.request === 1 && s.value === 0 && !this.hangOnOff)
       for (const w of this.waiters.splice(0)) w({ status: 'ok', data: new DataView(new ArrayBuffer(0)) });
     return { status: 'ok', bytesWritten: d.length };
   }
@@ -66,7 +70,11 @@ class FakeUsb implements UsbDeviceLike {
     this.calls.push('xfer');
     if (this.throwOnTransfer) throw new Error('device unplugged');
     const x = this.script.shift();
-    if (!x) return new Promise<{ status: string; data?: DataView }>((r) => this.waiters.push(r));
+    if (!x)
+      return new Promise<{ status: string; data?: DataView | undefined }>((r, reject) => {
+        this.waiters.push(r);
+        this.cancels.push(reject);
+      });
     const b = typeof x.bytes === 'number' ? new Array(x.bytes).fill(0) : (x.bytes ?? []);
     return { status: x.status, data: x.bytes === undefined ? undefined : new DataView(Int8Array.from(b).buffer) };
   }
@@ -296,6 +304,23 @@ describe('HackrfWebusbSource', () => {
     expect(b.frames[0]?.events).toEqual([{ kind: 'loss', count: 'unknown', cause: 'unknown' }]);
     expect(u.calls.filter((c) => c === 'claim0')).toHaveLength(2);
     expect(u.calls.filter((c) => c === 'select1')).toHaveLength(1);
+  });
+
+  it('stop releases the device even when the pending read never completes', async () => {
+    const usb = new FakeUsb();
+    usb.hangOnOff = true;
+    const s = new HackrfWebusbSource(usb, { centerFrequencyHz: 100e6 });
+    const failures: DspError[] = [];
+    await s.start({
+      push: (f: IqFrame) => ({ accepted: f.count, droppedSamples: 0n }),
+      pressure: 'ok',
+      whenReady: async () => {},
+      fail: (e) => failures.push(e),
+    });
+    await s.dispose();
+    expect(usb.calls.slice(-2)).toEqual(['release0', 'close']);
+    expect(usb.opened).toBe(false);
+    expect(failures).toEqual([]);
   });
 
   it('dispose stops and closes the device; start then fails', async () => {
