@@ -20866,6 +20866,18 @@
           "class": "analytical",
           "origin": "Hand arithmetic of steps a to c.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "puts every exact generated edge, and its adjacent doubles, in the bin the edge list implies",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity",
+            "binning against the generated edges (audit item 1)"
+          ],
+          "class": "analytical",
+          "origin": "Each stored edge of the output and its nextafter neighbours are fed back as the single elevation; the expected bin follows from the edge list, with no rftk-computed value.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -20877,7 +20889,9 @@
       "limitations": [
         "Orbit propagation is outside rftk (owner decision 2026-12-16, option 1): the elevations of the visible satellites at each time step and the time weights are caller inputs.",
         "Increments are [lower, upper) with the last closed at the maximum; elevations outside the operating range are treated as unusable (the section does not say; boundary convention is this library's).",
-        "Percentages are of the whole time, as in the SG3 validation sheet (column L); time with no usable satellite is reported as unservedPercent."
+        "Percentages are of the whole time, as in the SG3 validation sheet (column L); time with no usable satellite is reported as unservedPercent.",
+        "Bin edges are the stored doubles lo + k*increment; an elevation equal to a stored edge is in the bin above it and the adjacent smaller double in the bin below. The bin count is the smallest n with lo + n*increment >= max, and more than 1e6 increments is refused with RftkDomainError.",
+        "Weights are rescaled by an exact power of two before accumulation, so very large weights do not overflow the percentages."
       ]
     },
     {

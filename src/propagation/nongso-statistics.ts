@@ -51,6 +51,8 @@ export interface NonGsoVisibilityP618 {
   unservedPercent: number;
 }
 
+const MAX_BINS = 1e6;
+
 /**
  * Steps a to c of P.618-14 section 8: percentage of time the satellite in use is visible in each elevation increment.
  * Increments are [lower, upper) except the last, which includes maxElevationDeg. An elevation exactly on a boundary
@@ -65,13 +67,30 @@ export function nonGsoVisibilityStatisticsP618(input: NonGsoVisibilityInputP618)
     throw new RftkDomainError(`elevation range [${lo}, ${hi}] deg must satisfy 0 <= min < max <= 90`);
   }
   if (steps.length === 0) throw new RftkDomainError('at least one time step is needed');
-  const count = Math.ceil((hi - lo) / inc - 1e-12);
+  // Bin count: the smallest n with lo + n*inc >= hi in the same arithmetic that generates the edges, so the last
+  // bin is never empty and a positive span always has at least one bin.
+  const estimate = (hi - lo) / inc;
+  if (!(estimate <= MAX_BINS)) {
+    throw new RftkDomainError(`elevation range / increment gives more than ${MAX_BINS} increments`);
+  }
+  const lowerEdge = (k: number) => lo + k * inc;
+  let count = Math.max(1, Math.ceil(estimate));
+  while (count > 1 && lowerEdge(count - 1) >= hi) count--;
+  while (lowerEdge(count) < hi) count++;
   const weights = new Array<number>(count).fill(0);
+  let maxWeight = 0;
+  for (const step of steps) {
+    requirePositive('weight', step.weight, '');
+    if (step.weight > maxWeight) maxWeight = step.weight;
+  }
+  // Weights are rescaled by an exact power of two (no rounding) so that neither the total nor 100 x weight can overflow.
+  const halfShift = 2 ** -Math.trunc(Math.floor(Math.log2(maxWeight)) / 2);
+  const rescale = (w: number) => w * halfShift * halfShift;
   let total = 0;
   let unserved = 0;
   for (const step of steps) {
-    requirePositive('weight', step.weight, '');
-    total += step.weight;
+    const w = rescale(step.weight);
+    total += w;
     if (selection === 'single' && step.elevationsDeg.length > 1) {
       throw new RftkDomainError('selection "single" allows at most one elevation per time step');
     }
@@ -81,15 +100,19 @@ export function nonGsoVisibilityStatisticsP618(input: NonGsoVisibilityInputP618)
       if (e >= lo && e <= hi && e > best) best = e;
     }
     if (best === Number.NEGATIVE_INFINITY) {
-      unserved += step.weight;
+      unserved += w;
       continue;
     }
-    const k = Math.min(Math.floor((best - lo) / inc), count - 1);
-    weights[k] = (weights[k] ?? 0) + step.weight;
+    // Estimate the index, then settle it against the stored lower edges so that an elevation equal to an edge is in
+    // the bin above it and the adjacent smaller double is in the bin below.
+    let k = Math.min(Math.max(Math.floor((best - lo) / inc), 0), count - 1);
+    while (k + 1 < count && best >= lowerEdge(k + 1)) k++;
+    while (k > 0 && best < lowerEdge(k)) k--;
+    weights[k] = (weights[k] ?? 0) + w;
   }
   const increments = weights.map((w, k) => {
-    const lowerDeg = lo + k * inc;
-    const upperDeg = Math.min(lo + (k + 1) * inc, hi);
+    const lowerDeg = lowerEdge(k);
+    const upperDeg = Math.min(lowerEdge(k + 1), hi);
     return { lowerDeg, upperDeg, centerDeg: 0.5 * (lowerDeg + upperDeg), visiblePercent: (100 * w) / total };
   });
   return { increments, unservedPercent: (100 * unserved) / total };
