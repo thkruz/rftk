@@ -15,16 +15,16 @@ A defect with `inDomain` true blocks Verified.
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
 | antenna | 49 | 0 | 0 | 0 | 0 | 3 | 52 |
 | core | 28 | 0 | 0 | 0 | 4 | 0 | 32 |
-| filters | 39 | 0 | 0 | 2 | 0 | 0 | 41 |
+| filters | 39 | 0 | 0 | 3 | 0 | 0 | 42 |
 | instruments | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
 | link | 73 | 3 | 0 | 1 | 0 | 1 | 78 |
 | mixers | 11 | 0 | 0 | 0 | 0 | 1 | 12 |
 | modem | 82 | 0 | 0 | 0 | 0 | 3 | 85 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 168 | 14 | 0 | 0 | 0 | 5 | 187 |
-| **All** | 508 | 17 | 0 | 3 | 4 | 13 | 545 |
+| **All** | 508 | 17 | 0 | 4 | 4 | 13 | 546 |
 
-529 rows cover exports of `src/index.ts`; 16 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+529 rows cover exports of `src/index.ts`; 17 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -225,6 +225,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `prepareNotch` | Closure form of notchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… [bristow-johnson-eq-cookbook] | 6 named (0 / 6 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | exact against the pointwise form; 1e-11 against S… |
 | FILT-BUTTER-01-MISSING-7 | LC filters with finite component Q (series resistance per inductor, parallel co… |  | Missing | Michael Steer, Microwave and RF Design III: Networks, section 5.2.2 (Q of lumped elements) and Robertson fifth-order Butterworth … |  | n/a | none | 0 | n/a |
 | FILT-BUTTER-01-MISSING-8 | Predistortion and frequency-dependent component models for finite-Q LC filters |  | Missing | Not yet selected |  | n/a | none | 0 | n/a |
+| FILT-BUTTER-01-MISSING-9 | Band-stop response-domain functions: Butterworth magnitude-only band-stop, and … |  | Missing | none selected yet |  | n/a | none | 0 | n/a |
 
 ## instruments
 

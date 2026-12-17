@@ -15154,6 +15154,38 @@
       "policyNotes": "Equal real terminations are a parameter (impedanceOhm); the 0 dB pass band assumes a matched source, unlike the -6 dB voltage ratio plotted in Example 8.6."
     },
     {
+      "id": "FILT-BUTTER-01-MISSING-9",
+      "kind": "missing",
+      "area": "filters",
+      "quantity": "Band-stop response-domain functions: Butterworth magnitude-only band-stop, and Chebyshev, Bessel and elliptic band-stop responses",
+      "units": null,
+      "source": {
+        "publication": "none selected yet",
+        "revision": "",
+        "section": "",
+        "equation": ""
+      },
+      "status": "Missing",
+      "evidence": [],
+      "tolerance": {
+        "value": "n/a",
+        "justification": "n/a"
+      },
+      "gaps": [
+        "Done: Butterworth LC band-stop element transform and its LC power transmission (aicte-chatterjee-2022 Example 8.6), Verified 2026-12-16.",
+        "Not done: magnitude-only band-stop response functions for Butterworth, Chebyshev, Bessel and elliptic, matching the existing low-pass and band-pass response API."
+      ],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "proposal": "filters: band-stop responses by the standard low-pass to band-stop frequency mapping; needs a published worked example per family",
+      "mathematicalDomain": "n/a",
+      "testedDomain": "",
+      "limitations": [],
+      "defects": []
+    },
+    {
       "id": "FILT-BUTTER-01-MISSING-7",
       "kind": "missing",
       "area": "filters",
