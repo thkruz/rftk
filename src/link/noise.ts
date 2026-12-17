@@ -5,6 +5,7 @@
  * the same plane (normally the LNA input).
  */
 import { BOLTZMANN_J_PER_K, REFERENCE_TEMPERATURE_K } from '../core/constants';
+import { powerSumDb } from '../core/log-sum';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive } from '../core/validate';
 
 /** Boltzmann constant in dBW/(K Hz): 10 log10(k) = -228.5991... */
@@ -26,11 +27,11 @@ export function noiseDensityDbwPerHz(temperatureK: number): number {
 /** Noise figure (dB) to equivalent input noise temperature: Te = T0 (F - 1), T0 = 290 K. */
 export function noiseFigureDbToTemperatureK(noiseFigureDb: number): number {
   requireNonNegative('noiseFigureDb', noiseFigureDb, 'dB');
-  return REFERENCE_TEMPERATURE_K * (10 ** (noiseFigureDb / 10) - 1);
+  return REFERENCE_TEMPERATURE_K * Math.expm1((noiseFigureDb * Math.LN10) / 10);
 }
 export function noiseTemperatureKToNoiseFigureDb(temperatureK: number): number {
   requireNonNegative('temperatureK', temperatureK, 'K');
-  return 10 * Math.log10(1 + temperatureK / REFERENCE_TEMPERATURE_K);
+  return (10 * Math.log1p(temperatureK / REFERENCE_TEMPERATURE_K)) / Math.LN10;
 }
 
 /**
@@ -40,7 +41,7 @@ export function noiseTemperatureKToNoiseFigureDb(temperatureK: number): number {
 export function passiveLossNoiseTemperatureK(params: { lossDb: number; physicalTemperatureK: number }): number {
   requireNonNegative('lossDb', params.lossDb, 'dB');
   requireNonNegative('physicalTemperatureK', params.physicalTemperatureK, 'K');
-  return (10 ** (params.lossDb / 10) - 1) * params.physicalTemperatureK;
+  return Math.expm1((params.lossDb * Math.LN10) / 10) * params.physicalTemperatureK;
 }
 
 export interface CascadeStage {
@@ -120,12 +121,8 @@ export function ebN0Db(params: { cn0DbHz: number; bitRateBps: number }): number 
 /** Combine independent noise/interference ratios (all C/X in dB) into total C/(N+I) in dB: 1/total = sum 1/each. */
 export function combineCarrierToNoiseDb(ratiosDb: readonly number[]): number {
   if (ratiosDb.length === 0) throw new RftkDomainError('need at least one ratio');
-  let inv = 0;
-  for (const r of ratiosDb) {
-    if (Number.isNaN(r)) throw new RftkDomainError('ratio is NaN');
-    inv += 10 ** (-r / 10);
-  }
-  return -10 * Math.log10(inv);
+  for (const r of ratiosDb) if (Number.isNaN(r)) throw new RftkDomainError('ratio is NaN');
+  return -powerSumDb(ratiosDb.map((r) => -r)); // extremum-referenced: -10 log10(sum 10^(-r/10))
 }
 
 export interface NoiseFigureStage {
@@ -166,12 +163,12 @@ export function cascadeNoiseFigureDb(stages: readonly NoiseFigureStage[]): { gai
 export function noiseRiseDb(params: { baseTemperatureK: number; addedTemperatureK: number }): number {
   requirePositive('baseTemperatureK', params.baseTemperatureK, 'K');
   requireNonNegative('addedTemperatureK', params.addedTemperatureK, 'K');
-  return 10 * Math.log10(1 + params.addedTemperatureK / params.baseTemperatureK);
+  return (10 * Math.log1p(params.addedTemperatureK / params.baseTemperatureK)) / Math.LN10;
 }
 
 /** Inverse of {@link noiseRiseDb}: the added equivalent noise temperature, K, that raises the noise by `riseDb`: Tbase (10^(r/10) - 1). */
 export function addedNoiseTemperatureForRiseK(params: { baseTemperatureK: number; riseDb: number }): number {
   requirePositive('baseTemperatureK', params.baseTemperatureK, 'K');
   requireNonNegative('riseDb', params.riseDb, 'dB');
-  return params.baseTemperatureK * (10 ** (params.riseDb / 10) - 1);
+  return params.baseTemperatureK * Math.expm1((params.riseDb * Math.LN10) / 10);
 }

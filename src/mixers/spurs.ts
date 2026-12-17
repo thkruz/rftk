@@ -91,11 +91,12 @@ export function imageRejectionRatioDb(params: { gainImbalanceDb: number; phaseEr
   if (!(Math.abs(params.phaseErrorRad) < Math.PI / 2)) {
     throw new RftkDomainError(`|phaseErrorRad| = ${Math.abs(params.phaseErrorRad)} must be below pi/2`);
   }
-  const g = 10 ** (params.gainImbalanceDb / 20);
+  const gm1 = Math.expm1((params.gainImbalanceDb * Math.LN10) / 20); // g - 1 without the 1 - 1 cancellation
+  const g = 1 + gm1;
   const c = 2 * g * Math.cos(params.phaseErrorRad);
   // 1 + g^2 - 2 g cos(phi) written as (g - 1)^2 + 4 g sin^2(phi / 2): no cancellation near a perfect mixer.
   const s = Math.sin(params.phaseErrorRad / 2);
-  const image = (g - 1) * (g - 1) + 4 * g * s * s;
+  const image = gm1 * gm1 + 4 * g * s * s;
   if (image === 0) return Number.POSITIVE_INFINITY;
   return 10 * Math.log10((1 + g * g + c) / image);
 }
