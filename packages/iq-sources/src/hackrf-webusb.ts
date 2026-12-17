@@ -46,6 +46,57 @@ export interface HackrfWebusbOptions {
   basebandFilterHz?: Hz;
   /** Bulk transfer size; a multiple of 512. Default 262144. */
   transferBytes?: number;
+  /**
+   * Bulk reads kept queued at once, 1 to 32. Default 4. Reads are consumed strictly in the order they were submitted.
+   * Measured on a HackRF One at 8 MS/s: one small read at a time overruns the radio's buffer many times a minute.
+   */
+  transfersInFlight?: number;
+  /**
+   * How often the firmware's own counters (overruns, bytes produced and sent) are read, ms. Default 1000; 0 turns it
+   * off. Needs firmware with USB API 1.06 or later; on older firmware the counters are reported as unavailable.
+   */
+  counterPollMs?: number;
+}
+
+/**
+ * What can be said about lost samples, each layer on its own. `null` means "cannot be observed", never zero.
+ * The firmware reports how many overruns happened and the longest one; it does not report how many bytes were lost in
+ * total, so `capabilities.exactLossCounts` stays false.
+ */
+export interface HackrfContinuity {
+  /** Bytes received from the radio since the last start. */
+  hostBytes: number;
+  transfers: number;
+  /** Transfers that came back with a status other than ok. */
+  transportFailures: number;
+  /** Transfers that came back ok but shorter than asked. */
+  shortTransfers: number;
+  /** null until the radio has been asked; false on firmware without the counters. */
+  countersSupported: boolean | null;
+  /** Times the radio's sample buffer overran because the host did not take data fast enough. */
+  deviceOverrunEvents: number | null;
+  deviceLongestOverrunBytes: number | null;
+  /** Bytes the radio's sampling core produced, and bytes its USB core handed to the bus. */
+  deviceProducedBytes: number | null;
+  deviceSentBytes: number | null;
+  /**
+   * Bytes the radio sent minus bytes the host received. Only known after a clean stop, when every read in flight has
+   * completed; null while streaming and after a stop that could not drain.
+   */
+  deviceSentMinusHostBytes: number | null;
+  /** Firmware error code (0 none, 1 receive timeout, 2 transmit timeout, 3 missed deadline). */
+  deviceError: number | null;
+  counterReads: number;
+  counterReadFailures: number;
+}
+
+interface M0State {
+  activeMode: number;
+  m0Count: number;
+  m4Count: number;
+  numShortfalls: number;
+  longestShortfall: number;
+  error: number;
 }
 
 export const HACKRF_BASEBAND_FILTERS_HZ: readonly number[] = [
@@ -63,12 +114,17 @@ const REQ_SET_FREQ = 16;
 const REQ_AMP_ENABLE = 17;
 const REQ_SET_LNA_GAIN = 19;
 const REQ_SET_VGA_GAIN = 20;
+/** hackrf_get_m0_state: 40 bytes, little endian (libhackrf `hackrf_m0_state`). Read only. */
+const REQ_GET_M0_STATE = 41;
+const M0_STATE_BYTES = 40;
+/** Longest stop() waits for reads in flight to finish before telling the radio to stop, ms. */
+const DRAIN_WAIT_MS = 500;
 /** Longest stop() waits for the read loop after releasing the interface, ms. */
 const STOP_WAIT_MS = 1000;
 const MODE_OFF = 0;
 const MODE_RECEIVE = 1;
 const ALLOWED_OUT = new Set([REQ_TRANSCEIVER_MODE, REQ_SAMPLE_RATE_SET, REQ_BASEBAND_FILTER_SET, REQ_SET_FREQ, REQ_AMP_ENABLE]);
-const ALLOWED_IN = new Set([REQ_BOARD_ID_READ, REQ_VERSION_STRING_READ, REQ_SET_LNA_GAIN, REQ_SET_VGA_GAIN]);
+const ALLOWED_IN = new Set([REQ_BOARD_ID_READ, REQ_VERSION_STRING_READ, REQ_SET_LNA_GAIN, REQ_SET_VGA_GAIN, REQ_GET_M0_STATE]);
 
 const IN_ENDPOINT = 1;
 const BOARD_NAMES: Readonly<Record<number, string>> = {
@@ -81,6 +137,23 @@ const BOARD_NAMES: Readonly<Record<number, string>> = {
 };
 
 const bad = (msg: string) => new DspError('InvalidParameter', msg);
+/** Difference of two 32-bit counters that wrap. */
+const u32diff = (now: number, before: number): number => (now - before) >>> 0;
+const freshContinuity = (): HackrfContinuity => ({
+  hostBytes: 0,
+  transfers: 0,
+  transportFailures: 0,
+  shortTransfers: 0,
+  countersSupported: null,
+  deviceOverrunEvents: null,
+  deviceLongestOverrunBytes: null,
+  deviceProducedBytes: null,
+  deviceSentBytes: null,
+  deviceSentMinusHostBytes: null,
+  deviceError: null,
+  counterReads: 0,
+  counterReadFailures: 0,
+});
 const intIn = (name: string, v: number, lo: number, hi: number) => {
   if (!Number.isInteger(v) || v < lo || v > hi) throw bad(`${name} must be an integer from ${lo} to ${hi}, got ${v}`);
 };
@@ -119,6 +192,14 @@ export class HackrfWebusbSource implements IqSource {
   private filter: Hz;
   private readonly autoFilter: boolean;
   private readonly transferBytes: number;
+  private readonly depth: number;
+  private readonly pollMs: number;
+  private cont: HackrfContinuity = freshContinuity();
+  private prevM0 = 0;
+  private prevM4 = 0;
+  private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private polling: Promise<void> | null = null;
+  private draining = false;
   private board: string | undefined;
   private firmware: string | undefined;
   private cachedInfo: SourceInfo | null = null;
@@ -147,12 +228,79 @@ export class HackrfWebusbSource implements IqSource {
     this.transferBytes = options.transferBytes ?? 262144;
     if (!Number.isInteger(this.transferBytes) || this.transferBytes < 512 || this.transferBytes % 512 !== 0)
       throw bad(`transferBytes must be a positive multiple of 512, got ${this.transferBytes}`);
+    this.depth = options.transfersInFlight ?? 4;
+    intIn('transfersInFlight', this.depth, 1, 32);
+    this.pollMs = options.counterPollMs ?? 1000;
+    if (!Number.isFinite(this.pollMs) || this.pollMs < 0) throw bad(`counterPollMs must be 0 or more, got ${this.pollMs}`);
     this.freq = options.centerFrequencyHz;
     this.done = new Promise<void>((r) => (this.resolveDone = r));
   }
 
   get completed(): Promise<void> {
     return this.done;
+  }
+
+  /** Loss observability since the last start; a copy. */
+  get continuity(): HackrfContinuity {
+    return { ...this.cont };
+  }
+
+  // ---- firmware counters --------------------------------------------------------------------------------------------
+  private async readM0(): Promise<M0State> {
+    const d = await this.inn(REQ_GET_M0_STATE, 0, 0, M0_STATE_BYTES);
+    if (d.byteLength < M0_STATE_BYTES)
+      throw new DspError('SourceFailed', `HackRF state reply was ${d.byteLength} bytes, expected ${M0_STATE_BYTES}`);
+    return {
+      activeMode: d.getUint32(4, true),
+      m0Count: d.getUint32(8, true),
+      m4Count: d.getUint32(12, true),
+      numShortfalls: d.getUint32(16, true),
+      longestShortfall: d.getUint32(20, true),
+      error: d.getUint32(36, true),
+    };
+  }
+  /** Folds one counter reading in. The byte counters are 32 bits and wrap every 268 s at 8 MS/s, so they are summed by difference. */
+  private absorb(s: M0State, bytesOnly = false): void {
+    const c = this.cont;
+    c.deviceProducedBytes = (c.deviceProducedBytes ?? 0) + u32diff(s.m0Count, this.prevM0);
+    c.deviceSentBytes = (c.deviceSentBytes ?? 0) + u32diff(s.m4Count, this.prevM4);
+    this.prevM0 = s.m0Count;
+    this.prevM4 = s.m4Count;
+    c.counterReads++;
+    if (bytesOnly) return;
+    const before = c.deviceOverrunEvents ?? 0;
+    if (s.numShortfalls > before) {
+      this.stats.deviceOverruns += BigInt(s.numShortfalls - before);
+      // The radio says that it overran, not where or by how much: the stream is marked at the next frame.
+      this.emit({ kind: 'loss', count: 'unknown', cause: 'overrun' });
+    }
+    c.deviceOverrunEvents = s.numShortfalls;
+    c.deviceLongestOverrunBytes = s.longestShortfall;
+    c.deviceError = s.error;
+  }
+  /** Reads the firmware counters now. Returns false when they are unavailable or the read failed. */
+  async pollCounters(): Promise<boolean> {
+    if (!this.running || this.cont.countersSupported !== true) return false;
+    if (this.polling) {
+      await this.polling;
+      return true;
+    }
+    let ok = true;
+    this.polling = (async () => {
+      try {
+        this.absorb(await this.readM0());
+      } catch {
+        this.cont.counterReadFailures++;
+        ok = false;
+      }
+    })();
+    await this.polling;
+    this.polling = null;
+    return ok;
+  }
+  private stopPolling(): void {
+    if (this.pollTimer !== null) clearInterval(this.pollTimer);
+    this.pollTimer = null;
   }
 
   get info(): SourceInfo {
@@ -255,6 +403,26 @@ export class HackrfWebusbSource implements IqSource {
       await this.out(REQ_AMP_ENABLE, 0, 0);
       await this.applyGain();
       await this.out(REQ_TRANSCEIVER_MODE, MODE_RECEIVE, 0);
+      // The firmware zeroes its counters when receive starts
+      this.cont = freshContinuity();
+      this.prevM0 = 0;
+      this.prevM4 = 0;
+      this.draining = false;
+      if (this.pollMs > 0) {
+        try {
+          // Only asks whether the counters exist. The values are not used: read this soon after the mode change they
+          // can still be the previous session's (measured), and folding those in corrupts every later difference.
+          await this.readM0();
+          this.cont.countersSupported = true;
+          this.cont.deviceOverrunEvents = 0;
+          this.cont.deviceLongestOverrunBytes = 0;
+          this.cont.deviceProducedBytes = 0;
+          this.cont.deviceSentBytes = 0;
+        } catch {
+          this.cont = freshContinuity();
+          this.cont.countersSupported = false;
+        }
+      }
     } catch (e) {
       this.running = false;
       await this.shutdownQuietly();
@@ -267,26 +435,43 @@ export class HackrfWebusbSource implements IqSource {
       () => this.resolveDone(),
       (e) => {
         this.running = false;
+        this.stopPolling();
         sink.fail(e instanceof DspError ? e : new DspError('SourceFailed', (e as Error).message));
         this.resolveDone();
       },
     );
+    if (this.cont.countersSupported) this.pollTimer = setInterval(() => void this.pollCounters(), this.pollMs);
   }
 
   private async readLoop(sink: IqSink): Promise<void> {
-    while (this.running) {
-      let r: Awaited<ReturnType<UsbDeviceLike['transferIn']>>;
+    // Several reads stay queued so the radio always has somewhere to put samples. They are consumed in the order they
+    // were submitted, whatever order their promises settle in, so samples can never be reordered.
+    type Result = Awaited<ReturnType<UsbDeviceLike['transferIn']>>;
+    const queue: Promise<Result>[] = [];
+    const submit = (): void => {
+      const p = this.device.transferIn(IN_ENDPOINT, this.transferBytes);
+      p.catch(() => {}); // a read abandoned at stop must not surface as an unhandled rejection
+      queue.push(p);
+    };
+    for (let i = 0; i < this.depth; i++) submit();
+    while (this.running && queue.length > 0) {
+      let r: Result;
       try {
-        r = await this.device.transferIn(IN_ENDPOINT, this.transferBytes);
+        r = await (queue.shift() as Promise<Result>);
       } catch (e) {
         // A read that was pending when stop() released the interface is cancelled by the browser: that is the stop, not a fault.
         if (!this.running) return;
         throw e;
       }
       if (!this.running) return;
+      if (!this.draining) submit();
       const ev = this.pending;
       this.pending = [];
       const bytes = r.status === 'ok' && r.data ? r.data.byteLength : 0;
+      this.cont.transfers++;
+      this.cont.hostBytes += bytes;
+      if (r.status !== 'ok') this.cont.transportFailures++;
+      else if (bytes < this.transferBytes) this.cont.shortTransfers++;
       if (r.status !== 'ok' || bytes < this.transferBytes) {
         this.stats.deviceOverruns++;
         ev.push({ kind: 'loss', count: 'unknown', cause: 'usb-drop' });
@@ -334,6 +519,25 @@ export class HackrfWebusbSource implements IqSource {
 
   async stop(): Promise<void> {
     if (this.running) {
+      this.stopPolling();
+      if (this.cont.countersSupported) {
+        // Stop asking for more and let the reads in flight finish while the radio is still sending. Then the radio's
+        // sent-bytes counter and the host's received bytes describe the same samples and can be compared exactly.
+        // Overruns are read first: once reads stop being queued the radio overruns its buffer as a matter of course
+        // (measured), and that overrun belongs to the stop, not to the samples that were delivered.
+        await this.pollCounters();
+        this.draining = true;
+        let drained = false;
+        await Promise.race([this.loop?.then(() => (drained = true)), new Promise<void>((r) => setTimeout(r, DRAIN_WAIT_MS))]);
+        if (drained && this.running) {
+          try {
+            this.absorb(await this.readM0(), true);
+            this.cont.deviceSentMinusHostBytes = (this.cont.deviceSentBytes ?? 0) - this.cont.hostBytes;
+          } catch {
+            this.cont.counterReadFailures++;
+          }
+        }
+      }
       this.running = false;
       this.pending = [];
       try {

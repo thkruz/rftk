@@ -26,6 +26,8 @@ class FakeUsb implements UsbDeviceLike {
   lnaReply = 1;
   /** Like the real radio: a read pending when the radio is told to stop never completes; releasing the interface cancels it. */
   hangOnOff = false;
+  /** Firmware counters returned for request 41; null = firmware without them (a short reply). */
+  m0: { m0Count: number; m4Count: number; numShortfalls: number; longestShortfall: number; error: number } | null = null;
   private cancels: Array<(e: Error) => void> = [];
   private waiters: Array<(r: { status: string; data?: DataView | undefined }) => void> = [];
   async open() {
@@ -57,8 +59,29 @@ class FakeUsb implements UsbDeviceLike {
   async controlTransferIn(s: UsbControlSetup) {
     this.ctl.push({ dir: 'in', request: s.request, value: s.value, index: s.index, data: [] });
     if (s.request === 14) return { status: 'ok', data: new DataView(Uint8Array.of(2).buffer) };
+    if (s.request === 41 && this.m0) {
+      const d = new DataView(new ArrayBuffer(40));
+      d.setUint16(0, 2, true);
+      d.setUint32(4, 2, true);
+      d.setUint32(8, this.m0.m0Count, true);
+      d.setUint32(12, this.m0.m4Count, true);
+      d.setUint32(16, this.m0.numShortfalls, true);
+      d.setUint32(20, this.m0.longestShortfall, true);
+      d.setUint32(36, this.m0.error, true);
+      return { status: 'ok', data: d };
+    }
     if (s.request === 15) return { status: 'ok', data: new DataView(new TextEncoder().encode('2024.02.1\0').buffer) };
     return { status: 'ok', data: new DataView(Uint8Array.of(this.lnaReply).buffer) };
+  }
+  /** Completes the pending read at `index` in submission order (0 = oldest), to model promises settling out of order. */
+  feedAt(index: number, x: Xfer) {
+    const [w] = this.waiters.splice(index, 1);
+    if (!w) throw new Error('no pending read at that index');
+    const b = typeof x.bytes === 'number' ? new Array(x.bytes).fill(0) : (x.bytes ?? []);
+    w({ status: x.status, data: new DataView(Int8Array.from(b).buffer) });
+  }
+  get pendingReads(): number {
+    return this.waiters.length;
   }
   feed(x: Xfer) {
     const w = this.waiters.shift();
@@ -104,7 +127,9 @@ const settle = async (u: FakeUsb) => {
   await tick();
 };
 const T = 512; // small transfers keep tests short
-const mk = (u: FakeUsb, o: object = {}) => new HackrfWebusbSource(u, { centerFrequencyHz: 89_450_000, transferBytes: T, ...o });
+// One read at a time and no counter polling by default, so each test controls exactly what the radio sends
+const mk = (u: FakeUsb, o: object = {}) =>
+  new HackrfWebusbSource(u, { centerFrequencyHz: 89_450_000, transferBytes: T, transfersInFlight: 1, counterPollMs: 0, ...o });
 const full = (n = T / 2): Xfer => ({ status: 'ok', bytes: ramp(n) });
 
 describe('HackrfWebusbSource', () => {
@@ -309,7 +334,7 @@ describe('HackrfWebusbSource', () => {
   it('stop releases the device even when the pending read never completes', async () => {
     const usb = new FakeUsb();
     usb.hangOnOff = true;
-    const s = new HackrfWebusbSource(usb, { centerFrequencyHz: 100e6 });
+    const s = new HackrfWebusbSource(usb, { centerFrequencyHz: 100e6, counterPollMs: 0 });
     const failures: DspError[] = [];
     await s.start({
       push: (f: IqFrame) => ({ accepted: f.count, droppedSamples: 0n }),
@@ -321,6 +346,207 @@ describe('HackrfWebusbSource', () => {
     expect(usb.calls.slice(-2)).toEqual(['release0', 'close']);
     expect(usb.opened).toBe(false);
     expect(failures).toEqual([]);
+  });
+
+  describe('queued reads', () => {
+    it('keeps the asked number of reads in flight and refills as they complete', async () => {
+      const u = new FakeUsb();
+      const s = mk(u, { transfersInFlight: 4 });
+      const k = sink();
+      await s.start(k);
+      await tick();
+      expect(u.pendingReads).toBe(4);
+      u.feed(full());
+      u.feed(full());
+      await tick();
+      expect(u.pendingReads).toBe(4);
+      expect(k.frames.map((f) => f.startSample)).toEqual([0n, BigInt(T / 2)]);
+      await s.stop();
+    });
+    it('consumes reads in submission order even when a later one settles first', async () => {
+      const u = new FakeUsb();
+      const s = mk(u, { transfersInFlight: 3 });
+      const k = sink();
+      await s.start(k);
+      await tick();
+      // The second read settles before the first. Each carries a different ramp so the order shows in the data.
+      u.feedAt(1, { status: 'ok', bytes: ramp(T / 2, T / 2) });
+      await tick();
+      expect(k.frames).toHaveLength(0);
+      u.feedAt(0, { status: 'ok', bytes: ramp(T / 2, 0) });
+      await tick();
+      expect(k.frames).toHaveLength(2);
+      expect(Array.from(k.frames[0]?.data.subarray(0, 4) ?? [])).toEqual(ramp(2, 0));
+      expect(Array.from(k.frames[1]?.data.subarray(0, 4) ?? [])).toEqual(ramp(2, T / 2));
+      expect(k.frames.map((f) => f.startSample)).toEqual([0n, BigInt(T / 2)]);
+      await s.stop();
+    });
+    it('rejects a queue depth outside 1 to 32', () => {
+      expect(() => mk(new FakeUsb(), { transfersInFlight: 0 })).toThrow(/transfersInFlight/u);
+      expect(() => mk(new FakeUsb(), { transfersInFlight: 33 })).toThrow(/transfersInFlight/u);
+    });
+  });
+
+  describe('firmware counters', () => {
+    const zero = { m0Count: 0, m4Count: 0, numShortfalls: 0, longestShortfall: 0, error: 0 };
+    it('reports them unavailable on firmware that does not answer, never as zero', async () => {
+      const u = new FakeUsb();
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      expect(s.continuity).toMatchObject({
+        countersSupported: false,
+        deviceOverrunEvents: null,
+        deviceSentBytes: null,
+        deviceSentMinusHostBytes: null,
+      });
+      expect(await s.pollCounters()).toBe(false);
+      await s.stop();
+    });
+    it('is not asked at all when polling is off', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u);
+      await s.start(sink());
+      expect(s.continuity.countersSupported).toBeNull();
+      expect(u.ctl.some((c) => c.request === 41)).toBe(false);
+      await s.stop();
+    });
+    it('counts an overrun, marks the stream, and keeps the longest size', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      const k = sink();
+      await s.start(k);
+      expect(s.continuity).toMatchObject({ countersSupported: true, deviceOverrunEvents: 0, deviceLongestOverrunBytes: 0 });
+      u.m0 = { ...zero, m0Count: 4096, m4Count: 1024, numShortfalls: 2, longestShortfall: 3072 };
+      expect(await s.pollCounters()).toBe(true);
+      expect(s.continuity).toMatchObject({
+        deviceOverrunEvents: 2,
+        deviceLongestOverrunBytes: 3072,
+        deviceProducedBytes: 4096,
+        deviceSentBytes: 1024,
+      });
+      expect(s.stats.deviceOverruns).toBe(2n);
+      u.feed(full());
+      await tick();
+      expect(k.frames[0]?.events).toEqual([{ kind: 'loss', count: 'unknown', cause: 'overrun' }]);
+      // the same reading again adds nothing
+      await s.pollCounters();
+      expect(s.stats.deviceOverruns).toBe(2n);
+      await s.stop();
+    });
+    it('ignores stale counter values from the previous session at start', async () => {
+      const u = new FakeUsb();
+      // What the radio still reports in the first moment after receive starts: the last session's totals
+      u.m0 = { m0Count: 3_000_000_000, m4Count: 3_000_000_000, numShortfalls: 7, longestShortfall: 9000, error: 0 };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      expect(s.continuity).toMatchObject({ deviceOverrunEvents: 0, deviceLongestOverrunBytes: 0, deviceSentBytes: 0 });
+      expect(s.stats.deviceOverruns).toBe(0n);
+      // By the next reading the radio has zeroed its counters for this session
+      u.m0 = { ...zero };
+      const stopping = s.stop();
+      await tick();
+      u.m0 = { ...zero, m0Count: T, m4Count: T };
+      u.feed(full());
+      await stopping;
+      expect(s.continuity).toMatchObject({ deviceOverrunEvents: 0, deviceSentBytes: T, deviceSentMinusHostBytes: 0 });
+    });
+    it('sums byte counters across the 32-bit wrap', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      u.m0 = { ...zero, m0Count: 0xffffff00, m4Count: 0xffffff00 };
+      await s.pollCounters();
+      u.m0 = { ...zero, m0Count: 0x100, m4Count: 0x80 };
+      await s.pollCounters();
+      expect(s.continuity.deviceProducedBytes).toBe(0x1_0000_0100);
+      expect(s.continuity.deviceSentBytes).toBe(0x1_0000_0080);
+      await s.stop();
+    });
+    it('counts a failed counter read without inventing a value', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      u.m0 = null;
+      expect(await s.pollCounters()).toBe(false);
+      expect(s.continuity).toMatchObject({ counterReads: 0, counterReadFailures: 1, deviceOverrunEvents: 0 });
+      u.m0 = { ...zero };
+      await s.stop();
+    });
+    it('compares sent and received bytes only after the reads in flight have drained', async () => {
+      for (const [sent, diff] of [
+        [T, 0],
+        [T + 512, 512],
+        [T - 512, -512],
+      ] as const) {
+        const u = new FakeUsb();
+        u.m0 = { ...zero };
+        const s = mk(u, { counterPollMs: 10_000 });
+        await s.start(sink());
+        expect(s.continuity.deviceSentMinusHostBytes).toBeNull();
+        const stopping = s.stop();
+        await tick(); // the stop reads the overrun counter first, then stops queueing reads
+        u.m0 = { ...zero, m0Count: sent, m4Count: sent };
+        u.feed(full()); // the read in flight completes while the radio is still sending
+        await stopping;
+        expect(s.continuity).toMatchObject({ hostBytes: T, deviceSentBytes: sent, deviceSentMinusHostBytes: diff });
+      }
+    });
+    it('does not count the overrun the radio makes while the last reads drain', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      const stopping = s.stop();
+      await tick();
+      // Reads are no longer queued and the radio is still sending: it overruns. That is the stop, not a loss.
+      u.m0 = { ...zero, m0Count: T + 4096, m4Count: T, numShortfalls: 1, longestShortfall: 4096 };
+      u.feed(full());
+      await stopping;
+      expect(s.continuity).toMatchObject({ deviceOverrunEvents: 0, deviceLongestOverrunBytes: 0, deviceSentMinusHostBytes: 0 });
+      expect(s.stats.deviceOverruns).toBe(0n);
+    });
+    it('still counts an overrun that happened just before the stop', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      u.m0 = { ...zero, numShortfalls: 1, longestShortfall: 2048 };
+      const stopping = s.stop();
+      await tick();
+      u.m0 = { ...zero, m0Count: T, m4Count: T, numShortfalls: 2, longestShortfall: 4096 };
+      u.feed(full());
+      await stopping;
+      expect(s.continuity).toMatchObject({ deviceOverrunEvents: 1, deviceLongestOverrunBytes: 2048, deviceSentMinusHostBytes: 0 });
+    });
+    it('leaves the difference unknown when the reads in flight never complete, and still releases the device', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      u.hangOnOff = true;
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      await s.dispose();
+      expect(s.continuity.deviceSentMinusHostBytes).toBeNull();
+      expect(u.calls.slice(-2)).toEqual(['release0', 'close']);
+    });
+    it('polls on a timer while running and stops polling at stop', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 5 });
+      await s.start(sink());
+      await new Promise((r) => setTimeout(r, 40));
+      expect(s.continuity.counterReads).toBeGreaterThan(2);
+      const stopping = s.stop();
+      await tick();
+      u.feed(full());
+      await stopping;
+      const n = u.ctl.filter((c) => c.request === 41).length;
+      await new Promise((r) => setTimeout(r, 25));
+      expect(u.ctl.filter((c) => c.request === 41).length).toBe(n);
+    });
   });
 
   it('dispose stops and closes the device; start then fails', async () => {
