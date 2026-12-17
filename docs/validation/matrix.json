@@ -14946,7 +14946,7 @@
       "mathematicalDomain": "prototype elements > 0, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0, any length >= 1",
       "testedDomain": "Butterworth n = 1 to 6, Z0 50 to 300 ohm, 10 MHz to 1.5 GHz, B/f0 from 0.005 to 0.8, both first elements; Example 8.6",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the magnitude band-stops of the five prototype families are butterworthBandstopPowerRatio, chebyshevBandstopPowerRatio, chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio and ellipticBandstopPowerRatio."
       ],
       "defects": [],
       "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
@@ -15016,7 +15016,7 @@
       "mathematicalDomain": "integer order >= 1, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0",
       "testedDomain": "orders 1 to 6; Example 8.6 (order 4, 50 ohm, 900 MHz, 5 MHz)",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the magnitude band-stops of the five prototype families are butterworthBandstopPowerRatio, chebyshevBandstopPowerRatio, chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio and ellipticBandstopPowerRatio."
       ],
       "defects": [],
       "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
@@ -15147,43 +15147,437 @@
       "mathematicalDomain": "frequencyHz > 0, impedanceOhm > 0, lossless ladder from lowpassToBandstopLc",
       "testedDomain": "Example 8.6 and five further ladders, 10 frequencies each (band edges, in band, stop band, 1/100 and 50 times the centre, 1e-5 and 1e-4 from the centre)",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented.",
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the magnitude band-stops of the five prototype families are butterworthBandstopPowerRatio, chebyshevBandstopPowerRatio, chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio and ellipticBandstopPowerRatio.",
         "Exact branch resonance returns 0 (open series branch or shorted shunt branch)."
       ],
       "defects": [],
       "policyNotes": "Equal real terminations are a parameter (impedanceOhm); the 0 dB pass band assumes a matched source, unlike the -6 dB voltage ratio plotted in Example 8.6."
     },
     {
-      "id": "FILT-BUTTER-01-MISSING-9",
-      "kind": "missing",
+      "id": "butterworthBandstopPowerRatio",
+      "kind": "export",
+      "export": "butterworthBandstopPowerRatio",
+      "module": "src/filters/bandstop.ts",
       "area": "filters",
-      "quantity": "Band-stop response-domain functions: Butterworth magnitude-only band-stop, and Chebyshev, Bessel and elliptic band-stop responses",
-      "units": null,
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |H|^2 of a Butterworth band-stop (notch) response",
+      "units": "ratio",
       "source": {
-        "publication": "none selected yet",
-        "revision": "",
-        "section": "",
-        "equation": ""
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Butterworth |H|^2 = 1 / (1 + Omega^(2n)), Chatterjee section 8.1 / Example 8.6; same prototype as butterworthBandpassPowerRatio",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype |H|^2 = 1 / (1 + Omega^(2n))",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
       },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Done: Butterworth LC band-stop element transform and its LC power transmission (aicte-chatterjee-2022 Example 8.6), Verified 2026-12-16.",
-        "Not done: magnitude-only band-stop response functions for Butterworth, Chebyshev, Bessel and elliptic, matching the existing low-pass and band-pass response API."
-      ],
+      "status": "Verified",
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "filters: band-stop responses by the standard low-pass to band-stop frequency mapping; needs a published worked example per family",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
-      "defects": []
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "Butterworth matches the exact 60-digit design and the Chatterjee Example 8.6 ABCD ladder",
+          "class": "published",
+          "origin": "validation/reference/bandstop-response.py: 60-digit mpmath, closed form 1/(1+Omega^2n) at 7 orders; and the ABCD chain of the published Example 8.6 ladder (full-precision parts, 895, 898, 902, 905 MHz); SciPy lp2bs_zpk agrees to 1.4e-13",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "every family hits its published edge value exactly at both edges (Butterworth 1/2, Chebyshev I 10^(-Rp/10), Chebyshev II 10^(-Rs/10), elliptic 10^(-Rp/10))",
+          "class": "analytical",
+          "origin": "exact edge power 1/2 at Omega = 1, edges sqrt(f0^2 + (B/2)^2) -/+ B/2 (Chatterjee Example 8.6)",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "has the limit of the prototype at exactly the centre and the DC gain at f = 0 and far away",
+          "class": "analytical",
+          "origin": "closed-form limits: Omega = Infinity at f0 gives 0, Omega = 0 at f = 0 gives 1",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-11 (abs 1e-14 near the zero); same as butterworthBandpassPowerRatio",
+        "justification": "closed form with a few operations against a 60-digit evaluation; unchanged from the band-pass row; observed errors below 1e-13 relative to SciPy"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0 (any B/f0), integer order >= 1",
+      "testedDomain": "orders 1 to 10; B/f0 0.0056 (Example 8.6) and 0.2; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges, 1e-6 f0 from the centre and the centre",
+      "limitations": [
+        "Magnitude only: phase and group delay of the band-stop are not implemented.",
+        "Exact centre returns 0 (the response at Omega = Infinity); the 10^200 stand-in of the reference differs from it by less than 1e-390."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
+    },
+    {
+      "id": "butterworthBandstopAttenuationDb",
+      "kind": "export",
+      "export": "butterworthBandstopAttenuationDb",
+      "module": "src/filters/bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Attenuation of a Butterworth band-stop relative to the pass band, dB",
+      "units": "dB",
+      "source": {
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Butterworth 10 log10(1 + Omega^(2n)); same as butterworthBandpassAttenuationDb",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype A = 10 log10(1 + Omega^(2n))",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "Butterworth attenuation in dB equals -10 log10 of the exact power",
+          "class": "analytical",
+          "origin": "-10 log10 of the 60-digit power of validation/reference/bandstop-response.py (computed outside rftk)",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "has the limit of the prototype at exactly the centre and the DC gain at f = 0 and far away",
+          "class": "analytical",
+          "origin": "closed-form limit: infinite attenuation at f0",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 dB",
+        "justification": "same as butterworthBandpassAttenuationDb: a logarithm of a closed form good to a few ulp"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order >= 1",
+      "testedDomain": "orders 1 to 10; 20 frequencies per design (power above 1e-300), centre checked as Infinity",
+      "limitations": [
+        "Infinite at exactly f0."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
+    },
+    {
+      "id": "chebyshevBandstopPowerRatio",
+      "kind": "export",
+      "export": "chebyshevBandstopPowerRatio",
+      "module": "src/filters/bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |H|^2 of a Chebyshev type I band-stop",
+      "units": "ratio",
+      "source": {
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Steer, Microwave and RF Design IV: Modules, section 2.5, eqs. 2.5.1 to 2.5.8; SciPy cheby1 analog bandstop (published coefficient example)",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype |H|^2 = 1 / (1 + eps^2 T_n(Omega)^2), eps^2 = 10^(Rp/10) - 1 (Steer 2.5.1, 2.5.2, 2.5.6)",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "Chebyshev I matches the exact 60-digit design at the SciPy example (order 5, 0.9 dB, 210 and 310) and three more designs",
+          "class": "published",
+          "origin": "validation/reference/bandstop-response.py: 60-digit mpmath, T_n by recurrence, order 5 / 0.9 dB / edges 210 and 310 rad/s of SciPy 1.15.3 TestCheby1.test_ba_output (line 3024) and orders 3, 4, 6, 9; SciPy cheby1 agrees to 8e-14",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "agrees with the printed 16-digit SciPy coefficients to within the rounding sensitivity of those printed arrays, recorded per family",
+          "class": "published",
+          "origin": "printed numerator and denominator arrays of TestCheby1.test_ba_output evaluated at 60 digits; their difference from the exact design is at most 1.7e-12 at the lower edge",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "every family hits its published edge value exactly at both edges (Butterworth 1/2, Chebyshev I 10^(-Rp/10), Chebyshev II 10^(-Rs/10), elliptic 10^(-Rp/10))",
+          "class": "analytical",
+          "origin": "published ripple definition: power 10^(-Rp/10) exactly at both ripple edges",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "has the limit of the prototype at exactly the centre and the DC gain at f = 0 and far away",
+          "class": "analytical",
+          "origin": "closed-form limits: 0 at the centre, even-order DC power 10^(-Rp/10)",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-12 on |H|^2",
+        "justification": "unchanged from chebyshevBandpassPowerRatio (closed form against SciPy lp2bp_zpk); observed against the 60-digit design below 1e-13"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order >= 1, ripple > 0 dB",
+      "testedDomain": "orders 3, 4, 5, 6, 9; ripple 0.1 to 2 dB; B/f0 0.1 to 0.41; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre",
+      "limitations": [
+        "Magnitude only (no phase or group delay).",
+        "Exact centre returns 0.",
+        "Printed SciPy coefficients (16 digits) differ from the exact design by up to 1.7e-12 at the lower edge, above the abs 1e-12 tolerance. The standard tolerance is held against the exact design, not against the printed coefficients (the rounding of the printed arrays, not rftk, accounts for it)."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
+    },
+    {
+      "id": "chebyshevIIBandstopPowerRatio",
+      "kind": "export",
+      "export": "chebyshevIIBandstopPowerRatio",
+      "module": "src/filters/bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |H|^2 of a Chebyshev type II (inverse Chebyshev) band-stop",
+      "units": "ratio",
+      "source": {
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Analog Devices, Basic Linear Design ch. 8 (Chebyshev II family, definition); SciPy cheby2 analog bandstop (published coefficient example)",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype |H|^2 = eps^2 T_n(1/Omega)^2 / (1 + eps^2 T_n(1/Omega)^2), eps^2 = 1 / (10^(Rs/10) - 1), edges are the stop-band edges",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "Chebyshev II matches the exact 60-digit design at the SciPy example (order 5, 20 dB, 2010 and 2100) and three more designs",
+          "class": "published",
+          "origin": "validation/reference/bandstop-response.py: 60-digit mpmath, T_n by recurrence, order 5 / 20 dB / stop-band edges 2010 and 2100 rad/s of SciPy 1.15.3 TestCheby2.test_ba_output (line 3310) and orders 3, 4, 7, 10; SciPy cheby2 agrees to 1.5e-13",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "agrees with the printed 16-digit SciPy coefficients to within the rounding sensitivity of those printed arrays, recorded per family",
+          "class": "published",
+          "origin": "printed arrays of TestCheby2.test_ba_output at 60 digits: differ from the exact design by 3.2e-9 at the edges (conditioning, see limitations); rftk is held to them only within that recorded difference",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "every family hits its published edge value exactly at both edges (Butterworth 1/2, Chebyshev I 10^(-Rp/10), Chebyshev II 10^(-Rs/10), elliptic 10^(-Rp/10))",
+          "class": "published",
+          "origin": "published stop-band definition: attenuation Rs, power 10^(-Rs/10) = 0.01, exactly at both stop-band edges",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "has the limit of the prototype at exactly the centre and the DC gain at f = 0 and far away",
+          "class": "analytical",
+          "origin": "closed-form limits: DC power 1; centre power 10^(-Rs/10) for even order and 0 for odd order",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 on |H|^2 (abs 1e-14 near transmission zeros)",
+        "justification": "unchanged from chebyshevIILowpassPowerRatio; closed form with cos / cosh against the 60-digit design, observed below 1e-13"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order >= 1, stop-band attenuation > 0 dB",
+      "testedDomain": "orders 3, 4, 5, 7, 10; Rs 20 to 60 dB; B/f0 0.04 to 0.83; 20 frequencies per design from 1e-3 f0 to 100 f0 including the stop-band edges and 1e-6 f0 from the centre",
+      "limitations": [
+        "Conditioning of the printed Chebyshev II arrays (docs/validation/derivations.md#bandstop-response-conditioning): the 16-digit coefficients of SciPy 1.15.3 TestCheby2.test_ba_output give the stop-band edge power 0.0099999968 instead of 0.01 (abs error 3.2e-9 at 2010 and 2.8e-9 at 2100, relative 3e-7, even evaluated at 60 digits), because the response is a difference of terms near 1e33. rftk does not evaluate polynomials: it uses the closed form with T_n(x), x = |f0^2 - f^2| / (B f), and meets the standard tolerance at every point against the exact design, including the edges. The standard tolerance is NOT claimed against the printed coefficients, whose own rounding exceeds it.",
+        "Edges are stop-band edges (attenuation Rs), not 3 dB points. Magnitude only. Prototype transmission zeros map to two frequencies each, where the power is exactly 0; the abs 1e-14 floor covers them. Large detuning is evaluated as 1 / (1 + (10^(Rs/10) - 1) / T_n^2), finite for every f (the existing chebyshevIILowpassPowerRatio returns NaN for frequencyHz / stopbandEdgeHz below about 1e-150; reported, not changed)."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
+    },
+    {
+      "id": "besselBandstopPowerRatio",
+      "kind": "export",
+      "export": "besselBandstopPowerRatio",
+      "module": "src/filters/bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |H|^2 of a Bessel (Thomson) band-stop",
+      "units": "ratio",
+      "source": {
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Analog Devices, Basic Linear Design ch. 8 (Bessel family, reverse Bessel polynomial); gsignal 0.3-5 besself documentation Examples (executable band-stop example)",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype |H|^2 = theta_n(0)^2 / |theta_n(s)|^2 at s = j Omega with the chosen normalisation",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "Bessel matches the exact 60-digit design at the gsignal example (order 5, phase normalisation, 1 and 2) and four more",
+          "class": "published",
+          "origin": "validation/reference/bandstop-response.py: 60-digit mpmath from the reverse Bessel polynomial (degree-five ascending coefficients 945, 945, 420, 105, 15, 1 of the gsignal example, edges 1 and 2, six of its 128 sample points) and orders 2, 3, 8, 10, 12 phase, 3 and 7 magnitude, 4 and 6 delay; SciPy bessel agrees to 1.8e-14",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-10 on |H|^2 (abs 1e-14 near zero)",
+        "justification": "unchanged from besselLowpassPowerRatio (roots by iteration, SciPy uses a different root finder); observed below 1e-12"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order 1 to 12, normalisation delay, phase or magnitude",
+      "testedDomain": "orders 2 to 12 (phase), 3 and 7 (magnitude), 4 and 6 (delay); B/f0 0.2 to 0.71; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre; the gsignal example, order 5 phase, edges 1 and 2",
+      "limitations": [
+        "Orders above 12 are refused. besselLowpassPowerRatio accepts 1 to 20 but its DC power is off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (it should be exactly 1; double-precision Aberth roots), beyond the 1e-10 tolerance; reported as a finding against that existing row, not fixed here.",
+        "The gsignal example prints no numerical response (executable commands only); the expected values are the independent evaluation of its polynomial, and the edges 1 and 2 are not half-power points. Magnitude only.",
+        "Exact centre returns 0."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
+    },
+    {
+      "id": "ellipticBandstopPowerRatio",
+      "kind": "export",
+      "export": "ellipticBandstopPowerRatio",
+      "module": "src/filters/elliptic.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |H|^2 of an elliptic (Cauer) band-stop",
+      "units": "ratio",
+      "source": {
+        "publication": "Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, November 2022), section 8.4.1 (mapping); prototype: Analog Devices, Basic Linear Design ch. 8 (elliptic family); Orfanidis, Lecture Notes on Elliptic Filter Design (degree equation, zeros, poles); SciPy ellip analog bandstop (published coefficient example)",
+        "revision": "November 2022 (Chatterjee)",
+        "section": "section 8.4.1, printed pp. 292-293, Example 8.6 p. 294",
+        "equation": "Chatterjee section 8.4.1 (printed pp. 292-293): low-pass to band-stop mapping Omega = BW w / (w^2 - w0^2), equivalently S = (v - u) s / (s^2 + u v) (also SciPy lp2bs_zpk Notes); prototype |H|^2 = 1 / (1 + eps^2 R_n(xi, Omega)^2), degree equation n K'(m)/K(m) = K'(k1^2)/K(k1^2); edges are the pass-band edges",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "elliptic matches the exact 60-digit design at the SciPy example (order 5, 1 dB, 40 dB, 201 and 240) and four more designs",
+          "class": "published",
+          "origin": "validation/reference/bandstop-response.py: 60-digit mpmath, degree equation by root finding, mpmath Jacobi functions, zeros and poles of the Orfanidis construction with the exact identities asserted in the script (edge power 10^(-Rp/10), stop-band edge 10^(-Rs/10)); order 5 / 1 dB / 40 dB / edges 201 and 240 rad/s of SciPy 1.15.3 TestEllip.test_ba_output (line 3609) and orders 2, 3, 4, 6, 8, 10; SciPy ellip agrees to 5.5e-14",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "agrees with the printed 16-digit SciPy coefficients to within the rounding sensitivity of those printed arrays, recorded per family",
+          "class": "published",
+          "origin": "printed arrays of TestEllip.test_ba_output at 60 digits: differ from the exact design by 5.7e-11 at the lower pass-band edge",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "every family hits its published edge value exactly at both edges (Butterworth 1/2, Chebyshev I 10^(-Rp/10), Chebyshev II 10^(-Rs/10), elliptic 10^(-Rp/10))",
+          "class": "analytical",
+          "origin": "published pass-band definition: power 10^(-Rp/10) exactly at both pass-band edges",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bandstop-response.test.ts",
+          "testName": "has the limit of the prototype at exactly the centre and the DC gain at f = 0 and far away",
+          "class": "analytical",
+          "origin": "closed-form limits: even-order DC power 10^(-Rp/10)",
+          "independent": true,
+          "describe": [
+            "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-9 on |H|^2 (abs 1e-14 at the exact transmission zeros)",
+        "justification": "unchanged from ellipticLowpassPowerRatio (Jacobi functions via AGM against an independent evaluation); observed below 1e-12 against the 60-digit design"
+      },
+      "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order 1 to 30, ripple > 0 dB, stop-band attenuation > ripple",
+      "testedDomain": "orders 2, 3, 4, 5, 6, 8, 10; Rp 0.05 to 1 dB; Rs 20 to 90 dB; B/f0 0.12 to 1.65; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre; orders 29 and 30 (Rp 1 dB, Rs 80 dB) were run only for overflow or NaN (power between 0 and 1) and are untested against a reference",
+      "limitations": [
+        "Magnitude only. Printed SciPy coefficients differ from the exact design by 5.7e-11 (abs) at the pass-band edge, above the standard tolerance; the standard is held against the exact design (conditioning, docs/validation/derivations.md#bandstop-response-conditioning). Even-order elliptic power at exactly f0 is the nonzero limit gain^2, not 0; it is evaluated in reciprocal form (u = 1/Omega) so orders up to 30 do not overflow at large Omega. Element-level SciPy ellipap comparisons of the prototype are in the low-pass rows."
+      ],
+      "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
     },
     {
       "id": "lowpassLcLadder",

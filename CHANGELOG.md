@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Added: band-stop magnitude responses (FILT-BUTTER-01-MISSING-9)
+
+- `butterworthBandstopPowerRatio(params)`, `butterworthBandstopAttenuationDb(params)`, `chebyshevBandstopPowerRatio(params)`,
+  `chebyshevIIBandstopPowerRatio(params)`, `besselBandstopPowerRatio(params)` (orders 1 to 12) and
+  `ellipticBandstopPowerRatio(params)`; types `ButterworthBandstopParams`, `ChebyshevBandstopParams`,
+  `ChebyshevIIBandstopParams`, `BesselBandstopParams`, `EllipticBandstopParams`. The prototype magnitude at
+  `Omega = B f / |f0^2 - f^2|` (Chatterjee section 8.4.1 low-pass to band-stop mapping), same parameters as the band-pass
+  functions. Verified against 60-digit mpmath designs, the SciPy 1.15.3 published band-stop examples (Chebyshev I, II,
+  elliptic), the gsignal Bessel example and the Example 8.6 ladder. The printed Chebyshev II coefficients are limited by their
+  own 16-digit rounding (3e-9 at the edges); see `docs/validation/derivations.md#bandstop-response-conditioning`.
+
 ### Added: finite-Q LC ladders (FILT-BUTTER-01-MISSING-7)
 
 - `lowpassLcLadder(params)`, `butterworthLowpassLc(params)`, `inductorSeriesResistanceOhm(params)`,

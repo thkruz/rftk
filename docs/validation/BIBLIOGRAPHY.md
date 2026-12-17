@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-95 entries.
+96 entries.
 
 ## itu-r-p1510-1
 
@@ -1368,6 +1368,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (downloaded)
 - Locations used:
   - analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk: independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested
+  - scipy/signal/tests/test_filter_design.py, TestCheby1.test_ba_output (line 3024), TestCheby2.test_ba_output (line 3310), TestEllip.test_ba_output (line 3609): printed analog band-stop numerator and denominator arrays (16 significant digits) for cheby1(5, 0.9, [210, 310]), cheby2(5, 20, [2010, 2100]) and ellip(5, 1, 40, [201, 240]); evaluated at 60 digits as published evidence, with the exact designs as the expected values
+  - cheby1, cheby2, ellip, bessel, butter with btype=bandstop, analog=True, output=zpk; freqs_zpk: cross-check of the independent 60-digit designs (agreement 1e-13 or better)
 - Notes: The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3.
 - Rows: none cite this entry by refId
 
@@ -1400,7 +1402,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Example 8.5, printed p. 293: first-order band-stop: 707 nH and 1.59 F
   - Example 8.6, printed p. 294: eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values
 - Notes: Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found.
-- Rows: `lowpassToBandstopLc`, `butterworthBandstopLc`, `butterworthPrototypeElements`, `bandstopLcPowerTransmission`
+- Rows: `lowpassToBandstopLc`, `butterworthBandstopLc`, `butterworthPrototypeElements`, `bandstopLcPowerTransmission`, `butterworthBandstopPowerRatio`, `butterworthBandstopAttenuationDb`, `chebyshevBandstopPowerRatio`, `chebyshevIIBandstopPowerRatio`, `besselBandstopPowerRatio`, `ellipticBandstopPowerRatio`
 
 ## robertson-lossy-lc-1507
 
@@ -1416,4 +1418,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Example, 5th Order Butterworth LC lowpass filter: fc = 20 MHz, Rs = 50 ohm, QL = 30: C1 = C5 = 98.4 pF, L2 = L4 = 644 nH, Rseries = 2.70 ohm, insertion loss about 3.8 dB (3.01 dB ideal); C3 = 31.8 pF is a suspected publication error (exact 318.3 pF)
 - Notes: Read from the HQ library copy (hq/references/rf). Five of the six printed component values equal the exact values rounded to the printed digits; the middle capacitor printed as 31.8 pF is ten times too small (exact 318.3 pF).
 - Rows: `lowpassLcLadder`, `butterworthLowpassLc`, `inductorSeriesResistanceOhm`, `lossyLcPowerTransmission`
+
+## gsignal-0.3-5-besself
+
+- Title: gsignal 0.3-5, besself reference page and R sources (besself, besselap, sftrans, freqs)
+- Type: software-documentation
+- Organisation: gsignal authors (R package)
+- Edition or revision: 0.3-5
+- Year: 2024
+- URL: https://cran.r-project.org/package=gsignal
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - besself, Examples: 5th order Bessel band-stop analog filter, besself(5, c(1, 2), 'stop'), freqs over seq(0, 4, length.out = 128): executable published example (no printed response values); edges 1 and 2 rad/s, phase normalisation; the degree-five reverse Bessel polynomial 945, 945, 420, 105, 15, 1 is evaluated independently
+- Notes: R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping.
+- Rows: none cite this entry by refId
 
