@@ -16722,7 +16722,7 @@
             "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -16770,7 +16770,7 @@
             "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -16818,7 +16818,7 @@
             "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -16865,7 +16865,7 @@
             "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -16909,7 +16909,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "seasons: December to February winter, June to August summer, reversed in the south, equinox unchanged",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed month lists.",
@@ -16918,13 +16918,25 @@
         {
           "kind": "test",
           "testFile": "test/hf-skywave-field-strength.test.ts",
-          "testName": "selects the printed cell for 200 random points (range class, season incl. Southern reversal, latitude and time bin, time wrap, sign of G_n)",
+          "testName": "selects the cell for 200 random points (range class, season from the geographic hemisphere incl. the Southern reversal, band from geomagnetic latitude, time bin and wrap, sign of G_n)",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-table2-private.test.ts",
+          "testName": "printed Table 2: 22 transcribed cells select the printed value (range class, season by geographic hemisphere, band by geomagnetic latitude, time wrap)",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup on the printed Table 2 cells (private data)"
+          ],
+          "class": "published",
+          "origin": "Printed Table 2 cells (P.533-14 pp. 15-16, 22 transcribed) kept in the private data set; expected values from validation/reference/p533-hf-field-strength.py run with the private data set. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -16938,9 +16950,67 @@
         "PROP-HF-02"
       ],
       "mathematicalDomain": "months 1 to 12, hemisphere N or S",
-      "testedDomain": "all months both hemispheres via 200 random points",
+      "testedDomain": "all months both hemispheres via 200 random points (synthetic table) and 22 printed cells (private)",
       "limitations": [
-        "The Recommendation does not say whether the hemisphere is geographic or geomagnetic; it is a caller input."
+        "The month lists and the Southern reversal are the printed ones; which hemisphere applies to a control point is decided by auroralLossHemisphereP533 (geographic latitude), see that row."
+      ]
+    },
+    {
+      "id": "auroralLossHemisphereP533",
+      "kind": "export",
+      "export": "auroralLossHemisphereP533",
+      "module": "src/propagation/hf-skywave-field-strength.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Hemisphere of a control point for the Table 2 season: geographic latitude, equator counts as north",
+      "units": "n/a",
+      "source": {
+        "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
+        "revision": "P.533-14",
+        "section": "5.2.2 Field strength determination (owner ruling following ITU SG3 MedianSkywaveFieldStrengthShort.c line 1128)",
+        "equation": "L_h paragraph, Table 2",
+        "refId": "itu-r-p533-14",
+        "sourceClass": "published-equation"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "hemisphere of the season comes from the geographic latitude, the equator counts as north",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
+          ],
+          "class": "published",
+          "origin": "Owner ruling 2026-12-16 backed by the ITU SG3 reference implementation (MedianSkywaveFieldStrengthShort.c line 1128 `if(L.lat >= 0)` northern hemisphere and equator, commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d; SG3 implementation, header refers to P.533-12); the Recommendation text does not say whether geographic or geomagnetic latitude decides.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-field-strength.test.ts",
+          "testName": "bin edges: range 2500 km is part a), 42.5 deg is in the lowest bin, t = 22 and t = 0.5 are in the 22-01 bin, equator is north, geographic and geomagnetic hemisphere may disagree",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
+          ],
+          "class": "analytical",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "sign test"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-HF-02"
+      ],
+      "mathematicalDomain": "geographic latitude -90 to 90 deg",
+      "testedDomain": "equator, just south of it, mid latitudes both hemispheres, 91 deg rejected",
+      "limitations": [
+        "The Recommendation text does not say whether the hemisphere is geographic or geomagnetic; geographic follows the ITU SG3 implementation by owner ruling."
       ]
     },
     {
@@ -16967,7 +17037,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed bin edges.",
@@ -17014,7 +17084,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed bin edges.",
@@ -17044,7 +17114,7 @@
       "module": "src/propagation/hf-skywave-field-strength.ts",
       "area": "propagation",
       "exportKind": "function-or-arrow-const",
-      "quantity": "L_h at one point from a caller-supplied Table 2",
+      "quantity": "L_h at one control point from a caller-supplied Table 2 (season from geographic hemisphere, band from geomagnetic latitude, mid-path local time)",
       "units": "dB",
       "source": {
         "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
@@ -17059,35 +17129,71 @@
         {
           "kind": "test",
           "testFile": "test/hf-skywave-field-strength.test.ts",
-          "testName": "selects the printed cell for 200 random points (range class, season incl. Southern reversal, latitude and time bin, time wrap, sign of G_n)",
+          "testName": "selects the cell for 200 random points (range class, season from the geographic hemisphere incl. the Southern reversal, band from geomagnetic latitude, time bin and wrap, sign of G_n)",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         },
         {
           "kind": "test",
           "testFile": "test/hf-skywave-field-strength.test.ts",
-          "testName": "bin edges: range 2500 km is part a), 42.5 deg is in the lowest bin, t = 22 and t = 0.5 are in the 22-01 bin",
+          "testName": "bin edges: range 2500 km is part a), 42.5 deg is in the lowest bin, t = 22 and t = 0.5 are in the 22-01 bin, equator is north, geographic and geomagnetic hemisphere may disagree",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         },
         {
           "kind": "test",
           "testFile": "test/hf-skywave-field-strength.test.ts",
-          "testName": "is exactly 0 dB below 42.5 deg absolute geomagnetic latitude, in either hemisphere",
+          "testName": "is exactly 0 dB below 42.5 deg absolute geomagnetic latitude, whatever the geographic latitude",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed rule.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-table2-private.test.ts",
+          "testName": "printed Table 2: 22 transcribed cells select the printed value (range class, season by geographic hemisphere, band by geomagnetic latitude, time wrap)",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup on the printed Table 2 cells (private data)"
+          ],
+          "class": "published",
+          "origin": "Printed Table 2 cells (P.533-14 pp. 15-16, 22 transcribed) kept in the private data set; expected values from validation/reference/p533-hf-field-strength.py run with the private data set. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true,
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-table2-private.test.ts",
+          "testName": "printed Table 2: bin edges, equator as north, geographic and geomagnetic hemisphere disagreeing",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup on the printed Table 2 cells (private data)"
+          ],
+          "class": "published",
+          "origin": "Printed Table 2 cells (P.533-14 pp. 15-16, 22 transcribed) kept in the private data set; expected values from validation/reference/p533-hf-field-strength.py run with the private data set. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true,
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-table2-private.test.ts",
+          "testName": "printed Table 2: 0 dB below 42.5 deg geomagnetic latitude whatever the geographic latitude",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup on the printed Table 2 cells (private data)"
+          ],
+          "class": "published",
+          "origin": "Printed Table 2 cells (P.533-14 pp. 15-16, 22 transcribed) kept in the private data set; expected values from validation/reference/p533-hf-field-strength.py run with the private data set. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -17101,10 +17207,10 @@
         "PROP-HF-02"
       ],
       "mathematicalDomain": "range > 0, |G_n| <= 90, month 1 to 12",
-      "testedDomain": "22 transcribed cells, both range classes, all three seasons, both hemispheres, 0 dB below 42.5 deg",
+      "testedDomain": "synthetic 384-cell table: both range classes, all seasons, both geographic hemispheres incl. the equator, 0 dB below 42.5 deg; private run: 22 printed cells",
       "limitations": [
-        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved).",
-        "Which local time (mid-path or per control point) is used is the caller's choice."
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 by design (third-party data is kept out of rftk).",
+        "The season uses the hemisphere of the geographic latitude, the band the absolute geomagnetic latitude, the time bin the mid-path local time: owner rulings that follow the ITU SG3 implementation, which the Recommendation text does not settle."
       ]
     },
     {
@@ -17114,7 +17220,7 @@
       "module": "src/propagation/hf-skywave-field-strength.ts",
       "area": "propagation",
       "exportKind": "function-or-arrow-const",
-      "quantity": "L_h of a mode: mean of the Table 2 values at the Table 1d control points",
+      "quantity": "L_h of a mode: mean of the Table 2 values at the Table 1d control points (one mid-path local time)",
       "units": "dB",
       "source": {
         "publication": "Recommendation ITU-R P.533-14, Method for the prediction of the performance of HF circuits",
@@ -17129,13 +17235,25 @@
         {
           "kind": "test",
           "testFile": "test/hf-skywave-field-strength.test.ts",
-          "testName": "mean over control points (60 cases of 1 to 5 points, some below 42.5 deg counted as 0): relative 1e-14",
+          "testName": "mean over control points with one mid-path local time (60 cases of 1 to 5 points; points below 42.5 deg stay in the mean as 0 dB): relative 1e-14",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/hf-skywave-table2-private.test.ts",
+          "testName": "printed Table 2: mean over control points with one mid-path local time, points below 42.5 deg kept as 0 dB: relative 1e-14",
+          "describe": [
+            "ITU-R P.533-14 L_h lookup on the printed Table 2 cells (private data)"
+          ],
+          "class": "published",
+          "origin": "Printed Table 2 cells (P.533-14 pp. 15-16, 22 transcribed) kept in the private data set; expected values from validation/reference/p533-hf-field-strength.py run with the private data set. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
+          "independent": true,
+          "data": "private"
         }
       ],
       "tolerance": {
@@ -17149,11 +17267,11 @@
         "PROP-HF-02"
       ],
       "mathematicalDomain": "1 or more control points",
-      "testedDomain": "60 cases of 1 to 5 points",
+      "testedDomain": "60 cases of 1 to 5 points on the synthetic table (38 with a point below 42.5 deg); private run on the 22 printed cells",
       "limitations": [
-        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 (redistribution unresolved).",
-        "A control point below 42.5 deg contributes 0 dB to the mean (literal reading of the text; an alternative would exclude it).",
-        "Control-point locations, their local times and geomagnetic latitudes are the caller's."
+        "Table 2 values are not shipped; the caller supplies them as an AuroralLossTableP533 by design (third-party data is kept out of rftk).",
+        "A control point below 42.5 deg stays in the mean as 0 dB (ITU SG3 implementation, lines 198-200 and 364-368; owner ruling 2026-12-16).",
+        "Control-point locations (geographic and geomagnetic latitude) and the mid-path local time are the caller's; auroralLossControlPointsP533 names the points of Table 1d."
       ]
     },
     {
@@ -17180,7 +17298,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "Table 1d control points by mode and path length",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed table.",
@@ -17227,10 +17345,10 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "dipole geomagnetic latitude matches the 40-digit evaluation (60 points)",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -17288,7 +17406,7 @@
             "ITU-R P.533-14 field-strength assembly (equations 17, 18, 19, 28)"
           ],
           "class": "analytical",
-          "origin": "Typed from the rendered Recommendation (printed pp. 11-13, 15-16) and evaluated in validation/reference/p533-hf-field-strength.py (mpmath 40 digits, no rftk import, no ITU reference code); Table 2 cells limited to the 22 transcribed in test/fixtures/p533-14-table2-cells.json.",
+          "origin": "Evaluated in validation/reference/p533-hf-field-strength.py (mpmath, no rftk import, no ITU reference code) from explicit bin edges and month lists on a SYNTHETIC table of made-up values (100 to 160 dB); no printed Table 2 value is in the public tree. Selection rules follow the ITU SG3 reference implementation MedianSkywaveFieldStrengthShort.c (commit 82017594a1c6cacfaa7e86954c4ae7b3a5825a3d, lines 128-129, 198-200, 364-368, 1030, 1092-1096, 1128; SG3 implementation, its header refers to P.533-12) by owner ruling 2026-12-16.",
           "independent": true
         }
       ],
@@ -17333,7 +17451,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed constant.",
@@ -17378,7 +17496,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed constant.",
@@ -17423,7 +17541,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed constant.",
@@ -17468,7 +17586,7 @@
           "testFile": "test/hf-skywave-field-strength.test.ts",
           "testName": "bin helpers: latitude bins by printed edges, time bins by printed ranges with the 22-01 wrap; constants as printed",
           "describe": [
-            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied table)"
+            "ITU-R P.533-14 L_h lookup (section 5.2.2, Table 2 selection; caller-supplied synthetic table)"
           ],
           "class": "published",
           "origin": "Printed constant.",
@@ -17493,7 +17611,7 @@
       "id": "PROP-HF-02-b",
       "kind": "missing",
       "area": "propagation",
-      "quantity": "P.533-14 Table 2 L_h data embedded in rftk (redistribution unresolved; caller-supplied for now)",
+      "quantity": "P.533-14 Table 2 L_h values embedded in rftk",
       "units": null,
       "source": {
         "publication": "Recommendation ITU-R P.533-14",
@@ -17501,26 +17619,27 @@
         "section": "5.2",
         "equation": "Table 2"
       },
-      "status": "Missing",
+      "status": "Excluded",
       "evidence": [],
       "tolerance": {
         "value": "n/a",
         "justification": "n/a"
       },
       "gaps": [
-        "Done 2026-12-16: equations 17, 18, 19 and 28, the L_h lookup algorithm (Table 1d control points, Table 2 bins, Southern Hemisphere reversal, 0 dB below 42.5 deg) and L_z = 8.72 dB as P533_EXCESS_LOSS_DB, all Verified with the Table 2 values as a caller-supplied argument.",
-        "Not done: the printed Table 2 values (both parts, three seasons, 8 latitude by 8 local-time bins) are not embedded in rftk because redistribution of the table is unresolved; the owner decides separately.",
+        "Excluded (owner decision 2026-12-16); see exclusionReason. Equations 17, 18, 19 and 28, the L_h lookup and L_z = 8.72 dB are Verified (rows above).",
         "P.368-10 ground wave: the full solver is Excluded (row PROP-HF-02-c, owner decision 2026-12-16)."
       ],
       "deps": [],
       "auditRows": [
         "PROP-HF-02"
       ],
-      "proposal": "embed the Table 2 data in rftk once redistribution is settled; until then callers supply AuroralLossTableP533",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
+      "proposal": "(excluded) embedded Table 2 data; callers supply AuroralLossTableP533",
+      "mathematicalDomain": "n/a (data)",
+      "testedDomain": "no (not in rftk)",
       "limitations": [],
-      "defects": []
+      "defects": [],
+      "exclusionReason": "Owner decision (policy: no third-party datasets in the public library): the printed Table 2 is data, not mathematics. rftk implements the complete L_h selection (Table 1d control points, season by geographic hemisphere, band by geomagnetic latitude, mid-path local time, mean with 0 dB points kept) with Table 2 supplied by the caller as AuroralLossTableP533; the lookup rows are Verified, with the printed cells checked in the private run.",
+      "ownerDecisionDate": "2026-12-16"
     },
     {
       "id": "PROP-HF-02-c",
