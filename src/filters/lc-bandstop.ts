@@ -22,15 +22,13 @@
  */
 
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { requireFeasibleOrder } from './prototype-response';
 
 function requireOrder(order: number): void {
   requireFinite('order', order);
-  if (!Number.isInteger(order) || order < 1) {
-    throw new RftkDomainError(`order = ${order} must be an integer >= 1`);
-  }
+  requireFeasibleOrder(order);
 }
 
-/** Which prototype element is the first one from the source: a series inductor or a shunt capacitor. */
 export type LcFirstElement = 'series' | 'shunt';
 
 /**

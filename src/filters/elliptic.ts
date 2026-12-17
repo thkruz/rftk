@@ -16,14 +16,7 @@
  * prototype; frequency scaling only. Orders 1 to 30.
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
-import {
-  bandstopOmega,
-  type Prototype,
-  prototypeDelay,
-  prototypePhase,
-  prototypePower,
-  prototypePowerReciprocal,
-} from './prototype-response';
+import { bandstopOmega, type Pole, type Prototype, prototypeDelay, prototypePhase, prototypePower } from './prototype-response';
 
 export interface EllipticLowpassParams {
   /** Frequency at which the response is evaluated, Hz. */
@@ -87,7 +80,8 @@ function jacobi(u: number, m: number, oneMinusM: number): { sn: number; cn: numb
   }
   const sn = Math.sin(phi);
   const cn = Math.cos(phi);
-  return { sn, cn, dn: Math.sqrt(1 - m * sn * sn) };
+  // 1 - m sn^2 = (1 - m) + m cn^2 keeps full precision near m = 1
+  return { sn, cn, dn: Math.sqrt(oneMinusM + m * cn * cn) };
 }
 
 interface Design {
@@ -102,18 +96,36 @@ function design(order: number, rippleDb: number, stopbandDb: number): Design {
     return { m: 0, prototype: { zeros: [], poles: [{ re: -1 / eps, im: 0 }], gain: 1 / eps } };
   }
   const ck1Sq = eps2 / Math.expm1((stopbandDb * Math.LN10) / 10);
-  const k1 = completeK(1 - ck1Sq);
+  // 1 - k1^2 = (10^(Rs/10) - 10^(Rp/10)) / (10^(Rs/10) - 1), without cancellation when Rs is close to Rp
+  const oneMinusCk1Sq =
+    (Math.exp((rippleDb * Math.LN10) / 10) * Math.expm1(((stopbandDb - rippleDb) * Math.LN10) / 10)) /
+    Math.expm1((stopbandDb * Math.LN10) / 10);
+  const k1 = completeK(oneMinusCk1Sq);
   const k1p = completeK(ck1Sq);
-  // degree equation by nomes
-  const q = Math.exp((-Math.PI * k1p) / k1) ** (1 / order);
+  // degree equation n K'(m) / K(m) = K1' / K1 through the nome series. The ratio r = K'(m) / K(m) is solved for the modulus
+  // either from the nome q = exp(-pi r) (r >= 1, rapidly convergent) or, for r < 1 where the modulus is near 1 and the
+  // series in q would not converge, from the complementary nome q' = exp(-pi / r) with m and 1 - m exchanged (Jacobi imaginary
+  // transformation). The smaller of m and 1 - m is formed directly from the nome series and the other as its complement.
+  const r = k1p / k1 / order;
+  const direct = r >= 1;
+  const qn = Math.exp(direct ? -Math.PI * r : -Math.PI / r);
   let num = 0;
-  for (let i = 0; i <= 7; i++) num += q ** (i * (i + 1));
+  for (let i = 0; i <= 7; i++) num += qn ** (i * (i + 1));
   let den = 1;
-  for (let i = 1; i <= 8; i++) den += 2 * q ** (i * i);
-  const m = 16 * q * (num / den) ** 4;
-  const capK = completeK(1 - m);
-  const zeros: number[] = [];
-  const upper: { re: number; im: number }[] = [];
+  for (let i = 1; i <= 8; i++) den += 2 * qn ** (i * i);
+  // theta2^4 / theta3^4 at the nome used; the complement (near 1 in the other branch) is taken as 1 - small, which is exact to
+  // rounding because the small one is the only quantity that can be resolved
+  const small = 16 * qn * (num / den) ** 4;
+  const m = direct ? small : 1 - small;
+  const oneMinusM = direct ? 1 - small : small;
+  if (!(oneMinusM > Number.EPSILON)) {
+    // 1 / k = 1 + (1 - m) / 2 + ...: below the unit roundoff the stop-band edge and the transmission zeros are the same binary64
+    // number as the pass-band edge, so the pass band, transition band and stop band can no longer be told apart.
+    throw new RftkDomainError(
+      `order = ${order}, rippleDb = ${rippleDb}, stopbandDb = ${stopbandDb}: the transition band is narrower than the binary64 unit roundoff (stop-band edge ratio 1 + ${oneMinusM / 2}); reduce the order or widen the gap between rippleDb and stopbandDb`,
+    );
+  }
+  const capK = completeK(oneMinusM);
   const sc1 = (() => {
     const phi = Math.atan(1 / eps);
     const s2 = 1 / eps2 / (1 + 1 / eps2);
@@ -121,25 +133,64 @@ function design(order: number, rippleDb: number, stopbandDb: number): Design {
     return Math.sin(phi) * carlsonRf(c2, c2 + ck1Sq * s2, 1);
   })();
   const v0 = (capK * sc1) / (order * k1);
-  const prim = jacobi(v0, 1 - m, m);
+  const prim = jacobi(v0, oneMinusM, m);
+  const sp = prim.sn;
+  const cp = prim.cn;
+  const dp = prim.dn;
+  const sSq = sp * sp;
+  const t = Math.sqrt(m);
+  const zeroPairs: { z: number; dz: number }[] = [];
+  const upperPoles: { re: number; im: number; unitOffset: number }[] = [];
+  // Near m = 1 the zeros z = 1 / (sqrt(m) sn u) and the pole frequencies |Im p| bunch up at 1, and the distances z - 1 and
+  // 1 - |Im p| cannot be recovered from the doubles. Two evaluations are made for each j: the direct one at u = j K / n, and one
+  // from the complement v = K - u (sn u = cn v / dn v, cn u = sqrt(1 - m) sn v / dn v, dn u = sqrt(1 - m) / dn v, A&S 16.8), whose
+  // distances have closed forms with no cancellation:
+  //   z - 1 = (1 - m) / ((D + sqrt(m) C) sqrt(m) C),
+  //   1 - |Im p| = (1 - m) br / ((E + C D dn') E)  with  br = D^2 (S^2 (1 - sn'^2) - sn'^2) + (1 - m) sn'^4,
+  // S, C, D are sn, cn, dn of v, E = D^2 - (1 - m) sn'^2, and the primed functions are taken at v0 with parameter 1 - m.
+  // The complement carries the relative error of cn v (an absolute rounding error of the amplitude divided by cn v), the direct
+  // evaluation an absolute error of one rounding in 1 - |Im p|; the complement is used when its estimated absolute error
+  // (distance / cn v) is the smaller.
   for (let j = 1 - (order % 2); j < order; j += 2) {
-    const { sn, cn, dn } = jacobi((j * capK) / order, m, 1 - m);
-    if (Math.abs(sn) > 2e-16) zeros.push(1 / (Math.sqrt(m) * sn));
-    const dd = 1 - (dn * prim.sn) ** 2;
-    upper.push({ re: -(cn * dn * prim.sn * prim.cn) / dd, im: -(sn * prim.dn) / dd });
+    const u = (j * capK) / order;
+    const jd = j === 0 ? { sn: 0, cn: 1, dn: 1 } : jacobi(u, m, oneMinusM);
+    const ddir = 1 - (jd.dn * sp) ** 2;
+    let re = -(jd.cn * jd.dn * sp * cp) / ddir;
+    let imAbs = (jd.sn * dp) / ddir;
+    let offset = 1 - imAbs;
+    let z = 1 / (t * jd.sn);
+    let dz = z - 1;
+    if (j !== 0) {
+      const jc = jacobi(((order - j) * capK) / order, m, oneMinusM);
+      const dv = Math.sqrt(jc.cn * jc.cn + oneMinusM * jc.sn * jc.sn);
+      const e = dv * dv - oneMinusM * sSq;
+      const br = dv * dv * (jc.sn * jc.sn * (1 - sSq) - sSq) + oneMinusM * sSq * sSq;
+      const offsetC = (oneMinusM * br) / ((e + jc.cn * dv * dp) * e);
+      if (Math.abs(offsetC) < jc.cn) {
+        offset = offsetC;
+        imAbs = (jc.cn * dv * dp) / e;
+        re = -(oneMinusM * jc.sn * sp * cp) / e;
+        z = dv / (t * jc.cn);
+        dz = oneMinusM / ((dv + t * jc.cn) * t * jc.cn);
+      }
+      zeroPairs.push({ z, dz });
+    }
+    upperPoles.push({ re, im: imAbs, unitOffset: offset });
   }
-  const poles: { re: number; im: number }[] = [];
-  for (const p of upper) {
-    poles.push(p);
-    if (Math.abs(p.im) > 2e-16 * Math.hypot(1, p.re)) poles.push({ re: p.re, im: -p.im });
+  const poles: Pole[] = [];
+  for (const p of upperPoles) {
+    poles.push({ re: p.re, im: -p.im, unitOffset: p.unitOffset });
+    if (Math.abs(p.im) > 2e-16 * Math.hypot(1, p.re)) poles.push({ re: p.re, im: p.im, unitOffset: p.unitOffset });
   }
+  zeroPairs.sort((x, y) => x.z - y.z);
+  const zeros = zeroPairs.map((q) => q.z);
   let prodP = 1;
   for (const p of poles) prodP *= Math.hypot(p.re, p.im);
   let prodZ = 1;
   for (const z of zeros) prodZ *= z * z;
   let gain = prodP / prodZ;
   if (order % 2 === 0) gain /= Math.sqrt(1 + eps2);
-  return { m, prototype: { zeros: zeros.sort((x, y) => x - y), poles, gain } };
+  return { m, prototype: { zeros, zeroOffsets: zeroPairs.map((q) => q.dz), poles, gain } };
 }
 
 function check(p: EllipticLowpassParams): number {
@@ -212,7 +263,7 @@ export interface EllipticBandstopParams {
  * At exactly f = f0 the prototype is evaluated at infinite frequency: 0 for odd order, and for even order a finite value
  * (the even-order elliptic prototype does not reach 0 at infinity; the limit is the square of its gain constant, at most
  * 10^(-Rs/10)).
- * Large Omega is evaluated in reciprocal form, so no overflow up to order 30 for any f.
+ * Above Omega = 2 the prototype is evaluated in reciprocal form, so there is no overflow up to order 30 for any f. Near the pass-band edge the zero and pole offsets from 1 are carried, so the edge response keeps its accuracy.
  */
 export function ellipticBandstopPowerRatio(p: EllipticBandstopParams): number {
   requireFinite('frequencyHz', p.frequencyHz);
@@ -222,5 +273,5 @@ export function ellipticBandstopPowerRatio(p: EllipticBandstopParams): number {
   check({ ...p, frequencyHz: 0, cornerHz: 1 });
   const proto = design(p.order, p.rippleDb, p.stopbandDb).prototype;
   const omega = bandstopOmega(p.frequencyHz, p.centreHz, p.bandwidthHz);
-  return omega <= 1 ? prototypePower(proto, omega) : prototypePowerReciprocal(proto, 1 / omega);
+  return prototypePower(proto, omega);
 }

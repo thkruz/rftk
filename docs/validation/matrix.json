@@ -15597,7 +15597,8 @@
       "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order 1 to 30, ripple > 0 dB, stop-band attenuation > ripple",
       "testedDomain": "orders 2, 3, 4, 5, 6, 8, 10; Rp 0.05 to 1 dB; Rs 20 to 90 dB; B/f0 0.12 to 1.65; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre; orders 29 and 30 (Rp 1 dB, Rs 80 dB) were run only for overflow or NaN (power between 0 and 1) and are untested against a reference",
       "limitations": [
-        "Magnitude only. Printed SciPy coefficients differ from the exact design by 5.7e-11 (abs) at the pass-band edge, above the standard tolerance; the standard is held against the exact design (conditioning, docs/validation/derivations.md#bandstop-response-conditioning). Even-order elliptic power at exactly f0 is the nonzero limit gain^2, not 0; it is evaluated in reciprocal form (u = 1/Omega) so orders up to 30 do not overflow at large Omega. Element-level SciPy ellipap comparisons of the prototype are in the low-pass rows."
+        "Magnitude only. Printed SciPy coefficients differ from the exact design by 5.7e-11 (abs) at the pass-band edge, above the standard tolerance; the standard is held against the exact design (conditioning, docs/validation/derivations.md#bandstop-response-conditioning). Even-order elliptic power at exactly f0 is the nonzero limit gain^2, not 0; it is evaluated in reciprocal form (u = 1/Omega) so orders up to 30 do not overflow at large Omega. Element-level SciPy ellipap comparisons of the prototype are in the low-pass rows.",
+        "The binary64 design needs a stop-band edge ratio distinguishable from 1: when 1 - m (m from the degree equation) is not above 2^-52 (for example order 30, Rp 2 dB, Rs 3 dB) the call throws RftkDomainError. Accuracy near the pass-band edge is about 1e-9 relative or better for every design above that limit (checked against a 60-digit mpmath solution for orders 1 to 30, 61 ripple and rejection pairs, edge and nearby frequencies, phase and delay, test/filters-numerics-audit.test.ts)."
       ],
       "policyNotes": "The magnitude response is the prototype at Omega = B f / |f0^2 - f^2|: the mapping is published (Chatterjee 8.4.1) and taking its magnitude on the imaginary axis is a derived equivalence (docs/validation/derivations.md#bandstop-response). Published coefficients and executable examples (SciPy 1.15.3 test_ba_output, gsignal besself) are structured evidence accepted by the owner on 2026-12-16 with independently derived response values. Centre, bandwidth and the prototype parameters are caller inputs; no equipment constant is built in."
     },
@@ -32846,7 +32847,8 @@
       "mathematicalDomain": "frequency >= 0, order 1 to 30, ripple > 0 dB, stop-band attenuation > ripple",
       "testedDomain": "orders 1 to 10; Rp 0.01 to 3 dB; Rs 30 to 80 dB; w 0 to 10",
       "limitations": [
-        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series.",
+        "The binary64 design needs a stop-band edge ratio distinguishable from 1: when 1 - m (m from the degree equation) is not above 2^-52 (for example order 30, Rp 2 dB, Rs 3 dB) the call throws RftkDomainError. Accuracy near the pass-band edge is about 1e-9 relative or better for every design above that limit (checked against a 60-digit mpmath solution for orders 1 to 30, 61 ripple and rejection pairs, edge and nearby frequencies, phase and delay, test/filters-numerics-audit.test.ts)."
       ],
       "defects": []
     },
@@ -32895,7 +32897,8 @@
       "mathematicalDomain": "frequency >= 0, order 1 to 30",
       "testedDomain": "orders 1 to 10; w 0 to 10",
       "limitations": [
-        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series.",
+        "The binary64 design needs a stop-band edge ratio distinguishable from 1: when 1 - m (m from the degree equation) is not above 2^-52 (for example order 30, Rp 2 dB, Rs 3 dB) the call throws RftkDomainError. Accuracy near the pass-band edge is about 1e-9 relative or better for every design above that limit (checked against a 60-digit mpmath solution for orders 1 to 30, 61 ripple and rejection pairs, edge and nearby frequencies, phase and delay, test/filters-numerics-audit.test.ts)."
       ],
       "defects": []
     },
@@ -32955,7 +32958,8 @@
       "mathematicalDomain": "frequency >= 0, order 1 to 30",
       "testedDomain": "orders 1 to 10; w 0 to 10",
       "limitations": [
-        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series.",
+        "The binary64 design needs a stop-band edge ratio distinguishable from 1: when 1 - m (m from the degree equation) is not above 2^-52 (for example order 30, Rp 2 dB, Rs 3 dB) the call throws RftkDomainError. Accuracy near the pass-band edge is about 1e-9 relative or better for every design above that limit (checked against a 60-digit mpmath solution for orders 1 to 30, 61 ripple and rejection pairs, edge and nearby frequencies, phase and delay, test/filters-numerics-audit.test.ts)."
       ],
       "defects": []
     },
@@ -33004,7 +33008,8 @@
       "mathematicalDomain": "order 2 to 30, ripple > 0 dB, stop-band attenuation > ripple",
       "testedDomain": "orders 2 to 10",
       "limitations": [
-        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series."
+        "Lossless prototype. Corner is the end of the pass-band ripple band (loss exactly Rp); stop-band edge is derived from the order. Order limited to 1 to 30; degree equation solved by a 7-term nome series.",
+        "The binary64 design needs a stop-band edge ratio distinguishable from 1: when 1 - m (m from the degree equation) is not above 2^-52 (for example order 30, Rp 2 dB, Rs 3 dB) the call throws RftkDomainError. Accuracy near the pass-band edge is about 1e-9 relative or better for every design above that limit (checked against a 60-digit mpmath solution for orders 1 to 30, 61 ripple and rejection pairs, edge and nearby frequencies, phase and delay, test/filters-numerics-audit.test.ts)."
       ],
       "defects": []
     },

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed: elliptic accuracy near unit modulus, elliptic stop-band overflow, extreme-scale filter inputs
+
+- `ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`, `ellipticBandstopPowerRatio`: the degree-equation modulus was taken from a nome series truncated at 7 terms, which does not converge when the modulus is near 1 (order 13, Rp 1 dB, Rs 3 dB gave m = 0.9999999994 instead of 0.99999999999985 and an edge power of 0.7203 instead of 0.7943). The modulus now comes from the complementary nome, 1 - m is kept exactly, and zero and pole distances to the pass-band edge are carried in a cancellation-free form. Checked against a 60-digit mpmath solution on orders 1 to 30 and 61 ripple and rejection pairs (edge, nearby frequencies, phase, delay): at most 5e-11 relative error. Designs whose transition band is below the binary64 unit roundoff (1 - m not above 2^-52, for example order 30, Rp 2 dB, Rs 3 dB) now throw `RftkDomainError`. Values at ordinary orders 1 to 10 change by up to the old error (largest 0.15 relative at the edge, for narrow transition bands).
+- `ellipticLowpassPowerRatio` no longer returns NaN far into the stop band (order 30, Rp 1 dB, Rs 60 dB at 1 MHz now gives 9.9999999996739e-7); above a normalised frequency of 2 the reciprocal form is used.
+- Band-stop, band-pass edge, notch and band-pass group delay formulas are evaluated on frequencies divided by a common power of two, so they hold at every representable scale (`bandpassEdges`, `notchPowerRatio`, `finiteDepthNotchPowerRatio`, the band-stop power ratios, `butterworthBandpassGroupDelayS`, `chebyshevBandpassGroupDelayS`). Results at ordinary scales are unchanged.
+- The ladder prototype, Butterworth band-stop LC, Butterworth and Chebyshev band-pass delay and Chebyshev II orders are limited to 1 000 000 and must be safe integers; larger orders throw `RftkDomainError` instead of stalling.
+
 ### Fixed: Bessel numerics and Chebyshev II at extreme ratios
 
 - `besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`: the poles are now polished with Newton steps in double-double arithmetic. The reverse Bessel roots are ill-conditioned and plain double Aberth iteration left relative root errors up to 1.6e-7, so DC power was off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (up to 6e-6 in power with the magnitude normalisation). Every order 1 to 20 and normalisation is now within 3e-14 of a 60-digit reference.

@@ -18,6 +18,7 @@
 
 import { BOLTZMANN_J_PER_K } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive } from '../core/validate';
+import { bandpassVariable, powerOfTwoScale } from './prototype-response';
 
 function requireOrder(order: number): void {
   requireFinite('order', order);
@@ -52,8 +53,12 @@ function requireBandpassFilter(centreHz: number, bandwidthHz: number, order: num
 export function bandpassEdges(p: { centreHz: number; bandwidthHz: number }): { lowerHz: number; upperHz: number } {
   requirePositive('centreHz', p.centreHz, 'Hz');
   requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
-  const root = Math.hypot(p.bandwidthHz, 2 * p.centreHz);
-  return { lowerHz: (2 * p.centreHz * p.centreHz) / (p.bandwidthHz + root), upperHz: (p.bandwidthHz + root) / 2 };
+  // evaluated on values divided by a power of two (exact), so f0^2 neither overflows nor underflows at any representable scale
+  const s = powerOfTwoScale(Math.max(p.centreHz, p.bandwidthHz));
+  const c = p.centreHz / s;
+  const b = p.bandwidthHz / s;
+  const root = Math.hypot(b, 2 * c);
+  return { lowerHz: (s * (2 * c * c)) / (b + root), upperHz: (s * (b + root)) / 2 };
 }
 
 /**
@@ -78,7 +83,7 @@ function bandpassOmega(frequencyHz: number, centreHz: number, bandwidthHz: numbe
   const f = Math.abs(frequencyHz);
   if (f === 0) return Number.POSITIVE_INFINITY;
   // f^2 - f0^2 written as (f - f0)(f + f0) to avoid cancellation near the band.
-  return Math.abs((f - centreHz) * (f + centreHz)) / (bandwidthHz * f);
+  return Math.abs(bandpassVariable(f, centreHz, bandwidthHz));
 }
 
 function omegaToPower(omega: number, order: number): number {
@@ -184,9 +189,13 @@ function finiteDepthDamping(bandwidthHz: number, centreHz: number, depthDb: numb
  */
 function notchPower(frequencyHz: number, centreHz: number, poleDamping: number, zeroDamping: number): number {
   const f = Math.abs(frequencyHz);
-  const d = (centreHz - f) * (centreHz + f);
+  // both sides scale as s^4: evaluated on values divided by a power of two (exact) so nothing overflows at large scales
+  const s = powerOfTwoScale(Math.max(f, centreHz));
+  const a = f / s;
+  const c = centreHz / s;
+  const d = (c - a) * (c + a);
   const d2 = d * d;
-  const fw = f * centreHz;
+  const fw = a * c;
   return (d2 + (fw * zeroDamping) ** 2) / (d2 + (fw * poleDamping) ** 2);
 }
 

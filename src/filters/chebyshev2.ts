@@ -14,7 +14,7 @@
  * Lossless prototype; frequency scaling only (no band-pass or high-pass transform).
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
-import { type Prototype, prototypeDelay, prototypePhase } from './prototype-response';
+import { type Prototype, prototypeDelay, prototypePhase, requireFeasibleOrder } from './prototype-response';
 
 export interface ChebyshevIILowpassParams {
   /** Frequency at which the response is evaluated, Hz. */
@@ -29,7 +29,7 @@ export interface ChebyshevIILowpassParams {
 
 function check(order: number, stopbandDb: number): void {
   requireFinite('order', order);
-  if (!Number.isInteger(order) || order < 1) throw new RftkDomainError(`order = ${order} must be an integer >= 1`);
+  requireFeasibleOrder(order);
   requireFinite('stopbandDb', stopbandDb);
   requirePositive('stopbandDb', stopbandDb, 'dB');
 }
