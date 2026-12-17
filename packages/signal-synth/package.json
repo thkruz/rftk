@@ -1,0 +1,20 @@
+{
+  "name": "@rftk/signal-synth",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Simulated FM broadcast signal as complex baseband samples, for simulators (Experimental). No transmit path.",
+  "type": "module",
+  "license": "AGPL-3.0-or-later",
+  "sideEffects": false,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
