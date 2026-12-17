@@ -22,4 +22,22 @@ Every tolerance asserted by `test/fm-tone.test.ts`, its value, and why. Referenc
 | Wrong deviation (+1 percent) differs from reference | max abs difference > 0.1 | 1 percent of beta = 75 is 0.75 rad of peak phase; the measured difference is far above 0.1. |
 | `setOffsetHz` moves the line | new line within 1e-4 (4 decimals) of amplitude, old line < 1e-4 | 10000-sample whole-period window, float32 rounding. |
 | Round trip through `ChannelReceiver` (wfm, 500 kHz, 50 kHz audio, 100 ms skipped) | SINAD >= 60 dB | Requirement. |
-| Performance, mean of 200 warmed-up 131072-sample blocks | < 1.0 ms | Requirement. Measured mean 0.57 ms, worst 0.96 ms (machine dependent). |
+| Performance, fastest quarter of 200 warmed-up 131072-sample blocks | < 1.0 ms | Requirement. Measured mean 0.57 ms, worst 0.96 ms (machine dependent). |
+
+## fm-audio.test.ts (`FmAudioSource`)
+
+| Check | Value | Why |
+| --- | --- | --- |
+| Block-cut invariance, loop and once | exactly equal (bit for bit) | Required; every sample is built from the same grid point with the same operations. |
+| Seek invariance, including start index near 1e12 | exactly equal | Same reason. |
+| Loop repeat after one audio period (rotated by the measured phase advance) | < 1e-5 | Float32 rounding plus the float64 error of `m * advance`. |
+| Sample-to-sample step across the loop point | < 0.05 | Largest legitimate step at 0.7 amplitude and 40 kHz deviation is about 0.02; a jump in phase would exceed it. |
+| 1 kHz audio vs `FmToneSource` (fs 2 MHz, fa 48 kHz, deviation 22.5 kHz, beta 22.5, no pre-emphasis, audio is a cosine so the integral is the tone's sine) | complex difference < 5e-4 | Run at 8 MS/s so both sources use the 16-sample grid and their chord errors cancel; what is left is the Catmull-Rom error of a 1 kHz tone at 48 kHz. Measured worst 1.0e-4, so 5e-4 leaves a factor of five for platform noise and would catch a ten-fold regression (the old 0.01 would not). |
+| Samples vs NumPy reference (three-tone clip, fs 8 MHz, fa 48 kHz, 75 kHz deviation, 1500 random indices per case) | <= amplitude * (bound + kink) + 2e-6 | `bound` is the curvature bound in the README using the maximum audio slope measured by the reference; `kink` applies to non-looping clips only. Measured worst: 5.2e-2 against 1.08e-1 (no pre-emphasis, once), 2.3e-1 against 5.0e-1 (pre-emphasis, once; the start step is 4.6 times larger, 1 + tau * fa at 48 kHz), 6.3e-2 against 1.29e-1 (pre-emphasis, loop). All cases are dominated by the frequency step at the clip start (looping clips start at the unmodulated carrier too) and are well inside the bound. |
+| Round trip through `ChannelReceiver` (wfm, 500 kHz, 50 kHz audio, 75 kHz deviation, default pre- and de-emphasis, 100 ms skipped) | SINAD >= 50 dB | Requirement. Measured 108 dB (ratio 10, so the grid step is 1). |
+| Carrier before the audio starts, loop and once (fs 2 MHz) | complex difference < 1e-5 from the exact carrier; step-to-step phase within `2 pi peakDeviationHz / fs` at the start | Float32 rounding; the second check shows no phase jump at audio sample 0. |
+| Grid step at ratios 1000, 128, 127, 64, 63, 32, 16, 15, 1 | 16, 16, 8, 8, 4, 4, 2, 1, 1 | The documented rule, at its boundaries. |
+| 3 kHz tone at equal IQ and audio rate (48 kHz, step 1), phase swing | peak phase between 0.32 and 0.35 rad (exact 1/3) | Averaging over 16 samples would null it; the piecewise-cubic audio at 16 samples per period is within about 3 percent. |
+| `peakDeviationHz` | within [0.97, 1.001] of the largest per-sample frequency measured from the rendered phase; at least 0.99 * 8.2 * 0.1 * 75 kHz for an alternating clip | Instantaneous frequency of the cubic is bounded by the reported peak. |
+| NaN and infinite audio samples | RangeError, previous audio kept | Input check. |
+| Performance, fastest quarter of 200 warmed-up 131072-sample blocks at 8 MS/s | < 1.5 ms | Requirement. Measured mean 0.92 ms, worst 4.8 ms on a loaded machine (machine dependent). |

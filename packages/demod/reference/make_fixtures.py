@@ -204,6 +204,11 @@ CASES = [
     ("nfm_tone_1k_snr30_bw16k", "positive", cfg("nfm", bandwidthHz=16000, offsetHz=-20000), 0.30, [fm(-20000, 5000, 1000, 0.5)], noise(21, 30, 0.5, 12500), [1000], True),
     ("nfm_tone_1k_default_bw", "positive", cfg("nfm"), 0.30, [fm(0, 3000, 1000, 0.5)], None, [1000], True),
     ("nfm_tone_1k_48k", "positive", cfg("nfm", audio=48000, fs=48000, bandwidthHz=16000), 0.30, [fm(0, 5000, 1000, 0.5)], noise(22, 33, 0.5, 12500), [1000], True),
+    # Deviation supported at 40 dB SINAD per channel width (noise free, 1 kHz tone). The 5 kHz at 12.5 kHz case is the documented limit.
+    ("nfm_dev2k5_bw12k5", "positive", cfg("nfm", bandwidthHz=12500), 0.30, [fm(0, 2500, 1000, 0.5)], None, [1000], False),
+    ("nfm_dev5k_bw16k", "positive", cfg("nfm", bandwidthHz=16000), 0.30, [fm(0, 5000, 1000, 0.5)], None, [1000], False),
+    ("nfm_dev5k_bw25k", "positive", cfg("nfm", bandwidthHz=25000), 0.30, [fm(0, 5000, 1000, 0.5)], None, [1000], False),
+    ("nfm_dev5k_bw12k5", "positive", cfg("nfm", bandwidthHz=12500), 0.30, [fm(0, 5000, 1000, 0.5)], None, [1000], False),
     ("nfm_adjacent_12k5", "negative", cfg("nfm"), 0.30, [fm(0, 3000, 1000, 0.5), fm(12500, 3000, 2300, 0.5)], noise(23, 30, 0.5, 12500), [1000, 2300], False),
     ("nfm_am_only", "negative", cfg("nfm"), 0.30, [am(0, 0.5, 1000, 0.5)], noise(24, 30, 0.5, 12500), [1000], False),
     ("am_tone_1k_100pct", "positive", cfg("am", offsetHz=30000), 0.60, [am(30000, 1.0, 1000, 0.2)], noise(31, 50, 0.2, 10000), [1000], True),

@@ -225,6 +225,15 @@ export class PeakAgc {
     this.level = 0;
   }
 
+  /** Envelope level, for carrying the AGC state from one chain to another. */
+  get state(): number {
+    return this.level;
+  }
+
+  setState(level: number): void {
+    this.level = level;
+  }
+
   process(buf: Float64Array, n: number): void {
     let level = this.level;
     const d = this.decay;
@@ -260,6 +269,16 @@ export class CarrierAgc {
   reset(): void {
     this.level = 0;
     this.count = 0;
+  }
+
+  /** Mean envelope and the count of samples averaged so far, for carrying the AGC state from one chain to another. */
+  get state(): { level: number; count: number } {
+    return { level: this.level, count: this.count };
+  }
+
+  setState(s: { level: number; count: number }): void {
+    this.level = s.level;
+    this.count = s.count;
   }
 
   /** buf holds envelope values on input and AM audio on output. */

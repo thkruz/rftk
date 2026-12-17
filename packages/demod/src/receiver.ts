@@ -29,6 +29,14 @@ export interface ChannelReceiverConfig {
   cwPitchHz?: number;
 }
 
+/**
+ * Duration of the crossfade at a mode or bandwidth change, seconds. The outgoing chain keeps running for this long while
+ * the incoming chain, already primed with the recent channel input, takes over. 10 ms is long enough that a step between
+ * two unrelated waveforms is spread over many samples (a 1 kHz audio cycle is 1 ms) and short enough that it is not heard as
+ * a transition; it is also longer than the group delay of any default channel filter.
+ */
+export const MODE_CROSSFADE_S = 0.01;
+
 /** Deviation that maps to +-1.0 at the discriminator output. */
 export const FM_FULL_SCALE_DEVIATION_HZ = { wfm: 75000, nfm: 5000 } as const;
 
@@ -40,6 +48,16 @@ export const SSB_REJECT_GUARD_HZ = 800;
 const STAGE_A_ATTEN_DB = 60;
 const STAGE_B_ATTEN_DB = 70;
 const AUDIO_ATTEN_DB = 60;
+const PRIME_EXTRA_S = 0.01;
+/** Input samples per priming call; priming works in chunks so that its scratch buffers stay small. */
+const PRIME_CHUNK = 4096;
+/**
+ * Seconds of mixer output kept for priming. A new chain wants 4 x its filter delay plus 10 ms. Measured at 500 kHz input:
+ * 45 ms for nfm at 1.5 kHz, 58 ms for am at 1.5 kHz, 45 ms for cw at 250 Hz, 12 to 21 ms for wfm and usb/lsb. 50 ms therefore
+ * covers wfm, usb, lsb, nfm >= 1.5 kHz, am >= 2 kHz and cw >= 250 Hz (the supported range). Narrower settings are primed with the
+ * 50 ms that exist: the new chain then starts with a short filter transient inside the fade (nfm 500 Hz wants 92 ms).
+ */
+export const PRIME_HISTORY_S = 0.05;
 const NFM_HIGHPASS_HZ = 300;
 const NFM_AUDIO_HZ = 3000;
 const NFM_AUDIO_TRANSITION_HZ = 600;
@@ -126,6 +144,28 @@ export class ChannelReceiver {
   private readonly mixer: Mixer;
   private chain: Chain;
   private pendingRebuild = false;
+  /** Chain built for the pending settings (not yet primed); the latency getters and applyPending share it. */
+  private built: Chain | null = null;
+  /** Input samples consumed since construction or reset(); keeps decimation phases and the fade on one timeline. */
+  private totalIn = 0;
+  /** Recent mixer output (interleaved, single precision), a ring, used to prime a new chain so that it has no filter start-up transient. */
+  private readonly ring: Float32Array;
+  private readonly ringCap: number;
+  private ringHead = 0;
+  private ringFill = 0;
+  private fadeOut: Chain | null = null;
+  private fadePos = 0;
+  private readonly fadeLen: number;
+  private fadeEqualPower = false;
+  /** Latency difference between the chains of a same-mode fade, audio samples; 0 when no delay alignment is used. */
+  private fadeDiff = 0;
+  /** Which chain has the lower latency (and is delayed during the fade). */
+  private fadeLowIsNew = false;
+  private fadeHist: Float64Array = new Float64Array(0);
+  private bufAlign: Float64Array = new Float64Array(1024);
+  private outRef: Float64Array = new Float64Array(0);
+  private bufOld: Float64Array = new Float64Array(1024);
+  private readonly bufHist: Float64Array = new Float64Array(2 * PRIME_CHUNK);
   private powerDbfs = Number.NEGATIVE_INFINITY;
 
   private bufMix: Float64Array = new Float64Array(2048);
@@ -153,6 +193,9 @@ export class ChannelReceiver {
     this.deemphasisS = cfg.deemphasisS ?? 75e-6;
     this.cwPitchHz = cfg.cwPitchHz ?? 700;
     this.mixer = new Mixer(inputRateHz, this.offsetV);
+    this.fadeLen = Math.max(1, Math.round(MODE_CROSSFADE_S * audioRateHz));
+    this.ringCap = Math.max(PRIME_CHUNK, Math.ceil(PRIME_HISTORY_S * inputRateHz));
+    this.ring = new Float32Array(2 * this.ringCap);
     this.chain = this.build();
   }
 
@@ -167,8 +210,23 @@ export class ChannelReceiver {
   }
   /** Delay from an input sample to the audio it produces, seconds (FIR group delays summed; the 300 Hz NFM high-pass is not counted). */
   get latencyS(): number {
-    this.applyPending();
-    return this.chain.latencyS;
+    return this.settled().latencyS;
+  }
+  /** Rate at which the channel filter and the FM discriminator run, Hz: inputRateHz divided by the coarse decimation. */
+  get channelRateHz(): number {
+    return this.settled().rateAHz;
+  }
+
+  /** The chain for the current settings: the live one, or an unprimed one built from the pending settings (no side effects on the audio). */
+  private settled(): Chain {
+    if (!this.pendingRebuild) return this.chain;
+    this.built ??= this.build();
+    return this.built;
+  }
+
+  private markPending(): void {
+    this.built = null;
+    this.pendingRebuild = this.modeV !== this.chain.mode || this.bandwidthV !== this.chain.bandwidthHz;
   }
   /** Mean power of the filtered channel over the last process call, dBFS; -Infinity before any input. */
   get channelPowerDbfs(): number {
@@ -179,13 +237,13 @@ export class ChannelReceiver {
     if (bandwidthHz !== undefined && !(bandwidthHz > 0)) throw new RangeError('bandwidthHz must be positive');
     this.modeV = mode;
     this.bandwidthV = bandwidthHz ?? DEFAULT_BANDWIDTH_HZ[mode];
-    this.pendingRebuild = true;
+    this.markPending();
   }
 
   setBandwidthHz(hz: number): void {
     if (!(hz > 0)) throw new RangeError('bandwidthHz must be positive');
     this.bandwidthV = hz;
-    this.pendingRebuild = true;
+    this.markPending();
   }
 
   /** Phase-continuous: only the per-sample rotation changes, the mixer phase is kept. */
@@ -196,6 +254,12 @@ export class ChannelReceiver {
 
   /** Clears filter, demodulator and AGC state (not the mixer phase) after a stream break. */
   reset(): void {
+    this.totalIn = 0;
+    this.ringHead = 0;
+    this.ringFill = 0;
+    this.fadeOut = null;
+    this.fadePos = 0;
+    this.built = null;
     this.chain = this.build();
     this.pendingRebuild = false;
     this.powerDbfs = Number.NEGATIVE_INFINITY;
@@ -203,14 +267,94 @@ export class ChannelReceiver {
 
   process(iq: Float32Array): Float32Array {
     this.applyPending();
-    const c = this.chain;
     const n = iq.length >> 1;
     if (n === 0) return this.outF32.subarray(0, 0);
 
     this.bufMix = grow(this.bufMix, 2 * n);
     this.mixer.process(iq, n, this.bufMix);
 
-    let src: Float64Array = this.bufMix;
+    // The outgoing chain of a crossfade runs first (its result is copied aside), then the current chain.
+    let nOld = 0;
+    if (this.fadeOut) {
+      nOld = this.runChain(this.fadeOut, this.bufMix, n, false);
+      this.bufOld = grow(this.bufOld, nOld);
+      this.bufOld.set(this.outRef.subarray(0, nOld));
+    }
+    const nOut = this.runChain(this.chain, this.bufMix, n, true);
+    const out = this.outRef;
+    if (this.fadeOut) {
+      // Both chains are aligned to the same input timeline, so their output counts are equal.
+      const m = Math.min(nOut, nOld);
+      if (this.fadeDiff > 0) this.alignLow(this.fadeLowIsNew ? out : this.bufOld, m);
+      for (let k = 0; k < m; k++) {
+        const w = Math.min(1, (this.fadePos + k + 0.5) / this.fadeLen);
+        // Equal power (sin/cos) for different modes, whose audio is unrelated. Same mode: the audio is the same signal, the
+        // lower-latency chain is delayed to line it up (alignLow), and the linear law then keeps the level constant.
+        const gNew = this.fadeEqualPower ? Math.sin(0.5 * Math.PI * w) : w;
+        const gOld = this.fadeEqualPower ? Math.cos(0.5 * Math.PI * w) : 1 - w;
+        out[k] = gNew * out[k]! + gOld * this.bufOld[k]!;
+      }
+      this.fadePos += nOut;
+      if (this.fadePos >= this.fadeLen) this.fadeOut = null;
+    }
+    this.pushRing(this.bufMix, n);
+    this.totalIn += n;
+
+    if (this.outF32.length < nOut) this.outF32 = new Float32Array(Math.max(nOut, 2 * this.outF32.length));
+    for (let k = 0; k < nOut; k++) this.outF32[k] = out[k]!;
+    return this.outF32.subarray(0, nOut);
+  }
+
+  /**
+   * Replaces the first m samples of the lower-latency chain's block by a delayed copy, so that during the fade both chains
+   * carry the same audio at the same time. The delay is the full latency difference in the middle of the fade and is
+   * ramped to zero (new chain lower) or from zero (old chain lower) over the half of the fade in which the delayed chain
+   * has the small weight, so no jump in time is heard at either end. Linear interpolation between samples.
+   */
+  private alignLow(low: Float64Array, m: number): void {
+    if (m === 0) return;
+    // Old chain lower: it has no history before the fade, so its first sample stands in for it.
+    if (this.fadePos === 0 && !this.fadeLowIsNew) this.fadeHist.fill(low[0]!);
+    const hl = this.fadeHist.length;
+    this.bufAlign = grow(this.bufAlign, hl + m);
+    const t = this.bufAlign;
+    t.set(this.fadeHist, 0);
+    t.set(low.subarray(0, m), hl);
+    for (let k = 0; k < m; k++) {
+      const w = Math.min(1, (this.fadePos + k + 0.5) / this.fadeLen);
+      const ramp = this.fadeLowIsNew ? 1 - Math.min(1, Math.max(0, 2 * w - 1)) : Math.min(1, 2 * w);
+      const pos = hl + k - this.fadeDiff * ramp;
+      const i0 = Math.floor(pos);
+      const f = pos - i0;
+      low[k] = f === 0 ? t[i0]! : (1 - f) * t[i0]! + f * t[i0 + 1]!;
+    }
+    this.fadeHist.set(t.subarray(m, m + hl));
+  }
+
+  /** Stores the last ringCap mixer output samples. */
+  private pushRing(mix: Float64Array, n: number): void {
+    const cap = this.ringCap;
+    let from = 0;
+    let cnt = n;
+    if (cnt > cap) {
+      from = cnt - cap;
+      cnt = cap;
+    }
+    for (let k = 0; k < cnt; k++) {
+      const i = 2 * this.ringHead;
+      this.ring[i] = mix[2 * (from + k)]!;
+      this.ring[i + 1] = mix[2 * (from + k) + 1]!;
+      this.ringHead = this.ringHead + 1 === cap ? 0 : this.ringHead + 1;
+    }
+    this.ringFill = Math.min(cap, this.ringFill + cnt);
+  }
+
+  /**
+   * Runs one chain over n mixed samples. The audio is left in this.bufO (float64); returns its length. Does not touch
+   * the ring or the sample counter.
+   */
+  private runChain(c: Chain, mix: Float64Array, n: number, measure: boolean): number {
+    let src: Float64Array = mix;
     let nSrc = n;
     if (c.stageA) {
       this.bufA = grow(this.bufA, 2 * (Math.ceil(n / c.da) + 1));
@@ -221,7 +365,7 @@ export class ChannelReceiver {
     const nB = c.stageB.process(src, nSrc, this.bufB);
     const ch = this.bufB;
 
-    if (nB > 0) {
+    if (measure && nB > 0) {
       let p = 0;
       for (let k = 0; k < 2 * nB; k++) p += ch[k]! * ch[k]!;
       this.powerDbfs = 10 * Math.log10(p / nB);
@@ -264,16 +408,72 @@ export class ChannelReceiver {
     c.highpass?.process(out, nOut);
     c.audioDc?.process(out, nOut);
     c.agc?.process(out, nOut);
-
-    if (this.outF32.length < nOut) this.outF32 = new Float32Array(Math.max(nOut, 2 * this.outF32.length));
-    for (let k = 0; k < nOut; k++) this.outF32[k] = out[k]!;
-    return this.outF32.subarray(0, nOut);
+    this.outRef = out;
+    return nOut;
   }
 
+  /**
+   * Starts a fade to the pending settings. While a fade is running the change is held (at most MODE_CROSSFADE_S), so the
+   * outgoing chain is never dropped while it still carries weight; changes made meanwhile coalesce into the latest.
+   */
   private applyPending(): void {
-    if (!this.pendingRebuild) return;
-    this.chain = this.build();
+    if (!this.pendingRebuild || this.fadeOut) return;
+    const old = this.chain;
+    const next = this.built ?? this.build();
+    this.built = null;
+    const diff = Math.abs(old.latencyS - next.latencyS) * this.audioRateHz;
+    const align = old.mode === next.mode && diff > 0.1;
+    const histLen = align ? Math.ceil(diff) + 3 : 0;
+    const lowIsNew = next.latencyS < old.latencyS;
+    const tail = this.prime(next, align && lowIsNew ? histLen : 0);
+    // Same AGC type: the AGC is slow (0.5 s) and the primed history is shorter, so take the running state from the old chain.
+    if (old.agc && next.agc) next.agc.setState(old.agc.state);
+    if (old.carrierAgc && next.carrierAgc) next.carrierAgc.setState(old.carrierAgc.state);
+    this.fadeOut = old;
+    this.fadePos = 0;
+    this.fadeEqualPower = old.mode !== next.mode;
+    this.fadeDiff = align ? diff : 0;
+    this.fadeLowIsNew = lowIsNew;
+    this.fadeHist = tail ?? new Float64Array(histLen);
+    this.chain = next;
     this.pendingRebuild = false;
+  }
+
+  /**
+   * Brings a freshly built chain to the state it would have had if it had run on the recent input: aligns its
+   * decimation phases to the global input count and feeds it the stored history (output discarded), so the new chain
+   * has neither a start-up transient nor a different number of output samples than the old one.
+   */
+  private prime(c: Chain, tailLen: number): Float64Array | null {
+    const ratio = this.ratio;
+    // History length: the start-up garbage of the channel filters (twice their delay) is still inside the audio filter
+    // for twice its delay, so 4 x the total delay would be the minimum with no IIR; add 10 ms for the de-emphasis, the
+    // 300 Hz NFM high-pass and the AGC and DC blockers to settle. A whole number of groups, at most what is stored.
+    const want = Math.ceil(((4 * c.latencyS + PRIME_EXTRA_S) * this.inputRateHz) / ratio) * ratio + ratio;
+    const have = Math.min(this.ringFill, this.totalIn);
+    const h = Math.min(want, Math.floor(have / ratio) * ratio);
+    const p = this.totalIn - h; // stream position at which the history starts; congruent to totalIn modulo ratio
+    c.stageA?.setStreamPosition(p);
+    c.audioFir?.setStreamPosition(Math.floor(p / c.da));
+    const tail = tailLen > 0 ? new Float64Array(tailLen) : null;
+    const cap = this.ringCap;
+    let i = (this.ringHead - h + cap) % cap;
+    let left = h;
+    // Chunks of PRIME_CHUNK input samples, read from the ring segment by segment; the output is discarded except for the
+    // last tailLen audio samples (the delay line of a fade in which this chain is the lower-latency one).
+    while (left > 0) {
+      const take = Math.min(PRIME_CHUNK, left, cap - i);
+      for (let k = 0; k < 2 * take; k++) this.bufHist[k] = this.ring[2 * i + k]!;
+      const nOut = this.runChain(c, this.bufHist, take, false);
+      if (tail && nOut > 0) {
+        const keep = Math.min(nOut, tailLen);
+        tail.copyWithin(0, keep);
+        tail.set(this.outRef.subarray(nOut - keep, nOut), tailLen - keep);
+      }
+      i = i + take === cap ? 0 : i + take;
+      left -= take;
+    }
+    return tail;
   }
 
   private build(): Chain {

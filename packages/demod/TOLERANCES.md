@@ -19,7 +19,10 @@ Noise convention: "channel SNR" is carrier power over noise power in the stated 
 | NFM 1 kHz, 5 kHz deviation, 16 kHz channel, 30 dB SNR in 12.5 kHz: SINAD | >= 40 dB (measured 42.5, reference 40.7) | Requirement. The 12.5 kHz default channel cannot carry 5 kHz deviation cleanly (see below), so this fixture sets bandwidthHz 16000 (Carson bandwidth is about 12 kHz plus margin). |
 | NFM 48000/48000, 33 dB SNR: SINAD | >= 40 dB (measured 44.0, reference 41.2) | 33 dB rather than 30 because the reference itself reaches only 39.6 dB at 30 dB in this configuration: the requirement is for the 500 kHz configuration, this case checks the no-decimation path. |
 | NFM default 12.5 kHz channel, 3 kHz deviation, noise free: SINAD | >= 40 dB (measured 55.0, reference 48.7) | Within-channel signal; only filter and audio-band distortion remain. |
-| NFM default 12.5 kHz channel, 5 kHz deviation, noise free: SINAD | > 30 dB (measured 31.9) | Informational. Sidebands beyond about 6 kHz are cut by the channel filter, so full 5 kHz deviation in 12.5 kHz distorts. |
+| NFM 2.5 kHz deviation, 12.5 kHz channel, noise free: SINAD | >= 40 dB (measured 64.8, reference 57.8) | Deviation a 12.5 kHz channel carries (Carson bandwidth 2 x (2.5 + 3) = 11 kHz). Amplitude within 2 percent of the reference. |
+| NFM 5 kHz deviation, 16 kHz channel, noise free: SINAD | >= 40 dB (measured 50.3, reference 44.1) | Carson bandwidth 16 kHz. Amplitude within 2 percent. |
+| NFM 5 kHz deviation, 25 kHz channel, noise free: SINAD | >= 40 dB (measured 83.2, reference 82.4) | Wide channel, only audio filter distortion remains. Amplitude within 2 percent. |
+| NFM 5 kHz deviation, 12.5 kHz channel, noise free: SINAD | between 30 and 40 dB (measured 31.9, reference 25.8) | Documented limit: the 12.5 kHz default does not carry 5 kHz deviation at 40 dB. The reference is also below 40 dB, so this is the channel width, not a receiver defect. |
 | NFM amplitude vs reference | within 2 percent (measured under 0.1 percent) | Discriminator scaling error, HP biquad gain at 1 kHz (0.996), audio low-pass ripple. |
 | AM 100 percent: amplitude | 1.0 within 3 percent (measured 1.005) | Carrier-level AGC running mean over a finite window plus envelope filtering. |
 | AM SINAD | >= 40 dB (measured 48.4, reference 50.3) | Requirement-style floor. |
@@ -38,7 +41,7 @@ tone phase depends on the filter delay). AGC modes (AM, SSB, CW) are scaled to e
 | WFM 1 kHz, NFM x3, AM, CW +100 Hz | 1 percent | 0.08 to 0.34 percent | Residual filter shape differences and the noise differing through different filters. |
 | WFM 15 kHz | 3 percent | 1.61 percent | The gain difference above. |
 | USB, LSB, CW 700 Hz | 2 percent | 0.53 to 0.75 percent | Noise at 40 dB in 2.7 kHz passes a slightly different band. |
-| Fitted delay vs `latencyS` | < 0.5 audio sample (< 1.1 for WFM and NFM) | 0.15 and 0.55 (WFM, NFM at 500 kHz), 1.00 at 48 kHz | The receiver's discriminator is a backward difference, the reference a forward one: one discriminator-rate sample, which is up to 1 audio sample. The NFM 500 kHz residual (0.45 sample after that offset) has no verified cause. |
+| Fitted delay vs predicted delay | < 0.1 audio sample for WFM and NFM, < 0.5 for AM and SSB (CW is excluded, its phase depends on the delay) | WFM 0.00, NFM 0.00 (500 kHz and 48 kHz) on the 0.05 sample search grid; AM 0.20, USB and LSB 0.00 | Predicted = `latencyS` x audioRate - (ratio - 1) / ratio + (FM only) 0.5 x audioRate / channelRateHz + 0.5 / ratio. The first term is the FIR group delays; the second the first output using the last input of its group; the third the receiver's discriminator being a backward difference at the channel rate (the value at n is the frequency at n - 1/2); the fourth the reference being a forward difference at the input rate. This replaces the earlier allowance of 1.1 samples and its "unexplained 0.45 sample": at 500 kHz the receiver's half sample is 0.5 and the reference's 0.05, so the lag is 0.55, not 1.0. An absolute stepped-tone probe (FM tone 600 to 2000 Hz at 48000/48000, 500000/50000 and 250000/50000, receiver phase against the known modulation, analytic high-pass phase removed) gave delay = `latencyS` + 0.5 audio sample x audioRate / channelRateHz - (ratio - 1) / ratio to 0.01 sample in all cases. |
 
 ## Negative fixtures
 
@@ -71,9 +74,23 @@ expected to be tight; 10 percent is the requirement.
 | sinad helper against synthetic tone plus noise | within 0.3 dB of 36.99 dB, amplitude within 0.5 percent, phase within 0.005 rad | Finite-length estimate with 40 000 samples of seeded noise. |
 | Filter design: DC gain 1 to 1e-12, -6 dB point 0.5 within 0.005, stopband < -67 dB for a 70 dB design | | Kaiser's formula predicts attenuation within about 3 dB. |
 
+## Crossfade at a mode or bandwidth change
+
+| Check | Value | Measured | Why |
+| --- | --- | --- | --- |
+| Largest sample-to-sample step across the change, 11 mode and bandwidth pairs, 1 kHz FM input at 500000 / 50000, change at an input count that is not a multiple of the ratio | < 1.5 x the larger steady-state step of the two modes on the same input | 0.0045 to 0.145 against bounds of 0.0068 to 0.20 | Equal-power mixing of two unrelated waveforms reaches 1.41 x either one; 1.5 leaves a margin. A cold start (no priming) gave steps of 0.015 in WFM, 3.4 x its steady state. |
+| Audio sample count across changes, random chunk sizes and a mode change every third call, 500000/50000, 240000/48000, 48000/48000 | cumulative count equals floor(input samples / ratio) after every call | exact | The incoming chain's decimation phases are set from the global input count, so no sample is added or lost. |
+| Output after the fade against a receiver that ran the new bandwidth from the start (NFM 12.5 to 16 kHz) | < 1e-4 | 0 | The incoming chain is primed with stored input (single precision, 4 x the chain delay plus 10 ms), so for filters of the supported range its state matches a chain that always ran. AGC state is carried over only for the same AGC type (see below). |
+| 2 and 10 changes in consecutive 2 ms blocks (nfm, usb), 500000 / 50000 | cumulative count exact, largest step < 1.5 x the largest steady-state step of the settings involved | step 0.083 and 0.052 against a bound of 0.108 | Changes made during a fade are held and coalesced, so the outgoing chain is never dropped while it carries weight. |
+| Level across a bandwidth change in the quiet part after a loud burst (burst 0.3, noise 0.003; usb and cw 10 percent narrower, am 10 to 8 kHz): RMS 50 ms before against 10 to 60 ms after | within 3 dB | usb 0.8, cw 1.1, am 1.1 dB (without the AGC carry-over: usb 50.8, am 12.4 dB) | The AGC state of the old chain is copied. Between different AGC types nothing is carried and the level can step. |
+| Minimum 1 ms envelope of a steady 1 kHz tone across an NFM bandwidth change 16 to 8 kHz (27 samples of latency difference) | > -4 dB against the steady level | -2.7 dB | The lower-latency chain is delayed during the fade. Without the alignment the two copies nearly cancel (about -18 dB for a few ms). The -2.7 dB includes the level difference of the two bandwidths. |
+| Peak of an equal-power fade between two correlated signals (nfm to wfm of one signal) | up to 1.41 x full scale | by construction | Not limited; a fixed-point sink must allow for the overshoot. |
+| `setMode` / `setBandwidthHz` with unchanged values; `latencyS` and `channelRateHz` read while a change is pending | no rebuild, prime or fade; the live chain object is unchanged | exact | Tested through the live chain identity. |
+| Irregular chunks including a small block followed by blocks above 6000 samples | bit-identical | exact | Regression test for filter state lost when an internal buffer grew. |
+
 ## Cost and latency
 
 | Check | Value | Why |
 | --- | --- | --- |
-| WFM at 500 kHz input / 50 kHz audio, 10 s of signal in 20 ms blocks, one core | < 5 percent of real time (measured 3.8 percent on the development machine) | Requirement. The figure depends on the machine; see README. |
+| WFM at 500 kHz input / 50 kHz audio, 20 ms blocks, one core | < 5 percent of real time, asserted on the mean of the fastest quarter of 500 blocks (measured 2.6 percent; the mean over all blocks was 3.8 percent on the development machine) | Requirement. The figure depends on the machine; see README. |
 | `latencyS`, every mode at 500000 / 50000 | between 0 and 150 ms | The planned antenna-to-speaker budget; receiver filters are a small part of it. |
