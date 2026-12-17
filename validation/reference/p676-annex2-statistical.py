@@ -2,7 +2,7 @@
 
 Written from the printed Recommendation and the two data files of the Recommendation (Part 1: a_o..d_o, Part 2:
 a_v..d_v), apart from the implementation: the data files are read here and interpolated linearly in frequency at
-40 digits (mpmath), not taken from the tables embedded in src/propagation/p676-13-tables.ts. gamma_o (eq 30, 33) needs
+40 digits (mpmath), not taken from any table inside rftk. gamma_o (eq 30, 33) needs
 the line-by-line oxygen model and is not recomputed here; the test checks the zenith oxygen attenuation as gamma_o
 (from the library) times this script's h_o.
 

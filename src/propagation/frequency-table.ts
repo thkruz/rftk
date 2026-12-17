@@ -8,7 +8,8 @@
  * fetched.
  *
  * Accepted text formats (one table per text):
- * 1. The ITU data file as published: one row per line, whitespace-separated numbers, frequency first.
+ * 1. The ITU data file as published: one row per line, whitespace- or comma-separated numbers, frequency first, with an
+ *    optional header line that starts with a letter.
  * 2. JSON `{ "rows": [[f, c1, ..., cn], ...] }`. Other members (`schema`, `source`, `columns`) are allowed and ignored.
  */
 import { RftkDomainError } from '../core/validate';
@@ -72,7 +73,13 @@ export function parseFrequencyTable(text: string, spec: FrequencyTableSpec): Fre
     rows = trimmed
       .split(/\r?\n/)
       .filter((line) => line.trim() !== '')
-      .map((line) => line.trim().split(/\s+/).map(Number));
+      .filter((line, i) => !(i === 0 && /^[A-Za-z]/.test(line.trim()))) // optional header line, e.g. "f, a0, b0, c0, d0"
+      .map((line) =>
+        line
+          .trim()
+          .split(/[\s,]+/)
+          .map(Number),
+      );
   }
   return validateFrequencyTable({ rows }, spec);
 }

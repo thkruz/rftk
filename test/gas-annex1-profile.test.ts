@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { prepareSlantPathP676Annex1, slantPathGasAttenuationP676Annex1 } from '../src';
 import { loadFixture } from '../validation/lib/fixtures';
 import { PRIVATE_ABSENT } from '../validation/lib/private-data';
+import { PRIVATE_P676_LINES } from './helpers/p676-private-tables';
 
 // The prepared profile must give exactly what the one-shot function gives (the one-shot is built on it, so this
 // guards reuse: one profile integrated at many elevations, in any order, must not carry state between rays).
 // The one-shot function itself is validated against the SG3 workbook in gas.test.ts.
-describe('prepareSlantPathP676Annex1', () => {
+describe.skipIf(PRIVATE_ABSENT)('prepareSlantPathP676Annex1', () => {
   const base = {
     frequencyGHz: 22.235,
     lowerHeightKm: 0.03,
     upperHeightKm: 100,
     surfaceWaterVapourDensityGm3: 7.5,
     layering: 'scaled' as const,
+    lines: PRIVATE_P676_LINES,
   };
 
   it('one profile, many elevations in shuffled order, equals fresh one-shot calls bit for bit', () => {
@@ -55,6 +57,7 @@ describe.skipIf(PRIVATE_ABSENT)('prepareSlantPathP676Annex1 against the publishe
 
   it('prepared profile, A_Gas_A1_2.2.1a: 28 GHz, 0 to 100 km, 30 deg total gas attenuation and bending', () => {
     const profile = prepareSlantPathP676Annex1({
+      lines: PRIVATE_P676_LINES,
       frequencyGHz: ex.f_GHz,
       lowerHeightKm: ex.h_km,
       upperHeightKm: 100,
@@ -76,6 +79,7 @@ describe.skipIf(PRIVATE_ABSENT)('prepareSlantPathP676Annex1 against the publishe
     for (const row of b.rows) {
       const v = row.values as Record<string, number>;
       const r = prepareSlantPathP676Annex1({
+        lines: PRIVATE_P676_LINES,
         frequencyGHz: v.f_GHz!,
         lowerHeightKm: v.hLower_km!,
         upperHeightKm: v.hUpper_km!,

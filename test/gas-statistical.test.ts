@@ -8,6 +8,8 @@ import {
   waterVapourStatisticalAttenuationP676Annex2,
 } from '../src/index';
 import { PRIVATE_ABSENT, readPrivateJson } from '../validation/lib/private-data';
+import { PRIVATE_P676_H0, PRIVATE_P676_LINES } from './helpers/p676-private-tables';
+import { SYNTHETIC_H0, SYNTHETIC_LINES } from './helpers/p676-synthetic-tables';
 import { privateRuntimeTableText } from './helpers/private-data';
 
 // Expected values: SG3 ValEx sheet "P.676-13 A_Gas_A2_STAT" (case 1 annual, case 2 monthly statistics; the sheet prints the
@@ -28,6 +30,8 @@ const input = (v: Record<string, number>, kvTable: P676Part2KvTable) => ({
   atExceedance: { pressureHPa: v.Pp as number, temperatureK: v.Tp as number, waterVapourDensityGm3: v.rhoP as number },
   integratedWaterVapourKgM2: v.Vp as number,
   kvTable,
+  lines: PRIVATE_P676_LINES,
+  h0Table: PRIVATE_P676_H0,
 });
 // The Part 2 K_V file is not shipped. Private runs read it (sha256 checked); the tests that need it are skipped when absent.
 const privateKvText = privateRuntimeTableText('p676Part2Kv');
@@ -48,6 +52,8 @@ const SYNTHETIC = {
   atExceedance: { pressureHPa: 1000, temperatureK: 290, waterVapourDensityGm3: 12 },
   integratedWaterVapourKgM2: 25,
   kvTable: SYNTHETIC_KV,
+  lines: SYNTHETIC_LINES,
+  h0Table: SYNTHETIC_H0,
 };
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
 
@@ -137,7 +143,7 @@ describe('P.676-13 Annex 2 statistical gaseous attenuation (eq 32-34, 40-41)', (
     let wa = 0;
     let wo = 0;
     for (const c of ref) {
-      const o = oxygenStatisticalAttenuationP676Annex2(c);
+      const o = oxygenStatisticalAttenuationP676Annex2({ ...c, lines: PRIVATE_P676_LINES, h0Table: PRIVATE_P676_H0 });
       const w = waterVapourStatisticalAttenuationP676Annex2({ ...c, kvTable: needKv() });
       wh = Math.max(wh, rel(o.equivalentHeightKm, Number(c.h0)));
       wk = Math.max(wk, rel(w.kv, Number(c.kv)));

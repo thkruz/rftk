@@ -97,7 +97,9 @@ for (const rs of groups.values()) {
     meanSignedError: rs.reduce((s, r) => s + r.absError, 0) / rs.length,
     worstCase: worst.caseId,
     errorPercentiles: { p50: q(0.5), p95: q(0.95), max: abs[abs.length - 1] as number },
-    domain,
+    // Input ranges of private rows would be min/max of the private fixture inputs: not emitted. The report shows the documented
+    // model domain from the registry for them instead.
+    domain: rs[0]!.data === 'private' ? {} : domain,
   });
 }
 /**
@@ -187,11 +189,13 @@ const md: string[] = [
   '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
   ...stats.map(
     (s) =>
-      `| ${s.model} | ${s.output} | ${s.data ?? 'public'} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${Object.entries(
-        s.domain,
-      )
-        .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
-        .join('; ')} |`,
+      `| ${s.model} | ${s.output} | ${s.data ?? 'public'} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${
+        s.data === 'private'
+          ? `documented model domain: ${registry.models.find((m) => m.id === s.model)?.domain ?? 'not recorded'}`
+          : Object.entries(s.domain)
+              .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
+              .join('; ')
+      } |`,
   ),
   '',
   '## Physical model validity',

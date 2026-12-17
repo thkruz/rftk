@@ -12,6 +12,7 @@ import {
   waterVapourStatisticalAttenuationP676Annex2,
 } from '../src/index';
 import { readP372TmrTable, readP676Part2KvTable } from '../src/node/itu-tables-node';
+import { SYNTHETIC_H0, SYNTHETIC_LINES } from './helpers/p676-synthetic-tables';
 
 // SYNTHETIC tables and expected values: validation/reference/frequency-table-synthetic.py (exact rational arithmetic of the
 // printed equations). The numbers are made up and are not ITU data.
@@ -52,6 +53,8 @@ describe('runtime coefficient table provider (synthetic tables)', () => {
       atExceedance: mean,
       integratedWaterVapourKgM2: c.v,
       kvTable,
+      lines: SYNTHETIC_LINES,
+      h0Table: SYNTHETIC_H0,
     });
     expect(Math.abs(g.waterVapour.attenuationDb / c.slant - 1)).toBeLessThan(1e-13);
   });

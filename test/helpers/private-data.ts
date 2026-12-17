@@ -7,6 +7,8 @@ export { PRIVATE_ABSENT, PRIVATE_SKIP_REASON, PrivateDataError, readPrivateFile,
 const RUNTIME_TABLES = {
   p372Tmr: 'runtime/p372-18-tmr.json',
   p676Part2Kv: 'runtime/p676-13-part2-kv.json',
+  p676Lines: 'runtime/p676-13-annex1-lines.json',
+  p676H0: 'runtime/p676-13-annex2-h0.json',
 } as const;
 
 export function privateRuntimeTableText(name: keyof typeof RUNTIME_TABLES): string | undefined {
