@@ -11887,7 +11887,8 @@
       "mathematicalDomain": "elevation 0-90 deg; 'fixed' needs hl=0, hu=100; throws otherwise; negative elevation throws",
       "testedDomain": "A1a: 28 GHz, 0 to 100 km, 30 degrees. A1b: the two published height pairs. Elevation 0 and 90 only by non-published checks.",
       "limitations": [
-        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run.",
+        "When the ray reaches a layer boundary with sin(beta) = (n_k / n_(k+1)) sin(alpha) > 1 in eq. 19 (a ray at or near 0 degrees through a steeply decreasing refractive index, e.g. 0 degrees with 50 g/m3 surface water-vapour density), the ray is totally reflected and the layer integral is undefined: the function throws RftkDomainError instead of returning NaN. P.676 does not say how to treat such a ray; a trapped-ray model is an owner decision."
       ],
       "defects": []
     },
@@ -12043,6 +12044,17 @@
           "class": "analytical",
           "origin": "validation/reference/p676-annex1-layered-synthetic.py: eq. 13-19c, 16a-16d, 22 and eq. 1-9 on a made-up line table and the P.835-6 profile with made-up surface vapour densities, 40-digit arithmetic, ray path by the polar Snell invariant; 7 cases from 0 to 90 deg incl. 1, 2, 4 deg; public, no private data.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-annex1-trapped-ray.test.ts",
+          "testName": "50 g/m3 at 0 deg throws RftkDomainError naming eq. 19",
+          "describe": [
+            "P.676-13 Annex 1 ray that cannot traverse the next layer (synthetic lines)"
+          ],
+          "class": "analytical",
+          "origin": "Domain statement from eq. 19 (Snell's law needs |sin beta| <= 1); no value comes from rftk.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -12067,7 +12079,8 @@
       "mathematicalDomain": "elevation 0 to 90 deg; the fixed 922-layer atmosphere needs hl = 0 and hu = 100 km",
       "testedDomain": "workbook cases at 28 GHz, 0 km, 30 deg and layered-height examples. Below 5 deg the only check recomputes the geometry from rftk per-layer values, so it is not independent.",
       "limitations": [
-        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run."
+        "rftk ships no ITU line or coefficient data (owner decision 2026-12-16): the Annex 1 line tables and, for Annex 2, the h0 coefficient file are caller inputs (`lines`, `h0Table`). Public tests use made-up tables; the published-value tests run in the private validation run.",
+        "When the ray reaches a layer boundary with sin(beta) = (n_k / n_(k+1)) sin(alpha) > 1 in eq. 19 (a ray at or near 0 degrees through a steeply decreasing refractive index, e.g. 0 degrees with 50 g/m3 surface water-vapour density), the ray is totally reflected and the layer integral is undefined: the function throws RftkDomainError instead of returning NaN. P.676 does not say how to treat such a ray; a trapped-ray model is an owner decision."
       ],
       "defects": []
     },
@@ -20206,6 +20219,42 @@
           "class": "analytical",
           "origin": "Closed forms: independence; Sheppard's orthant formula.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "matches the 40-digit conditioning integral for |rho| within 1e-6 of 1 (13 cases)",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "respects the Frechet upper bound min(Q(h), Q(k)) and is symmetric in (h, k)",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "tends to the comonotone limit Q(max(h, k)) as rho -> 1 and to the lower Frechet bound as rho -> -1",
+          "describe": [
+            "ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)",
+            "bivariate normal near-singular correlation (audit item 9)"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/p618-bivariate-nearsingular.py: 40-digit conditioning integral with break points at the steep part of Q; marginals from erfc.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -20224,7 +20273,8 @@
       "testedDomain": "h, k from -1.5 to 7; rho from -0.9 to 0.9999",
       "limitations": [
         "|rho| = 1 throws (the density is singular).",
-        "For rho < 0 and h + k >= 0 the integral starts at rho = -1 to avoid cancellation."
+        "For rho < 0 and h + k >= 0 the integral starts at rho = -1 to avoid cancellation.",
+        "The integral is evaluated in s = pi/2 - |t| with adaptive Gauss-Legendre bisection, so correlations within 1e-16 of 1 stay at or below the smaller marginal (checked to 1e-12 relative against 40 digits for 1 - |rho| down to 1.1e-16)."
       ]
     },
     {
@@ -20399,6 +20449,30 @@
           "class": "analytical",
           "origin": "Contract: equation 19 is real only for f2 >= f1.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "rejects a correlation above one (frequency ratio above 1 + (1/0.19)^(1/0.57) = 19.42233009155)",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)",
+            "conditional rain distribution domain (audit item 6)"
+          ],
+          "class": "analytical",
+          "origin": "Threshold ratio and xi at ratio 19.4 from mpmath at 30 digits.",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/rain-scaling-diversity.test.ts",
+          "testName": "treats equal frequencies as a point mass at exp(mu2|1): exceedance 1 below, 0 at and above, attenuation at the atom",
+          "describe": [
+            "ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)",
+            "conditional rain distribution domain (audit item 6)"
+          ],
+          "class": "analytical",
+          "origin": "Hand derivation of equation 20 with identical fits and a1 = 1, and with distinct fits (mu2|1 = 0.42).",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -20415,7 +20489,9 @@
       "testedDomain": "f1 5 to 30 GHz, f2/f1 1.05 to 3 (seeded), 20 and 30 GHz (ValEx)",
       "limitations": [
         "f2 < f1 throws: equation 19 is stated for scaling upward in frequency and has no real value otherwise.",
-        "mu and sigma are inputs (a fit or the P.618 single-site statistics)."
+        "mu and sigma are inputs (a fit or the P.618 single-site statistics).",
+        "Frequency ratios above 1 + (1/0.19)^(1/0.57) = 19.42233 give xi > 1 in equation 19 (sqrt(1 - xi^2) undefined) and throw RftkDomainError; equations 19 to 23 are therefore defined for 1 <= f2/f1 <= 19.42233.",
+        "At f2 = f1, xi = 0 and the conditional distribution is a point mass at exp(mu2|1): the exceedance is 1 below the atom and 0 at or above it (strict exceedance), and every quantile is the atom."
       ]
     },
     {
@@ -20476,7 +20552,10 @@
       ],
       "mathematicalDomain": "as conditionalRainDistributionP618; a2 > 0",
       "testedDomain": "400 grid points and 40 seeded cases",
-      "limitations": []
+      "limitations": [
+        "Frequency ratios above 1 + (1/0.19)^(1/0.57) = 19.42233 give xi > 1 in equation 19 (sqrt(1 - xi^2) undefined) and throw RftkDomainError; equations 19 to 23 are therefore defined for 1 <= f2/f1 <= 19.42233.",
+        "At f2 = f1, xi = 0 and the conditional distribution is a point mass at exp(mu2|1): the exceedance is 1 below the atom and 0 at or above it (strict exceedance), and every quantile is the atom."
+      ]
     },
     {
       "id": "conditionalRainAttenuationP618",
@@ -20536,7 +20615,10 @@
       ],
       "mathematicalDomain": "0 < P < 1, otherwise as conditionalRainDistributionP618",
       "testedDomain": "400 grid points (P 0.001 to 0.5, a1 0.5 to 10 dB) and 40 seeded cases (P 1e-6 to 0.999)",
-      "limitations": []
+      "limitations": [
+        "Frequency ratios above 1 + (1/0.19)^(1/0.57) = 19.42233 give xi > 1 in equation 19 (sqrt(1 - xi^2) undefined) and throw RftkDomainError; equations 19 to 23 are therefore defined for 1 <= f2/f1 <= 19.42233.",
+        "At f2 = f1, xi = 0 and the conditional distribution is a point mass at exp(mu2|1): the exceedance is 1 below the atom and 0 at or above it (strict exceedance), and every quantile is the atom."
+      ]
     },
     {
       "id": "siteDiversityGainP618",
@@ -20867,6 +20949,18 @@
           "class": "analytical",
           "origin": "Hand arithmetic of steps a to c.",
           "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/nongso-statistics.test.ts",
+          "testName": "puts every exact generated edge, and its adjacent doubles, in the bin the edge list implies",
+          "describe": [
+            "ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-elevation diversity",
+            "binning against the generated edges (audit item 1)"
+          ],
+          "class": "analytical",
+          "origin": "Each stored edge of the output and its nextafter neighbours are fed back as the single elevation; the expected bin follows from the edge list, with no rftk-computed value.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -20878,7 +20972,9 @@
       "limitations": [
         "Orbit propagation is outside rftk (owner decision 2026-12-16, option 1): the elevations of the visible satellites at each time step and the time weights are caller inputs.",
         "Increments are [lower, upper) with the last closed at the maximum; elevations outside the operating range are treated as unusable (the section does not say; boundary convention is this library's).",
-        "Percentages are of the whole time, as in the SG3 validation sheet (column L); time with no usable satellite is reported as unservedPercent."
+        "Percentages are of the whole time, as in the SG3 validation sheet (column L); time with no usable satellite is reported as unservedPercent.",
+        "Bin edges are the stored doubles lo + k*increment; an elevation equal to a stored edge is in the bin above it and the adjacent smaller double in the bin below. The bin count is the smallest n with lo + n*increment >= max, and more than 1e6 increments is refused with RftkDomainError.",
+        "Weights are rescaled by an exact power of two before accumulation, so very large weights do not overflow the percentages."
       ]
     },
     {
@@ -25935,6 +26031,17 @@
           "describe": [
             "analytical: P.618-14 eq 57-64 against the independent mpmath/scipy reference (validation/reference/p618-scint-shallow.py)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/scintillation-shallow.test.ts",
+          "testName": "refuses the interpolation with a descriptive RftkDomainError and does not return NaN",
+          "describe": [
+            "shallow scintillation with a zero 5 degree fade (audit item 7)"
+          ],
+          "class": "analytical",
+          "origin": "Exact domain statement: g(x) = 0 for x >= 7 gives A_2 = 0 so ln(A_2 / A_1) is undefined.",
+          "independent": true
         }
       ],
       "tolerance": {
@@ -25956,7 +26063,8 @@
         "The ValEx sheet tabulates neither the station altitude nor N_wet; both were recovered from the published theta_2 and A_2 cells (spread 0 and 3e-13 over the rows of a site), so those two cells are consistency checks of the recovery. The apparent-elevation column and every other intermediate are independent checks.",
         "The worst-month form has no ValEx rows; its evidence is the independent reference.",
         "The sentence under eq 57 cites eq 56 for nu; nu is defined in eq 55 and eq 55 is used (the printed cross-reference is a typo in the Recommendation).",
-        "Percent range is that of the 2.4.1 scintillation fade (0.01 to 50); the shallow equations say 0 to 50."
+        "Percent range is that of the 2.4.1 scintillation fade (0.01 to 50); the shallow equations say 0 to 50.",
+        "When the 5 degree scintillation fade A_2 is 0 (section 2.4.1 gives g(x) = 0 for x >= 7, e.g. 40 GHz with a 70 m dish), equation 64 is undefined (ln(A_2 / A_1)); the function throws RftkDomainError. P.618-14 gives no limiting form; a model for this case is an owner decision."
       ],
       "defects": []
     },

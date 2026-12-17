@@ -76,7 +76,10 @@ export function wavelengthM(frequencyHz: number): number {
 export function freeSpacePathLossDb(params: { distanceM: number; frequencyHz: number }): number {
   requirePositive('distanceM', params.distanceM, 'm');
   requirePositive('frequencyHz', params.frequencyHz, 'Hz');
-  return 20 * Math.log10((4 * Math.PI * params.distanceM * params.frequencyHz) / SPEED_OF_LIGHT_M_PER_S);
+  // Sum of logarithms: the product 4 pi d f overflows for d f beyond 1e308 though its decibel value is small.
+  return (
+    20 * (Math.log10(4 * Math.PI) + Math.log10(params.distanceM) + Math.log10(params.frequencyHz) - Math.log10(SPEED_OF_LIGHT_M_PER_S))
+  );
 }
 
 export interface MismatchResult {
@@ -101,7 +104,7 @@ export function mismatchFromReflection(gammaMagnitude: number): MismatchResult {
     reflectedPowerFraction: g2,
     vswr: gammaMagnitude === 1 ? Number.POSITIVE_INFINITY : (1 + gammaMagnitude) / (1 - gammaMagnitude),
     returnLossDb: -20 * Math.log10(gammaMagnitude),
-    mismatchLossDb: g2 === 0 ? 0 : -10 * Math.log10(1 - g2), // avoid -0 for a perfect match
+    mismatchLossDb: g2 === 0 ? 0 : (-10 * Math.log1p(-g2)) / Math.LN10, // log1p keeps a tiny |Gamma|; avoid -0 for a perfect match
   };
 }
 

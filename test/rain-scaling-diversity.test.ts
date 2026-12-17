@@ -106,6 +106,31 @@ describe('ITU-R P.618-14 Gaussian helpers (equations 28, 30, 33, 35, 36)', () =>
     for (const p of [0, 1, -0.1, 1.2, Number.NaN]) expect(() => inverseQFunction(p)).toThrow(RftkDomainError);
     for (const rho of [1, -1, 1.5]) expect(() => bivariateNormalUpperTail(0, 0, rho)).toThrow(RftkDomainError);
   });
+  describe('bivariate normal near-singular correlation (audit item 9)', () => {
+    const ns = JSON.parse(
+      readFileSync(new URL('../validation/reference/p618-bivariate-nearsingular-reference.json', import.meta.url), 'utf8'),
+    ) as { cases: { h: number; k: number; rho: number; value: string; qh: string; qk: string }[] };
+    it('matches the 40-digit conditioning integral for |rho| within 1e-6 of 1 (13 cases)', () => {
+      expect(ns.cases.length).toBe(13);
+      for (const c of ns.cases) {
+        expect(rel(bivariateNormalUpperTail(c.h, c.k, c.rho), Number(c.value)), JSON.stringify(c)).toBeLessThan(1e-12);
+      }
+    });
+    it('respects the Frechet upper bound min(Q(h), Q(k)) and is symmetric in (h, k)', () => {
+      for (const c of ns.cases) {
+        const v = bivariateNormalUpperTail(c.h, c.k, c.rho);
+        expect(v, JSON.stringify(c)).toBeLessThanOrEqual(Math.min(Number(c.qh), Number(c.qk)) * (1 + 1e-14));
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(Math.abs(bivariateNormalUpperTail(c.k, c.h, c.rho) - v)).toBeLessThanOrEqual(1e-14 * v);
+      }
+    });
+    it('tends to the comonotone limit Q(max(h, k)) as rho -> 1 and to the lower Frechet bound as rho -> -1', () => {
+      const qk = Number(ns.cases[0]?.qk);
+      expect(rel(bivariateNormalUpperTail(1, 1.00001, 1 - 2 ** -53), qk)).toBeLessThan(1e-9);
+      // h + k >= 0: the lower bound max(0, Q(h) + Q(k) - 1) = 0 is approached from above
+      expect(bivariateNormalUpperTail(1, 1.00001, -(1 - 2 ** -53))).toBeLessThan(1e-12);
+    });
+  });
 });
 
 describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', () => {
@@ -244,6 +269,43 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
     expect(() => conditionalRainDistributionP618({ ...ok, frequency2GHz: 10 })).toThrow(RftkDomainError);
     expect(() => conditionalRainDistributionP618({ ...ok, attenuation1Db: 0 })).toThrow(RftkDomainError);
     expect(() => conditionalRainAttenuationP618({ ...ok, probability: 1 })).toThrow(RftkDomainError);
+  });
+  describe('conditional rain distribution domain (audit item 6)', () => {
+    const fit = { mu: 0, sigma: 1 };
+    const at = <T extends object>(f2: number, extra: T = {} as T) => ({
+      fit1: fit,
+      fit2: fit,
+      frequency1GHz: 1,
+      frequency2GHz: f2,
+      attenuation1Db: 1,
+      ...extra,
+    });
+    it('rejects a correlation above one (frequency ratio above 1 + (1/0.19)^(1/0.57) = 19.42233009155)', () => {
+      expect(() => conditionalRainDistributionP618(at(20))).toThrow(RftkDomainError);
+      expect(() => conditionalRainExceedanceP618(at(20, { attenuation2Db: 1 }))).toThrow(RftkDomainError);
+      expect(() => conditionalRainAttenuationP618(at(20, { probability: 0.5 }))).toThrow(RftkDomainError);
+      // xi = 0.99930891092 at ratio 19.4 (mpmath): accepted
+      expect(Math.abs(conditionalRainDistributionP618(at(19.4)).xi - 0.9993089109210018)).toBeLessThan(1e-14);
+    });
+    it('treats equal frequencies as a point mass at exp(mu2|1): exceedance 1 below, 0 at and above, attenuation at the atom', () => {
+      // fit1 = fit2 (mu 0, sigma 1), a1 = 1: ln A2 = 0 exactly, so the atom is at A2 = 1 dB (hand derivation of equation 20)
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 0.5 }))).toBe(1);
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 1 }))).toBe(0);
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 2 }))).toBe(0);
+      for (const p of [0.01, 0.5, 0.99]) expect(conditionalRainAttenuationP618(at(1, { probability: p }))).toBe(1);
+      expect(() => conditionalRainAttenuationP618(at(1, { probability: 1 }))).toThrow(RftkDomainError);
+      // distinct fits: mu2|1 = (1.2/0.5) ln(e^0.2) + 0.9 - 1.2 * 0.4 / 0.5 = 0.42 by hand
+      const d = {
+        fit1: { mu: 0.4, sigma: 0.5 },
+        fit2: { mu: 0.9, sigma: 1.2 },
+        frequency1GHz: 7,
+        frequency2GHz: 7,
+        attenuation1Db: Math.exp(0.2),
+      };
+      expect(conditionalRainExceedanceP618({ ...d, attenuation2Db: Math.exp(0.41) })).toBe(1);
+      expect(conditionalRainExceedanceP618({ ...d, attenuation2Db: Math.exp(0.43) })).toBe(0);
+      expect(Math.abs(Math.log(conditionalRainAttenuationP618({ ...d, probability: 0.3 })) - 0.42)).toBeLessThan(1e-15);
+    });
   });
 });
 

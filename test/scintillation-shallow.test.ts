@@ -280,3 +280,28 @@ describe('analytical: P.834-9 eq 13-14 apparent elevation and visibility', () =>
     expect(() => apparentElevationP834(1, 10)).not.toThrow();
   });
 });
+
+describe('shallow scintillation with a zero 5 degree fade (audit item 7)', () => {
+  // 40 GHz, 70 m dish: x >= 7 in section 2.4.1, so g(x) = 0 and A_2 = A_s(p) at 5 degrees is exactly 0 dB. Equation 64 needs
+  // ln(A2 / A1), which is -Infinity; before the guard the result was NaN (fadeDepthDb, beta and gamma), now an explicit error.
+  const base = {
+    frequencyGHz: 40,
+    percent: 1,
+    latitudeDeg: 40,
+    refractivityGradientPercent: 10,
+    c0: 79,
+    worstMonth: true,
+    antennaDiameterM: 70,
+    antennaEfficiency: 0.7,
+    nWet: 75,
+    stationAltitudeKm: 0,
+  };
+  it('refuses the interpolation with a descriptive RftkDomainError and does not return NaN', () => {
+    expect(() => scintillationShallowFadeP618({ ...base, apparentElevationMrad: 75 })).toThrow(RftkDomainError);
+    expect(() => scintillationShallowFadeP618({ ...base, apparentElevationMrad: 75 })).toThrow(/A_2/);
+  });
+  it('still evaluates a smaller dish at the same elevation (A_2 > 0)', () => {
+    const r = scintillationShallowFadeP618({ ...base, antennaDiameterM: 1, apparentElevationMrad: 75 });
+    expect(Number.isFinite(r.fadeDepthDb)).toBe(true);
+  });
+});
