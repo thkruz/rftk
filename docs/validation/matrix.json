@@ -15483,16 +15483,38 @@
           "describe": [
             "Band-stop magnitude response, low-pass to band-stop mapping [analytical]"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "equals the 60-digit low-pass reference at Omega = B f / |f0^2 - f^2| for every order and normalisation",
+          "class": "analytical",
+          "origin": "validation/reference/bessel-mpmath.py: 60-digit mpmath evaluation of the reverse Bessel polynomial theta_n(j f w) (no roots), orders 1 to 20, delay, phase and magnitude normalisations; power a0^2/|theta|^2, phase as cos and sin of -arg theta, delay f Re(theta'/theta); band-stop power is the prototype power at Omega",
+          "independent": true,
+          "describe": [
+            "Bessel band-stop, orders 1 to 20 (the order-12 cap is lifted)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "DC, far away, centre and edge cases, at orders 1, 12, 13 and 20",
+          "class": "analytical",
+          "origin": "contract: 1 at 0, 1e-300 and 1e300 Hz, exactly 0 at the centre, finite near it",
+          "independent": true,
+          "describe": [
+            "Bessel band-stop, orders 1 to 20 (the order-12 cap is lifted)"
+          ]
         }
       ],
       "tolerance": {
         "value": "rel 1e-10 on |H|^2 (abs 1e-14 near zero)",
-        "justification": "unchanged from besselLowpassPowerRatio (roots by iteration, SciPy uses a different root finder); observed below 1e-12"
+        "justification": "unchanged from besselLowpassPowerRatio (roots polished in double-double); observed below 3e-14 at every order 1 to 20"
       },
       "mathematicalDomain": "frequencyHz >= 0, centreHz > 0, bandwidthHz > 0, integer order 1 to 12, normalisation delay, phase or magnitude",
-      "testedDomain": "orders 2 to 12 (phase), 3 and 7 (magnitude), 4 and 6 (delay); B/f0 0.2 to 0.71; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre; the gsignal example, order 5 phase, edges 1 and 2",
+      "testedDomain": "orders 2 to 12 (phase), orders 1 to 20 in all three normalisations at 11 prototype frequencies, 3 and 7 (magnitude), 4 and 6 (delay); B/f0 0.2 to 0.71; 20 frequencies per design from 1e-3 f0 to 100 f0 including the edges and 1e-6 f0 from the centre; the gsignal example, order 5 phase, edges 1 and 2",
       "limitations": [
-        "Orders above 12 are refused. besselLowpassPowerRatio accepts 1 to 20 but its DC power is off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (it should be exactly 1; double-precision Aberth roots), beyond the 1e-10 tolerance; reported as a finding against that existing row, not fixed here.",
+        "Orders 1 to 20, as for besselLowpassPowerRatio (the earlier cap of 12 is lifted: every order meets the tolerance after the root polishing there).",
         "The gsignal example prints no numerical response (executable commands only); the expected values are the independent evaluation of its polynomial, and the edges 1 and 2 are not half-power points. Magnitude only.",
         "Exact centre returns 0."
       ],
@@ -22369,7 +22391,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1",
       "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5; f from 0.2 f0 to 3 f0",
       "limitations": [
-        "Butterworth only; finite-Q LC and the remaining filter-family band-stop transforms stay Missing (FILT-BUTTER-01-MISSING-7, -8)."
+        "Butterworth only. The other families' band-pass and band-stop magnitudes are chebyshevBandpassPowerRatio and the *BandstopPowerRatio rows; their band-stop phase and group delay are not provided. Finite-Q LC is lossyLcPowerTransmission; frequency-dependent loss and predistortion stay Missing (FILT-BUTTER-01-MISSING-8)."
       ],
       "defects": []
     },
@@ -22498,7 +22520,7 @@
       "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22556,7 +22578,7 @@
       "mathematicalDomain": "any real frequency, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22614,7 +22636,7 @@
       "mathematicalDomain": "any real frequency, corner > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22672,7 +22694,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22730,7 +22752,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22788,7 +22810,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -22846,7 +22868,7 @@
       "mathematicalDomain": "integer order >= 1, ripple > 0 dB, downDb >= ripple",
       "testedDomain": "orders 3, 5, 7, 9; ripple 0.01 to 3 dB; down 1 dB and 3.0103 dB",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel and elliptic have their own rows (the ...LowpassPowerRatio, ...LowpassPhaseRad and ...LowpassGroupDelayS rows and the band-stop rows chebyshevIIBandstopPowerRatio, besselBandstopPowerRatio, ellipticBandstopPowerRatio); the band-stop LC ladder is lowpassToBandstopLc and finite-Q LC is lossyLcPowerTransmission."
       ],
       "defects": []
     },
@@ -32257,6 +32279,28 @@
           "describe": [
             "Chebyshev type II (batch PF1)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev2-extreme-ratio.test.ts",
+          "testName": "is 1 (not NaN) far below the edge, from the reported 1e-150 down to 1e-300 and 0, for orders 1 to 30",
+          "class": "analytical",
+          "origin": "limit: |H|^2 tends to 1 at DC; eps^2 T^2 / (1 + eps^2 T^2) = 1 / (1 + (10^(Rs/10) - 1) / T^2)",
+          "independent": true,
+          "describe": [
+            "Chebyshev II low-pass: stable form at extreme frequency ratios"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/chebyshev2-extreme-ratio.test.ts",
+          "testName": "still matches the closed form eps^2 T^2 / (1 + eps^2 T^2) where that form is finite (order 5, 40 dB)",
+          "class": "analytical",
+          "origin": "restated closed form of the definition",
+          "independent": true,
+          "describe": [
+            "Chebyshev II low-pass: stable form at extreme frequency ratios"
+          ]
         }
       ],
       "tolerance": {
@@ -32269,9 +32313,10 @@
         "FILT-BUTTER-01"
       ],
       "mathematicalDomain": "frequency >= 0, integer order >= 1, stop-band attenuation > 0 dB",
-      "testedDomain": "orders 1 to 8; Rs 20, 40, 60 dB; w 0 to 5 of the edge",
+      "testedDomain": "orders 1 to 8; Rs 20, 40, 60 dB; w 0 to 5 of the edge; stop-band edge ratios 5e-324 to 1e300, orders 1 to 30 (no NaN)",
       "limitations": [
-        "Lossless prototype with all poles in the left half plane. ADI Eq. 8-45 prints the lobe magnitude as eps^2/(1-eps), which does not match the defining |H|^2 and was not used. Stop-band edge, not the 3 dB point, is the frequency reference."
+        "Lossless prototype with all poles in the left half plane. ADI Eq. 8-45 prints the lobe magnitude as eps^2/(1-eps), which does not match the defining |H|^2 and was not used. Stop-band edge, not the 3 dB point, is the frequency reference.",
+        "Evaluated as 1 / (1 + (10^(Rs/10) - 1) / T_n^2), finite for every ratio: the form eps^2 T^2 / (1 + eps^2 T^2) returned NaN once T_n overflowed (ratio below about 1e-155 at order 1, 1e-77 at order 2, 1e-31 at order 5)."
       ],
       "defects": []
     },
@@ -32508,11 +32553,44 @@
           "describe": [
             "Bessel (batch PF1)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "power, phase and group delay match at every order and normalisation",
+          "class": "analytical",
+          "origin": "validation/reference/bessel-mpmath.py: 60-digit mpmath evaluation of the reverse Bessel polynomial theta_n(j f w) (no roots), orders 1 to 20, delay, phase and magnitude normalisations; power a0^2/|theta|^2, phase as cos and sin of -arg theta, delay f Re(theta'/theta)",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "has no NaN or overflow at tiny, zero and huge frequency ratios at the order boundaries",
+          "class": "analytical",
+          "origin": "contract: closed-form limits (1 at DC, 0 far above the corner), orders 1, 12, 13, 20",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "DC power is 1 within 1e-13 at every order (was 3e-11 at 13, 2e-9 at 15, 2e-7 at 20) and the corner is -3 dB for magnitude",
+          "class": "analytical",
+          "origin": "closed form: H(0) = 1 exactly; magnitude normalisation is -3 dB at the corner by definition",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
         }
       ],
       "tolerance": {
         "value": "rel 1e-10 on |T|^2; hand checks rel 1e-12",
-        "justification": "pole roots found iteratively; SciPy uses a different root finder"
+        "justification": "pole roots polished in double-double; observed error below 3e-14 against the 60-digit reference at every order 1 to 20; SciPy uses a different root finder"
       },
       "gaps": [],
       "deps": [],
@@ -32520,9 +32598,9 @@
         "FILT-BUTTER-01"
       ],
       "mathematicalDomain": "frequency >= 0, order 1 to 20, normalisation delay, phase or magnitude",
-      "testedDomain": "orders 1 to 12 (SciPy), 1 to 8 (hand and delay); w 0 to 8",
+      "testedDomain": "orders 1 to 20, all three normalisations, w 0 to 20 against the 60-digit reference (observed worst error 3e-14 power, 1.3e-14 phase, 1e-15 delay); orders 1 to 12 against SciPy; DC within 1e-13; corner ratios 1e-300 and 1e300",
       "limitations": [
-        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude). Orders 1 to 20: the poles are the roots of the reverse Bessel polynomial, which are ill-conditioned, so they are polished by Newton steps with the residual in double-double arithmetic (plain double Aberth iteration left DC power off by up to 2e-7 at order 20, and the magnitude normalisation up to 6e-6 in power). Maximal-flatness test is a 15 % scaling check, not a numeric match."
       ],
       "defects": []
     },
@@ -32557,6 +32635,28 @@
           "describe": [
             "Bessel (batch PF1)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "power, phase and group delay match at every order and normalisation",
+          "class": "analytical",
+          "origin": "validation/reference/bessel-mpmath.py: 60-digit mpmath evaluation of the reverse Bessel polynomial theta_n(j f w) (no roots), orders 1 to 20, delay, phase and magnitude normalisations; power a0^2/|theta|^2, phase as cos and sin of -arg theta, delay f Re(theta'/theta)",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "has no NaN or overflow at tiny, zero and huge frequency ratios at the order boundaries",
+          "class": "analytical",
+          "origin": "contract: closed-form limits (1 at DC, 0 far above the corner), orders 1, 12, 13, 20",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
         }
       ],
       "tolerance": {
@@ -32569,9 +32669,9 @@
         "FILT-BUTTER-01"
       ],
       "mathematicalDomain": "frequency >= 0, order 1 to 20",
-      "testedDomain": "orders 1 to 12; w 0 to 8",
+      "testedDomain": "orders 1 to 20, all three normalisations, w 0 to 20 against the 60-digit reference (observed worst error 3e-14 power, 1.3e-14 phase, 1e-15 delay); orders 1 to 12 against SciPy; DC within 1e-13; corner ratios 1e-300 and 1e300",
       "limitations": [
-        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude). Orders 1 to 20: the poles are the roots of the reverse Bessel polynomial, which are ill-conditioned, so they are polished by Newton steps with the residual in double-double arithmetic (plain double Aberth iteration left DC power off by up to 2e-7 at order 20, and the magnitude normalisation up to 6e-6 in power). Maximal-flatness test is a 15 % scaling check, not a numeric match."
       ],
       "defects": []
     },
@@ -32639,6 +32739,28 @@
           "describe": [
             "Bessel (batch PF1)"
           ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "power, phase and group delay match at every order and normalisation",
+          "class": "analytical",
+          "origin": "validation/reference/bessel-mpmath.py: 60-digit mpmath evaluation of the reverse Bessel polynomial theta_n(j f w) (no roots), orders 1 to 20, delay, phase and magnitude normalisations; power a0^2/|theta|^2, phase as cos and sin of -arg theta, delay f Re(theta'/theta)",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/bessel-numerics.test.ts",
+          "testName": "has no NaN or overflow at tiny, zero and huge frequency ratios at the order boundaries",
+          "class": "analytical",
+          "origin": "contract: closed-form limits (1 at DC, 0 far above the corner), orders 1, 12, 13, 20",
+          "independent": true,
+          "describe": [
+            "Bessel low-pass, orders 1 to 20, all normalisations, against the 60-digit reference"
+          ]
         }
       ],
       "tolerance": {
@@ -32651,9 +32773,9 @@
         "FILT-BUTTER-01"
       ],
       "mathematicalDomain": "frequency >= 0, order 1 to 20",
-      "testedDomain": "orders 1 to 12; w 0 to 8",
+      "testedDomain": "orders 1 to 20, all three normalisations, w 0 to 20 against the 60-digit reference (observed worst error 3e-14 power, 1.3e-14 phase, 1e-15 delay); orders 1 to 12 against SciPy; DC within 1e-13; corner ratios 1e-300 and 1e300",
       "limitations": [
-        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude); order limited to 1 to 20 because root finding is by Aberth iteration. Maximal-flatness test is a 15 % scaling check, not a numeric match."
+        "Lossless prototype. Normalisation is a caller choice (delay, phase or magnitude). Orders 1 to 20: the poles are the roots of the reverse Bessel polynomial, which are ill-conditioned, so they are polished by Newton steps with the residual in double-double arithmetic (plain double Aberth iteration left DC power off by up to 2e-7 at order 20, and the magnitude normalisation up to 6e-6 in power). Maximal-flatness test is a 15 % scaling check, not a numeric match."
       ],
       "defects": []
     },
