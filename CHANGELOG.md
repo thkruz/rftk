@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed: elliptic accuracy near unit modulus, elliptic stop-band overflow, extreme-scale filter inputs
+
+- `ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`, `ellipticBandstopPowerRatio`: the degree-equation modulus was taken from a nome series truncated at 7 terms, which does not converge when the modulus is near 1 (order 13, Rp 1 dB, Rs 3 dB gave m = 0.9999999994 instead of 0.99999999999985 and an edge power of 0.7203 instead of 0.7943). The modulus now comes from the complementary nome, 1 - m is kept exactly, and zero and pole distances to the pass-band edge are carried in a cancellation-free form. Checked against a 60-digit mpmath solution on orders 1 to 30 and 61 ripple and rejection pairs (edge, nearby frequencies, phase, delay): at most 5e-11 relative error. Designs whose transition band is below the binary64 unit roundoff (1 - m not above 2^-52, for example order 30, Rp 2 dB, Rs 3 dB) now throw `RftkDomainError`. Values at ordinary orders 1 to 10 change by up to the old error (largest 0.15 relative at the edge, for narrow transition bands).
+- `ellipticLowpassPowerRatio` no longer returns NaN far into the stop band (order 30, Rp 1 dB, Rs 60 dB at 1 MHz now gives 9.9999999996739e-7); above a normalised frequency of 2 the reciprocal form is used.
+- Band-stop, band-pass edge, notch and band-pass group delay formulas are evaluated on frequencies divided by a common power of two, so they hold at every representable scale (`bandpassEdges`, `notchPowerRatio`, `finiteDepthNotchPowerRatio`, the band-stop power ratios, `butterworthBandpassGroupDelayS`, `chebyshevBandpassGroupDelayS`). Results at ordinary scales are unchanged.
+- The ladder prototype, Butterworth band-stop LC, Butterworth and Chebyshev band-pass delay and Chebyshev II orders are limited to 1 000 000 and must be safe integers; larger orders throw `RftkDomainError` instead of stalling.
+
 ### Fixed: log-domain sums and formulas no longer overflow
 
 - `combinePhaseNoiseDbcHz`, `combineSnrDb`, `combineCarrierToNoiseDb`, `signalPlusNoiseReadingDbm` and `signalPowerFromReadingDbm` reference their sums to the largest level (new internal `core/log-sum`), so a single level of -4000 dBc/Hz or 4000 dB returns itself (it returned -Infinity or Infinity) and two -4000 dBm powers sum to -3996.9897 dBm. `freeSpacePathLossDb` sums logarithms (1e155 m at 1e155 Hz gives 6052.4478 dB, was Infinity) and `ruzeLossDb` uses 10 x^2 log10(e) directly (100 GHz, 0.01 m rms gives 7630.6693 dB, was Infinity).
