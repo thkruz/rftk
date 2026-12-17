@@ -67,6 +67,7 @@ export * from './propagation/gas';
 export * from './propagation/gas-negative-elevation';
 export * from './propagation/gas-statistical';
 export * from './propagation/hf-skywave';
+export * from './propagation/hf-skywave-field-strength';
 export * from './propagation/hf-skywave-higher';
 export * from './propagation/itu-maps';
 export * from './propagation/itu-maps-p2145';
