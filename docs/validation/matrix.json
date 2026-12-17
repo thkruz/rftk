@@ -14871,15 +14871,298 @@
       "defects": []
     },
     {
-      "id": "FILT-BUTTER-01-MISSING-6",
-      "kind": "missing",
+      "id": "lowpassToBandstopLc",
+      "kind": "export",
+      "export": "lowpassToBandstopLc",
+      "module": "src/filters/lc-bandstop.ts",
       "area": "filters",
-      "quantity": "Exact band-stop transform of the analog low-pass families (Chebyshev II, Bessel and elliptic band-pass are also not implemented)",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Band-stop LC ladder branches from a low-pass prototype (parallel LC for a series inductor, series LC for a shunt capacitor, impedance scaled)",
+      "units": "H, F",
+      "source": {
+        "publication": "Shouri Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, 2022), section 8.4.1 Low-pass to band-stop, printed pp. 292-293, with Example 8.6, printed p. 294",
+        "revision": "November 2022, ISBN 978-81-959863-8-5",
+        "section": "section 8.4.1; Example 8.6",
+        "equation": "section 8.4.1 mapping Omega = BW w / (w^2 - w0^2) and recipe steps 1 to 3 (the section prints them unnumbered)",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "reproduces the eight element values of Example 8.6 (printed p. 294) within half a printed digit from full-precision prototype values",
+          "class": "analytical",
+          "origin": "Chatterjee Example 8.6, printed p. 294, eight schematic values, with full-precision prototype values",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "matches the 40-digit mpmath prototype values and element values in every case, both first-element orders, orders 1 to 6",
+          "class": "analytical",
+          "origin": "validation/reference/lc-bandstop.py: 40-digit mpmath, written from the section 8.4.1 recipe",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "a first-order band-stop (Example 8.5 topology) is one parallel LC of 1 / (L BW) and BW L / w0^2 scaled by Z0",
+          "class": "analytical",
+          "origin": "Chatterjee Example 8.5, printed p. 293: 707 nH and 1.59 F",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "rejects invalid inputs by throwing",
+          "class": "analytical",
+          "origin": "input domain",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit mpmath script; half of the last printed digit against the eight Example 8.6 values",
+        "justification": "the element values are a few double operations (one sine) from the inputs, good to a few 1e-16; the printed values carry at most half a digit of rounding, which all eight meet (the script also shows each equals the exact value rounded to its printed digits)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "prototype elements > 0, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0, any length >= 1",
+      "testedDomain": "Butterworth n = 1 to 6, Z0 50 to 300 ohm, 10 MHz to 1.5 GHz, B/f0 from 0.005 to 0.8, both first elements; Example 8.6",
+      "limitations": [
+        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+      ],
+      "defects": [],
+      "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
+    },
+    {
+      "id": "butterworthBandstopLc",
+      "kind": "export",
+      "export": "butterworthBandstopLc",
+      "module": "src/filters/lc-bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Band-stop LC ladder of a Butterworth low-pass prototype of a given order",
+      "units": "H, F",
+      "source": {
+        "publication": "Shouri Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, 2022), section 8.4.1 Low-pass to band-stop, printed pp. 292-293, with Example 8.6, printed p. 294",
+        "revision": "November 2022, ISBN 978-81-959863-8-5",
+        "section": "section 8.4.1; Example 8.6",
+        "equation": "section 8.4.1 mapping Omega = BW w / (w^2 - w0^2) and recipe steps 1 to 3 (the section prints them unnumbered)",
+        "sourceClass": "published-equation",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "reproduces the eight element values of Example 8.6 (printed p. 294) within half a printed digit from full-precision prototype values",
+          "class": "analytical",
+          "origin": "Chatterjee Example 8.6, printed p. 294",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "the independent script finds every printed Example 8.6 value equal to the exact value rounded to its printed digits (no print errors)",
+          "class": "analytical",
+          "origin": "validation/reference/lc-bandstop.py: 40-digit mpmath, written from the section 8.4.1 recipe; each printed value against standard rounding of the exact value",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "matches the 40-digit mpmath prototype values and element values in every case, both first-element orders, orders 1 to 6",
+          "class": "analytical",
+          "origin": "validation/reference/lc-bandstop.py: 40-digit mpmath, written from the section 8.4.1 recipe",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit mpmath script; half of the last printed digit against the eight Example 8.6 values",
+        "justification": "the element values are a few double operations (one sine) from the inputs, good to a few 1e-16; the printed values carry at most half a digit of rounding, which all eight meet (the script also shows each equals the exact value rounded to its printed digits)"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "integer order >= 1, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0",
+      "testedDomain": "orders 1 to 6; Example 8.6 (order 4, 50 ohm, 900 MHz, 5 MHz)",
+      "limitations": [
+        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+      ],
+      "defects": [],
+      "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
+    },
+    {
+      "id": "butterworthPrototypeElements",
+      "kind": "export",
+      "export": "butterworthPrototypeElements",
+      "module": "src/filters/lc-bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Butterworth low-pass prototype element values g_k for equal 1 ohm terminations, 1 rad/s",
       "units": null,
       "source": {
-        "publication": "Microwave Transmission Line Circuits (Artech House, 2012), Example 5.7, p. 148",
+        "publication": "Shouri Chatterjee, Electrical Circuit Analysis and Network Theory (AICTE, 2022), section 8.1.1 Low pass filters, printed pp. 283-284",
+        "revision": "November 2022, ISBN 978-81-959863-8-5",
+        "section": "section 8.1.1 (Butterworth component values 2 cos of angles stepped by pi / n)",
+        "equation": null,
+        "sourceException": "The section gives the rule in words with the 5th and 6th order values; g_k = 2 sin((2k - 1) pi / (2 n)) is the same set re-indexed from the source end.",
+        "sourceClass": "published-definition",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "butterworthPrototypeElements reproduces the 5th and 6th order values printed in section 8.1.1 (pp. 283-284) within half a printed digit",
+          "class": "analytical",
+          "origin": "Chatterjee section 8.1.1 printed 5th and 6th order values",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "matches the 40-digit mpmath prototype values and element values in every case, both first-element orders, orders 1 to 6",
+          "class": "analytical",
+          "origin": "validation/reference/lc-bandstop.py: 40-digit mpmath, written from the section 8.4.1 recipe",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "rejects invalid inputs by throwing",
+          "class": "analytical",
+          "origin": "input domain",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit mpmath values; half of the last printed digit against the section 8.1.1 values",
+        "justification": "one sine per element, good to a few 1e-16"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "integer order >= 1",
+      "testedDomain": "orders 1 to 6",
+      "limitations": [
+        "Equal terminations, Butterworth only. Series elements are inductors in henry, shunt elements capacitors in farad (normalised)."
+      ],
+      "defects": []
+    },
+    {
+      "id": "bandstopLcPowerTransmission",
+      "kind": "export",
+      "export": "bandstopLcPowerTransmission",
+      "module": "src/filters/lc-bandstop.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Power transmission |S21|^2 of a band-stop LC ladder between equal terminations (ABCD chain)",
+      "units": "ratio",
+      "source": {
+        "publication": "Two-port ABCD cascade of the section 8.4.1 band-stop ladder (derived); mapped Butterworth magnitude 1 / (1 + Omega^2n) from Chatterjee section 8.4.1",
+        "revision": "November 2022 (Chatterjee); ABCD relation derived in the repository",
+        "section": "derivation bandstop-lc-response",
+        "equation": null,
+        "sourceException": "The ladder is the printed one; the S21 relation of an ABCD matrix between equal real terminations is standard and is derived in the repo. Chatterjee prints only the schematic and a plot, no response values.",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#bandstop-lc-response",
+        "refId": "aicte-chatterjee-2022"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "the ABCD response equals the independent 40-digit ladder response at the band edges, in band, in the stop band and at the extremes",
+          "class": "analytical",
+          "origin": "validation/reference/lc-bandstop.py: 40-digit mpmath, written from the section 8.4.1 recipe (independent complex ABCD chain, not rftk)",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-bandstop.test.ts",
+          "testName": "is -3.0103 dB (power 1/2) at the two band edges, derived 1 / (1 + Omega^2n), and has a transmission zero at the centre",
+          "class": "analytical",
+          "origin": "derived exact edge power 1/2 from Omega = +/-1",
+          "independent": true,
+          "describe": [
+            "Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 (absolute 1e-10 for values below 1) against the 40-digit ABCD chain",
+        "justification": "a susceptance is the difference of two terms that cancel near resonance, losing up to about 1e-12 at the nearest tested detuning (1e-5 of the centre); eight cascaded matrices add a few 1e-16"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "mathematicalDomain": "frequencyHz > 0, impedanceOhm > 0, lossless ladder from lowpassToBandstopLc",
+      "testedDomain": "Example 8.6 and five further ladders, 10 frequencies each (band edges, in band, stop band, 1/100 and 50 times the centre, 1e-5 and 1e-4 from the centre)",
+      "limitations": [
+        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented.",
+        "Exact branch resonance returns 0 (open series branch or shorted shunt branch)."
+      ],
+      "defects": [],
+      "policyNotes": "Equal real terminations are a parameter (impedanceOhm); the 0 dB pass band assumes a matched source, unlike the -6 dB voltage ratio plotted in Example 8.6."
+    },
+    {
+      "id": "FILT-BUTTER-01-MISSING-9",
+      "kind": "missing",
+      "area": "filters",
+      "quantity": "Band-stop response-domain functions: Butterworth magnitude-only band-stop, and Chebyshev, Bessel and elliptic band-stop responses",
+      "units": null,
+      "source": {
+        "publication": "none selected yet",
         "revision": "",
-        "section": "Example 5.7",
+        "section": "",
         "equation": ""
       },
       "status": "Missing",
@@ -14889,19 +15172,17 @@
         "justification": "n/a"
       },
       "gaps": [
-        "Butterworth, Chebyshev type I, Chebyshev type II, Bessel and elliptic low-pass magnitude, phase and group delay are implemented. Band-pass and band-stop transforms exist for Butterworth and Chebyshev I only (band-stop approximate).",
-        "Blocked, source missing (owner decision 2026-12-16): the numerical test is to come from Example 5.7, p. 148 of Microwave Transmission Line Circuits (Artech House, 2012). That book is not in the local source library, so no expected values exist yet and nothing was implemented or substituted."
+        "Done: Butterworth LC band-stop element transform and its LC power transmission (aicte-chatterjee-2022 Example 8.6), Verified 2026-12-16.",
+        "Not done: magnitude-only band-stop response functions for Butterworth, Chebyshev, Bessel and elliptic, matching the existing low-pass and band-pass response API."
       ],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Exact band-stop transformation, validated against the printed example once the source is supplied",
+      "proposal": "filters: band-stop responses by the standard low-pass to band-stop frequency mapping; needs a published worked example per family",
       "mathematicalDomain": "n/a",
       "testedDomain": "",
-      "limitations": [
-        "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
-      ],
+      "limitations": [],
       "defects": []
     },
     {
@@ -21417,7 +21698,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1",
       "testedDomain": "orders 1 to 6; B/f0 from 0.05 to 1.5; f from 0.2 f0 to 3 f0",
       "limitations": [
-        "Butterworth only; band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6, -7, -8)."
+        "Butterworth only; finite-Q LC and the remaining filter-family band-stop transforms stay Missing (FILT-BUTTER-01-MISSING-7, -8)."
       ],
       "defects": []
     },
@@ -21546,7 +21827,7 @@
       "mathematicalDomain": "w >= 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Steer Table 2.5.1 entries (3 dB column, 0.1 dB ripple n = 5, and 0.2 dB ripple n = 3) are suspected print rounding errors (0.7 and 0.6 unit off the exact root); the test lists them as the only exceptions (owner-approved 2026-12-16). Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21604,7 +21885,7 @@
       "mathematicalDomain": "any real frequency, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21662,7 +21943,7 @@
       "mathematicalDomain": "any real frequency, corner > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 7; ripple 0.01 to 3 dB; w 0 to 2.5",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21720,7 +22001,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21778,7 +22059,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21836,7 +22117,7 @@
       "mathematicalDomain": "f > 0, f0 > 0, B > 0, integer order >= 1, ripple > 0 dB",
       "testedDomain": "orders 1 to 6; ripple 0.1 to 3 dB; B/f0 0.1 to 1.5; f 0.4 f0 to 2 f0",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
@@ -21894,7 +22175,7 @@
       "mathematicalDomain": "integer order >= 1, ripple > 0 dB, downDb >= ripple",
       "testedDomain": "orders 3, 5, 7, 9; ripple 0.01 to 3 dB; down 1 dB and 3.0103 dB",
       "limitations": [
-        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, band-stop and finite-Q LC remain Missing (FILT-BUTTER-01-MISSING-6)."
+        "Lossless prototype; poles taken in the left half plane (eq. 2.5.8 prints the real part with the opposite sign). Chebyshev II, Bessel, elliptic, and finite-Q LC remain Missing; the band-stop LC ladder is lowpassToBandstopLc (FILT-BUTTER-01-MISSING-7 for finite Q)."
       ],
       "defects": []
     },
