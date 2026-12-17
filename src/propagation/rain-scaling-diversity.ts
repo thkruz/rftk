@@ -221,7 +221,9 @@ export interface ConditionalRainDistributionP618 {
  * Conditional log-normal distribution of the rain attenuation at f2 given A1 = a1, P.618-14 section 2.2.1.3.1
  * equations 19 to 21: xi = 0.19 (f2/f1 - 1)^0.57, mu2|1 = (sigma2/sigma1) sqrt(1 - xi^2) ln a1 +
  * (mu2 - sigma2 mu1/sigma1 sqrt(1 - xi^2)), sigma2|1 = sigma2 xi. The printed correlation law is used for f2 > f1
- * (the equation has a real value only for f2 >= f1).
+ * (the equation has a real value only for f2 >= f1). Equation 19 gives xi > 1 above a frequency ratio of
+ * 1 + (1 / 0.19)^(1 / 0.57) = 19.42233, where sqrt(1 - xi^2) is undefined; that throws RftkDomainError. At f2 = f1, xi = 0 and
+ * the conditional distribution is a point mass at exp(mu2|1).
  */
 export function conditionalRainDistributionP618(input: ConditionalRainScalingP618Input): ConditionalRainDistributionP618 {
   const { fit1, fit2, frequency1GHz: f1, frequency2GHz: f2, attenuation1Db: a1 } = input;
@@ -238,6 +240,11 @@ export function conditionalRainDistributionP618(input: ConditionalRainScalingP61
   requirePositive('fit2.sigma', fit2.sigma, '');
   if (f2 < f1) throw new RftkDomainError(`frequency2GHz = ${f2} must be >= frequency1GHz = ${f1} (equation 19 needs f2 >= f1)`);
   const xi = 0.19 * (f2 / f1 - 1) ** 0.57;
+  if (!(xi <= 1)) {
+    throw new RftkDomainError(
+      `frequency ratio ${f2 / f1} gives the correlation xi = ${xi} > 1 in equation 19; sqrt(1 - xi^2) is undefined above a ratio of 1 + (1 / 0.19)^(1 / 0.57) = 19.42233`,
+    );
+  }
   const root = Math.sqrt(1 - xi * xi);
   const muGiven1 = (fit2.sigma / fit1.sigma) * root * Math.log(a1) + (fit2.mu - ((fit2.sigma * fit1.mu) / fit1.sigma) * root);
   return { xi, muGiven1, sigmaGiven1: fit2.sigma * xi };
@@ -247,12 +254,16 @@ export function conditionalRainDistributionP618(input: ConditionalRainScalingP61
 export function conditionalRainExceedanceP618(input: ConditionalRainScalingP618Input & { attenuation2Db: number }): number {
   requirePositive('attenuation2Db', input.attenuation2Db, 'dB');
   const d = conditionalRainDistributionP618(input);
+  // xi = 0 (equal frequencies): sigma2|1 = 0 and ln A2 equals mu2|1 with certainty, a point mass. P(A2 > a2) is 1
+  // below the atom and 0 at or above it, so no division by sigma2|1 is made.
+  if (d.sigmaGiven1 === 0) return Math.log(input.attenuation2Db) < d.muGiven1 ? 1 : 0;
   return qFunction((Math.log(input.attenuation2Db) - d.muGiven1) / d.sigmaGiven1);
 }
 
 /** Attenuation a2 at frequency 2 exceeded with conditional probability P (a fraction in (0, 1)), equation 23. */
 export function conditionalRainAttenuationP618(input: ConditionalRainScalingP618Input & { probability: number }): number {
   const d = conditionalRainDistributionP618(input);
+  // inverseQFunction also refuses a probability outside (0, 1) for the point mass at xi = 0, where every quantile is the atom.
   return Math.exp(d.sigmaGiven1 * inverseQFunction(input.probability) + d.muGiven1);
 }
 

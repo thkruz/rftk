@@ -270,6 +270,43 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
     expect(() => conditionalRainDistributionP618({ ...ok, attenuation1Db: 0 })).toThrow(RftkDomainError);
     expect(() => conditionalRainAttenuationP618({ ...ok, probability: 1 })).toThrow(RftkDomainError);
   });
+  describe('conditional rain distribution domain (audit item 6)', () => {
+    const fit = { mu: 0, sigma: 1 };
+    const at = (f2: number, extra: Record<string, number> = {}) => ({
+      fit1: fit,
+      fit2: fit,
+      frequency1GHz: 1,
+      frequency2GHz: f2,
+      attenuation1Db: 1,
+      ...extra,
+    });
+    it('rejects a correlation above one (frequency ratio above 1 + (1/0.19)^(1/0.57) = 19.42233009155)', () => {
+      expect(() => conditionalRainDistributionP618(at(20))).toThrow(RftkDomainError);
+      expect(() => conditionalRainExceedanceP618(at(20, { attenuation2Db: 1 }))).toThrow(RftkDomainError);
+      expect(() => conditionalRainAttenuationP618(at(20, { probability: 0.5 }))).toThrow(RftkDomainError);
+      // xi = 0.99930891092 at ratio 19.4 (mpmath): accepted
+      expect(Math.abs(conditionalRainDistributionP618(at(19.4)).xi - 0.9993089109210018)).toBeLessThan(1e-14);
+    });
+    it('treats equal frequencies as a point mass at exp(mu2|1): exceedance 1 below, 0 at and above, attenuation at the atom', () => {
+      // fit1 = fit2 (mu 0, sigma 1), a1 = 1: ln A2 = 0 exactly, so the atom is at A2 = 1 dB (hand derivation of equation 20)
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 0.5 }))).toBe(1);
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 1 }))).toBe(0);
+      expect(conditionalRainExceedanceP618(at(1, { attenuation2Db: 2 }))).toBe(0);
+      for (const p of [0.01, 0.5, 0.99]) expect(conditionalRainAttenuationP618(at(1, { probability: p }))).toBe(1);
+      expect(() => conditionalRainAttenuationP618(at(1, { probability: 1 }))).toThrow(RftkDomainError);
+      // distinct fits: mu2|1 = (1.2/0.5) ln(e^0.2) + 0.9 - 1.2 * 0.4 / 0.5 = 0.42 by hand
+      const d = {
+        fit1: { mu: 0.4, sigma: 0.5 },
+        fit2: { mu: 0.9, sigma: 1.2 },
+        frequency1GHz: 7,
+        frequency2GHz: 7,
+        attenuation1Db: Math.exp(0.2),
+      };
+      expect(conditionalRainExceedanceP618({ ...d, attenuation2Db: Math.exp(0.41) })).toBe(1);
+      expect(conditionalRainExceedanceP618({ ...d, attenuation2Db: Math.exp(0.43) })).toBe(0);
+      expect(Math.abs(Math.log(conditionalRainAttenuationP618({ ...d, probability: 0.3 })) - 0.42)).toBeLessThan(1e-15);
+    });
+  });
 });
 
 describe('ITU-R P.618-14 site diversity (section 2.2.4)', () => {
