@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
  "version": "0.0.0-development",
- "revision": "90d5c4e",
- "generated": "2026-12-17T05:19:50.351Z",
+ "revision": "4a4eb55",
+ "generated": "2026-12-17T05:34:17.937Z",
  "node": "v24.22.1",
  "totalCases": 11765,
  "problems": [],
@@ -6554,14 +6554,14 @@
    "distinctInputs": 1,
    "passed": 1,
    "failed": 0,
-   "maxAbsError": 1.7763568394002505e-15,
-   "maxRelError": 1.2865914286781812e-16,
-   "meanSignedError": 1.7763568394002505e-15,
+   "maxAbsError": 0,
+   "maxRelError": 0,
+   "meanSignedError": 0,
    "worstCase": "LINK-COMBINE-01",
    "errorPercentiles": {
-    "p50": 1.7763568394002505e-15,
-    "p95": 1.7763568394002505e-15,
-    "max": 1.7763568394002505e-15
+    "p50": 0,
+    "p95": 0,
+    "max": 0
    },
    "domain": {}
   },
