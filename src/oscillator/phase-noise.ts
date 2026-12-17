@@ -7,6 +7,7 @@
  * limit of the band that matters (typically half the symbol rate). The profile, loop bandwidth and limits are
  * the caller's; rftk carries no class values.
  */
+import { powerSumDb } from '../core/log-sum';
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
 
 export interface PhaseNoiseJitterParams {
@@ -49,10 +50,6 @@ export function phaseNoiseSnrLimitDb(p: PhaseNoiseJitterParams): number {
 /** Power sum of independent phase-noise levels, dBc/Hz: 10 log10(sum 10^(Li/10)). Needs at least one level. */
 export function combinePhaseNoiseDbcHz(levelsDbcHz: readonly number[]): number {
   if (levelsDbcHz.length === 0) throw new RftkDomainError('at least one phase-noise level is required');
-  let sum = 0;
-  for (const l of levelsDbcHz) {
-    requireFinite('levelsDbcHz[]', l);
-    sum += 10 ** (l / 10);
-  }
-  return 10 * Math.log10(sum);
+  for (const l of levelsDbcHz) requireFinite('levelsDbcHz[]', l);
+  return powerSumDb(levelsDbcHz); // extremum-referenced: no overflow or underflow of 10^(L/10)
 }
