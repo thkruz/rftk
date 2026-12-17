@@ -418,7 +418,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 2, trace averaging, p. 43: A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number
   - chapter 5, preamplifiers, pp. 78 to 79: limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `im3ProductsDbm`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `gaussianRbwRaisedCosineReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
+- Rows: `carrierToIm3FromOip3Db`, `im3ProductsDbm`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `gaussianRbwRaisedCosineReadingDbm`, `gaussianRbwRaisedCosineTraceDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 

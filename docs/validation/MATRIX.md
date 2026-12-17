@@ -16,15 +16,15 @@ A defect with `inDomain` true blocks Verified.
 | antenna | 56 | 0 | 0 | 0 | 0 | 3 | 59 |
 | core | 28 | 0 | 0 | 0 | 4 | 0 | 32 |
 | filters | 50 | 0 | 0 | 1 | 0 | 0 | 51 |
-| instruments | 26 | 1 | 0 | 0 | 0 | 0 | 27 |
+| instruments | 27 | 1 | 0 | 0 | 0 | 0 | 28 |
 | link | 75 | 3 | 0 | 1 | 0 | 1 | 80 |
 | mixers | 12 | 0 | 0 | 0 | 0 | 1 | 13 |
 | modem | 85 | 0 | 0 | 0 | 0 | 3 | 88 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 172 | 14 | 0 | 0 | 0 | 5 | 191 |
-| **All** | 539 | 18 | 0 | 2 | 4 | 13 | 576 |
+| **All** | 540 | 18 | 0 | 2 | 4 | 13 | 577 |
 
-561 rows cover exports of `src/index.ts`; 15 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+562 rows cover exports of `src/index.ts`; 15 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -256,6 +256,7 @@ definition. A row without the property has not been assessed. Setting it changes
 | `GAUSSIAN_RBW_ENBW_FACTOR` | ENBW/RBW of a Gaussian RBW filter with -3 dB width RBW: sqrt(pi/(4 ln 2)) = 1.0… |  | Verified | Keysight Application Note 150, Spectrum Analysis Basics (5952-0292), Feb 2026 print, Chapter 5 Sensitivity and Noise, p. 84 (nois… [keysight-an150] | 1 named (0 / 1 / 0) | constant (ideal Gaussian filter) | one value, compared with numerical integration | 0 | exact to double precision |
 | `gaussianRbwNoiseBandwidthHz` | ENBW of a Gaussian RBW filter = 1.0645 RBW, Hz | Hz | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), 5952-0292, Feb 11, 2026, Chapter 2 p. 19… [keysight-an150] | 1 named (1 / 0 / 0) | rbwHz > 0 for an ideal Gaussian filter whose -3 dB width is rbwHz. | RBW 3 kHz and 10 kHz against the mpmath integral; the factor lies inside the AN 150 range… | 0 | 1e-12 |
 | `gaussianRbwRaisedCosineReadingDbm` | Reading of a raised-cosine carrier through a Gaussian RBW at an offset | dBm | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), RBW defined at the 3 dB points; raised-c… [keysight-an150] | 7 named (0 / 6 / 1) | signalPowerDbm finite, symbolRateHz > 0, rollOff in [0, 1], rbwHz > 0, offset up to 1e7 s… | Roll-offs 0 to 1, RBW from 0.001 Rs to 4 Rs, offsets from 0 to 300 sigma outside the supp… | 0 | 1e-9 |
+| `gaussianRbwRaisedCosineTraceDbm` | Readings of a raised-cosine carrier through a Gaussian RBW at many offsets (a d… | dBm | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), RBW defined at the 3 dB points; raised-c… [keysight-an150] | 5 named (0 / 3 / 2) | signalPowerDbm finite, symbolRateHz > 0, rollOff in [0, 1], rbwHz > 0, offsets finite and… | Roll-offs 0 to 1, RBW from 1e-4 Rs to 4 Rs, offsets from 0 to 1e5 sigma beyond the edge o… | 0 | 1e-9 |
 | `gaussianRbwSignalReadingDbm` | Reading of a CW line or flat rectangular signal through a Gaussian RBW at an of… | dBm | Verified | Keysight Application Note 150, Spectrum Analysis Basics, 5952-0292 (Feb 11, 2026 print), 5952-0292, Feb 11, 2026, Chapter 2 p. 19… [keysight-an150] | 5 named (1 / 4 / 0) | signalPowerDbm finite, occupiedBandwidthHz >= 0 (0 is a CW line), rbwHz > 0, any finite o… | CW at offsets 0, 0.5 and 1 RBW; flat signals 0.5, 3 and 100 RBW wide centred; a 3 RBW sig… | 0 | 1e-9 |
 | `LOG_DETECTED_NOISE_BIAS_DB` | Mean of 10 log10 of an exponentially distributed power relative to its mean: -1… |  | Verified | Abramowitz and Stegun, Handbook of Mathematical Functions (1964); Keysight Application Note 150, A&S 1964; AN 150 Feb 2026 print,… [keysight-an150] | 1 named (1 / 0 / 0) | constant | one value | 0 | 1e-12 |
 | `LOG_DETECTED_NOISE_STD_DB` | Std of 10 log10 of an Exp(1) power: 10 log10(e) pi/sqrt(6) = 5.570 dB |  | Verified | NIST Digital Library of Mathematical Functions, online edition (DLMF), polygamma and zeta functions, DLMF online edition, read 20… [nist-dlmf] | 1 named (0 / 1 / 0) | Constant (standard deviation of 10 log10 of an exponential power). | The single value, against an independent quadrature and the closed form. | 0 | 1e-6 |
