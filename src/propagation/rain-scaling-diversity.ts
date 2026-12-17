@@ -20,17 +20,42 @@ const GL_W = [
   0.0622535239386479, 0.0271524594117541,
 ];
 
+function glPanel(f: (t: number) => number, lo: number, hi: number): number {
+  const mid = 0.5 * (lo + hi);
+  const half = 0.5 * (hi - lo);
+  let sum = 0;
+  for (let k = 0; k < GL_X.length; k++) {
+    const off = half * (GL_X[k] as number);
+    sum += half * (GL_W[k] as number) * (f(mid - off) + f(mid + off));
+  }
+  return sum;
+}
+
+/**
+ * Composite 16-point Gauss-Legendre rule on panels of at most maxPanelWidth, then each panel is bisected until its
+ * halves agree with it to 1e-15 of the whole-interval estimate (so a feature much narrower than a panel, as at a
+ * near-singular correlation, is resolved instead of being missed). The recursion depth is limited to 60 halvings.
+ */
 function integrate(f: (t: number) => number, lo: number, hi: number, maxPanelWidth: number): number {
   const panels = Math.max(1, Math.ceil(Math.abs(hi - lo) / maxPanelWidth));
   const w = (hi - lo) / panels;
-  let sum = 0;
+  const whole: number[] = [];
+  let scale = 0;
   for (let p = 0; p < panels; p++) {
-    const mid = lo + (p + 0.5) * w;
-    for (let k = 0; k < GL_X.length; k++) {
-      const off = 0.5 * w * (GL_X[k] as number);
-      sum += 0.5 * w * (GL_W[k] as number) * (f(mid - off) + f(mid + off));
-    }
+    const v = glPanel(f, lo + p * w, lo + (p + 1) * w);
+    whole.push(v);
+    scale += Math.abs(v);
   }
+  const tol = 1e-15 * scale;
+  const refine = (a: number, b: number, v: number, depth: number): number => {
+    const m = 0.5 * (a + b);
+    const left = glPanel(f, a, m);
+    const right = glPanel(f, m, b);
+    if (depth >= 60 || Math.abs(left + right - v) <= tol) return left + right;
+    return refine(a, m, left, depth + 1) + refine(m, b, right, depth + 1);
+  };
+  let sum = 0;
+  for (let p = 0; p < panels; p++) sum += refine(lo + p * w, lo + (p + 1) * w, whole[p] as number, 0);
   return sum;
 }
 
@@ -72,15 +97,24 @@ export function bivariateNormalUpperTail(h: number, k: number, rho: number): num
   requireFinite('k', k);
   requireFinite('rho', rho);
   if (!(Math.abs(rho) < 1)) throw new RftkDomainError(`rho = ${rho} must satisfy |rho| < 1`);
-  const integrand = (t: number): number => {
-    const c = Math.cos(t);
-    return Math.exp(-(h * h - 2 * h * k * Math.sin(t) + k * k) / (2 * c * c));
-  };
-  const upper = Math.asin(rho);
+  // The Plackett integrand exp(-(h^2 - 2hk sin t + k^2) / (2 cos^2 t)) is integrated in s = pi/2 - |t|, where cos t = sin s
+  // and 1 - sin|t| = 2 sin^2(s/2), so that the numerator is (h -+ k)^2 +- 4 h k sin^2(s/2) with no cancellation and the
+  // lower limit acos|rho| is exact however close |rho| is to 1 (the integrand then has a narrow peak that the adaptive
+  // rule resolves).
+  const absRho = Math.abs(rho);
+  const sLow = absRho > 0.5 ? 2 * Math.asin(Math.sqrt((1 - absRho) / 2)) : Math.acos(absRho);
+  const peak =
+    (d: number, b: number) =>
+    (s: number): number => {
+      const sn = Math.sin(s);
+      const half = Math.sin(0.5 * s);
+      return Math.exp(-(d * d + b * half * half) / (2 * sn * sn));
+    };
+  if (rho >= 0) return qFunction(h) * qFunction(k) + integrate(peak(h - k, 4 * h * k), sLow, Math.PI / 2, 0.05) / (2 * Math.PI);
   // For rho < 0 and h + k >= 0 the region is small and Q(h) Q(k) minus the integral would cancel; integrate up from
-  // rho = -1 instead, where the probability is 0 (the two half-planes do not overlap).
-  if (rho < 0 && h + k >= 0) return integrate(integrand, -Math.PI / 2, upper, 0.05) / (2 * Math.PI);
-  return qFunction(h) * qFunction(k) + integrate(integrand, 0, upper, 0.05) / (2 * Math.PI);
+  // rho = -1 instead, where the probability is 0 (the two half-planes do not overlap), i.e. over u = pi/2 + t in [0, acos|rho|].
+  if (h + k >= 0) return integrate(peak(h + k, -4 * h * k), 0, sLow, 0.05) / (2 * Math.PI);
+  return qFunction(h) * qFunction(k) - integrate(peak(h + k, -4 * h * k), sLow, Math.PI / 2, 0.05) / (2 * Math.PI);
 }
 
 /** Valid frequency range of the empirical scaling of section 2.2.1.3.2, GHz. */
@@ -187,7 +221,9 @@ export interface ConditionalRainDistributionP618 {
  * Conditional log-normal distribution of the rain attenuation at f2 given A1 = a1, P.618-14 section 2.2.1.3.1
  * equations 19 to 21: xi = 0.19 (f2/f1 - 1)^0.57, mu2|1 = (sigma2/sigma1) sqrt(1 - xi^2) ln a1 +
  * (mu2 - sigma2 mu1/sigma1 sqrt(1 - xi^2)), sigma2|1 = sigma2 xi. The printed correlation law is used for f2 > f1
- * (the equation has a real value only for f2 >= f1).
+ * (the equation has a real value only for f2 >= f1). Equation 19 gives xi > 1 above a frequency ratio of
+ * 1 + (1 / 0.19)^(1 / 0.57) = 19.42233, where sqrt(1 - xi^2) is undefined; that throws RftkDomainError. At f2 = f1, xi = 0 and
+ * the conditional distribution is a point mass at exp(mu2|1).
  */
 export function conditionalRainDistributionP618(input: ConditionalRainScalingP618Input): ConditionalRainDistributionP618 {
   const { fit1, fit2, frequency1GHz: f1, frequency2GHz: f2, attenuation1Db: a1 } = input;
@@ -204,6 +240,11 @@ export function conditionalRainDistributionP618(input: ConditionalRainScalingP61
   requirePositive('fit2.sigma', fit2.sigma, '');
   if (f2 < f1) throw new RftkDomainError(`frequency2GHz = ${f2} must be >= frequency1GHz = ${f1} (equation 19 needs f2 >= f1)`);
   const xi = 0.19 * (f2 / f1 - 1) ** 0.57;
+  if (!(xi <= 1)) {
+    throw new RftkDomainError(
+      `frequency ratio ${f2 / f1} gives the correlation xi = ${xi} > 1 in equation 19; sqrt(1 - xi^2) is undefined above a ratio of 1 + (1 / 0.19)^(1 / 0.57) = 19.42233`,
+    );
+  }
   const root = Math.sqrt(1 - xi * xi);
   const muGiven1 = (fit2.sigma / fit1.sigma) * root * Math.log(a1) + (fit2.mu - ((fit2.sigma * fit1.mu) / fit1.sigma) * root);
   return { xi, muGiven1, sigmaGiven1: fit2.sigma * xi };
@@ -213,12 +254,16 @@ export function conditionalRainDistributionP618(input: ConditionalRainScalingP61
 export function conditionalRainExceedanceP618(input: ConditionalRainScalingP618Input & { attenuation2Db: number }): number {
   requirePositive('attenuation2Db', input.attenuation2Db, 'dB');
   const d = conditionalRainDistributionP618(input);
+  // xi = 0 (equal frequencies): sigma2|1 = 0 and ln A2 equals mu2|1 with certainty, a point mass. P(A2 > a2) is 1
+  // below the atom and 0 at or above it, so no division by sigma2|1 is made.
+  if (d.sigmaGiven1 === 0) return Math.log(input.attenuation2Db) < d.muGiven1 ? 1 : 0;
   return qFunction((Math.log(input.attenuation2Db) - d.muGiven1) / d.sigmaGiven1);
 }
 
 /** Attenuation a2 at frequency 2 exceeded with conditional probability P (a fraction in (0, 1)), equation 23. */
 export function conditionalRainAttenuationP618(input: ConditionalRainScalingP618Input & { probability: number }): number {
   const d = conditionalRainDistributionP618(input);
+  // inverseQFunction also refuses a probability outside (0, 1) for the point mass at xi = 0, where every quantile is the atom.
   return Math.exp(d.sigmaGiven1 * inverseQFunction(input.probability) + d.muGiven1);
 }
 
