@@ -14946,7 +14946,7 @@
       "mathematicalDomain": "prototype elements > 0, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0, any length >= 1",
       "testedDomain": "Butterworth n = 1 to 6, Z0 50 to 300 ohm, 10 MHz to 1.5 GHz, B/f0 from 0.005 to 0.8, both first elements; Example 8.6",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
       ],
       "defects": [],
       "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
@@ -15016,7 +15016,7 @@
       "mathematicalDomain": "integer order >= 1, centreHz > 0, bandwidthHz > 0, impedanceOhm > 0",
       "testedDomain": "orders 1 to 6; Example 8.6 (order 4, 50 ohm, 900 MHz, 5 MHz)",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented."
       ],
       "defects": [],
       "policyNotes": "The printed equations fix the transform; first element (series by default, as in Example 8.6), the equal termination impedance, centre and bandwidth are parameters, not constants. The Butterworth prototype is the full-precision trigonometric value, not the rounded book table. Chatterjee's bandwidth BW is the edge separation, so centreHz is the geometric centre of the edges (the bandpassEdges convention)."
@@ -15147,7 +15147,7 @@
       "mathematicalDomain": "frequencyHz > 0, impedanceOhm > 0, lossless ladder from lowpassToBandstopLc",
       "testedDomain": "Example 8.6 and five further ladders, 10 frequencies each (band edges, in band, stop band, 1/100 and 50 times the centre, 1e-5 and 1e-4 from the centre)",
       "limitations": [
-        "Lossless LC elements and equal real terminations only; finite component Q is FILT-BUTTER-01-MISSING-7. The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented.",
+        "Lossless LC elements and equal real terminations only; finite component Q is lossyLcPowerTransmission (lc-finite-q.ts). The band-stop is an element transformation; the response-domain band-stop of other prototype families (Chebyshev, Bessel, elliptic) is not implemented.",
         "Exact branch resonance returns 0 (open series branch or shorted shunt branch)."
       ],
       "defects": [],
@@ -15186,39 +15186,316 @@
       "defects": []
     },
     {
-      "id": "FILT-BUTTER-01-MISSING-7",
-      "kind": "missing",
+      "id": "lowpassLcLadder",
+      "kind": "export",
+      "export": "lowpassLcLadder",
+      "module": "src/filters/lc-finite-q.ts",
       "area": "filters",
-      "quantity": "LC filters with finite component Q (series resistance per inductor, parallel conductance per capacitor)",
-      "units": null,
-      "source": {
-        "publication": "Michael Steer, Microwave and RF Design III: Networks, section 5.2.2 (Q of lumped elements) and Robertson fifth-order Butterworth example",
-        "revision": "",
-        "section": "section 5.2.2",
-        "equation": "Steer 5.2.2, eqs 6-7 (Q definitions); R = w0 L/Q and G = w0 C/Q are derived equivalences",
-        "sourceClass": "published-equation"
-      },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Model decided by the owner 2026-12-16: fixed equivalent series resistance R = w0 L / Q per inductor and fixed parallel conductance G = w0 C / Q per capacitor, from the unloaded Q at a caller-given reference frequency w0 (Steer 5.2.2, eqs 6 and 7; the section prints the definitions Q = wL/R and Q = wC/G).",
-        "Blocked, source missing: the validation example is Robertson's fifth-order Butterworth filter with finite Q, which is not in the local source library (it appears there only as a reference-list entry in Steer). Nothing was implemented, because no independent expected values exist. When the example is supplied, the middle capacitor value printed there is expected to be a publication misprint; record it as a suspected publication error with evidence, never adjust the expected value to it and never loosen the tolerance."
-      ],
+      "exportKind": "function-or-arrow-const",
+      "status": "Verified",
+      "gaps": [],
       "deps": [],
       "auditRows": [
         "FILT-BUTTER-01"
       ],
-      "proposal": "Finite-Q LC ladder response with R = w0 L / Q and G = w0 C / Q",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [
-        "Wide-fractional-bandwidth amplitude error of the earlier linear mapping is fixed (butterworthBandpassPowerRatio)."
+      "defects": [],
+      "quantity": "Low-pass LC ladder of a normalised prototype scaled to a cut-off frequency and termination impedance",
+      "units": "H, F",
+      "source": {
+        "publication": "Neil Robertson, Simple Discrete-Time Modeling of Lossy LC Filters (DSPRelated, 2023-04-19)",
+        "revision": "2023-04-19",
+        "section": "Example, 'How it Works'",
+        "equation": "eqs 1 and 2: C = Cnorm / (2 pi fc Rs), L = Lnorm Rs / (2 pi fc)",
+        "sourceClass": "published-equation",
+        "refId": "robertson-lossy-lc-1507"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "reproduces the printed component values of the Robertson fifth-order Butterworth example within half a printed digit, except the middle capacitor",
+          "class": "published",
+          "origin": "printed C1, C5, L2, L4 of the Robertson example (published)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "builds the 40-digit element values and the response of every case: low-pass and band-stop, both first elements, inductor and capacitor loss, offset reference frequency",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        }
       ],
-      "defects": []
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit script; half of the last printed digit against the printed example values",
+        "justification": "same as the existing filter tests: a few double operations plus the sine; the printed example values carry 3 digits (98.4 pF, 644 nH, 2.70 ohm, 'about 3.8 dB'), so half a printed digit is the rounding bound"
+      },
+      "mathematicalDomain": "prototype elements > 0, cutoffHz > 0, impedanceOhm > 0, any length >= 1",
+      "testedDomain": "Butterworth orders 1 to 5, Z0 50 to 75 ohm, 1 MHz to 100 MHz, both first elements; Robertson example",
+      "limitations": [
+        "Fixed R per inductor and fixed G per capacitor, from the unloaded Q at a caller-given reference frequency (owner decision 2026-12-16); the loss does not vary with frequency. Predistortion and frequency-dependent loss models are FILT-BUTTER-01-MISSING-8.",
+        "Equal real terminations only."
+      ]
+    },
+    {
+      "id": "butterworthLowpassLc",
+      "kind": "export",
+      "export": "butterworthLowpassLc",
+      "module": "src/filters/lc-finite-q.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "quantity": "Low-pass LC ladder of a Butterworth prototype of a given order",
+      "units": "H, F",
+      "source": {
+        "publication": "Neil Robertson, Simple Discrete-Time Modeling of Lossy LC Filters (DSPRelated, 2023-04-19)",
+        "revision": "2023-04-19",
+        "section": "Example 5th Order Butterworth LC lowpass filter",
+        "equation": "eqs 1 and 2 on the Butterworth prototype g_k = 2 sin((2k - 1) pi / (2 n)) (Chatterjee section 8.1.1)",
+        "sourceClass": "published-equation",
+        "refId": "robertson-lossy-lc-1507"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "reproduces the printed component values of the Robertson fifth-order Butterworth example within half a printed digit, except the middle capacitor",
+          "class": "published",
+          "origin": "printed C1, C5, L2, L4 of the Robertson example (published)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "records the printed middle capacitor (31.8 pF) as a suspected publication error: the exact value is 318.3 pF, ten times the print",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk); exact C3 = g3 / (wc Rs)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "builds the 40-digit element values and the response of every case: low-pass and band-stop, both first elements, inductor and capacitor loss, offset reference frequency",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit script; half of the last printed digit against the printed example values",
+        "justification": "same as the existing filter tests: a few double operations plus the sine; the printed example values carry 3 digits (98.4 pF, 644 nH, 2.70 ohm, 'about 3.8 dB'), so half a printed digit is the rounding bound"
+      },
+      "mathematicalDomain": "integer order >= 1, cutoffHz > 0, impedanceOhm > 0",
+      "testedDomain": "orders 1 to 5; Robertson example (order 5, 50 ohm, 20 MHz, capacitor first)",
+      "limitations": [
+        "Fixed R per inductor and fixed G per capacitor, from the unloaded Q at a caller-given reference frequency (owner decision 2026-12-16); the loss does not vary with frequency. Predistortion and frequency-dependent loss models are FILT-BUTTER-01-MISSING-8.",
+        "Equal real terminations only.",
+        "Suspected publication error (not adjusted): Robertson prints C3 = 31.8 pF for the fifth-order Butterworth example; the exact value from the article's own eq 1 and the Butterworth value g3 = 2 is 318.3 pF (print is 0.0999 of exact, a dropped digit). The other printed values (C1 = C5 = 98.4 pF, L2 = L4 = 644 nH, Rseries = 2.70 ohm, 3.8 dB and 3.01 dB) equal the exact values rounded to the printed digits. Expected values come from the exact value, never from the print."
+      ],
+      "policyNotes": "First element (series by default; the Robertson example starts with a shunt capacitor), the termination impedance and the cut-off are parameters."
+    },
+    {
+      "id": "inductorSeriesResistanceOhm",
+      "kind": "export",
+      "export": "inductorSeriesResistanceOhm",
+      "module": "src/filters/lc-finite-q.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "quantity": "Equivalent series resistance of an inductor from its unloaded Q at a reference frequency",
+      "units": "ohm",
+      "source": {
+        "publication": "Neil Robertson, Simple Discrete-Time Modeling of Lossy LC Filters (DSPRelated, 2023-04-19)",
+        "revision": "2023-04-19",
+        "section": "How it Works, eqs 3 and 4",
+        "equation": "eq 4: Rseries = 2 pi fc L / QL (from eq 3, QL = wc L / Rseries); Steer 5.2.2 defines Q = w L / R for an inductor",
+        "sourceClass": "published-equation",
+        "refId": "robertson-lossy-lc-1507"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "reproduces the printed component values of the Robertson fifth-order Butterworth example within half a printed digit, except the middle capacitor",
+          "class": "published",
+          "origin": "Rseries = 2.70 ohm of the Robertson example (published)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "R = w0 L / Q and G = w0 C / Q match the 40-digit values",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit script; half of the last printed digit against the printed example values",
+        "justification": "same as the existing filter tests: a few double operations plus the sine; the printed example values carry 3 digits (98.4 pF, 644 nH, 2.70 ohm, 'about 3.8 dB'), so half a printed digit is the rounding bound"
+      },
+      "mathematicalDomain": "inductanceH > 0, referenceHz > 0, q > 0 (Infinity gives 0)",
+      "testedDomain": "Robertson example (QL = 30, 20 MHz); Q 30 and 123.5; 20 MHz and 2.4 GHz",
+      "limitations": [
+        "Fixed R per inductor and fixed G per capacitor, from the unloaded Q at a caller-given reference frequency (owner decision 2026-12-16); the loss does not vary with frequency. Predistortion and frequency-dependent loss models are FILT-BUTTER-01-MISSING-8.",
+        "Equal real terminations only."
+      ],
+      "policyNotes": "The reference frequency is a parameter; the model holds R constant over frequency."
+    },
+    {
+      "id": "capacitorShuntConductanceS",
+      "kind": "export",
+      "export": "capacitorShuntConductanceS",
+      "module": "src/filters/lc-finite-q.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "quantity": "Equivalent parallel conductance of a capacitor from its unloaded Q at a reference frequency",
+      "units": "S",
+      "source": {
+        "publication": "Michael Steer, Microwave and RF Design III: Networks, section 5.2.2 (Q of lumped elements), PDF p. 158",
+        "revision": "3rd edition (LibreTexts compilation)",
+        "section": "section 5.2.2",
+        "equation": null,
+        "sourceException": "The section prints the definition Q = w C / G of a capacitor with shunt conductance G in an equation whose number the library text extract does not preserve; G = w0 C / Q is the same relation solved for G at the reference frequency (a derived equivalence, not printed).",
+        "sourceClass": "published-definition",
+        "refId": "steer-rf-iii-networks"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "R = w0 L / Q and G = w0 C / Q match the 40-digit values",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 against the 40-digit script",
+        "justification": "one multiplication and one division on double inputs"
+      },
+      "mathematicalDomain": "capacitanceF > 0, referenceHz > 0, q > 0 (Infinity gives 0)",
+      "testedDomain": "Q 30 and 123.5; 98.4 pF and 1 pF; 20 MHz and 2.4 GHz",
+      "limitations": [
+        "Fixed R per inductor and fixed G per capacitor, from the unloaded Q at a caller-given reference frequency (owner decision 2026-12-16); the loss does not vary with frequency. Predistortion and frequency-dependent loss models are FILT-BUTTER-01-MISSING-8.",
+        "Equal real terminations only."
+      ],
+      "policyNotes": "The reference frequency is a parameter; the model holds G constant over frequency. The printed statement that capacitor G rises linearly with frequency (so Q is nearly constant) is the basis for the owner's fixed-G-at-w0 policy only at the reference frequency."
+    },
+    {
+      "id": "lossyLcPowerTransmission",
+      "kind": "export",
+      "export": "lossyLcPowerTransmission",
+      "module": "src/filters/lc-finite-q.ts",
+      "area": "filters",
+      "exportKind": "function-or-arrow-const",
+      "status": "Verified",
+      "gaps": [],
+      "deps": [],
+      "auditRows": [
+        "FILT-BUTTER-01"
+      ],
+      "defects": [],
+      "quantity": "Power transmission |S21|^2 of an LC ladder with finite component Q between equal terminations (ABCD chain)",
+      "units": "ratio",
+      "source": {
+        "publication": "Neil Robertson, Simple Discrete-Time Modeling of Lossy LC Filters (DSPRelated, 2023-04-19)",
+        "revision": "2023-04-19",
+        "section": "How it Works, eqs 5 and 7; example insertion loss",
+        "equation": "eq 5 (capacitor Y = j w C + G) and eq 7 (inductor Z = j w L + Rseries); Steer 5.2.2 Q definitions; ABCD cascade and |S21|^2 = |2 / (A + B/Z0 + C Z0 + D)|^2 derived as in docs/validation/derivations.md#bandstop-lc-response",
+        "sourceClass": "published-equation",
+        "refId": "robertson-lossy-lc-1507"
+      },
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "gives the printed insertion loss at 20 MHz: about 3.8 dB lossy (QL = 30) and 3.01 dB ideal",
+          "class": "published",
+          "origin": "printed insertion loss at 20 MHz (about 3.8 dB lossy, 3.01 dB ideal) of the Robertson example (published)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "builds the 40-digit element values and the response of every case: low-pass and band-stop, both first elements, inductor and capacitor loss, offset reference frequency",
+          "class": "analytical",
+          "origin": "validation/reference/lc-finite-q.py: 40-digit mpmath, written from the Robertson and Steer text (independent, not rftk)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/lc-finite-q.test.ts",
+          "testName": "reduces to the lossless response (1 / (1 + (f/fc)^2n)) as Q grows without bound",
+          "class": "analytical",
+          "origin": "derived exact lossless Butterworth response 1 / (1 + (f/fc)^2n)",
+          "independent": true,
+          "describe": [
+            "Finite-Q LC ladder, Steer 5.2.2 and Robertson lossy LC filters [analytical]"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "relative 1e-10 (floor 1e-3 on the expected value) against the 40-digit ABCD chain; 0.05 dB against the printed 'about 3.8 dB', 0.005 dB against 3.01 dB",
+        "justification": "existing filter-test tolerance; the printed insertion losses carry two and three digits, so half a printed digit"
+      },
+      "mathematicalDomain": "frequencyHz > 0, referenceHz > 0, impedanceOhm > 0, inductorQ > 0, capacitorQ > 0 (Infinity = lossless), ladder of inductor, capacitor, parallel LC and series LC branches",
+      "testedDomain": "7 ladders (low-pass orders 1 to 5 and band-stop orders 3 and 4, both first elements), 10 to 13 frequencies each, reference frequency at and away from the corner, low Q 8 and 12 to high Q 400; Robertson example",
+      "limitations": [
+        "Fixed R per inductor and fixed G per capacitor, from the unloaded Q at a caller-given reference frequency (owner decision 2026-12-16); the loss does not vary with frequency. Predistortion and frequency-dependent loss models are FILT-BUTTER-01-MISSING-8.",
+        "Equal real terminations only."
+      ],
+      "policyNotes": "Insertion loss here is relative to the matched source (0 dB lossless pass band, 3.0103 dB at the cut-off), as in Robertson's 3.01 dB for the ideal filter."
     },
     {
       "id": "FILT-BUTTER-01-MISSING-8",
