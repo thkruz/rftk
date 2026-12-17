@@ -32,6 +32,8 @@ export interface UsbDeviceLike {
   controlTransferOut(setup: UsbControlSetup, data?: ArrayBufferView | ArrayBuffer): Promise<{ status: string; bytesWritten?: number }>;
   controlTransferIn(setup: UsbControlSetup, length: number): Promise<{ status: string; data?: DataView | undefined }>;
   transferIn(endpointNumber: number, length: number): Promise<{ status: string; data?: DataView | undefined }>;
+  /** Optional: clears a stalled endpoint (WebUSB `USBDevice.clearHalt`). Used by the RTL-SDR source after a stalled read. */
+  clearHalt?(direction: 'in' | 'out', endpointNumber: number): Promise<void>;
 }
 
 export interface HackrfWebusbOptions {
