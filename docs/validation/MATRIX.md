@@ -15,16 +15,16 @@ A defect with `inDomain` true blocks Verified.
 | amplifier | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
 | antenna | 49 | 0 | 0 | 0 | 0 | 3 | 52 |
 | core | 28 | 0 | 0 | 0 | 4 | 0 | 32 |
-| filters | 35 | 0 | 0 | 1 | 0 | 0 | 36 |
+| filters | 35 | 0 | 0 | 3 | 0 | 0 | 38 |
 | instruments | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
 | link | 73 | 3 | 0 | 1 | 0 | 1 | 78 |
 | mixers | 11 | 0 | 0 | 0 | 0 | 1 | 12 |
 | modem | 82 | 0 | 0 | 0 | 0 | 3 | 85 |
 | oscillator | 9 | 0 | 0 | 0 | 0 | 0 | 9 |
 | propagation | 168 | 14 | 0 | 0 | 0 | 5 | 187 |
-| **All** | 504 | 17 | 0 | 2 | 4 | 13 | 540 |
+| **All** | 504 | 17 | 0 | 4 | 4 | 13 | 542 |
 
-525 rows cover exports of `src/index.ts`; 15 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
+525 rows cover exports of `src/index.ts`; 17 are Missing or Excluded rows (Missing: mathematics rftk should have, keyed by a proposed id; Excluded: mathematics the owner decided rftk will not implement, never counted as Verified).
 
 ## Known defects
 
@@ -219,7 +219,9 @@ definition. A row without the property has not been assessed. Setting it changes
 | `prepareButterworthBandpass` | Closure form of butterworthBandpassPowerRatio: f -> \|H(f)\|^2 for a prepared f… |  | Verified | SciPy 1.13.1 documentation, scipy.signal.lp2bp_zpk (exact low-pass to band-pass substitution), applied to the Butterworth prototy… [scipy-signal-1.13.1] | 8 named (0 / 7 / 1) | Finite frequency (negative evaluated at its magnitude; 0 gives 0); centreHz > 0 finite; b… | Fractional bandwidth B/f0 of 1 to 500 percent (10 values, including B = 2, 3 and 5 f0) pl… | 0 | exact against the pointwise form; 1e-11 relative … |
 | `prepareFiniteDepthNotch` | Closure form of finiteDepthNotchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note), peakingEQ analog prot… [bristow-johnson-eq-cookbook] | 6 named (0 / 6 / 0) | As the ideal notch plus finite depthDb > 10 log10 2 = 3.0103 dB (RftkDomainError otherwis… | BW/f0 = 0.01, 0.1, 0.5, 1, 2 with depths 3.5, 10, 30, 60 dB; 0.001 f0 to 1000 f0 (380 Sci… | 0 | exact against the pointwise form; 1e-11 against S… |
 | `prepareNotch` | Closure form of notchPowerRatio |  | Verified | R. Bristow-Johnson, Cookbook formulae for audio EQ biquad filter coefficients (W3C Audio EQ Cookbook note); SciPy scipy.signal.fr… [bristow-johnson-eq-cookbook] | 6 named (0 / 6 / 0) | Finite frequency (negative evaluated at its magnitude, 0 gives 1); centreHz > 0 and bandw… | BW/f0 = 0.01, 0.1, 0.5, 1, 2; frequencies 0.001 f0 to 1000 f0 (95 SciPy points) and the e… | 0 | exact against the pointwise form; 1e-11 against S… |
-| FILT-BUTTER-01-MISSING-6 | Exact band-stop transform, LC filters with finite Q (Chebyshev II, Bessel and e… |  | Missing | Pozar Microwave Engineering sec. 8.3 and 8.4; Zverev, Handbook of Filter Synthesis (neither is in the local source library), sec.… |  | n/a | none | 0 | n/a |
+| FILT-BUTTER-01-MISSING-6 | Exact band-stop transform of the analog low-pass families (Chebyshev II, Bessel… |  | Missing | Microwave Transmission Line Circuits (Artech House, 2012), Example 5.7, p. 148, Example 5.7 |  | n/a | none | 0 | n/a |
+| FILT-BUTTER-01-MISSING-7 | LC filters with finite component Q (series resistance per inductor, parallel co… |  | Missing | Michael Steer, Microwave and RF Design III: Networks, section 5.2.2 (Q of lumped elements) and Robertson fifth-order Butterworth … |  | n/a | none | 0 | n/a |
+| FILT-BUTTER-01-MISSING-8 | Predistortion and frequency-dependent component models for finite-Q LC filters |  | Missing | Not yet selected |  | n/a | none | 0 | n/a |
 
 ## instruments
 
