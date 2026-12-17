@@ -781,7 +781,7 @@
         "AMP-HPA-01"
       ],
       "mathematicalDomain": "target output below Psat.",
-      "testedDomain": "targets 0, 10, 20, 30, 38 dBm for 30 dB / 40 dBm models.",
+      "testedDomain": "targets 0, 10, 20, 30, 38 dBm for 30 dB / 40 dBm models; also, against 80-digit mpmath, Saleh targets 20 to 170 dB and 1e-10 dB below Psat and Rapp (s 1, 2, 4) targets 1e-16 dB to 120 dB below Psat (test/modem-audit-numerics.test.ts), both inverse compositions.",
       "limitations": [
         "Memoryless single-carrier model (Rapp 1991 section 3, memoryless envelope model); no frequency dependence, memory or temperature; power in the complex-envelope convention |A|^2 mW."
       ],

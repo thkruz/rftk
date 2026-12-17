@@ -35,3 +35,41 @@ describe('audit: demodFilterDistortion precision at extreme SNR (finding 11)', (
     });
   }
 });
+
+describe('audit: amplifier inverses at extreme targets (finding 5)', () => {
+  // Expected values: mpmath at 80 digits from the closed forms of Saleh (1981) and Rapp (1991), not from rftk.
+  const saleh = { kind: 'saleh', gainDb: 20, psatDbm: 0, smoothness: 2 } as const;
+  const rapp = (s: number) => ({ kind: 'rapp', gainDb: 20, psatDbm: 0, smoothness: s }) as const;
+  const cases: [string, rf.AmplifierModel, number, number][] = [
+    ['Saleh -140 dBm (was -160.006945215)', saleh, -140, -159.99999999999998],
+    ['Saleh -170 dBm (was -Infinity)', saleh, -170, -190],
+    ['Saleh -0.5 dBm', saleh, -0.5, -16.954938716753367],
+    ['Saleh -1e-10 dBm', saleh, -1e-10, -13.979441766186875],
+    ['Saleh -3 dBm', saleh, -3, -21.620338801425304],
+    ['Rapp s=4 -1e-16 dBm (was Infinity)', rapp(4), -1e-16, 20.089310799931436],
+    ['Rapp s=2 -1e-12 dBm', rapp(2), -1e-12, 41.683771578182278],
+    ['Rapp s=4 -0.01 dBm', rapp(4), -0.01, -14.915693037707673],
+    ['Rapp s=1 -120 dBm', rapp(1), -120, -139.99999999999566],
+    ['Rapp s=4 -100 dBm', rapp(4), -100, -120],
+  ];
+  for (const [name, model, target, expected] of cases) {
+    it(`inputForOutputDbm ${name}`, () => {
+      const x = rf.inputForOutputDbm(model, target);
+      expect(Math.abs(x - expected)).toBeLessThan(1e-9);
+    });
+    it(`composition output(input(target)) = target: ${name}`, () => {
+      const y = rf.outputPowerDbm(model, rf.inputForOutputDbm(model, target));
+      expect(Math.abs(y - target)).toBeLessThan(1e-9);
+    });
+  }
+  it('composition input(output(x)) = x on the rising branch, Saleh and Rapp', () => {
+    for (const model of [saleh, rapp(2), rapp(4)]) {
+      for (const x of [-190, -150, -100, -40, -20, -16]) {
+        expect(Math.abs(rf.inputForOutputDbm(model, rf.outputPowerDbm(model, x)) - x)).toBeLessThan(1e-9);
+      }
+    }
+  });
+  it('the back-off wrappers inherit the fix: Saleh output back-off 170 dB gives -190 dBm input at Psat 0, G 20', () => {
+    expect(Math.abs(rf.inputForOutputBackoffFromSaturationDb(saleh, 170) + 190)).toBeLessThan(1e-9);
+  });
+});
