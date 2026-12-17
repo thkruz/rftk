@@ -50,6 +50,11 @@ function checkBand(points: readonly PhaseNoisePoint[], lowerHz: number, upperHz:
   }
 }
 
+/** ln(y/x) from the endpoint difference, log1p((y - x)/x): exact for close endpoints (y - x is exact within a factor of two). */
+function logRatio(x: number, y: number): number {
+  return Math.log1p((y - x) / x);
+}
+
 /** L(f) in dBc/Hz at `offsetHz`, linear in dB against log10(offset) between points. Throws outside the table. */
 export function phaseNoiseProfileLevelDbcHz(params: { points: readonly PhaseNoisePoint[]; offsetHz: number }): number {
   const { points, offsetHz } = params;
@@ -58,7 +63,7 @@ export function phaseNoiseProfileLevelDbcHz(params: { points: readonly PhaseNois
   while (i < points.length - 1 && offsetHz > (points[i] as PhaseNoisePoint).offsetHz) i++;
   const a = points[i - 1] as PhaseNoisePoint;
   const b = points[i] as PhaseNoisePoint;
-  return a.levelDbcHz + ((b.levelDbcHz - a.levelDbcHz) * Math.log(offsetHz / a.offsetHz)) / Math.log(b.offsetHz / a.offsetHz);
+  return a.levelDbcHz + ((b.levelDbcHz - a.levelDbcHz) * logRatio(a.offsetHz, offsetHz)) / logRatio(a.offsetHz, b.offsetHz);
 }
 
 /** Integral of L(f) df (linear, 1/Hz x Hz) over [lowerHz, upperHz], exact per power-law segment. */
@@ -72,11 +77,11 @@ function integralLinear(points: readonly PhaseNoisePoint[], lowerHz: number, upp
     const y = Math.min(upperHz, b.offsetHz);
     if (!(y > x)) continue;
     // slope s of L = La (f/fa)^s: dB/decade / 10 is the exponent of f.
-    const s = (b.levelDbcHz - a.levelDbcHz) / 10 / Math.log10(b.offsetHz / a.offsetHz);
-    const lx = 10 ** ((a.levelDbcHz + 10 * s * Math.log10(x / a.offsetHz)) / 10);
-    const ratio = Math.log(y / x);
+    const s = ((b.levelDbcHz - a.levelDbcHz) / 10) * (Math.LN10 / logRatio(a.offsetHz, b.offsetHz));
+    const lx = 10 ** ((a.levelDbcHz + (10 * s * logRatio(a.offsetHz, x)) / Math.LN10) / 10);
+    const ratio = logRatio(x, y);
     const t = (s + 1) * ratio;
-    const factor = Math.abs(t) < 1e-12 ? 1 : Math.expm1(t) / t;
+    const factor = t === 0 ? 1 : Math.expm1(t) / t; // expm1(t)/t is accurate to rounding for tiny t
     total += lx * x * ratio * factor;
   }
   return total;

@@ -34,7 +34,8 @@ export function phaseNoiseResidualJitterRad2(p: PhaseNoiseJitterParams): number 
   if (p.lowerHz < p.cornerHz) integral += l0 * (Math.min(p.cornerHz, p.upperHz) - p.lowerHz);
   if (p.upperHz > p.cornerHz) {
     const lo = Math.max(p.cornerHz, p.lowerHz);
-    integral += l0 * p.cornerHz * p.cornerHz * (1 / lo - 1 / p.upperHz);
+    // 1/lo - 1/upper = (upper - lo)/(lo upper): the endpoint difference is exact (Sterbenz) for close endpoints.
+    integral += (l0 * p.cornerHz * p.cornerHz * (p.upperHz - lo)) / (lo * p.upperHz);
   }
   return 2 * integral;
 }

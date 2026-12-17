@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed: narrow-interval phase-noise integration
+
+- `phaseNoiseResidualJitterRad2`, `phaseNoiseProfileResidualJitterRad2` and `phaseNoiseProfileSsbPowerDbc` keep their precision over an interval that is tiny against its offset: the 1/f^2 term uses the endpoint difference (upper - lower)/(lower upper), and the profile integral uses `log1p` of the endpoint difference and `expm1(t)/t` for every nonzero exponent. A 1e-9 Hz band at 1e6 Hz, -80 dBc/Hz, was 1.05% (1/f^2) and 6.0% (flat profile) off the 60-digit value and now agrees within 1e-13.
+
 ### Fixed: Bessel numerics and Chebyshev II at extreme ratios
 
 - `besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`: the poles are now polished with Newton steps in double-double arithmetic. The reverse Bessel roots are ill-conditioned and plain double Aberth iteration left relative root errors up to 1.6e-7, so DC power was off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (up to 6e-6 in power with the magnitude normalisation). Every order 1 to 20 and normalisation is now within 3e-14 of a 60-digit reference.
