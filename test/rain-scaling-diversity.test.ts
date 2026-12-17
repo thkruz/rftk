@@ -272,7 +272,7 @@ describe('ITU-R P.618-14 long-term rain frequency scaling (section 2.2.1.3)', ()
   });
   describe('conditional rain distribution domain (audit item 6)', () => {
     const fit = { mu: 0, sigma: 1 };
-    const at = (f2: number, extra: Record<string, number> = {}) => ({
+    const at = <T extends object>(f2: number, extra: T = {} as T) => ({
       fit1: fit,
       fit2: fit,
       frequency1GHz: 1,
