@@ -21,6 +21,7 @@ import {
   totalAttenuationP618,
 } from '../src';
 import { conflictingExpectations, loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('p618-b1');
@@ -62,7 +63,7 @@ const ref = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'validation'
 const near = (actual: number, expected: number, tol: Tolerance): boolean =>
   Math.abs(actual - expected) <= Math.max(tol.abs, (tol.rel ?? 0) * Math.abs(expected));
 
-describe('published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: P.618-14 section 2.5 total attenuation against SG3 ValEx rev 8.3.0 (same edition)', () => {
   const sites = loadFixture(
     'sg3-valex-8.3.0/p618-14-total-attenuation.json',
     { p: '%', AG: 'dB', AC: 'dB', AR: 'dB', AS: 'dB', AT: 'dB' },
@@ -74,34 +75,23 @@ describe('published: P.618-14 section 2.5 total attenuation against SG3 ValEx re
     20,
   );
 
-  it('sheet Att_Tot cell S29 = 2.371148082600565 dB (London, 13.75 GHz, p = 0.1 %)', () => {
+  it('sheet Att_Tot cell S29 (London, 13.75 GHz, p = 0.1 %)', () => {
     const v = sites.rows.find((r) => r.sourceRow === 29)!.values;
-    expect(v.AT).toBe(2.371148082600565);
     const at = totalAttenuationP618({ percent: v.p!, rainDb: v.AR!, cloudDb: v.AC!, gasDb: v.AG!, scintillationDb: v.AS! });
-    expect(near(at, 2.371148082600565, DOUBLE_REPRO)).toBe(true);
+    expect(near(at, v.AT!, DOUBLE_REPRO)).toBe(true);
   });
 
-  it('sheet Att_Tot cell K92 = 1.210194016028658 dB at p = 5 % (eq 65 includes rain at the 5 % edge)', () => {
+  it('sheet Att_Tot cell K92 at p = 5 % (eq 65 includes rain at the 5 % edge)', () => {
     const v = sweep.rows.find((r) => r.sourceRow === 92)!.values;
-    expect(v.AT).toBe(1.210194016028658);
     expect(
-      near(
-        totalAttenuationP618({ percent: 5, rainDb: v.AR!, cloudDb: v.AC!, gasDb: v.AG!, scintillationDb: v.AS! }),
-        1.210194016028658,
-        DOUBLE_REPRO,
-      ),
+      near(totalAttenuationP618({ percent: 5, rainDb: v.AR!, cloudDb: v.AC!, gasDb: v.AG!, scintillationDb: v.AS! }), v.AT!, DOUBLE_REPRO),
     ).toBe(true);
   });
 
-  it('sheet Att_Tot cell K88 = 0.37420468774569243 dB at p = 50 % (eq 66, no rain term)', () => {
+  it('sheet Att_Tot cell K88 at p = 50 % (eq 66, no rain term)', () => {
     const v = sweep.rows.find((r) => r.sourceRow === 88)!.values;
-    expect(v.AT).toBe(0.37420468774569243);
     expect(
-      near(
-        totalAttenuationP618({ percent: 50, rainDb: v.AR!, cloudDb: v.AC!, gasDb: v.AG!, scintillationDb: v.AS! }),
-        0.37420468774569243,
-        DOUBLE_REPRO,
-      ),
+      near(totalAttenuationP618({ percent: 50, rainDb: v.AR!, cloudDb: v.AC!, gasDb: v.AG!, scintillationDb: v.AS! }), v.AT!, DOUBLE_REPRO),
     ).toBe(true);
   });
 
@@ -161,7 +151,7 @@ describe('analytical: P.618-14 eq 65-66 combination (validation/reference/p618-b
   });
 });
 
-describe('published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same edition)', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p618-14-xpd.json',
     {
@@ -187,9 +177,8 @@ describe('published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same 
   const inDomain = fx.rows.filter((r) => r.values.el! <= 60);
   const outDomain = fx.rows.filter((r) => r.values.el! > 60);
 
-  it('sheet XPD cell T24 = 40.203026378451234 dB (London, 14.25 GHz, p = 0.1 %)', () => {
+  it('sheet XPD cell T24 (London, 14.25 GHz, p = 0.1 %)', () => {
     const row = fx.rows.find((r) => r.sourceRow === 24)!;
-    expect(row.values.XPDp).toBe(40.203026378451234);
     const v = row.values;
     const r = crossPolarizationDiscriminationP618({
       rainAttenuationDb: v.Ap!,
@@ -198,7 +187,7 @@ describe('published: P.618-14 section 4.1 XPD against SG3 ValEx rev 8.3.0 (same 
       tiltDeg: v.tau!,
       percent: v.p!,
     });
-    expect(near(r.xpdDb, 40.203026378451234, DOUBLE_REPRO)).toBe(true);
+    expect(near(r.xpdDb, row.values.XPDp!, DOUBLE_REPRO)).toBe(true);
   });
 
   it('fixture has no conflicting expectations and 56 rows lie inside the stated elevation limit', () => {
@@ -321,16 +310,15 @@ describe('analytical: P.618-14 range constants of sections 2.4.2, 2.5 and 4.1 ag
   });
 });
 
-describe('published: P.618-14 section 2.4.2 deep fading against SG3 ValEx rev 8.3.0 (same edition)', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: P.618-14 section 2.4.2 deep fading against SG3 ValEx rev 8.3.0 (same edition)', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p618-14-scintillation-deep.json',
     { lat: 'deg', pL: '%', f: 'GHz', p: '%', thetaMrad: 'mrad', nu: 'dB', C0: '1', Kw: '1', As: 'dB' },
     54,
   );
 
-  it('sheet A_scint_Deep cell O23 = 34.4047692214991 dB (68.4 N, 14.5 GHz, p = 1 %)', () => {
+  it('sheet A_scint_Deep cell O23 (68.4 N, 14.5 GHz, p = 1 %)', () => {
     const row = fx.rows.find((r) => r.sourceRow === 23)!;
-    expect(row.values.As).toBe(34.4047692214991);
     const v = row.values;
     const r = scintillationDeepFadeP618({
       frequencyGHz: v.f!,
@@ -340,7 +328,7 @@ describe('published: P.618-14 section 2.4.2 deep fading against SG3 ValEx rev 8.
       refractivityGradientPercent: v.pL!,
       c0: v.C0!,
     });
-    expect(near(r.fadeDepthDb, 34.4047692214991, DOUBLE_REPRO)).toBe(true);
+    expect(near(r.fadeDepthDb, row.values.As!, DOUBLE_REPRO)).toBe(true);
   });
 
   it('fixture has no conflicting expectations', () => {
@@ -400,7 +388,7 @@ describe('analytical: P.618-14 eq 50-56 across latitude bands, both forms (valid
   });
 });
 
-describe('published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 8.3.0 A_Rain rows', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p618-14-rain-attenuation.json',
     { lat: 'deg', hs: 'km', f: 'GHz', el: 'deg', tau: 'deg', p: '%', hR: 'km', R001: 'mm/h', Ap: 'dB', A001: 'dB' },
@@ -432,10 +420,9 @@ describe('published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 
   const usable = fx.rows.filter((r) => (r.values.Ap ?? 0) > 0 && monotone(r.values));
   const ambiguous = fx.rows.filter((r) => (r.values.Ap ?? 0) > 0 && !monotone(r.values));
 
-  it('sheet A_Rain cell U29 = 6.79807226654774 dB at p = 0.01 % inverts to p = 0.01 %', () => {
+  it('sheet A_Rain cell U29 at p = 0.01 % inverts to p = 0.01 %', () => {
     const row = fx.rows.find((r) => r.sourceRow === 29)!;
-    expect(row.values.Ap).toBe(6.79807226654774);
-    const out = rainExceedanceP618({ ...input(row.values), marginDb: 6.79807226654774 }).outagePercent;
+    const out = rainExceedanceP618({ ...input(row.values), marginDb: row.values.Ap! }).outagePercent;
     expect(near(out, row.values.p!, { abs: 0, rel: 1e-9, why: 'inversion' })).toBe(true);
   });
 
@@ -454,6 +441,7 @@ describe('published: rain exceedance inverts P.618-14 eq 8 on the SG3 ValEx rev 
     const v = row.values as Record<string, number>;
     const out = rainExceedanceP618({ ...input(v), marginDb: v.Ap! });
     rec.check({
+      data: 'private',
       caseId: `rain-exceedance:${fx.file}:${row.sourceRow}`,
       model: 'LINK-AVAIL-P618',
       output: 'p',

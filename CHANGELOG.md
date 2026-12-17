@@ -2,6 +2,113 @@
 
 ## Unreleased
 
+### Fixed: elliptic accuracy near unit modulus, elliptic stop-band overflow, extreme-scale filter inputs
+
+- `ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`, `ellipticBandstopPowerRatio`: the degree-equation modulus was taken from a nome series truncated at 7 terms, which does not converge when the modulus is near 1 (order 13, Rp 1 dB, Rs 3 dB gave m = 0.9999999994 instead of 0.99999999999985 and an edge power of 0.7203 instead of 0.7943). The modulus now comes from the complementary nome, 1 - m is kept exactly, and zero and pole distances to the pass-band edge are carried in a cancellation-free form. Checked against a 60-digit mpmath solution on orders 1 to 30 and 61 ripple and rejection pairs (edge, nearby frequencies, phase, delay): at most 5e-11 relative error. Designs whose transition band is below the binary64 unit roundoff (1 - m not above 2^-52, for example order 30, Rp 2 dB, Rs 3 dB) now throw `RftkDomainError`. Values at ordinary orders 1 to 10 change by up to the old error (largest 0.15 relative at the edge, for narrow transition bands).
+- `ellipticLowpassPowerRatio` no longer returns NaN far into the stop band (order 30, Rp 1 dB, Rs 60 dB at 1 MHz now gives 9.9999999996739e-7); above a normalised frequency of 2 the reciprocal form is used.
+- Band-stop, band-pass edge, notch and band-pass group delay formulas are evaluated on frequencies divided by a common power of two, so they hold at every representable scale (`bandpassEdges`, `notchPowerRatio`, `finiteDepthNotchPowerRatio`, the band-stop power ratios, `butterworthBandpassGroupDelayS`, `chebyshevBandpassGroupDelayS`). Results at ordinary scales are unchanged.
+- The ladder prototype, Butterworth band-stop LC, Butterworth and Chebyshev band-pass delay and Chebyshev II orders are limited to 1 000 000 and must be safe integers; larger orders throw `RftkDomainError` instead of stalling.
+
+### Fixed: log-domain sums and formulas no longer overflow
+
+- `combinePhaseNoiseDbcHz`, `combineSnrDb`, `combineCarrierToNoiseDb`, `signalPlusNoiseReadingDbm` and `signalPowerFromReadingDbm` reference their sums to the largest level (new internal `core/log-sum`), so a single level of -4000 dBc/Hz or 4000 dB returns itself (it returned -Infinity or Infinity) and two -4000 dBm powers sum to -3996.9897 dBm. `freeSpacePathLossDb` sums logarithms (1e155 m at 1e155 Hz gives 6052.4478 dB, was Infinity) and `ruzeLossDb` uses 10 x^2 log10(e) directly (100 GHz, 0.01 m rms gives 7630.6693 dB, was Infinity).
+
+### Fixed: small dB differences keep their precision
+
+- `teeAttenuatorPad`, `piAttenuatorPad` (hyperbolic forms tanh, sinh), `couplerThroughLossDb`, `noiseFigureDbToTemperatureK`, `noiseTemperatureKToNoiseFigureDb`, `passiveLossNoiseTemperatureK`, `noiseRiseDb`, `addedNoiseTemperatureForRiseK`, `imageRejectionRatioDb`, `signalPowerFromReadingDbm` and `mismatchFromReflection` use expm1 and log1p. At 1e-16 dB the pads were 0 and Infinity ohm, the noise temperature 0 K, the image rejection Infinity (now 344.797 dB at zero phase error), the recovered signal -Infinity (now -166.378 dBm) and the mismatch loss at |Gamma| = 1e-9 was 0 (now 4.34e-18 dB).
+
+### Fixed: narrow-interval phase-noise integration
+
+- `phaseNoiseResidualJitterRad2`, `phaseNoiseProfileResidualJitterRad2` and `phaseNoiseProfileSsbPowerDbc` keep their precision over an interval that is tiny against its offset: the 1/f^2 term uses the endpoint difference (upper - lower)/(lower upper), and the profile integral uses `log1p` of the endpoint difference and `expm1(t)/t` for every nonzero exponent. A 1e-9 Hz band at 1e6 Hz, -80 dBc/Hz, was 1.05% (1/f^2) and 6.0% (flat profile) off the 60-digit value and now agrees within 1e-13.
+
+### Fixed: Bessel numerics and Chebyshev II at extreme ratios
+
+- `besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`: the poles are now polished with Newton steps in double-double arithmetic. The reverse Bessel roots are ill-conditioned and plain double Aberth iteration left relative root errors up to 1.6e-7, so DC power was off by 3e-11 at order 13, 2e-9 at order 15 and 2e-7 at order 20 (up to 6e-6 in power with the magnitude normalisation). Every order 1 to 20 and normalisation is now within 3e-14 of a 60-digit reference.
+- `besselBandstopPowerRatio` accepts orders 1 to 20 (the cap of 12 is lifted; orders above 20 are still refused).
+- `chebyshevIILowpassPowerRatio` no longer returns NaN for a frequency ratio below about 1e-155 (order 1), 1e-77 (order 2) or 1e-31 (order 5); it returns the limit 1.
+
+### Added: band-stop magnitude responses (FILT-BUTTER-01-MISSING-9)
+
+- `butterworthBandstopPowerRatio(params)`, `butterworthBandstopAttenuationDb(params)`, `chebyshevBandstopPowerRatio(params)`,
+  `chebyshevIIBandstopPowerRatio(params)`, `besselBandstopPowerRatio(params)` (orders 1 to 12) and
+  `ellipticBandstopPowerRatio(params)`; types `ButterworthBandstopParams`, `ChebyshevBandstopParams`,
+  `ChebyshevIIBandstopParams`, `BesselBandstopParams`, `EllipticBandstopParams`. The prototype magnitude at
+  `Omega = B f / |f0^2 - f^2|` (Chatterjee section 8.4.1 low-pass to band-stop mapping), same parameters as the band-pass
+  functions. Verified against 60-digit mpmath designs, the SciPy 1.15.3 published band-stop examples (Chebyshev I, II,
+  elliptic), the gsignal Bessel example and the Example 8.6 ladder. The printed Chebyshev II coefficients are limited by their
+  own 16-digit rounding (3e-9 at the edges); see `docs/validation/derivations.md#bandstop-response-conditioning`.
+
+### Added: finite-Q LC ladders (FILT-BUTTER-01-MISSING-7)
+
+- `lowpassLcLadder(params)`, `butterworthLowpassLc(params)`, `inductorSeriesResistanceOhm(params)`,
+  `capacitorShuntConductanceS(params)`, `lossyLcPowerTransmission(params)`; type `FiniteQLcBranch`. A fixed series resistance
+  R = w0 L / Q per inductor and a fixed parallel conductance G = w0 C / Q per capacitor, from the unloaded Q at a
+  caller-given reference frequency (Steer section 5.2.2; Robertson, Simple Discrete-Time Modeling of Lossy LC Filters).
+  Works on low-pass ladders and on `BandstopLcBranch` ladders. Verified against the Robertson fifth-order Butterworth
+  example and a 40-digit mpmath script. The middle capacitor printed there (31.8 pF) is a suspected publication error; the
+  exact value is 318.3 pF. Frequency-dependent loss and predistortion stay FILT-BUTTER-01-MISSING-8.
+
+### Added: band-stop LC ladder (FILT-BUTTER-01-MISSING-6)
+
+- `lowpassToBandstopLc(params)`, `butterworthBandstopLc(params)`, `butterworthPrototypeElements(order)`,
+  `bandstopLcPowerTransmission(params)`; types `BandstopLcBranch`, `BandstopLcParams`, `LcFirstElement`. Low-pass to band-stop
+  element transformation of a doubly terminated LC ladder (Chatterjee section 8.4.1) with its ABCD response. Verified against
+  Example 8.6 (eight printed values, all equal to the exact values rounded to the printed digits) and a 40-digit mpmath script.
+
+### Breaking: ITU runtime coefficient tables are caller-supplied (owner decision 2026-12-16)
+
+The P.372-18 `Tmr_approx.txt` coefficients (399 rows) and the P.676-13 Part 2 K_V coefficients (699 rows) are no longer in the
+source or the package. The mathematics is unchanged; the tables become an explicit argument (see `docs/data-providers.md`).
+There is no default table: a missing table throws `RftkDomainError` naming it, and a frequency outside the table's range
+throws instead of extrapolating. Obtain the files from the Recommendations and pass them in.
+
+- `meanRadiatingTemperatureP372(input)`: `input` is now a union on `weather`. For `weather: 'clear'` the new field
+  `table: P372TmrTable` is required; for `'rain'` it is optional and unused (275 K).
+- `waterVapourStatisticalAttenuationP676Annex2(input)`: `WaterVapourStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`.
+- `slantPathGasAttenuationStatisticalP676Annex2(input)`: `GasStatisticalAnnex2Input` gains the required field
+  `kvTable: P676Part2KvTable`. `oxygenStatisticalAttenuationP676Annex2` is unchanged (it uses the Part 1 `h0` table, which stays).
+- Removed from the source: `P372_TMR_COEFFICIENTS` (`src/link/p372-18-tmr-table.ts`, was internal, not exported from the package
+  entry) and `WATER_VAPOUR_KV_COEFFICIENTS` (`src/propagation/p676-13-tables.ts`, internal).
+- New exports: `P372TmrTable`, `P372_TMR_TABLE_SPEC`, `parseP372TmrTable`, `validateP372TmrTable`, `P676Part2KvTable`,
+  `P676_PART2_KV_TABLE_SPEC`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `FrequencyCoefficientTable`,
+  `FrequencyTableSpec`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`; new Node-only subpath
+  `rftk/itu-tables-node` with `readP372TmrTable(path)` and `readP676Part2KvTable(path)`.
+- The git history, tags and published packages before this change still contain the tables; this change does not rewrite them.
+
+### Breaking: P.676-13 line tables and h0 coefficients are caller-supplied (owner decision 2026-12-16)
+
+The 779 rows of `src/propagation/p676-13-tables.ts` (44 oxygen lines, 35 water vapour lines, 700 h0 coefficient rows, transcribed
+from ITU-Rpy) are no longer in the source or the package; the file is deleted. The mathematics is unchanged. Two kinds of
+data, kept apart: the Annex 1 spectral line tables (`lines: P676LineTables`, own schema and parsers) and the Annex 2 h0
+coefficient table (`h0Table: P676H0Table`, a frequency-keyed coefficient table like the K_V table). A missing table
+throws `RftkDomainError` naming it; an h0 frequency outside the supplied table throws instead of extrapolating. Obtain the
+data (Recommendation tables, or ITU-Rpy's `v13_lines_*.txt` and `v13_h0_coefficients.txt`, which `parseP676OxygenLines`,
+`parseP676WaterVapourLines` and `parseP676H0Table` read as published) and pass it in. See `docs/data-providers.md`.
+
+Breaking signatures (every function that reaches the tables):
+
+- `specificGasAttenuationP676(input)`: `SpecificGasInput` gains the required field `lines: P676LineTables`.
+- `slantPathGasAttenuationP676Annex1(input)` and `prepareSlantPathP676Annex1(input)`: `SlantPathAnnex1Input` (and so
+  `SlantPathAnnex1ProfileInput`) gain the required field `lines: P676LineTables`.
+- `slantPathGasAttenuationP676Annex1NegativeElevation(input)`: `NegativeElevationGasInput` gains the required field
+  `lines: P676LineTables`. `grazingHeightP676` is unchanged.
+- `slantPathGasAttenuationP676Annex2(input)`: `SlantPathAnnex2Input` gains the required fields `lines: P676LineTables` (gamma_o
+  and gamma_w, eq. 30 and 36 call Annex 1) and `h0Table: P676H0Table` (eq. 31).
+- `oxygenStatisticalAttenuationP676Annex2(input)`: `OxygenStatisticalAnnex2Input` gains the required fields `lines` and
+  `h0Table` (this function was unchanged by the K_V change above; it now changes).
+- `slantPathGasAttenuationStatisticalP676Annex2(input)`: `GasStatisticalAnnex2Input` gains the required fields `lines` and
+  `h0Table` next to `kvTable`.
+- `waterVapourStatisticalAttenuationP676Annex2` is unchanged by this entry (it needs only `kvTable`).
+- Removed from the source: `OXYGEN_LINES`, `WATER_VAPOUR_LINES`, `OXYGEN_H0_COEFFICIENTS` (`src/propagation/p676-13-tables.ts`,
+  internal, not exported from the package entry).
+- New exports: `P676LineTables`, `P676LineRows`, `parseP676LineTables`, `validateP676LineTables`, `parseP676OxygenLines`,
+  `parseP676WaterVapourLines`, `P676H0Table`, `P676_H0_TABLE_SPEC`, `parseP676H0Table`, `validateP676H0Table`; new loaders in
+  `rftk/itu-tables-node`: `readP676LineTables(path)`, `readP676LineTableFiles(oxygenPath, waterVapourPath)`, `readP676H0Table(path)`.
+  `parseFrequencyTable` now also accepts comma separators and one leading header line that starts with a letter.
+- `NOTICE`: the ITU-Rpy entry now describes only the equation lineage of `gas.ts` and carries the full MIT licence text of ITU-Rpy.
+- The git history, tags and published packages before this change still contain the tables; this change does not rewrite them.
+
 ### Changed (breaking for inconsistent input)
 
 - `amplifierFromDatasheet` with `kind: 'saleh'` now throws `RftkDomainError` when `psatDbm` is given and differs from the
@@ -16,13 +123,18 @@
 - `cascadedCylinderCorrectionFactor` and `cascadedCylinderDiffractionLoss` (P.526-16 eqs 46 to 48) evaluate C_N as a sum of logarithms (scaled by the largest span, compensated sum). Long chains of large spans no longer overflow the products to NaN: 80 identical cylinders with spans of 10000 m returned NaN and now return 9/2^40 like spans of 10 km. Results for ordinary inputs are unchanged to about 1e-15 relative.
 
 ### Added (additive; no existing behaviour changes)
+- ITU-R P.676-13 Annex 2 section 2.4 Weibull water vapour attenuation and ITU-R P.2145-0 Weibull maps (`src/propagation/gas-statistical.ts`, `src/propagation/itu-maps-p2145.ts`, matrix row PROP-GAS-MISS-03 closed): `waterVapourWeibullAttenuationP676Annex2` (eq. 42-43) and `surfaceWeibullWaterVapourP2145` (P.2145-0 2.2 steps b to f: lambda_V scaled with vsch before the bilinear interpolation, k_V unscaled, no frequency conversion; owner decision 2026-12-16). The map grids and the Part 2 K_V file are caller inputs; no map values ship. Validated against SG3 ValEx rev 8.3.1 (A_Gas_A2_Weib, 11 rows, 4e-16; P.2145 case 2, 79 locations, 3e-15, private data) and 40-digit synthetic references.
+- ITU-R P.526-16 section 4.4 stretched string and obstruction grouping (`src/propagation/diffraction-string.ts`, matrix row PROP-MISS-DIFF-b closed): `stretchedStringPointsP526` (eq. 44 as an upper convex hull of the curvature-corrected profile, collinear contacts kept; equivalence in `docs/validation/derivations.md`), `stringObstructionsP526` (250 m consecutive-sample grouping, w/x/y/z/p/q indices for `cylinderParameters`) and `P526_STRING_GROUP_SPACING_M`. Exact ties select the nearest maximum (implementation policy, recorded in the matrix). Validated against a literal exact-arithmetic evaluation of eq. 44 on 55 profiles.
 - Complex two-port conversion, cascade and terminated response (`src/link/two-port-sparam.ts`, matrix row RF-PASSIVE-SPARAM-01-MISSING-2 narrowed): `sToAbcd`, `abcdToS`, `cascadeAbcd`, `cascadeS`, `seriesImpedanceAbcd`, `shuntAdmittanceAbcd`, `terminatedTwoPortResponse`, `twoPortSToMatrix`, S-matrix checks `sMatrixProperties` and `maxSingularValue` (reciprocity residual, spectral norm for passivity, unitarity residual) and the Stiles EECS 622 p. 17 non-ideal four-port coupler `nonIdealDirectionalCouplerSMatrix` (S11, S21, S41, c, coupled-port phase and port order are parameters) with `couplerFigures` (C, D, I, ML). Equal real reference impedances, Qucs Technical Papers 15.1.3 current and chain convention; conversion throws near zero transmission instead of clamping. Types `TwoPortS`, `TwoPortAbcd`, `SMatrix`, `CouplerPortOrder`, `TerminatedTwoPortResponse`, `SMatrixProperties`, `CouplerFigures`.
 - DVB-S2 short-frame allowance as a caller input: `dvbS2QefEsN0Db` takes an optional `shortFrameAllowanceDb` (dB, validated to the printed 0.2 to 0.3 dB range of EN 302 307-1 V1.4.1 clause 6) that is added to the printed Table 13 value. Omitted, results are unchanged; rftk holds no default.
 - DVB-S2X QEF thresholds (`src/modem/dvbs2x-modcod.ts`, matrix row RFTK-MODEM-MODCOD-01-MISSING-2 closed): `DVB_S2X_QEF_ES_N0_DB`, `dvbS2xQefEsN0Db`, `dvbS2xFecFrameBits`, `DVB_S2X_QEF_CRITERION`, the printed Tables 20a to 20c of ETSI EN 302 307-2 V1.4.1 (FER 1e-5; the DVB-S2 table uses PER 1e-7, a separate criterion).
 - Exact uncoded APSK error rates (`src/modem/apsk-exact-error-rate.ts`, matrix row RFTK-MODEM-BER-01-MISSING-3 closed): `constellationExactErrorRates` (exact SER and Hamming-weighted BER of any labelled constellation, Loyka, Kostina and Gagnon arXiv:1304.8102 eqs. (6) to (9), by integrating the noise over each decision cell), `dvbs2ApskLabels` (labels printed in ETSI EN 302 307-1 figures 11 and 12, not Gray) and `dvbs2ApskExactErrorRates`; ring ratios are caller inputs. The exact SER is below `constellationUnionBoundSymbolErrorRate`.
+- Matrix row FILT-BUTTER-01-MISSING-6 split (documentation only, no code): band-stop (-6, blocked on Example 5.7 of Microwave Transmission Line Circuits, Artech House 2012, not in the source library), finite-Q LC with fixed R = w0 L/Q and G = w0 C/Q (-7, blocked on the Robertson fifth-order Butterworth example), and predistortion plus frequency-dependent loss models (-8).
 - Analog low-pass families (matrix row FILT-BUTTER-01-MISSING-6 narrowed to band-stop and finite-Q LC): Chebyshev type II (`chebyshevIILowpassPowerRatio`, `chebyshevIILowpassPhaseRad`, `chebyshevIILowpassGroupDelayS`, `chebyshevIIZeroFrequencyRatios`), Bessel with delay, phase or magnitude normalisation (`besselLowpassPowerRatio`, `besselLowpassPhaseRad`, `besselLowpassGroupDelayS`, type `BesselNormalization`) and elliptic (`ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`), in the style of the Chebyshev I functions. Checked against SciPy zpk responses, closed forms and an mpmath degree equation.
 - P.533-14 further HF pieces (`src/propagation/hf-skywave-higher.ts`, matrix row PROP-HF-02-b narrowed): `f2MirrorHeightHopKmP533` (equations 14 to 16), `higherOrderF2BasicMufP533` (equations 7 and 8, Implemented), `absorptionLossDbP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533` (equations 20, 21, 23), constants `P533_BASIC_MUF_DMAX_CAP_KM` and `P533_F2_MIRROR_HEIGHT_CAP_KM`; `f2BasicMufP533` gains the optional `dMaxLimitKm` parameter (default behaviour unchanged).
 - P.533-14 higher-order F2 MUF over control points: `higherOrderF2BasicMufControlPointsP533` (equations 7 and 8, min(B1,B2) * min(R1,R2), owner-preferred interpretation 2026-12-16); `higherOrderF2BasicMufP533` promoted to Verified.
+- P.533-14 above-the-MUF and ground-reflection losses (`src/propagation/hf-skywave-higher.ts`, matrix row PROP-HF-02-b closed): `aboveMufLossDbP533` (equations 24 to 26), `groundReflectionLossDbP533` (equation 27), constants `P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB` and `P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB`.
+- P.533-14 field-strength assembly and L_h lookup (`src/propagation/hf-skywave-field-strength.ts`, matrix row PROP-HF-02-b closed: Table 2 data is caller-supplied by design): `virtualSlantRangeKmP533` (19), `basicTransmissionLossDbP533` (18), `modeFieldStrengthDbuvmP533` (17), `combineModeFieldStrengthsP533` (28, per-mode `screened` flag), `P533_EXCESS_LOSS_DB` (8.72 dB, calibrated to the P.533-14 method, not a universal HF constant), the L_h lookup `auroralLossDbP533`, `auroralLossPointDbP533` (season from the geographic latitude of each control point via `auroralLossHemisphereP533`, loss band from absolute geomagnetic latitude, one mid-path local time, points below 42.5 deg stay in the mean as 0 dB, as in the ITU SG3 reference implementation), `auroralLossSeasonP533`, `auroralLossLatitudeBinP533`, `auroralLossTimeBinP533`, `auroralLossControlPointsP533` (Table 1d), `geomagneticLatitudeDegP533`, the wrapper `standardModeFieldStrengthP533` and the Table 2 constants and types. The Table 2 values are not shipped: the caller supplies an `AuroralLossTableP533` (documented shape, latitude rows ascending, local-time columns from 01-04).
 - P.618-14 section 8 non-GSO statistics from a caller-supplied elevation record (`src/propagation/nongso-statistics.ts`): `nonGsoVisibilityStatisticsP618` (steps a to c, highest-elevation satellite path diversity), `nonGsoExceedancePercentP618` and `nonGsoRainExceedancePercentP618` (steps d to f, reusing `rainExceedanceP618` and `nonGeostationaryExceedancePercentP618`). Matrix row PROP-RAIN-MISS-01-b closed.
 - P.526-16 obstacle models (`src/propagation/diffraction-shapes.ts`, matrix row PROP-MISS-DIFF-b narrowed): `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature` (4.2), `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss` (4.3), `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss` (4.4, Attachments 1 and 2) and `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss` (4.6). Geometry is caller input; the equation 44 string selection is not implemented.
 - ITU-R P.676-13 Annex 2 statistical gaseous attenuation and ITU-R P.2145-0 map interpolation with height scaling (`src/propagation/gas-statistical.ts`, `src/propagation/itu-maps-p2145.ts`, matrix row PROP-GAS-MISS-02 closed, residue PROP-GAS-MISS-03 for the Weibull method): `oxygenStatisticalAttenuationP676Annex2` (eq. 32-34), `waterVapourStatisticalAttenuationP676Annex2` (eq. 40-41), `slantPathGasAttenuationStatisticalP676Annex2`, `surfaceStatisticP2145` (P.2145-0 2.1), `surfaceMeanP2145` (2.2), `scaleToHeightP2145` (step f) and `gridCellP1144` (the four points and weights behind `gridValueBilinearP1144`). The surface statistics and the site height are caller inputs; no map data is shipped (the node loader `rftk/itu-maps-node` reads the supplement files). Validated against SG3 ValEx A_Gas_A2_STAT (annual to 1.5e-14, monthly h_o-dependent outputs to the workbook's own 1.7e-10 inconsistency) and P.2145 CLIMATIC_MAPS_GAS_ATT (annual, 5e-15).

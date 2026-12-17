@@ -10,6 +10,7 @@
  * into a x + d with d uncorrelated with x, a = erf(g / sqrt 2), g = clip level / RMS; the signal-to-distortion
  * ratio is a^2 / E[d^2] / sigma^2. Independent distortion terms add as 1/SNR = sum of 1/SNR_i.
  */
+import { powerSumDb } from '../core/log-sum';
 import { requireFinite, requirePositive, requireRange } from '../core/validate';
 import { erfc } from './error-rate';
 
@@ -41,12 +42,38 @@ export function adcQuantizationSnrInBandDb(params: {
 }
 
 /**
+ * SDR for clip level / RMS g <= 1 from the Maclaurin series of the same quantities, divided through by g and g^2 so that
+ * the result stays finite and exact as g -> 0 (the limit is the hard limiter, 2 / (pi - 2)). With
+ * a = g a', a' = sqrt(2/pi) sum (-1)^n (g^2/2)^n / (n! (2n + 1)), and
+ * E[(y - a x)^2] = g^2 D', D' = 1 - g a' - a'^2 + I', I' = sqrt(2/pi) g sum (-1)^n (g^2/2)^n / (n! (2n + 3)),
+ * from E[y^2] = int_{|x|<g} x^2 phi dx + g^2 (1 - a). Direct evaluation through erfc loses digits to cancellation
+ * as g -> 0; this form has none.
+ */
+function clippingSdrSmallClip(g: number): number {
+  const h = (g * g) / 2;
+  let term = 1; // (-h)^n / n!
+  let sumA = 0;
+  let sumI = 0;
+  for (let n = 0; n < 60; n++) {
+    sumA += term / (2 * n + 1);
+    sumI += term / (2 * n + 3);
+    term *= -h / (n + 1);
+    if (Math.abs(term) < 1e-18) break;
+  }
+  const c = Math.sqrt(2 / Math.PI);
+  const aPrime = c * sumA;
+  const dPrime = 1 - g * aPrime - aPrime * aPrime + c * g * sumI;
+  return (aPrime * aPrime) / dPrime;
+}
+
+/**
  * Signal-to-distortion ratio (linear) of a Gaussian composite at `compositeLevelDbfs` clipped at full scale.
  * Returns Infinity when the distortion is below double-precision resolution (very low drive).
  */
 export function adcClippingSdrLinear(params: { compositeLevelDbfs: number }): number {
   requireFinite('compositeLevelDbfs', params.compositeLevelDbfs);
   const g = Math.sqrt(2 * 10 ** (-params.compositeLevelDbfs / 10)); // clip level / RMS
+  if (g <= 1) return clippingSdrSmallClip(g);
   const tail = erfc(g / Math.SQRT2); // P(|x| > clip level)
   const a = 1 - tail; // erf(g / sqrt 2)
   // Distortion power E[(y - a x)^2] / sigma^2 = E[y^2] - a^2 with E[y^2] = a - g sqrt(2/pi) exp(-g^2/2) + g^2 tail.
@@ -60,13 +87,14 @@ export function adcClippingSdrLinear(params: { compositeLevelDbfs: number }): nu
 /** Effective Es/N0 (dB) after independent ADC distortion terms: 1/SNR_eff = 1/SNR + sum 1/SNR_i. */
 export function combineSnrDb(termsDb: readonly number[]): number {
   if (termsDb.length === 0) throw new RangeError('combineSnrDb needs at least one term');
-  let inv = 0;
+  const finite: number[] = [];
   for (const t of termsDb) {
     if (t === Number.POSITIVE_INFINITY) continue;
     requireFinite('termDb', t);
-    inv += 10 ** (-t / 10);
+    finite.push(-t);
   }
-  return inv === 0 ? Number.POSITIVE_INFINITY : -10 * Math.log10(inv);
+  // 1/SNR_eff in dB, referenced to its largest term so a 4000 dB single term returns itself.
+  return finite.length === 0 ? Number.POSITIVE_INFINITY : -powerSumDb(finite);
 }
 
 /** Es/N0 penalty (dB, >= 0) a carrier takes from independent distortion terms (each a SNR in dB). */

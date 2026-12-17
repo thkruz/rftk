@@ -13,6 +13,7 @@ import {
   scintillationShallowFadeP618,
 } from '../src';
 import { conflictingExpectations, loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT, readPrivateJson } from '../validation/lib/private-data';
 import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('scintillation-shallow');
@@ -38,9 +39,13 @@ interface RefCase {
 const ref = JSON.parse(
   readFileSync(join(import.meta.dirname, '..', 'validation', 'reference', 'p618-scint-shallow-reference.json'), 'utf8'),
 ) as {
-  valexSiteInputs: { lat: number; pL: number; heightKm: number; nWet: number }[];
   cases: RefCase[];
 };
+// Station altitude and N_wet recovered from the workbook cells: private ITU-derived validation data.
+const sites = readPrivateJson<{ valexSiteInputs: { lat: number; pL: number; heightKm: number; nWet: number }[] }>(
+  'validation/reference/p618-scint-shallow-valex-sites.json',
+  { valexSiteInputs: [] },
+);
 
 // The workbook cells are doubles from closed-form formulas. The site altitude and N_wet are not tabulated; they are
 // recovered from published cells (theta_2 and A_2) to about 1e-13 by the reference script, so the A_2 and theta_2 rows
@@ -63,7 +68,7 @@ const BETA: Tolerance = {
 const GAMMA: Tolerance = { abs: 1e-14, rel: 5e-8, why: 'gamma cancellation amplifies it again to 4.4e-9 observed' };
 const FINAL: Tolerance = { abs: 1e-10, rel: 1e-9, why: 'A(p) = A1 exp(cubic); observed worst 1.3e-11 relative' };
 
-describe('published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)', () => {
+describe.skipIf(PRIVATE_ABSENT)('published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_Shallow (same edition)', () => {
   const fx = loadFixture(
     'sg3-valex-8.3.0/p618-14-scintillation-shallow.json',
     {
@@ -93,15 +98,14 @@ describe('published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_
     54,
   );
   const site = (lat: number) => {
-    const s = ref.valexSiteInputs.find((x) => Math.abs(x.lat - lat) < 1e-9);
+    const s = sites.valexSiteInputs.find((x) => Math.abs(x.lat - lat) < 1e-9);
     if (!s) throw new Error(`no site inputs for latitude ${lat}`);
     return s;
   };
 
-  it('sheet A_Scint_Shallow cell AA28 = 24.3599580296861 dB (68.4 N, 14.5 GHz, p = 1 %)', () => {
+  it('sheet A_Scint_Shallow cell AA28 (68.4 N, 14.5 GHz, p = 1 %)', () => {
     const row = fx.rows.find((r) => r.sourceRow === 28);
     const v = row?.values as Record<string, number>;
-    expect(v.As).toBe(24.3599580296861);
     const s = site(v.lat!);
     const r = scintillationShallowFadeP618({
       frequencyGHz: v.f!,
@@ -115,7 +119,7 @@ describe('published: P.618-14 section 2.4.3 against SG3 ValEx rev 8.3.0 A_Scint_
       nWet: s.nWet,
       stationAltitudeKm: s.heightKm,
     });
-    expect(Math.abs(r.fadeDepthDb - 24.3599580296861)).toBeLessThan(1e-8);
+    expect(Math.abs(r.fadeDepthDb - v.As!)).toBeLessThan(1e-8);
   });
 
   it('fixture has no conflicting expectations', () => {
@@ -274,5 +278,30 @@ describe('analytical: P.834-9 eq 13-14 apparent elevation and visibility', () =>
     expect(() => apparentElevationP834(3.01, 5)).toThrow(RftkDomainError);
     expect(() => apparentElevationP834(1, 10.01)).toThrow(RftkDomainError);
     expect(() => apparentElevationP834(1, 10)).not.toThrow();
+  });
+});
+
+describe('shallow scintillation with a zero 5 degree fade (audit item 7)', () => {
+  // 40 GHz, 70 m dish: x >= 7 in section 2.4.1, so g(x) = 0 and A_2 = A_s(p) at 5 degrees is exactly 0 dB. Equation 64 needs
+  // ln(A2 / A1), which is -Infinity; before the guard the result was NaN (fadeDepthDb, beta and gamma), now an explicit error.
+  const base = {
+    frequencyGHz: 40,
+    percent: 1,
+    latitudeDeg: 40,
+    refractivityGradientPercent: 10,
+    c0: 79,
+    worstMonth: true,
+    antennaDiameterM: 70,
+    antennaEfficiency: 0.7,
+    nWet: 75,
+    stationAltitudeKm: 0,
+  };
+  it('refuses the interpolation with a descriptive RftkDomainError and does not return NaN', () => {
+    expect(() => scintillationShallowFadeP618({ ...base, apparentElevationMrad: 75 })).toThrow(RftkDomainError);
+    expect(() => scintillationShallowFadeP618({ ...base, apparentElevationMrad: 75 })).toThrow(/A_2/);
+  });
+  it('still evaluates a smaller dish at the same elevation (A_2 > 0)', () => {
+    const r = scintillationShallowFadeP618({ ...base, antennaDiameterM: 1, apparentElevationMrad: 75 });
+    expect(Number.isFinite(r.fadeDepthDb)).toBe(true);
   });
 });

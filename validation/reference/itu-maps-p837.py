@@ -1,4 +1,4 @@
-"""Builds validation/fixtures/itu-maps/p837-8-tiles.json for test/itu-maps-p837.test.ts.
+"""Builds (private data, relative to RFTK_PRIVATE_DATA) validation/fixtures/itu-maps/p837-8-tiles.json for test/itu-maps-p837.test.ts.
 
 Run (pinned environment: validation/requirements.txt, plus openpyxl):
     python -I validation/reference/itu-maps-p837.py <mt_dir> <r001_dir> <valex.xlsx> <out.json>

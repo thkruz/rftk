@@ -13,11 +13,12 @@
  * and transform are textbook (SciPy documents the same construction, scipy.signal.butter and lp2bp_zpk); the test
  * references use SciPy's zpk form built from the band edges, not these formulas.
  */
-import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { requireFinite, requirePositive } from '../core/validate';
 import type { BandpassParams } from './butterworth';
+import { bandpassDelaySum, bandpassVariable, requireFeasibleOrder } from './prototype-response';
 
 function lowPassPoles(order: number): { re: number; im: number }[] {
-  if (!Number.isInteger(order) || order < 1) throw new RftkDomainError(`order = ${order} must be an integer >= 1`);
+  requireFeasibleOrder(order);
   const poles: { re: number; im: number }[] = [];
   for (let k = 0; k < order; k++) {
     const a = (Math.PI * (2 * k + order + 1)) / (2 * order);
@@ -32,7 +33,7 @@ function prepare(p: BandpassParams): { omega: number; poles: { re: number; im: n
   requirePositive('centreHz', p.centreHz, 'Hz');
   requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
   const f = p.frequencyHz;
-  const omega = ((f - p.centreHz) * (f + p.centreHz)) / (p.bandwidthHz * f);
+  const omega = bandpassVariable(f, p.centreHz, p.bandwidthHz);
   return { omega, poles: lowPassPoles(p.order) };
 }
 
@@ -47,11 +48,10 @@ export function butterworthBandpassPhaseRad(p: BandpassParams): number {
 /** Group delay -d(phase)/d(omega) of the band-pass, seconds. Needs frequencyHz > 0. */
 export function butterworthBandpassGroupDelayS(p: BandpassParams): number {
   const { omega, poles } = prepare(p);
-  let sum = 0;
-  for (const q of poles) {
-    const d = omega - q.im;
-    sum += -q.re / (q.re * q.re + d * d);
-  }
-  const ratio = p.centreHz / p.frequencyHz;
-  return ((1 + ratio * ratio) * sum) / (2 * Math.PI * p.bandwidthHz);
+  const sum = bandpassDelaySum(
+    poles.map((q) => ({ sigma: -q.re, im: q.im })),
+    omega,
+    p.centreHz / p.frequencyHz,
+  );
+  return sum / (2 * Math.PI * p.bandwidthHz);
 }

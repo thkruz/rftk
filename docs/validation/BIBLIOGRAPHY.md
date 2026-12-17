@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-93 entries.
+96 entries.
 
 ## itu-r-p1510-1
 
@@ -309,8 +309,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 4, eq. (11a)-(19e) and the ae = k x 6 371 km text: smooth-earth diffraction terms, surface admittance, beta, first-term loss and minimum distance
   - section 2.7 eq. (7); section 4.1 eq. (26)-(31); section 4.5.1 eq. (49)-(57); section 4.5.2 eq. (58)-(66); section 3.2 eq. (21)-(25): Fresnel integrals, knife-edge loss, Bullington and delta-Bullington diffraction
   - sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129): rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend
+  - section 4.4 eq. (44) and the text after it, Fig. 14: stretched-string point selection and the 250 m grouping rule for obstructions
 - Notes: Equations read from the rendered pages of the library PDF.
-- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`
+- Rows: `SMOOTH_EARTH_DEFAULT_RADIUS_KM`, `SMOOTH_EARTH_GEOMETRIC_RADIUS_KM`, `smoothEarthBeta`, `smoothEarthDiffractionLossDb`, `smoothEarthDistanceTermDb`, `smoothEarthFirstTermLossDb`, `smoothEarthFirstTermMinDistanceKm`, `smoothEarthHeightGainDb`, `smoothEarthSurfaceAdmittance`, `fresnelIntegralsCS`, `knifeEdgeNu`, `knifeEdgeLossExactDb`, `knifeEdgeLossDb`, `KNIFE_EDGE_NU_LIMIT`, `bullingtonDiffractionLoss`, `deltaBullingtonDiffractionLoss`, `roundedObstacleDiffractionLoss`, `obstacleRadiusOfCurvature`, `doubleKnifeEdgeSimilarLoss`, `doubleKnifeEdgeDominantLoss`, `cascadedCylinderCorrectionFactor`, `cascadedCylinderDiffractionLoss`, `cylinderParameters`, `subPathDiffractionLoss`, `slantPathEffectivePlaneEarthLossDb`, `slantPathEffectivePlaneEarthLossApproxDb`, `slantPathDiffractionLoss`, `stretchedStringPointsP526`, `stringObstructionsP526`, `P526_STRING_GROUP_SPACING_M`
 
 ## itu-r-p618-14
 
@@ -345,7 +346,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Annex 2: approximate method, 1 to 350 GHz, elevation 5 degrees and above, eq. (28)-(38), Table 4
   - Annex 1 section 2.2.2: negative apparent elevation: grazing height eq. (20), Path 1 and Path 2
   - Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2: statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read
-- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`
+  - Annex 2 section 2.4 eq. (42)-(43): Weibull approximation of the statistical water vapour attenuation
+- Rows: `P676_ANNEX2_ELEVATION_RANGE_DEG`, `P676_ANNEX2_FREQUENCY_RANGE_GHZ`, `P676_FREQUENCY_RANGE_GHZ`, `prepareSlantPathP676Annex1`, `slantPathGasAttenuationP676Annex1`, `grazingHeightP676`, `slantPathGasAttenuationP676Annex1NegativeElevation`, `slantPathGasAttenuationP676Annex2`, `oxygenStatisticalAttenuationP676Annex2`, `waterVapourStatisticalAttenuationP676Annex2`, `slantPathGasAttenuationStatisticalP676Annex2`, `waterVapourWeibullAttenuationP676Annex2`, `specificGasAttenuationP676`, `vapourPressureHPa`, `parseP676Part2KvTable`, `validateP676Part2KvTable`, `P676_PART2_KV_TABLE_SPEC`, `parseP676LineTables`, `parseP676OxygenLines`, `parseP676WaterVapourLines`, `validateP676LineTables`, `parseP676H0Table`, `validateP676H0Table`, `P676_H0_TABLE_SPEC`, `parseFrequencyTable`, `validateFrequencyTable`, `interpolateFrequencyTable`
 
 ## itu-r-p835-6
 
@@ -781,9 +783,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - Part 4, eqs. (15), (16); Part 6.1.1, eq. (17), Table 1: same galactic and man-made equations and Table 1 constants as P.372-16, renumbered; checked line by line
-  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
+  - section 3.1.1, eqs. (10) to (13): Tmr from frequency-dependent coefficients (Tmr_approx.txt, supplied by the caller through the P372TmrTable data provider; not shipped); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)
 - Notes: Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder.
-- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`
+- Rows: `meanRadiatingTemperatureP372`, `P372_TMR_RAIN_K`, `parseP372TmrTable`, `validateP372TmrTable`, `P372_TMR_TABLE_SPEC`
 
 ## mit-ocw-6661-staelin
 
@@ -958,8 +960,9 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 2.4.6 Passivity in Terms of Scattering Parameters: a lossless network has a unitary scattering matrix
   - section 5.5.2 Attenuators: resistor values of matched T and Pi attenuator pads
   - section 5.11.1 Wilkinson Combiner and Divider: two-way power divider, 3 dB per output
+  - section 5.2.2 Q of Lumped Elements, PDF p. 158: inductor Q = w L / R with series resistance R, capacitor Q = w C / G with shunt conductance G (the equations are dropped by the text extract; read from the page image)
 - Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
-- Rows: `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
+- Rows: `capacitorShuntConductanceS`, `teeAttenuatorPad`, `piAttenuatorPad`, `couplerThroughLossDb`, `equalSplitLossDb`
 
 ## steer-rf-iv-modules
 
@@ -1279,7 +1282,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - section 3.3 eq. (1); section 3.5.1.1 eq. (2)-(6); section 3.6 eq. (9)-(10); section 4 eq. (11)-(12); section 5.1 eq. (13); section 5.2.2 eq. (22): E-layer MUF, F2 mirror height and basic MUF, probability of support, E screening frequency, elevation angle, vertical equivalent frequency
   - section 3.5.2.2 eq. (7)-(8); section 5.1 eq. (14)-(16); section 5.2.2 eq. (20)-(21), (23): higher-order F2 mode basic MUF beyond d_max, equivalent plane-mirror reflection height of F2 modes, D-layer absorption loss
 - Notes: Equations read from the rendered pages of the library PDF. foE and foF2 maps are by reference to P.1239, not in the library.
-- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `higherOrderF2BasicMufControlPointsP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`
+- Rows: `hopElevationAngleDegP533`, `incidenceAngleDegP533`, `eLayerBasicMufMHzP533`, `eLayerScreeningFrequencyMHzP533`, `verticalEquivalentFrequencyMHzP533`, `f2MirrorHeightKmP533`, `f2BasicMufP533`, `ionosphericSupportProbabilityP533`, `P533_EARTH_RADIUS_KM`, `P533_E_MODE_MIRROR_HEIGHT_KM`, `f2MirrorHeightHopKmP533`, `higherOrderF2BasicMufP533`, `higherOrderF2BasicMufControlPointsP533`, `diurnalAbsorptionFactorP533`, `longitudinalGyrofrequencyMHzP533`, `absorptionLossDbP533`, `P533_BASIC_MUF_DMAX_CAP_KM`, `P533_F2_MIRROR_HEIGHT_CAP_KM`, `aboveMufLossDbP533`, `groundReflectionLossDbP533`, `P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB`, `P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB`, `P533_EXCESS_LOSS_DB`, `virtualSlantRangeKmP533`, `basicTransmissionLossDbP533`, `modeFieldStrengthDbuvmP533`, `combineModeFieldStrengthsP533`, `auroralLossSeasonP533`, `auroralLossHemisphereP533`, `auroralLossLatitudeBinP533`, `auroralLossTimeBinP533`, `auroralLossPointDbP533`, `auroralLossDbP533`, `auroralLossControlPointsP533`, `geomagneticLatitudeDegP533`, `standardModeFieldStrengthP533`, `P533_AURORAL_LOSS_MIN_GEOMAGNETIC_LATITUDE_DEG`, `P533_AURORAL_LOSS_SHORT_RANGE_LIMIT_KM`, `P533_AURORAL_LOSS_LATITUDE_BINS`, `P533_AURORAL_LOSS_TIME_BINS`
 
 ## itu-r-p2145-0
 
@@ -1292,7 +1295,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (hq-library)
 - Locations used:
   - section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5: map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)
-- Rows: `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
+  - section 2.2 steps b to f, Weibull scale and shape parameters (lambdaV.TXT, kV.TXT, VSCH.TXT, Z_ground.TXT of Weibull_Annual.zip): lambda_V scaled with vsch before bilinear interpolation, k_V unscaled
+- Rows: `surfaceWeibullWaterVapourP2145`, `gridCellP1144`, `surfaceStatisticP2145`, `surfaceMeanP2145`, `scaleToHeightP2145`
 
 ## marki-mm1a-0622hpsm-2
 
@@ -1364,6 +1368,8 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Retrieved: 2026-12-16 (downloaded)
 - Locations used:
   - analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk: independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested
+  - scipy/signal/tests/test_filter_design.py, TestCheby1.test_ba_output (line 3024), TestCheby2.test_ba_output (line 3310), TestEllip.test_ba_output (line 3609): printed analog band-stop numerator and denominator arrays (16 significant digits) for cheby1(5, 0.9, [210, 310]), cheby2(5, 20, [2010, 2100]) and ellip(5, 1, 40, [201, 240]); evaluated at 60 digits as published evidence, with the exact designs as the expected values
+  - cheby1, cheby2, ellip, bessel, butter with btype=bandstop, analog=True, output=zpk; freqs_zpk: cross-check of the independent 60-digit designs (agreement 1e-13 or better)
 - Notes: The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3.
 - Rows: none cite this entry by refId
 
@@ -1380,4 +1386,50 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - Section 15.1.3 Two-Port transformations, figure 15.1 and equations 15.10 to 15.14, PDF p. 215 (printed pp. 214 to 215): two-port current and voltage sign convention (both currents into the device), A-parameters [V1;I1] = A [V2;-I2], chain connection A = A1 A2
 - Notes: Conversions between S and ABCD with equal real reference impedances are derived in the reference script from the wave definitions, not copied from a table.
 - Rows: `sToAbcd`, `abcdToS`, `cascadeAbcd`, `cascadeS`, `seriesImpedanceAbcd`, `shuntAdmittanceAbcd`, `terminatedTwoPortResponse`, `twoPortSToMatrix`
+
+## aicte-chatterjee-2022
+
+- Title: Electrical Circuit Analysis and Network Theory
+- Type: book
+- Authors: Shouri Chatterjee
+- Edition or revision: November 2022, ISBN 978-81-959863-8-5
+- Year: 2022
+- URL: https://zealpolytechnic.com/wp-content/uploads/2023/04/Electrical-Circuit-Analysis-Network-Theory.pdf
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - section 8.1.1 Low pass filters, printed pp. 283-284: Butterworth prototype element values 2 cos(k pi / n) for equal 1 ohm terminations (5th and 6th order printed values)
+  - section 8.4.1 Low-pass to band-stop, printed pp. 292-293: mapping Omega = BW w / (w^2 - w0^2) and the three-step element recipe (parallel LC for an inductor, series LC for a capacitor, impedance scaling)
+  - Example 8.5, printed p. 293: first-order band-stop: 707 nH and 1.59 F
+  - Example 8.6, printed p. 294: eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values
+- Notes: Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found.
+- Rows: `lowpassToBandstopLc`, `butterworthBandstopLc`, `butterworthPrototypeElements`, `bandstopLcPowerTransmission`, `butterworthBandstopPowerRatio`, `butterworthBandstopAttenuationDb`, `chebyshevBandstopPowerRatio`, `chebyshevIIBandstopPowerRatio`, `besselBandstopPowerRatio`, `ellipticBandstopPowerRatio`
+
+## robertson-lossy-lc-1507
+
+- Title: Simple Discrete-Time Modeling of Lossy LC Filters
+- Type: online-reference
+- Authors: Neil Robertson
+- Edition or revision: article, 2023-04-19
+- Year: 2023
+- URL: https://www.dsprelated.com/showarticle/1507.php
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - How it Works, eqs 1 to 5 and 7: low-pass element scaling, inductor loss Rseries = 2 pi fc L / QL constant over frequency, capacitor Y = j w C + G, inductor Z = j w L + R
+  - Example, 5th Order Butterworth LC lowpass filter: fc = 20 MHz, Rs = 50 ohm, QL = 30: C1 = C5 = 98.4 pF, L2 = L4 = 644 nH, Rseries = 2.70 ohm, insertion loss about 3.8 dB (3.01 dB ideal); C3 = 31.8 pF is a suspected publication error (exact 318.3 pF)
+- Notes: Read from the HQ library copy (hq/references/rf). Five of the six printed component values equal the exact values rounded to the printed digits; the middle capacitor printed as 31.8 pF is ten times too small (exact 318.3 pF).
+- Rows: `lowpassLcLadder`, `butterworthLowpassLc`, `inductorSeriesResistanceOhm`, `lossyLcPowerTransmission`
+
+## gsignal-0.3-5-besself
+
+- Title: gsignal 0.3-5, besself reference page and R sources (besself, besselap, sftrans, freqs)
+- Type: software-documentation
+- Organisation: gsignal authors (R package)
+- Edition or revision: 0.3-5
+- Year: 2024
+- URL: https://cran.r-project.org/package=gsignal
+- Retrieved: 2026-12-16 (hq-library)
+- Locations used:
+  - besself, Examples: 5th order Bessel band-stop analog filter, besself(5, c(1, 2), 'stop'), freqs over seq(0, 4, length.out = 128): executable published example (no printed response values); edges 1 and 2 rad/s, phase normalisation; the degree-five reverse Bessel polynomial 945, 945, 420, 105, 15, 1 is evaluated independently
+- Notes: R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping.
+- Rows: none cite this entry by refId
 

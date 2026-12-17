@@ -1,0 +1,659 @@
+{
+ "mpmath": "1.3.0",
+ "printed": [
+  {
+   "name": "C1",
+   "printedText": "98.4 pF",
+   "printed": "9.84e-11",
+   "lastDigit": "1.0e-13",
+   "exact": "9.83631643083465967347487874147e-11",
+   "roundedExact": "9.84e-11",
+   "passes": true,
+   "ratioPrintedToExact": "1.0003745"
+  },
+  {
+   "name": "C3",
+   "printedText": "31.8 pF",
+   "printed": "3.18e-11",
+   "lastDigit": "1.0e-13",
+   "exact": "3.18309886183790671537767526745e-10",
+   "roundedExact": "3.183e-10",
+   "passes": false,
+   "ratioPrintedToExact": "0.099902646"
+  },
+  {
+   "name": "C5",
+   "printedText": "98.4 pF",
+   "printed": "9.84e-11",
+   "lastDigit": "1.0e-13",
+   "exact": "9.83631643083465967347487874147e-11",
+   "roundedExact": "9.84e-11",
+   "passes": true,
+   "ratioPrintedToExact": "1.0003745"
+  },
+  {
+   "name": "L2",
+   "printedText": "644 nH",
+   "printed": "6.44e-7",
+   "lastDigit": "1.0e-9",
+   "exact": "0.000000643795268500604831259081376968",
+   "roundedExact": "6.44e-7",
+   "passes": true,
+   "ratioPrintedToExact": "1.000318"
+  },
+  {
+   "name": "L4",
+   "printedText": "644 nH",
+   "printed": "6.44e-7",
+   "lastDigit": "1.0e-9",
+   "exact": "0.000000643795268500604831259081376968",
+   "roundedExact": "6.44e-7",
+   "passes": true,
+   "ratioPrintedToExact": "1.000318"
+  },
+  {
+   "name": "Rseries",
+   "printedText": "2.70 ohm",
+   "printed": "2.7",
+   "lastDigit": "0.01",
+   "exact": "2.69672331458315808034097805728",
+   "roundedExact": "2.7",
+   "passes": true,
+   "ratioPrintedToExact": "1.0012151"
+  }
+ ],
+ "insertionLoss": {
+  "lossyDb": "3.7856574176138088364",
+  "idealDb": "3.0102999566398119521",
+  "printedLossyDb": "about 3.8",
+  "printedIdealDb": "3.01",
+  "lossyRoundsToPrinted": true,
+  "idealRoundsToPrinted": true
+ },
+ "helpers": [
+  {
+   "inductanceH": "6.43795268500605e-7",
+   "capacitanceF": "9.84e-11",
+   "q": "30.0",
+   "referenceHz": "20000000.0",
+   "resistanceOhm": "2.69672331458315878716128513209",
+   "conductanceS": "0.000412176956150980872886298811886"
+  },
+  {
+   "inductanceH": "1.0e-9",
+   "capacitanceF": "1.0e-12",
+   "q": "123.5",
+   "referenceHz": "2400000000.0",
+   "resistanceOhm": "0.122102386536283461899762657812",
+   "conductanceS": "0.000122102386536283461899762657812"
+  }
+ ],
+ "cases": [
+  {
+   "name": "robertson-5-ql30",
+   "topology": "lowpass",
+   "order": 5,
+   "firstElement": "shunt",
+   "impedanceOhm": 50,
+   "cornerHz": 20000000.0,
+   "bandwidthHz": null,
+   "referenceHz": 20000000.0,
+   "inductorQ": 30,
+   "capacitorQ": null,
+   "branches": [
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "9.83631643083465967347487874147e-11"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.000000643795268500604831259081376968",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "3.18309886183790671537767526745e-10"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.000000643795268500604831259081376968",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "9.83631643083465967347487874147e-11"
+    }
+   ],
+   "points": [
+    {
+     "f": "20000.0",
+     "power": "0.900269969861323442651253313581"
+    },
+    {
+     "f": "2000000.0",
+     "power": "0.899818597311063380683092380074"
+    },
+    {
+     "f": "10000000.0",
+     "power": "0.885589852984162127536148403642"
+    },
+    {
+     "f": "18000000.0",
+     "power": "0.615873050402325991834286123041"
+    },
+    {
+     "f": "19800000.0",
+     "power": "0.438397678868851769553082224266"
+    },
+    {
+     "f": "20000000.0",
+     "power": "0.418248371093921968771790152291"
+    },
+    {
+     "f": "20200000.0",
+     "power": "0.398325911513862583643226305734"
+    },
+    {
+     "f": "22000000.0",
+     "power": "0.239798967971423062986229259003"
+    },
+    {
+     "f": "40000000.0",
+     "power": "0.000961452646428891679350140516766"
+    },
+    {
+     "f": "100000000.0",
+     "power": "0.000000102354587392731428198828076676"
+    }
+   ]
+  },
+  {
+   "name": "robertson-5-ql30-fref-offset",
+   "topology": "lowpass",
+   "order": 5,
+   "firstElement": "shunt",
+   "impedanceOhm": 50,
+   "cornerHz": 20000000.0,
+   "bandwidthHz": null,
+   "referenceHz": 10000000.0,
+   "inductorQ": 30,
+   "capacitorQ": null,
+   "branches": [
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "9.83631643083465967347487874147e-11"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.000000643795268500604831259081376968",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "3.18309886183790671537767526745e-10"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.000000643795268500604831259081376968",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "9.83631643083465967347487874147e-11"
+    }
+   ],
+   "points": [
+    {
+     "f": "20000.0",
+     "power": "0.948171322657880204195182240282"
+    },
+    {
+     "f": "2000000.0",
+     "power": "0.947954216609461656770584968861"
+    },
+    {
+     "f": "10000000.0",
+     "power": "0.940385850256483706846286912694"
+    },
+    {
+     "f": "18000000.0",
+     "power": "0.67507134198571976803720417159"
+    },
+    {
+     "f": "19800000.0",
+     "power": "0.479322622900023732417625366189"
+    },
+    {
+     "f": "20000000.0",
+     "power": "0.456866797735426962950419491903"
+    },
+    {
+     "f": "20200000.0",
+     "power": "0.434649117275571849472207621681"
+    },
+    {
+     "f": "22000000.0",
+     "power": "0.258218914363281257074000234534"
+    },
+    {
+     "f": "40000000.0",
+     "power": "0.000968717826762255542256405522277"
+    },
+    {
+     "f": "100000000.0",
+     "power": "0.000000102379798590070940233113810289"
+    }
+   ]
+  },
+  {
+   "name": "lowpass-4-both-q-shunt-first",
+   "topology": "lowpass",
+   "order": 4,
+   "firstElement": "shunt",
+   "impedanceOhm": 75,
+   "cornerHz": 100000000.0,
+   "bandwidthHz": null,
+   "referenceHz": 100000000.0,
+   "inductorQ": 50,
+   "capacitorQ": 200,
+   "branches": [
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "1.62415893067405440852546412724e-11"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.000000220559991630901065567539933696",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "3.92106651788268561008959882127e-11"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.0000000913589398504155604795573571571",
+     "capacitanceF": null
+    }
+   ],
+   "points": [
+    {
+     "f": "100000.0",
+     "power": "0.937113014094573218181188582631"
+    },
+    {
+     "f": "10000000.0",
+     "power": "0.9368500144753466662718742112"
+    },
+    {
+     "f": "50000000.0",
+     "power": "0.924841764383862109813799849291"
+    },
+    {
+     "f": "90000000.0",
+     "power": "0.634640106901789706754763950062"
+    },
+    {
+     "f": "99000000.0",
+     "power": "0.474172311399351781204222310656"
+    },
+    {
+     "f": "100000000.0",
+     "power": "0.456247484781874565289135093838"
+    },
+    {
+     "f": "101000000.0",
+     "power": "0.438502574166367877626581393361"
+    },
+    {
+     "f": "110000000.0",
+     "power": "0.293594523895126045121301165737"
+    },
+    {
+     "f": "200000000.0",
+     "power": "0.00381850393879177476632606315312"
+    },
+    {
+     "f": "500000000.0",
+     "power": "0.00000255311194210706339885491300471"
+    }
+   ]
+  },
+  {
+   "name": "lowpass-3-low-q",
+   "topology": "lowpass",
+   "order": 3,
+   "firstElement": "series",
+   "impedanceOhm": 50,
+   "cornerHz": 1000000.0,
+   "bandwidthHz": null,
+   "referenceHz": 1500000.0,
+   "inductorQ": 8,
+   "capacitorQ": 12,
+   "branches": [
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.00000795774715459476678844418816863",
+     "capacitanceF": null
+    },
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "0.0000000063661977236758134307553505349"
+    },
+    {
+     "placement": "series",
+     "resonator": "inductor",
+     "inductanceH": "0.00000795774715459476678844418816863",
+     "capacitanceF": null
+    }
+   ],
+   "points": [
+    {
+     "f": "1000.0",
+     "power": "0.537672611242171652390372816116"
+    },
+    {
+     "f": "100000.0",
+     "power": "0.536180485041281486843161913024"
+    },
+    {
+     "f": "500000.0",
+     "power": "0.486610649782323066793898664934"
+    },
+    {
+     "f": "900000.0",
+     "power": "0.2983119962693561668491925436"
+    },
+    {
+     "f": "990000.0",
+     "power": "0.243701311172530357714154022688"
+    },
+    {
+     "f": "1000000.0",
+     "power": "0.237813521559431069269649590675"
+    },
+    {
+     "f": "1010000.0",
+     "power": "0.231982377643311443829663676688"
+    },
+    {
+     "f": "1100000.0",
+     "power": "0.182767884549731392868913021837"
+    },
+    {
+     "f": "2000000.0",
+     "power": "0.0123044288758382279667934164694"
+    },
+    {
+     "f": "5000000.0",
+     "power": "0.0000618733388266927055595791731212"
+    }
+   ]
+  },
+  {
+   "name": "lowpass-1-qc-only",
+   "topology": "lowpass",
+   "order": 1,
+   "firstElement": "shunt",
+   "impedanceOhm": 50,
+   "cornerHz": 5000000.0,
+   "bandwidthHz": null,
+   "referenceHz": 5000000.0,
+   "inductorQ": 1e+30,
+   "capacitorQ": 40,
+   "branches": [
+    {
+     "placement": "shunt",
+     "resonator": "capacitor",
+     "inductanceH": null,
+     "capacitanceF": "0.00000000127323954473516268615107010698"
+    }
+   ],
+   "points": [
+    {
+     "f": "5000.0",
+     "power": "0.951813490242959911519417947014"
+    },
+    {
+     "f": "500000.0",
+     "power": "0.942840306423099587507365939894"
+    },
+    {
+     "f": "2500000.0",
+     "power": "0.768861124459394521864488226814"
+    },
+    {
+     "f": "4500000.0",
+     "power": "0.537453812562982868659724554921"
+    },
+    {
+     "f": "4950000.0",
+     "power": "0.492434967807063979613192332788"
+    },
+    {
+     "f": "5000000.0",
+     "power": "0.487656202377323986589454434624"
+    },
+    {
+     "f": "5050000.0",
+     "power": "0.482922647864878243127407067573"
+    },
+    {
+     "f": "5500000.0",
+     "power": "0.442355543267901575891622891899"
+    },
+    {
+     "f": "10000000.0",
+     "power": "0.197995297611681722559089221631"
+    },
+    {
+     "f": "25000000.0",
+     "power": "0.0383867949425397663203857872892"
+    }
+   ]
+  },
+  {
+   "name": "bandstop-4-ex86-q80",
+   "topology": "bandstop",
+   "order": 4,
+   "firstElement": "series",
+   "impedanceOhm": 50,
+   "cornerHz": 900000000.0,
+   "bandwidthHz": 5000000.0,
+   "referenceHz": 900000000.0,
+   "inductorQ": 80,
+   "capacitorQ": 400,
+   "branches": [
+    {
+     "placement": "series",
+     "resonator": "parallel",
+     "inductanceH": "3.75962715433808890862375955379e-11",
+     "capacitanceF": "8.31783817283511002792259442276e-10"
+    },
+    {
+     "placement": "shunt",
+     "resonator": "series",
+     "inductanceH": "0.000000861340345203236700586550510262",
+     "capacitanceF": "3.63061714618767186119407298266e-14"
+    },
+    {
+     "placement": "series",
+     "resonator": "parallel",
+     "inductanceH": "9.07654286546917965298518245664e-11",
+     "capacitanceF": "3.44536138081294680234620204105e-10"
+    },
+    {
+     "placement": "shunt",
+     "resonator": "series",
+     "inductanceH": "0.00000207945954320877750698064860569",
+     "capacitanceF": "1.50385086173523556344950382152e-14"
+    }
+   ],
+   "points": [
+    {
+     "f": "900000.0",
+     "power": "0.999782274631246171516472816623"
+    },
+    {
+     "f": "90000000.0",
+     "power": "0.99977563452471141051672954587"
+    },
+    {
+     "f": "450000000.0",
+     "power": "0.999516288036511074971940161581"
+    },
+    {
+     "f": "810000000.0",
+     "power": "0.989195880397369744784032520189"
+    },
+    {
+     "f": "891000000.0",
+     "power": "0.493999638352957477876834624931"
+    },
+    {
+     "f": "900000000.0",
+     "power": "0.149328247947563231767638620146"
+    },
+    {
+     "f": "909000000.0",
+     "power": "0.494970004096157019689648563503"
+    },
+    {
+     "f": "990000000.0",
+     "power": "0.989205913283113164093546516989"
+    },
+    {
+     "f": "1800000000.0",
+     "power": "0.999879037982696540792485164849"
+    },
+    {
+     "f": "4500000000.0",
+     "power": "0.999990170643830247876402894298"
+    },
+    {
+     "f": "897500000.0",
+     "power": "0.184740831035194411095408067461"
+    },
+    {
+     "f": "902500000.0",
+     "power": "0.185303609901663186288162121878"
+    },
+    {
+     "f": "899991000.0",
+     "power": "0.149327681449298759448917121748"
+    }
+   ]
+  },
+  {
+   "name": "bandstop-3-q25-fref-offset",
+   "topology": "bandstop",
+   "order": 3,
+   "firstElement": "shunt",
+   "impedanceOhm": 50,
+   "cornerHz": 400000000.0,
+   "bandwidthHz": 20000000.0,
+   "referenceHz": 300000000.0,
+   "inductorQ": 25,
+   "capacitorQ": 25,
+   "branches": [
+    {
+     "placement": "shunt",
+     "resonator": "series",
+     "inductanceH": "0.000000397887357729738339422209408431",
+     "capacitanceF": "3.97887357729738339422209408431e-13"
+    },
+    {
+     "placement": "series",
+     "resonator": "parallel",
+     "inductanceH": "0.00000000198943678864869169711104704216",
+     "capacitanceF": "7.95774715459476678844418816863e-11"
+    },
+    {
+     "placement": "shunt",
+     "resonator": "series",
+     "inductanceH": "0.000000397887357729738339422209408431",
+     "capacitanceF": "3.97887357729738339422209408431e-13"
+    }
+   ],
+   "points": [
+    {
+     "f": "400000.0",
+     "power": "0.994023311323081447066723062228"
+    },
+    {
+     "f": "40000000.0",
+     "power": "0.993841874443091418629189418512"
+    },
+    {
+     "f": "200000000.0",
+     "power": "0.986790960799898296320388995237"
+    },
+    {
+     "f": "360000000.0",
+     "power": "0.753729595060593528809821695979"
+    },
+    {
+     "f": "396000000.0",
+     "power": "0.058875699255765403731206350031"
+    },
+    {
+     "f": "400000000.0",
+     "power": "0.046530398786773192979991962703"
+    },
+    {
+     "f": "404000000.0",
+     "power": "0.0584068411880451591892336113123"
+    },
+    {
+     "f": "440000000.0",
+     "power": "0.752431684073903926193425324281"
+    },
+    {
+     "f": "800000000.0",
+     "power": "0.996673091228556410586984255068"
+    },
+    {
+     "f": "2000000000.0",
+     "power": "0.99972920127289086264714372954"
+    },
+    {
+     "f": "390000000.0",
+     "power": "0.135074419907194916438943594942"
+    },
+    {
+     "f": "410000000.0",
+     "power": "0.133221802944426275616463104335"
+    },
+    {
+     "f": "399996000.0",
+     "power": "0.0465306100683363573490060447086"
+    }
+   ]
+  }
+ ]
+}

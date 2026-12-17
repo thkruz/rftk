@@ -16,10 +16,11 @@
  * mean. Lossless prototype; no finite Q. Chebyshev II, Bessel, elliptic and band-stop are not covered.
  */
 import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { bandpassDelaySum, bandpassVariable, requireFeasibleOrder } from './prototype-response';
 
 function requireOrderAndRipple(order: number, rippleDb: number): void {
   requireFinite('order', order);
-  if (!Number.isInteger(order) || order < 1) throw new RftkDomainError(`order = ${order} must be an integer >= 1`);
+  requireFeasibleOrder(order);
   requireFinite('rippleDb', rippleDb);
   requirePositive('rippleDb', rippleDb, 'dB');
 }
@@ -112,7 +113,7 @@ function checkBandpass(p: ChebyshevBandpassParams): number {
   requirePositive('centreHz', p.centreHz, 'Hz');
   requirePositive('bandwidthHz', p.bandwidthHz, 'Hz');
   requireOrderAndRipple(p.order, p.rippleDb);
-  return ((p.frequencyHz - p.centreHz) * (p.frequencyHz + p.centreHz)) / (p.bandwidthHz * p.frequencyHz);
+  return bandpassVariable(p.frequencyHz, p.centreHz, p.bandwidthHz);
 }
 
 /** Power transmission of the Chebyshev type I band-pass (low-pass prototype at Omega = (f^2 - f0^2) / (B f)). */
@@ -128,8 +129,12 @@ export function chebyshevBandpassPhaseRad(p: ChebyshevBandpassParams): number {
 /** Group delay of the Chebyshev type I band-pass, seconds. */
 export function chebyshevBandpassGroupDelayS(p: ChebyshevBandpassParams): number {
   const omega = checkBandpass(p);
-  const ratio = p.centreHz / p.frequencyHz;
-  return ((1 + ratio * ratio) * lowpassPhaseDelay(p.order, p.rippleDb, omega).delay) / (2 * Math.PI * p.bandwidthHz);
+  const sum = bandpassDelaySum(
+    poles(p.order, p.rippleDb).map((q) => ({ sigma: q.sigma, im: q.omega })),
+    omega,
+    p.centreHz / p.frequencyHz,
+  );
+  return sum / (2 * Math.PI * p.bandwidthHz);
 }
 
 /**

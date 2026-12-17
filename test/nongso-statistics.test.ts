@@ -6,6 +6,8 @@ import {
   nonGsoVisibilityStatisticsP618,
   RftkDomainError,
 } from '../src/index';
+import { loadFixture } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 
 type Case = {
   lo: number;
@@ -73,8 +75,14 @@ describe('ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-ele
     expect(v.increments.map((b) => b.visiblePercent)).toEqual([75, 0, 25]);
     expect(() => nonGsoVisibilityStatisticsP618({ ...base, steps: [{ weight: 1, elevationsDeg: [10, 20] }] })).toThrow(RftkDomainError);
   });
-  it('rain exceedance of one increment at the SG3 ValEx point (6.79807226654774 dB at 0.01 %, 31.076991235657 degrees) is 0.01 %', () => {
-    const el = 31.076991235657;
+  it.skipIf(PRIVATE_ABSENT)('rain exceedance of one increment at the SG3 ValEx point (cell U29 of A_Rain at 0.01 %) is 0.01 %', () => {
+    const fx = loadFixture(
+      'sg3-valex-8.3.0/p618-14-rain-attenuation.json',
+      { lat: 'deg', hs: 'km', f: 'GHz', el: 'deg', tau: 'deg', p: '%', hR: 'km', R001: 'mm/h', Ap: 'dB', A001: 'dB' },
+      64,
+    );
+    const w = (fx.rows.find((r) => r.sourceRow === 29) as { values: Record<string, number> }).values;
+    const el = w.el!;
     const v = nonGsoVisibilityStatisticsP618({
       steps: [{ weight: 1, elevationsDeg: [el] }],
       minElevationDeg: el - 1,
@@ -83,13 +91,13 @@ describe('ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-ele
       selection: 'highest',
     });
     const total = nonGsoRainExceedancePercentP618(v, {
-      frequencyGHz: 14.25,
-      tiltDeg: 0,
-      latitudeDeg: 51.5,
-      stationHeightKm: 0.031382983999999,
-      rainHeightKm: 2.45273333333333,
-      rainRate001MmPerH: 26.48052,
-      marginDb: 6.79807226654774,
+      frequencyGHz: w.f!,
+      tiltDeg: w.tau!,
+      latitudeDeg: w.lat!,
+      stationHeightKm: w.hs!,
+      rainHeightKm: w.hR!,
+      rainRate001MmPerH: w.R001!,
+      marginDb: w.Ap!,
     });
     expect(rel(total, 0.01)).toBeLessThan(1e-9);
   });
@@ -100,5 +108,64 @@ describe('ITU-R P.618-14 section 8 non-GSO visibility statistics and highest-ele
     expect(() => nonGsoVisibilityStatisticsP618({ ...ok, steps: one, maxElevationDeg: 95 })).toThrow(RftkDomainError);
     expect(() => nonGsoVisibilityStatisticsP618({ ...ok, steps: one, incrementDeg: 0 })).toThrow(RftkDomainError);
     expect(() => nonGsoVisibilityStatisticsP618({ ...ok, steps: [{ weight: 0, elevationsDeg: [20] }] })).toThrow(RftkDomainError);
+  });
+
+  describe('binning against the generated edges (audit item 1)', () => {
+    const buf = new DataView(new ArrayBuffer(8));
+    const step = (x: number, dir: 1 | -1) => {
+      buf.setFloat64(0, x);
+      buf.setBigUint64(0, buf.getBigUint64(0) + BigInt(dir));
+      return buf.getFloat64(0);
+    };
+    const run = (lo: number, hi: number, inc: number, e: number) =>
+      nonGsoVisibilityStatisticsP618({
+        steps: [{ weight: 1, elevationsDeg: [e] }],
+        minElevationDeg: lo,
+        maxElevationDeg: hi,
+        incrementDeg: inc,
+        selection: 'highest',
+      });
+    const binOf = (r: ReturnType<typeof run>) => r.increments.findIndex((b) => b.visiblePercent === 100);
+
+    it('puts every exact generated edge, and its adjacent doubles, in the bin the edge list implies', () => {
+      for (const [lo, hi, inc] of [
+        [5, 5.3, 0.1],
+        [5, 90, 5],
+        [0, 1, 0.1],
+        [0.3, 3.7, 0.7],
+        [10, 10.5, 0.05],
+      ] as const) {
+        const edges = run(lo, hi, inc, lo).increments;
+        for (let k = 1; k < edges.length; k++) {
+          const edge = edges[k]!.lowerDeg;
+          expect(binOf(run(lo, hi, inc, edge))).toBe(k);
+          expect(binOf(run(lo, hi, inc, step(edge, -1)))).toBe(k - 1);
+          if (step(edge, 1) <= hi) expect(binOf(run(lo, hi, inc, step(edge, 1)))).toBe(k);
+        }
+        expect(binOf(run(lo, hi, inc, hi))).toBe(edges.length - 1);
+      }
+    });
+    it('keeps a positive span below the old fixed subtraction as one bin', () => {
+      const r = run(5, 5 + 1e-13, 1, 5);
+      expect(r.increments).toHaveLength(1);
+      expect(r.increments[0]!.visiblePercent).toBe(100);
+    });
+    it('normalises weights before scaling to percent (no overflow)', () => {
+      const r = nonGsoVisibilityStatisticsP618({
+        steps: [
+          { weight: 1e307, elevationsDeg: [20] },
+          { weight: 1e307, elevationsDeg: [] },
+        ],
+        minElevationDeg: 5,
+        maxElevationDeg: 90,
+        incrementDeg: 5,
+        selection: 'highest',
+      });
+      expect(r.unservedPercent).toBe(50);
+      expect(r.increments.reduce((a, b) => a + b.visiblePercent, 0)).toBeCloseTo(50, 12);
+    });
+    it('refuses an infeasible bin count', () => {
+      expect(() => run(0, 90, 1e-300, 20)).toThrow(RftkDomainError);
+    });
   });
 });

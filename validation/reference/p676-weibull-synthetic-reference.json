@@ -1,0 +1,1712 @@
+{
+ "kvRows": [
+  [
+   1.0,
+   0.001,
+   0.0002,
+   1e-05,
+   1e-06
+  ],
+  [
+   350.0,
+   0.5,
+   0.01,
+   0.0003,
+   2e-05
+  ]
+ ],
+ "mapCases": [
+  {
+   "latStartDeg": -51.5,
+   "lonStartDeg": 139.75,
+   "lat": -51.25,
+   "lon": 139.75,
+   "heightKm": 1.7799,
+   "scale": [
+    27.893,
+    21.384,
+    7.47,
+    51.646
+   ],
+   "shape": [
+    6.3817,
+    1.9202,
+    5.7908,
+    6.1825
+   ],
+   "scaleHeightKm": [
+    2.717,
+    1.768,
+    1.753,
+    2.764
+   ],
+   "groundHeightKm": [
+    1.4588,
+    2.2194,
+    1.5726,
+    2.1096
+   ],
+   "expectedScale": "6.63687073896945305213372638762",
+   "expectedShape": "5.79079999999999994741983755375",
+   "wrongShapeScaled": "5.14495195116791294040510352526",
+   "wrongScaleUnscaled": "7.46999999999999975131004248396"
+  },
+  {
+   "latStartDeg": -58.0,
+   "lonStartDeg": 88.75,
+   "lat": -57.840114587368625,
+   "lon": 88.87832630089102,
+   "heightKm": 0.6279,
+   "scale": [
+    12.451,
+    59.409,
+    46.494,
+    29.27
+   ],
+   "shape": [
+    9.6462,
+    4.2308,
+    5.7867,
+    2.6426
+   ],
+   "scaleHeightKm": [
+    1.941,
+    2.825,
+    2.913,
+    2.6
+   ],
+   "groundHeightKm": [
+    1.1887,
+    2.6249,
+    2.6364,
+    2.908
+   ],
+   "expectedScale": "77.1384119520803626975993474793",
+   "expectedShape": "5.14375849413146945509314869654",
+   "wrongShapeScaled": "9.52081226266080127850674764678",
+   "wrongScaleUnscaled": "37.2570315323227107124910366945"
+  },
+  {
+   "latStartDeg": 48.75,
+   "lonStartDeg": 8.0,
+   "lat": 48.890937849649575,
+   "lon": 8.25,
+   "heightKm": 0.2528,
+   "scale": [
+    55.719,
+    58.182,
+    39.514,
+    53.085
+   ],
+   "shape": [
+    1.9518,
+    10.9554,
+    8.9122,
+    6.2806
+   ],
+   "scaleHeightKm": [
+    2.978,
+    2.553,
+    2.027,
+    2.086
+   ],
+   "groundHeightKm": [
+    1.9645,
+    2.0301,
+    1.1486,
+    1.8602
+   ],
+   "expectedScale": "115.588217020870327794907825221",
+   "expectedShape": "8.31997496183267062392458542559",
+   "wrongShapeScaled": "17.2388156635007933602864122116",
+   "wrongScaleUnscaled": "55.3085591213444706701078435025"
+  },
+  {
+   "latStartDeg": 22.5,
+   "lonStartDeg": -169.75,
+   "lat": 22.740503858663235,
+   "lon": -169.75,
+   "heightKm": 3.0934,
+   "scale": [
+    59.427,
+    37.573,
+    39.089,
+    43.247
+   ],
+   "shape": [
+    5.4283,
+    10.3408,
+    7.6471,
+    10.4406
+   ],
+   "scaleHeightKm": [
+    2.846,
+    1.873,
+    2.883,
+    2.419
+   ],
+   "groundHeightKm": [
+    1.7872,
+    0.6988,
+    0.4942,
+    0.791
+   ],
+   "expectedScale": "16.691375251844331562474892486",
+   "expectedShape": "7.56281984640794410824289337606",
+   "wrongShapeScaled": "3.11661777682782833788953208298",
+   "wrongScaleUnscaled": "39.861530090028497406009228763"
+  },
+  {
+   "latStartDeg": 1.25,
+   "lonStartDeg": 156.5,
+   "lat": 1.5,
+   "lon": 156.53864118251545,
+   "heightKm": 2.9852,
+   "scale": [
+    30.291,
+    43.861,
+    42.873,
+    40.261
+   ],
+   "shape": [
+    3.0424,
+    11.519,
+    7.4883,
+    5.2992
+   ],
+   "scaleHeightKm": [
+    2.4,
+    1.878,
+    2.563,
+    2.035
+   ],
+   "groundHeightKm": [
+    2.8654,
+    1.6655,
+    2.1876,
+    0.4878
+   ],
+   "expectedScale": "28.3769213163599271297432523788",
+   "expectedShape": "7.1499423494217288296198752955",
+   "wrongShapeScaled": "4.87787445606157632403168821761",
+   "wrongScaleUnscaled": "42.4692769250785951965073744353"
+  },
+  {
+   "latStartDeg": 58.25,
+   "lonStartDeg": 3.5,
+   "lat": 58.25,
+   "lon": 3.75,
+   "heightKm": 2.1172,
+   "scale": [
+    6.31,
+    57.335,
+    42.381,
+    53.721
+   ],
+   "shape": [
+    7.3772,
+    7.5866,
+    7.0366,
+    9.5252
+   ],
+   "scaleHeightKm": [
+    2.909,
+    2.676,
+    1.521,
+    1.87
+   ],
+   "groundHeightKm": [
+    1.7957,
+    1.7301,
+    0.4874,
+    1.0797
+   ],
+   "expectedScale": "49.6131070668578598163227022296",
+   "expectedShape": "7.58659999999999978825826474349",
+   "wrongShapeScaled": "6.56483470957397441667103329044",
+   "wrongScaleUnscaled": "57.3350000000000008526512829121"
+  },
+  {
+   "latStartDeg": 26.5,
+   "lonStartDeg": 135.5,
+   "lat": 26.58480508952575,
+   "lon": 135.75,
+   "heightKm": 0.1047,
+   "scale": [
+    7.221,
+    6.161,
+    50.245,
+    24.7
+   ],
+   "shape": [
+    8.0091,
+    9.1908,
+    5.8234,
+    9.8478
+   ],
+   "scaleHeightKm": [
+    2.829,
+    2.86,
+    1.785,
+    2.556
+   ],
+   "groundHeightKm": [
+    1.7222,
+    1.1799,
+    1.6011,
+    0.8838
+   ],
+   "expectedScale": "17.2936345082054874805215387364",
+   "expectedShape": "9.41366777527367436105181349441",
+   "wrongShapeScaled": "13.3757004092016700547145845115",
+   "wrongScaleUnscaled": "12.4498062188716275766804028512"
+  },
+  {
+   "latStartDeg": 15.0,
+   "lonStartDeg": -168.75,
+   "lat": 15.0,
+   "lon": -168.5,
+   "heightKm": 1.3346,
+   "scale": [
+    5.862,
+    5.432,
+    31.455,
+    56.903
+   ],
+   "shape": [
+    1.8174,
+    5.4964,
+    4.1717,
+    7.0635
+   ],
+   "scaleHeightKm": [
+    2.102,
+    2.481,
+    2.304,
+    2.29
+   ],
+   "groundHeightKm": [
+    2.5546,
+    2.584,
+    0.471,
+    2.3333
+   ],
+   "expectedScale": "8.98803864069617064689476929783",
+   "expectedShape": "5.49640000000000039648284655414",
+   "wrongShapeScaled": "9.09459786169411495170495484461",
+   "wrongScaleUnscaled": "5.43200000000000038369307731045"
+  },
+  {
+   "latStartDeg": -28.75,
+   "lonStartDeg": 106.0,
+   "lat": -28.5,
+   "lon": 106.0,
+   "heightKm": 3.3472,
+   "scale": [
+    37.997,
+    11.909,
+    43.398,
+    35.239
+   ],
+   "shape": [
+    11.2815,
+    10.8288,
+    8.4927,
+    3.3271
+   ],
+   "scaleHeightKm": [
+    1.575,
+    2.187,
+    1.706,
+    2.562
+   ],
+   "groundHeightKm": [
+    0.0728,
+    0.4299,
+    2.3304,
+    0.8573
+   ],
+   "expectedScale": "23.9124510830502558810053784189",
+   "expectedShape": "8.49269999999999924966687103733",
+   "wrongShapeScaled": "4.67950765733492038841317449598",
+   "wrongScaleUnscaled": "43.3980000000000032400748750661"
+  },
+  {
+   "latStartDeg": -16.25,
+   "lonStartDeg": -29.25,
+   "lat": -16.25,
+   "lon": -29.0,
+   "heightKm": 1.3435,
+   "scale": [
+    37.008,
+    49.541,
+    28.724,
+    57.296
+   ],
+   "shape": [
+    8.2849,
+    10.4926,
+    9.604,
+    9.3717
+   ],
+   "scaleHeightKm": [
+    1.72,
+    2.406,
+    2.681,
+    2.591
+   ],
+   "groundHeightKm": [
+    0.5257,
+    2.1205,
+    1.6301,
+    2.2165
+   ],
+   "expectedScale": "68.4253419911108644751117677431",
+   "expectedShape": "10.4925999999999994827248883666",
+   "wrongShapeScaled": "14.492233571706866379947217322",
+   "wrongScaleUnscaled": "49.5409999999999968167685437948"
+  },
+  {
+   "latStartDeg": -54.5,
+   "lonStartDeg": 5.25,
+   "lat": -54.25,
+   "lon": 5.5,
+   "heightKm": 1.8526,
+   "scale": [
+    9.015,
+    54.509,
+    24.122,
+    36.255
+   ],
+   "shape": [
+    3.5057,
+    11.3422,
+    2.756,
+    11.8573
+   ],
+   "scaleHeightKm": [
+    2.856,
+    2.327,
+    2.34,
+    2.072
+   ],
+   "groundHeightKm": [
+    1.8631,
+    2.552,
+    0.726,
+    0.1318
+   ],
+   "expectedScale": "15.8010338639852054381938053791",
+   "expectedShape": "11.8573000000000003950617610826",
+   "wrongShapeScaled": "5.16777268888240985976432588145",
+   "wrongScaleUnscaled": "36.2550000000000025579538487364"
+  },
+  {
+   "latStartDeg": -64.75,
+   "lonStartDeg": -135.25,
+   "lat": -64.70083552209606,
+   "lon": -135.16423750394227,
+   "heightKm": 3.0413,
+   "scale": [
+    45.206,
+    6.189,
+    39.329,
+    20.933
+   ],
+   "shape": [
+    2.2265,
+    10.6321,
+    10.6419,
+    2.8815
+   ],
+   "scaleHeightKm": [
+    2.384,
+    2.115,
+    1.676,
+    2.048
+   ],
+   "groundHeightKm": [
+    1.7475,
+    0.1883,
+    2.3333,
+    0.6415
+   ],
+   "expectedScale": "18.076091187090845493997941803",
+   "expectedShape": "5.67438110128641695527466335043",
+   "wrongShapeScaled": "2.40469582447674508130363871455",
+   "wrongScaleUnscaled": "32.0566249177207235819180296344"
+  },
+  {
+   "latStartDeg": 66.0,
+   "lonStartDeg": 125.5,
+   "lat": 66.0,
+   "lon": 125.5,
+   "heightKm": 2.4248,
+   "scale": [
+    40.125,
+    39.707,
+    11.899,
+    42.682
+   ],
+   "shape": [
+    11.5399,
+    7.586,
+    1.8073,
+    4.5219
+   ],
+   "scaleHeightKm": [
+    2.067,
+    2.643,
+    2.052,
+    2.992
+   ],
+   "groundHeightKm": [
+    2.057,
+    0.9613,
+    0.1889,
+    2.8173
+   ],
+   "expectedScale": "33.5843619126019444632223155758",
+   "expectedShape": "11.5398999999999993804067344172",
+   "wrongShapeScaled": "9.65882063639215347295937020733",
+   "wrongScaleUnscaled": "40.125"
+  },
+  {
+   "latStartDeg": 72.0,
+   "lonStartDeg": -44.25,
+   "lat": 72.2171080888168,
+   "lon": -44.069605820787274,
+   "heightKm": 2.3843,
+   "scale": [
+    41.416,
+    23.367,
+    33.247,
+    6.197
+   ],
+   "shape": [
+    1.8992,
+    3.9183,
+    2.8686,
+    5.2356
+   ],
+   "scaleHeightKm": [
+    2.482,
+    2.145,
+    2.076,
+    2.162
+   ],
+   "groundHeightKm": [
+    2.6248,
+    1.7792,
+    0.2206,
+    2.9177
+   ],
+   "expectedScale": "11.1494869629732461585498471253",
+   "expectedShape": "4.41600212769975618462249049062",
+   "wrongShapeScaled": "4.8006799492115013404985852027",
+   "wrongScaleUnscaled": "15.6576461773252646728432461798"
+  },
+  {
+   "latStartDeg": 70.75,
+   "lonStartDeg": -17.5,
+   "lat": 70.95645918652043,
+   "lon": -17.25,
+   "heightKm": 2.0909,
+   "scale": [
+    54.489,
+    15.518,
+    21.662,
+    59.924
+   ],
+   "shape": [
+    6.9912,
+    7.1426,
+    7.0709,
+    7.7392
+   ],
+   "scaleHeightKm": [
+    2.4,
+    1.953,
+    2.904,
+    2.584
+   ],
+   "groundHeightKm": [
+    0.9922,
+    2.1225,
+    2.7146,
+    0.2269
+   ],
+   "expectedScale": "26.8020832602420794920328152758",
+   "expectedShape": "7.63529420271236270312837635664",
+   "wrongShapeScaled": "4.37102240570252619972334102398",
+   "wrongScaleUnscaled": "52.1901065465054780734947332964"
+  },
+  {
+   "latStartDeg": 52.0,
+   "lonStartDeg": -152.5,
+   "lat": 52.0,
+   "lon": -152.5,
+   "heightKm": 2.6765,
+   "scale": [
+    29.895,
+    40.898,
+    41.146,
+    24.112
+   ],
+   "shape": [
+    6.0055,
+    7.8658,
+    4.0457,
+    8.3927
+   ],
+   "scaleHeightKm": [
+    2.225,
+    2.469,
+    1.901,
+    2.942
+   ],
+   "groundHeightKm": [
+    2.0814,
+    1.5886,
+    2.0291,
+    2.5004
+   ],
+   "expectedScale": "22.8792541622281713226522912545",
+   "expectedShape": "6.00549999999999961630692268955",
+   "wrongShapeScaled": "4.596131823758530726175806892",
+   "wrongScaleUnscaled": "29.8949999999999995736743585439"
+  },
+  {
+   "latStartDeg": 3.0,
+   "lonStartDeg": 139.0,
+   "lat": 3.25,
+   "lon": 139.0,
+   "heightKm": 3.2227,
+   "scale": [
+    16.36,
+    10.529,
+    44.05,
+    59.11
+   ],
+   "shape": [
+    8.804,
+    11.2866,
+    3.2648,
+    8.9649
+   ],
+   "scaleHeightKm": [
+    2.47,
+    2.201,
+    2.374,
+    2.078
+   ],
+   "groundHeightKm": [
+    2.6737,
+    0.3855,
+    0.8287,
+    0.5753
+   ],
+   "expectedScale": "16.0691414478514580511305711959",
+   "expectedShape": "3.26480000000000014637180356658",
+   "wrongShapeScaled": "1.19097691257537902343610168178",
+   "wrongScaleUnscaled": "44.0499999999999971578290569596"
+  },
+  {
+   "latStartDeg": 31.0,
+   "lonStartDeg": -68.75,
+   "lat": 31.0,
+   "lon": -68.70726260317113,
+   "heightKm": 3.144,
+   "scale": [
+    57.108,
+    9.448,
+    15.309,
+    52.813
+   ],
+   "shape": [
+    5.9357,
+    3.7395,
+    2.8967,
+    4.4213
+   ],
+   "scaleHeightKm": [
+    2.825,
+    1.539,
+    2.627,
+    1.556
+   ],
+   "groundHeightKm": [
+    0.7105,
+    1.07,
+    2.9289,
+    1.3149
+   ],
+   "expectedScale": "20.4261363101017654697451042259",
+   "expectedShape": "5.56026051633775033185733632497",
+   "wrongShapeScaled": "2.24554886810994206122739337642",
+   "wrongScaleUnscaled": "48.9605426685443879510430201054"
+  },
+  {
+   "latStartDeg": 73.5,
+   "lonStartDeg": -123.75,
+   "lat": 73.64450794501045,
+   "lon": -123.75,
+   "heightKm": 1.9908,
+   "scale": [
+    41.164,
+    16.658,
+    50.317,
+    36.881
+   ],
+   "shape": [
+    6.4656,
+    9.6277,
+    10.3956,
+    3.2951
+   ],
+   "scaleHeightKm": [
+    2.891,
+    2.321,
+    1.581,
+    2.87
+   ],
+   "groundHeightKm": [
+    1.1187,
+    0.1849,
+    2.1963,
+    1.7791
+   ],
+   "expectedScale": "45.9685868472111798633132135065",
+   "expectedShape": "8.7372648955642086354965328946",
+   "wrongShapeScaled": "8.86088014968482295425589678901",
+   "wrongScaleUnscaled": "46.4547248827224437209945937774"
+  },
+  {
+   "latStartDeg": -31.75,
+   "lonStartDeg": 154.75,
+   "lat": -31.5145308981539,
+   "lon": 154.76860232238695,
+   "heightKm": 1.7104,
+   "scale": [
+    20.115,
+    7.994,
+    40.509,
+    6.719
+   ],
+   "shape": [
+    4.5702,
+    11.6775,
+    10.5337,
+    6.8538
+   ],
+   "scaleHeightKm": [
+    2.818,
+    2.903,
+    1.756,
+    2.189
+   ],
+   "groundHeightKm": [
+    1.6218,
+    1.317,
+    2.2152,
+    2.1341
+   ],
+   "expectedScale": "48.7276384432735137530002094224",
+   "expectedShape": "9.95991515216980815184674211233",
+   "wrongShapeScaled": "13.1069746341602170974262201424",
+   "wrongScaleUnscaled": "36.9030545799296264498778806261"
+  },
+  {
+   "latStartDeg": 67.5,
+   "lonStartDeg": -56.75,
+   "lat": 67.5,
+   "lon": -56.692647944760665,
+   "heightKm": 2.0682,
+   "scale": [
+    28.731,
+    34.568,
+    28.911,
+    31.051
+   ],
+   "shape": [
+    3.0795,
+    2.4907,
+    9.9687,
+    11.2355
+   ],
+   "scaleHeightKm": [
+    2.538,
+    1.676,
+    1.795,
+    1.628
+   ],
+   "groundHeightKm": [
+    2.951,
+    0.5724,
+    0.702,
+    1.2239
+   ],
+   "expectedScale": "34.5984658224342365192147788796",
+   "expectedShape": "2.94442443950031874650485625964",
+   "wrongShapeScaled": "3.59427236185104789690811871177",
+   "wrongScaleUnscaled": "30.0700557857279880880497100781"
+  },
+  {
+   "latStartDeg": 0.0,
+   "lonStartDeg": 137.75,
+   "lat": 0.0,
+   "lon": 137.75,
+   "heightKm": 0.2354,
+   "scale": [
+    49.554,
+    23.913,
+    27.471,
+    18.039
+   ],
+   "shape": [
+    2.4906,
+    9.0503,
+    11.9567,
+    2.0016
+   ],
+   "scaleHeightKm": [
+    2.628,
+    2.593,
+    1.71,
+    2.799
+   ],
+   "groundHeightKm": [
+    2.9602,
+    1.9537,
+    0.2929,
+    2.054
+   ],
+   "expectedScale": "139.755864926034009889612923042",
+   "expectedShape": "2.49060000000000014708234630234",
+   "wrongShapeScaled": "7.0241747827578058524574914873",
+   "wrongScaleUnscaled": "49.5540000000000020463630789891"
+  },
+  {
+   "latStartDeg": 18.75,
+   "lonStartDeg": -39.5,
+   "lat": 18.75,
+   "lon": -39.25,
+   "heightKm": 0.2431,
+   "scale": [
+    40.689,
+    11.581,
+    19.277,
+    50.61
+   ],
+   "shape": [
+    5.5456,
+    9.8654,
+    7.3038,
+    9.5451
+   ],
+   "scaleHeightKm": [
+    2.465,
+    2.016,
+    1.669,
+    1.889
+   ],
+   "groundHeightKm": [
+    2.6803,
+    2.6445,
+    0.3264,
+    1.4151
+   ],
+   "expectedScale": "38.1122769208919042957010884717",
+   "expectedShape": "9.86539999999999928093075141078",
+   "wrongShapeScaled": "32.4663549551305570261792078632",
+   "wrongScaleUnscaled": "11.5809999999999995168309396831"
+  },
+  {
+   "latStartDeg": 67.5,
+   "lonStartDeg": 95.5,
+   "lat": 67.75,
+   "lon": 95.5,
+   "heightKm": 2.3868,
+   "scale": [
+    35.545,
+    32.211,
+    29.698,
+    18.958
+   ],
+   "shape": [
+    6.0927,
+    7.5622,
+    11.5856,
+    11.0439
+   ],
+   "scaleHeightKm": [
+    2.519,
+    2.176,
+    1.94,
+    2.402
+   ],
+   "groundHeightKm": [
+    1.3463,
+    0.9846,
+    0.7882,
+    0.3682
+   ],
+   "expectedScale": "13.0274554084541727581653254299",
+   "expectedShape": "11.5855999999999994543031789362",
+   "wrongShapeScaled": "5.08219029497564330176226310473",
+   "wrongScaleUnscaled": "29.6980000000000003979039320257"
+  },
+  {
+   "latStartDeg": -22.25,
+   "lonStartDeg": 58.5,
+   "lat": -22.0,
+   "lon": 58.604547571770084,
+   "heightKm": 1.1269,
+   "scale": [
+    27.828,
+    23.774,
+    11.76,
+    58.25
+   ],
+   "shape": [
+    2.967,
+    1.9581,
+    10.4707,
+    6.2986
+   ],
+   "scaleHeightKm": [
+    2.765,
+    2.746,
+    2.773,
+    1.877
+   ],
+   "groundHeightKm": [
+    2.5474,
+    0.4893,
+    2.36,
+    2.0295
+   ],
+   "expectedScale": "50.0749069865631733945618986906",
+   "expectedShape": "8.7259683032721326198715225181",
+   "wrongShapeScaled": "13.763884948228735331554753553",
+   "wrongScaleUnscaled": "31.2016664463648003117108133069"
+  },
+  {
+   "latStartDeg": 29.25,
+   "lonStartDeg": -42.0,
+   "lat": 29.5,
+   "lon": -41.913861415650636,
+   "heightKm": 1.1691,
+   "scale": [
+    26.156,
+    44.877,
+    55.771,
+    18.305
+   ],
+   "shape": [
+    2.6614,
+    5.1269,
+    9.4967,
+    9.9523
+   ],
+   "scaleHeightKm": [
+    1.959,
+    2.158,
+    1.826,
+    2.028
+   ],
+   "groundHeightKm": [
+    1.293,
+    0.8159,
+    0.9026,
+    1.5775
+   ],
+   "expectedScale": "39.3049372177964454782765029455",
+   "expectedShape": "9.65367895611828037400847630178",
+   "wrongShapeScaled": "9.57340244745925086196243491207",
+   "wrongScaleUnscaled": "42.8619271950669721294086451421"
+  },
+  {
+   "latStartDeg": -70.0,
+   "lonStartDeg": 77.5,
+   "lat": -69.75,
+   "lon": 77.55606819587798,
+   "heightKm": 1.753,
+   "scale": [
+    22.592,
+    7.004,
+    26.481,
+    48.976
+   ],
+   "shape": [
+    2.8372,
+    4.7288,
+    6.899,
+    9.0359
+   ],
+   "scaleHeightKm": [
+    2.604,
+    2.625,
+    1.903,
+    2.965
+   ],
+   "groundHeightKm": [
+    0.8891,
+    0.1807,
+    0.9848,
+    2.9736
+   ],
+   "expectedScale": "30.297695102715605927093903737",
+   "expectedShape": "7.37824851108665464405694581958",
+   "wrongShapeScaled": "6.63288648644595124327265630464",
+   "wrongScaleUnscaled": "31.5260162651009869652923920264"
+  },
+  {
+   "latStartDeg": -45.5,
+   "lonStartDeg": 141.5,
+   "lat": -45.5,
+   "lon": 141.55274583759044,
+   "heightKm": 1.732,
+   "scale": [
+    11.117,
+    44.952,
+    5.154,
+    57.41
+   ],
+   "shape": [
+    6.0465,
+    9.5598,
+    5.0477,
+    8.2183
+   ],
+   "scaleHeightKm": [
+    1.739,
+    1.632,
+    2.287,
+    2.782
+   ],
+   "groundHeightKm": [
+    0.1511,
+    2.492,
+    2.7223,
+    1.0255
+   ],
+   "expectedScale": "18.6431949657745167372472943398",
+   "expectedShape": "6.78774780482591416930994952381",
+   "wrongShapeScaled": "5.13534599555580986672776336797",
+   "wrongScaleUnscaled": "18.255621659489600431146007953"
+  },
+  {
+   "latStartDeg": -8.75,
+   "lonStartDeg": -122.25,
+   "lat": -8.734049549400268,
+   "lon": -122.0,
+   "heightKm": 1.6979,
+   "scale": [
+    35.755,
+    10.443,
+    49.315,
+    31.456
+   ],
+   "shape": [
+    6.4159,
+    3.0141,
+    11.9498,
+    9.434
+   ],
+   "scaleHeightKm": [
+    1.887,
+    2.642,
+    1.892,
+    1.824
+   ],
+   "groundHeightKm": [
+    1.9108,
+    0.7891,
+    2.1711,
+    1.004
+   ],
+   "expectedScale": "8.30301250019420159732564803168",
+   "expectedShape": "3.42370119122087474522299853298",
+   "wrongShapeScaled": "2.4119328807428880814957782265",
+   "wrongScaleUnscaled": "11.7836672738086636024005909918"
+  },
+  {
+   "latStartDeg": -55.75,
+   "lonStartDeg": 90.25,
+   "lat": -55.5,
+   "lon": 90.5,
+   "heightKm": 0.7522,
+   "scale": [
+    56.384,
+    11.237,
+    36.351,
+    59.962
+   ],
+   "shape": [
+    4.3933,
+    11.2047,
+    7.0076,
+    7.8091
+   ],
+   "scaleHeightKm": [
+    2.371,
+    1.543,
+    2.514,
+    2.496
+   ],
+   "groundHeightKm": [
+    0.9694,
+    1.3704,
+    1.3273,
+    0.8911
+   ],
+   "expectedScale": "63.3934197554216150758353191775",
+   "expectedShape": "7.80909999999999993036681189551",
+   "wrongShapeScaled": "8.25598802928626301082521764414",
+   "wrongScaleUnscaled": "59.9620000000000032969182939269"
+  }
+ ],
+ "attenuationCases": [
+  {
+   "frequencyGHz": 330.568,
+   "elevationDeg": 19.222,
+   "mean": {
+    "pressureHPa": 782.023,
+    "temperatureK": 291.326,
+    "waterVapourDensityGm3": 27.113
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 39.113,
+   "weibullShape": 4.7833,
+   "kv": "0.82605872726113463165276018777",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 33.14,
+   "elevationDeg": 27.927,
+   "mean": {
+    "pressureHPa": 1029.335,
+    "temperatureK": 265.882,
+    "waterVapourDensityGm3": 24.368
+   },
+   "percent": 20,
+   "weibullScaleKgM2": 26.395,
+   "weibullShape": 8.7308,
+   "kv": "0.0864094661068767912405086671482",
+   "integratedWaterVapour": "27.8736293599955498638871501726",
+   "zenithDb": "2.40854543145818129233841892036",
+   "attenuationDb": "5.14266005029239160928185203074"
+  },
+  {
+   "frequencyGHz": 229.897,
+   "elevationDeg": 73.86,
+   "mean": {
+    "pressureHPa": 887.457,
+    "temperatureK": 245.158,
+    "waterVapourDensityGm3": 14.998
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 12.573,
+   "weibullShape": 8.3662,
+   "kv": "0.488703061593097394812415577423",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 201.506,
+   "elevationDeg": 31.645,
+   "mean": {
+    "pressureHPa": 630.54,
+    "temperatureK": 309.703,
+    "waterVapourDensityGm3": 22.934
+   },
+   "percent": 0.5,
+   "weibullScaleKgM2": 21.453,
+   "weibullShape": 8.3954,
+   "kv": "0.483604321143209169649725686029",
+   "integratedWaterVapour": "26.1662910759506232020628804571",
+   "zenithDb": "12.6541314326207133809603811567",
+   "attenuationDb": "24.1189713853050935249829862239"
+  },
+  {
+   "frequencyGHz": 269.794,
+   "elevationDeg": 82.161,
+   "mean": {
+    "pressureHPa": 755.965,
+    "temperatureK": 288.455,
+    "waterVapourDensityGm3": 19.367
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 27.911,
+   "weibullShape": 2.6052,
+   "kv": "0.614503352870171882735214806735",
+   "integratedWaterVapour": "4.77438049149664278506286511784",
+   "zenithDb": "2.93387281990262614934766002493",
+   "attenuationDb": "2.96154779608778163933008701231"
+  },
+  {
+   "frequencyGHz": 220.913,
+   "elevationDeg": 73.487,
+   "mean": {
+    "pressureHPa": 754.047,
+    "temperatureK": 242.741,
+    "waterVapourDensityGm3": 3.952
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 26.622,
+   "weibullShape": 1.5661,
+   "kv": "0.397192920007676237320541353058",
+   "integratedWaterVapour": "1.41115714773207191040559393841",
+   "zenithDb": "0.560501628097405396906545858729",
+   "attenuationDb": "0.584613869808253972967890390329"
+  },
+  {
+   "frequencyGHz": 254.975,
+   "elevationDeg": 74.626,
+   "mean": {
+    "pressureHPa": 608.969,
+    "temperatureK": 254.818,
+    "waterVapourDensityGm3": 1.823
+   },
+   "percent": 50,
+   "weibullScaleKgM2": 8.402,
+   "weibullShape": 6.8578,
+   "kv": "0.442852784954799416391232254013",
+   "integratedWaterVapour": "7.96474632077128126416430962831",
+   "zenithDb": "3.52721008961205407385883762865",
+   "attenuationDb": "3.65811268718752481032069498503"
+  },
+  {
+   "frequencyGHz": 98.944,
+   "elevationDeg": 13.244,
+   "mean": {
+    "pressureHPa": 940.074,
+    "temperatureK": 239.536,
+    "waterVapourDensityGm3": 15.139
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 44.985,
+   "weibullShape": 3.9469,
+   "kv": "0.213547715150212037581357756842",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 22.859,
+   "elevationDeg": 34.866,
+   "mean": {
+    "pressureHPa": 1020.62,
+    "temperatureK": 304.078,
+    "waterVapourDensityGm3": 10.306
+   },
+   "percent": 20,
+   "weibullScaleKgM2": 41.398,
+   "weibullShape": 5.8639,
+   "kv": "0.0514402005123209191288914560681",
+   "integratedWaterVapour": "44.8977464483311285923448184648",
+   "zenithDb": "2.30954907985349764824086166143",
+   "attenuationDb": "4.04008112736366221108457478046"
+  },
+  {
+   "frequencyGHz": 218.702,
+   "elevationDeg": 10.372,
+   "mean": {
+    "pressureHPa": 841.563,
+    "temperatureK": 298.656,
+    "waterVapourDensityGm3": 12.644
+   },
+   "percent": 21.762,
+   "weibullScaleKgM2": 12.554,
+   "weibullShape": 1.8361,
+   "kv": "0.459922039181014322385822427336",
+   "integratedWaterVapour": "15.797836592840316093815218972",
+   "zenithDb": "7.26577322042756566528695033172",
+   "attenuationDb": "40.3567838767964710433068951093"
+  },
+  {
+   "frequencyGHz": 53.966,
+   "elevationDeg": 48.558,
+   "mean": {
+    "pressureHPa": 923.783,
+    "temperatureK": 257.48,
+    "waterVapourDensityGm3": 23.737
+   },
+   "percent": 50,
+   "weibullScaleKgM2": 18.103,
+   "weibullShape": 8.0565,
+   "kv": "0.134276654048659026856720542292",
+   "integratedWaterVapour": "17.2978955289108546660587591651",
+   "zenithDb": "2.322703533705408591944677015",
+   "attenuationDb": "3.098482736813120990212491686"
+  },
+  {
+   "frequencyGHz": 143.92,
+   "elevationDeg": 16.53,
+   "mean": {
+    "pressureHPa": 894.264,
+    "temperatureK": 260.309,
+    "waterVapourDensityGm3": 7.276
+   },
+   "percent": 5,
+   "weibullScaleKgM2": 40.963,
+   "weibullShape": 7.3116,
+   "kv": "0.277371731890888229559999066606",
+   "integratedWaterVapour": "47.5951368272590423680945818973",
+   "zenithDb": "13.2015455313606357507434527304",
+   "attenuationDb": "46.3997920523203316787219775404"
+  },
+  {
+   "frequencyGHz": 113.95,
+   "elevationDeg": 81.796,
+   "mean": {
+    "pressureHPa": 1001.294,
+    "temperatureK": 276.876,
+    "waterVapourDensityGm3": 18.596
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 58.113,
+   "weibullShape": 8.138,
+   "kv": "0.261108701469054445010714256969",
+   "integratedWaterVapour": "33.0202697222221564040955958898",
+   "zenithDb": "8.62187974932736238075323751641",
+   "attenuationDb": "8.71102602798383855804598228021"
+  },
+  {
+   "frequencyGHz": 91.612,
+   "elevationDeg": 20.197,
+   "mean": {
+    "pressureHPa": 677.21,
+    "temperatureK": 265.274,
+    "waterVapourDensityGm3": 26.551
+   },
+   "percent": 0.01,
+   "weibullScaleKgM2": 26.273,
+   "weibullShape": 6.6547,
+   "kv": "0.2300677952865329346693540259",
+   "integratedWaterVapour": "36.6784619468447402090697193448",
+   "zenithDb": "8.43853287461156392803616095345",
+   "attenuationDb": "24.4418707338347021308239174421"
+  },
+  {
+   "frequencyGHz": 149.097,
+   "elevationDeg": 18.081,
+   "mean": {
+    "pressureHPa": 1006.204,
+    "temperatureK": 265.461,
+    "waterVapourDensityGm3": 2.956
+   },
+   "percent": 20,
+   "weibullScaleKgM2": 8.657,
+   "weibullShape": 4.5701,
+   "kv": "0.270074217419776518546636308405",
+   "integratedWaterVapour": "9.60706098875133564841956009383",
+   "zenithDb": "2.59461947824108139827434117968",
+   "attenuationDb": "8.35999924595457156685802518034"
+  },
+  {
+   "frequencyGHz": 293.801,
+   "elevationDeg": 64.284,
+   "mean": {
+    "pressureHPa": 671.621,
+    "temperatureK": 284.716,
+    "waterVapourDensityGm3": 15.288
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 56.472,
+   "weibullShape": 8.3145,
+   "kv": "0.631897612547389659911586126739",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 234.816,
+   "elevationDeg": 53.494,
+   "mean": {
+    "pressureHPa": 703.557,
+    "temperatureK": 260.809,
+    "waterVapourDensityGm3": 2.694
+   },
+   "percent": 0.1,
+   "weibullScaleKgM2": 25.39,
+   "weibullShape": 11.2454,
+   "kv": "0.416476073755553014812690502693",
+   "integratedWaterVapour": "30.1509463502906182439454297304",
+   "zenithDb": "12.5571477559833575093983127366",
+   "attenuationDb": "15.62233470979592854395209711"
+  },
+  {
+   "frequencyGHz": 24.706,
+   "elevationDeg": 48.542,
+   "mean": {
+    "pressureHPa": 885.361,
+    "temperatureK": 242.569,
+    "waterVapourDensityGm3": 11.187
+   },
+   "percent": 0.5,
+   "weibullScaleKgM2": 30.841,
+   "weibullShape": 11.1538,
+   "kv": "0.0538109788284068750217539835013",
+   "integratedWaterVapour": "35.8138849737261529314759855335",
+   "zenithDb": "1.92718020608417712689332388365",
+   "attenuationDb": "2.57148938352289212321838811574"
+  },
+  {
+   "frequencyGHz": 170.888,
+   "elevationDeg": 74.664,
+   "mean": {
+    "pressureHPa": 888.863,
+    "temperatureK": 238.005,
+    "waterVapourDensityGm3": 22.746
+   },
+   "percent": 20,
+   "weibullScaleKgM2": 33.769,
+   "weibullShape": 8.166,
+   "kv": "0.402053167663426939622824901266",
+   "integratedWaterVapour": "35.7954077920743962199287152683",
+   "zenithDb": "14.3916570906076263438821049562",
+   "attenuationDb": "14.9230453702362954816730070366"
+  },
+  {
+   "frequencyGHz": 80.172,
+   "elevationDeg": 87.314,
+   "mean": {
+    "pressureHPa": 777.867,
+    "temperatureK": 279.168,
+    "waterVapourDensityGm3": 23.271
+   },
+   "percent": 0.5,
+   "weibullScaleKgM2": 54.034,
+   "weibullShape": 2.2868,
+   "kv": "0.195877747039530081260390450658",
+   "integratedWaterVapour": "112.028124742806317663310542093",
+   "zenithDb": "21.9438166796843368357878653392",
+   "attenuationDb": "21.9679516507038777057515032174"
+  },
+  {
+   "frequencyGHz": 7.015,
+   "elevationDeg": 29.103,
+   "mean": {
+    "pressureHPa": 1033.331,
+    "temperatureK": 284.162,
+    "waterVapourDensityGm3": 8.441
+   },
+   "percent": 20,
+   "weibullScaleKgM2": 18.019,
+   "weibullShape": 11.2264,
+   "kv": "0.0183477608711604578446346676239",
+   "integratedWaterVapour": "18.7992423713138958508785381501",
+   "zenithDb": "0.344924003587854837062984238906",
+   "attenuationDb": "0.709164032186295895302033037889"
+  },
+  {
+   "frequencyGHz": 53.508,
+   "elevationDeg": 78.895,
+   "mean": {
+    "pressureHPa": 658.109,
+    "temperatureK": 253.094,
+    "waterVapourDensityGm3": 18.444
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 49.808,
+   "weibullShape": 8.3871,
+   "kv": "0.123072356443404015636187512143",
+   "integratedWaterVapour": "28.7804545062314536152056375278",
+   "zenithDb": "3.54207835559409077762571003796",
+   "attenuationDb": "3.60966625352145995163342662624"
+  },
+  {
+   "frequencyGHz": 103.131,
+   "elevationDeg": 16.815,
+   "mean": {
+    "pressureHPa": 779.47,
+    "temperatureK": 240.884,
+    "waterVapourDensityGm3": 5.12
+   },
+   "percent": 1,
+   "weibullScaleKgM2": 47.749,
+   "weibullShape": 2.1588,
+   "kv": "0.190699263925472777969139128011",
+   "integratedWaterVapour": "96.8708589360323587437527539318",
+   "zenithDb": "18.4732014949296778803717281964",
+   "attenuationDb": "63.8587092897515385451763698908"
+  },
+  {
+   "frequencyGHz": 208.567,
+   "elevationDeg": 49.988,
+   "mean": {
+    "pressureHPa": 801.003,
+    "temperatureK": 242.35,
+    "waterVapourDensityGm3": 4.923
+   },
+   "percent": 0.5,
+   "weibullScaleKgM2": 9.634,
+   "weibullShape": 4.9769,
+   "kv": "0.381533401156501443295836921405",
+   "integratedWaterVapour": "13.468103488044858562073662537",
+   "zenithDb": "5.13853133092149536208864996704",
+   "attenuationDb": "6.7090554565219836029869350044"
+  },
+  {
+   "frequencyGHz": 240.726,
+   "elevationDeg": 26.448,
+   "mean": {
+    "pressureHPa": 614.335,
+    "temperatureK": 250.965,
+    "waterVapourDensityGm3": 15.79
+   },
+   "percent": 44.118,
+   "weibullScaleKgM2": 12.851,
+   "weibullShape": 4.7084,
+   "kv": "0.514343149427191968995252426754",
+   "integratedWaterVapour": "12.3151866401627921382701219331",
+   "zenithDb": "6.33423188228500921038546833114",
+   "attenuationDb": "14.2219114059569261486298925119"
+  },
+  {
+   "frequencyGHz": 73.634,
+   "elevationDeg": 25.038,
+   "mean": {
+    "pressureHPa": 788.258,
+    "temperatureK": 280.3,
+    "waterVapourDensityGm3": 16.468
+   },
+   "percent": 1,
+   "weibullScaleKgM2": 57.175,
+   "weibullShape": 2.2734,
+   "kv": "0.165359179018532952697790408703",
+   "integratedWaterVapour": "111.930364707219534540457658027",
+   "zenithDb": "18.508713215230797758937549238",
+   "attenuationDb": "43.7331548689144567629223993864"
+  },
+  {
+   "frequencyGHz": 308.01,
+   "elevationDeg": 7.498,
+   "mean": {
+    "pressureHPa": 877.742,
+    "temperatureK": 251.059,
+    "waterVapourDensityGm3": 20.876
+   },
+   "percent": 50,
+   "weibullScaleKgM2": 48.87,
+   "weibullShape": 8.9419,
+   "kv": "0.706214294596217753144560111728",
+   "integratedWaterVapour": "46.907400278128955410989966797",
+   "zenithDb": "33.1266765987612686862083191071",
+   "attenuationDb": "253.86063634187798441976006095"
+  },
+  {
+   "frequencyGHz": 278.411,
+   "elevationDeg": 35.151,
+   "mean": {
+    "pressureHPa": 991.406,
+    "temperatureK": 306.378,
+    "waterVapourDensityGm3": 16.648
+   },
+   "percent": 59.895,
+   "weibullScaleKgM2": 9.649,
+   "weibullShape": 7.1751,
+   "kv": "0.620307932749782228980613973261",
+   "integratedWaterVapour": "8.7908566338507285152549066252",
+   "zenithDb": "5.45303810564365468356881787921",
+   "attenuationDb": "9.47146596009555982755708937882"
+  },
+  {
+   "frequencyGHz": 57.887,
+   "elevationDeg": 21.442,
+   "mean": {
+    "pressureHPa": 823.427,
+    "temperatureK": 270.711,
+    "waterVapourDensityGm3": 13.276
+   },
+   "percent": 0.01,
+   "weibullScaleKgM2": 33.883,
+   "weibullShape": 6.0902,
+   "kv": "0.125076481789000001188199975139",
+   "integratedWaterVapour": "48.7881337927425773620977721846",
+   "zenithDb": "6.1022481278472625357654050211",
+   "attenuationDb": "16.6929142115146003391361690117"
+  },
+  {
+   "frequencyGHz": 205.488,
+   "elevationDeg": 25.378,
+   "mean": {
+    "pressureHPa": 665.642,
+    "temperatureK": 252.467,
+    "waterVapourDensityGm3": 15.301
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 49.094,
+   "weibullShape": 9.6845,
+   "kv": "0.437795852334853869897111752196",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 45.743,
+   "elevationDeg": 32.587,
+   "mean": {
+    "pressureHPa": 920.644,
+    "temperatureK": 254.262,
+    "waterVapourDensityGm3": 10.158
+   },
+   "percent": 5,
+   "weibullScaleKgM2": 15.472,
+   "weibullShape": 9.0947,
+   "kv": "0.0949265978959541580146189157618",
+   "integratedWaterVapour": "17.4558072797145399283594509043",
+   "zenithDb": "1.65702039859073152058188254518",
+   "attenuationDb": "3.07664887869609062610617581344"
+  },
+  {
+   "frequencyGHz": 92.85,
+   "elevationDeg": 77.439,
+   "mean": {
+    "pressureHPa": 805.676,
+    "temperatureK": 263.927,
+    "waterVapourDensityGm3": 7.046
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 36.794,
+   "weibullShape": 3.0806,
+   "kv": "0.179526303555587383710579315619",
+   "integratedWaterVapour": "8.26533894605197532773083490567",
+   "zenithDb": "1.48384574861874561695290421568",
+   "attenuationDb": "1.52023248075709512744638679756"
+  },
+  {
+   "frequencyGHz": 291.573,
+   "elevationDeg": 54.715,
+   "mean": {
+    "pressureHPa": 749.833,
+    "temperatureK": 278.161,
+    "waterVapourDensityGm3": 14.374
+   },
+   "percent": 1,
+   "weibullScaleKgM2": 14.132,
+   "weibullShape": 4.4593,
+   "kv": "0.619173739088369585422251327814",
+   "integratedWaterVapour": "19.9038352036671112693920440117",
+   "zenithDb": "12.323932065253285461259382092",
+   "attenuationDb": "15.0975137569504926362581067861"
+  },
+  {
+   "frequencyGHz": 122.878,
+   "elevationDeg": 87.119,
+   "mean": {
+    "pressureHPa": 609.89,
+    "temperatureK": 301.652,
+    "waterVapourDensityGm3": 21.926
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 16.26,
+   "weibullShape": 10.8532,
+   "kv": "0.292907654359942685701386049033",
+   "integratedWaterVapour": "10.6425085687605798531581409819",
+   "zenithDb": "3.11727222138125224930791283736",
+   "attenuationDb": "3.12121719169638930141007416476"
+  },
+  {
+   "frequencyGHz": 129.475,
+   "elevationDeg": 73.026,
+   "mean": {
+    "pressureHPa": 719.441,
+    "temperatureK": 295.625,
+    "waterVapourDensityGm3": 1.746
+   },
+   "percent": 99,
+   "weibullScaleKgM2": 27.613,
+   "weibullShape": 5.3025,
+   "kv": "0.231608933523710589790714049531",
+   "integratedWaterVapour": "11.5969625031001980117557665958",
+   "zenithDb": "2.68596011745749812587087476769",
+   "attenuationDb": "2.80829702982712302114662181542"
+  },
+  {
+   "frequencyGHz": 2.958,
+   "elevationDeg": 31.923,
+   "mean": {
+    "pressureHPa": 747.419,
+    "temperatureK": 314.052,
+    "waterVapourDensityGm3": 6.749
+   },
+   "percent": 100,
+   "weibullScaleKgM2": 34.611,
+   "weibullShape": 10.761,
+   "kv": "0.00999898541798853945106173969825",
+   "integratedWaterVapour": "0.0",
+   "zenithDb": "0.0",
+   "attenuationDb": "0.0"
+  },
+  {
+   "frequencyGHz": 177.862,
+   "elevationDeg": 11.702,
+   "mean": {
+    "pressureHPa": 840.73,
+    "temperatureK": 296.013,
+    "waterVapourDensityGm3": 12.477
+   },
+   "percent": 5,
+   "weibullScaleKgM2": 33.071,
+   "weibullShape": 3.7039,
+   "kv": "0.373736201979598839442020942158",
+   "integratedWaterVapour": "44.4729889318747013964985260884",
+   "zenithDb": "16.6211659740795870521190538921",
+   "attenuationDb": "81.9497336091334853404589975118"
+  },
+  {
+   "frequencyGHz": 103.586,
+   "elevationDeg": 35.182,
+   "mean": {
+    "pressureHPa": 771.712,
+    "temperatureK": 246.23,
+    "waterVapourDensityGm3": 19.679
+   },
+   "percent": 50,
+   "weibullScaleKgM2": 46.84,
+   "weibullShape": 6.1662,
+   "kv": "0.236834719692859589811186050975",
+   "integratedWaterVapour": "44.1370035320405022054995939464",
+   "zenithDb": "10.4531748595935659991628288734",
+   "attenuationDb": "18.1423429414769053141586897894"
+  },
+  {
+   "frequencyGHz": 105.578,
+   "elevationDeg": 55.812,
+   "mean": {
+    "pressureHPa": 997.586,
+    "temperatureK": 312.165,
+    "waterVapourDensityGm3": 9.837
+   },
+   "percent": 1,
+   "weibullScaleKgM2": 30.548,
+   "weibullShape": 4.5702,
+   "kv": "0.218305604554590263987645916405",
+   "integratedWaterVapour": "42.6684412321591300900766863151",
+   "zenithDb": "9.31475985858850520531325316915",
+   "attenuationDb": "11.2606132042975725245887873555"
+  },
+  {
+   "frequencyGHz": 268.718,
+   "elevationDeg": 75.736,
+   "mean": {
+    "pressureHPa": 826.469,
+    "temperatureK": 302.337,
+    "waterVapourDensityGm3": 10.85
+   },
+   "percent": 5,
+   "weibullScaleKgM2": 7.759,
+   "weibullShape": 2.3347,
+   "kv": "0.550671974780051604212784030045",
+   "integratedWaterVapour": "12.4137152895887101198378343483",
+   "zenithDb": "6.83588511287513517568931499688",
+   "attenuationDb": "7.053334228748960211157452408"
+  }
+ ]
+}

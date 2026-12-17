@@ -492,6 +492,10 @@
         {
           "where": "sections 4.2 to 4.4 and 4.6, Annex 1 Attachments 1 and 2, eq. (32)-(48), (67)-(70), (107)-(129)",
           "used": "rounded obstacle, double edges, cascaded cylinder building blocks, slant-path blend"
+        },
+        {
+          "where": "section 4.4 eq. (44) and the text after it, Fig. 14",
+          "used": "stretched-string point selection and the 250 m grouping rule for obstructions"
         }
       ],
       "notes": "Equations read from the rendered pages of the library PDF."
@@ -560,6 +564,10 @@
         {
           "where": "Annex 2 sections 1.2 and 2.3, eq. (32)-(34), (40)-(41), data files Part 1 and Part 2",
           "used": "statistical oxygen (gamma_o at mean, h_o at p-exceedance surface conditions) and statistical water vapour (K_V times V_s(p)) slant-path attenuation; printed pages 27 to 29 of the PDF rendered and read"
+        },
+        {
+          "where": "Annex 2 section 2.4 eq. (42)-(43)",
+          "used": "Weibull approximation of the statistical water vapour attenuation"
         }
       ]
     },
@@ -1237,7 +1245,7 @@
         },
         {
           "where": "section 3.1.1, eqs. (10) to (13)",
-          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, embedded in src/link/p372-18-tmr-table.ts); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)"
+          "used": "Tmr from frequency-dependent coefficients (Tmr_approx.txt, supplied by the caller through the P372TmrTable data provider; not shipped); 275 K for rain; sky brightness with 2.73 K background (reuses skyNoiseTemperatureK)"
         }
       ],
       "notes": "Equations 10 to 13 read from the rendered pages of the library PDF; data file Tmr_approx.txt in the same library folder."
@@ -1515,6 +1523,10 @@
         {
           "where": "section 5.11.1 Wilkinson Combiner and Divider",
           "used": "two-way power divider, 3 dB per output"
+        },
+        {
+          "where": "section 5.2.2 Q of Lumped Elements, PDF p. 158",
+          "used": "inductor Q = w L / R with series resistance R, capacitor Q = w C / G with shunt conductance G (the equations are dropped by the text extract; read from the page image)"
         }
       ],
       "notes": "Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references."
@@ -1997,6 +2009,10 @@
         {
           "where": "section 2.1 steps a to h and 2.2 steps a to f, Tables 1 to 5",
           "used": "map file layout, spatial bilinear interpolation of height-scaled grid points, CCDF interpolation on linear value versus log10 p, scale-height relations of step f (rendered pages read)"
+        },
+        {
+          "where": "section 2.2 steps b to f, Weibull scale and shape parameters (lambdaV.TXT, kV.TXT, VSCH.TXT, Z_ground.TXT of Weibull_Annual.zip)",
+          "used": "lambda_V scaled with vsch before bilinear interpolation, k_V unscaled"
         }
       ]
     },
@@ -2102,6 +2118,14 @@
         {
           "where": "analog zpk designs cheby2, bessel (norm delay, phase, mag) and ellip; freqs_zpk",
           "used": "independent implementation for the reference script; SciPy code is a separate implementation, not the oracle for the properties tested"
+        },
+        {
+          "where": "scipy/signal/tests/test_filter_design.py, TestCheby1.test_ba_output (line 3024), TestCheby2.test_ba_output (line 3310), TestEllip.test_ba_output (line 3609)",
+          "used": "printed analog band-stop numerator and denominator arrays (16 significant digits) for cheby1(5, 0.9, [210, 310]), cheby2(5, 20, [2010, 2100]) and ellip(5, 1, 40, [201, 240]); evaluated at 60 digits as published evidence, with the exact designs as the expected values"
+        },
+        {
+          "where": "cheby1, cheby2, ellip, bessel, butter with btype=bandstop, analog=True, output=zpk; freqs_zpk",
+          "used": "cross-check of the independent 60-digit designs (agreement 1e-13 or better)"
         }
       ],
       "notes": "The reference JSON was produced with SciPy 1.15.1; the cited design functions are unchanged in 1.15.3."
@@ -2129,6 +2153,82 @@
         }
       ],
       "notes": "Conversions between S and ABCD with equal real reference impedances are derived in the reference script from the wave definitions, not copied from a table."
+    },
+    {
+      "id": "aicte-chatterjee-2022",
+      "type": "book",
+      "title": "Electrical Circuit Analysis and Network Theory",
+      "authors": [
+        "Shouri Chatterjee"
+      ],
+      "organisation": "All India Council for Technical Education (AICTE)",
+      "edition": "November 2022, ISBN 978-81-959863-8-5",
+      "year": 2022,
+      "url": "https://zealpolytechnic.com/wp-content/uploads/2023/04/Electrical-Circuit-Analysis-Network-Theory.pdf",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "section 8.1.1 Low pass filters, printed pp. 283-284",
+          "used": "Butterworth prototype element values 2 cos(k pi / n) for equal 1 ohm terminations (5th and 6th order printed values)"
+        },
+        {
+          "where": "section 8.4.1 Low-pass to band-stop, printed pp. 292-293",
+          "used": "mapping Omega = BW w / (w^2 - w0^2) and the three-step element recipe (parallel LC for an inductor, series LC for a capacitor, impedance scaling)"
+        },
+        {
+          "where": "Example 8.5, printed p. 293",
+          "used": "first-order band-stop: 707 nH and 1.59 F"
+        },
+        {
+          "where": "Example 8.6, printed p. 294",
+          "used": "eighth-order Butterworth band-stop, 50 ohm, 900 MHz, 5 MHz: eight printed element values"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf), page images for the schematic values. The printed element values are checked against standard rounding of the full-precision transformed values (all eight pass); no print errors found."
+    },
+    {
+      "id": "robertson-lossy-lc-1507",
+      "type": "online-reference",
+      "title": "Simple Discrete-Time Modeling of Lossy LC Filters",
+      "authors": [
+        "Neil Robertson"
+      ],
+      "organisation": "DSPRelated",
+      "edition": "article, 2023-04-19",
+      "year": 2023,
+      "url": "https://www.dsprelated.com/showarticle/1507.php",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "How it Works, eqs 1 to 5 and 7",
+          "used": "low-pass element scaling, inductor loss Rseries = 2 pi fc L / QL constant over frequency, capacitor Y = j w C + G, inductor Z = j w L + R"
+        },
+        {
+          "where": "Example, 5th Order Butterworth LC lowpass filter",
+          "used": "fc = 20 MHz, Rs = 50 ohm, QL = 30: C1 = C5 = 98.4 pF, L2 = L4 = 644 nH, Rseries = 2.70 ohm, insertion loss about 3.8 dB (3.01 dB ideal); C3 = 31.8 pF is a suspected publication error (exact 318.3 pF)"
+        }
+      ],
+      "notes": "Read from the HQ library copy (hq/references/rf). Five of the six printed component values equal the exact values rounded to the printed digits; the middle capacitor printed as 31.8 pF is ten times too small (exact 318.3 pF)."
+    },
+    {
+      "id": "gsignal-0.3-5-besself",
+      "type": "software-documentation",
+      "title": "gsignal 0.3-5, besself reference page and R sources (besself, besselap, sftrans, freqs)",
+      "organisation": "gsignal authors (R package)",
+      "edition": "0.3-5",
+      "year": 2024,
+      "url": "https://cran.r-project.org/package=gsignal",
+      "retrievedDate": "2026-12-16",
+      "access": "hq-library",
+      "locations": [
+        {
+          "where": "besself, Examples: 5th order Bessel band-stop analog filter, besself(5, c(1, 2), 'stop'), freqs over seq(0, 4, length.out = 128)",
+          "used": "executable published example (no printed response values); edges 1 and 2 rad/s, phase normalisation; the degree-five reverse Bessel polynomial 945, 945, 420, 105, 15, 1 is evaluated independently"
+        }
+      ],
+      "notes": "R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping."
     }
   ]
 }

@@ -25,6 +25,7 @@ export interface Recorder {
     actual: number;
     tol: Tolerance;
     domain?: Record<string, number | string>;
+    data?: 'private';
   }): void;
   /** Convenience for fixture rows. */
   checkRow(fx: Fixture, row: FixtureRow, output: string, actual: number, tol: Tolerance, evidence?: EvidenceClass): void;
@@ -54,6 +55,7 @@ export function recorder(suite: string): Recorder {
         tolRel: a.tol.rel ?? 0,
         pass,
         domain: a.domain ?? {},
+        ...(a.data ? { data: a.data } : {}),
       });
       expect
         .soft(
@@ -81,6 +83,7 @@ export function recorder(suite: string): Recorder {
         actual,
         tol,
         domain,
+        data: fx.data,
       });
     },
     flush() {

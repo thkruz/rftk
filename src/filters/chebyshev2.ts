@@ -13,8 +13,8 @@
  * same pole construction as SciPy 1.15.3 cheb2ap; the response test uses the closed form above and SciPy as the reference).
  * Lossless prototype; frequency scaling only (no band-pass or high-pass transform).
  */
-import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
-import { type Prototype, prototypeDelay, prototypePhase } from './prototype-response';
+import { requireFinite, requirePositive } from '../core/validate';
+import { type Prototype, prototypeDelay, prototypePhase, requireFeasibleOrder } from './prototype-response';
 
 export interface ChebyshevIILowpassParams {
   /** Frequency at which the response is evaluated, Hz. */
@@ -29,7 +29,7 @@ export interface ChebyshevIILowpassParams {
 
 function check(order: number, stopbandDb: number): void {
   requireFinite('order', order);
-  if (!Number.isInteger(order) || order < 1) throw new RftkDomainError(`order = ${order} must be an integer >= 1`);
+  requireFeasibleOrder(order);
   requireFinite('stopbandDb', stopbandDb);
   requirePositive('stopbandDb', stopbandDb, 'dB');
 }
@@ -69,8 +69,10 @@ export function chebyshevIILowpassPowerRatio(p: ChebyshevIILowpassParams): numbe
   if (w === 0) return 1;
   const x = 1 / w;
   const t = x <= 1 ? Math.cos(p.order * Math.acos(x)) : Math.cosh(p.order * Math.acosh(x));
-  const e2t2 = t * t * (1 / Math.expm1((p.stopbandDb * Math.LN10) / 10));
-  return e2t2 / (1 + e2t2);
+  // eps^2 T^2 / (1 + eps^2 T^2) = 1 / (1 + (10^(Rs/10) - 1) / T^2). T^2 = cosh(n acosh(1/w))^2 overflows to Infinity for small w
+  // (w below about 1e-155 at n = 1, 1e-77 at n = 2, 1e-31 at n = 5; first NaN observed there), where the first form is Infinity / Infinity = NaN;
+  // this form gives the limit 1.
+  return 1 / (1 + Math.expm1((p.stopbandDb * Math.LN10) / 10) / (t * t));
 }
 
 /** Phase of the Chebyshev type II transmission, radians (0 at DC; jumps by +-pi at each transmission zero). */

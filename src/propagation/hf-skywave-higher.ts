@@ -293,3 +293,42 @@ export function absorptionLossDbP533(params: AbsorptionLossParamsP533): number {
   }
   return (1 + 0.0067 * sunspotR12) * (1 / Math.cos(incidenceDeg * DEG)) * sum;
 }
+
+export type MufLossModeP533 = 'E' | 'F2';
+
+/** Cap on the above-the-MUF loss of E modes, equation (25), dB. */
+export const P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB = 81;
+/** Cap on the above-the-MUF loss of F2 modes, equation (26), dB. */
+export const P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB = 62;
+
+export interface AboveMufLossParamsP533 {
+  /** Mode type: 'E' for equation (25), 'F2' for equation (26). */
+  mode: MufLossModeP533;
+  /** Wave frequency f, MHz. */
+  frequencyMHz: number;
+  /** Basic MUF f_b of the given mode (equations 1 and 3, or 7 and 8 for higher orders), MHz. */
+  basicMufMHz: number;
+}
+
+/**
+ * "Above-the-MUF" loss L_m of a mode, equations (24) to (26) of P.533-14 section 5.2.2. For f <= f_b, L_m = 0 (24).
+ * For f > f_b: E modes L_m = 130 [(f/f_b) - 1]^2 dB, at most 81 dB (25); F2 modes L_m = 36 [(f/f_b) - 1]^(1/2) dB, at
+ * most 62 dB (26). The basic MUF of the mode is the caller's (see f2BasicMufP533 and eLayerBasicMufMHzP533).
+ */
+export function aboveMufLossDbP533(params: AboveMufLossParamsP533): number {
+  const { mode, frequencyMHz: f, basicMufMHz: fb } = params;
+  requirePositive('frequencyMHz', f, 'MHz');
+  requirePositive('basicMufMHz', fb, 'MHz');
+  if (mode !== 'E' && mode !== 'F2') throw new RftkDomainError(`mode = ${String(mode)} must be 'E' or 'F2'`);
+  if (f <= fb) return 0;
+  const x = f / fb - 1;
+  return mode === 'E'
+    ? Math.min(130 * x ** 2, P533_E_MODE_ABOVE_MUF_LOSS_CAP_DB)
+    : Math.min(36 * Math.sqrt(x), P533_F2_MODE_ABOVE_MUF_LOSS_CAP_DB);
+}
+
+/** Summed ground-reflection loss L_g = 2 (n - 1) dB at the intermediate reflection points of an n-hop mode, equation (27). */
+export function groundReflectionLossDbP533(hops: number): number {
+  if (!Number.isInteger(hops) || hops < 1) throw new RftkDomainError(`hops = ${hops} must be an integer >= 1`);
+  return 2 * (hops - 1);
+}

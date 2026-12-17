@@ -8,6 +8,7 @@ import {
   rainHeightKmP839,
 } from '../src';
 import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('cloud');
@@ -23,7 +24,7 @@ describe('P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)', () => {
     { f: 'GHz', el: 'deg', epsRe: '1', epsIm: '1', eta: '1', KL: 'dB/(kg/m2)', Lred: 'kg/m2', Ac: 'dB' },
     32,
   );
-  it.each(fx.rows.map((r) => [r.sourceRow, r] as const))('statistical row %i', (_n, row) => {
+  it.skipIf(PRIVATE_ABSENT).each(fx.rows.map((r) => [r.sourceRow, r] as const))('statistical row %i', (_n, row) => {
     const v = row.values as Record<string, number>;
     const e = cloudWaterPermittivityP840(v.f!);
     rec.checkRow(fx, row, 'epsRe', e.realPart, DOUBLE_REPRO);
@@ -44,7 +45,7 @@ describe('P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)', () => {
     { f: 'GHz', el: 'deg', p: '%', mL: '1', sL: '1', pL: '%', lnTerm: '1', AcZenith: 'dB', Ac: 'dB' },
     32,
   );
-  it.each(ln.rows.map((r) => [r.sourceRow, r] as const))('log-normal row %i', (_n, row) => {
+  it.skipIf(PRIVATE_ABSENT).each(ln.rows.map((r) => [r.sourceRow, r] as const))('log-normal row %i', (_n, row) => {
     const v = row.values as Record<string, number>;
     const a = cloudAttenuationLogNormalP840({
       frequencyGHz: v.f!,
@@ -70,7 +71,7 @@ describe('P.840-9 Annex 1 against SG3 ValEx rev 8.3.1 (same edition)', () => {
   });
 });
 
-describe('P.839-4 rain height against SG3 ValEx rev 8.3.1 (same edition)', () => {
+describe.skipIf(PRIVATE_ABSENT)('P.839-4 rain height against SG3 ValEx rev 8.3.1 (same edition)', () => {
   const fx = loadFixture('sg3-valex-8.3.1/p839-4-rain-height.json', { h0: 'km', hR: 'km' }, 8);
   it.each(fx.rows.map((r) => [r.sourceRow, r] as const))('rain height row %i', (_n, row) => {
     rec.checkRow(fx, row, 'hR', rainHeightKmP839(row.values.h0!), DOUBLE_REPRO);

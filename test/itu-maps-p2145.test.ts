@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   gridCellP1144,
@@ -10,6 +9,7 @@ import {
   surfaceMeanP2145,
   surfaceStatisticP2145,
 } from '../src/index';
+import { PRIVATE_ABSENT, readPrivateJson } from '../validation/lib/private-data';
 
 // Fixture: only the 2 x 2 grid cells around each ValEx location, from the ITU-R P.2145-0 annual supplement maps, built by
 // validation/scripts/extract_p2145_tiles.py. Expected values: SG3 ValEx rev 8.3.0 sheet "P.2145 CLIMATIC_MAPS_GAS_ATT", case 1.
@@ -32,11 +32,11 @@ interface Case {
   percent: number;
   expected: { mean: Record<P2145Quantity, number>; exceeded: Record<P2145Quantity, number> };
 }
-const fx = JSON.parse(readFileSync(new URL('../validation/fixtures/itu-maps/p2145-0-gas-tiles.json', import.meta.url), 'utf8')) as {
+const fx = readPrivateJson<{
   sites: Site[];
   cases: Case[];
   mapValueCount: number;
-};
+}>('validation/fixtures/itu-maps/p2145-0-gas-tiles.json', { sites: [], cases: [], mapValueCount: 0 });
 
 const QUANTITIES: P2145Quantity[] = ['waterVapourDensity', 'pressure', 'temperature', 'integratedWaterVapour'];
 const grid = (s: Site, values: Cell): ItuMapGrid => ({
@@ -59,11 +59,11 @@ const TOL = 1e-12;
 const rel = (a: number, b: number) => Math.abs(a - b) / Math.max(Math.abs(b), 1e-300);
 
 describe('P.2145-0 section 2 gas-attenuation map interpolation', () => {
-  it('fixture stays within the PR #49 scale of about 1,800 map numbers', () => {
+  it.skipIf(PRIVATE_ABSENT)('fixture stays within the PR #49 scale of about 1,800 map numbers', () => {
     expect(fx.mapValueCount).toBeLessThanOrEqual(1800);
   });
 
-  it('annual mean maps (2.2) match SG3 ValEx P.2145 case 1', () => {
+  it.skipIf(PRIVATE_ABSENT)('annual mean maps (2.2) match SG3 ValEx P.2145 case 1', () => {
     let worst = 0;
     for (const c of fx.cases) {
       const s = siteOf(c);
@@ -75,7 +75,7 @@ describe('P.2145-0 section 2 gas-attenuation map interpolation', () => {
     expect(worst).toBeLessThan(TOL);
   });
 
-  it('annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1', () => {
+  it.skipIf(PRIVATE_ABSENT)('annual CCDF maps (2.1) match SG3 ValEx P.2145 case 1', () => {
     let worst = 0;
     for (const c of fx.cases) {
       const s = siteOf(c);
@@ -95,11 +95,23 @@ describe('P.2145-0 section 2 gas-attenuation map interpolation', () => {
   });
 
   it('rejects a probability outside the tabulated range and an empty level set', () => {
-    const c = fx.cases[0] as Case;
-    const s = siteOf(c);
+    const sg = (values: number[]): ItuMapGrid => ({
+      latStartDeg: 10,
+      latStepDeg: 0.25,
+      lonStartDeg: 20,
+      lonStepDeg: 0.25,
+      rows: 2,
+      cols: 2,
+      values,
+    });
     const q: P2145Quantity = 'pressure';
-    expect(() => surfaceStatisticP2145(q, levelsOf(s, q), mapsOf(s, q), 0, 50, c.lat, c.lon)).toThrow(RftkDomainError);
-    expect(() => surfaceStatisticP2145(q, [], mapsOf(s, q), 0, 1, c.lat, c.lon)).toThrow(RftkDomainError);
+    const maps = { scaleHeight: sg([2, 2, 2, 2]), groundHeightKm: sg([0.1, 0.2, 0.3, 0.4]) };
+    const levels: ItuCcdfMapLevel[] = [0.1, 1, 10].map((p, k) => ({
+      exceedancePercent: p,
+      grid: sg([1, 2, 3, 4].map((x) => 900 + x + k)),
+    }));
+    expect(() => surfaceStatisticP2145(q, levels, maps, 0, 50, 10.1, 20.1)).toThrow(RftkDomainError);
+    expect(() => surfaceStatisticP2145(q, [], maps, 0, 1, 10.1, 20.1)).toThrow(RftkDomainError);
   });
 
   it('gridCellP1144 gives the four surrounding points and bilinear weights (hand calculation)', () => {

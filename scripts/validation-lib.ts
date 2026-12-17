@@ -53,6 +53,8 @@ export interface TestCase {
   path: string[];
   title: string;
   line: number;
+  /** Runs only when private validation data is configured: gated by `skipIf(PRIVATE_ABSENT)` (see docs/validation/PRIVATE-VALIDATION.md). */
+  privateGated: boolean;
 }
 export interface TestFileScan {
   /** Runnable tests with a literal title: not skipped, not todo, not inside a skipped describe. */
@@ -72,12 +74,26 @@ function literalText(node: ts.Node | undefined): string | null {
 }
 
 /** Resolves `it`, `it.concurrent`, `describe.skip`, `xit` ... to a base name and modifiers; null if not a vitest call. */
-function classifyCallee(expr: ts.Expression): { base: 'it' | 'describe'; mods: string[] } | null {
+function classifyCallee(expr: ts.Expression): { base: 'it' | 'describe'; mods: string[]; privateGate: boolean } | null {
   const mods: string[] = [];
+  let privateGate = false;
   let cur: ts.Expression = expr;
   // `it.skipIf(cond)(...)` and `it.each(rows)(...)` put a call in the callee chain.
   for (;;) {
     if (ts.isCallExpression(cur)) {
+      // The one condition that is not a skip: `skipIf(PRIVATE_ABSENT)`. The test is still required to exist and to run
+      // whenever the private data is supplied; the evidence entry must then say `data: "private"`.
+      if (
+        ts.isPropertyAccessExpression(cur.expression) &&
+        cur.expression.name.text === 'skipIf' &&
+        cur.arguments.length === 1 &&
+        ts.isIdentifier(cur.arguments[0] as ts.Expression) &&
+        (cur.arguments[0] as ts.Identifier).text === 'PRIVATE_ABSENT'
+      ) {
+        privateGate = true;
+        cur = cur.expression.expression;
+        continue;
+      }
       cur = cur.expression;
       continue;
     }
@@ -90,10 +106,10 @@ function classifyCallee(expr: ts.Expression): { base: 'it' | 'describe'; mods: s
   }
   if (!ts.isIdentifier(cur)) return null;
   const name = cur.text;
-  if (name === 'xit' || name === 'xtest') return { base: 'it', mods: [...mods, 'skip'] };
-  if (name === 'xdescribe' || name === 'xsuite') return { base: 'describe', mods: [...mods, 'skip'] };
-  if (TEST_FNS.has(name)) return { base: 'it', mods };
-  if (SUITE_FNS.has(name)) return { base: 'describe', mods };
+  if (name === 'xit' || name === 'xtest') return { base: 'it', mods: [...mods, 'skip'], privateGate };
+  if (name === 'xdescribe' || name === 'xsuite') return { base: 'describe', mods: [...mods, 'skip'], privateGate };
+  if (TEST_FNS.has(name)) return { base: 'it', mods, privateGate };
+  if (SUITE_FNS.has(name)) return { base: 'describe', mods, privateGate };
   return null;
 }
 
@@ -107,7 +123,7 @@ export function scanTestFile(fileName: string, text: string): TestFileScan {
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.ES2022, true, ts.ScriptKind.TS);
   const tests: TestCase[] = [];
   const only: string[] = [];
-  const visit = (node: ts.Node, path: string[], dead: boolean): void => {
+  const visit = (node: ts.Node, path: string[], dead: boolean, gated = false): void => {
     if (ts.isCallExpression(node)) {
       const kind = classifyCallee(node.expression);
       const title = kind ? literalText(node.arguments[0]) : null;
@@ -116,14 +132,14 @@ export function scanTestFile(fileName: string, text: string): TestFileScan {
         const line = source.getLineAndCharacterOfPosition(node.getStart()).line + 1;
         if (kind.mods.includes('only')) only.push(`${[...path, title].join(' > ')} (line ${line})`);
         if (kind.base === 'it') {
-          if (!dead && !skipped) tests.push({ path, title, line });
+          if (!dead && !skipped) tests.push({ path, title, line, privateGated: gated || kind.privateGate });
         } else {
-          for (const arg of node.arguments.slice(1)) visit(arg, [...path, title], dead || skipped);
+          for (const arg of node.arguments.slice(1)) visit(arg, [...path, title], dead || skipped, gated || kind.privateGate);
           return;
         }
       }
     }
-    ts.forEachChild(node, (c) => visit(c, path, dead));
+    ts.forEachChild(node, (c) => visit(c, path, dead, gated));
   };
   visit(source, [], false);
   return { tests, only };
@@ -220,6 +236,11 @@ export interface TestEvidence {
   origin: string;
   /** Attests that the expected values do not come from rftk or any consumer of it. Required on Verified rows. */
   independent?: boolean;
+  /**
+   * `private`: the expected values are ITU-derived validation data kept outside this repository. The test must exist and
+   * be gated with `skipIf(PRIVATE_ABSENT)`; it runs whenever RFTK_PRIVATE_DATA is supplied and in every release run.
+   */
+  data?: 'private';
   note?: string;
 }
 export interface ReferenceEvidence {
@@ -347,6 +368,10 @@ function checkTestEvidence(
     );
   } else if (matches.length > 1 && !ev.describe) {
     errors.push(`${id}: test "${name}" is ambiguous in ${ev.testFile} (${matches.length} matches); add the describe path`);
+  } else if (matches.every((t) => t.privateGated) && ev.data !== 'private') {
+    errors.push(`${id}: test "${name}" in ${ev.testFile} runs only with private data; mark the evidence entry "data": "private"`);
+  } else if (ev.data === 'private' && matches.some((t) => !t.privateGated)) {
+    errors.push(`${id}: evidence for "${name}" is marked "data": "private" but the test is not gated with skipIf(PRIVATE_ABSENT)`);
   } else if (matches.length > 1) {
     errors.push(`${id}: test "${name}" under "${ev.describe?.join(' > ')}" is ambiguous in ${ev.testFile} (${matches.length} matches)`);
   }

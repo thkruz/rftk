@@ -8,14 +8,15 @@
  *   points are combined by P.1144 bilinear interpolation, then the two probabilities are interpolated on a linear
  *   value versus log10 p scale.
  * - Section 2.2 (steps b to f): the mean or standard deviation at a location and height, same scaling and bilinear
- *   interpolation without the exceedance step.
+ *   interpolation without the exceedance step. The same section gives the Weibull scale and shape parameters of the
+ *   integrated water vapour content (`surfaceWeibullWaterVapourP2145`).
  *
  * rftk ships no map data. The caller supplies the grids (`parseItuMapText`, or `readItuMapFile` from the node-only
  * `rftk/itu-maps-node` subpath) and the height of the location. The Recommendation takes that height from local data
  * or, if none is available, from ITU-R P.1511; neither choice is made here.
  */
 import { RftkDomainError, requireFinite } from '../core/validate';
-import { gridCellP1144, type ItuCcdfMapLevel, type ItuMapGrid } from './itu-maps';
+import { gridCellP1144, gridValueBilinearP1144, type ItuCcdfMapLevel, type ItuMapGrid } from './itu-maps';
 
 /** The quantity a P.2145-0 map describes; selects the height-scaling relation of step f. */
 export type P2145Quantity = 'pressure' | 'temperature' | 'waterVapourDensity' | 'integratedWaterVapour';
@@ -131,4 +132,36 @@ export function surfaceStatisticP2145(
     (Math.log10(percent) - Math.log10(below.exceedancePercent)) /
     (Math.log10(above.exceedancePercent) - Math.log10(below.exceedancePercent));
   return xBelow + t * (xAbove - xBelow);
+}
+
+/** Weibull parameters of the integrated water vapour content at a location (P.2145-0 section 2.2). */
+export interface P2145WeibullWaterVapour {
+  /** lambda_V, kg/m2, scaled to the location height. */
+  scaleKgM2: number;
+  /** k_V, dimensionless, not height-scaled. */
+  shape: number;
+}
+
+/**
+ * P.2145-0 2.2 steps b to f for the Weibull water vapour parameters (maps lambdaV.TXT and kV.TXT of Weibull_Annual.zip).
+ * The scale parameter lambda_V of each of the four grid points is scaled to the location height like the integrated water
+ * vapour content, X = X' exp(-(alt - alt_i) / vsch_i), before the P.1144 bilinear interpolation. The shape parameter k_V
+ * is interpolated unscaled (X_i = X_i'). No frequency or reference-height conversion is applied. `maps.scaleHeight` is the
+ * vsch map and `maps.groundHeightKm` the Z_ground map; both share the grid layout of the Weibull maps.
+ *
+ * @param heightKm height of the location above mean sea level, km (caller input: local data or P.1511)
+ */
+export function surfaceWeibullWaterVapourP2145(
+  scaleGrid: ItuMapGrid,
+  shapeGrid: ItuMapGrid,
+  maps: P2145ScalingMaps,
+  heightKm: number,
+  latDeg: number,
+  lonDeg: number,
+): P2145WeibullWaterVapour {
+  requireFinite('heightKm', heightKm);
+  return {
+    scaleKgM2: scaledMapValue('integratedWaterVapour', scaleGrid, maps, heightKm, latDeg, lonDeg),
+    shape: gridValueBilinearP1144(shapeGrid, latDeg, lonDeg),
+  };
 }

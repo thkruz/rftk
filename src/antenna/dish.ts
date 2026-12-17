@@ -32,7 +32,10 @@ export function ruzeEfficiency(params: { surfaceRmsM: number; frequencyHz: numbe
 
 /** Ruze surface-error loss, dB (positive): -10 log10(exp(-(4 pi sigma / lambda)^2)). */
 export function ruzeLossDb(params: { surfaceRmsM: number; frequencyHz: number }): number {
-  return -10 * Math.log10(ruzeEfficiency(params)) + 0;
+  // -10 log10(exp(-x^2)) = 10 x^2 log10(e), directly: the efficiency exp(-x^2) underflows for x^2 above 745.
+  requireNonNegative('surfaceRmsM', params.surfaceRmsM, 'm');
+  const x = (4 * Math.PI * params.surfaceRmsM) / wavelengthM(params.frequencyHz);
+  return (10 * x * x) / Math.LN10;
 }
 
 /**

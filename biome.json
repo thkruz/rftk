@@ -24,7 +24,6 @@
       "examples/dsp/**/*.ts",
       "examples/dsp-browser/*.ts",
       "examples/dsp-browser/*.mjs",
-      "!src/propagation/p676-13-tables.ts",
       "!packages/dsp/test/vectors/**",
       "!**/dist",
       "!**/pkg",

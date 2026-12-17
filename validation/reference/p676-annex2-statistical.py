@@ -2,12 +2,12 @@
 
 Written from the printed Recommendation and the two data files of the Recommendation (Part 1: a_o..d_o, Part 2:
 a_v..d_v), apart from the implementation: the data files are read here and interpolated linearly in frequency at
-40 digits (mpmath), not taken from the tables embedded in src/propagation/p676-13-tables.ts. gamma_o (eq 30, 33) needs
+40 digits (mpmath), not taken from any table inside rftk. gamma_o (eq 30, 33) needs
 the line-by-line oxygen model and is not recomputed here; the test checks the zenith oxygen attenuation as gamma_o
 (from the library) times this script's h_o.
 
 Run: python -I validation/reference/p676-annex2-statistical.py <part1.txt> <part2.txt>   (mpmath)
-Writes validation/reference/p676-annex2-statistical-reference.json.
+Writes validation/reference/p676-annex2-statistical-reference.json under the directory named by RFTK_PRIVATE_DATA.
 """
 
 import json
@@ -65,7 +65,8 @@ def main():
             "h0": mp.nstr(h0, 25), "kv": mp.nstr(kv, 25), "awZenith": mp.nstr(aw_zenith, 25), "aw": mp.nstr(aw_zenith / s, 25),
             "sinElevation": mp.nstr(s, 25),
         })
-    with open(os.path.join(HERE, "p676-annex2-statistical-reference.json"), "w", encoding="utf8", newline="\n") as fh:
+    # ITU-derived coefficients: written to the private validation data (RFTK_PRIVATE_DATA), never to the public tree.
+    with open(os.path.join(os.environ["RFTK_PRIVATE_DATA"], "validation", "reference", "p676-annex2-statistical-reference.json"), "w", encoding="utf8", newline="\n") as fh:
         json.dump({"cases": cases}, fh, indent=1)
         fh.write("\n")
     print("cases", len(cases))

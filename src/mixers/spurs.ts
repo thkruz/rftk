@@ -48,12 +48,18 @@ export interface MixerSpur {
   kind: 'sum' | 'difference';
 }
 
+/** Largest maxOrder of mixerSpurTable: about 1e6 rows, a fraction of a second. */
+const MAX_SPUR_ORDER = 1000;
+
 /**
  * Spur chart: every product of order 1 to `maxOrder` (m, n >= 0, m + n <= maxOrder), sorted by frequency then order.
  * `minHz` and `maxHz` (inclusive) keep only the products in a band, for example the IF passband. The (0, 0) term is not a product.
  */
 export function mixerSpurTable(params: { loHz: number; rfHz: number; maxOrder: number; minHz?: number; maxHz?: number }): MixerSpur[] {
   requireOrderIndex('maxOrder', params.maxOrder);
+  if (params.maxOrder > MAX_SPUR_ORDER) {
+    throw new RftkDomainError(`maxOrder = ${params.maxOrder} exceeds ${MAX_SPUR_ORDER} (the table has about maxOrder^2 rows)`);
+  }
   requirePositive('loHz', params.loHz, 'Hz');
   requirePositive('rfHz', params.rfHz, 'Hz');
   const minHz = params.minHz ?? Number.NEGATIVE_INFINITY;
@@ -85,11 +91,12 @@ export function imageRejectionRatioDb(params: { gainImbalanceDb: number; phaseEr
   if (!(Math.abs(params.phaseErrorRad) < Math.PI / 2)) {
     throw new RftkDomainError(`|phaseErrorRad| = ${Math.abs(params.phaseErrorRad)} must be below pi/2`);
   }
-  const g = 10 ** (params.gainImbalanceDb / 20);
+  const gm1 = Math.expm1((params.gainImbalanceDb * Math.LN10) / 20); // g - 1 without the 1 - 1 cancellation
+  const g = 1 + gm1;
   const c = 2 * g * Math.cos(params.phaseErrorRad);
   // 1 + g^2 - 2 g cos(phi) written as (g - 1)^2 + 4 g sin^2(phi / 2): no cancellation near a perfect mixer.
   const s = Math.sin(params.phaseErrorRad / 2);
-  const image = (g - 1) * (g - 1) + 4 * g * s * s;
+  const image = gm1 * gm1 + 4 * g * s * s;
   if (image === 0) return Number.POSITIVE_INFINITY;
   return 10 * Math.log10((1 + g * g + c) / image);
 }

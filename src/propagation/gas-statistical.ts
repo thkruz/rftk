@@ -7,13 +7,17 @@
  *   coefficient K_V of the data file Part 2, taken at the mean surface conditions.
  *
  * The statistics themselves (mean and p-exceedance surface pressure, temperature and water vapour density, and V_s(p))
- * are inputs; ITU-R P.2145-0 gives them as digital maps (see `surfaceStatisticP2145` in `itu-maps-p2145`). Section 2.4
- * (Weibull approximation, eq. 42-43) is not implemented here.
+ * are inputs; ITU-R P.2145-0 gives them as digital maps (see `surfaceStatisticP2145` in `itu-maps-p2145`).
+ * - Section 2.4 (eq. 42-43): Weibull approximation of the water vapour attenuation from the Weibull scale and shape
+ *   parameters of the integrated water vapour content (`surfaceWeibullWaterVapourP2145`).
  */
 import { DEG_TO_RAD } from '../core/constants';
 import { RftkDomainError, requireFinite, requireNonNegative, requirePositive, requireRange } from '../core/validate';
+import { interpolateFrequencyTable } from './frequency-table';
 import { P676_ANNEX2_ELEVATION_RANGE_DEG, P676_ANNEX2_FREQUENCY_RANGE_GHZ, specificGasAttenuationP676, vapourPressureHPa } from './gas';
-import { OXYGEN_H0_COEFFICIENTS, WATER_VAPOUR_KV_COEFFICIENTS } from './p676-13-tables';
+import { P676_H0_TABLE_SPEC, type P676H0Table, validateP676H0Table } from './p676-13-h0-table';
+import { P676_PART2_KV_TABLE_SPEC, type P676Part2KvTable, validateP676Part2KvTable } from './p676-13-kv-table';
+import type { P676LineTables } from './p676-13-line-tables';
 
 /** Surface meteorological conditions at one location. */
 export interface SurfaceConditionsP676 {
@@ -33,6 +37,10 @@ export interface OxygenStatisticalAnnex2Input {
   mean: SurfaceConditionsP676;
   /** Surface values at the exceedance probability p (P.2145-0 CCDF maps). */
   atExceedance: SurfaceConditionsP676;
+  /** Annex 1 line tables for gamma_o (eq. 33). Required. */
+  lines: P676LineTables;
+  /** Parsed Part 1 h0 coefficient file for h_o (eq. 31, 34). Required. */
+  h0Table: P676H0Table;
 }
 
 export interface OxygenStatisticalAnnex2Result {
@@ -52,6 +60,8 @@ export interface WaterVapourStatisticalAnnex2Input {
   mean: SurfaceConditionsP676;
   /** Integrated water vapour content exceeded for p % of the time, kg/m2 (equivalently mm). */
   integratedWaterVapourKgM2: number;
+  /** Parsed P.676-13 Part 2 K_V data file (`parseP676Part2KvTable`, or `readP676Part2KvTable` from `rftk/itu-tables-node`). Required. */
+  kvTable: P676Part2KvTable;
 }
 
 export interface WaterVapourStatisticalAnnex2Result {
@@ -67,6 +77,12 @@ export interface GasStatisticalAnnex2Input {
   mean: SurfaceConditionsP676;
   atExceedance: SurfaceConditionsP676;
   integratedWaterVapourKgM2: number;
+  /** Annex 1 line tables for the oxygen term (gamma_o). Required. */
+  lines: P676LineTables;
+  /** Parsed Part 1 h0 coefficient file for the oxygen term. Required. */
+  h0Table: P676H0Table;
+  /** Parsed P.676-13 Part 2 K_V data file. Required for the water vapour term. */
+  kvTable: P676Part2KvTable;
 }
 
 export interface GasStatisticalAnnex2Result {
@@ -74,25 +90,6 @@ export interface GasStatisticalAnnex2Result {
   attenuationDb: number;
   oxygen: OxygenStatisticalAnnex2Result;
   waterVapour: WaterVapourStatisticalAnnex2Result;
-}
-
-/** Linear interpolation of a frequency-keyed coefficient table (rows: f, then n coefficients) at f. */
-function interpolateCoefficients(table: readonly (readonly number[])[], f: number, n: number): number[] {
-  let lo = 0;
-  let hi = table.length - 1;
-  const first = table[0] as readonly number[];
-  if (f <= (first[0] as number)) return first.slice(1, 1 + n);
-  while (hi - lo > 1) {
-    const mid = (lo + hi) >> 1;
-    if ((table[mid] as readonly number[])[0]! <= f) lo = mid;
-    else hi = mid;
-  }
-  const a = table[lo] as readonly number[];
-  const b = table[hi] as readonly number[];
-  const w = (f - (a[0] as number)) / ((b[0] as number) - (a[0] as number));
-  const out: number[] = [];
-  for (let k = 1; k <= n; k++) out.push((a[k] as number) + w * ((b[k] as number) - (a[k] as number)));
-  return out;
 }
 
 function checkCommon(frequencyGHz: number, elevationDeg: number): number {
@@ -126,8 +123,14 @@ export function oxygenStatisticalAttenuationP676Annex2(input: OxygenStatisticalA
     dryPressureHPa: dryMean,
     temperatureK: m.temperatureK,
     waterVapourDensityGm3: m.waterVapourDensityGm3,
+    lines: input.lines,
   });
-  const [a0, b0, c0, d0] = interpolateCoefficients(OXYGEN_H0_COEFFICIENTS, input.frequencyGHz, 4) as [number, number, number, number];
+  const [a0, b0, c0, d0] = interpolateFrequencyTable(validateP676H0Table(input.h0Table), input.frequencyGHz, P676_H0_TABLE_SPEC) as [
+    number,
+    number,
+    number,
+    number,
+  ];
   const q = input.atExceedance;
   const h0 = a0 + b0 * q.temperatureK + c0 * q.pressureHPa + d0 * q.waterVapourDensityGm3;
   const zenith = g.oxygenDbPerKm * h0;
@@ -138,13 +141,18 @@ export function oxygenStatisticalAttenuationP676Annex2(input: OxygenStatisticalA
 /**
  * P.676-13 Annex 2 section 2.3 (eq. 40-41): water vapour attenuation exceeded for p % of the time.
  * A_w = K_V(f, mean P_s, mean T_s, mean rho_ws) * V_s(p) / sin(theta), with
- * K_V = a_v + b_v rho_ws + c_v T_s + d_v P_s and the Part 2 coefficients linearly interpolated in frequency.
+ * K_V = a_v + b_v rho_ws + c_v T_s + d_v P_s and the Part 2 coefficients linearly interpolated in frequency. The Part 2
+ * data file is not shipped: pass it as `kvTable`.
  */
 export function waterVapourStatisticalAttenuationP676Annex2(input: WaterVapourStatisticalAnnex2Input): WaterVapourStatisticalAnnex2Result {
   const s = checkCommon(input.frequencyGHz, input.elevationDeg);
   checkSurface('mean', input.mean);
   requireNonNegative('integratedWaterVapourKgM2', input.integratedWaterVapourKgM2, 'kg/m2');
-  const [av, bv, cv, dv] = interpolateCoefficients(WATER_VAPOUR_KV_COEFFICIENTS, input.frequencyGHz, 4) as [number, number, number, number];
+  const [av, bv, cv, dv] = interpolateFrequencyTable(
+    validateP676Part2KvTable(input.kvTable),
+    input.frequencyGHz,
+    P676_PART2_KV_TABLE_SPEC,
+  ) as [number, number, number, number];
   const m = input.mean;
   const kv = av + bv * m.waterVapourDensityGm3 + cv * m.temperatureK + dv * m.pressureHPa;
   const zenith = kv * input.integratedWaterVapourKgM2;
@@ -159,12 +167,66 @@ export function slantPathGasAttenuationStatisticalP676Annex2(input: GasStatistic
     elevationDeg: input.elevationDeg,
     mean: input.mean,
     atExceedance: input.atExceedance,
+    lines: input.lines,
+    h0Table: input.h0Table,
   });
   const waterVapour = waterVapourStatisticalAttenuationP676Annex2({
     frequencyGHz: input.frequencyGHz,
     elevationDeg: input.elevationDeg,
     mean: input.mean,
     integratedWaterVapourKgM2: input.integratedWaterVapourKgM2,
+    kvTable: input.kvTable,
   });
   return { attenuationDb: oxygen.attenuationDb + waterVapour.attenuationDb, oxygen, waterVapour };
+}
+
+export interface WaterVapourWeibullAnnex2Input {
+  frequencyGHz: number;
+  /** Elevation angle, degrees, [5, 90]. */
+  elevationDeg: number;
+  /** Mean surface values. Only water vapour density, temperature and pressure enter K_V (eq. 43). */
+  mean: SurfaceConditionsP676;
+  /** Exceedance probability (CCDF) of interest p, %, in (0, 100]. */
+  percent: number;
+  /** Surface Weibull water vapour scale parameter lambda_V at the location, kg/m2. */
+  weibullScaleKgM2: number;
+  /** Surface Weibull water vapour shape parameter k_V at the location, dimensionless. */
+  weibullShape: number;
+  /** Parsed P.676-13 Part 2 K_V data file. Required. */
+  kvTable: P676Part2KvTable;
+}
+
+export interface WaterVapourWeibullAnnex2Result {
+  attenuationDb: number;
+  zenithDb: number;
+  /** K_V, dB per (kg/m2) at zenith (eq. 43). */
+  kv: number;
+  /** Integrated water vapour content exceeded for p %, lambda_V (-ln(p/100))^(1/k_V), kg/m2. */
+  integratedWaterVapourKgM2: number;
+}
+
+/**
+ * P.676-13 Annex 2 section 2.4 (eq. 42-43): Weibull approximation to the water vapour attenuation exceeded for p % of the time,
+ * A_w(f, p) = lambda_V K_V(f, mean P_s, mean T_s, mean rho_ws) [-ln(p/100)]^(1/k_V) / sin(theta),
+ * with K_V as in eq. 41. At p = 100 the attenuation is zero. lambda_V and k_V come from local data or from the P.2145-0
+ * Weibull maps (`surfaceWeibullWaterVapourP2145`).
+ */
+export function waterVapourWeibullAttenuationP676Annex2(input: WaterVapourWeibullAnnex2Input): WaterVapourWeibullAnnex2Result {
+  const s = checkCommon(input.frequencyGHz, input.elevationDeg);
+  checkSurface('mean', input.mean);
+  requireFinite('percent', input.percent);
+  if (!(input.percent > 0 && input.percent <= 100)) throw new RftkDomainError(`percent must be in (0, 100], got ${input.percent}`);
+  requirePositive('weibullScaleKgM2', input.weibullScaleKgM2, 'kg/m2');
+  requirePositive('weibullShape', input.weibullShape, '1');
+  const [av, bv, cv, dv] = interpolateFrequencyTable(
+    validateP676Part2KvTable(input.kvTable),
+    input.frequencyGHz,
+    P676_PART2_KV_TABLE_SPEC,
+  ) as [number, number, number, number];
+  const m = input.mean;
+  const kv = av + bv * m.waterVapourDensityGm3 + cv * m.temperatureK + dv * m.pressureHPa;
+  const v = input.weibullScaleKgM2 * (-Math.log(input.percent / 100)) ** (1 / input.weibullShape);
+  const zenith = kv * v;
+  requireFinite('attenuation', zenith);
+  return { attenuationDb: zenith / s, zenithDb: zenith, kv, integratedWaterVapourKgM2: v };
 }

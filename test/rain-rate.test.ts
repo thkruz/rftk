@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { rainRateExceededP837, rainRateMonthlyModelP837 } from '../src';
 import { loadFixture, type Tolerance } from '../validation/lib/fixtures';
+import { PRIVATE_ABSENT } from '../validation/lib/private-data';
 import { recorder } from '../validation/lib/recorder';
 
 const rec = recorder('rain-rate');
@@ -28,7 +29,7 @@ describe('P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-editio
   }
   const fx = loadFixture('sg3-valex-8.3.1/p837-7-rainfall-rate.json', units, 35);
 
-  it.each(fx.rows.map((r) => [r.sourceRow, r] as const))('row %i', (_n, row) => {
+  it.skipIf(PRIVATE_ABSENT).each(fx.rows.map((r) => [r.sourceRow, r] as const))('row %i', (_n, row) => {
     const v = row.values as Record<string, number>;
     const args = { monthlyRainfallMm: months(v, 'mt'), monthlyTemperatureC: months(v, 't') };
     const model = rainRateMonthlyModelP837(args);
@@ -37,9 +38,7 @@ describe('P.837 Annex 1 rainfall rate against SG3 ValEx P.837-7 Rp (cross-editio
   });
 
   it('returns zero when p is not below the annual probability of rain', () => {
-    const row = fx.rows[0]!;
-    const v = row.values as Record<string, number>;
-    const args = { monthlyRainfallMm: months(v, 'mt'), monthlyTemperatureC: months(v, 't') };
+    const args = { monthlyRainfallMm: Array.from({ length: 12 }, () => 80), monthlyTemperatureC: Array.from({ length: 12 }, () => 15) };
     const p0 = rainRateMonthlyModelP837(args).p0AnnualPercent;
     expect(rainRateExceededP837({ ...args, percent: p0 * 1.01 })).toBe(0);
   });
