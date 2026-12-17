@@ -19,6 +19,7 @@ export {
   responseMagnitudeComplex,
 } from './fir.js';
 export { sinad, type ToneFit, toneFit } from './measure.js';
+export { type RdsDecodedGroup, RdsDecoder, type RdsDecoderConfig, type RdsState, rdsBlockRemainder, rdsBlockType } from './rds.js';
 export {
   ChannelReceiver,
   type ChannelReceiverConfig,
@@ -29,3 +30,4 @@ export {
   SSB_AUDIO_LOW_HZ,
   SSB_REJECT_GUARD_HZ,
 } from './receiver.js';
+export { PILOT_OFF_LEVEL, PILOT_ON_LEVEL, STEREO_MIN_INPUT_RATE_HZ, StereoDecoder, type StereoDecoderConfig } from './stereo.js';
