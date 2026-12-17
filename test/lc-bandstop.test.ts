@@ -66,16 +66,21 @@ describe('Band-stop LC ladder, Chatterjee section 8.4.1 [analytical]', () => {
 
   it('butterworthPrototypeElements reproduces the 5th and 6th order values printed in section 8.1.1 (pp. 283-284) within half a printed digit', () => {
     // Fig. 8.5(c) structure, first element a series inductor: 0.618, 1.618, 2, 1.618, 0.618 and 0.5176, 1.4142, 1.9319, 1.9319, 1.4142, 0.5176.
-    const n5 = [0.618, 1.618, 2, 1.618, 0.618];
-    const n6 = [0.5176, 1.4142, 1.9319, 1.9319, 1.4142, 0.5176];
-    butterworthPrototypeElements(5).forEach((v, i) => expect(Math.abs(v - n5[i]!)).toBeLessThanOrEqual(0.0005));
-    butterworthPrototypeElements(6).forEach((v, i) => expect(Math.abs(v - n6[i]!)).toBeLessThanOrEqual(0.00005));
+    const n5 = ['0.618', '1.618', '2', '1.618', '0.618'].map(Number);
+    const n6 = ['0.5176', '1.4142', '1.9319', '1.9319', '1.4142', '0.5176'].map(Number);
+    for (const [order, want, half] of [
+      [5, n5, 0.0005],
+      [6, n6, 0.00005],
+    ] as const) {
+      const got = butterworthPrototypeElements(order);
+      for (let i = 0; i < want.length; i++) expect(Math.abs(got[i]! - want[i]!)).toBeLessThanOrEqual(half);
+    }
   });
 
   it('matches the 40-digit mpmath prototype values and element values in every case, both first-element orders, orders 1 to 6', () => {
     for (const c of reference.cases) {
       const g = butterworthPrototypeElements(c.order);
-      g.forEach((v, i) => expect(rel(v, Number(c.prototype[i]))).toBeLessThan(REL));
+      for (let i = 0; i < g.length; i++) expect(rel(g[i]!, Number(c.prototype[i]))).toBeLessThan(REL);
       const br = butterworthBandstopLc({
         order: c.order,
         centreHz: c.centreHz,
