@@ -5,6 +5,6 @@ Third-party material:
 - src/propagation/p676-13-tables.ts: spectral-line and h0 coefficient tables transcribed from ITU-Rpy
   (https://github.com/inigodelportillo/ITU-Rpy, MIT License, Copyright (c) 2016 Inigo del Portillo),
   which reproduces data published in Recommendation ITU-R P.676-13.
-- validation/fixtures/sg3-valex-8.3.0: validation vectors extracted from the ITU-R Study Group 3
+- validation/fixtures/sg3-valex-8.3.0 (private validation data set, not in this repository): validation vectors extracted from the ITU-R Study Group 3
   validation workbook CG-3M3J-13-ValEx-Rev8.3.0, as distributed with ITUPropagationModels.jl (MIT License).
 ITU-R Recommendations are published by the International Telecommunication Union.
