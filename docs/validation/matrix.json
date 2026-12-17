@@ -12616,36 +12616,143 @@
       "defects": []
     },
     {
-      "id": "PROP-GAS-MISS-03",
-      "kind": "missing",
+      "id": "surfaceWeibullWaterVapourP2145",
+      "kind": "export",
+      "export": "surfaceWeibullWaterVapourP2145",
+      "module": "src/propagation/itu-maps-p2145.ts",
       "area": "propagation",
-      "quantity": "Weibull approximation of statistical water vapour attenuation",
-      "units": null,
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Weibull scale lambda_V and shape k_V of the integrated water vapour content at a location and height from the P.2145-0 annual Weibull maps",
+      "units": "kg/m2 (lambda_V), 1 (k_V)",
+      "source": {
+        "publication": "Recommendation ITU-R P.2145-0, Digital maps related to the calculation of gaseous attenuation and related effects",
+        "revision": "P.2145-0",
+        "section": "2.2 Spatial and statistical (mean and standard deviation) interpolation, steps a to f (Weibull scale and shape parameters)",
+        "equation": null,
+        "refId": "itu-r-p2145-0",
+        "sourceClass": "published-definition",
+        "sourceException": "P.2145-0 section 2.2 gives the interpolation as lettered steps; the scaling of step e (lambda_V by exp(-(alt - alt_i) / vsch_i), k_V unscaled) is printed as displayed relations without equation numbers."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-weibull.test.ts",
+          "testName": "Weibull maps (P.2145-0 2.2) match SG3 ValEx P.2145 case 2 for lambda_V and k_V at 79 locations",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.1 sheet P.2145 CLIMATIC_MAPS_GAS_ATT case 2, 79 rows, 17 sites; 2 x 2 cells of the P.2145-0 Weibull_Annual maps (kV, lambdaV, VSCH, Z_ground) in validation/fixtures/itu-maps/p2145-0-weibull-tiles.json, built by validation/scripts/extract_p2145_weibull_tiles.py; expected shape and scale are the sheet's cached cells",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)"
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-weibull.test.ts",
+          "testName": "scales lambda_V by vsch and leaves k_V unscaled before bilinear interpolation (synthetic maps, 30 cells)",
+          "class": "analytical",
+          "origin": "40-digit mpmath evaluation of P.2145-0 2.2 steps e and f on made-up cells and heights (script validation/reference/p676-weibull-synthetic.py); the same script gives the values a wrong treatment would return, and the test checks they differ",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "rel 1e-12 (private, public)",
+        "justification": "Private: observed worst relative error 7.8e-16 (lambda_V) and 3.3e-15 (k_V) over 79 locations; the sheet prints 15 significant digits, so 1e-12 matches the existing P.2145 map tests. Public synthetic: observed 4.1e-13, from the longitude wrap in gridCellP1144, ((x % 360) + 360) % 360, which adds up to 1.1e-13 of a cell to the bilinear weight (finding, not changed here)."
+      },
+      "gaps": [
+        "Site height is a caller input (local data or P.1511)."
+      ],
+      "deps": [
+        "gridCellP1144",
+        "gridValueBilinearP1144"
+      ],
+      "auditRows": [
+        "PROP-GAS-MISS-03"
+      ],
+      "mathematicalDomain": "any location within the map span and any height; the vsch and Z_ground maps on the Weibull maps' grid",
+      "testedDomain": "17 ValEx sites at heights 0 to 2.9 km (private); synthetic cells at 0 to 3.5 km, lat and lon at cell corners and interior (public)",
+      "limitations": [
+        "Step e applies vsch to lambda_V and leaves k_V unscaled: owner decision 2026-12-16 for what the Recommendation prints for the Weibull parameters. No reference-frequency or other conversion is applied.",
+        "Only the annual Weibull maps exist in P.2145-0."
+      ],
+      "defects": []
+    },
+    {
+      "id": "waterVapourWeibullAttenuationP676Annex2",
+      "kind": "export",
+      "export": "waterVapourWeibullAttenuationP676Annex2",
+      "module": "src/propagation/gas-statistical.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Weibull approximation of the water vapour slant-path attenuation exceeded for p % of the time: lambda_V K_V [-ln(p/100)]^(1/k_V) / sin(theta)",
+      "units": "dB",
       "source": {
         "publication": "ITU-R P.676-13",
         "revision": "P.676-13",
         "section": "Annex 2 section 2.4 Weibull approximation to the slant path statistical water vapour gaseous attenuation",
-        "equation": "eq 42 and 43"
+        "equation": "eq 42 and 43",
+        "refId": "itu-r-p676-13",
+        "sourceClass": "published-equation"
       },
-      "status": "Missing",
-      "evidence": [],
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/gas-weibull.test.ts",
+          "testName": "eq 42-43 match SG3 ValEx A_Gas_A2_Weib for K_V, zenith and slant attenuation (11 rows)",
+          "class": "published",
+          "origin": "SG3 ValEx rev 8.3.1 sheet P.676-13 A_Gas_A2_Weib, 11 rows with a numeric elevation (the 4 NON-GEO rows are not used) in validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-weibull.json; K_V, A_w zenith and A_w with the Part 2 data file as caller table",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)"
+          ],
+          "data": "private"
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-weibull.test.ts",
+          "testName": "eq 42-43 matches the 40-digit reference (synthetic K_V rows, 40 cases including p = 100)",
+          "class": "analytical",
+          "origin": "40-digit mpmath evaluation of eq 42-43 with made-up K_V rows linearly interpolated in frequency, 40 seeded cases (script validation/reference/p676-weibull-synthetic.py)",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/gas-weibull.test.ts",
+          "testName": "rejects p outside (0, 100], non-positive Weibull parameters and out-of-range elevation (eq 42)",
+          "class": "analytical",
+          "origin": "Domain of eq 42: ln(p/100) is defined for p in (0, 100]; scale and shape positive; Annex 2 elevation 5 to 90 degrees",
+          "independent": true,
+          "describe": [
+            "P.2145-0 section 2.2 Weibull water vapour maps and P.676-13 Annex 2 section 2.4 (eq 42-43)"
+          ]
+        }
+      ],
       "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
+        "value": "rel 1e-13",
+        "justification": "Observed worst relative error 4.3e-16 (K_V), 3.7e-16 (zenith) and 3.2e-16 (slant) over the 11 sheet rows, which print 15 significant digits; 1e-13 matches the neighbouring A_Gas_A2_STAT tests. Public synthetic cases agree with 40-digit values to the same bound."
       },
       "gaps": [
-        "Needs the P.2145-0 Weibull maps (lambdaV.TXT, kV.TXT in Weibull_Annual.zip) and the ValEx sheets A_Gas_A2_Weib and P.2145 case 2 (fixture validation/fixtures/sg3-valex-8.3.1/p676-13-annex2-weibull.json holds 11 rows). Eq 42 itself is closed form; open: whether P.2145-0 section 2.2 step e height scaling applies to the shape parameter k_V (dimensionless) and which scale height (vsch) applies to lambda_V is not stated for the Weibull maps."
+        "The Part 2 K_V file is caller-supplied, as for eq 41. lambda_V and k_V are caller inputs (local data, or surfaceWeibullWaterVapourP2145 with the P.2145-0 maps)."
       ],
       "deps": [
-        "surfaceMeanP2145"
+        "surfaceWeibullWaterVapourP2145"
       ],
       "auditRows": [
-        "PROP-GAS-MISS-02"
+        "PROP-GAS-MISS-03"
       ],
-      "proposal": "(missing) P.676-13 Annex 2 section 2.4 Weibull approximation (A_Gas_A2_Weib)",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
+      "mathematicalDomain": "1 to 350 GHz, 5 to 90 degrees, p in (0, 100], lambda_V > 0, k_V > 0",
+      "testedDomain": "ValEx: 11 rows, 20 to 160 GHz, 25 to 65 degrees, p = 0.75 %; synthetic: 1 to 350 GHz, 5 to 90 degrees, p from 0.01 to 100 %, k_V 1.5 to 12",
+      "limitations": [
+        "The ValEx rows all use p = 0.75 %; the p dependence is checked only on synthetic cases."
+      ],
       "defects": []
     },
     {
@@ -18670,35 +18777,206 @@
       ]
     },
     {
-      "id": "PROP-MISS-DIFF-b",
-      "kind": "missing",
+      "id": "stretchedStringPointsP526",
+      "kind": "export",
+      "export": "stretchedStringPointsP526",
+      "module": "src/propagation/diffraction-string.ts",
       "area": "propagation",
-      "quantity": "Remaining P.526-16 section 4.4 selection steps: stretched-string identification (equation 44) and grouping of string points into obstructions",
-      "units": null,
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Stretched-string points of a terrain profile (samples touched by a string from transmitter to receiver), terminals and collinear contacts included",
+      "units": "profile indices",
       "source": {
         "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
-        "revision": "P.526-16",
-        "section": "4.4 (equation 44)",
-        "equation": ""
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders, stretched string analysis",
+        "equation": "(44)",
+        "refId": "itu-r-p526-16",
+        "sourceClass": "independently-derived",
+        "sourceException": "Equation 44 gives the elevation of sample i seen from string point s; the implementation selects the same points as the upper convex hull of (d_i, h_i - d_i^2 / (2 a_e)). The equivalence is derived, not printed.",
+        "derivation": "docs/validation/derivations.md#stretched-string-upper-hull"
       },
-      "status": "Missing",
-      "evidence": [],
-      "tolerance": {
-        "value": "n/a",
-        "justification": "n/a"
-      },
-      "gaps": [
-        "Rounded obstacle, double edges, cylinder building blocks and the slant path (4.6) are implemented. The stretched-string selection and obstruction grouping rules are not (not required by the equations; caller supplies string points)."
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "string points of 55 profiles equal the exact evaluation of equation 44",
+          "class": "analytical",
+          "origin": "Literal sample-by-sample evaluation of eq 44 in exact rational arithmetic (fractions) with no hull, 55 profiles: 40 seeded random, 10 metre-unit, 5 constructed (validation/reference/p526-stretched-string.py)",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "exact ties: the nearest maximum is taken, so every collinear contact is a string point (policy)",
+          "class": "analytical",
+          "origin": "Constructed exact ties on dyadic inputs, expected from the same exact-arithmetic script",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "hand case: a ridge above the chord is the only string point (flat Earth limit)",
+          "class": "analytical",
+          "origin": "Hand evaluation: a 10 m ridge over a flat profile is the only sample above the chord",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "rejects short, mismatched, non-increasing or non-finite profiles and a bad radius",
+          "class": "analytical",
+          "origin": "Domain of eq 44: d_si > 0, finite heights, a_e > 0",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        }
       ],
+      "tolerance": {
+        "value": "exact index equality",
+        "justification": "The result is a list of indices, so there is no numeric tolerance. Agreement with the exact-arithmetic evaluation holds on all 55 profiles; inputs that differ from a tie by less than double-precision rounding of h - d^2 / (2 a_e) are not covered."
+      },
+      "policyNotes": "Policy (tie handling, not printed in P.526-16): when two samples have exactly the same highest elevation from a string point, the nearest is selected, which makes every collinear contact a string point. Ties are decided in double precision, so collinear contacts are recognised only when the arithmetic on the inputs is exact. Kept apart from the published eq 44 and from the derived hull equivalence (derivations.md).",
+      "gaps": [],
       "deps": [],
       "auditRows": [
-        "PROP-MISS-DIFF"
+        "PROP-MISS-DIFF-b"
       ],
-      "proposal": "P.526 sections 4.2, 4.3, 4.4, 4.6",
-      "mathematicalDomain": "n/a",
-      "testedDomain": "",
-      "limitations": [],
+      "mathematicalDomain": "two or more samples with strictly increasing distances in one length unit, finite heights, a_e > 0; the Recommendation limits the method to ray angles within about 5 degrees of the horizontal",
+      "testedDomain": "2 to 60 samples, spacings 50 m to 5 km, heights 0 to 480 m, a_e from 1 x 6371 km to 1e9 km and 8192 (ties); the 5 degree limit is not tested",
+      "limitations": [
+        "Valid for ray angles within about 5 degrees of the horizontal, as the Recommendation states."
+      ],
       "defects": []
+    },
+    {
+      "id": "stringObstructionsP526",
+      "kind": "export",
+      "export": "stringObstructionsP526",
+      "module": "src/propagation/diffraction-string.ts",
+      "area": "propagation",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "String points grouped into obstructions (w, x, y, z of Fig. 14, with p and q) by the 250 m consecutive-sample rule",
+      "units": "profile indices",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4 Multiple isolated cylinders, grouping of string points and Fig. 14",
+        "equation": null,
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-definition",
+        "sourceException": "Section 4.4 states the grouping in words: for samples at spacings of 250 m or less, consecutive string points other than the transmitter or receiver are one obstruction; w, x, y, z are defined with Fig. 14."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "groups consecutive string points spaced 250 m or less into obstructions (w, x, y, z of Fig. 14)",
+          "class": "analytical",
+          "origin": "Literal grouping of the exact-arithmetic string points from validation/reference/p526-stretched-string.py, 55 profiles (5 with multi-point obstructions)",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "published rule constant is 250 m, and 251 m spacing is not grouped",
+          "class": "analytical",
+          "origin": "Printed value 250 m; constructed profile with 250 m and 251 m spacing",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        },
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "hand case: a ridge above the chord is the only string point (flat Earth limit)",
+          "class": "analytical",
+          "origin": "Hand evaluation: one single-point obstruction with w = 0, z = 3, p = 0, q = 2",
+          "independent": true,
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ]
+        }
+      ],
+      "tolerance": {
+        "value": "exact index equality",
+        "justification": "Index lists; no numeric tolerance."
+      },
+      "policyNotes": "Policy (reading of the grouping rule): the 250 m rule is applied to each pair of neighbouring samples, so a profile with uneven spacing groups only its closely spaced runs. The Recommendation states the rule for samples 'at spacings of 250 m or less' without saying how mixed spacing is treated. A spacing of exactly 250 m groups; the comparison is in double precision.",
+      "gaps": [],
+      "deps": [
+        "stretchedStringPointsP526"
+      ],
+      "auditRows": [
+        "PROP-MISS-DIFF-b"
+      ],
+      "mathematicalDomain": "as stretchedStringPointsP526, plus the size of the length unit in metres",
+      "testedDomain": "55 profiles, spacings 50 m to 5 km (kilometre unit) and 100 to 300 m (metre unit); groups of up to 4 consecutive points",
+      "limitations": [
+        "Feeds cylinderParameters: w, x, y, z, p, q are indices; the caller builds the profile points."
+      ],
+      "defects": []
+    },
+    {
+      "id": "P526_STRING_GROUP_SPACING_M",
+      "kind": "export",
+      "export": "P526_STRING_GROUP_SPACING_M",
+      "module": "src/propagation/diffraction-string.ts",
+      "area": "propagation",
+      "exportKind": "const",
+      "quantity": "Largest sample spacing at which consecutive string points form one obstruction",
+      "units": "m",
+      "source": {
+        "publication": "Recommendation ITU-R P.526-16, Propagation by diffraction",
+        "revision": "P.526-16 (11/2025)",
+        "section": "4.4, text after equation 44",
+        "equation": null,
+        "refId": "itu-r-p526-16",
+        "sourceClass": "published-definition",
+        "sourceException": "Section 4.4 prints the value in words: samples at spacings of 250 m or less."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/diffraction-string.test.ts",
+          "testName": "published rule constant is 250 m, and 251 m spacing is not grouped",
+          "describe": [
+            "P.526-16 section 4.4 stretched string (eq 44) and obstruction grouping"
+          ],
+          "class": "published",
+          "origin": "Printed constant 250 m typed into the test.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "exact",
+        "justification": "printed constant"
+      },
+      "gaps": [],
+      "deps": [],
+      "defects": [],
+      "auditRows": [
+        "PROP-MISS-DIFF-b"
+      ],
+      "mathematicalDomain": "constant",
+      "testedDomain": "250 m and 251 m spacing",
+      "limitations": []
     },
     {
       "kind": "export",
@@ -30431,9 +30709,9 @@
         "PROP-GAS-MISS-02"
       ],
       "mathematicalDomain": "any location within the map span and any height; scale-height and Z_ground maps on the quantity map's grid",
-      "testedDomain": "Annual mean maps only: 17 sites, heights 0 to 2.9 km. Standard deviation maps and the Weibull lambda and k maps use the same function and are not tested (no ValEx rows for the scaled sigma).",
+      "testedDomain": "Annual mean maps only: 17 sites, heights 0 to 2.9 km. Standard deviation maps use the same function and are not tested (no ValEx rows for the scaled sigma).",
       "limitations": [
-        "Whether step f applies to the Weibull shape parameter k_V (dimensionless) is not stated; ValEx case 2 (lambda_V and k_V) is not used here."
+        "Whether the scaling applies to the Weibull parameters is answered by surfaceWeibullWaterVapourP2145 (lambda_V scaled with vsch, k_V unscaled), which is tested against ValEx case 2."
       ],
       "defects": []
     },
