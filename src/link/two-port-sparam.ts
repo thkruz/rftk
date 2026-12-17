@@ -13,7 +13,7 @@
  * noise are not modelled; the caller evaluates a device at one frequency.
  */
 import type { Complex } from '../core/transmission-line';
-import { RftkDomainError, requireFinite, requirePositive } from '../core/validate';
+import { RftkDomainError, requireFinite, requireNonNegative, requirePositive } from '../core/validate';
 
 /** Two-port S parameters, `sXY` = wave out of port X per wave into port Y. */
 export interface TwoPortS {
@@ -131,6 +131,61 @@ export function seriesImpedanceAbcd(z: Complex): TwoPortAbcd {
 export function shuntAdmittanceAbcd(y: Complex): TwoPortAbcd {
   requireComplex('y', y);
   return { a: ONE, b: { re: 0, im: 0 }, c: y, d: ONE };
+}
+
+/** Largest alpha l, Np, for which cosh and sinh stay finite with room for the Z0 scaling (cosh overflows near 710). */
+const LOSSY_LINE_MAX_NEPERS = 700;
+
+/**
+ * Chain matrix of a uniform lossy transmission-line section of real characteristic impedance Z0, attenuation constant
+ * alpha (Np/m), phase constant beta (rad/m) and length l: [[cosh(gl), Z0 sinh(gl)], [sinh(gl) / Z0, cosh(gl)]] with
+ * gl = (alpha + j beta) l. Derivation (in-repo, from the telegrapher's solution V(x) = V+ e^(-gx) + V- e^(gx),
+ * I(x) = (V+ e^(-gx) - V- e^(gx)) / Z0 evaluated at x = 0 and x = l) matches the lossy-line input impedance
+ * Z0 (ZL + Z0 tanh(gl)) / (Z0 + ZL tanh(gl)) of Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3.
+ * With cascadeAbcd and terminatedTwoPortResponse this gives the exact multi-bounce response of a path of several line
+ * sections and lumped discontinuities (series or shunt elements); {@link lossyLineInputReflection} is the single-bounce
+ * special case. The section is given either as Z0, alpha (Np/m), beta (rad/m) and length, or in the {@link LossyLine} terms
+ * (characteristicOhms, matchedLossDb = 20 log10(e) alpha l, electricalLengthRad = beta l). Z0 is real (low-loss line;
+ * error bound in docs/validation/derivations.md#lossy-line-abcd); a zero-length section is the identity; alpha l above
+ * 700 Np throws RftkDomainError. A step in characteristic impedance
+ * needs no element: V and I are continuous, so give each section its own Z0 and cascade them.
+ */
+export function lossyLineAbcd(
+  params:
+    | { z0Ohm: number; attenuationNpPerM: number; phaseConstantRadPerM: number; lengthM: number }
+    | { characteristicOhms: number; matchedLossDb: number; electricalLengthRad: number },
+): TwoPortAbcd {
+  let z0Ohm: number;
+  let x: number; // alpha l, Np
+  let y: number; // beta l, rad
+  if ('characteristicOhms' in params) {
+    // Same description as LossyLine in core/transmission-line.ts: matched loss in dB is 20 log10(e) alpha l, so zero-length
+    // and lengthless elements need no division by length.
+    z0Ohm = params.characteristicOhms;
+    requirePositive('characteristicOhms', z0Ohm, 'ohm');
+    requireNonNegative('matchedLossDb', params.matchedLossDb, 'dB');
+    requireNonNegative('electricalLengthRad', params.electricalLengthRad, 'rad');
+    x = (params.matchedLossDb * Math.LN10) / 20;
+    y = params.electricalLengthRad;
+  } else {
+    z0Ohm = params.z0Ohm;
+    requirePositive('z0Ohm', z0Ohm, 'ohm');
+    requireFinite('attenuationNpPerM', params.attenuationNpPerM);
+    requireFinite('phaseConstantRadPerM', params.phaseConstantRadPerM);
+    requireFinite('lengthM', params.lengthM);
+    if (params.attenuationNpPerM < 0) throw new RftkDomainError(`attenuationNpPerM = ${params.attenuationNpPerM} must be >= 0`);
+    if (params.phaseConstantRadPerM < 0) throw new RftkDomainError(`phaseConstantRadPerM = ${params.phaseConstantRadPerM} must be >= 0`);
+    if (params.lengthM < 0) throw new RftkDomainError(`lengthM = ${params.lengthM} must be >= 0`);
+    x = params.attenuationNpPerM * params.lengthM;
+    y = params.phaseConstantRadPerM * params.lengthM;
+  }
+  if (!Number.isFinite(y)) throw new RftkDomainError(`phase beta l = ${y} rad is not finite`);
+  if (!(x <= LOSSY_LINE_MAX_NEPERS))
+    throw new RftkDomainError(`attenuation alpha l = ${x} Np exceeds ${LOSSY_LINE_MAX_NEPERS} Np (about 6000 dB), where cosh overflows`);
+  // cosh(x + jy) = cosh x cos y + j sinh x sin y; sinh(x + jy) = sinh x cos y + j cosh x sin y
+  const ch: Complex = { re: Math.cosh(x) * Math.cos(y), im: Math.sinh(x) * Math.sin(y) };
+  const sh: Complex = { re: Math.sinh(x) * Math.cos(y), im: Math.cosh(x) * Math.sin(y) };
+  return { a: ch, b: scale(sh, z0Ohm), c: scale(sh, 1 / z0Ohm), d: ch };
 }
 
 export interface TerminatedTwoPortResponse {

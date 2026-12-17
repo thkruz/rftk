@@ -865,6 +865,58 @@ the bisector plane; hand velocities (approach, tangential, common-velocity cance
 numerical derivative of `|p_e(t) - p_k(t)|` (mpmath) for 30 LEO and airborne geometries in
 `validation/reference/tdoa-fdoa.py`, which does not use the analytic derivative.
 
+## relayed-tdoa-fdoa
+
+Rows: `relayedPathLengthM`, `relayedPathRateMPerS`, `relayedTdoaS`, `relayedFdoaHz`. Extends tdoa-fdoa-forward-model. The
+library holds no source that prints the two-relay equations (Ho and Chan, IEEE Trans. AES 1997, treats relayed TDOA and
+FDOA geolocation but was not read for this entry), so they are derived here.
+
+Assumptions: the signal travels emitter to relay `k` and on to one station along straight legs at the instant of
+reception; a common inertial frame; both relays translate the carrier by the same amount, so the offset itself cancels in the
+difference, but the Doppler shift on each leg still scales with the carrier frequency on that leg. The path through relay `k` is `L_k = |p_e - p_k| + |p_k - p_s|`. `TDOA = (L_1 - L_2) / c` (relay 1 is the
+primary, relay 2 the adjacent). Differentiating, `dL_k/dt = (p_e - p_k).(v_e - v_k)/|p_e - p_k| + (p_k - p_s).(v_k - v_s)/|p_k - p_s|`
+(positive when the path lengthens). Split the path into the uplink leg `U_k = |p_e - p_k|` and the downlink leg
+`D_k = |p_k - p_s|`. The emitter radiates at `f_up`; relay `k` receives `f_up (1 - U_k'/c)` (prime: time derivative), translates it by the fixed
+offset `T` and retransmits `f_up (1 - U_k'/c) + T`; the station receives `[f_up (1 - U_k'/c) + T](1 - D_k'/c)`. To first order
+in `v/c`, with `f_dn = f_up + T`, that is `f_dn - [f_up U_k' + f_dn D_k'] / c`. The difference between relays 1 and 2 cancels
+`f_dn` and gives `FDOA = -(1/c)[f_up (dU_1/dt - dU_2/dt) + f_dn (dD_1/dt - dD_2/dt)]`, the sign of `fdoaHz`. For
+`f_up = f_dn = f0` this is `-(f0 / c)(dL_1/dt - dL_2/dt)`, the earlier single-carrier form. A single carrier on both legs
+is wrong for a frequency-translating transponder: in C band (6 GHz up, 3.775 GHz down) it overstates the result by about
+22 percent in the reference geometry (-84.19 Hz against -69.17 Hz).
+
+Independent checks: 3-4-5 hand geometry (paths 10 and 26 Mm); the limit in which both relays are equally far from the
+station, where the station legs cancel and the result is the single-hop `tdoaS`; FDOA against minus f0 times a central
+difference of the relayed TDOA over time (a regression check against the relayed TDOA, equal frequencies only); and 40-digit
+paths with a numerical derivative (mpmath) for each leg separately, with independent uplink and downlink frequencies and a
+C-band geostationary case (6 GHz up, 3.775 GHz down, metre-per-second relay drifts), in
+`validation/reference/tdoa-fdoa-relayed.py`, which does not use the analytic derivative.
+
+## lossy-line-abcd
+
+Row: `lossyLineAbcd`. Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3, prints only the input impedance of
+a lossy line, `Zin = Z0 (ZL + Z0 tanh(gl)) / (Z0 + ZL tanh(gl))`, so the chain matrix is derived here.
+
+Telegrapher's solution on a uniform line with propagation constant `g = alpha + j beta` and characteristic impedance `Z0`:
+`V(x) = V+ e^(-gx) + V- e^(gx)`, `I(x) = (V+ e^(-gx) - V- e^(gx)) / Z0`. At `x = 0`: `V1 = V+ + V-`, `I1 = (V+ - V-) / Z0`,
+so `V+ = (V1 + Z0 I1) / 2` and `V- = (V1 - Z0 I1) / 2`. At `x = l` (current positive into the line at port 1 and out of
+it at port 2, so `[V1; I1] = [[A, B], [C, D]] [V2; I2]` with `I2 = I(l)` and `V2 = V(l)`):
+`V2 = V+ e^(-gl) + V- e^(gl) = V1 cosh(gl) - Z0 I1 sinh(gl)` and `I2 = (V+ e^(-gl) - V- e^(gl)) / Z0 = I1 cosh(gl) - (V1 / Z0) sinh(gl)`.
+Solving for `(V1, I1)` in terms of `(V2, I2)` (the determinant `cosh^2 - sinh^2 = 1`):
+`V1 = V2 cosh(gl) + Z0 I2 sinh(gl)`, `I1 = (V2 / Z0) sinh(gl) + I2 cosh(gl)`, that is
+`A = D = cosh(gl)`, `B = Z0 sinh(gl)`, `C = sinh(gl) / Z0`, and `AD - BC = 1` (reciprocal). Terminating in `ZL` gives
+`Zin = (A ZL + B) / (C ZL + D) = Z0 (ZL + Z0 tanh(gl)) / (Z0 + ZL tanh(gl))`, which is Steer's equation and the check of the
+derivation. With `g l = x + j y` the complex functions expand as `cosh(x + jy) = cosh x cos y + j sinh x sin y` and
+`sinh(x + jy) = sinh x cos y + j cosh x sin y`.
+
+Assumption: `Z0` is real. For a line with series `R`, `L` and shunt `C` (`G = 0`), `g = j w sqrt(LC) sqrt(1 + R / (j w L))`,
+`Z0 = (R + j w L) / g`. To first order in `alpha / beta` (low loss), `Z0 = Z0_lossless (1 - j alpha / beta)`, so treating `Z0`
+as real drops a relative imaginary part of about `alpha / beta` (equal to `1 / (2 Q)` for a line of quality factor `Q = beta / 2 alpha`).
+The error in `Zin` is of the same order, at most about `alpha / beta` relative. At the validated range (`alpha l` up to
+2 Np over `beta l` up to 9 rad) a line with `alpha / beta` of 0.1 or more is outside the low-loss assumption; callers
+needing it supply a complex `Z0` (unsupported). Independent checks: lossless eighth-, quarter- and half-wave hand values,
+a matched termination, the shorted line `Z0 tanh(gl)`, the reciprocity identity and a multi-bounce quarter-wave transformer,
+all in `test/lossy-line-abcd.test.ts` and not computed by rftk.
+
 ## analog-prototypes-pf1
 
 Rows: the Chebyshev type II, Bessel and elliptic low-pass exports (`chebyshevII*`, `bessel*`, `elliptic*`). All three are lossless prototypes with all poles in the left half plane; frequencies are scaled by a corner (or stop-band edge) in hertz, and group delay is the radian-frequency delay divided by 2 pi times that corner.
@@ -988,3 +1040,15 @@ Derivation. With ratios as linear numbers, `1/T = 1/K + 1/N` gives `1/N = 1/T - 
 Independent check: `validation/benchmarks/gap-small-closed-forms.py` evaluates the first form with 40-digit mpmath. Named tests: `test/gap-small-closed-forms.test.ts`.
 
 Assumptions: independent, additive noise terms on a common reference plane and bandwidth.
+
+## raised-cosine-through-gaussian-rbw
+
+Row: `gaussianRbwRaisedCosineReadingDbm`. A carrier of power `P`, symbol rate `Rs` and roll-off `a` has the power spectral density `S(f) = P RC(f) / Rs`, where `RC` is the unit-peak raised cosine of `raisedCosineSpectrum` (ETSI EN 302 307-1 clause 5.6, squared amplitude response). The Nyquist sum `sum_m RC(f + m Rs) = 1` integrates to `integral RC df = Rs`: the flat top has width `(1 - a) Rs` and each roll-off band `a Rs` has mean `1/2`, so `(1 - a) Rs + a Rs = Rs`. So `integral S df = P`.
+
+A Gaussian RBW filter with power response `G(f) = exp(-4 ln2 f^2 / RBW^2)` (3 dB width RBW, peak 1) at offset `o` reads `P_read = integral S(f) G(f - o) df`. This is the same definition as the flat-rectangle row, where `S = P / B` on `|f| < B/2` gives `P ENBW fraction / B`.
+
+Limits (closed forms used as tests): `a = 0` makes `RC` a rectangle of width `Rs`, equal to the rectangle row with `B = Rs`. For `RBW << Rs` and `|o|` inside the flat top the filter sees the constant density `P / Rs` over its noise bandwidth `ENBW = sqrt(pi / (4 ln2)) RBW`, so `P_read = P ENBW / Rs`; in a roll-off band the density is `P RC(o) / Rs` to first order. For `RBW >> Rs` the carrier is a line and `P_read = P G(o)`, with relative error of order `(Rs / RBW)^2`.
+
+Independent check: `validation/benchmarks/rc-gaussian-rbw.py` integrates `RC(f) G(f - o)` with mpmath adaptive quadrature at 40 digits, with breakpoints at the corner frequencies and the offset, and does not import rftk. For a far tail it scales the Gaussian by its value at the nearest support point and adds the removed exponent back analytically, so the answer stays representable. Named tests: `test/instruments-rc-gaussian-rbw.test.ts`.
+
+Assumptions: ideal Gaussian filter and ideal RC spectrum. The source cited for the RBW definition is AN 150 chapter 2; the convolution itself is derived here, not printed.

@@ -1,6 +1,6 @@
 # rftk numerical accuracy report
 
-Version 0.0.0-development, revision 3fec12a-dirty, 2026-12-17T11:10:49.068Z, Node v24.22.1. 11765 recorded checks.
+Version 0.0.0-development, revision c971566-dirty, 2026-12-17T11:45:29.036Z, Node v24.22.1. 12089 recorded checks.
 
 Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the
 standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.
@@ -38,6 +38,9 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-SCINT-DEEP-P618 | validated | ITU-R P.618-14 section 2.4.2, eq 50-56 | 3 | 162 | 0 | none | none |
 | PROP-SCINT-SHALLOW-P618 | validated | ITU-R P.618-14 section 2.4.3, eq 57-64, with ITU-R P.834-9 eq 13-14 apparent elevation | 11 | 594 | 0 | none | none |
 | LINK-AVAIL-P618 | validated | ITU-R P.618-14 section 2.2.1.1 eq 8 solved numerically for p | 1 | 60 | 0 | none | none |
+| LINK-LOSSY-LINE-ABCD | validated | Telegrapher's solution, chain matrix [[cosh gl, Z0 sinh gl], [sinh gl / Z0, cosh gl]]; derived in derivations.md#lossy-line-abcd and checked against Steer, Microwave and RF Design II: Transmission Lines, section 2.5.3 (input impedance of a lossy line) | 127 | 127 | 0 | none | Complex characteristic impedance; Frequency dependence of alpha and beta |
+| PROP-TDOA-FDOA-RELAYED | validated | In-repo derivation (derivations.md#relayed-tdoa-fdoa): path L = |p_e - p_k| + |p_k - p_s|, TDOA = (L1 - L2) / c, FDOA = -(1/c)[f_up (dU1/dt - dU2/dt) + f_dn (dD1/dt - dD2/dt)] with U the uplink leg, D the downlink leg, f_up and f_dn the uplink and downlink carrier frequencies (a transponder translates the carrier) | 155 | 155 | 0 | none | Unequal relay frequency translation offsets; Earth blockage of a leg |
+| INST-RBW-RC | validated | quadrature of the unit-peak raised-cosine power spectrum against the Gaussian RBW power response (derivations.md#raised-cosine-through-gaussian-rbw) | 9 | 42 | 0 | none | non-Nyquist or regrown spectra |
 
 ## Outputs
 
@@ -273,11 +276,147 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | FUND-MISMATCH | gamma | public | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | FUND-MISMATCH | reflectedFraction | public | 1 | 1 | 1 | 1 | 0 | 6.94e-18 | 1.73e-16 | 6.94e-18 | 6.94e-18 | independent-benchmark |  |
 | FUND-MISMATCH | vswr | public | 1 | 1 | 1 | 1 | 0 | 2.22e-16 | 1.48e-16 | -2.22e-16 | 2.22e-16 | independent-benchmark |  |
+| INST-RBW-RC | FAR-TAIL | public | dBm | 1 | 1 | 1 | 0 | 9.31e-10 | 4.40e-15 | -9.31e-10 | 9.31e-10 | independent-benchmark |  |
+| INST-RBW-RC | FAR-TAIL-1E11 | public | dBm | 1 | 1 | 1 | 0 | 2.36e+2 | 1.96e-11 | -2.36e+2 | 2.36e+2 | analytical-limit |  |
+| INST-RBW-RC | NARROW-RBW-CENTRE | public | dBm | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| INST-RBW-RC | NARROW-RBW-ROLLOFF-HALF | public | dBm | 1 | 1 | 1 | 0 | 5.68e-13 | 9.06e-15 | 5.68e-13 | 5.68e-13 | analytical-limit |  |
+| INST-RBW-RC | QUADRATURE | public | dBm | 7 | 7 | 7 | 0 | 4.83e-13 | 4.79e-15 | -7.33e-14 | 4.83e-13 | independent-benchmark |  |
+| INST-RBW-RC | ROLLOFF-0-RECTANGLE | public | dBm | 4 | 4 | 4 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| INST-RBW-RC | ROLLOFF-1-NARROW-RBW | public | dBm | 1 | 1 | 1 | 0 | 1.93e-8 | 3.24e-10 | -1.93e-8 | 1.93e-8 | analytical-limit |  |
+| INST-RBW-RC | ROLLOFF-CONTINUITY | public | dBm | 20 | 20 | 20 | 0 | 5.46e-12 | 2.53e-15 | 6.86e-13 | 5.46e-12 | physical-property |  |
+| INST-RBW-RC | WIDE-RBW-CW | public | dBm | 3 | 3 | 3 | 0 | 1.07e-6 | 5.37e-8 | -3.99e-7 | 1.07e-6 | analytical-limit |  |
 | LINK-AVAIL-P618 | p | private | % | 60 | 60 | 60 | 0 | 6.22e-15 | 1.65e-14 | 8.89e-17 | 4.66e-15 | published-vector | documented model domain: margin between A(5 %) and A(0.001 %) |
 | LINK-COMBINE | CNI | public | dB | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-a-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | 1.58e-16 | -2.78e-17 | 2.78e-17 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-a-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-b-IM | public |  | 1 | 1 | 1 | 0 | 7.11e-15 | 1.40e-16 | 7.11e-15 | 7.11e-15 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-b-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 3.36e-16 | 1.11e-16 | 1.11e-16 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-c-IM | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-c-RE | public |  | 1 | 1 | 1 | 0 | 2.71e-20 | 2.05e-16 | 2.71e-20 | 2.71e-20 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-d-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | 1.58e-16 | -2.78e-17 | 2.78e-17 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | CASCADE-d-RE | public |  | 1 | 1 | 1 | 0 | 1.39e-17 | 3.63e-16 | 1.39e-17 | 1.39e-17 | cross-edition-regression |  |
+| LINK-LOSSY-LINE-ABCD | EIGHTH-WAVE-IM | public | ohm | 1 | 1 | 1 | 0 | 7.11e-15 | 2.37e-16 | -7.11e-15 | 7.11e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | EIGHTH-WAVE-RE | public | ohm | 1 | 1 | 1 | 0 | 7.11e-15 | 1.78e-16 | 7.11e-15 | 7.11e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | HALF-WAVE-IM | public | ohm | 1 | 1 | 1 | 0 | 7.11e-15 | 1.78e-16 | -7.11e-15 | 7.11e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | HALF-WAVE-RE | public | ohm | 1 | 1 | 1 | 0 | 3.55e-15 | 1.18e-16 | -3.55e-15 | 3.55e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | LOSSYLINE-DB-A-IM | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 3.35e-16 | 2.22e-16 | 2.22e-16 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | LOSSYLINE-DB-A-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 3.49e-16 | 4.44e-16 | 4.44e-16 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a0.05-b1.3-l7-IM | public | ohm | 1 | 1 | 1 | 0 | 1.76e-15 | n/a | -1.76e-15 | 1.76e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a0.05-b1.3-l7-RE | public | ohm | 1 | 1 | 1 | 0 | 1.42e-14 | 2.84e-16 | -1.42e-14 | 1.42e-14 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a0.4-b0.2-l2.5-IM | public | ohm | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a0.4-b0.2-l2.5-RE | public | ohm | 1 | 1 | 1 | 0 | 7.11e-15 | 1.42e-16 | -7.11e-15 | 7.11e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a2-b9-l1-IM | public | ohm | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | MATCHED-a2-b9-l1-RE | public | ohm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | QUARTER-WAVE-IM | public | ohm | 1 | 1 | 1 | 0 | 2.30e-15 | n/a | -2.30e-15 | 2.30e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | QUARTER-WAVE-RE | public | ohm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | QUARTER-WAVE-TRANSFORMER-GAMMA | public |  | 1 | 1 | 1 | 0 | 7.94e-17 | n/a | 7.94e-17 | 7.94e-17 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-0-IM | public |  | 1 | 1 | 1 | 0 | 3.47e-18 | n/a | -3.47e-18 | 3.47e-18 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-0-RE | public |  | 1 | 1 | 1 | 0 | 3.33e-16 | 3.33e-16 | -3.33e-16 | 3.33e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-1-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-1-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-10-IM | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | n/a | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-10-RE | public |  | 1 | 1 | 1 | 0 | 1.33e-15 | 1.33e-15 | 1.33e-15 | 1.33e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-11-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | 2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-11-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-12-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-12-RE | public |  | 1 | 1 | 1 | 0 | 1.78e-15 | 1.78e-15 | -1.78e-15 | 1.78e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-13-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | 2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-13-RE | public |  | 1 | 1 | 1 | 0 | 3.33e-16 | 3.33e-16 | -3.33e-16 | 3.33e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-14-IM | public |  | 1 | 1 | 1 | 0 | 8.88e-16 | n/a | -8.88e-16 | 8.88e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-14-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-15 | 4.44e-15 | 4.44e-15 | 4.44e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-15-IM | public |  | 1 | 1 | 1 | 0 | 3.47e-18 | n/a | 3.47e-18 | 3.47e-18 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-15-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-16-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-16-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-17-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | -2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-17-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-18-IM | public |  | 1 | 1 | 1 | 0 | 5.55e-17 | n/a | 5.55e-17 | 5.55e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-18-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-19-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | 1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-19-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-2-IM | public |  | 1 | 1 | 1 | 0 | 8.88e-16 | n/a | 8.88e-16 | 8.88e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-2-RE | public |  | 1 | 1 | 1 | 0 | 8.88e-16 | 8.88e-16 | 8.88e-16 | 8.88e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-20-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-20-RE | public |  | 1 | 1 | 1 | 0 | 2.66e-15 | 2.66e-15 | -2.66e-15 | 2.66e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-21-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-21-RE | public |  | 1 | 1 | 1 | 0 | 3.55e-15 | 3.55e-15 | -3.55e-15 | 3.55e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-22-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | 2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-22-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-23-IM | public |  | 1 | 1 | 1 | 0 | 1.39e-17 | n/a | 1.39e-17 | 1.39e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-23-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | -2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-24-IM | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | n/a | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-24-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-25-IM | public |  | 1 | 1 | 1 | 0 | 5.55e-17 | n/a | 5.55e-17 | 5.55e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-25-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-26-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-26-RE | public |  | 1 | 1 | 1 | 0 | 2.66e-15 | 2.66e-15 | -2.66e-15 | 2.66e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-27-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-27-RE | public |  | 1 | 1 | 1 | 0 | 8.88e-16 | 8.88e-16 | -8.88e-16 | 8.88e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-28-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-28-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-29-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-29-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-3-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-3-RE | public |  | 1 | 1 | 1 | 0 | 3.33e-16 | 3.33e-16 | -3.33e-16 | 3.33e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-30-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-30-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-31-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-31-RE | public |  | 1 | 1 | 1 | 0 | 5.55e-16 | 5.55e-16 | -5.55e-16 | 5.55e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-32-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-32-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-33-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | 1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-33-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-34-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | 1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-34-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-35-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-35-RE | public |  | 1 | 1 | 1 | 0 | 3.33e-16 | 3.33e-16 | -3.33e-16 | 3.33e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-36-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-36-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-37-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | 2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-37-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-38-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-38-RE | public |  | 1 | 1 | 1 | 0 | 3.33e-16 | 3.33e-16 | -3.33e-16 | 3.33e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-39-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-39-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-4-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-4-RE | public |  | 1 | 1 | 1 | 0 | 1.42e-14 | 1.42e-14 | -1.42e-14 | 1.42e-14 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-40-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-40-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-41-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-41-RE | public |  | 1 | 1 | 1 | 0 | 7.11e-15 | 7.11e-15 | -7.11e-15 | 7.11e-15 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-42-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-42-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | 2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-43-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-43-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | -2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-44-IM | public |  | 1 | 1 | 1 | 0 | 2.78e-17 | n/a | -2.78e-17 | 2.78e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-44-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | -4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-45-IM | public |  | 1 | 1 | 1 | 0 | 1.39e-17 | n/a | -1.39e-17 | 1.39e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-45-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-46-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-46-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | -2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-47-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-47-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | -2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-48-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-48-RE | public |  | 1 | 1 | 1 | 0 | 5.55e-16 | 5.55e-16 | -5.55e-16 | 5.55e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-49-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-49-RE | public |  | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-5-IM | public |  | 1 | 1 | 1 | 0 | 1.39e-17 | n/a | 1.39e-17 | 1.39e-17 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-5-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-6-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-6-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-7-IM | public |  | 1 | 1 | 1 | 0 | 2.17e-19 | n/a | -2.17e-19 | 2.17e-19 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-7-RE | public |  | 1 | 1 | 1 | 0 | 2.22e-16 | 2.22e-16 | -2.22e-16 | 2.22e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-8-IM | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | n/a | 1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-8-RE | public |  | 1 | 1 | 1 | 0 | 1.11e-16 | 1.11e-16 | -1.11e-16 | 1.11e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-9-IM | public |  | 1 | 1 | 1 | 0 | 0 | n/a | 0 | 0 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | RECIPROCITY-9-RE | public |  | 1 | 1 | 1 | 0 | 4.44e-16 | 4.44e-16 | 4.44e-16 | 4.44e-16 | physical-property |  |
+| LINK-LOSSY-LINE-ABCD | SHORTED-LOSSY-IM | public | ohm | 1 | 1 | 1 | 0 | 3.55e-15 | 1.55e-16 | 3.55e-15 | 3.55e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | SHORTED-LOSSY-RE | public | ohm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | SHUNT-QUARTER-WAVE-IM | public | ohm | 1 | 1 | 1 | 0 | 2.04e-15 | n/a | -2.04e-15 | 2.04e-15 | analytical-limit |  |
+| LINK-LOSSY-LINE-ABCD | SHUNT-QUARTER-WAVE-RE | public | ohm | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
 | NOISE-CASCADE | Te | public | K | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-NF | Te | public | K | 1 | 1 | 1 | 0 | 1.42e-14 | 2.42e-16 | 1.42e-14 | 1.42e-14 | independent-benchmark |  |
-| NOISE-SKY | Tsky | public | K | 1 | 1 | 1 | 0 | 2.84e-14 | 2.05e-16 | 2.84e-14 | 2.84e-14 | independent-benchmark |  |
+| NOISE-SKY | Tsky | public | K | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-THERMAL | kDb | public | dBW/K/Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
 | NOISE-THERMAL | kTB | public | dBm | 1 | 1 | 1 | 0 | 1.42e-14 | 1.25e-16 | -1.42e-14 | 1.42e-14 | independent-benchmark |  |
 | PROP-CLOUD-P840-LN | Ac | private | dB | 32 | 32 | 32 | 0 | 1.11e-16 | 1.15e-15 | 4.66e-18 | 1.11e-16 | published-vector | documented model domain: 1-200 GHz, elevation 5-90 deg, 0 < p < 100 % |
@@ -365,6 +504,161 @@ standard predicts real links; see the "Physical model uncertainty" column in doc
 | PROP-SCINT-SHALLOW-P618 | theta1 | private | mrad | 54 | 54 | 54 | 0 | 7.11e-14 | 2.03e-15 | 3.75e-15 | 7.11e-14 | published-vector | documented model domain: 4-45 GHz, 0.01-50 %, station altitude 0-3 km, theta_1 <= apparent elevation <= theta_2; validated at three ValEx sites (14.5 and 20 GHz, average year) and 119 reference cases |
 | PROP-SCINT-SHALLOW-P618 | theta2 | private | mrad | 54 | 54 | 54 | 0 | 0 | 0 | 0 | 0 | published-vector | documented model domain: 4-45 GHz, 0.01-50 %, station altitude 0-3 km, theta_1 <= apparent elevation <= theta_2; validated at three ValEx sites (14.5 and 20 GHz, average year) and 119 reference cases |
 | PROP-SCINT-SHALLOW-P618 | theta | private | deg | 54 | 54 | 54 | 0 | 6.22e-15 | 2.59e-15 | -1.34e-16 | 5.33e-15 | published-vector | documented model domain: 4-45 GHz, 0.01-50 %, station altitude 0-3 km, theta_1 <= apparent elevation <= theta_2; validated at three ValEx sites (14.5 and 20 GHz, average year) and 119 reference cases |
+| PROP-TDOA-FDOA-RELAYED | CBAND-GEO-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | CBAND-GEO-FDOA-EQUAL-FREQUENCY | public | Hz | 1 | 1 | 1 | 0 | 1.42e-14 | 1.69e-16 | 1.42e-14 | 1.42e-14 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | FDOA-CENTRAL-DIFFERENCE | public | Hz | 1 | 1 | 1 | 0 | 3.52e-6 | 1.04e-10 | 3.52e-6 | 3.52e-6 | cross-edition-regression |  |
+| PROP-TDOA-FDOA-RELAYED | HAND-345-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| PROP-TDOA-FDOA-RELAYED | HAND-345-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| PROP-TDOA-FDOA-RELAYED | HAND-345-TDOA | public | s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| PROP-TDOA-FDOA-RELAYED | HAND-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | analytical-limit |  |
+| PROP-TDOA-FDOA-RELAYED | LIMIT-SINGLE-HOP-TDOA | public | s | 1 | 1 | 1 | 0 | 2.60e-18 | 4.28e-16 | -2.60e-18 | 2.60e-18 | cross-edition-regression |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.21e-16 | 1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 2.27e-13 | 1.61e-16 | -2.27e-13 | 2.27e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 5.68e-14 | 1.47e-16 | -5.68e-14 | 5.68e-14 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF0-TDOA | public | s | 1 | 1 | 1 | 0 | 6.16e-17 | 1.37e-14 | -6.16e-17 | 6.16e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-FDOA | public | Hz | 1 | 1 | 1 | 0 | 1.16e-10 | 2.14e-16 | -1.16e-10 | 1.16e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.28e-16 | -1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 1.79e-16 | -9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF1-TDOA | public | s | 1 | 1 | 1 | 0 | 9.08e-19 | 8.19e-15 | 9.08e-19 | 9.08e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.16e-16 | -1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 2.01e-16 | -4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 1.69e-16 | 4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF10-TDOA | public | s | 1 | 1 | 1 | 0 | 6.16e-17 | 1.18e-14 | -6.16e-17 | 6.16e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 4.66e-10 | 2.21e-16 | 4.66e-10 | 4.66e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 5.68e-13 | 8.13e-16 | 5.68e-13 | 5.68e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 2.08e-16 | 1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF11-TDOA | public | s | 1 | 1 | 1 | 0 | 1.30e-18 | 5.39e-16 | 1.30e-18 | 1.30e-18 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-FDOA | public | Hz | 1 | 1 | 1 | 0 | 1.46e-11 | 1.16e-16 | 1.46e-11 | 1.46e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 8.53e-14 | 4.36e-16 | -8.53e-14 | 8.53e-14 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF12-TDOA | public | s | 1 | 1 | 1 | 0 | 1.30e-18 | 5.41e-16 | -1.30e-18 | 1.30e-18 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-FDOA | public | Hz | 1 | 1 | 1 | 0 | 4.91e-11 | 3.58e-15 | 4.91e-11 | 4.91e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.96e-16 | -1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF13-TDOA | public | s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF14-TDOA | public | s | 1 | 1 | 1 | 0 | 1.13e-17 | 4.22e-15 | 1.13e-17 | 1.13e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-FDOA | public | Hz | 1 | 1 | 1 | 0 | 6.55e-11 | 1.79e-15 | -6.55e-11 | 6.55e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 4.72e-16 | -9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 4.22e-16 | 4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF15-TDOA | public | s | 1 | 1 | 1 | 0 | 2.17e-19 | 3.09e-16 | -2.17e-19 | 2.17e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-FDOA | public | Hz | 1 | 1 | 1 | 0 | 3.64e-12 | 6.90e-16 | -3.64e-12 | 3.64e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.20e-16 | 1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 5.68e-14 | 1.41e-16 | -5.68e-14 | 5.68e-14 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF16-TDOA | public | s | 1 | 1 | 1 | 0 | 5.38e-17 | 1.49e-14 | -5.38e-17 | 5.38e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-FDOA | public | Hz | 1 | 1 | 1 | 0 | 5.37e-11 | 1.75e-14 | -5.37e-11 | 5.37e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 4.66e-10 | 2.21e-16 | -4.66e-10 | 4.66e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.38e-16 | -1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.35e-16 | 1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF17-TDOA | public | s | 1 | 1 | 1 | 0 | 1.30e-18 | 8.52e-16 | -1.30e-18 | 1.30e-18 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-FDOA | public | Hz | 1 | 1 | 1 | 0 | 4.55e-13 | 1.45e-16 | 4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 2.12e-16 | -9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF18-TDOA | public | s | 1 | 1 | 1 | 0 | 4.25e-17 | 7.05e-15 | -4.25e-17 | 4.25e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF19-TDOA | public | s | 1 | 1 | 1 | 0 | 4.34e-19 | 1.48e-16 | -4.34e-19 | 4.34e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-FDOA | public | Hz | 1 | 1 | 1 | 0 | 1.09e-11 | 8.33e-16 | -1.09e-11 | 1.09e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.15e-16 | -1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 2.74e-16 | -4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 1.92e-16 | 4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF2-TDOA | public | s | 1 | 1 | 1 | 0 | 3.21e-17 | 7.38e-15 | -3.21e-17 | 3.21e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-FDOA | public | Hz | 1 | 1 | 1 | 0 | 3.64e-12 | 1.67e-16 | 3.64e-12 | 3.64e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.16e-16 | -1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 1.85e-16 | 9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.14e-13 | 1.79e-16 | -1.14e-13 | 1.14e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF20-TDOA | public | s | 1 | 1 | 1 | 0 | 1.99e-17 | 5.17e-15 | -1.99e-17 | 1.99e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 4.66e-10 | 1.93e-16 | 4.66e-10 | 4.66e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 2.33e-10 | 1.12e-16 | 2.33e-10 | 2.33e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF21-TDOA | public | s | 1 | 1 | 1 | 0 | 2.17e-19 | 1.90e-16 | -2.17e-19 | 2.17e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 2.84e-14 | 2.13e-16 | 2.84e-14 | 2.84e-14 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF22-TDOA | public | s | 1 | 1 | 1 | 0 | 1.91e-17 | 4.53e-15 | -1.91e-17 | 1.91e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-FDOA | public | Hz | 1 | 1 | 1 | 0 | 3.64e-12 | 5.18e-16 | -3.64e-12 | 3.64e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 4.66e-10 | 1.69e-16 | 4.66e-10 | 4.66e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 1.63e-16 | 9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF23-TDOA | public | s | 1 | 1 | 1 | 0 | 8.67e-19 | 3.45e-16 | -8.67e-19 | 8.67e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.38e-16 | 1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF3-TDOA | public | s | 1 | 1 | 1 | 0 | 8.67e-19 | 3.31e-16 | -8.67e-19 | 8.67e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.17e-16 | -1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 1.72e-16 | -9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF4-TDOA | public | s | 1 | 1 | 1 | 0 | 3.64e-17 | 1.08e-14 | -3.64e-17 | 3.64e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-FDOA | public | Hz | 1 | 1 | 1 | 0 | 4.37e-11 | 4.24e-16 | -4.37e-11 | 4.37e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 2.33e-10 | 1.24e-16 | 2.33e-10 | 2.33e-10 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF5-TDOA | public | s | 1 | 1 | 1 | 0 | 8.67e-19 | 2.89e-16 | 8.67e-19 | 8.67e-19 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 1.49e-8 | 2.16e-16 | -1.49e-8 | 1.49e-8 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 1.24e-16 | -4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF6-TDOA | public | s | 1 | 1 | 1 | 0 | 1.65e-17 | 3.80e-15 | -1.65e-17 | 1.65e-17 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 9.09e-13 | 1.93e-16 | -9.09e-13 | 9.09e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 2.13e-16 | -4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF7-TDOA | public | s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 4.55e-13 | 1.26e-16 | 4.55e-13 | 4.55e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.14e-13 | 1.81e-16 | -1.14e-13 | 1.14e-13 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF8-TDOA | public | s | 1 | 1 | 1 | 0 | 6.94e-18 | 1.42e-15 | 6.94e-18 | 6.94e-18 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-FDOA | public | Hz | 1 | 1 | 1 | 0 | 1.46e-11 | 1.31e-16 | -1.46e-11 | 1.46e-11 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-PATH-ADJACENT | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-PATH-PRIMARY | public | m | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-RATE-ADJACENT | public | m/s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-RATE-PRIMARY | public | m/s | 1 | 1 | 1 | 0 | 1.82e-12 | 1.34e-16 | 1.82e-12 | 1.82e-12 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | REF9-TDOA | public | s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | independent-benchmark |  |
+| PROP-TDOA-FDOA-RELAYED | SYMMETRY-COMMON-VELOCITY-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| PROP-TDOA-FDOA-RELAYED | SYMMETRY-SWAP-FDOA | public | Hz | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
+| PROP-TDOA-FDOA-RELAYED | SYMMETRY-SWAP-TDOA | public | s | 1 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | cross-edition-regression |  |
 | PROP-TOTAL-P618 | AT | private | dB | 68 | 68 | 68 | 0 | 7.11e-15 | 2.16e-16 | 3.71e-16 | 3.55e-15 | published-vector | documented model domain: 0.001-50 %, components supplied by the caller |
 
 ## Physical model validity
@@ -401,5 +695,15 @@ matches real hardware. Rows below carry a separate model validity property; a ro
 - cpi-655-0025c 655-0025C 10-2023
 - itu-r-s580-6 S.580-6
 - rftk-mpmath-benchmarks validation/benchmarks/fundamentals.py@1
+- validation/benchmarks/rc-gaussian-rbw.py (mpmath, 40 digits) rftk-rbw-rc@1
+- closed-form limit written in test rftk-rbw-rc@1
 - itu-r-sg3-valex-8.3.0 CG-3M3J-13-ValEx-Rev8.3.0
+- Steer, Microwave and RF Design II: Transmission Lines section 2.5.3
 - itu-r-sg3-valex-8.3.1 CG-3M3J-13-ValEx-Rev8.3.1
+- validation/reference/tdoa-fdoa-relayed-reference.json (mpmath, 40 digits) rftk-relayed@1
+- central difference of relayed TDOA rftk-relayed@1
+- hand 3-4-5 geometry rftk-relayed@1
+- hand derivation rftk-relayed@1
+- single-hop tdoaS limit rftk-relayed@1
+- Galilean invariance rftk-relayed@1
+- antisymmetry under relay swap rftk-relayed@1

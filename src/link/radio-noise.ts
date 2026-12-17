@@ -186,6 +186,7 @@ export function antennaTemperatureAtReceiverInputK(params: {
   requireNonNegative('antennaTemperatureK', params.antennaTemperatureK, 'K');
   requireNonNegative('feedLossDb', params.feedLossDb, 'dB');
   requireNonNegative('feedPhysicalTemperatureK', params.feedPhysicalTemperatureK, 'K');
-  const invA = 10 ** (-params.feedLossDb / 10);
-  return params.antennaTemperatureK * invA + params.feedPhysicalTemperatureK * (1 - invA);
+  const x = (params.feedLossDb * Math.LN10) / 10;
+  // 1 - 1/a = -expm1(-x) keeps full precision for tiny losses; 1/a = exp(-x).
+  return params.antennaTemperatureK * Math.exp(-x) + params.feedPhysicalTemperatureK * -Math.expm1(-x);
 }

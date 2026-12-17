@@ -395,7 +395,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - mixer frequency plan (RF 8.5 GHz, LO 6 GHz, IF 2.5 GHz): IF = RF - LO; a 9.5 GHz input also reaches 2.5 GHz as 2 LO - RF
   - section 5-8.5 and 5-8.6, passive emitter location, TDOA method: TDOA as arrival-time difference at separated receivers; emitter on a hyperbola of constant time difference (definition behind the forward model)
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `emitterRangeM`, `rangeDifferenceM`, `tdoaS`, `emitterRangeRateMPerS`, `rangeRateDifferenceMPerS`, `fdoaHz`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
+- Rows: `apertureGainDbi`, `halfPowerBeamwidthDeg`, `axialRatioDbToLinear`, `axialRatioFromOppositeHandLossDb`, `circularPolarizationEfficiency`, `circularPolarizationLossDb`, `linearOnCircularLossDb`, `linearPolarizationLossDb`, `linearPolarizationLossWithXpdDb`, `dbmToDbw`, `dbmToWatts`, `dbToFieldRatio`, `dbToPowerRatio`, `dbwToDbm`, `dbwToWatts`, `dopplerShiftHz`, `fieldRatioToDb`, `mismatchForResistiveLoad`, `mismatchFromReflection`, `powerRatioToDb`, `reflectionFromVswr`, `wattsToDbm`, `wattsToDbw`, `wavelengthM`, `thermalNoisePowerW`, `eirpDbw`, `downconvertIfFrequencyHz`, `downconvertInvertsSpectrum`, `emitterRangeM`, `rangeDifferenceM`, `tdoaS`, `emitterRangeRateMPerS`, `rangeRateDifferenceMPerS`, `fdoaHz`, `relayedPathLengthM`, `relayedPathRateMPerS`, `relayedTdoaS`, `relayedFdoaHz`, `mixerProductFrequenciesHz`, `mixerSpurTable`, `imageRejectionRatioDb`, `relativisticDopplerShiftHz`, `twoWayDopplerShiftHz`, `dopplerRateHzPerS`, `polarizationEfficiency`, `polarizationLossDb`, `linearPolarizationCoherentXpdLossDb`, `linearPolarizationXpdLossBoundsDb`, `selfScreeningJammerToSignalDb`, `selfScreeningBurnThroughRangeM`, `sumPowersDb`
 
 ## keysight-an150
 
@@ -418,7 +418,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - chapter 2, trace averaging, p. 43: A_avg = A_n (1/n) + A_prior_avg ((n - 1)/n), n the sweep number
   - chapter 5, preamplifiers, pp. 78 to 79: limiting cases NF_sys = NF_pre - 2.5 dB (NF_pre + G_pre >= NF_SA + 15 dB) and NF_SA - G_pre (NF_pre + G_pre <= NF_SA - 10 dB); worked example 8 dB NF, 36 dB gain, 24 dB analyzer NF, 10 kHz RBW gives -128.3 dBm
 - Notes: Read from the HQ library copy (hq/references/rf).
-- Rows: `carrierToIm3FromOip3Db`, `im3ProductsDbm`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
+- Rows: `carrierToIm3FromOip3Db`, `im3ProductsDbm`, `analyzerNoiseFloorDbm`, `channelPowerDbm`, `detectorNoiseBiasDb`, `displayedAverageNoiseLevelDbm`, `GAUSSIAN_RBW_ENBW_FACTOR`, `gaussianRbwNoiseBandwidthHz`, `gaussianRbwSignalReadingDbm`, `gaussianRbwRaisedCosineReadingDbm`, `LOG_DETECTED_NOISE_BIAS_DB`, `traceAverageUpdate`, `preampDisplayedNoiseLevelDbm`, `noiseDensityFromReadingDbmPerHz`, `rbwSkirtAttenuationDb`, `rbwSelectivityRatio`, `sweepTimeS`, `rbwForSweepTimeHz`, `traceOccupiedBandwidthHz`, `adjacentChannelPowerRatioDb`, `signalPlusNoiseReadingDbm`, `signalPowerFromReadingDbm`
 
 ## etsi-en302307-1
 
@@ -489,7 +489,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - chapter 7, 7.2.2, 7.6.2: erfc definition and series branch
   - 5.4.12, polygamma and zeta chapters (25), Beta and Gamma functions (5): Euler gamma, log-detected noise bias and standard deviation, Butterworth noise bandwidth
-- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`, `qFunction`, `erf`, `standardNormalCdf`
+- Rows: `butterworthEquivalentNoiseBandwidthHz`, `LOG_DETECTED_NOISE_STD_DB`, `logDetectedNoiseStdDb`, `erfc`, `qFunction`, `erf`, `standardNormalCdf`, `normalIntervalProbability`
 
 ## abramowitz-stegun-1964
 
@@ -959,7 +959,7 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
   - sections 2.5.1, 2.5.3 and 2.5.5: input reflection coefficient and input impedance of a lossy line; power flow on a terminated lossy line
   - section 2.6.1: power flow, return loss
 - Notes: Read from the HQ library copy (hq/references/rf). The PDF text extraction drops the typeset equations; formulas are cited by section and checked against independent numerical references.
-- Rows: `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`, `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`
+- Rows: `reflectionCoefficientFromImpedance`, `impedanceFromReflectionCoefficient`, `mismatchForComplexLoad`, `lossyLineInputReflection`, `lossyLineInputImpedance`, `lossyLinePowerFlow`, `lossyLineAbcd`
 
 ## steer-rf-iii-networks
 

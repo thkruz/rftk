@@ -30,6 +30,7 @@ export * from './instruments/analyzer-averaging';
 export * from './instruments/analyzer-response';
 export * from './instruments/channel-measurements';
 export * from './instruments/s-meter';
+export { normalIntervalProbability } from './instruments/special';
 export * from './instruments/spectrum-analyzer';
 export * from './link/doppler';
 export * from './link/flux-density';
