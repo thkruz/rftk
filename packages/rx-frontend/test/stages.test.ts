@@ -10,6 +10,7 @@ import {
   envelopeLimit,
   firResponse,
   fullScaleDbm,
+  type GainCalibration,
   gainStepIndex,
   limiterSaturation,
   noiseKey,
@@ -84,7 +85,7 @@ describe('gain steps and levels', () => {
   });
 
   it('maps dBm to dBFS through the nominal full scale and back', () => {
-    expect(fullScaleDbm(RTLSDR_BLOG_V3, 49.6, 435e6)).toEqual({ dbm: -40.6 - 49.6, source: 'nominal' });
+    expect(fullScaleDbm(RTLSDR_BLOG_V3, 49.6, 435e6)).toEqual({ dbm: -40.6 - 49.6, source: 'nominal', anchor: 'assumed' });
     const d = dbmToDbfs(RTLSDR_BLOG_V3, -100, 29.7, 435e6);
     expect(d.dbfs).toBeCloseTo(-100 - (-40.6 - 29.7), 12);
     expect(dbfsToDbm(RTLSDR_BLOG_V3, d.dbfs, 29.7, 435e6).dbm).toBeCloseTo(-100, 12);
@@ -93,12 +94,52 @@ describe('gain steps and levels', () => {
   it('uses calibration points for the snapped step and labels them', () => {
     const c = RTLSDR_V3_FM897_RELATIVE_CALIBRATION;
     const fs29 = fullScaleDbm(RTLSDR_BLOG_V3, 29.7, 100e6, c);
-    expect(fs29).toEqual({ dbm: -40.6 - 29.7, source: 'calibrated' });
-    // 0.9 dB is calibrated (measured station -34.0 dBFS); 0.0 dB has no point and stays nominal.
-    expect(fullScaleDbm(RTLSDR_BLOG_V3, 0, 100e6, c).source).toBe('nominal');
+    expect(fs29).toEqual({ dbm: -40.6 - 29.7, source: 'calibrated', anchor: 'assumed' });
+    // 0.9 dB is calibrated (measured station -36.1 dBFS, 30.7 dB below the 29.7 dB step); a relative calibration leaves
+    // the absolute level on the assumed anchor, and says so.
+    const fs09 = fullScaleDbm(RTLSDR_BLOG_V3, 0.9, 100e6, c);
+    expect(fs09).toEqual({ dbm: -40.6 - 29.7 + 30.7, source: 'calibrated', anchor: 'assumed' });
+    // 0.0 dB has no point: it is held to the 0.9 dB step plus the nominal 0.9 dB difference, not left at the nominal value.
+    const fs00 = fullScaleDbm(RTLSDR_BLOG_V3, 0, 100e6, c);
+    expect(fs00.dbm).toBeCloseTo(fs09.dbm + 0.9, 12);
+    expect(fs00.heldFromGainDb).toBe(0.9);
+    // Above the last calibrated step the hold keeps the nominal offset from 29.7 dB.
+    expect(fullScaleDbm(RTLSDR_BLOG_V3, 49.6, 100e6, c).dbm).toBeCloseTo(-40.6 - 49.6, 12);
     const f = fe({ gain: true }, { gainDb: 29.7, reference: { kind: 'dbm', fullScaleDbm: 0 }, calibration: c });
     expect(f.fullScale().source).toBe('calibrated');
     expect(f.dbfsOf(-80)).toBeCloseTo(-80 - fs29.dbm, 12);
+  });
+
+  it('keeps the full-scale level and the output monotonic across all 29 steps, with and without the calibration', () => {
+    const cal = RTLSDR_V3_FM897_RELATIVE_CALIBRATION;
+    for (const calibration of [undefined, cal]) {
+      for (const centre of [89.7e6, 435e6]) {
+        let prev = Number.POSITIVE_INFINITY;
+        for (const g of RTLSDR_V3_GAIN_STEPS_DB) {
+          const dbm = fullScaleDbm(RTLSDR_BLOG_V3, g, centre, calibration).dbm;
+          expect(dbm, `step ${g} dB, calibration ${calibration === undefined ? 'off' : 'on'}`).toBeLessThan(prev);
+          prev = dbm;
+        }
+      }
+      // The output level of a fixed 'scale'-referenced input rises with every step as well (checked through process).
+      let prevDb = Number.NEGATIVE_INFINITY;
+      for (const g of RTLSDR_V3_GAIN_STEPS_DB) {
+        const y = fe({ gain: true }, { gainDb: g, calibration }).processFloat(new Float64Array([1e-3, 0]));
+        const db = 20 * Math.log10(y[0] as number);
+        expect(db, `output at step ${g} dB`).toBeGreaterThan(prevDb);
+        prevDb = db;
+      }
+    }
+  });
+
+  it('does not move uncalibrated steps against calibrated ones when a calibration is switched on (0.0 dB step)', () => {
+    const y0 = (calibration?: GainCalibration) => fe({ gain: true }, { gainDb: 0, calibration }).processFloat(new Float64Array([1, 0]));
+    const y09 = (calibration?: GainCalibration) => fe({ gain: true }, { gainDb: 0.9, calibration }).processFloat(new Float64Array([1, 0]));
+    // 0.9 dB is 0.9 dB above 0.0 dB without the calibration, and still 0.9 dB with it (it was 1.0 dB lower before the hold rule).
+    const nominal = 20 * Math.log10((y09()[0] as number) / (y0()[0] as number));
+    expect(nominal).toBeCloseTo(0.9, 9);
+    const c = RTLSDR_V3_FM897_RELATIVE_CALIBRATION;
+    expect(20 * Math.log10((y09(c)[0] as number) / (y0(c)[0] as number))).toBeCloseTo(0.9, 9);
   });
 
   it('applies a dBm reference: an input of amplitude 1 at fullScaleDbm lands at fullScaleDbm - FS(g) dBFS', () => {
@@ -265,12 +306,29 @@ describe('envelope limiter (ADC clip of the real low-IF signal)', () => {
 });
 
 describe('passband FIR', () => {
-  it('follows the measured roll-off within 0.3 dB at the table points up to 90 % of Nyquist', () => {
+  it('follows the measured roll-off within 0.3 dB at the measured table points, 0.25 to 0.98 of Nyquist', () => {
+    // Measured fits: within 0.05 dB at 0.1, 0.15 at 0.25 to 0.98 (probe, 63 taps).
     for (const rate of [1.024e6, 2.048e6, 2.4e6]) {
       const taps = designPassbandFir(RTLSDR_BLOG_V3.passband, rate);
-      for (const frac of [0.25, 0.5, 0.75, 0.9]) {
+      for (const frac of [0.1, 0.25, 0.5, 0.75, 0.9, 0.98]) {
         const got = 20 * Math.log10(Math.abs(firResponse(taps, frac / 2)));
-        expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, frac))).toBeLessThan(0.3);
+        expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, frac)), `${rate} ${frac}`).toBeLessThan(0.3);
+      }
+    }
+  });
+
+  it('reaches the ASSUMED 1.0 table point (linear extrapolation) only within 0.4 dB: the 63-tap design is 0.31 dB high there', () => {
+    for (const rate of [1.024e6, 2.048e6, 2.4e6]) {
+      const taps = designPassbandFir(RTLSDR_BLOG_V3.passband, rate);
+      const got = 20 * Math.log10(Math.abs(firResponse(taps, 0.5)));
+      expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, 1))).toBeLessThan(0.4);
+    }
+  });
+
+  it('holds the 2.4 MS/s roll-off above 2.4 MS/s (ASSUMED, not measured at 2.56 or 3.2 MS/s)', () => {
+    for (const rate of [2.56e6, 3.2e6]) {
+      for (const frac of [0.5, 0.9, 0.98]) {
+        expect(passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, frac)).toBe(passbandTargetDb(RTLSDR_BLOG_V3.passband, 2.4e6, frac));
       }
     }
   });
@@ -338,7 +396,7 @@ describe('direct sampling (Q branch)', () => {
       reference: { kind: 'scale', scale: 1 },
       stages: { ...ALL_OFF, gain: true },
     });
-    expect(f.fullScale()).toEqual({ dbm: RTLSDR_BLOG_V3.directFullScaleDbm, source: 'assumed' });
+    expect(f.fullScale()).toEqual({ dbm: RTLSDR_BLOG_V3.directFullScaleDbm, source: 'assumed', anchor: 'assumed' });
     expect(f.gainDb).toBe(0);
     const n = 2400;
     const folded = fmCarrier(n, FS, 50e3, 0.25, 0);
@@ -348,6 +406,67 @@ describe('direct sampling (Q branch)', () => {
       expect(y[2 * j]).toBeCloseTo(folded[2 * j] as number, 12);
       expect(y[2 * j + 1]).toBeCloseTo(-(folded[2 * j + 1] as number), 12);
     }
+  });
+
+  it('applies the clock error to a direct tone as +e*fc and to a folded tone as -e*(adcClock - fc)', () => {
+    // From first principles (see RtlSdrFrontend.run_): with apparent error e, a direct tone moves by +e*fc about the
+    // centre; a component reaching the span by folding about adcClock/2 is the alias of a signal near adcClock - fc, and
+    // moves by -e*(adcClock - fc) (the sample clock scales the alias, the fold reverses it).
+    const e = 1.0; // ppm, fixed; drift off
+    const fc = 7.2e6;
+    const adcClock = RTLSDR_BLOG_V3.adcClockHz;
+    const n = 1 << 17;
+    const tone = (hz: number) => {
+      const x = new Float64Array(2 * n);
+      for (let j = 0; j < n; j++) {
+        const ph = (2 * Math.PI * hz * j) / FS;
+        x[2 * j] = Math.cos(ph);
+        x[2 * j + 1] = Math.sin(ph);
+      }
+      return x;
+    };
+    // Mean frequency from the phase advance of the lag-one product (Hz).
+    const freq = (y: Float64Array) => {
+      let re = 0;
+      let im = 0;
+      for (let j = 1; j < n; j++) {
+        const ar = y[2 * j] as number;
+        const ai = y[2 * j + 1] as number;
+        const br = y[2 * j - 2] as number;
+        const bi = y[2 * j - 1] as number;
+        re += ar * br + ai * bi;
+        im += ai * br - ar * bi;
+      }
+      return (Math.atan2(im, re) * FS) / (2 * Math.PI);
+    };
+    const make = () =>
+      new RtlSdrFrontend({
+        profile: RTLSDR_BLOG_V3,
+        sampleRateHz: FS,
+        centreHz: fc,
+        mode: 'direct-q',
+        seed: 1,
+        reference: { kind: 'scale', scale: 1 },
+        frequencyErrorPpm: e,
+        stages: { ...ALL_OFF, frequencyError: true },
+      });
+    const o = 50e3;
+    const direct = freq(make().processFloat(tone(o)));
+    expect(direct).toBeCloseTo(o + e * 1e-6 * fc, 2);
+    const foldedOut = freq(make().processFloat(new Float64Array(2 * n), tone(o)));
+    // The conjugate of a +o tone is -o; the shift is -e*(adcClock - fc) = -21.6 Hz here (not +7.2 Hz).
+    expect(foldedOut).toBeCloseTo(-o - e * 1e-6 * (adcClock - fc), 2);
+    // Same result when the folded scene comes in blocks of another length, and in a block with no folded input between.
+    const f = make();
+    const t = tone(o);
+    const parts = [
+      f.processFloat(new Float64Array(2 * 5000), t.subarray(0, 2 * 5000)),
+      f.processFloat(new Float64Array(2 * (n - 5000)), t.subarray(2 * 5000)),
+    ];
+    const joined = new Float64Array(2 * n);
+    joined.set(parts[0] as Float64Array, 0);
+    joined.set(parts[1] as Float64Array, 2 * 5000);
+    expect(freq(joined)).toBeCloseTo(foldedOut, 6);
   });
 
   it('rejects tuner-only settings and folded input in tuner mode', () => {

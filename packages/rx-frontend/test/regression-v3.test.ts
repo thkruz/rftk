@@ -5,17 +5,22 @@
  * measurement's method (Hann, 4096 points, averaged periodogram, dBFS/Hz).
  *
  * Tolerances and why:
- *  - Floor per step, +-1.0 dB: the model is built from the same floor table, so the residual is the passband ripple in
- *    the +450..+650 kHz window (the FIR is normalised at +-0.05 cycles/sample, the window sits about 0.2 dB lower), the
- *    8-bit floor quantiser (which adds about 0.3 dB at the lowest steps where the noise is below 1 LSB) and the
- *    estimator (256 averaged spectra x 341 bins: < 0.05 dB). 1 dB matches the passband measurement's own +-0.3 dB noise
- *    plus 0.7 dB for the 0.0 dB step being assumed and for the steps below the 1 dB resolution being extrapolated.
+ *  - Floor per step: the model is built from the same floor table (raised by the passband response in the +450..+650 kHz
+ *    window, -0.265 dB, so that the window reads the table), so the residual is the 8-bit quantiser (+0.1 dB at the
+ *    lowest steps) and an unexplained -0.5 dB at 8.7 to 19.7 dB; from 28 dB up it is within 0.02 dB. Tolerances: 0.1 dB
+ *    from 28 dB up (a dropped FIR noise-gain correction or window term shows as 0.3 to 0.8 dB), 0.6 dB below; the
+ *    estimator adds < 0.05 dB. This is a check of the model's bookkeeping against the table it is built from, not
+ *    independent evidence of the device.
  *  - rms per branch at 0.9 and 49.6 dB, +-10 %: measured 0.49 and 18.0 LSB on 10 s captures; the 49.6 dB capture holds
  *    whatever the antenna picked up at 435 MHz besides noise, not separated.
  *  - Clipping onset: first step whose byte rail fraction exceeds 0.1 % must be 32.8 dB +- one step (29.7 to 33.8 dB).
  *    The scene is fitted to one station at one step (29.7 dB) with nominal step sizes, while the measured station
  *    rose 0.7 to 3.8 dB more than nominal per step, so a one-step tolerance is the resolution the data supports.
- *  - Saturation at 49.6 dB: byte rail fraction within 10 % to 45 % (measured 27.8 %, model 26.9 %); the clip level was
+ *  - Clip fit pinned: median envelope at 32.8, 36.4 and 49.6 dB within 4 % of the medians re-derived from the recordings
+ *    (0.760, 0.967, 1.042; model 0.772, 0.983, 1.059, +1.6 to +1.7 %), and at 29.7 dB within 10 % of 0.568 (model 0.542,
+ *    -4.6 %). These check the FIT of one parameter (c = 0.9) to one station on one unit, not the device: a refit or
+ *    limiter change that moves a median by 4 % or more fails here.
+ *  - Saturation at 49.6 dB: byte rail fraction within 10 % to 45 % (measured 27.8 %, model 26.7 %); the clip level was
  *    fitted on this scene, and the rail fraction depends on the unknown spectrum of the real other content.
  *  - Passband edges, +-1.0 dB at 50, 75 and 90 % of Nyquist for 1.024, 2.048 and 2.4 MS/s: the FIR is fitted within
  *    0.3 dB (unit test); the measured edges carry +-0.3 dB noise; estimator noise on noise-only input.
@@ -51,14 +56,20 @@ function rmsLsb(b: Uint8Array, branch: 0 | 1): number {
 }
 
 describe('RTL-SDR Blog V3 regression (synthetic input)', () => {
-  it('reproduces the 435 MHz floor against gain within 1 dB at every step', () => {
+  it('reproduces the 435 MHz floor against gain (0.1 dB from 28 dB up, 0.6 dB below) at every step', () => {
     const n = NFFT * 256;
     const zero = new Float64Array(2 * n);
     RTLSDR_V3_GAIN_STEPS_DB.forEach((g, i) => {
       const y = decodeCu8(receiver(g, 435e6).process(zero));
       const got = bandMeanDb(psd(y, NFFT, FS), FS, 450e3, 650e3);
       const want = RTLSDR_V3_FLOOR_435MHZ_DBFS_HZ[i] as number;
-      expect(Math.abs(got - want), `gain ${g}: ${got.toFixed(2)} dBFS/Hz vs ${want}`).toBeLessThan(1.0);
+      // Residual by construction (probe 2026-12-17): +0.07 to +0.15 dB up to 3.7 dB (8-bit quantiser adds to a floor
+      // under 1 LSB), -0.1 to -0.5 dB between 7.7 and 19.7 dB (suspected: the quantiser and the flat-floor term
+      // interact where the noise is 1 to 3 LSB; not isolated), and within 0.02 dB from 28.0 dB up, where the FIR
+      // noise-gain bookkeeping alone decides. Dropping that correction or the window-response term moves the high
+      // steps by 0.3 to 0.8 dB, so the high steps are held to 0.1 dB and the rest to 0.6 dB.
+      const tol = g >= 28 ? 0.1 : 0.6;
+      expect(Math.abs(got - want), `gain ${g}: ${got.toFixed(2)} dBFS/Hz vs ${want}`).toBeLessThan(tol);
     });
   });
 
@@ -74,13 +85,15 @@ describe('RTL-SDR Blog V3 regression (synthetic input)', () => {
     }
   });
 
-  // Scene for the clipping test, fitted at 29.7 dB (nominal full scale -70.3 dBm): the 89.7 MHz station at -5.4 dBFS,
-  // +250 kHz, 75 kHz deviation, plus other content as white Gaussian noise totalling -12.9 dBFS.
+  // Scene for the clipping test, fitted at 29.7 dB (nominal full scale -70.3 dBm): the 89.7 MHz station at -5.4 dBFS
+  // (stage 0 report), +250 kHz, 75 kHz deviation, plus other content as ASSUMED-white Gaussian noise of -12.7 dBFS:
+  // the total power of the 29.7 dB capture, -4.66 dBFS, re-derived from the recording on 2026-12-17 (the report does not
+  // hold it), minus the station. Earlier value -12.9 dBFS; the change moves no model number by more than 0.03.
   const fs297 = fullScaleDbm(RTLSDR_BLOG_V3, 29.7, 89.45e6).dbm;
   function fmScene(n: number): Float64Array {
     const amp = Math.sqrt(10 ** ((fs297 - 5.4) / 10)); // amplitude in units of 0 dBm full scale
     const x = fmCarrier(n, FS, 250e3, amp, 75e3);
-    const sigma = Math.sqrt(10 ** ((fs297 - 12.9) / 10) / 2);
+    const sigma = Math.sqrt(10 ** ((fs297 - 12.7) / 10) / 2);
     const g = makeGauss(2024);
     for (let i = 0; i < x.length; i++) x[i] = (x[i] as number) + sigma * g();
     return x;
@@ -105,13 +118,29 @@ describe('RTL-SDR Blog V3 regression (synthetic input)', () => {
     expect(top, table).toBeLessThan(0.45);
   });
 
-  it('reproduces the median envelope of the station scene at 29.7 dB (measured 0.566) within 10 %', () => {
-    const n = 240_000;
-    const y = decodeCu8(receiver(29.7, 89.45e6).process(fmScene(n)));
+  function medianEnvelope(gainDb: number, n: number): number {
+    const y = decodeCu8(receiver(gainDb, 89.45e6).process(fmScene(n)));
     const env = new Float64Array(n);
     for (let j = 0; j < n; j++) env[j] = Math.hypot(y[2 * j] as number, y[2 * j + 1] as number);
     env.sort();
-    expect(Math.abs((env[n >> 1] as number) / 0.566 - 1)).toBeLessThan(0.1);
+    return env[n >> 1] as number;
+  }
+
+  it('scene-fit check: the median envelope at 29.7 dB is within 10 % of 0.568 (station level plus total power; model 0.542)', () => {
+    // 0.568 is the median of the 29.7 dB capture, re-derived 2026-12-17 (not in the stage 0 report). The device's own
+    // clip plays no part below the onset, so this checks the scene (station level, white content), not the device.
+    expect(Math.abs(medianEnvelope(29.7, 240_000) / 0.568 - 1)).toBeLessThan(0.1);
+  });
+
+  it('pins the clip fit: median envelope at 32.8, 36.4 and 49.6 dB within 4 % of the re-derived medians (a check of a fit)', () => {
+    for (const [g, want] of [
+      [32.8, 0.76],
+      [36.4, 0.967],
+      [49.6, 1.042],
+    ] as const) {
+      const got = medianEnvelope(g, 240_000);
+      expect(Math.abs(got / want - 1), `gain ${g}: model ${got.toFixed(3)} vs ${want}`).toBeLessThan(0.04);
+    }
   });
 
   it('reproduces the passband edges at three sample rates within 1 dB', () => {

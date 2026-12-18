@@ -83,6 +83,12 @@ export interface ReceiverProfile {
    * reference. Includes the ADC-input noise. `null` entries are not measured and are filled as the profile states.
    */
   receiverFloorDbfsHz: readonly number[];
+  /**
+   * Passband response (dB, negative = below the reference) at the window in which `receiverFloorDbfsHz` was measured.
+   * The floor table is the level in that window; the model's front-end noise is set at the passband reference, so the
+   * excess is raised by this much (the window sits below the reference).
+   */
+  floorWindowResponseDb: number;
   /** Output floor with no gain-dependent noise (the flat low-gain floor), dBFS/Hz. */
   adcFloorDbfsHz: number;
   /** Noise at the ADC input that does not depend on gain, rms per branch in LSB (before 8-bit quantisation). */
@@ -102,6 +108,11 @@ export interface ReceiverProfile {
   clock: ClockModel;
   /** Direct-sampling path: full-scale input power, dBm (no gain control on this path). */
   directFullScaleDbm: number;
+  /**
+   * True while the profile rests on uncalibrated data (no signal generator, antenna connected, one unit): every
+   * level-dependent number is provisional until a calibration replaces it.
+   */
+  provisional: boolean;
   /** Source label for each parameter group, for display next to numbers. */
   sources: Readonly<Record<string, ParameterSource>>;
 }

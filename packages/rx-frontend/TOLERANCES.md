@@ -21,9 +21,10 @@ Measurements: one RTL-SDR Blog V3, 2026-12-17, antenna connected, uncalibrated.
 | FIR against measured roll-off, 25 to 90 % Nyquist | 0.3 dB | the measurement carries +-0.3 dB; 63 taps fit well inside it |
 | Spur level | 1e-6 dB | coherent single-frequency correlation, noise-free |
 | Image level | 1e-6 dB | coherent correlation, noise-free |
-| Floor per step, 435 MHz | 1.0 dB | passband ripple in the measured window, quantiser, extrapolated low steps; model built from the same table |
+| Floor per step, 435 MHz | 0.1 dB from 28 dB up, 0.6 dB below | model built from the same table (a bookkeeping check, not independent); window response -0.265 dB applied; residual is the 8-bit quantiser (+0.15) and -0.5 dB at 8.7 to 19.7 dB (suspected quantiser interplay, not isolated) |
 | rms per branch at 0.9 and 49.6 dB | 10 % | 49.6 dB capture includes unseparated antenna content |
 | Clipping onset (byte rails > 0.1 %) | 32.8 dB +- one step | clip fitted on one station, nominal step sizes; measured steps differ by 0.7 to 3.8 dB |
-| Byte rail fraction at 49.6 dB | 10 % to 45 % (measured 27.8, model 26.9) | depends on the unknown spectrum of the other content |
-| Median envelope at 29.7 dB | 10 % (measured 0.566, model 0.541) | scene fitted to station and total power only |
+| Byte rail fraction at 49.6 dB | 10 % to 45 % (measured 27.8, model 26.7) | depends on the unknown spectrum of the other content |
+| Median envelope at 29.7 dB (scene-fit check) | 10 % (re-derived from the recording 0.568, model 0.542) | scene fitted to station and total power only; not in the stage 0 report |
+| Median envelope at 32.8, 36.4, 49.6 dB (clip fit) | 4 % (re-derived 0.760, 0.967, 1.042; model 0.772, 0.983, 1.059) | pins the fit of c = 0.9 to one station; not in the stage 0 report, re-derived 2026-12-17 |
 | Passband edges at 50, 75, 90 % Nyquist | 1.0 dB | FIR fit 0.3 dB, measurement noise 0.3 dB, estimator on noise input |

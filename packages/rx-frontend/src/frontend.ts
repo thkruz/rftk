@@ -65,6 +65,9 @@ export class RtlSdrFrontend {
   private calibration_: GainCalibration | undefined;
   private readonly clock_: ClockError;
   private rotator_: ClockRotator;
+  private foldedRotator_: ClockRotator | null = null;
+  private foldedNext_ = 0;
+  private foldedBuf_: Float64Array = new Float64Array(0);
   private readonly fir_: StreamingFir | null;
   private readonly firNoiseGain_: number;
   private readonly noiseKey_: NoiseKey;
@@ -126,8 +129,8 @@ export class RtlSdrFrontend {
   }
 
   /** Antenna-port dBm that reaches 0 dBFS now, and whether it is nominal, calibrated or (direct mode) assumed. */
-  fullScale(): { dbm: number; source: 'nominal' | 'calibrated' | 'assumed' } {
-    if (this.mode === 'direct-q') return { dbm: this.profile.directFullScaleDbm, source: 'assumed' };
+  fullScale(): { dbm: number; source: 'nominal' | 'calibrated' | 'assumed'; anchor: 'assumed' | 'calibrated'; heldFromGainDb?: number } {
+    if (this.mode === 'direct-q') return { dbm: this.profile.directFullScaleDbm, source: 'assumed', anchor: 'assumed' };
     return fullScaleDbm(this.profile, this.gainDb, this.centreHz_, this.calibration_);
   }
 
@@ -143,10 +146,14 @@ export class RtlSdrFrontend {
     return this.gainDb;
   }
 
-  /** Retunes from the next block (the clock shift restarts its phase, as a real retune does). */
+  /**
+   * Retunes from the next block. The clock shift takes its phase from the absolute clock integral times the new
+   * centre, so the phase jumps by a deterministic function of sample index and centre (not reset to zero).
+   */
   setCentreHz(centreHz: number): void {
     this.centreHz_ = this.checkCentre_(centreHz);
     this.rotator_ = new ClockRotator(this.clock_, this.centreHz_, this.sampleRateHz);
+    this.foldedRotator_ = null;
     this.update_();
   }
 
@@ -225,13 +232,31 @@ export class RtlSdrFrontend {
     const b = this.buf_;
     const n0 = this.n_;
     for (let i = 0; i < 2 * n; i++) b[i] = input[i] as number;
+    if (this.stages.frequencyError) this.rotator_.apply(b, n0, n);
     if (folded !== undefined) {
+      let fb: Float64Array = folded as Float64Array;
+      if (this.stages.frequencyError) {
+        // Clock error on the folded component, from first principles. The sample clock runs at fs_true = adcClock/(1+e)
+        // (apparent error e, signals appear e * F too high, so a direct tone at F = fc + o appears at fc + o + e*F, a
+        // shift of +e*fc about the centre). A real component at RF frequency F near adcClock - fc reaches the span as the
+        // alias fs_true - F, which the nominal clock reads as adcClock - F * (1 + e): the alias moves by -e * F, with
+        // F = adcClock - fc, i.e. -e * (adcClock - fc). Equivalently: the folded scene (centred at adcClock - fc, in its
+        // own frame) is shifted by +e * (adcClock - fc) like any scene, and the conjugation that folds it into the span
+        // reverses that. Example: fc = 7.2 MHz, e = 0.41 ppm: direct tone +2.95 Hz, folded tone -8.86 Hz.
+        if (this.foldedRotator_ === null || this.foldedNext_ !== n0) {
+          this.foldedRotator_ = new ClockRotator(this.clock_, this.profile.adcClockHz - this.centreHz_, this.sampleRateHz);
+        }
+        if (this.foldedBuf_.length < 2 * n) this.foldedBuf_ = new Float64Array(2 * n);
+        for (let i = 0; i < 2 * n; i++) this.foldedBuf_[i] = folded[i] as number;
+        this.foldedRotator_.apply(this.foldedBuf_, n0, n);
+        this.foldedNext_ = n0 + n;
+        fb = this.foldedBuf_;
+      }
       for (let j = 0; j < n; j++) {
-        b[2 * j] = (b[2 * j] as number) + (folded[2 * j] as number);
-        b[2 * j + 1] = (b[2 * j + 1] as number) - (folded[2 * j + 1] as number);
+        b[2 * j] = (b[2 * j] as number) + (fb[2 * j] as number);
+        b[2 * j + 1] = (b[2 * j + 1] as number) - (fb[2 * j + 1] as number);
       }
     }
-    if (this.stages.frequencyError) this.rotator_.apply(b, n0, n);
     const s = this.scale_;
     const sp = this.spur_;
     const feS = this.feSigma_;

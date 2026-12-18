@@ -32,18 +32,41 @@ export function snapGainDb(profile: ReceiverProfile, requestedDb: number): numbe
 export interface FullScale {
   /** dBm at the antenna port that lands at 0 dBFS (complex tone, |y| = 1). */
   dbm: number;
-  /** 'nominal': profile anchor minus nominal step; 'calibrated': from calibration points (see its `kind`). */
+  /**
+   * 'nominal': profile anchor minus nominal step; 'calibrated': from calibration points (see its `kind`), including
+   * steps with no point of their own, which are held relative to the nearest calibrated step (see `heldFromGainDb`).
+   */
   source: 'nominal' | 'calibrated';
+  /**
+   * What the absolute level rests on: 'assumed' for the profile's anchor (nominal values and relative calibrations,
+   * which only fix differences between steps), 'calibrated' for an absolute calibration.
+   */
+  anchor: 'assumed' | 'calibrated';
+  /** Set when the step has no calibration point: the calibrated step it is held to, plus the nominal step difference. */
+  heldFromGainDb?: number;
 }
 
-/** Full scale at a gain step and tuned frequency. */
+/**
+ * Full scale at a gain step and tuned frequency. A step with no calibration point takes the nearest calibrated step
+ * (ties go to the lower step) plus the nominal difference between the two steps, so the curve stays monotonic and a
+ * calibration never shifts uncalibrated steps against calibrated ones.
+ */
 export function fullScaleDbm(profile: ReceiverProfile, gainDb: number, centreHz: number, calibration?: GainCalibration): FullScale {
   const g = snapGainDb(profile, gainDb);
+  const nominal = (x: number) => profile.nominalFullScaleDbmAtZeroGain - x;
   if (calibration) {
-    const pts = calibration.points.filter((p) => snapGainDb(profile, p.gainDb) === g).sort((a, b) => a.centreHz - b.centreHz);
-    if (pts.length > 0) return { dbm: interpolateHold(pts, centreHz), source: 'calibrated' };
+    const calibrated = [...new Set(calibration.points.map((p) => snapGainDb(profile, p.gainDb)))].sort((x, y) => x - y);
+    const anchor = calibration.kind === 'absolute' ? 'calibrated' : 'assumed';
+    if (calibrated.length > 0) {
+      let ref = calibrated[0] as number;
+      for (const c of calibrated) if (Math.abs(c - g) < Math.abs(ref - g)) ref = c;
+      const pts = calibration.points.filter((p) => snapGainDb(profile, p.gainDb) === ref).sort((x, y) => x.centreHz - y.centreHz);
+      const dbm = interpolateHold(pts, centreHz);
+      if (ref === g) return { dbm, source: 'calibrated', anchor };
+      return { dbm: dbm + (nominal(g) - nominal(ref)), source: 'calibrated', anchor, heldFromGainDb: ref };
+    }
   }
-  return { dbm: profile.nominalFullScaleDbmAtZeroGain - g, source: 'nominal' };
+  return { dbm: nominal(g), source: 'nominal', anchor: 'assumed' };
 }
 
 function interpolateHold(pts: ReadonlyArray<{ centreHz: number; fullScaleDbm: number }>, f: number): number {
@@ -90,7 +113,9 @@ export function dbfsToDbm(
 export const FLOOR_RESOLUTION_DB = 1.0;
 
 /**
- * Gain-dependent part of the output floor at a step, dBFS/Hz: the measured floor minus the flat floor, in power.
+ * Gain-dependent part of the output floor at a step, dBFS/Hz, at the passband reference: the measured floor minus the
+ * flat floor, in power, raised by `-profile.floorWindowResponseDb` because the table was measured in a window where the
+ * passband sits below its reference (without that, the model's floor in the measured window is that much low).
  * Steps where the measured floor is less than `FLOOR_RESOLUTION_DB` above the flat floor carry no resolvable excess;
  * for those the excess is extrapolated from the lowest resolvable step with the nominal step difference (ASSUMED).
  */
@@ -98,7 +123,7 @@ export function frontEndFloorDbfsHz(profile: ReceiverProfile, stepIndex: number)
   const floors = profile.receiverFloorDbfsHz;
   const steps = profile.gainStepsDb;
   const flat = profile.adcFloorDbfsHz;
-  const excess = (i: number) => linToDb(dbToLin(floors[i] as number) - dbToLin(flat));
+  const excess = (i: number) => linToDb(dbToLin(floors[i] as number) - dbToLin(flat)) - profile.floorWindowResponseDb;
   if ((floors[stepIndex] as number) - flat >= FLOOR_RESOLUTION_DB) return excess(stepIndex);
   let r = stepIndex;
   while (r < floors.length && (floors[r] as number) - flat < FLOOR_RESOLUTION_DB) r++;
