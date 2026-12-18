@@ -1,46 +1,24 @@
-// Safety guard, command formatting and runner sequencing of the round 2 tinySA runner, against a fake serial port (no device touched).
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+// Safety check and plan of round 2 (offline). Nothing here opens a device; the live controller was retired.
 import { describe, expect, it } from 'vitest';
-import { buildPlan, DEFAULT_PLAN, formatPlan, runPlan } from '../validation/hw/round2.js';
-import { checkSafety, cmd, PROMPT, SafetyError, type SerialLink, type Setting, TinySa } from '../validation/hw/tinysa.js';
+import { buildPlan, DEFAULT_PLAN, FS, formatPlan, pointMeta, printPlan, RETIRED_FLAGS } from '../validation/hw/round2.js';
+import { checkSafety, inputLevelDbm, LIMITS, SafetyError, type Setting } from '../validation/hw/tinysa.js';
 
-function fakePort(): SerialLink & { sent: string[] } {
-  const sent: string[] = [];
-  let last = '';
-  return {
-    sent,
-    send: async (l) => {
-      sent.push(l);
-      last = l;
-    },
-    readUntil: async () => `${last}\r\n${last === 'version' ? 'tinySA v1\r\n' : ''}${PROMPT}`,
-    close: async () => undefined,
-  };
-}
 const ok: Setting = { freqHz: 100_000_000, levelDbm: -7, attenuationDb: 60, tunerGainDb: 49.6 };
+const KEYS = ['freqHz', 'levelDbm', 'attenuationDb', 'tunerGainDb'] as const;
+const refuses = (s: unknown) => expect(() => checkSafety(s as Setting)).toThrow(SafetyError);
+const accepts = (s: Setting) => expect(() => checkSafety(s)).not.toThrow();
 
-describe('tinySA safety guard', () => {
+describe('tinySA safety check: declared plan', () => {
   it('accepts every tinySA level through 60 dB of attenuation', () => {
-    for (const level of [-76, -40, -7]) expect(() => checkSafety({ ...ok, levelDbm: level })).not.toThrow();
+    for (const level of [-76, -40, -7]) accepts({ ...ok, levelDbm: level });
   });
   it('limits a single 30 dB attenuator to -10 dBm and 20 dB gain', () => {
     const one = { ...ok, attenuationDb: 30, levelDbm: -10, tunerGainDb: 20 };
-    expect(() => checkSafety(one)).not.toThrow();
-    expect(() => checkSafety({ ...one, levelDbm: -9 })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...one, tunerGainDb: 20.7 })).toThrow(SafetyError);
+    accepts(one);
+    refuses({ ...one, levelDbm: -9 });
+    refuses({ ...one, tunerGainDb: 20.7 });
   });
-  it('refuses attenuation below 30 dB, missing attenuation, out-of-range frequency, level and gain', () => {
-    expect(() => checkSafety({ ...ok, attenuationDb: 20 })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, attenuationDb: Number.NaN })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, attenuationDb: undefined as unknown as number })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, freqHz: 400_000_000 })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, levelDbm: 0 })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, levelDbm: -90 })).toThrow(SafetyError);
-    expect(() => checkSafety({ ...ok, tunerGainDb: 60 })).toThrow(SafetyError);
-  });
-  it('never lets the level at the RTL input exceed -40 dBm', () => {
+  it('never lets the declared level at the RTL input exceed -40 dBm', () => {
     for (const att of [30, 35, 45, 60, 70])
       for (const level of [-76, -30, -10, -7]) {
         try {
@@ -51,62 +29,137 @@ describe('tinySA safety guard', () => {
         }
       }
   });
+  it('computes the input level from the declared attenuation', () => {
+    expect(inputLevelDbm({ levelDbm: -15, attenuationDb: 60 })).toBe(-75);
+  });
+
+  describe.each(KEYS)('required property %s', (k) => {
+    it('is refused when absent (key deleted)', () => {
+      const s: Record<string, unknown> = { ...ok };
+      delete s[k];
+      refuses(s);
+    });
+    for (const [name, v] of [
+      ['undefined', undefined],
+      ['null', null],
+      ['NaN', Number.NaN],
+      ['Infinity', Number.POSITIVE_INFINITY],
+      ['-Infinity', Number.NEGATIVE_INFINITY],
+      ['a numeric string', '60'],
+      ['a boolean', true],
+      ['an object', {}],
+      ['an array', [60]],
+      ['a bigint', 60n],
+    ] as const)
+      it(`is refused when ${name}`, () => refuses({ ...ok, [k]: v }));
+  });
+  it('is refused when the setting itself is not an object', () => {
+    for (const v of [undefined, null, 5, 'x', []]) refuses(v);
+  });
+  it('is refused when the key exists only on the prototype', () => {
+    refuses(Object.create(ok));
+  });
 });
 
-describe('tinySA commands and runner', () => {
-  it('formats the documented commands', () => {
-    expect([cmd.modeLowOutput(), cmd.freq(145_000_000), cmd.level(-15), cmd.output(true), cmd.output(false), cmd.version()]).toEqual([
-      'mode low output',
-      'freq 145000000',
-      'level -15',
-      'output on',
-      'output off',
-      'version',
-    ]);
-    expect(() => cmd.freq(1.5)).toThrow(SafetyError);
+describe('tinySA safety check: limit boundaries (at the limit, one step inside, one step outside)', () => {
+  it('frequency', () => {
+    accepts({ ...ok, freqHz: LIMITS.minFreqHz });
+    accepts({ ...ok, freqHz: LIMITS.minFreqHz + 1 });
+    refuses({ ...ok, freqHz: LIMITS.minFreqHz - 1 });
+    accepts({ ...ok, freqHz: LIMITS.maxFreqHz });
+    accepts({ ...ok, freqHz: LIMITS.maxFreqHz - 1 });
+    refuses({ ...ok, freqHz: LIMITS.maxFreqHz + 1 });
+    refuses({ ...ok, freqHz: 100_000_000.5 });
   });
-  it('sends nothing when the guard refuses', async () => {
-    const port = fakePort();
-    await expect(new TinySa(port).apply({ ...ok, attenuationDb: 10 })).rejects.toThrow(SafetyError);
-    expect(port.sent).toEqual([]);
+  it('level', () => {
+    accepts({ ...ok, levelDbm: LIMITS.maxLevelDbm });
+    accepts({ ...ok, levelDbm: LIMITS.maxLevelDbm - 0.1 });
+    refuses({ ...ok, levelDbm: LIMITS.maxLevelDbm + 0.1 });
+    accepts({ ...ok, levelDbm: LIMITS.minLevelDbm });
+    accepts({ ...ok, levelDbm: LIMITS.minLevelDbm + 0.1 });
+    refuses({ ...ok, levelDbm: LIMITS.minLevelDbm - 0.1 });
   });
-  it('sets output off before the frequency and on last', async () => {
-    const port = fakePort();
-    await new TinySa(port).apply({ ...ok, levelDbm: -20 });
-    expect(port.sent).toEqual(['mode low output', 'output off', 'freq 100000000', 'level -20', 'output on']);
+  it('tuner gain', () => {
+    accepts({ ...ok, tunerGainDb: 0 });
+    accepts({ ...ok, tunerGainDb: 0.1 });
+    refuses({ ...ok, tunerGainDb: -0.1 });
+    accepts({ ...ok, tunerGainDb: LIMITS.maxTunerGainDb });
+    accepts({ ...ok, tunerGainDb: LIMITS.maxTunerGainDb - 0.1 });
+    refuses({ ...ok, tunerGainDb: LIMITS.maxTunerGainDb + 0.1 });
   });
-  it('the default plan is safe at 60 dB and refused at 30 dB, and the dry-run text lists every point', () => {
+  it('attenuation floor and the single-attenuator band', () => {
+    const base = { ...ok, levelDbm: -10, tunerGainDb: 20 };
+    accepts({ ...base, attenuationDb: LIMITS.minAttenuationDb });
+    accepts({ ...base, attenuationDb: LIMITS.minAttenuationDb + 0.1 });
+    refuses({ ...base, attenuationDb: LIMITS.minAttenuationDb - 0.1 });
+    // just below full attenuation the single-attenuator limits still apply; at 60 they do not
+    refuses({ ...ok, attenuationDb: LIMITS.fullAttenuationDb - 0.1 });
+    accepts({ ...ok, attenuationDb: LIMITS.fullAttenuationDb });
+    accepts({ ...ok, attenuationDb: LIMITS.fullAttenuationDb + 0.1 });
+  });
+  it('single-attenuator level and gain limits', () => {
+    const one = { ...ok, attenuationDb: 45, levelDbm: LIMITS.singleAttenuatorMaxLevelDbm, tunerGainDb: LIMITS.singleAttenuatorMaxGainDb };
+    accepts(one);
+    accepts({ ...one, levelDbm: one.levelDbm - 0.1, tunerGainDb: one.tunerGainDb - 0.1 });
+    refuses({ ...one, levelDbm: one.levelDbm + 0.1 });
+    refuses({ ...one, tunerGainDb: one.tunerGainDb + 0.1 });
+  });
+  it('declared level at the RTL input: -40 dBm accepted, above refused', () => {
+    // 60 dB cannot reach the ceiling with a -7 dBm maximum; use 30 dB with the single-attenuator band to compare against -40.
+    expect(inputLevelDbm({ levelDbm: -10, attenuationDb: 30 })).toBe(-40);
+    accepts({ ...ok, attenuationDb: 30, levelDbm: -10, tunerGainDb: 20 });
+    refuses({ ...ok, attenuationDb: 30, levelDbm: -9.9, tunerGainDb: 20 });
+  });
+});
+
+describe('round 2 plan (offline)', () => {
+  it('the default plan is safe at 60 dB and refused at 30 dB, and the dry-run text lists every point with a verdict', () => {
     const plan = buildPlan(DEFAULT_PLAN);
-    expect(formatPlan(plan, 60).split('\n').length).toBe(plan.length + 1);
+    const text = formatPlan(plan, 60);
+    expect(text.split('\n').length).toBe(plan.length + 1);
+    expect(text).toContain('safety: pass');
     expect(() => formatPlan(plan, 30)).toThrow(SafetyError);
+    expect(() => formatPlan(plan, Number.NaN)).toThrow(SafetyError);
   });
-  it('writes metadata, and turns the output off after success, after a failed capture and after an abort', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'rftk-r2-'));
-    try {
-      const plan = buildPlan(DEFAULT_PLAN).filter((p) => p.id === 'tone-f100-g20p7-l000');
-      const base = { plan, attenuationDb: 60, outDir: dir, settleMs: 0, sleep: async () => undefined };
-      const a = fakePort();
-      await runPlan({ ...base, tinysa: new TinySa(a), capture: async () => undefined });
-      expect(a.sent.at(-1)).toBe('output off');
-      const meta = JSON.parse(readFileSync(`${dir}/tone-f100-g20p7-l000.sigmf-meta`, 'utf8')).global;
-      expect(meta['rftk:kind']).toBe('tone');
-      expect(meta['rftk:attenuation_db']).toBe(60);
-      expect(meta['rftk:generator_level_dbm']).toBe(-15);
-      expect(meta['rftk:tuner_gain_db']).toBe(20.7);
-      const b = fakePort();
-      await expect(
-        runPlan({ ...base, tinysa: new TinySa(b), capture: async () => Promise.reject(new Error('rtl_sdr failed')) }),
-      ).rejects.toThrow('rtl_sdr failed');
-      expect(b.sent.at(-1)).toBe('output off');
-      const c = fakePort();
-      const ac = new AbortController();
-      await runPlan({ ...base, tinysa: new TinySa(c), capture: async () => ac.abort(), signal: ac.signal });
-      expect(c.sent.at(-1)).toBe('output off');
-      await expect(
-        runPlan({ ...base, attenuationDb: undefined as unknown as number, tinysa: new TinySa(fakePort()), capture: async () => undefined }),
-      ).rejects.toThrow(SafetyError);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
+  it('pointMeta records the declared plan and marks a noise point without tone fields', () => {
+    const plan = buildPlan(DEFAULT_PLAN);
+    const tone = plan.find((p) => p.id === 'tone-f100-g20p7-l000');
+    if (!tone) throw new Error('plan point missing');
+    const g = (pointMeta(tone, 60, '2026-01-01T00:00:00.000Z').global ?? {}) as Record<string, unknown>;
+    expect(g['rftk:kind']).toBe('tone');
+    expect(g['rftk:attenuation_db']).toBe(60);
+    expect(g['rftk:generator_level_dbm']).toBe(-15);
+    expect(g['rftk:tuner_gain_db']).toBe(20.7);
+    expect(g['core:sample_rate']).toBe(FS);
+    const noise = plan.find((p) => p.kind === 'noise');
+    if (!noise) throw new Error('noise point missing');
+    const n = (pointMeta(noise, 60).global ?? {}) as Record<string, unknown>;
+    expect(n['rftk:kind']).toBe('noise');
+    for (const k of ['rftk:tone_hz', 'rftk:generator_level_dbm', 'rftk:attenuation_db']) expect(k in n).toBe(false);
+  });
+});
+
+describe('hw:round2 plan printer', () => {
+  it('prints the plan for a declared attenuation and exits 0', () => {
+    const r = printPlan(['--', '--attenuation-db', '60', '--only', 'f100-g20p7-l000']);
+    expect(r.code).toBe(0);
+    expect(r.stdout[0]).toContain('1 points');
+  });
+  it('accepts --dry-run as a no-op', () => {
+    expect(printPlan(['--attenuation-db', '60', '--dry-run']).code).toBe(0);
+  });
+  it('refuses without a usable attenuation, and for an unsafe one', () => {
+    expect(printPlan([]).code).toBe(2);
+    expect(printPlan(['--attenuation-db', 'abc']).code).toBe(2);
+    expect(printPlan(['--attenuation-db', '']).code).toBe(2);
+    expect(printPlan(['--attenuation-db', '30']).code).toBe(1);
+  });
+  it('refuses every retired live option', () => {
+    for (const f of RETIRED_FLAGS) {
+      const r = printPlan(['--attenuation-db', '60', f, 'x']);
+      expect(r.code).toBe(2);
+      expect(r.stderr[0]).toContain(f);
     }
+    expect([...RETIRED_FLAGS]).toEqual(['--port', '--rtl-sdr', '--out', '--settle-ms']);
   });
 });

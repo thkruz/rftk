@@ -1,5 +1,7 @@
 # Round 2: CW tone through attenuators (tinySA to RTL-SDR)
 
+> **Status: the TypeScript runner is historical and was never run against hardware.** The live controller, serial port code and capture runner were removed from this repository; `pnpm hw:round2` now only prints the plan and the safety verdict per point. Sections 3 (items 5 and 6), 8 and 9 describe the retired runner and are kept as a record. The tone analysis (`hw:tone`), the plan and the limits remain. See section 12 for what was observed on a real unit and what any future generator path must do.
+
 Plan, safety limits and acceptance criteria for the second hardware round. Definitions and tolerance derivations: `TOLERANCES.md` section 9. Round 1 (terminated input and broadcast FM): `README.md`, `CAPTURE.md`.
 
 ## 1. Setup
@@ -28,13 +30,13 @@ Cannot validate:
 * Absolute frequency or the dongle's ppm in an absolute sense: the tinySA clock is not a frequency standard. The ppm reported is the dongle against the tinySA.
 * Noise figure, phase noise, intermodulation (one tone only), FM deviation.
 
-## 3. Safety limits (enforced in `tinysa.ts`, refused before any command is sent)
+## 3. Safety limits (checked in `tinysa.ts` on a declared plan; the check is not evidence of wiring)
 
 1. The level at the RTL-SDR input must never exceed -40 dBm: generator level minus attenuation in line at most -40 dBm. With 60 dB in line that allows a generator level of +20 dBm, which the tinySA cannot reach (maximum about -7 dBm on LOW), so every tinySA level is safe with both attenuators fitted.
 2. Settings that assume only one 30 dB attenuator keep the generator at or below -10 dBm and the tuner gain at or below 20 dB.
-3. The attenuation in line is a required argument (`--attenuation-db`). The runner refuses to start without it, and refuses a value under 30 dB.
+3. The attenuation in line is a required argument (`--attenuation-db`). The plan printer refuses to run without it, and refuses a value under 30 dB. The value is a claim by the operator; nothing measures the path.
 4. Frequency 0.1 to 350 MHz (whole Hz), level -76 to -7 dBm, tuner gain 0 to 49.6 dB; anything else is refused.
-5. The runner checks every point of the plan before it opens the port. The output is turned off after the last point, after any error (try/finally) and on SIGINT or SIGTERM. The sequence per point is `mode low output`, `output off`, `freq`, `level`, `output on`.
+5. (Historical, retired runner.) The runner checked every point of the plan before it opens the port. The output is turned off after the last point, after any error (try/finally) and on SIGINT or SIGTERM. The sequence per point is `mode low output`, `output off`, `freq`, `level`, `output on`.
 6. Check the actual attenuators: if either is missing or replaced, pass the true total to `--attenuation-db`. With 30 dB the default plan is refused (gain 36.4 dB, level above -10 dBm); use a reduced plan.
 
 ### Where the R820T saturates, and the ladder levels
@@ -106,7 +108,7 @@ Goal: the actual total attenuation of the two attenuators and cables, so that `-
 
 If the unit cannot do step 1 (no usable HIGH input), use the nominal 60 dB and say so.
 
-## 8. tinySA serial commands (source)
+## 8. tinySA serial commands (source; historical, no code sends these any more)
 
 From the tinySA wiki, page "USB interface", https://tinysa.org/wiki/pmwiki.php?n=Main.USBInterface (read 2026-12-16):
 
@@ -123,14 +125,13 @@ The page does not document the line terminator, echo or prompt. The runner assum
 ## 9. Commands
 
 ```
-pnpm hw:round2 -- --attenuation-db 60 --dry-run                      # print the plan and the level at the RTL input, no device touched
-pnpm hw:round2 -- --attenuation-db 60 --port <device> --rtl-sdr <path to rtl_sdr> --out <dir>
+pnpm hw:round2 -- --attenuation-db 60                                # print the plan and the safety verdict per point, no device touched
 pnpm hw:tone -- --meta <dir>/tone-f100-g20p7-l000.sigmf-meta --meta ... --out <dir>/report
 pnpm hw:validate -- --meta <dir>/noise-g20p7.sigmf-meta --meta <dir>/noise-g36p4.sigmf-meta --out <dir>/report-noise
 pnpm hw:tone-selftest                                                 # synthetic tone self-test (RFTK_PY required)
 ```
 
-`rtl_sdr` is taken from `--rtl-sdr` or the environment variable `RTL_SDR_BIN`.
+The old options `--port`, `--rtl-sdr`, `--out`, `--settle-ms` and the environment variable `RTL_SDR_BIN` were removed with the live runner; the first four are refused with a message. Recording and generator control are manual steps outside this repository.
 
 ## 10. Clock error cross-check against broadcast references (receive only)
 
@@ -161,3 +162,14 @@ Short repeated recordings on a fixed schedule show how the noise PSD, FM channel
 - Unattended run, 2026-12-16 night: 10-minute interval until 07:00. Windows Update driver exclusion is enabled by policy on the test machine, so the driver should not be replaced again (last run it was replaced by RTL2832UUSB and every capture failed with `usb_open error -12`); the driver check stays in as the guard. Command: `pnpm hw:drift-loop -- --rtl-sdr <path to rtl_sdr> --until 07:00 --interval 10 --out <dir>`.
 - Manual single cycle, if you want one: `rtl_sdr -f <FM centre> -s 2048000 -g 20.7 -n 4096000 fm.cu8` and the same at a quiet frequency, then `pnpm hw:drift -- analyse --fm fm.cu8 --quiet quiet.cu8 --fm-centre <Hz> --fm-channel <station Hz> --quiet-centre <Hz> --gain 20.7 --append records.jsonl`.
 - Summary: `pnpm hw:drift -- summary records.jsonl --out summary.md` gives mean, sd, range, linear trend per hour (with its standard error) and first-third against last-third means for every field, and the predicted one-recording sd for the noise PSD to compare with the observed sd.
+
+## 12. Generator behaviour observed on a real unit (historical)
+
+On firmware tinySA_v1.4-175 the `freq` command was accepted but did not retune the generator. The output stayed at the previous sweep centre until `sweep center`, `sweep span 0` and `resume` were sent, and output only ran while the sweep was resumed. The retired runner sent only `freq`, so on this firmware it would have recorded tones labelled with a frequency the generator was not producing (suspected from the code and this observation; the runner was never run against hardware).
+
+Rules for any future generator path:
+
+* Read the instrument's state back (mode, frequency, level, output) and compare it with the request. A prompt or an echoed command is not confirmation.
+* Do not treat the software's idea of the output state as the device's state; the unit may start with the output on and with settings left from an earlier session.
+* Select the generator mode only after the output is confirmed off, and gate on the reported firmware version.
+* The attenuation is declared by a person. `checkSafety` validates a declared plan only; it is not evidence of wiring.

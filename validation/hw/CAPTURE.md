@@ -169,3 +169,7 @@ node -e "const b=require('fs').readFileSync(process.argv[1]);let c=0;for(const v
 Metadata: as above, with `"core:datatype": "ci8"`, `"core:hw": "HackRF One (board revision, serial last 4 digits, firmware)"`
 and `"rftk:tuner_gain_db"` set to LNA plus VGA gain in dB (the harness uses it only to order the noise recordings by gain).
 Record the two gains separately as `"rftk:lna_gain_db"` and `"rftk:vga_gain_db"`.
+
+## Historical note: generator runner
+
+The TypeScript runner that was written to drive a generator and `rtl_sdr` through the round 2 plan (ROUND2.md) was never run against hardware and has been removed. Recordings in this document are made by hand with the receive commands shown above. `pnpm hw:round2` prints the plan only.
