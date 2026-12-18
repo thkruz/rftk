@@ -59,7 +59,7 @@ const cpuLoad = () => {
 function toolchain() {
   mkdirSync(outDir, { recursive: true });
   const lock = readFileSync(join(root, 'rust/Cargo.lock'), 'utf8');
-  const crate = (n) => new RegExp(`name = "${n}"\\nversion = "([^"]+)"`, 'u').exec(lock)?.[1] ?? 'not in lock';
+  const crate = (n) => /^version = "([^"]+)"/u.exec(lock.split(`name = "${n}"\n`)[1] ?? '')?.[1] ?? 'not in lock';
   const braveVer = sh('powershell', ['-NoProfile', '-Command', `(Get-Item '${BRAVE}').VersionInfo.ProductVersion`], { allowFail: true });
   const load = cpuLoad();
   const t = {
