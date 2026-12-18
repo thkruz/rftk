@@ -34,7 +34,6 @@ const g = globalThis as unknown as { __realSetInterval: typeof setInterval; __re
 g.__realSetInterval = globalThis.setInterval;
 g.__realClearInterval = globalThis.clearInterval;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-const outs = (u: FakeUsb): Ctl[] => u.ctl.filter((c) => c.dir === 'out');
 const reads41 = (u: FakeUsb): number => u.ctl.filter((c) => c.dir === 'in' && c.request === 41).length;
 type Priv = {
   out(r: number, v: number, i: number, d?: Uint8Array): Promise<void>;
@@ -83,21 +82,51 @@ describe('mode confirmation boundaries', () => {
     u.deviceVersionSubminor = 6;
     const s = mk(u);
     await s.start(sink());
-    expect(s.safety).toMatchObject({ modeOffOutcome: 'verified', receiveOutcome: 'verified', rxAntennaOption: 'unsupported' });
+    expect(s.safety).toMatchObject({ modeOffOutcome: 'verified', receiveOutcome: 'verified', antennaOption: 'unsupported' });
     expect(reads41(u)).toBeGreaterThanOrEqual(2);
+    expect(u.ctl.some((c) => c.request === 48)).toBe(false);
     await s.stop();
   });
 
-  it('an unknown USB API version is treated like a supporting one: an unreadable mode refuses the start', async () => {
+  it('USB API 1.08 is the first that gets the option-clear; 1.07 does not', async () => {
+    for (const [sub, sent] of [
+      [7, false],
+      [8, true],
+    ] as const) {
+      const u = new FakeUsb();
+      u.deviceVersionSubminor = sub;
+      await mk(u).start(sink());
+      expect(
+        u.ctl.some((c) => c.request === 48),
+        `1.0${sub}`,
+      ).toBe(sent);
+    }
+    const u = new FakeUsb();
+    u.deviceVersionMinor = 1; // 1.18 and later also get it
+    u.deviceVersionSubminor = 3;
+    await mk(u).start(sink());
+    expect(u.ctl.some((c) => c.request === 48)).toBe(true);
+  });
+
+  it('USB API 1.05 is refused and 1.06 is not: the boundary', async () => {
+    const a = new FakeUsb();
+    a.deviceVersionSubminor = 5;
+    await fails(mk(a).start(sink()));
+    expect(a.log.length).toBe(0);
+    const b = new FakeUsb();
+    b.deviceVersionSubminor = 6;
+    await mk(b).start(sink());
+    expect(b.log.length).toBeGreaterThan(0);
+  });
+
+  it('an unknown USB API version is refused before anything is sent', async () => {
     const u = new FakeUsb();
     u.deviceVersionMajor = undefined;
-    u.m0Stalls = true;
     const s = mk(u);
     const e = await fails(s.start(sink()));
-    expect(e.message).toMatch(/cannot read the radio's mode/u);
+    expect(e.message).toMatch(/USB API version/u);
     expect(s.safety.usbApiVersion).toBeNull();
-    expect(s.safety.modeOffOutcome).toBe('unverified');
-    expect(outs(u).some((c) => c.request === 6)).toBe(false);
+    expect(u.log.length).toBe(0);
   });
 
   it('transmit-start (mode 3) after RECEIVE is refused like transmit-run', async () => {
@@ -106,7 +135,7 @@ describe('mode confirmation boundaries', () => {
     const s = mk(u);
     const e = await fails(s.start(sink()));
     expect(e.message).toMatch(/transmit mode/u);
-    expect(s.safety).toMatchObject({ receiveOutcome: 'failed', modeObserved: 'transmit' });
+    expect(s.safety).toMatchObject({ receiveOutcome: 'failed' });
   });
 
   it('an already opened device is not opened again', async () => {
@@ -136,7 +165,7 @@ describe('cancellation and cleanup', () => {
       await stopped;
       const later = u.ctl.slice(mark).filter((c) => c.dir === 'out');
       expect(
-        later.every((c) => (c.request === 1 || c.request === 23) && c.value === 0),
+        later.every((c) => ((c.request === 1 || c.request === 23) && c.value === 0) || (c.request === 48 && c.value === 0x1b6)),
         `at ${at}: ${JSON.stringify(later.map((c) => [c.request, c.value]))}`,
       ).toBe(true);
     }
@@ -201,10 +230,11 @@ describe('cancellation and cleanup', () => {
 
   it('counters that the firmware cannot report are not polled', async () => {
     const u = new FakeUsb();
-    u.deviceVersionSubminor = 5;
-    u.m0Stalls = true;
+    let probeReads = 0;
+    u.onCtl = (c) => (c.request === 41 && ++probeReads >= 3 ? 'stall' : undefined); // the third read is the counters probe
     const s = mk(u, { counterPollMs: 5 });
     await s.start(sink());
+    expect(s.continuity.countersSupported).toBe(false);
     const n = reads41(u);
     await wait(40);
     expect(reads41(u)).toBe(n);
@@ -213,19 +243,14 @@ describe('cancellation and cleanup', () => {
 });
 
 describe('status, options and resources', () => {
-  it('USB API is unknown when any one of the three version fields is missing; then no bias option is sent', async () => {
+  it('USB API is unknown when any one of the three version fields is missing; then nothing is sent', async () => {
     for (const k of ['deviceVersionMajor', 'deviceVersionMinor', 'deviceVersionSubminor'] as const) {
       const u = new FakeUsb();
       u[k] = undefined;
       const s = mk(u);
       expect(s.safety.usbApiVersion, k).toBeNull();
-      await s.start(sink());
-      expect(s.safety.rxAntennaOption, k).toBe('unsupported');
-      expect(
-        u.ctl.some((c) => c.request === 48),
-        k,
-      ).toBe(false);
-      await s.stop();
+      await fails(s.start(sink()));
+      expect(u.log.length, k).toBe(0);
     }
   });
 
@@ -290,8 +315,8 @@ describe('status, options and resources', () => {
       expect(live.size).toBe(0);
 
       const c = new FakeUsb();
-      c.deviceVersionSubminor = 5;
-      c.m0Stalls = true;
+      let probeReads = 0;
+      c.onCtl = (x) => (x.request === 41 && ++probeReads >= 3 ? 'stall' : undefined);
       const sc = mk(c, { counterPollMs: 5 });
       await sc.start(sink());
       expect(live.size).toBe(0);

@@ -1,3 +1,4 @@
+import type { DspError, IqFrame } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
 import { HACKRF_USB_FILTERS, HackrfWebusbSource } from '../src/index.js';
 import { type Ctl, FakeUsb, full, mk, ramp, settle, sink, T, tick } from './hackrf-fake.js';
@@ -16,19 +17,19 @@ describe('HackrfWebusbSource', () => {
     expect(u.ctl.map((c) => [c.dir, c.request])).toEqual([
       ['in', 14],
       ['in', 15],
-      ['out', 1], // OFF first, before anything is reprogrammed
-      ['out', 23],
+      ['out', 48], // the option-clear: the only write allowed before OFF
+      ['out', 1], // OFF, before anything is reprogrammed
       ['in', 41],
+      ['out', 23], // antenna-off, after OFF was read back
       ['out', 6],
       ['out', 7],
       ['out', 16],
       ['out', 17],
       ['in', 19],
       ['in', 20],
-      ['out', 48],
       ['out', 1],
-      ['out', 23],
       ['in', 41],
+      ['out', 23],
     ]);
     expect(u.ctl.filter((c) => c.request === 1).map((c) => c.value)).toEqual([0, 1]);
     expect(u.ctl.filter((c) => c.request === 23).map((c) => c.value)).toEqual([0, 0]);
@@ -41,7 +42,7 @@ describe('HackrfWebusbSource', () => {
     expect(u.ctl.find((c) => c.request === 20)).toMatchObject({ value: 0, index: 16 });
     expect(by(1)).toMatchObject({ value: 0 }); // the first match is the OFF
     expect(s.info.hardware).toMatchObject({
-      board: 'HackRF One (r1-r4)',
+      board: 'HackRF One (before r9)',
       firmware: '2024.02.1',
       lnaGainDb: 16,
       vgaGainDb: 16,
@@ -50,8 +51,9 @@ describe('HackrfWebusbSource', () => {
     expect(s.info.provenance).toMatchObject({ kind: 'hackrf-webusb', meta: { firmware: '2024.02.1' } });
     expect(s.info.capabilities).toEqual({ live: true, seekable: false, retunable: true, finite: false, exactLossCounts: false });
     await s.stop();
-    expect(u.ctl.slice(-2).map((c) => [c.request, c.value])).toEqual([
+    expect(u.ctl.slice(-3).map((c) => [c.request, c.value])).toEqual([
       [1, 0],
+      [41, 0],
       [23, 0],
     ]);
     expect(u.calls.at(-1)).toBe('release0');
@@ -273,8 +275,8 @@ describe('HackrfWebusbSource', () => {
     const zero = { m0Count: 0, m4Count: 0, numShortfalls: 0, longestShortfall: 0, error: 0 };
     it('reports them unavailable on firmware that does not answer, never as zero', async () => {
       const u = new FakeUsb();
-      u.deviceVersionSubminor = 5; // USB API 1.05: no state request
-      u.m0Stalls = true;
+      let probeReads = 0;
+      u.onCtl = (c) => (c.request === 41 && ++probeReads >= 3 ? 'stall' : undefined); // the third read is the counters probe
       const s = mk(u, { counterPollMs: 10_000 });
       await s.start(sink());
       expect(s.continuity).toMatchObject({
@@ -335,6 +337,19 @@ describe('HackrfWebusbSource', () => {
       u.feed(full());
       await stopping;
       expect(s.continuity).toMatchObject({ deviceOverrunEvents: 0, deviceSentBytes: T, deviceSentMinusHostBytes: 0 });
+    });
+    it('counter reads that fail at stop are counted, and the sent-minus-received figure stays unknown', async () => {
+      const u = new FakeUsb();
+      u.m0 = { ...zero };
+      const s = mk(u, { counterPollMs: 10_000 });
+      await s.start(sink());
+      u.m0Stalls = true; // the final poll and the read after the drain both fail
+      const stopping = s.stop();
+      await tick();
+      u.feed(full());
+      await stopping;
+      expect(s.continuity.counterReadFailures).toBe(2);
+      expect(s.continuity.deviceSentMinusHostBytes).toBeNull();
     });
     it('sums byte counters across the 32-bit wrap', async () => {
       const u = new FakeUsb();

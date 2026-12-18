@@ -1,7 +1,7 @@
 /**
  * Receive-only guard for the HackRF source, on fake devices only. Every scenario ends in `audit`, which reads the whole
  * recorded log: no bulk OUT, no request outside an allow-list written here independently of the driver, and the first
- * write after the interface was claimed is mode OFF.
+ * write permitted before the first mode OFF after the interface was claimed is the antenna-power option-clear (request 48, value 0x1B6).
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -43,20 +43,28 @@ function audit(u: FakeUsb): void {
     expect([1, 6, 7, 16, 17, 23, 48]).toContain(c.request);
     if (c.request === 1) expect([0, 1]).toContain(c.value);
     if (c.request === 17 || c.request === 23) expect(c.value).toBe(0);
-    if (c.request === 48) expect(c.value).toBe(0x30);
+    if (c.request === 48) expect(c.value).toBe(0x1b6);
   }
   for (const c of u.ctl.filter((x) => x.dir === 'in')) {
     expect([14, 15, 19, 20, 41]).toContain(c.request);
     expect(c.request).not.toBe(21);
   }
-  // after the claim, the first control write is OFF; none before it
-  const claimAt = u.log.findIndex((e) => e.t === 'call' && e.name === 'claim0');
-  if (claimAt >= 0) {
-    const first = u.log.slice(claimAt).find((e) => e.t === 'ctl' && e.c.dir === 'out');
-    if (first && first.t === 'ctl') expect([first.c.request, first.c.value]).toEqual([1, 0]);
+  // after each claim: every write before the first OFF is the option-clear 0x1B6, nothing else
+  let claimAt = u.log.findIndex((e) => e.t === 'call' && e.name === 'claim0');
+  while (claimAt >= 0) {
+    const rest = u.log.slice(claimAt + 1);
+    const next = rest.findIndex((e) => e.t === 'call' && e.name === 'claim0');
+    const session = next < 0 ? rest : rest.slice(0, next);
+    const offAt = session.findIndex((e) => e.t === 'ctl' && e.c.dir === 'out' && e.c.request === 1 && e.c.value === 0);
+    const writesBeforeOff = (offAt < 0 ? session : session.slice(0, offAt)).filter((e) => e.t === 'ctl' && e.c.dir === 'out');
+    for (const e of writesBeforeOff)
+      if (e.t === 'ctl') expect([e.c.request, e.c.value, e.c.index, e.c.data.length], 'write before OFF').toEqual([48, 0x1b6, 0, 0]);
+    expect(writesBeforeOff.length).toBeLessThanOrEqual(2); // at most the attach attempt and the exit retry
+    claimAt = next < 0 ? -1 : claimAt + 1 + next;
   }
+  const claimFirst = u.log.findIndex((e) => e.t === 'call' && e.name === 'claim0');
   // never a write before the claim
-  const before = claimAt >= 0 ? u.log.slice(0, claimAt) : u.log;
+  const before = claimFirst >= 0 ? u.log.slice(0, claimFirst) : u.log;
   expect(before.some((e) => e.t === 'ctl' && e.c.dir === 'out')).toBe(false);
 }
 const reprogrammed = (u: FakeUsb) => outs(u).some((c) => [6, 7, 16, 17].includes(c.request) || (c.request === 1 && c.value === 1));
@@ -72,7 +80,7 @@ describe('assertHackrfReceiveOnlyWrite', () => {
     ['frequency', 16, 0, 0, goodFreq],
     ['amp off', 17, 0, 0, undefined],
     ['antenna off', 23, 0, 0, undefined],
-    ['rx bias option clear', 48, 0x30, 0, undefined],
+    ['bias option clear for all directions', 48, 0x1b6, 0, undefined],
   ];
   for (const [name, r, v, i, d] of good)
     it(`accepts ${name}`, () => {
@@ -83,7 +91,9 @@ describe('assertHackrfReceiveOnlyWrite', () => {
     const allowed = new Set([1, 6, 7, 16, 17, 23, 48]);
     for (let r = 0; r <= 255; r++) {
       if (allowed.has(r)) continue;
-      for (const v of [0, 1, 2, 0x30]) expect(() => assertHackrfReceiveOnlyWrite(r, v, 0, goodRate), `request ${r}`).toThrow();
+      // Also with no data: request 24 (explicit frequency) must not fall into the shape of a plain value-0 request.
+      for (const v of [0, 1, 2, 0x30, 0x1b6])
+        for (const d of [goodRate, undefined]) expect(() => assertHackrfReceiveOnlyWrite(r, v, 0, d), `request ${r}`).toThrow();
     }
   });
 
@@ -119,11 +129,12 @@ describe('assertHackrfReceiveOnlyWrite', () => {
     }
   });
 
-  it('user bias tee option: the one RX-clear value only', () => {
-    for (const v of [0, 1, 0x10, 0x20, 0x2f, 0x31, 0x38, 0x70, 0x100, 0x1b6, 0x130, 0xffff])
-      expect(() => assertHackrfReceiveOnlyWrite(48, v, 0), `value ${v}`).toThrow();
-    expect(() => assertHackrfReceiveOnlyWrite(48, 0x30, 1)).toThrow();
-    expect(() => assertHackrfReceiveOnlyWrite(48, 0x30, 0, u8(0))).toThrow();
+  it('user bias tee option: the one clear-all value only (0x1B6); every other value, including any that could SET, is refused', () => {
+    // every 16-bit value except 0x1B6 is refused: any other value could leave a direction set or unchanged
+    for (let v = 0; v <= 0xffff; v++) if (v !== 0x1b6) expect(() => assertHackrfReceiveOnlyWrite(48, v, 0), `value ${v}`).toThrow();
+    expect(() => assertHackrfReceiveOnlyWrite(48, 0x1b6, 0)).not.toThrow();
+    expect(() => assertHackrfReceiveOnlyWrite(48, 0x1b6, 1)).toThrow();
+    expect(() => assertHackrfReceiveOnlyWrite(48, 0x1b6, 0, u8(0))).toThrow();
   });
 
   it('sample rate: 1..20 MS/s, divider 1, value 0, index 0, exactly 8 bytes', () => {
@@ -224,8 +235,8 @@ describe('assertHackrfReceiveOnlyRead', () => {
       }
   });
   it('gains: ranges and steps, value 0, length 1', () => {
-    for (const i of [1, 7, 9, 41, 48, 65535]) expect(() => assertHackrfReceiveOnlyRead(19, 0, i, 1), `lna ${i}`).toThrow();
-    for (const i of [1, 63, 64, 65535]) expect(() => assertHackrfReceiveOnlyRead(20, 0, i, 1), `vga ${i}`).toThrow();
+    for (const i of [-8, -16, 1, 7, 9, 41, 48, 65535]) expect(() => assertHackrfReceiveOnlyRead(19, 0, i, 1), `lna ${i}`).toThrow();
+    for (const i of [-2, -4, 1, 63, 64, 65535]) expect(() => assertHackrfReceiveOnlyRead(20, 0, i, 1), `vga ${i}`).toThrow();
     expect(() => assertHackrfReceiveOnlyRead(20, 0, 2, 1)).not.toThrow();
     for (const r of [19, 20]) {
       expect(() => assertHackrfReceiveOnlyRead(r, 1, 0, 1)).toThrow();
@@ -272,6 +283,8 @@ describe('the source routes every transfer through the guard', () => {
         'applyGain',
         'applyRate',
         'antennaOff',
+        'refuseWhileStarting',
+        'withTimeout',
         'attach',
         'chk',
         'completed',
@@ -311,7 +324,13 @@ describe('attach: state and order', () => {
     await s.start(sink());
     audit(u);
     const o = outs(u).map((c) => `${c.request}:${c.value}`);
-    expect(o).toEqual(['1:0', '23:0', '6:0', `7:${1_750_000 & 0xffff}`, '16:0', '17:0', '48:48', '1:1', '23:0']);
+    expect(o).toEqual(['48:438', '1:0', '23:0', '6:0', `7:${1_750_000 & 0xffff}`, '16:0', '17:0', '1:1', '23:0']);
+    // read-back sits between each mode request and the antenna-off that follows it
+    const seq = u.ctl.map((c) => `${c.dir === 'in' ? 'in' : 'out'}${c.request}:${c.value}`);
+    const offAt = seq.indexOf('out1:0');
+    expect(seq.slice(offAt, offAt + 3)).toEqual(['out1:0', 'in41:0', 'out23:0']);
+    const rxAt = seq.indexOf('out1:1');
+    expect(seq.slice(rxAt)).toEqual(['out1:1', 'in41:0', 'out23:0']);
     expect(s.safety).toMatchObject({
       modeOffOutcome: 'verified',
       modeObserved: 'receive',
@@ -320,7 +339,7 @@ describe('attach: state and order', () => {
       antennaPowerVerified: false,
       ampOff: 'commanded',
       ampVerified: false,
-      rxAntennaOption: 'commanded',
+      antennaOption: 'commanded',
       usbApiVersion: 0x0108,
       serial: '0000abcd',
     });
@@ -338,7 +357,13 @@ describe('attach: state and order', () => {
     expect(kinds.lastIndexOf('in41')).toBeGreaterThan(kinds.lastIndexOf('out1'));
     await s.stop();
     audit(u);
-    expect(s.safety).toMatchObject({ lastExitOff: 'commanded', lastExitAntennaOff: 'commanded', lastExitRelease: 'released' });
+    expect(s.safety).toMatchObject({
+      lastExitOption: 'commanded',
+      lastExitOff: 'commanded',
+      lastExitOffConfirmed: 'verified',
+      lastExitAntennaOff: 'commanded',
+      lastExitRelease: 'released',
+    });
     expect(u.activeMode).toBe(0);
     expect(u.antennaOn).toBe(false);
     expect(u.ampOn).toBe(false);
@@ -353,7 +378,7 @@ describe('attach: state and order', () => {
     const s = mk(u);
     await s.start(sink());
     audit(u);
-    expect(u.ctl.slice(0, 5).map((c) => `${c.dir}${c.request}`)).toEqual(['in14', 'in15', 'out1', 'out23', 'in41']);
+    expect(u.ctl.slice(0, 5).map((c) => `${c.dir}${c.request}`)).toEqual(['in14', 'in15', 'out48', 'out1', 'in41']);
     // idle is first reported on the 4th read; nothing is reprogrammed until then
     const firstRate = u.ctl.findIndex((c) => c.request === 6);
     expect(u.ctl.slice(0, firstRate).filter((c) => c.request === 41).length).toBe(4);
@@ -392,29 +417,24 @@ describe('attach: state and order', () => {
     expect(reprogrammed(u)).toBe(false);
     expect(s.safety.modeOffOutcome).toBe('unverified');
     expect(u.calls.at(-1)).toBe('release0');
+    // the exit could not read the mode back, so the antenna-off is not claimed to be ordered after OFF took effect
+    expect(s.safety).toMatchObject({
+      lastExitOff: 'commanded',
+      lastExitOffConfirmed: 'failed',
+      lastExitAntennaOff: 'sent-order-unconfirmed',
+    });
   });
 
-  it('firmware too old to report the mode: continues after OFF, status unverified, no bias option request', async () => {
+  it('firmware below USB API 1.06 (mode cannot be read) is refused before anything is sent', async () => {
     const u = new FakeUsb();
     u.deviceVersionSubminor = 5;
     u.m0Stalls = true;
     const s = mk(u);
-    await s.start(sink());
+    const e = await fails(s.start(sink()));
+    expect(e.message).toMatch(/below 1\.06/u);
     audit(u);
-    expect(s.safety).toMatchObject({
-      modeOffOutcome: 'unverified',
-      receiveOutcome: 'unverified',
-      modeObserved: 'not-read',
-      rxAntennaOption: 'unsupported',
-    });
-    expect(u.ctl.some((c) => c.request === 41)).toBe(false);
-    expect(u.ctl.some((c) => c.request === 48)).toBe(false);
-    expect(
-      outs(u)
-        .slice(0, 2)
-        .map((c) => c.request),
-    ).toEqual([1, 23]);
-    await s.stop();
+    expect(u.log.length).toBe(0);
+    expect(s.safety.modeOffOutcome).toBe('not-checked');
   });
 
   it('antenna-enable stalls at attach: start fails before anything is reprogrammed, status failed', async () => {
@@ -457,31 +477,348 @@ describe('attach: state and order', () => {
     await s.stop();
   });
 
-  it('on firmware without the option request, the port is raised by receive and switched off right after; status still says only commanded', async () => {
+  it('USB API 1.07 (no antenna option exists there): request 48 is never sent, start works, exit antenna-off is ordered', async () => {
+    for (const sub of [6, 7]) {
+      const u = new FakeUsb();
+      u.deviceVersionSubminor = sub;
+      const s = mk(u);
+      await s.start(sink());
+      audit(u);
+      expect(u.optionWrites).toEqual([]);
+      expect(u.ctl.some((c) => c.request === 48)).toBe(false);
+      expect(s.safety).toMatchObject({ antennaOption: 'unsupported', antennaPowerOff: 'commanded', antennaPowerVerified: false });
+      expect(outs(u)[0]).toMatchObject({ request: 1, value: 0 });
+      await s.stop();
+      expect(s.safety).toMatchObject({ lastExitOption: 'unsupported', lastExitAntennaOff: 'commanded' });
+    }
+  });
+
+  it('B1: an OFF option left SET by another program never powers the port, because the option is cleared before OFF', async () => {
     const u = new FakeUsb();
-    u.deviceVersionSubminor = 7;
+    u.offOption = 'set'; // hackrf_biast -o on
     u.rxOption = 'set';
+    u.txOption = 'set';
+    u.activeMode = 2;
     const s = mk(u);
     await s.start(sink());
     audit(u);
-    expect(u.antennaRaised).toBe(1); // a brief powered interval cannot be excluded: the fake shows it happened
+    expect(u.optionWrites).toEqual([0x1b6]);
+    expect([u.offOption, u.rxOption, u.txOption]).toEqual(['clear', 'clear', 'clear']);
+    expect(u.antennaRaised).toBe(0);
+    await s.stop();
+    expect(u.antennaRaised).toBe(0);
     expect(u.antennaOn).toBe(false);
-    expect(s.safety).toMatchObject({ rxAntennaOption: 'unsupported', antennaPowerOff: 'commanded', antennaPowerVerified: false });
-    const o = outs(u).map((c) => `${c.request}:${c.value}`);
-    expect(o.at(-1)).toBe('23:0');
-    expect(o.at(-2)).toBe('1:1');
+  });
+
+  it('B2: the firmware applies its option when the mode is entered, after the request is acknowledged; the antenna-off after the read-back is the last word', async () => {
+    // the option request is acknowledged but not honoured, so OFF and RECEIVE do raise the port when they take effect
+    const u = new FakeUsb();
+    u.optionRequestIgnored = true;
+    u.activeMode = 2; // left receiving by another program, so OFF is a real transition
+    u.offOption = 'set';
+    u.rxOption = 'set';
+    u.modeLagReads = 3;
+    let atRate = true;
+    u.afterCtl = (c) => {
+      if (c.request === 6) atRate = u.antennaOn;
+    };
+    const s = mk(u, { modeTimeoutMs: 500 });
+    await s.start(sink());
+    audit(u);
+    expect(u.antennaRaised).toBeGreaterThanOrEqual(2); // the fake did raise it on entering OFF and on entering RECEIVE
+    expect(atRate).toBe(false); // antenna-off came after OFF took effect
+    expect(u.antennaOn).toBe(false); // antenna-off came after RECEIVE took effect
+    await s.stop();
+    expect(u.antennaOn).toBe(false); // and at exit
+    expect(s.safety.lastExitAntennaOff).toBe('commanded');
+  });
+
+  it('a mode entered only when the main loop runs: the antenna-off waits for the read-back (explicit hook)', async () => {
+    const u = new FakeUsb();
+    u.optionRequestIgnored = true;
+    u.rxOption = 'set';
+    u.holdPendingMode = true;
+    // the main loop runs on the third read of the state after each request
+    let reads = 0;
+    u.afterCtl = (c) => {
+      if (c.dir === 'in' && c.request === 41 && ++reads % 3 === 0) u.applyPendingMode();
+    };
+    const s = mk(u, { modeTimeoutMs: 500 });
+    await s.start(sink());
+    expect(u.antennaRaised).toBe(1);
+    expect(u.antennaOn).toBe(false);
     await s.stop();
   });
 
-  it('the option request fails: reported, not fatal, antenna still commanded off after receive', async () => {
+  it('the option-clear fails on API 1.08: start is refused, nothing else is sent before OFF, OFF and antenna-off are tried, state is reported', async () => {
+    for (const how of ['stall', 'throw'] as const) {
+      const u = new FakeUsb();
+      u.offOption = 'set';
+      u.onCtl = (c) => (c.request === 48 ? how : undefined);
+      const s = mk(u);
+      const e = await fails(s.start(sink()));
+      expect(e.message).toMatch(/could not be cleared/u);
+      audit(u);
+      expect(reprogrammed(u)).toBe(false);
+      expect(outs(u).some((c) => c.request === 1 && c.value === 1)).toBe(false);
+      expect(s.safety).toMatchObject({
+        antennaOption: 'failed',
+        modeOffOutcome: 'not-checked',
+        receiveOutcome: 'not-checked',
+        lastExitOption: 'failed',
+      });
+      if (how === 'stall') {
+        expect(s.safety).toMatchObject({
+          lastExitOff: 'commanded',
+          lastExitOffConfirmed: 'verified',
+          lastExitAntennaOff: 'commanded',
+          lastExitRelease: 'released',
+        });
+        expect(outs(u).some((c) => c.request === 23)).toBe(true);
+      }
+    }
+  });
+
+  it('the option-clear times out: refused, reported as timed-out', async () => {
     const u = new FakeUsb();
-    u.onCtl = (c) => (c.request === 48 ? 'stall' : undefined);
+    u.onCtl = (c) => (c.request === 48 ? 'hang' : undefined);
+    const s = mk(u, { controlTimeoutMs: 20 });
+    const e = await fails(s.start(sink()));
+    expect(e.message).toMatch(/timed out/u);
+    expect(s.safety).toMatchObject({ antennaOption: 'timed-out', lastExitOption: 'timed-out', lastExitRelease: 'released' });
+    audit(u);
+    expect(reprogrammed(u)).toBe(false);
+  });
+
+  it('an unknown USB API version is refused before anything is sent', async () => {
+    for (const k of ['deviceVersionMajor', 'deviceVersionMinor', 'deviceVersionSubminor'] as const) {
+      const u = new FakeUsb();
+      u[k] = undefined;
+      const e = await fails(mk(u).start(sink()));
+      expect(e.message, k).toMatch(/USB API version/u);
+      expect(u.log.length).toBe(0);
+    }
+  });
+
+  it('a control transfer that never answers is a failed step: reported as timed-out, safe exit still runs', async () => {
+    const u = new FakeUsb();
+    let hung = false;
+    u.onCtl = (c) => {
+      if (c.dir === 'out' && c.request === 1 && c.value === 0 && !hung) {
+        hung = true;
+        return 'hang';
+      }
+      return undefined;
+    };
+    const s = mk(u, { controlTimeoutMs: 20 });
+    const e = await fails(s.start(sink()));
+    expect(e.message).toMatch(/timed out/u);
+    audit(u);
+    expect(reprogrammed(u)).toBe(false);
+    expect(s.safety).toMatchObject({
+      lastExitOption: 'commanded',
+      lastExitOff: 'commanded',
+      lastExitOffConfirmed: 'verified',
+      lastExitRelease: 'released',
+    });
+  });
+
+  it('every step that can hang is bounded: a hang at any control transfer of start ends in a failed start with the interface released', async () => {
+    const probe = new FakeUsb();
+    const ps = mk(probe);
+    await ps.start(sink());
+    const total = probe.ctl.length;
+    await ps.stop();
+    for (let n = 0; n < total; n++) {
+      const u = new FakeUsb();
+      u.onCtl = (_c, i) => (i === n ? 'hang' : undefined);
+      const s = mk(u, { controlTimeoutMs: 15 });
+      const e = await fails(s.start(sink()));
+      expect(e.message, `hang at ${n}`).toMatch(/timed out/u);
+      audit(u);
+      expect(u.calls.at(-1), `hang at ${n}`).toBe('release0');
+      expect(u.antennaOn).toBe(false);
+    }
+  });
+
+  it('exit: a hang on the OFF write and on the release is reported, not waited on', async () => {
+    const u = new FakeUsb();
+    const s = mk(u, { controlTimeoutMs: 20 });
+    await s.start(sink());
+    u.onCtl = (c) => (c.dir === 'out' && c.request === 1 ? 'hang' : undefined);
+    await s.stop();
+    expect(s.safety).toMatchObject({
+      lastExitOff: 'timed-out',
+      lastExitOffConfirmed: 'none',
+      lastExitAntennaOff: 'sent-order-unconfirmed',
+      lastExitRelease: 'released',
+    });
+    const v = new FakeUsb();
+    const t = mk(v, { controlTimeoutMs: 20 });
+    await t.start(sink());
+    v.releaseInterface = () => new Promise<void>(() => {});
+    await t.stop();
+    expect(t.safety.lastExitRelease).toBe('failed');
+  });
+
+  it('exit: a hang on the mode read-back is reported as timed-out, and the antenna-off is then not claimed as ordered', async () => {
+    const u = new FakeUsb();
+    const s = mk(u, { controlTimeoutMs: 20 });
+    await s.start(sink());
+    u.onCtl = (c) => (c.dir === 'in' && c.request === 41 ? 'hang' : undefined);
+    await s.stop();
+    expect(s.safety).toMatchObject({
+      lastExitOff: 'commanded',
+      lastExitOffConfirmed: 'timed-out',
+      lastExitAntennaOff: 'sent-order-unconfirmed',
+      lastExitRelease: 'released',
+    });
+  });
+
+  it('exit: a failed OFF read-back at stop does not rewrite the attach-time OFF outcome', async () => {
+    const u = new FakeUsb();
+    const s = mk(u, { controlTimeoutMs: 20, modeTimeoutMs: 30 });
+    await s.start(sink());
+    expect(s.safety.modeOffOutcome).toBe('verified');
+    u.stuckMode = 2; // the radio never leaves receive
+    await s.stop();
+    expect(s.safety.modeOffOutcome).toBe('verified');
+    expect(s.safety.lastExitOffConfirmed).toBe('failed');
+  });
+
+  it('exit on USB API 1.07: no option exists, so an unreadable mode does not make the antenna-off unordered', async () => {
+    const u = new FakeUsb();
+    u.deviceVersionSubminor = 7;
+    const s = mk(u, { controlTimeoutMs: 20 });
+    await s.start(sink());
+    u.m0Stalls = true;
+    await s.stop();
+    expect(s.safety).toMatchObject({ lastExitOption: 'unsupported', lastExitOffConfirmed: 'failed', lastExitAntennaOff: 'commanded' });
+    expect(u.ctl.some((c) => c.request === 48)).toBe(false);
+  });
+
+  it('no timer of a finished control transfer is left running', async () => {
+    const timers = () => process.getActiveResourcesInfo().filter((n) => n === 'Timeout').length;
+    const u = new FakeUsb();
+    const s = mk(u); // the default 5 s timeout
+    const before = timers();
+    await s.start(sink());
+    // Each of the ten or more transfers of the start armed a timer; a finished transfer must have disarmed it.
+    expect(timers()).toBe(before);
+    await s.stop();
+  });
+
+  it('exit order: option-clear, OFF, read-back, antenna-off, release; a late OFF cannot undo the antenna-off', async () => {
+    const u = new FakeUsb();
+    const s = mk(u, { modeTimeoutMs: 500 });
+    await s.start(sink());
+    u.optionRequestIgnored = true;
+    u.offOption = 'set';
+    u.modeLagReads = 3;
+    const n = u.log.length;
+    await s.stop();
+    const tail = u.log
+      .slice(n)
+      .map((e) => (e.t === 'ctl' ? `${e.c.dir === 'in' ? 'in' : 'out'}${e.c.request}:${e.c.value}` : e.t === 'call' ? e.name : e.t));
+    const seq = tail.filter((x) => x !== 'xfer');
+    expect(seq.slice(0, 3)).toEqual(['out48:438', 'out1:0', 'in41:0']);
+    expect(seq.slice(-2)).toEqual(['out23:0', 'release0']);
+    expect(seq.lastIndexOf('in41:0')).toBe(seq.length - 3);
+    expect(u.antennaRaised).toBeGreaterThanOrEqual(1);
+    expect(u.antennaOn).toBe(false);
+    expect(s.safety.lastExitAntennaOff).toBe('commanded');
+  });
+
+  it('exit when the mode cannot be read back: antenna-off is sent but not called ordered; the mode observed is reset', async () => {
+    const u = new FakeUsb();
     const s = mk(u);
     await s.start(sink());
-    audit(u);
-    expect(s.safety.rxAntennaOption).toBe('failed');
-    expect(s.safety.antennaPowerOff).toBe('commanded');
+    expect(s.safety.modeObserved).toBe('receive');
+    u.m0Stalls = true;
     await s.stop();
+    expect(s.safety).toMatchObject({
+      modeObserved: 'not-read',
+      lastExitOffConfirmed: 'failed',
+      lastExitAntennaOff: 'sent-order-unconfirmed',
+    });
+    const v = new FakeUsb();
+    const t = mk(v);
+    await t.start(sink());
+    await t.stop();
+    expect(t.safety.modeObserved).toBe('idle');
+  });
+
+  it('setters send nothing while start is in progress, whatever step it is at, and do not change the staged values', async () => {
+    const calls: Array<[string, () => Promise<void>]> = [];
+    const probe = new FakeUsb();
+    const ps = mk(probe);
+    await ps.start(sink());
+    const total = probe.ctl.length;
+    await ps.stop();
+    for (let n = 0; n < total; n++) {
+      const u = new FakeUsb();
+      const s = mk(u);
+      calls.length = 0;
+      calls.push(
+        ['retune', () => s.retune(100_000_000)],
+        ['rate', () => s.setSampleRate(4_000_000)],
+        ['gain', () => s.setGain({ lnaGainDb: 8 })],
+      );
+      const before = u.ctl.length;
+      let sentByThem = -1;
+      let seen = 0;
+      u.afterCtl = async (_c, i) => {
+        if (i !== n) return;
+        const k = u.ctl.length;
+        for (const [name, run] of calls) {
+          const e = await fails(run());
+          expect(e.message, `${name} at ${n}`).toMatch(/still starting/u);
+        }
+        sentByThem = u.ctl.length - k;
+        seen++;
+      };
+      await s.start(sink());
+      expect(seen, `step ${n}`).toBe(1);
+      expect(sentByThem, `step ${n}`).toBe(0);
+      expect(before).toBe(0);
+      expect(s.info.centerFrequencyHz).toBe(145_800_000);
+      await s.stop();
+    }
+  });
+
+  it('a setter whose transfer fails leaves the staged value as it was', async () => {
+    const u = new FakeUsb();
+    const s = mk(u);
+    await s.start(sink());
+    u.onCtl = (c) => (c.request === 16 || c.request === 6 || c.request === 19 ? 'stall' : undefined);
+    await fails(s.retune(100_000_000));
+    await fails(s.setSampleRate(4_000_000));
+    await fails(s.setGain({ lnaGainDb: 8 }));
+    expect(s.info.centerFrequencyHz).toBe(145_800_000);
+    expect(s.info.sampleRateHz).toBe(2_048_000);
+    expect(s.info.hardware).toMatchObject({ lnaGainDb: 16 });
+    await s.stop();
+  });
+
+  it('a radio stuck in WAIT (mode 1) is not idle: start refuses and reports still-active', async () => {
+    const u = new FakeUsb();
+    u.activeMode = 1;
+    u.stuckMode = 1;
+    const s = mk(u);
+    const e = await fails(s.start(sink()));
+    expect(e.message).toMatch(/did not reach mode 0/u);
+    expect(reprogrammed(u)).toBe(false);
+    expect(s.safety).toMatchObject({ modeOffOutcome: 'still-active' });
+  });
+
+  it('a refused board gets no write at all, only the release', async () => {
+    const u = new FakeUsb();
+    u.boardId = 3;
+    const s = mk(u);
+    await fails(s.start(sink()));
+    expect(outs(u).length).toBe(0);
+    expect(u.calls.at(-1)).toBe('release0');
+    expect(s.safety).toMatchObject({ lastExitOff: 'none', lastExitAntennaOff: 'none', lastExitRelease: 'released' });
   });
 
   it('the radio goes to a transmit mode after RECEIVE: start fails, OFF is the last mode request', async () => {
@@ -593,13 +930,13 @@ describe('board and device identity', () => {
       expect(e.message).toMatch(/not a HackRF One/u);
       audit(u);
       expect(reprogrammed(u)).toBe(false);
-      expect(outs(u).every((c) => c.request === 1 || c.request === 23)).toBe(true);
+      expect(outs(u).length).toBe(0); // nothing is written to a board that is not a HackRF One
       expect(u.calls.at(-1)).toBe('release0');
     });
   }
   for (const [id, name] of [
-    [2, 'HackRF One (r1-r4)'],
-    [4, 'HackRF One'],
+    [2, 'HackRF One (before r9)'],
+    [4, 'HackRF One (r9 or later)'],
   ] as const) {
     it(`accepts board id ${id}`, async () => {
       const u = new FakeUsb();
@@ -692,7 +1029,7 @@ describe('exits', () => {
     const n = u.log.length;
     await s.stop();
     const tailLog = u.log.slice(n).map((e) => (e.t === 'ctl' ? `${e.c.request}:${e.c.value}` : e.t === 'call' ? e.name : e.t));
-    expect(tailLog.filter((x) => !x.startsWith('41') && x !== 'xfer')).toEqual(['1:0', '23:0', 'release0']);
+    expect(tailLog.filter((x) => !x.startsWith('41') && x !== 'xfer')).toEqual(['48:438', '1:0', '23:0', 'release0']);
   });
 
   it('a device that vanishes mid-start fails the start and reports the failed OFF', async () => {
@@ -705,7 +1042,8 @@ describe('exits', () => {
     audit(u);
     expect(s.safety.lastExitOff).toBe('failed');
     expect(s.safety.lastExitRelease).toBe('failed');
-    expect(s.safety.antennaPowerOff).toBe('failed');
+    expect(s.safety.receiveOutcome).toBe('unverified');
+    expect(s.safety.lastExitAntennaOff).toBe('failed');
   });
 
   it('stop during start cancels it, leaves the radio off and the interface released', async () => {
@@ -841,7 +1179,9 @@ describe('the whole log over a long session', () => {
     expect(claims.length).toBe(2);
     for (const at of claims) {
       const first = u.log.slice(at).find((e) => e.t === 'ctl' && e.c.dir === 'out');
-      expect(first?.t === 'ctl' && [first.c.request, first.c.value]).toEqual([1, 0]);
+      expect(first?.t === 'ctl' && [first.c.request, first.c.value]).toEqual([48, 0x1b6]);
+      const second = u.log.slice(at).filter((e) => e.t === 'ctl' && e.c.dir === 'out')[1];
+      expect(second?.t === 'ctl' && [second.c.request, second.c.value]).toEqual([1, 0]);
     }
   });
 });

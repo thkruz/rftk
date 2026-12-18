@@ -6,17 +6,24 @@
  * Receive-only guarantee, as far as this driver can state it:
  *  - Every control transfer OUT goes through `HackrfWebusbSource.out`, which calls `assertHackrfReceiveOnlyWrite`: a closed
  *    allow-list of requests, each limited to its receive-safe values (mode OFF or RECEIVE, amp 0, antenna power 0, the
- *    plain set-frequency request, sample rate and baseband filter in range). Every control transfer IN goes through
- *    `inn`, which calls `assertHackrfReceiveOnlyRead`. There is no bulk OUT, no transmit mode, no TX gain request.
- *  - The first write after claiming the interface is transceiver mode OFF. The mode the firmware reports (request 41,
- *    `active_mode`) is then read until it is idle; start fails, leaving the radio in OFF, if it never is. The mode
- *    request is applied asynchronously by the firmware, so an acknowledged request alone proves nothing.
- *  - Antenna (bias tee) power is commanded off (request 23, value 0) before receive, again right after receive is entered
- *    and again at stop. The firmware has NO read-back for antenna power, so it is only ever reported as "commanded".
- *    Limit: the firmware's persistent per-direction option (request 48, firmware user_config.c) can switch antenna power on
- *    when receive is entered. On USB API 1.08 or later this driver writes the receive option to CLEAR (RAM only, lost at
- *    power-off; still it changes that setting for other programs until the board is replugged). A brief powered
- *    interval between mode RECEIVE and the second antenna-off write cannot be excluded.
+ *    antenna-power option clear-all, the plain set-frequency request, sample rate and baseband filter in range). Every
+ *    control transfer IN goes through `inn`, which calls `assertHackrfReceiveOnlyRead`. There is no bulk OUT, no transmit
+ *    mode, no TX gain request. Every control transfer has a timeout; a timeout is a failed step.
+ *  - Attach order: identify the board and USB API version (reads only); refuse a board that is not a HackRF One, a device
+ *    whose API version is unknown or below 1.06 (mode cannot be read); on API 1.08 or later send the option-clear (request
+ *    48, value 0x1B6), the ONLY write allowed before mode OFF, and refuse the start if it fails; mode OFF; read the
+ *    firmware's `active_mode` (request 41) until idle; only then antenna power off. Then rate, filter, frequency, amp off,
+ *    gains, mode RECEIVE, read until receive, antenna power off again (the last word is the driver's, after the firmware
+ *    could last have changed the port). `running` and the setters stay shut until all of that is done.
+ *  - Why the option-clear comes first: the firmware applies a per-direction antenna-power option (set by another program,
+ *    e.g. hackrf_biast) whenever the radio enters that direction, asynchronously after the mode request is acknowledged.
+ *    OFF itself can therefore power the port. The option exists only from USB API 1.08, so below that nothing can be
+ *    cleared and nothing needs to be. A brief powered interval on mode entry cannot be excluded on a device whose option
+ *    could not be cleared; that is why such a device (API 1.08 or later, option-clear failed) is refused.
+ *  - Every exit (stop, failed start, read-loop error, dispose): option-clear (API 1.08 or later), mode OFF, read until
+ *    idle where the mode is readable, antenna power off after that confirmation, release. If the order could not be
+ *    guaranteed the status says so ('sent-order-unconfirmed'), never 'commanded'.
+ *  - The firmware has NO read-back for antenna power, so it is only ever reported as "commanded".
  *  - Status (`safety`) reports the device state as far as the firmware reveals it, not the voltage on any connector.
  */
 import { DspError, type Hz, type IqFrame, type StreamEvent } from '@rftk/dsp-types';
@@ -78,6 +85,8 @@ export interface HackrfWebusbOptions {
    * off. Needs firmware with USB API 1.06 or later; on older firmware the counters are reported as unavailable.
    */
   counterPollMs?: number;
+  /** Longest wait for any one control transfer, ms. Default 5000. A timeout fails the step and takes the safe exit. */
+  controlTimeoutMs?: number;
   /** When set, start refuses unless the device reports exactly this serial number (before any request is sent). */
   requiredSerial?: string;
   /** How often the firmware's active mode is read while waiting for a mode change, ms. Default 20. */
@@ -99,8 +108,15 @@ export type HackrfModeOutcome = 'not-checked' | 'verified' | 'unverified' | 'sti
 /** Same for entering receive: 'failed' = the firmware reported a mode other than receive (start fails). */
 export type HackrfReceiveOutcome = 'not-checked' | 'verified' | 'unverified' | 'failed';
 /** What was done to an output the firmware cannot read back. 'commanded' never means 'confirmed'. */
-export type HackrfCommandOutcome = 'not-sent' | 'commanded' | 'failed';
-export type HackrfExitOutcome = 'none' | 'commanded' | 'failed';
+export type HackrfCommandOutcome = 'not-sent' | 'commanded' | 'failed' | 'timed-out';
+/**
+ * Outcome of a step on the way out. 'commanded' (antenna power off) is used only when the write was sent AFTER the firmware
+ * could last have changed the port (after mode OFF was confirmed, or on firmware that has no antenna option);
+ * 'sent-order-unconfirmed' means it was sent but the firmware may have re-applied its own option afterwards.
+ */
+export type HackrfExitOutcome = 'none' | 'commanded' | 'sent-order-unconfirmed' | 'failed' | 'timed-out';
+/** Reading the mode back after OFF on the way out. */
+export type HackrfExitConfirm = 'none' | 'verified' | 'failed' | 'timed-out';
 
 /** What this driver did to the radio and what it could observe. Fields named *Commanded or *Verified say which. */
 export interface HackrfSafetyStatus {
@@ -113,13 +129,19 @@ export interface HackrfSafetyStatus {
   /** Always false: the firmware has no read for antenna power, so it can never be confirmed from here. */
   antennaPowerVerified: false;
   antennaPowerNote: string;
-  /** The RX-direction antenna-power option written to CLEAR (request 48, USB API 1.08 or later). */
-  rxAntennaOption: 'not-sent' | 'commanded' | 'unsupported' | 'failed';
+  /**
+   * The firmware's antenna-power option for the OFF, RX and TX directions written to CLEAR (request 48, value 0x1B6, USB API
+   * 1.08 or later). 'unsupported': API 1.06 or 1.07, where that option does not exist. Any 'failed' or 'timed-out' on API
+   * 1.08 or later makes start fail.
+   */
+  antennaOption: 'not-sent' | 'commanded' | 'unsupported' | 'failed' | 'timed-out';
   /** RF amp off (request 17, value 0). Not readable back either. */
   ampOff: HackrfCommandOutcome;
   ampVerified: false;
   /** The last stop, failed start or read-loop error: was mode OFF accepted, and was the interface released. */
+  lastExitOption: HackrfExitOutcome | 'unsupported';
   lastExitOff: HackrfExitOutcome;
+  lastExitOffConfirmed: HackrfExitConfirm;
   lastExitAntennaOff: HackrfExitOutcome;
   lastExitRelease: 'none' | 'released' | 'failed';
   /** Firmware USB API version from bcdDevice (0x0108 = 1.08), or null if the device did not report one. */
@@ -135,10 +157,12 @@ const freshSafety = (serial: string | undefined, api: number | null): HackrfSafe
   antennaPowerOff: 'not-sent',
   antennaPowerVerified: false,
   antennaPowerNote: ANTENNA_NOTE,
-  rxAntennaOption: 'not-sent',
+  antennaOption: 'not-sent',
   ampOff: 'not-sent',
   ampVerified: false,
+  lastExitOption: 'none',
   lastExitOff: 'none',
+  lastExitOffConfirmed: 'none',
   lastExitAntennaOff: 'none',
   lastExitRelease: 'none',
   usbApiVersion: api,
@@ -202,12 +226,29 @@ const REQ_AMP_ENABLE = 17;
 /** HACKRF_VENDOR_REQUEST_ANTENNA_ENABLE: value 0 off, 1 on (firmware usb_api_transceiver.c). Only 0 is ever sent. */
 const REQ_ANTENNA_ENABLE = 23;
 /**
- * HACKRF_VENDOR_REQUEST_SET_USER_BIAS_T_OPTS (USB API 1.08): wValue bit layout is in firmware user_config.c, comment above
- * user_config_set_bias_t_opts. 0x30 = bit 5 (change the RX behaviour) with bits 3,4 = 0b10 (CLEAR). OFF and TX untouched.
- * The options are static RAM variables there, not flash.
+ * HACKRF_VENDOR_REQUEST_SET_USER_BIAS_T_OPTS. Source: greatscottgadgets/hackrf firmware/common/user_config.c, function
+ * user_config_set_bias_t_opts and the comment above it (tag v2024.02.1); request handler
+ * usb_vendor_request_user_config_set_bias_t_opts in firmware/hackrf_usb/usb_api_register.c. The request and the whole option
+ * are absent from tags v2022.09.1 and v2023.01.1 (no user_config, no request 48), so they arrive with USB API 1.08
+ * (libhackrf hackrf_set_user_bias_t_opts requires 0x0108). The three options are static RAM variables, lost at power-off.
+ * The firmware applies the one for a direction (rf_path_set_antenna 1 for SET, 0 for CLEAR, nothing for NOP) whenever the
+ * radio enters that direction (user_config_on_rf_path_direction_change).
+ *
+ *   wValue bits   meaning                                   firmware test
+ *   0..1          OFF-direction option (0 NOP, 2 CLEAR, 3 SET)   value & 0x3
+ *   2             1 = write the OFF field                         value & 0x4
+ *   3..4          RX-direction option                             (value & 0x18) >> 3
+ *   5             1 = write the RX field                          value & 0x20
+ *   6..7          TX-direction option                             (value & 0xC0) >> 6
+ *   8             1 = write the TX field                          value & 0x100
+ *   9..15         ignored
+ *
+ *   0x1B6 = 0x100 (write TX) | 0x80 (TX = 0b10 CLEAR) | 0x20 (write RX) | 0x10 (RX = 0b10 CLEAR) | 0x04 (write OFF) | 0x02
+ *   (OFF = 0b10 CLEAR). Each direction's update bit is set and its option field reads 0b10, so every direction is written
+ *   to CLEAR, and no field reads 0b11 (SET), so nothing can be switched on by it.
  */
 const REQ_SET_USER_BIAS_T_OPTS = 48;
-const USER_BIAS_T_RX_CLEAR = 0x30;
+const USER_BIAS_T_ALL_CLEAR = 0x1b6;
 const REQ_SET_LNA_GAIN = 19;
 const REQ_SET_VGA_GAIN = 20;
 /** hackrf_get_m0_state: 40 bytes, little endian (libhackrf `hackrf_m0_state`). Read only. */
@@ -227,11 +268,13 @@ const M0_TX_START = 3;
 const M0_TX_RUN = 4;
 const API_M0_STATE = 0x0106;
 const API_USER_BIAS_OPTS = 0x0108;
+/** Longest wait for one control transfer, ms. Ordinary transfers take milliseconds; this tolerates a firmware busy flushing yet cannot hang. */
+const CONTROL_TIMEOUT_MS = 5000;
 
 const IN_ENDPOINT = 1;
 const BOARD_NAMES: Readonly<Record<number, string>> = {
-  2: 'HackRF One (r1-r4)',
-  4: 'HackRF One',
+  2: 'HackRF One (before r9)',
+  4: 'HackRF One (r9 or later)',
 };
 /** hackrf.h enum hackrf_board_id: BOARD_ID_HACKRF1_OG (2) and BOARD_ID_HACKRF1_R9 (4). Others are refused, not reviewed. */
 export const HACKRF_ONE_BOARD_IDS: readonly number[] = [2, 4];
@@ -245,6 +288,12 @@ const modeName = (m: number): HackrfModeObserved =>
   m === M0_IDLE ? 'idle' : m === M0_WAIT ? 'wait' : m === M0_RX ? 'receive' : m === M0_TX_START || m === M0_TX_RUN ? 'transmit' : 'other';
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** A control transfer or release that did not answer in time. */
+class HackrfTimeout extends DspError {
+  constructor(message: string) {
+    super('SourceFailed', message);
+  }
+}
 const bad = (msg: string) => new DspError('InvalidParameter', msg);
 /** Difference of two 32-bit counters that wrap. */
 const u32diff = (now: number, before: number): number => (now - before) >>> 0;
@@ -285,7 +334,7 @@ const FREQ_MAX = 6_000_000_000;
  *  16  SET_FREQ (the plain request; 24, explicit, is refused): value 0, index 0, 8 bytes (MHz u32, Hz u32 < 1e6).
  *  17  AMP_ENABLE: value 0 only.
  *  23  ANTENNA_ENABLE: value 0 only.
- *  48  SET_USER_BIAS_T_OPTS: the one value that sets the RX option to CLEAR (0x30).
+ *  48  SET_USER_BIAS_T_OPTS: the one value that sets the OFF, RX and TX options to CLEAR (0x1B6); see the bit table.
  */
 export function assertHackrfReceiveOnlyWrite(request: number, value: number, index: number, data?: Uint8Array): void {
   if (!isU16(request) || !isU16(value) || !isU16(index)) throw refuse('control request, value and index must be integers from 0 to 65535');
@@ -328,7 +377,7 @@ export function assertHackrfReceiveOnlyWrite(request: number, value: number, ind
       plain('the antenna power request', 0);
       return;
     case REQ_SET_USER_BIAS_T_OPTS:
-      plain('the user bias tee option request', USER_BIAS_T_RX_CLEAR);
+      plain('the user bias tee option request', USER_BIAS_T_ALL_CLEAR);
       return;
     default:
       throw refuse(`control request ${request} is not allowed`);
@@ -356,11 +405,11 @@ export function assertHackrfReceiveOnlyRead(request: number, value: number, inde
       shape(0, 0, M0_STATE_BYTES, 'state read');
       return;
     case REQ_SET_LNA_GAIN:
-      if (value !== 0 || length !== 1 || index > 40 || index % 8 !== 0)
+      if (value !== 0 || length !== 1 || index < 0 || index > 40 || index % 8 !== 0)
         throw refuse(`LNA gain ${index} is not value 0, 0..40 step 8, length 1`);
       return;
     case REQ_SET_VGA_GAIN:
-      if (value !== 0 || length !== 1 || index > 62 || index % 2 !== 0)
+      if (value !== 0 || length !== 1 || index < 0 || index > 62 || index % 2 !== 0)
         throw refuse(`VGA gain ${index} is not value 0, 0..62 step 2, length 1`);
       return;
     default:
@@ -422,6 +471,9 @@ export class HackrfWebusbSource implements IqSource {
   private readonly requiredSerial: string | undefined;
   private readonly modePollMs: number;
   private readonly modeTimeoutMs: number;
+  private readonly controlTimeoutMs: number;
+  /** The board was identified as something other than a HackRF One: it gets no writes at all, only a release. */
+  private refusedBoard = false;
   private everStarted = false;
   private disposed = false;
   private loop: Promise<void> | null = null;
@@ -456,6 +508,9 @@ export class HackrfWebusbSource implements IqSource {
     if (!Number.isFinite(this.modePollMs) || this.modePollMs < 0) throw bad(`modePollMs must be 0 or more, got ${this.modePollMs}`);
     if (!Number.isFinite(this.modeTimeoutMs) || this.modeTimeoutMs < 0)
       throw bad(`modeTimeoutMs must be 0 or more, got ${this.modeTimeoutMs}`);
+    this.controlTimeoutMs = options.controlTimeoutMs ?? CONTROL_TIMEOUT_MS;
+    if (!Number.isFinite(this.controlTimeoutMs) || this.controlTimeoutMs <= 0)
+      throw bad(`controlTimeoutMs must be more than 0, got ${this.controlTimeoutMs}`);
     this.status = freshSafety(device.serialNumber, apiVersionOf(device));
     this.freq = options.centerFrequencyHz;
     this.done = new Promise<void>((r) => (this.resolveDone = r));
@@ -580,43 +635,56 @@ export class HackrfWebusbSource implements IqSource {
   }
 
   // ---- control transfers (the only place a request number is chosen) ------------------------------------------------
+  private withTimeout<T>(what: string, p: Promise<T>): Promise<T> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limit = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new HackrfTimeout(`${what} timed out after ${this.controlTimeoutMs} ms`)), this.controlTimeoutMs);
+    });
+    return Promise.race([p, limit]).finally(() => clearTimeout(timer));
+  }
   private async out(request: number, value: number, index: number, data?: Uint8Array): Promise<void> {
     assertHackrfReceiveOnlyWrite(request, value, index, data);
     const setup: UsbControlSetup = { requestType: 'vendor', recipient: 'device', request, value, index };
-    const r = await (data ? this.device.controlTransferOut(setup, data) : this.device.controlTransferOut(setup));
+    const r = await this.withTimeout(
+      `HackRF control request ${request}`,
+      data ? this.device.controlTransferOut(setup, data) : this.device.controlTransferOut(setup),
+    );
     if (r.status !== 'ok') throw new DspError('SourceFailed', `HackRF control request ${request} failed: ${r.status}`);
   }
   private async inn(request: number, value: number, index: number, length: number): Promise<DataView> {
     assertHackrfReceiveOnlyRead(request, value, index, length);
-    const r = await this.device.controlTransferIn({ requestType: 'vendor', recipient: 'device', request, value, index }, length);
+    const r = await this.withTimeout(
+      `HackRF control request ${request}`,
+      this.device.controlTransferIn({ requestType: 'vendor', recipient: 'device', request, value, index }, length),
+    );
     if (r.status !== 'ok' || !r.data) throw new DspError('SourceFailed', `HackRF control request ${request} failed: ${r.status}`);
     return r.data;
   }
-  /** Antenna power off, commanded. `which` is the status field that records it. */
+  /** Antenna power off, commanded. Callers order it after the mode change it must outlast. */
   private async antennaOff(): Promise<void> {
     try {
       await this.out(REQ_ANTENNA_ENABLE, 0, 0);
     } catch (e) {
-      this.setStatus({ antennaPowerOff: 'failed' });
+      this.setStatus({ antennaPowerOff: e instanceof HackrfTimeout ? 'timed-out' : 'failed' });
       throw e;
     }
     this.setStatus({ antennaPowerOff: 'commanded' });
   }
   /**
    * Reads the firmware's active mode until it is `target`. The mode request is applied asynchronously, so this is the only
-   * proof of the mode. Returns 'verified', or 'unverified' on firmware too old to report it (USB API below 1.06). Throws
-   * when the mode cannot be read on firmware that should support it, when a transmit mode is seen on the way to receive,
-   * or when the mode is not reached in time.
+   * proof of the mode. Returns 'verified'. Throws when the mode cannot be read (callers have already refused USB API
+   * below 1.06), when a transmit mode is seen on the way to receive, or when the mode is not reached in time. `g` null is
+   * the exit path, which must not be cancelled and does not touch the start outcomes.
    */
-  private async confirmMode(target: number, g: number): Promise<'verified' | 'unverified'> {
-    const api = this.status.usbApiVersion;
+  private async confirmMode(target: number, g: number | null, record = true): Promise<'verified'> {
     const isOff = target === M0_IDLE;
     // `unverified`: the mode could not be read. Otherwise the mode was read and is wrong or never arrived.
-    const fail = (unverified: boolean): void =>
+    const fail = (unverified: boolean): void => {
+      if (!record) return;
       this.setStatus(
         isOff ? { modeOffOutcome: unverified ? 'unverified' : 'still-active' } : { receiveOutcome: unverified ? 'unverified' : 'failed' },
       );
-    if (api !== null && api < API_M0_STATE) return 'unverified';
+    };
     const deadline = Date.now() + this.modeTimeoutMs;
     for (;;) {
       let st: M0State;
@@ -624,9 +692,10 @@ export class HackrfWebusbSource implements IqSource {
         st = await this.readM0();
       } catch (e) {
         fail(true);
+        if (e instanceof HackrfTimeout) throw e;
         throw new DspError('SourceFailed', `cannot read the radio's mode, so its state is unknown: ${(e as Error).message}`);
       }
-      this.chk(g);
+      if (g !== null) this.chk(g);
       this.setStatus({ modeObserved: modeName(st.activeMode) });
       if (st.activeMode === target) return 'verified';
       if (!isOff && (st.activeMode === M0_TX_START || st.activeMode === M0_TX_RUN)) {
@@ -641,7 +710,7 @@ export class HackrfWebusbSource implements IqSource {
         );
       }
       await sleep(this.modePollMs);
-      this.chk(g);
+      if (g !== null) this.chk(g);
     }
   }
   /** Throws when stop() or dispose() ran since this start began. */
@@ -699,8 +768,21 @@ export class HackrfWebusbSource implements IqSource {
     const d = this.device;
     this.status = freshSafety(d.serialNumber, apiVersionOf(d));
     this.cachedInfo = null;
+    this.cont = freshContinuity();
+    this.refusedBoard = false;
     if (this.requiredSerial !== undefined && d.serialNumber !== this.requiredSerial)
       throw new DspError('InvalidParameter', 'the device serial number does not match the required serial; nothing was sent to it');
+    const api = this.status.usbApiVersion;
+    if (api === null)
+      throw new DspError(
+        'SourceFailed',
+        'the device did not report its USB API version, so its antenna power option cannot be handled; nothing was sent to it',
+      );
+    if (api < API_M0_STATE)
+      throw new DspError(
+        'SourceFailed',
+        `USB API ${api.toString(16)} is below 1.06, so the radio's mode cannot be read back; nothing was sent to it`,
+      );
     try {
       if (!d.opened) await d.open();
       this.chk(g);
@@ -708,7 +790,6 @@ export class HackrfWebusbSource implements IqSource {
       this.chk(g);
       await d.claimInterface(0);
       this.claimed = true;
-      this.running = true;
       this.chk(g);
       const bid = await this.inn(REQ_BOARD_ID_READ, 0, 0, 1);
       this.chk(g);
@@ -716,16 +797,30 @@ export class HackrfWebusbSource implements IqSource {
       this.chk(g);
       const id = bid.getUint8(0);
       this.firmware = new TextDecoder('ascii').decode(ver).replace(/\0+$/, '');
-      if (!HACKRF_ONE_BOARD_IDS.includes(id))
+      if (!HACKRF_ONE_BOARD_IDS.includes(id)) {
+        this.refusedBoard = true;
         throw new DspError('SourceFailed', `board id ${id} is not a HackRF One (2 or 4); only the HackRF One is supported`);
+      }
       this.board = BOARD_NAMES[id];
       this.cachedInfo = null;
-      // The first write: stop whatever another program left running. Nothing is reprogrammed before this.
+      // The only write allowed before mode OFF: clear the antenna-power option for every direction, so that entering OFF
+      // (and later RX) cannot power the port. Fatal if it fails: the option could not be cleared, so the port could be powered.
+      if (api >= API_USER_BIAS_OPTS) {
+        try {
+          await this.out(REQ_SET_USER_BIAS_T_OPTS, USER_BIAS_T_ALL_CLEAR, 0);
+        } catch (e) {
+          this.setStatus({ antennaOption: e instanceof HackrfTimeout ? 'timed-out' : 'failed' });
+          throw new DspError('SourceFailed', `the antenna power option could not be cleared, so start is refused: ${(e as Error).message}`);
+        }
+        this.setStatus({ antennaOption: 'commanded' });
+      } else this.setStatus({ antennaOption: 'unsupported' });
+      this.chk(g);
       await this.out(REQ_TRANSCEIVER_MODE, MODE_OFF, 0);
       this.chk(g);
+      this.setStatus({ modeOffOutcome: await this.confirmMode(M0_IDLE, g) });
+      // After the confirmation: the firmware has finished entering OFF, so nothing of its own can follow this write.
       await this.antennaOff();
       this.chk(g);
-      this.setStatus({ modeOffOutcome: await this.confirmMode(M0_IDLE, g) });
       await this.applyRate();
       this.chk(g);
       await this.applyFilter();
@@ -735,28 +830,19 @@ export class HackrfWebusbSource implements IqSource {
       try {
         await this.out(REQ_AMP_ENABLE, 0, 0);
       } catch (e) {
-        this.setStatus({ ampOff: 'failed' });
+        this.setStatus({ ampOff: e instanceof HackrfTimeout ? 'timed-out' : 'failed' });
         throw e;
       }
       this.setStatus({ ampOff: 'commanded' });
       this.chk(g);
       await this.applyGain();
       this.chk(g);
-      const api = this.status.usbApiVersion;
-      if (api !== null && api >= API_USER_BIAS_OPTS) {
-        try {
-          await this.out(REQ_SET_USER_BIAS_T_OPTS, USER_BIAS_T_RX_CLEAR, 0);
-          this.setStatus({ rxAntennaOption: 'commanded' });
-        } catch {
-          this.setStatus({ rxAntennaOption: 'failed' });
-        }
-      } else this.setStatus({ rxAntennaOption: 'unsupported' });
-      this.chk(g);
       await this.out(REQ_TRANSCEIVER_MODE, MODE_RECEIVE, 0);
-      // Receive may power the port (firmware user option); switch it off again at once. A short powered interval cannot be excluded.
+      // The firmware applies its option when the mode is entered, after the acknowledgement: confirm the mode first, so the
+      // antenna-off that follows is the last word.
+      this.setStatus({ receiveOutcome: await this.confirmMode(M0_RX, g) });
       await this.antennaOff();
       this.chk(g);
-      this.setStatus({ receiveOutcome: await this.confirmMode(M0_RX, g) });
       // The firmware zeroes its counters when receive starts
       this.cont = freshContinuity();
       this.prevM0 = 0;
@@ -778,6 +864,8 @@ export class HackrfWebusbSource implements IqSource {
         }
       }
       this.chk(g);
+      // Only now: OFF sent and confirmed, receive confirmed, antenna-off last. Setters and the read loop wait for this.
+      this.running = true;
     } catch (e) {
       this.running = false;
       await this.shutdownQuietly();
@@ -861,24 +949,57 @@ export class HackrfWebusbSource implements IqSource {
     }
   }
 
-  /** Mode OFF, antenna power off and release, each attempted whatever the others did; what happened is recorded in the status. */
+  /**
+   * The exit, every time: option-clear (API 1.08 or later), mode OFF, read the mode until idle where it is readable, antenna
+   * power off AFTER that, release. Each is attempted whatever the others did; what happened is recorded in the status.
+   * A board that was refused gets nothing but the release.
+   */
   private async shutdownQuietly(): Promise<void> {
     if (!this.claimed) return;
     this.claimed = false;
-    try {
-      await this.out(REQ_TRANSCEIVER_MODE, MODE_OFF, 0);
-      this.setStatus({ lastExitOff: 'commanded' });
-    } catch {
-      this.setStatus({ lastExitOff: 'failed' }); /* device may be gone */
+    // Past the version check in attach(), so known; 0 (the oldest) only to keep the type simple.
+    const api = this.status.usbApiVersion ?? 0;
+    const kind = (e: unknown): 'failed' | 'timed-out' => (e instanceof HackrfTimeout ? 'timed-out' : 'failed');
+    if (!this.refusedBoard) {
+      if (api >= API_USER_BIAS_OPTS) {
+        try {
+          await this.out(REQ_SET_USER_BIAS_T_OPTS, USER_BIAS_T_ALL_CLEAR, 0);
+          this.setStatus({ lastExitOption: 'commanded' });
+        } catch (e) {
+          this.setStatus({ lastExitOption: kind(e) });
+        }
+      } else this.setStatus({ lastExitOption: 'unsupported' });
+      let offSent = false;
+      try {
+        await this.out(REQ_TRANSCEIVER_MODE, MODE_OFF, 0);
+        offSent = true;
+        this.setStatus({ lastExitOff: 'commanded' });
+      } catch (e) {
+        this.setStatus({ lastExitOff: kind(e) }); /* device may be gone */
+      }
+      let confirmed = false;
+      this.setStatus({ modeObserved: 'not-read' });
+      if (offSent) {
+        // The mode is readable: attach() refused every device below USB API 1.06 before claiming it.
+        try {
+          await this.confirmMode(M0_IDLE, null, false);
+          confirmed = true;
+          this.setStatus({ lastExitOffConfirmed: 'verified' });
+        } catch (e) {
+          this.setStatus({ lastExitOffConfirmed: kind(e) });
+        }
+      }
+      // 'commanded' only if the firmware cannot have changed the port after this write: OFF confirmed, or no option exists.
+      const ordered = confirmed || api < API_USER_BIAS_OPTS;
+      try {
+        await this.out(REQ_ANTENNA_ENABLE, 0, 0);
+        this.setStatus({ lastExitAntennaOff: ordered ? 'commanded' : 'sent-order-unconfirmed' });
+      } catch (e) {
+        this.setStatus({ lastExitAntennaOff: kind(e) });
+      }
     }
     try {
-      await this.out(REQ_ANTENNA_ENABLE, 0, 0);
-      this.setStatus({ lastExitAntennaOff: 'commanded' });
-    } catch {
-      this.setStatus({ lastExitAntennaOff: 'failed' });
-    }
-    try {
-      await this.device.releaseInterface(0);
+      await this.withTimeout('releasing the interface', this.device.releaseInterface(0));
       this.setStatus({ lastExitRelease: 'released' });
     } catch {
       this.setStatus({ lastExitRelease: 'failed' });
@@ -941,35 +1062,73 @@ export class HackrfWebusbSource implements IqSource {
   }
 
   // ---- live changes -------------------------------------------------------------------------------------------------
+  private refuseWhileStarting(): void {
+    if (this.starting)
+      throw new DspError('UnsupportedOperation', 'the radio is still starting; nothing is sent to it until OFF and receive are confirmed');
+  }
+
   async retune(centerFrequencyHz: Hz): Promise<void> {
+    this.refuseWhileStarting();
     validateFrequency(centerFrequencyHz);
+    if (!this.running) {
+      this.freq = centerFrequencyHz;
+      this.cachedInfo = null;
+      return;
+    }
+    const before = this.freq;
     this.freq = centerFrequencyHz;
+    try {
+      await this.applyFrequency();
+    } catch (e) {
+      this.freq = before;
+      throw e;
+    }
     this.cachedInfo = null;
-    if (!this.running) return;
-    await this.applyFrequency();
     this.emit({ kind: 'retune', centerFrequencyHz });
   }
 
   async setSampleRate(hz: Hz): Promise<void> {
+    this.refuseWhileStarting();
     validateRate(hz);
+    const before = { rate: this.rate, filter: this.filter };
     this.rate = hz;
     if (this.autoFilter) this.filter = defaultBasebandFilterHz(hz);
+    if (!this.running) {
+      this.cachedInfo = null;
+      return;
+    }
+    try {
+      await this.applyRate();
+      await this.applyFilter();
+    } catch (e) {
+      this.rate = before.rate;
+      this.filter = before.filter;
+      throw e;
+    }
     this.cachedInfo = null;
-    if (!this.running) return;
-    await this.applyRate();
-    await this.applyFilter();
     this.emit({ kind: 'rate-change', sampleRateHz: hz });
   }
 
   async setGain(g: { lnaGainDb?: number; vgaGainDb?: number }): Promise<void> {
+    this.refuseWhileStarting();
     const lna = g.lnaGainDb ?? this.lna;
     const vga = g.vgaGainDb ?? this.vga;
     validateGain(lna, vga);
+    const before = { lna: this.lna, vga: this.vga };
     this.lna = lna;
     this.vga = vga;
+    if (!this.running) {
+      this.cachedInfo = null;
+      return;
+    }
+    try {
+      await this.applyGain();
+    } catch (e) {
+      this.lna = before.lna;
+      this.vga = before.vga;
+      throw e;
+    }
     this.cachedInfo = null;
-    if (!this.running) return;
-    await this.applyGain();
     this.emit({ kind: 'gain-change', hardware: this.hardwareNow() });
   }
 }

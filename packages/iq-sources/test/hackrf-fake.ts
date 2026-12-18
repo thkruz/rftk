@@ -13,9 +13,11 @@ export type Xfer = { status: string; bytes?: number[] | number };
 export type LogEntry = { t: 'call'; name: string } | { t: 'ctl'; c: Ctl } | { t: 'bulk-out' };
 
 /**
- * A scriptable HackRF. It models the firmware facts the driver relies on: a mode request is applied some reads of request
- * 41 later (`modeLagReads`), antenna power is a bit that request 23 sets and that entering receive sets again when the
- * user option says so (`rxOption`), nothing about antenna power can be read back. Every control and bulk transfer is
+ * A scriptable HackRF. It models the firmware facts the driver relies on: a mode request is acknowledged at once and applied
+ * later, in the firmware's main loop (`modeLagReads` reads of request 41, or until the test calls `applyPendingMode()`),
+ * and the antenna-power option for the direction entered (`offOption`, `rxOption`, `txOption`, set by request 48 with the
+ * firmware's bit layout) is applied at that moment, not at the request. Antenna power is a bit that request 23 sets; nothing
+ * about it can be read back. Every control and bulk transfer is
  * recorded in `log` in the order it was attempted, including ones that fail.
  */
 export class FakeUsb implements UsbDeviceLike {
@@ -50,6 +52,8 @@ export class FakeUsb implements UsbDeviceLike {
   activeMode = 0;
   /** Reads of request 41 that still show the old mode after a mode request. */
   modeLagReads = 0;
+  /** When true a pending mode is applied only by `applyPendingMode()` (the main loop has not run yet). */
+  holdPendingMode = false;
   /** The firmware never leaves this mode, whatever it is asked (a wedged radio). */
   stuckMode: number | null = null;
   /** Mode the firmware ends up in after a RECEIVE request (default 2); 4 models a radio that goes to transmit. */
@@ -60,11 +64,17 @@ export class FakeUsb implements UsbDeviceLike {
   /** Times entering receive switched the antenna port on. */
   antennaRaised = 0;
   ampOn = false;
-  /** The firmware's user option for receive: 'set' powers the antenna port on every entry to receive. */
+  /** The firmware's user options, applied when that direction is entered: 'set' powers the antenna port, 'clear' cuts it. */
   rxOption: 'nop' | 'set' | 'clear' = 'nop';
+  offOption: 'nop' | 'set' | 'clear' = 'clear';
+  txOption: 'nop' | 'set' | 'clear' = 'nop';
+  /** Request 48 is acknowledged but changes nothing (a firmware that ignores it). */
+  optionRequestIgnored = false;
+  /** Request 48 values received, in order. */
+  optionWrites: number[] = [];
   // ---- scripted failures ----
   /** Return 'stall' to answer a control transfer with a stall, 'throw' to reject it (device gone). */
-  onCtl: ((c: Ctl, n: number) => 'stall' | 'throw' | undefined) | undefined;
+  onCtl: ((c: Ctl, n: number) => 'stall' | 'throw' | 'hang' | undefined) | undefined;
   /** Return true to make the named call (open, select1, claim0, release0, close) reject. */
   failCall: ((name: string) => boolean) | undefined;
   /** Runs after each control transfer was handled, e.g. to call stop() or disconnect() at one exact step. */
@@ -116,6 +126,29 @@ export class FakeUsb implements UsbDeviceLike {
   private applyMode(target: number) {
     if (this.stuckMode !== null && target !== this.stuckMode) return;
     this.activeMode = target;
+    // The firmware's direction hook (user_config_on_rf_path_direction_change): runs when the mode is entered.
+    const opt = target === 0 ? this.offOption : target === 2 ? this.rxOption : target >= 3 ? this.txOption : 'nop';
+    if (opt === 'set') {
+      this.antennaOn = true;
+      this.antennaRaised++;
+    } else if (opt === 'clear') this.antennaOn = false;
+  }
+  /** The firmware's main loop gets to run: a mode that was requested is entered now. */
+  applyPendingMode() {
+    if (this.pendingMode === null) return;
+    this.applyMode(this.pendingMode);
+    this.pendingMode = null;
+    this.lagLeft = 0;
+  }
+  private get apiVersion(): number {
+    return ((this.deviceVersionMajor ?? 0) << 8) | ((this.deviceVersionMinor ?? 0) << 4) | (this.deviceVersionSubminor ?? 0);
+  }
+  /** Mirrors firmware user_config_set_bias_t_opts. */
+  private setOptions(v: number) {
+    const o = (n: number): 'nop' | 'set' | 'clear' => (n === 3 ? 'set' : n === 2 ? 'clear' : 'nop');
+    if (v & 0x4) this.offOption = o(v & 0x3);
+    if (v & 0x20) this.rxOption = o((v & 0x18) >> 3);
+    if (v & 0x100) this.txOption = o((v & 0xc0) >> 6);
   }
   async controlTransferOut(s: UsbControlSetup, data?: BufferSource) {
     const d = data ? Array.from(new Uint8Array(data as ArrayBuffer)) : [];
@@ -126,23 +159,24 @@ export class FakeUsb implements UsbDeviceLike {
     if (this.dead) throw new Error('device disconnected');
     const f = this.onCtl?.(c, n);
     if (f === 'throw') throw new Error('device disconnected');
+    if (f === 'hang') return new Promise<never>(() => {});
     if (f === 'stall') return { status: 'stall', bytesWritten: 0 };
     if (s.request === 1) {
       const target = s.value === 1 ? this.rxBecomes : s.value === 0 ? 0 : s.value + 1;
-      if (this.modeLagReads > 0) {
+      if (this.modeLagReads > 0 || this.holdPendingMode) {
         this.pendingMode = target;
         this.lagLeft = this.modeLagReads;
       } else this.applyMode(target);
-      if (s.value === 1 && this.rxOption === 'set') {
-        this.antennaOn = true;
-        this.antennaRaised++;
-      }
       if (s.value === 0 && !this.hangOnOff)
         for (const w of this.waiters.splice(0)) w({ status: 'ok', data: new DataView(new ArrayBuffer(0)) });
     }
     if (s.request === 17) this.ampOn = s.value === 1;
     if (s.request === 23) this.antennaOn = s.value === 1;
-    if (s.request === 48 && s.value === 0x30) this.rxOption = 'clear';
+    if (s.request === 48) {
+      this.optionWrites.push(s.value);
+      if (this.apiVersion < 0x108) return { status: 'stall', bytesWritten: 0 }; // request does not exist on this firmware
+      if (!this.optionRequestIgnored) this.setOptions(s.value);
+    }
     await this.afterCtl?.(c, n);
     return { status: 'ok', bytesWritten: d.length };
   }
@@ -154,12 +188,13 @@ export class FakeUsb implements UsbDeviceLike {
     if (this.dead) throw new Error('device disconnected');
     const f = this.onCtl?.(c, n);
     if (f === 'throw') throw new Error('device disconnected');
+    if (f === 'hang') return new Promise<never>(() => {});
     if (f === 'stall') return { status: 'stall' };
     await this.afterCtl?.(c, n);
     if (s.request === 14) return { status: 'ok', data: new DataView(Uint8Array.of(this.boardId).buffer) };
     if (s.request === 41) {
       if (this.m0Stalls) return { status: 'stall' };
-      if (this.pendingMode !== null) {
+      if (this.pendingMode !== null && !this.holdPendingMode) {
         if (this.lagLeft > 0) this.lagLeft--;
         else {
           this.applyMode(this.pendingMode);
