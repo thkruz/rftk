@@ -51,7 +51,7 @@ export function serializeNetworkTrace(trace: NetworkTrace): string {
   }
   const invalid: { index: number; reason: string }[] = [];
   trace.validity.forEach((v, index) => {
-    if (!v.valid) invalid.push({ index, reason: v.reason });
+    if (v.valid === false) invalid.push({ index, reason: v.reason });
   });
   const doc: Record<string, unknown> = {
     schema: NETWORK_TRACE_SCHEMA,
@@ -135,6 +135,6 @@ export function parseNetworkTraceJson(text: string): NetworkTrace {
     channels,
     ...(validity === undefined ? {} : { validity }),
     ...(orientation === undefined ? {} : { orientation }),
-    ...(top.channelsDeclared === undefined ? {} : { channelsDeclared: top.channelsDeclared }),
+    ...(top.channelsDeclared === undefined ? {} : { channelsDeclared: top.channelsDeclared as boolean }),
   });
 }
