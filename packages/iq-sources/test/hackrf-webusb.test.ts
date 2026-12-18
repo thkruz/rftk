@@ -1,136 +1,7 @@
-import type { DspError, IqFrame } from '@rftk/dsp-types';
 import { describe, expect, it } from 'vitest';
-import { HACKRF_USB_FILTERS, HackrfWebusbSource, type IqSink, type UsbControlSetup, type UsbDeviceLike } from '../src/index.js';
+import { HACKRF_USB_FILTERS, HackrfWebusbSource } from '../src/index.js';
+import { type Ctl, FakeUsb, full, mk, ramp, settle, sink, T, tick } from './hackrf-fake.js';
 import { code } from './util.js';
-
-interface Ctl {
-  dir: 'out' | 'in';
-  request: number;
-  value: number;
-  index: number;
-  data: number[];
-}
-type Xfer = { status: string; bytes?: number[] | number };
-
-class FakeUsb implements UsbDeviceLike {
-  opened = false;
-  configuration: unknown = null;
-  vendorId = 0x1d50;
-  productId = 0x6089;
-  productName = 'HackRF One';
-  serialNumber = '0000abcd';
-  calls: string[] = [];
-  ctl: Ctl[] = [];
-  script: Xfer[] = [];
-  throwOnTransfer = false;
-  lnaReply = 1;
-  /** Like the real radio: a read pending when the radio is told to stop never completes; releasing the interface cancels it. */
-  hangOnOff = false;
-  /** Firmware counters returned for request 41; null = firmware without them (a short reply). */
-  m0: { m0Count: number; m4Count: number; numShortfalls: number; longestShortfall: number; error: number } | null = null;
-  private cancels: Array<(e: Error) => void> = [];
-  private waiters: Array<(r: { status: string; data?: DataView | undefined }) => void> = [];
-  async open() {
-    this.opened = true;
-    this.calls.push('open');
-  }
-  async close() {
-    this.opened = false;
-    this.calls.push('close');
-  }
-  async selectConfiguration(n: number) {
-    this.configuration = n;
-    this.calls.push(`select${n}`);
-  }
-  async claimInterface(n: number) {
-    this.calls.push(`claim${n}`);
-  }
-  async releaseInterface(n: number) {
-    this.calls.push(`release${n}`);
-    for (const c of this.cancels.splice(0)) c(new Error('transfer cancelled'));
-  }
-  async controlTransferOut(s: UsbControlSetup, data?: BufferSource) {
-    const d = data ? Array.from(new Uint8Array(data as ArrayBuffer)) : [];
-    this.ctl.push({ dir: 'out', request: s.request, value: s.value, index: s.index, data: d });
-    if (s.request === 1 && s.value === 0 && !this.hangOnOff)
-      for (const w of this.waiters.splice(0)) w({ status: 'ok', data: new DataView(new ArrayBuffer(0)) });
-    return { status: 'ok', bytesWritten: d.length };
-  }
-  async controlTransferIn(s: UsbControlSetup) {
-    this.ctl.push({ dir: 'in', request: s.request, value: s.value, index: s.index, data: [] });
-    if (s.request === 14) return { status: 'ok', data: new DataView(Uint8Array.of(2).buffer) };
-    if (s.request === 41 && this.m0) {
-      const d = new DataView(new ArrayBuffer(40));
-      d.setUint16(0, 2, true);
-      d.setUint32(4, 2, true);
-      d.setUint32(8, this.m0.m0Count, true);
-      d.setUint32(12, this.m0.m4Count, true);
-      d.setUint32(16, this.m0.numShortfalls, true);
-      d.setUint32(20, this.m0.longestShortfall, true);
-      d.setUint32(36, this.m0.error, true);
-      return { status: 'ok', data: d };
-    }
-    if (s.request === 15) return { status: 'ok', data: new DataView(new TextEncoder().encode('2024.02.1\0').buffer) };
-    return { status: 'ok', data: new DataView(Uint8Array.of(this.lnaReply).buffer) };
-  }
-  /** Completes the pending read at `index` in submission order (0 = oldest), to model promises settling out of order. */
-  feedAt(index: number, x: Xfer) {
-    const [w] = this.waiters.splice(index, 1);
-    if (!w) throw new Error('no pending read at that index');
-    const b = typeof x.bytes === 'number' ? new Array(x.bytes).fill(0) : (x.bytes ?? []);
-    w({ status: x.status, data: new DataView(Int8Array.from(b).buffer) });
-  }
-  get pendingReads(): number {
-    return this.waiters.length;
-  }
-  feed(x: Xfer) {
-    const w = this.waiters.shift();
-    if (!w) return void this.script.push(x);
-    const b = typeof x.bytes === 'number' ? new Array(x.bytes).fill(0) : (x.bytes ?? []);
-    w({ status: x.status, data: x.bytes === undefined ? undefined : new DataView(Int8Array.from(b).buffer) });
-  }
-  async transferIn() {
-    this.calls.push('xfer');
-    if (this.throwOnTransfer) throw new Error('device unplugged');
-    const x = this.script.shift();
-    if (!x)
-      return new Promise<{ status: string; data?: DataView | undefined }>((r, reject) => {
-        this.waiters.push(r);
-        this.cancels.push(reject);
-      });
-    const b = typeof x.bytes === 'number' ? new Array(x.bytes).fill(0) : (x.bytes ?? []);
-    return { status: x.status, data: x.bytes === undefined ? undefined : new DataView(Int8Array.from(b).buffer) };
-  }
-}
-
-const ramp = (n: number, from = 0): number[] => Array.from({ length: 2 * n }, (_, i) => ((2 * from + i) % 200) - 100);
-
-function sink(pressure: 'ok' | 'full' = 'ok') {
-  const s = {
-    frames: [] as IqFrame[],
-    error: null as DspError | null,
-    pressure: pressure as 'ok' | 'slow' | 'full',
-    whenReady: async () => {},
-    fail(e: DspError) {
-      s.error = e;
-    },
-    push(f: IqFrame) {
-      s.frames.push(f);
-      return { accepted: f.count, droppedSamples: 0n };
-    },
-  };
-  return s satisfies IqSink & { frames: IqFrame[] };
-}
-const tick = () => new Promise<void>((r) => setTimeout(r, 5));
-const settle = async (u: FakeUsb) => {
-  for (let i = 0; i < 20 && u.script.length; i++) await tick();
-  await tick();
-};
-const T = 512; // small transfers keep tests short
-// One read at a time and no counter polling by default, so each test controls exactly what the radio sends
-const mk = (u: FakeUsb, o: object = {}) =>
-  new HackrfWebusbSource(u, { centerFrequencyHz: 89_450_000, transferBytes: T, transfersInFlight: 1, counterPollMs: 0, ...o });
-const full = (n = T / 2): Xfer => ({ status: 'ok', bytes: ramp(n) });
 
 describe('HackrfWebusbSource', () => {
   it('exports the USB filter', () => {
@@ -145,14 +16,22 @@ describe('HackrfWebusbSource', () => {
     expect(u.ctl.map((c) => [c.dir, c.request])).toEqual([
       ['in', 14],
       ['in', 15],
+      ['out', 1], // OFF first, before anything is reprogrammed
+      ['out', 23],
+      ['in', 41],
       ['out', 6],
       ['out', 7],
       ['out', 16],
       ['out', 17],
       ['in', 19],
       ['in', 20],
+      ['out', 48],
       ['out', 1],
+      ['out', 23],
+      ['in', 41],
     ]);
+    expect(u.ctl.filter((c) => c.request === 1).map((c) => c.value)).toEqual([0, 1]);
+    expect(u.ctl.filter((c) => c.request === 23).map((c) => c.value)).toEqual([0, 0]);
     const by = (r: number) => u.ctl.find((c) => c.request === r) as Ctl;
     expect(by(6).data).toEqual([0x00, 0x40, 0x1f, 0x00, 1, 0, 0, 0]); // 2_048_000 Hz, divider 1
     expect(by(7)).toMatchObject({ value: 0xb3f0, index: 0x1a, data: [] }); // 1.75 MHz
@@ -160,7 +39,7 @@ describe('HackrfWebusbSource', () => {
     expect(by(17)).toMatchObject({ value: 0, data: [] });
     expect(u.ctl.find((c) => c.request === 19)).toMatchObject({ value: 0, index: 16 });
     expect(u.ctl.find((c) => c.request === 20)).toMatchObject({ value: 0, index: 16 });
-    expect(by(1)).toMatchObject({ value: 1 });
+    expect(by(1)).toMatchObject({ value: 0 }); // the first match is the OFF
     expect(s.info.hardware).toMatchObject({
       board: 'HackRF One (r1-r4)',
       firmware: '2024.02.1',
@@ -171,7 +50,10 @@ describe('HackrfWebusbSource', () => {
     expect(s.info.provenance).toMatchObject({ kind: 'hackrf-webusb', meta: { firmware: '2024.02.1' } });
     expect(s.info.capabilities).toEqual({ live: true, seekable: false, retunable: true, finite: false, exactLossCounts: false });
     await s.stop();
-    expect(u.ctl.at(-1)).toMatchObject({ request: 1, value: 0 });
+    expect(u.ctl.slice(-2).map((c) => [c.request, c.value])).toEqual([
+      [1, 0],
+      [23, 0],
+    ]);
     expect(u.calls.at(-1)).toBe('release0');
     expect(u.opened).toBe(true);
   });
@@ -186,8 +68,8 @@ describe('HackrfWebusbSource', () => {
     await s.stop();
     await s.start(sink());
     await s.dispose();
-    const allowedOut = new Set([1, 6, 7, 16, 17]);
-    const allowedIn = new Set([14, 15, 19, 20]);
+    const allowedOut = new Set([1, 6, 7, 16, 17, 23, 48]);
+    const allowedIn = new Set([14, 15, 19, 20, 41]);
     for (const c of u.ctl) expect((c.dir === 'out' ? allowedOut : allowedIn).has(c.request)).toBe(true);
     for (const c of u.ctl.filter((x) => x.request === 1)) expect([0, 1]).toContain(c.value);
     for (const c of u.ctl.filter((x) => x.request === 17)) expect(c.value).toBe(0);
@@ -391,6 +273,8 @@ describe('HackrfWebusbSource', () => {
     const zero = { m0Count: 0, m4Count: 0, numShortfalls: 0, longestShortfall: 0, error: 0 };
     it('reports them unavailable on firmware that does not answer, never as zero', async () => {
       const u = new FakeUsb();
+      u.deviceVersionSubminor = 5; // USB API 1.05: no state request
+      u.m0Stalls = true;
       const s = mk(u, { counterPollMs: 10_000 });
       await s.start(sink());
       expect(s.continuity).toMatchObject({
@@ -408,7 +292,7 @@ describe('HackrfWebusbSource', () => {
       const s = mk(u);
       await s.start(sink());
       expect(s.continuity.countersSupported).toBeNull();
-      expect(u.ctl.some((c) => c.request === 41)).toBe(false);
+      expect(u.ctl.filter((c) => c.request === 41).length).toBe(2); // the mode checks only: no counter probe
       await s.stop();
     });
     it('counts an overrun, marks the stream, and keeps the longest size', async () => {

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-core.json",
+  "_note": "Scoped to the HackRF One WebUSB driver (receive-only hardening). Separate from the analytical baseline.",
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "vitest": { "configFile": "packages/iq-sources/vitest.config.ts", "dir": "packages/iq-sources" },
+  "coverageAnalysis": "perTest",
+  "mutate": ["packages/iq-sources/src/hackrf-webusb.ts"],
+  "reporters": ["json", "progress-append-only"],
+  "jsonReporter": { "fileName": "research/mutation/out/hackrf-report.json" },
+  "tempDirName": "research/mutation/out/tmp-hackrf",
+  "cleanTempDir": true,
+  "timeoutMS": 30000,
+  "concurrency": 4,
+  "ignoreStatic": false
+}

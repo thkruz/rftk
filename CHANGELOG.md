@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed: HackRF One WebUSB driver meets a receive-only requirement (guard, attach order, antenna power)
+
+- Added exports `assertHackrfReceiveOnlyWrite`, `assertHackrfReceiveOnlyRead`, `HACKRF_ONE_BOARD_IDS`, and types `HackrfSafetyStatus`, `HackrfModeObserved`, `HackrfModeOutcome`, `HackrfReceiveOutcome`, `HackrfCommandOutcome`, `HackrfExitOutcome`. Added `HackrfWebusbSource.safety` and `.serial`, options `requiredSerial`, `modePollMs`, `modeTimeoutMs`, optional `UsbDeviceLike.deviceVersionMajor/Minor/Subminor`, and `info.hardware` fields `modeObserved`, `antennaPowerOff`, `antennaPowerVerified`, `ampOff`, `ampVerified`. Nothing is removed or renamed; `info.hardware.ampEnabled` stays and only says the driver never enables the amp.
+- Behaviour changes: the first write after claiming is now transceiver mode OFF, then antenna power off, and start waits until the firmware reports idle before it reprograms the radio (on firmware too old to report the mode it continues and reports `'unverified'`). Antenna power is commanded off before and right after receive and at stop (it cannot be read back). Start now refuses any board id other than 2 and 4. A read-loop error, a failed start and stop send OFF and release the interface. Start and stop are serialised.
+- What is reported is what was commanded and what the firmware's mode read-back showed, not the voltage on the connector. Fake device only; no real HackRF was used. Mutation record: `packages/iq-sources/MUTATIONS-hackrf.md`.
+
 ### Breaking: RTL-SDR WebUSB driver is receive-only at the register level (Phase 54c)
 
 - `RtlsdrWebusbSource.setGpio(pin, on)` is removed. Nothing in rftk called it. The only GPIO operation left is `forceBiasTeeOff()`, which clears GPO bit 0 and reads it back; there is no way to turn the bias tee on. `forceBiasTeeOff()` while stopped now throws `UnsupportedOperation` instead of doing nothing.
