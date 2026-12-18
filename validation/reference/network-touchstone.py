@@ -58,7 +58,7 @@ def write_asym():
                 else:
                     row += [repr(float(20 * np.log10(abs(z)))), repr(float(np.degrees(np.angle(z))))]
             lines.append(" ".join(row))
-        (FIX / f"asym-{fmt.lower()}.s2p").write_text("\n".join(lines) + "\n", encoding="ascii")
+        (FIX / f"asym-{fmt.lower()}.s2p").write_bytes(("\n".join(lines) + "\n").encode("ascii"))
 
 
 # ---- independent minimal Touchstone parser -----------------------------------------------------------------------
@@ -187,7 +187,7 @@ def main():
         "wantedS21": pair(10 ** (-2 / 20) + 0j), "interfererS21": pair(10 ** (-32 / 20) + 0j),
         "inputDbm": [-30.0, -30.0], "wantedOutDbm": -32.0, "interfererOutDbm": -62.0, "ratioChangeDb": 30.0,
     }
-    (HERE / "network-touchstone-reference.json").write_text(json.dumps(out, indent=1))
+    (HERE / "network-touchstone-reference.json").write_bytes(json.dumps(out, indent=1).encode("ascii"))
 
 
 main()

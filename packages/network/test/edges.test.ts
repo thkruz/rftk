@@ -139,11 +139,11 @@ describe('constructor messages and defaults', () => {
       /frequenciesHz\[0\] must be a finite number/u,
     );
   });
-  it('defaults: validity has exactly one valid entry per point, undeclared flag defaults true', () => {
+  it('defaults: validity has exactly one valid entry per point, undeclared flag defaults false', () => {
     const t = createNetworkTrace(base);
     expect(t.validity.length).toBe(2);
     expect(t.validity.every((v) => v.valid)).toBe(true);
-    expect(t.channelsDeclared).toBe(true);
+    expect(t.channelsDeclared).toBe(false);
     expect(Object.isFrozen(t.validity)).toBe(true);
   });
   it('frequency spacing at the match tolerance: 4 tolerances apart is refused, 8 is accepted', () => {
@@ -189,7 +189,7 @@ describe('cascade guards', () => {
       /equal reference impedances/u,
     );
   });
-  it('channelsDeclared of the result is declared only when both inputs are declared', () => {
+  it('cascade refuses a trace whose channels are not declared measured, and accepts declared ones', () => {
     const mk = (declared: boolean) =>
       createNetworkTrace({
         frequenciesHz: [1e6],
@@ -200,9 +200,13 @@ describe('cascade guards', () => {
         channelsDeclared: declared,
       });
     expect(cascadeTraces(mk(true), mk(true)).channelsDeclared).toBe(true);
-    expect(cascadeTraces(mk(true), mk(false)).channelsDeclared).toBe(false);
-    expect(cascadeTraces(mk(false), mk(true)).channelsDeclared).toBe(false);
-    expect(cascadeTraces(mk(false), mk(false)).channelsDeclared).toBe(false);
+    for (const [x, y] of [
+      [true, false],
+      [false, true],
+      [false, false],
+    ] as const) {
+      expect(msgOf(() => cascadeTraces(mk(x), mk(y)))).toMatch(/channelsDeclared is false/u);
+    }
   });
 });
 

@@ -2,11 +2,11 @@
 
 Two independent mutation checks. Neither runs against anything but this package's own source in an isolated copy.
 
-## Hand-seeded mutations N01 to N17
+## Hand-seeded mutations N01 to N20
 
 Each variant is applied alone to a copy of the package in a scratch directory (never the worktree). The harness requires the
 edit to match exactly once, runs the full package suite, and records the failing assertions. N04, N06, N08 and N13 to N16 have
-lettered variants of the same fault. Result: **25 variants, 25 killed, 0 survived.**
+lettered variants of the same fault. Result: **28 variants, 28 killed, 0 survived.** N18 to N20 were added after the review (F1, F4, F3/F11).
 
 | ID | File | Change | Failing tests | First failing test | Assertion |
 |----|------|--------|--------------:|--------------------|-----------|
@@ -35,6 +35,9 @@ lettered variants of the same fault. Result: **25 variants, 25 killed, 0 survive
 | N16a | text.ts | text byte-limit check removed | 3 | edges.test.ts :: text and token messages names the input kind when text is oversized or not a string | AssertionError: expected 'Touchstone line 1: no option line' to match /^Touchstone: input is larger than 83…/u |
 | N16b | touchstone.ts | reader point-limit check removed | 1 | touchstone.test.ts :: reader: limits are checked before parsing accepts the maximum point count and rejects one more at that line | AssertionError: expected [Function] to throw error matching /line 20002: more than 20000 points/ but got 'network trace: 20001 points exceeds t…' |
 | N17 | touchstone.ts | measuredChannels ignored: undeclared columns stay present | 2 | properties.test.ts :: properties (seeded) reading with measuredChannels never keeps an undeclared channel and never zero-fills | Error: Property failed after 1 tests |
+| N18 | bridge.ts | bridge ignores channelsDeclared (`if (!trace.channelsDeclared)` becomes `if (false)`) | 3 | edges.test.ts :: cascade guards cascade refuses a trace whose channels are not declared measured, and accepts declared ones | AssertionError: expected 'DID NOT THROW' to match /channelsDeclared is false/u |
+| N19 | trace.ts | channelsDeclared defaults to true (`declared ?? false` becomes `declared ?? true`) | 3 | trace.test.ts :: constructor messages and defaults defaults: validity has exactly one valid entry per point, undeclared flag defaults false | AssertionError: expected true to be false // Object.is equality |
+| N20 | measure.ts | passivity decision uses sqrt of the sum of squares instead of Math.hypot | 1 | review-fixes.test.ts :: F3 and F11 one definition of \|S11\| for the passivity decision one ulp above 1 is non-passive and is not clamped (the core refuses it too) | AssertionError: expected false to be true // Object.is equality |
 
 N17 note: the declared-channels test (touchstone.test.ts, "declared channels drop the others: absent, never zero") fails first on the
 present-channel list; the same test then asserts that the four-term bridge throws naming "absent: s12, s22", which is the bridge
@@ -42,20 +45,21 @@ check the mutation is meant to hit. The seeded property test also kills it.
 
 ## Stryker (scoped to packages/network/src)
 
-Config: research/mutation/stryker.network.config.json. Final run, 1236 mutants.
+Config: research/mutation/stryker.network.config.json. Final run, 1338 mutants (run after the review fixes; measure.ts was rerun
+alone after its last test was added, the other files are from the full run).
 
 | Status | Count |
 |---|---:|
-| Killed | 1195 |
-| Survived | 28 |
-| Timeout | 13 |
+| Killed | 1298 |
+| Survived | 26 |
+| Timeout | 14 |
 | NoCoverage | 0 |
 | CompileError | 0 |
 
-Unresolved survivors (not covered by an equivalence proof): 0. Survivors by file: bridge 0, measure 7, native-json 4, text 4,
-touchstone 7, trace 6; each has an entry with a proof in docs/validation/mutation-equivalents.json (file suffix network/src/...).
-The first full run had 84 survived, 12 timeout and 3 no-coverage; the survivors were killed by test/edges.test.ts (UTF-8 length
-boundaries, exact error messages and token truncation, decimal forms, blank runs, sample-matching tolerance direction, cascade
-guards, limit boundaries) or proven equivalent. One equivalence (trace.ts, `<` against `<=` at the grid-spacing limit) rests on a
-search, not a construction: it needs a rounded product to be an exact multiple of ulp(f), and 5 million random frequencies
-found none.
+Unresolved survivors (not covered by an equivalence proof): 0. Survivors by file: bridge 0, measure 6, native-json 4, text 4,
+touchstone 7, trace 5; each has an entry with a proof in docs/validation/mutation-equivalents.json (file suffix network/src/...).
+Score 97.9% raw over the counted mutants, 27 diagnostic mutants excluded by the summary tool. After the review the earlier
+`<` against `<=` grid-spacing equivalence was withdrawn: the pair 4503749999981985 Hz and 4503750000000000 Hz (exact difference
+18015 equals 4 * 1e-12 * f) is accepted by `<=` and rejected by `<`, and review-fixes.test.ts kills the mutant. The
+`validity` guard equivalence is gone too: the trace is branded, so the guard cannot see an undefined entry. The earlier first-run
+note: the first full run had 84 survived, 12 timeout and 3 no-coverage; those were killed by tests or proven equivalent.

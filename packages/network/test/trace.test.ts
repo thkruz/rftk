@@ -39,7 +39,7 @@ describe('createNetworkTrace validation', () => {
     expect('s12' in t.channels).toBe(false);
     expect(t.orientation).toEqual({ s11: 1, s21: 1 });
     expect(t.validity.every((v) => v.valid)).toBe(true);
-    expect(t.channelsDeclared).toBe(true);
+    expect(t.channelsDeclared).toBe(false);
   });
   it('copies its input and freezes the result', () => {
     const inp = base();
@@ -259,7 +259,7 @@ describe('bridge and cascade refuse partial or mismatched traces', () => {
     expect(() => twoPortSAt(one, 1e6)).toThrow(/one-port/);
   });
   it('a full trace gives all four terms, invalid points throw', () => {
-    expect(twoPortSAt(full, 2e6)).toEqual({ s11: c(0.1), s21: c(0.9), s12: c(0.05), s22: c(0.2) });
+    expect(twoPortSAt(full, 2e6)).toEqual({ s11: c(0.1), s21: c(0.9), s12: c(0.05), s22: c(0.2), referenceOhms: 50 });
     const flagged = createNetworkTrace({
       frequenciesHz: [1e6, 2e6],
       referenceOhms: 50,
@@ -267,6 +267,7 @@ describe('bridge and cascade refuse partial or mismatched traces', () => {
       presentChannels: ['s11', 's21', 's12', 's22'],
       channels: { s11: [c(0), c(0)], s21: [c(1), c(1)], s12: [c(1), c(1)], s22: [c(0), c(0)] },
       validity: [{ valid: true }, { valid: false, reason: 'x' }],
+      channelsDeclared: true,
     });
     expect(() => twoPortSAt(flagged, 2e6)).toThrow(/flagged invalid/);
     expect(() => cascadeTraces(flagged, flagged)).toThrow(/flagged invalid/);

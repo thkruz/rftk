@@ -8,9 +8,9 @@
  */
 import { fieldRatioToDb, mismatchFromReflection } from '../../../src/core/fundamentals';
 import { impedanceFromReflectionCoefficient } from '../../../src/core/transmission-line';
-import { RftkDomainError, requireFinite } from '../../../src/core/validate';
-import { frequenciesMatch } from './trace';
-import type { Channel, Complex, NetworkTrace } from './types';
+import { RftkDomainError, requireFinite, requirePositive } from '../../../src/core/validate';
+import { frequenciesMatch, requireNetworkTrace } from './trace';
+import type { Channel, Complex, NetworkTrace, PointValidity } from './types';
 
 function fail(message: string): never {
   throw new RftkDomainError(`network: ${message}`);
@@ -18,6 +18,7 @@ function fail(message: string): never {
 
 /** Index of the grid point matching `frequencyHz` within the relative tolerance, or throws. */
 export function exactSampleIndex(trace: NetworkTrace, frequencyHz: number): number {
+  requireNetworkTrace(trace);
   requireFinite('frequencyHz', frequencyHz);
   const f = trace.frequenciesHz;
   const first = f[0] as number;
@@ -45,17 +46,19 @@ export function exactSampleIndex(trace: NetworkTrace, frequencyHz: number): numb
  * a sample or lies outside the grid, when the channel is absent, or when the point is flagged invalid.
  */
 export function sampleAt(trace: NetworkTrace, channel: Channel, frequencyHz: number): Complex {
+  requireNetworkTrace(trace);
   const values = trace.channels[channel];
   if (values === undefined) fail(`channel ${channel} is absent from this trace`);
   const i = exactSampleIndex(trace, frequencyHz);
-  const v = trace.validity[i];
-  if (v !== undefined && !v.valid) fail(`point ${i} (${trace.frequenciesHz[i]} Hz) is flagged invalid: ${v.reason}`);
+  const v = trace.validity[i] as PointValidity; // one entry per frequency: guaranteed by createNetworkTrace, which requireNetworkTrace enforces
+  if (!v.valid) fail(`point ${i} (${trace.frequenciesHz[i]} Hz) is flagged invalid: ${v.reason}`);
   const s = values[i] as Complex;
   return { re: s.re, im: s.im };
 }
 
 /** Per present channel: true when every sample is exactly 0 + j0. A warning signal only; the data are never altered. */
 export function channelsAllZero(trace: NetworkTrace): { [C in Channel]?: boolean } {
+  requireNetworkTrace(trace);
   const out: { [C in Channel]?: boolean } = {};
   for (const c of trace.presentChannels) {
     out[c] = (trace.channels[c] as readonly Complex[]).every((v) => v.re === 0 && v.im === 0);
@@ -93,23 +96,47 @@ export interface ReflectionView {
   readonly impedance: ImpedanceResult;
 }
 
-/** Derived views of one reflection sample against the reference impedance `z0Ohms`. */
+/**
+ * Input impedance of a passive reflection (`Math.hypot <= 1`). Normally the core `impedanceFromReflectionCoefficient`.
+ * When the sum of squares rounds above 1 although hypot is at most 1 (a unit-magnitude gamma), the core would throw; such
+ * a gamma is on the unit circle to within rounding, where Z = j Z0 Im / (1 - Re) (purely reactive), and Re = 1 is the
+ * open circuit.
+ */
+function passiveImpedance(s11: Complex, z0Ohms: number): ImpedanceResult {
+  if (s11.re * s11.re + s11.im * s11.im > 1) {
+    const dr = 1 - s11.re;
+    return dr === 0 ? { kind: 'open' } : { kind: 'value', ohms: { re: 0, im: (z0Ohms * s11.im) / dr } };
+  }
+  const z = impedanceFromReflectionCoefficient({ gamma: s11, characteristicOhms: z0Ohms });
+  return z.re === Number.POSITIVE_INFINITY ? { kind: 'open' } : { kind: 'value', ohms: z };
+}
+
+/**
+ * Derived views of one reflection sample against the reference impedance `z0Ohms`.
+ *
+ * One definition of |S11| is used everywhere in this function: `Math.hypot(re, im)`. Passive means `magnitude <= 1`
+ * (|S11| = 1 exactly, for example a lossless reactance or an MA line `1 2.5`, is passive: SWR infinite, impedance
+ * purely reactive). One ulp above 1 is NON-passive and is never clamped, because the core
+ * `impedanceFromReflectionCoefficient` refuses it too (it throws above 1 and does not clamp). Squares sum
+ * `re^2 + im^2` can round above 1 when hypot rounds to exactly 1; that unit-magnitude gamma takes the exact unit-circle
+ * form of `passiveImpedance` instead of the core call, which would throw.
+ */
 export function reflectionView(s11: Complex, z0Ohms: number): ReflectionView {
   requireFinite('s11.re', s11.re);
   requireFinite('s11.im', s11.im);
+  requirePositive('z0Ohms', z0Ohms, 'ohm');
   const magnitude = Math.hypot(s11.re, s11.im);
   const returnLoss: ReturnLossResult = magnitude === 0 ? { kind: 'matched' } : { kind: 'value', db: -fieldRatioToDb(magnitude) };
   if (magnitude > 1) {
     return { magnitude, nonPassive: true, returnLoss, swr: { kind: 'non-passive' }, impedance: { kind: 'non-passive' } };
   }
   const vswr = mismatchFromReflection(magnitude).vswr;
-  const z = impedanceFromReflectionCoefficient({ gamma: s11, characteristicOhms: z0Ohms });
   return {
     magnitude,
     nonPassive: false,
     returnLoss,
     swr: vswr === Number.POSITIVE_INFINITY ? { kind: 'infinite' } : { kind: 'value', swr: vswr },
-    impedance: z.re === Number.POSITIVE_INFINITY ? { kind: 'open' } : { kind: 'value', ohms: z },
+    impedance: passiveImpedance(s11, z0Ohms),
   };
 }
 

@@ -10,7 +10,7 @@
  */
 import { RftkDomainError } from '../../../src/core/validate';
 import { requireBoundedText } from './text';
-import { createNetworkTrace, NETWORK_MAX_POINTS } from './trace';
+import { createNetworkTrace, NETWORK_MAX_POINTS, requireNetworkTrace } from './trace';
 import { CHANNELS, type Channel, type Complex, type DrivenPort, type NetworkTrace, type PointValidity } from './types';
 
 export const NETWORK_TRACE_SCHEMA = 'rftk.network-trace/1';
@@ -44,6 +44,7 @@ function onlyKeys(what: string, o: Record<string, unknown>, allowed: readonly st
 
 /** Serialises a trace to the native JSON text (two-space indent). */
 export function serializeNetworkTrace(trace: NetworkTrace): string {
+  requireNetworkTrace(trace);
   const channels: Record<string, [number, number][]> = {};
   for (const c of trace.presentChannels) {
     channels[c] = (trace.channels[c] as readonly Complex[]).map((v): [number, number] => [v.re, v.im]);
@@ -66,7 +67,9 @@ export function serializeNetworkTrace(trace: NetworkTrace): string {
   return JSON.stringify(doc, null, 2);
 }
 
-/** Parses and fully validates the native JSON text. Throws `RftkDomainError`. Same size and point limits as the Touchstone reader. */
+/**
+ * Parses and fully validates the native JSON text. A document without `channelsDeclared` is undeclared (`false`): the
+ * document did not say the channels were measured. Throws `RftkDomainError`. Same size and point limits as the Touchstone reader. */
 export function parseNetworkTraceJson(text: string): NetworkTrace {
   const body = requireBoundedText('network trace JSON', text);
   let parsed: unknown;

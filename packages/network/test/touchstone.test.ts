@@ -118,7 +118,7 @@ describe('reader: rejections name the line', () => {
       rej(`# Hz S RI\n1 ${tok} 0\n`, 1, /line 2: ".*" is not a finite decimal number|is not finite/);
     }
     rej('# Hz S RI\nnan 0 0\n', 1, /line 2/);
-    rej('# Hz S DB\n1 99999 0\n', 1, /line 2: dB value 99999 gives a non-finite magnitude/);
+    rej('# Hz S DB\n1 99999 0\n', 1, /line 2: dB value 99999 is outside \[-2000, 2000\] dB/);
   });
   it('wrong value counts', () => {
     rej('# Hz S RI\n1 0.5\n', 1, /file ends inside the point that starts on line 2: 2 of 3/);

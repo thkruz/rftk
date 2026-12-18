@@ -241,13 +241,6 @@
       "proof": "With <= an exact hit f[mid] === frequencyHz moves lo past it, so lo is the first point above the request; the lower-neighbour branch then matches f[lo - 1] (the same point) and returns the same index; grid points are strictly increasing and more than the match tolerance apart."
     },
     {
-      "file": "network/src/measure.ts",
-      "line": "if (v !== undefined && !v.valid) fail(`point ${i} (${trace.frequenciesHz[i]} Hz) is flagged invalid: ${v.reason}`);",
-      "mutator": "ConditionalExpression",
-      "replacement": "true",
-      "proof": "trace.validity always has exactly one entry per frequency (the constructor fills it) and the index comes from exactSampleIndex, so v is never undefined here."
-    },
-    {
       "file": "network/src/native-json.ts",
       "line": "if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= freqs.length)",
       "mutator": "ConditionalExpression",
@@ -305,41 +298,6 @@
     },
     {
       "file": "network/src/touchstone.ts",
-      "line": "while (a < b && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
-      "mutator": "ConditionalExpression",
-      "replacement": "true",
-      "proof": "At a === b, charCodeAt(a) is NaN or past the slice, so neither blank test passes and the loop stops; a < b, a <= b and true leave the same index."
-    },
-    {
-      "file": "network/src/touchstone.ts",
-      "line": "while (a < b && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
-      "mutator": "EqualityOperator",
-      "replacement": "a <= b",
-      "proof": "At a === b, charCodeAt(a) is NaN or past the slice, so neither blank test passes and the loop stops; a < b, a <= b and true leave the same index."
-    },
-    {
-      "file": "network/src/touchstone.ts",
-      "line": "while (b > a && (s.charCodeAt(b - 1) === 0x20 || s.charCodeAt(b - 1) === 0x09)) b--;",
-      "mutator": "ConditionalExpression",
-      "replacement": "true",
-      "proof": "At b === a the character before b is a blank already skipped by the first loop or does not exist; moving b below a makes slice(a, b) the empty string, the same result as slice(a, a)."
-    },
-    {
-      "file": "network/src/touchstone.ts",
-      "line": "while (b > a && (s.charCodeAt(b - 1) === 0x20 || s.charCodeAt(b - 1) === 0x09)) b--;",
-      "mutator": "EqualityOperator",
-      "replacement": "b >= a",
-      "proof": "At b === a the character before b is a blank already skipped by the first loop or does not exist; moving b below a makes slice(a, b) the empty string, the same result as slice(a, a)."
-    },
-    {
-      "file": "network/src/touchstone.ts",
-      "line": "const tokens = body.split(/[ \\t]+/).filter((t) => t.length > 0);",
-      "mutator": "Regex",
-      "replacement": "/[ \\t]/",
-      "proof": "Splitting on single blanks leaves empty tokens between adjacent blanks, and the filter removes every empty token, so the token list is identical."
-    },
-    {
-      "file": "network/src/touchstone.ts",
       "line": "for (let i = 0; i < raw.length; i++) {",
       "mutator": "EqualityOperator",
       "replacement": "i <= raw.length",
@@ -368,13 +326,6 @@
     },
     {
       "file": "network/src/trace.ts",
-      "line": "if (f - prev <= 4 * FREQUENCY_MATCH_RELATIVE_TOLERANCE * f) fail(`frequencies ${prev} and ${f} are closer than the match tolerance`);",
-      "mutator": "EqualityOperator",
-      "replacement": "f - prev < 4 * FREQUENCY_MATCH_RELATIVE_TOLERANCE * f",
-      "proof": "The two comparisons differ only when f - prev equals the rounded product 4 * tol * f exactly. That needs the rounded product to be an exact multiple of ulp(f) (about 18000 ulp away); 5 million random frequencies produced no such pair, and a deterministic one cannot be built because 4e-12 has no binary form. No test input exists, and both settings keep matches unambiguous."
-    },
-    {
-      "file": "network/src/trace.ts",
       "line": "if (typeof c !== 'string' || !(CHANNELS as readonly string[]).includes(c)) fail(`unknown channel ${String(c)}`);",
       "mutator": "ConditionalExpression",
       "replacement": "false",
@@ -393,6 +344,41 @@
       "mutator": "ArrayDeclaration",
       "replacement": "new Array()",
       "proof": "Every index 0..n-1 is assigned in either branch before the array is used."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n) {",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= n",
+      "proof": "At i === n the mutant enters the loop; the blank-skip loop reads charCodeAt(n) = NaN and stops, then `if (i >= n) break` leaves the outer loop before any token is made. No observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n && (code.charCodeAt(i) === 0x20 || code.charCodeAt(i) === 0x09)) i++;",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n && (code.charCodeAt(i) === 0x20 || code.charCodeAt(i) === 0x09)) i++;",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= n",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (a < s.length && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (a < s.length && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
+      "mutator": "EqualityOperator",
+      "replacement": "a <= s.length",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
     }
   ]
 }

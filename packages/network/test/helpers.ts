@@ -25,6 +25,7 @@ export function twoPort(freqs: number[], v: { s11: Complex; s21: Complex; s12: C
     portCount: 2,
     presentChannels: ['s11', 's21', 's12', 's22'],
     channels: { s11: col(v.s11), s21: col(v.s21), s12: col(v.s12), s22: col(v.s22) },
+    channelsDeclared: true,
   });
 }
 
@@ -35,6 +36,7 @@ export function forwardOnly(freqs: number[], s11: Complex, s21: Complex, z0 = 50
     portCount: 2,
     presentChannels: ['s11', 's21'],
     channels: { s11: freqs.map(() => ({ ...s11 })), s21: freqs.map(() => ({ ...s21 })) },
+    channelsDeclared: true,
   });
 }
 

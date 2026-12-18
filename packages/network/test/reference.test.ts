@@ -133,7 +133,7 @@ describe('worked two-tone example', () => {
 });
 
 describe('bridge and cascade against the NumPy ABCD product', () => {
-  const asym = readTouchstone(fixture('asym-ri.s2p'), 2);
+  const asym = readTouchstone(fixture('asym-ri.s2p'), 2, { measuredChannels: ['s11', 's21', 's12', 's22'] });
   it('twoPortSAt returns the four channels unswapped', () => {
     const s = twoPortSAt(asym, 2e7);
     expectComplexClose(s.s11, A.asym.s11[1]);

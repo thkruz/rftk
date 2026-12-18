@@ -32,6 +32,22 @@ function fail(message: string): never {
   throw new RftkDomainError(`network trace: ${message}`);
 }
 
+/**
+ * Registry of every trace made by `createNetworkTrace` (and so by the readers and parsers, which call it). A plain object
+ * with the right field names is not a trace: every public function that takes one calls `requireNetworkTrace`.
+ */
+const REGISTRY = new WeakSet<object>();
+
+/** True only for an object returned by `createNetworkTrace`, `readTouchstone`, `parseNetworkTraceJson` or `cascadeTraces`. */
+export function isNetworkTrace(x: unknown): x is NetworkTrace {
+  return REGISTRY.has(x as object); // WeakSet.has is false, not an error, for a non-object
+}
+
+/** Throws unless `x` was built by the validating constructor; hand-built look-alikes are refused. */
+export function requireNetworkTrace(x: unknown): asserts x is NetworkTrace {
+  if (!isNetworkTrace(x)) fail('not a NetworkTrace: build traces with createNetworkTrace, readTouchstone or parseNetworkTraceJson');
+}
+
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
@@ -51,7 +67,9 @@ export function frequenciesMatch(requestedHz: number, gridHz: number): boolean {
  * matching lengths, frequencies finite, >= 0, not negative zero, strictly increasing and not closer than the match
  * tolerance, at most `NETWORK_MAX_POINTS` points, a real positive reference impedance, portCount 1 or 2, a present
  * channel set that matches the supplied arrays and the port count, orientation that agrees with the channel names,
- * validity entries well formed. Data are copied; the result is frozen. Throws `RftkDomainError`.
+ * validity entries well formed. `channelsDeclared` defaults to false when omitted: only a caller who states that the channels
+ * were measured gets true. Data are copied; the result is frozen and registered, so only this constructor can make a
+ * trace that the other functions accept. Throws `RftkDomainError`.
  */
 export function createNetworkTrace(input: NetworkTraceInput): NetworkTrace {
   const raw: unknown = input;
@@ -146,7 +164,7 @@ export function createNetworkTrace(input: NetworkTraceInput): NetworkTrace {
   const declared = raw.channelsDeclared;
   if (declared !== undefined && typeof declared !== 'boolean') fail('channelsDeclared must be a boolean');
 
-  return Object.freeze({
+  const trace: NetworkTrace = Object.freeze({
     frequenciesHz: Object.freeze(frequenciesHz),
     referenceOhms,
     portCount,
@@ -154,6 +172,8 @@ export function createNetworkTrace(input: NetworkTraceInput): NetworkTrace {
     channels: Object.freeze(channels),
     validity: Object.freeze(validity),
     orientation: Object.freeze(orientation),
-    channelsDeclared: declared ?? true,
+    channelsDeclared: declared ?? false,
   });
+  REGISTRY.add(trace);
+  return trace;
 }

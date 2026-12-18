@@ -1,4 +1,5 @@
 /** @rftk/network (Experimental): offline network-analyzer data. Pure data and maths; no I/O of any kind. */
+export type { TwoPortSSample } from './bridge';
 export { cascadeTraces, twoPortSAt } from './bridge';
 export type {
   ImpedanceResult,
@@ -28,6 +29,7 @@ export {
   createNetworkTrace,
   FREQUENCY_MATCH_RELATIVE_TOLERANCE,
   frequenciesMatch,
+  isNetworkTrace,
   NETWORK_MAX_POINTS,
   NETWORK_MAX_REASON_LENGTH,
   NETWORK_MAX_TEXT_BYTES,

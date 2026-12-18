@@ -17,6 +17,9 @@
  *  - "Single-Ended Network Parameter Data" rules: increasing frequency, frequency only at the start of a line;
  *    this reader also accepts one point split across lines (the version 2.0 rule), counting values, never guessing
  *    the port count from the data;
+ *  - bounds of this reader (not of the specification): a number token is at most 64 characters; in MA and DB data an
+ *    angle is at most 1e6 degrees in magnitude and a DB value lies in [-2000, +2000] dB (10^-100 to 10^100 in field
+ *    ratio); a value outside is refused naming the line, never turned into an infinity, a NaN or an exact zero;
  *  - "Noise Parameter Data": five-value lines after the S data, first frequency not above the highest S frequency;
  *    refused.
  * The text of the specification is not reproduced here.
@@ -24,7 +27,7 @@
 import { fieldRatioToDb } from '../../../src/core/fundamentals';
 import { RftkDomainError } from '../../../src/core/validate';
 import { requireBoundedText } from './text';
-import { createNetworkTrace, NETWORK_MAX_POINTS } from './trace';
+import { createNetworkTrace, NETWORK_MAX_POINTS, requireNetworkTrace } from './trace';
 import { CHANNELS, type Channel, type Complex, type NetworkTrace } from './types';
 
 export type TouchstoneFormat = 'RI' | 'MA' | 'DB';
@@ -47,15 +50,61 @@ export interface TouchstoneWriteOptions {
 
 const UNIT_HZ: Readonly<Record<string, number>> = { hz: 1, khz: 1e3, mhz: 1e6, ghz: 1e9 };
 const UNIT_NAME: Readonly<Record<TouchstoneUnit, number>> = { Hz: 1, kHz: 1e3, MHz: 1e6, GHz: 1e9 };
-const NUMBER = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/u;
+/**
+ * A decimal number token. Linear time: each digit run is matched once (`\d+(?:\.\d*)?` cannot split one run two ways, the
+ * old `\d+\.?\d*` could) and the whole pattern is anchored. Tokens longer than `MAX_NUMBER_TOKEN` never reach it.
+ */
+const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/u;
 
-/** Trims spaces and tabs only (String.trim would also drop U+FEFF and U+00A0, which must stay visible to the ASCII check). */
-function trimBlanks(s: string): string {
+/** Longest token, in characters. `tokenize` refuses a longer one before any pattern or Number() sees it, so the number pattern only ever meets at most this many characters. */
+const MAX_NUMBER_TOKEN = 64;
+/** Longest piece of raw input echoed in an error message. */
+const MAX_ECHO = 40;
+/** Largest angle magnitude accepted in MA and DB data, degrees. Beyond it the angle carries no information. */
+export const TOUCHSTONE_MAX_ANGLE_DEG = 1e6;
+/** DB magnitudes are accepted in [-TOUCHSTONE_MAX_DB, +TOUCHSTONE_MAX_DB]; below about -6464 dB 10^(x/20) is exactly 0. */
+export const TOUCHSTONE_MAX_DB = 2000;
+/** Most tokens on an option line. */
+const MAX_OPTION_TOKENS = 16;
+/** Most tokens on a data line; a point has at most 9 values, so a longer line is refused after this many allocations. */
+const MAX_DATA_TOKENS = 32;
+
+function echo(token: string): string {
+  return token.length > MAX_ECHO ? `${token.slice(0, MAX_ECHO)}...` : token;
+}
+
+/**
+ * Splits a line at spaces and tabs without a regular expression and without materialising more than `maxTokens + 1`
+ * tokens: returns `undefined` as soon as there are more than `maxTokens`, so a megabyte of values on one line is
+ * rejected after a handful of allocations. Also stops at a token longer than `MAX_NUMBER_TOKEN` characters (`tooLong`).
+ */
+function tokenize(code: string, maxTokens: number): { tokens: string[]; tooMany: boolean; tooLong: string | undefined } {
+  const tokens: string[] = [];
+  let i = 0;
+  const n = code.length;
+  while (i < n) {
+    while (i < n && (code.charCodeAt(i) === 0x20 || code.charCodeAt(i) === 0x09)) i++;
+    if (i >= n) break;
+    let j = i;
+    while (j < n && code.charCodeAt(j) !== 0x20 && code.charCodeAt(j) !== 0x09) {
+      j++;
+      if (j - i > MAX_NUMBER_TOKEN) return { tokens, tooMany: false, tooLong: code.slice(i, i + MAX_ECHO) };
+    }
+    if (tokens.length === maxTokens) return { tokens, tooMany: true, tooLong: undefined };
+    tokens.push(code.slice(i, j));
+    i = j;
+  }
+  return { tokens, tooMany: false, tooLong: undefined };
+}
+
+/**
+ * Drops leading spaces and tabs only (String.trim would also drop U+FEFF and U+00A0, which must stay visible to the ASCII
+ * check). Trailing blanks need no trimming: `tokenize` skips them.
+ */
+function trimLeadingBlanks(s: string): string {
   let a = 0;
-  let b = s.length;
-  while (a < b && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;
-  while (b > a && (s.charCodeAt(b - 1) === 0x20 || s.charCodeAt(b - 1) === 0x09)) b--;
-  return s.slice(a, b);
+  while (a < s.length && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;
+  return s.slice(a);
 }
 
 function lineError(line: number, message: string): never {
@@ -63,9 +112,9 @@ function lineError(line: number, message: string): never {
 }
 
 function parseNumber(token: string, line: number): number {
-  if (!NUMBER.test(token)) lineError(line, `"${token.length > 40 ? `${token.slice(0, 40)}...` : token}" is not a finite decimal number`);
+  if (!NUMBER.test(token)) lineError(line, `"${echo(token)}" is not a finite decimal number`);
   const v = Number(token);
-  if (!Number.isFinite(v)) lineError(line, `"${token}" is not finite`);
+  if (!Number.isFinite(v)) lineError(line, `"${echo(token)}" is not finite`);
   return v;
 }
 
@@ -76,7 +125,10 @@ interface Options {
 }
 
 function parseOptionLine(body: string, line: number): Options {
-  const tokens = body.split(/[ \t]+/).filter((t) => t.length > 0);
+  const split = tokenize(body, MAX_OPTION_TOKENS);
+  if (split.tooMany) lineError(line, `more than ${MAX_OPTION_TOKENS} tokens on the option line`);
+  if (split.tooLong !== undefined) lineError(line, `option-line token "${split.tooLong}..." is longer than ${MAX_NUMBER_TOKEN} characters`);
+  const tokens = split.tokens;
   let unitHz: number | undefined;
   let param: string | undefined;
   let format: TouchstoneFormat | undefined;
@@ -96,13 +148,13 @@ function parseOptionLine(body: string, line: number): Options {
       if (referenceOhms !== undefined) lineError(line, 'reference resistance given twice in the option line');
       const next = tokens[i + 1];
       if (next === undefined) lineError(line, 'R needs a resistance value');
-      if (!NUMBER.test(next)) lineError(line, `reference resistance "${next}" must be a real positive number of ohms`);
+      if (!NUMBER.test(next)) lineError(line, `reference resistance "${echo(next)}" must be a real positive number of ohms`);
       const r = Number(next);
-      if (!(r > 0) || !Number.isFinite(r)) lineError(line, `reference resistance ${next} must be a real positive number of ohms`);
+      if (!(r > 0) || !Number.isFinite(r)) lineError(line, `reference resistance ${echo(next)} must be a real positive number of ohms`);
       referenceOhms = r;
       i++;
     } else {
-      lineError(line, `unknown option-line token "${tokens[i]}"`);
+      lineError(line, `unknown option-line token "${echo(tokens[i] as string)}"`);
     }
   }
   if (param !== undefined && param !== 's') lineError(line, `parameter type ${param.toUpperCase()} is not supported, only S`);
@@ -116,11 +168,14 @@ function toComplex(a: number, b: number, format: TouchstoneFormat, line: number)
     if (a < 0) lineError(line, `negative magnitude ${a}`);
     mag = a;
   } else {
+    if (!(a >= -TOUCHSTONE_MAX_DB && a <= TOUCHSTONE_MAX_DB))
+      lineError(line, `dB value ${a} is outside [-${TOUCHSTONE_MAX_DB}, ${TOUCHSTONE_MAX_DB}] dB`);
     mag = 10 ** (a / 20);
-    if (!Number.isFinite(mag)) lineError(line, `dB value ${a} gives a non-finite magnitude`);
   }
+  if (!(Math.abs(b) <= TOUCHSTONE_MAX_ANGLE_DEG)) lineError(line, `angle ${b} degrees is beyond +-${TOUCHSTONE_MAX_ANGLE_DEG} degrees`);
   const rad = (b * Math.PI) / 180;
-  // mag is finite and |cos|, |sin| <= 1, so the product cannot overflow: no further finiteness check is needed.
+  // mag is finite (MA: a parsed finite number; DB: at most 10^100), |angle| <= 1e6 degrees so rad is finite, and
+  // |cos|, |sin| <= 1: the products are finite. The DB bound keeps the magnitude away from the exact-zero underflow.
   return { re: mag * Math.cos(rad), im: mag * Math.sin(rad) };
 }
 
@@ -169,7 +224,7 @@ export function readTouchstone(text: string, portCount: 1 | 2, options: Touchsto
       if ((c < 0x20 && c !== 0x09) || c === 0x7f) lineError(lineNo, `control character 0x${c.toString(16)} (not a text Touchstone file)`);
     }
     const bang = raw.indexOf('!');
-    const code = trimBlanks(bang < 0 ? raw : raw.slice(0, bang));
+    const code = trimLeadingBlanks(bang < 0 ? raw : raw.slice(0, bang));
     if (code.length === 0) continue;
     for (let i = 0; i < code.length; i++) {
       if (code.charCodeAt(i) > 0x7e) lineError(lineNo, 'non-ASCII character outside a comment');
@@ -184,18 +239,24 @@ export function readTouchstone(text: string, portCount: 1 | 2, options: Touchsto
     }
     if (option === undefined) lineError(lineNo, 'data before the option line (the option line is missing or not first)');
 
-    const tokens = code.split(/[ \t]+/);
+    const split = tokenize(code, MAX_DATA_TOKENS);
+    if (split.tooLong !== undefined) lineError(lineNo, `a token starting "${split.tooLong}" is longer than ${MAX_NUMBER_TOKEN} characters`);
+    if (split.tooMany) lineError(lineNo, `too many values on the line (more than ${MAX_DATA_TOKENS}): a point has ${need} values`);
+    const tokens = split.tokens;
     let start = 0;
     if (acc.length === 0) {
       pointLine = lineNo;
       const f = parseNumber(tokens[0] as string, lineNo) * option.unitHz;
       if (!Number.isFinite(f)) lineError(lineNo, 'frequency is not finite after the unit factor');
-      if (f < 0 || Object.is(f, -0)) lineError(lineNo, `frequency ${tokens[0]} is negative`);
+      if (f < 0 || Object.is(f, -0)) lineError(lineNo, `frequency ${echo(tokens[0] as string)} is negative`);
       const last = freqs[freqs.length - 1];
       if (last !== undefined && !(f > last)) {
         if (portCount === 2 && tokens.length === 5)
           lineError(lineNo, 'noise parameter block (five values, frequency not increasing) is not supported');
-        lineError(lineNo, `frequency ${tokens[0]} is not greater than the previous point (frequencies must strictly increase)`);
+        lineError(
+          lineNo,
+          `frequency ${echo(tokens[0] as string)} is not greater than the previous point (frequencies must strictly increase)`,
+        );
       }
       if (freqs.length >= NETWORK_MAX_POINTS) lineError(lineNo, `more than ${NETWORK_MAX_POINTS} points`);
       acc.push(f);
@@ -245,6 +306,7 @@ export function writeTouchstone(trace: NetworkTrace, options: TouchstoneWriteOpt
   const unit = options.unit ?? 'Hz';
   if (format !== 'RI' && format !== 'MA' && format !== 'DB')
     throw new RftkDomainError(`Touchstone write: unknown format ${String(format)}`);
+  requireNetworkTrace(trace);
   if (!(unit in UNIT_NAME)) throw new RftkDomainError(`Touchstone write: unknown frequency unit ${String(unit)}`);
   const columns: readonly Channel[] = trace.portCount === 1 ? ['s11'] : ['s11', 's21', 's12', 's22'];
   const missing = columns.filter((c) => !trace.presentChannels.includes(c));
