@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Breaking: RTL-SDR WebUSB driver is receive-only at the register level (Phase 54c)
+
+- `RtlsdrWebusbSource.setGpio(pin, on)` is removed. Nothing in rftk called it. The only GPIO operation left is `forceBiasTeeOff()`, which clears GPO bit 0 and reads it back; there is no way to turn the bias tee on. `forceBiasTeeOff()` while stopped now throws `UnsupportedOperation` instead of doing nothing.
+- Every control write goes through `assertReceiveOnlyWrite` (exported). It refuses: a wValue or wIndex that is not an integer in 0..0xffff, or a data byte that is not an integer in 0..0xff; any write to GPO (0x3001) that sets bit 0, or a bit not observed high; a GPOE (0x3003) or GPD (0x3004) write that changes a pin to an output while its GPO bit is or may be high; any system-block write other than DEMOD_CTL (0x3000), DEMOD_CTL_1 (0x300b) and those three (so GP_CFG0/GP_CFG1 0x3007 and 0x3008 and the rest are refused); and any I2C write to 0xa0 to 0xaf (the EEPROM that holds the "force bias tee" flag). All with `UnsupportedOperation`. The tracked GPIO knowledge is forgotten at start, on a failed start and at stop.
+- At start the driver reads GPO as early as the init order allows (after the first dummy write, again after baseband init, and again in the failure path of any failed start, a tuner probe failure included) and reports `biasTeeObserved` (`'off' | 'on' | 'unknown'`) and `biasTeeForcedOff` in `info.hardware`; `biasTee: boolean` (software memory) is removed. `biasTeeForcedOff` is `'not-checked' | 'not-needed' | 'verified' | 'unverified' | 'still-on'` (it was a boolean in an earlier draft) and is reset at every start. If bit 0 reads high, only bit 0 is cleared (`gpo & ~1`) and read back; the start fails if the read-back is unavailable (`unverified`) or still shows bit 0 high (`still-on`). If GPO cannot be read at all, no write is made (nothing is known about the other pins) and the start fails: unplug the radio to clear the bias tee. A failed start's error message ends with the observed state and the outcome.
+- What is reported is the GPO register latch, not the voltage on the connector. Some dongles have an always-on or hard-wired bias tee that no register controls; this driver cannot see or switch those off.
+- Known limitation: GPIO control is removed, so the KerberosSDR noise source (GPIO 0) and GPIO-switched features on other dongles are not available through this driver.
+
 ### Changed: validation tooling no longer contains a live generator path (repo-internal)
 
 Repo-internal change to `validation/hw`. Nothing published changes: the npm package ships `dist`, `LICENSE`, `NOTICE` and `README.md` only, and `validation/` is in neither `files` nor `exports`.

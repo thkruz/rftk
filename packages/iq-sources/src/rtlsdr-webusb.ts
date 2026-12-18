@@ -10,12 +10,32 @@
  *
  * Scope of the port: baseband init, FIR, demod and USB/system register access, I2C repeater, R820T probe, r82xx init
  * (filter calibration, system frequency select), mux and PLL programming with the lock check, bandwidth and IF,
- * sample-rate resampler ratio, ppm correction, tuner AGC and manual gain, GPIO output, buffer reset and bulk reads.
+ * sample-rate resampler ratio, ppm correction, tuner AGC and manual gain, buffer reset and bulk reads. General GPIO control
+ * is deliberately not ported (see "Known limitation" below).
  * Not ported: other tuners (E4000, FC0012, FC0013, FC2580, R828D: start fails with a clear error), direct sampling
  * (frequencies below 24 MHz are rejected instead), offset tuning, the RTL-SDR Blog V4/V4L band switching, the EEPROM
- * "force bias tee" flag (GPIOs stay as the chip powers up unless `setGpio` is called) and the RTL digital AGC.
+ * "force bias tee" flag and the RTL digital AGC.
  *
  * The RTL2832U has no transmit path: it is a receiver and demodulator only, so this module has no transmit code to omit.
+ *
+ * Receive-only guarantee: the antenna port can carry DC (the bias tee, GPIO 0 on RTL-SDR Blog sticks). This driver can
+ * never turn it on, drive any GPIO high or write the EEPROM. Every register or control write goes through `ctlOut`,
+ * which calls `assertReceiveOnlyWrite`; see that function for exactly what is refused. At start the driver reads the
+ * GPIO output register as early as the init order allows (right after the first dummy write, again after baseband init,
+ * and in a `finally`-style path if the start fails for any reason, e.g. a tuner that is not an R820T), reports what it
+ * found (`biasTeeObserved`) and, if bit 0 was high, clears only that bit and reads it back (`biasTeeForcedOff`:
+ * 'not-needed' | 'verified' | 'unverified' | 'still-on' | 'not-checked'). If the state cannot be read, or the read-back
+ * fails, the start fails and says so: the bias tee may still be on and the user should unplug the radio to clear it.
+ * Whether the GPO register can be read before baseband init on real hardware is not known (no hardware evidence).
+ *
+ * What is reported is the GPO register latch (what the chip was told to drive), not the voltage on the antenna
+ * connector. Some dongles have an always-on bias tee, or a hard-wired DC feed, that no register controls: this driver
+ * cannot see or switch those off, and "off" here never proves there is no DC on the connector.
+ *
+ * Known limitation: because the guard refuses every GPIO write that could drive a pin high, features that need a GPIO
+ * output high are not available through this driver. That includes the KerberosSDR noise source (GPIO 0), GPIO-switched
+ * band or antenna selection on other dongles, and librtlsdr's GPIO 4 tuner reset and GPIO 6 FC0012 band switch if
+ * FC-series tuners are ever ported. The I2C 0xa0 to 0xaf refusal also covers the FC2580 tuner (0xac).
  */
 import { DspError, type Hz, type IqFrame, type StreamEvent } from '@rftk/dsp-types';
 import type { UsbControlSetup, UsbDeviceLike } from './hackrf-webusb.js';
@@ -79,6 +99,89 @@ const GPO = 0x3001;
 const GPOE = 0x3003;
 const GPD = 0x3004;
 const DEMOD_CTL_1 = 0x300b;
+/** I2C addresses 0xa0 to 0xaf on the IICB block are the 24Cxx EEPROM (librtlsdr EEPROM_ADDR 0xa0). */
+const EEPROM_ADDR_MASK = 0xf0;
+const EEPROM_ADDR = 0xa0;
+
+/** What the driver found on GPIO 0 (the bias tee on RTL-SDR Blog sticks) when it attached. */
+export type BiasTeeObserved = 'off' | 'on' | 'unknown';
+
+/**
+ * Outcome of the attach-time bias tee check, reported as `biasTeeForcedOff`. Reset at every start.
+ *  - 'not-checked': no check has finished in this session (before start, or the radio could not be read at all);
+ *  - 'not-needed': GPO bit 0 read low, so no GPIO write was made;
+ *  - 'verified': GPO bit 0 read high (or `forceBiasTeeOff` was called), bit 0 was cleared and a read-back showed it low;
+ *  - 'unverified': the state could not be read, or the read-back failed: the bias tee may still be on, start fails;
+ *  - 'still-on': the read-back still shows bit 0 high, start fails.
+ * The value describes the GPO register latch, not the voltage on the antenna connector.
+ */
+export type BiasTeeOutcome = 'not-checked' | 'not-needed' | 'verified' | 'unverified' | 'still-on';
+
+/** System-block registers the driver may write at all (librtlsdr enum sys_reg): DEMOD_CTL, GPO, GPOE, GPD, DEMOD_CTL_1. */
+const SYSB_WRITABLE: ReadonlySet<number> = new Set([DEMOD_CTL, GPO, GPOE, GPD, DEMOD_CTL_1]);
+
+/**
+ * Receive-only write guard, applied to every control write the driver issues (the RTL2832U has no other path).
+ * Refused, with an `UnsupportedOperation` error:
+ *  - any wValue or wIndex that is not an integer in 0..0xffff, or data byte not an integer in 0..0xff (a WebUSB
+ *    `unsigned short` conversion would otherwise wrap it to a different register on the wire);
+ *  - any write on the I2C block (IICB) to address 0xa0 to 0xaf: that is the EEPROM, which holds the "force bias tee" flag;
+ *  - a write to GPO (0x3001, GPIO output value) that sets bit 0 (the bias tee) in any case, or any other bit the driver
+ *    has not observed high. With `known.gpo` null (never read) only 0x00 is allowed; with it known, a bit already high may
+ *    be kept high (never bit 0);
+ *  - a write to GPOE (0x3003, output enable) or GPD (0x3004, direction; a cleared bit is an output) that changes a pin to
+ *    an output while its GPO bit is, or may be, high. With the current GPOE or GPD value known only the bits that change
+ *    count; with it unknown every bit counts. Turning pins off or back to inputs is always allowed;
+ *  - any other system-block write outside DEMOD_CTL (0x3000) and DEMOD_CTL_1 (0x300b), the only ones the driver makes
+ *    (the whole block is closed, not just 0x3000 to 0x30ff: the chip's address decoding is not known to ignore other bits).
+ *    That includes GPI (0x3002, input level), SYSINTE/SYSINTS (0x3005, 0x3006, 0x3009, 0x300a), GP_CFG0 and GP_CFG1
+ *    (0x3007, 0x3008, the pin function and configuration registers in librtlsdr's sys_reg enum, which could re-route a
+ *    GPIO pad) and IR_SUSPEND (0x300c). The driver's init writes only 0x3000 (0xe8, 0x20) and 0x300b (0x22).
+ * Multi-byte writes are checked byte by byte, so a 16-bit write that overlaps these registers is covered too.
+ * Writes to every other block (tuner, demod, USB, resampler) pass.
+ */
+export function assertReceiveOnlyWrite(
+  value: number,
+  index: number,
+  data: Uint8Array,
+  knownGpo: number | null,
+  known: { gpoe?: number | null; gpd?: number | null } = {},
+): void {
+  const int16 = (n: number) => Number.isInteger(n) && n >= 0 && n <= 0xffff;
+  if (!int16(value) || !int16(index))
+    throw new DspError(
+      'UnsupportedOperation',
+      `RTL-SDR control write with wValue ${String(value)} or wIndex ${String(index)} outside 0..0xffff is refused`,
+    );
+  for (let i = 0; i < data.length; i++) {
+    const b = data[i] as number;
+    if (!Number.isInteger(b) || b < 0 || b > 0xff)
+      throw new DspError('UnsupportedOperation', `RTL-SDR control write data byte ${String(b)} outside 0..0xff is refused`);
+  }
+  const block = index >> 8;
+  if (block === IICB && (value & EEPROM_ADDR_MASK) === EEPROM_ADDR)
+    throw new DspError('UnsupportedOperation', `RTL-SDR EEPROM writes are refused (I2C address ${hex(value)})`);
+  if (block !== SYSB) return;
+  const high = knownGpo ?? 0xff;
+  for (let i = 0; i < data.length; i++) {
+    const reg = value + i;
+    const b = data[i] as number;
+    if (!SYSB_WRITABLE.has(reg))
+      throw new DspError(
+        'UnsupportedOperation',
+        `RTL-SDR system register ${hex(reg)} writes are refused (pin function and status registers)`,
+      );
+    if (reg === GPO && ((b & 1) !== 0 || (b & ~(knownGpo ?? 0) & 0xff) !== 0))
+      throw new DspError(
+        'UnsupportedOperation',
+        `RTL-SDR GPIO write ${hex(b)} would drive a pin high; this driver is receive-only with the bias tee off`,
+      );
+    if (reg === GPOE && (b & ~(known.gpoe ?? 0) & high) !== 0)
+      throw new DspError('UnsupportedOperation', `RTL-SDR GPIO output-enable ${hex(b)} would enable an output that is or may be high`);
+    if (reg === GPD && (~b & (known.gpd ?? 0xff) & high) !== 0)
+      throw new DspError('UnsupportedOperation', `RTL-SDR GPIO direction ${hex(b)} would make an output of a pin that is or may be high`);
+  }
+}
 const DEF_RTL_XTAL_FREQ = 28_800_000;
 /** fir_default: 8 int8 then 8 int12 coefficients of a symmetric 32-tap filter. */
 const FIR_DEFAULT = [-54, -36, -41, -40, -32, -14, 14, 53, 101, 156, 215, 273, 327, 372, 404, 421];
@@ -199,8 +302,15 @@ export class RtlsdrWebusbSource implements IqSource {
   private hasLock: boolean | null = null;
   private filCalCode = 0;
   private initDone = false;
-  /** GPIO outputs asked for with setGpio, applied at start and on change. */
-  private readonly gpio = new Map<number, boolean>();
+  /** GPO register as last read or written; null until known. Feeds the write guard. */
+  private gpoKnown: number | null = null;
+  /** GPOE and GPD as last read or written; null when unknown. Only used by the write guard. */
+  private gpoeKnown: number | null = null;
+  private gpdKnown: number | null = null;
+  private biasObserved: BiasTeeObserved = 'unknown';
+  private biasOutcome: BiasTeeOutcome = 'not-checked';
+  /** True once this start's bias tee check has reached a conclusion (any outcome). */
+  private biasSettled = false;
   private chain: Promise<unknown> = Promise.resolve();
   private cachedInfo: SourceInfo | null = null;
   private running = false;
@@ -248,6 +358,11 @@ export class RtlsdrWebusbSource implements IqSource {
     return this.hasLock;
   }
 
+  /** GPIO 0 (bias tee) as found at the last start: read from the chip, not remembered. 'unknown' before any start. */
+  get biasTeeObserved(): BiasTeeObserved {
+    return this.biasObserved;
+  }
+
   get info(): SourceInfo {
     if (this.cachedInfo) return this.cachedInfo;
     const hardware: Record<string, number | string | boolean> = {
@@ -256,7 +371,8 @@ export class RtlsdrWebusbSource implements IqSource {
       ppm: this.ppm,
       requestedSampleRateHz: this.rate,
       ifFrequencyHz: this.intFreq,
-      biasTee: this.gpio.get(0) ?? false,
+      biasTeeObserved: this.biasObserved,
+      biasTeeForcedOff: this.biasOutcome,
     };
     if (this.hasLock !== null) hardware.pllLocked = this.hasLock;
     if (this.device.productName) hardware.product = this.device.productName;
@@ -285,11 +401,20 @@ export class RtlsdrWebusbSource implements IqSource {
     return p;
   }
   private async ctlOut(value: number, index: number, data: Uint8Array): Promise<void> {
+    assertReceiveOnlyWrite(value, index, data, this.gpoKnown, { gpoe: this.gpoeKnown, gpd: this.gpdKnown });
     const setup: UsbControlSetup = { requestType: 'vendor', recipient: 'device', request: 0, value, index };
     const r = await this.device.controlTransferOut(setup, data);
     if (r.status !== 'ok') throw new DspError('SourceFailed', `RTL2832U write ${hex(value)}/${hex(index)} failed: ${r.status}`);
     if (r.bytesWritten !== undefined && r.bytesWritten !== data.length)
       throw new DspError('SourceFailed', `RTL2832U write ${hex(value)}/${hex(index)} wrote ${r.bytesWritten} of ${data.length} bytes`);
+    if (index >> 8 === SYSB) {
+      for (let i = 0; i < data.length; i++) {
+        const reg = value + i;
+        if (reg === GPO) this.gpoKnown = data[i] as number;
+        else if (reg === GPOE) this.gpoeKnown = data[i] as number;
+        else if (reg === GPD) this.gpdKnown = data[i] as number;
+      }
+    }
   }
   private async ctlIn(value: number, index: number, length: number): Promise<Uint8Array> {
     const r = await this.device.controlTransferIn({ requestType: 'vendor', recipient: 'device', request: 0, value, index }, length);
@@ -742,17 +867,100 @@ export class RtlsdrWebusbSource implements IqSource {
     else await this.r82xxSetGain(true, Math.round(this.gain * 10));
   }
 
-  /** rtlsdr_set_bias_tee_gpio: rtlsdr_gpio_set_output then rtlsdr_gpio_set_bit. */
-  private async applyGpio(pin: number, on: boolean): Promise<void> {
-    const bit = 1 << pin;
-    let r = await this.readReg(SYSB, GPD);
-    await this.writeReg(SYSB, GPD, r & ~bit, 1);
-    r = await this.readReg(SYSB, GPOE);
-    await this.writeReg(SYSB, GPOE, r | bit, 1);
-    r = await this.readReg(SYSB, GPO);
-    await this.writeReg(SYSB, GPO, on ? r | bit : r & ~bit, 1);
+  /** Forget everything known about the GPIO registers: stale knowledge must never permit a write. */
+  private forgetGpioState(): void {
+    this.gpoKnown = null;
+    this.gpoeKnown = null;
+    this.gpdKnown = null;
   }
-
+  /** Start of a session: nothing is known, nothing is settled, no cached outcome survives. */
+  private resetBiasState(): void {
+    this.forgetGpioState();
+    this.biasObserved = 'unknown';
+    this.biasOutcome = 'not-checked';
+    this.biasSettled = false;
+    this.cachedInfo = null;
+  }
+  /**
+   * Reads GPO, then GPD and GPOE (for the guard and for the output step). Returns what GPO bit 0 shows ('unknown' when
+   * GPO cannot be read) and, only when both direction registers could be read, their values.
+   */
+  private async readGpio(): Promise<{ observed: BiasTeeObserved; pins: { gpd: number; gpoe: number } | null }> {
+    this.forgetGpioState();
+    try {
+      this.gpoKnown = await this.readReg(SYSB, GPO);
+    } catch {
+      return { observed: 'unknown', pins: null };
+    }
+    const observed = ((this.gpoKnown as number) & 1) === 0 ? 'off' : 'on';
+    try {
+      const gpd = await this.readReg(SYSB, GPD);
+      const gpoe = await this.readReg(SYSB, GPOE);
+      this.gpdKnown = gpd;
+      this.gpoeKnown = gpoe;
+      return { observed, pins: { gpd, gpoe } };
+    } catch {
+      return { observed, pins: null };
+    }
+  }
+  /**
+   * Observes GPO bit 0 (the bias tee on RTL-SDR Blog sticks) and clears it if it reads high.
+   *  - Read fails: nothing is known about the other pins, so NO write is made; with `final` the outcome is 'unverified'
+   *    and this throws (the user must unplug the radio). Without `final` it returns so the caller can retry later.
+   *  - Reads low: 'not-needed', no write (unless `always`, the forceBiasTeeOff case, which writes the same bits again).
+   *  - Reads high: writes `gpo & ~1` (only bit 0 changes), reads back. A failed read-back is 'unverified' and a read-back
+   *    with bit 0 high is 'still-on'; both throw. Only after a low read-back is the pin made an output (GPD, GPOE
+   *    read-modify-write, when both registers could be read) so that it holds low.
+   * Once concluded (any outcome) later calls return immediately, unless `always` re-opens the check.
+   */
+  private async settleBiasTee(final: boolean, always: boolean): Promise<void> {
+    if (always) this.biasSettled = false;
+    if (this.biasSettled) return;
+    const { observed, pins } = await this.readGpio();
+    this.cachedInfo = null;
+    if (observed === 'unknown') {
+      if (!final) return;
+      this.biasSettled = true;
+      this.biasOutcome = 'unverified';
+      throw new DspError(
+        'SourceFailed',
+        'the bias tee state could not be read, so it cannot be shown to be off; unplug the radio and plug it in again to clear it, then retry',
+      );
+    }
+    this.biasObserved = observed;
+    if (observed === 'off' && !always) {
+      this.biasSettled = true;
+      this.biasOutcome = 'not-needed';
+      return;
+    }
+    const gpo = this.gpoKnown as number;
+    await this.writeReg(SYSB, GPO, gpo & ~1, 1);
+    // An acknowledged write is not proof: only a read-back of low counts.
+    let after: number;
+    try {
+      after = await this.readReg(SYSB, GPO);
+    } catch {
+      this.forgetGpioState();
+      this.biasSettled = true;
+      this.biasOutcome = 'unverified';
+      throw new DspError(
+        'SourceFailed',
+        'the bias tee off write could not be read back, so it is not verified; unplug the radio and plug it in again to clear it, then retry',
+      );
+    }
+    this.gpoKnown = after;
+    this.biasSettled = true;
+    if ((after & 1) !== 0) {
+      this.biasOutcome = 'still-on';
+      throw new DspError('SourceFailed', 'bias tee still reads on after the off write; unplug the radio and plug it in again to clear it');
+    }
+    this.biasOutcome = observed === 'off' ? 'not-needed' : 'verified';
+    this.cachedInfo = null;
+    if (pins) {
+      await this.writeReg(SYSB, GPD, pins.gpd & ~1, 1);
+      await this.writeReg(SYSB, GPOE, pins.gpoe | 1, 1);
+    }
+  }
   /** rtlsdr_reset_buffer */
   private async resetBuffer(): Promise<void> {
     await this.writeReg(USBB, USB_EPA_CTL, 0x1002, 2);
@@ -762,7 +970,11 @@ export class RtlsdrWebusbSource implements IqSource {
   /** rtlsdr_open from the dummy write onwards, for an R820T only. */
   private async openAndInit(): Promise<void> {
     await this.writeReg(USBB, USB_SYSCTL, 0x09, 1); // dummy write
+    // First attempt to observe the bias tee, before anything that can fail. Whether GPO reads work before baseband init
+    // is unknown (no hardware evidence); a failed read here is retried after initBaseband and again on any failure.
+    await this.settleBiasTee(false, false);
     await this.initBaseband();
+    await this.settleBiasTee(false, false);
     await this.i2cRepeater(true);
     const id = await this.i2cProbe(R820T_I2C_ADDR, R82XX_CHECK_ADDR);
     if (id !== R82XX_CHECK_VAL) {
@@ -793,6 +1005,7 @@ export class RtlsdrWebusbSource implements IqSource {
     if (this.disposed) throw new DspError('Disposed', 'source is disposed');
     if (this.running) throw new DspError('UnsupportedOperation', 'source already started');
     const d = this.device;
+    this.resetBiasState();
     try {
       if (!d.opened) await d.open();
       if (d.configuration === null || d.configuration === undefined) await d.selectConfiguration(1);
@@ -807,18 +1020,31 @@ export class RtlsdrWebusbSource implements IqSource {
       }
       this.running = true;
       await this.serial(async () => {
-        await this.openAndInit();
-        await this.applyRate();
-        await this.applyGain();
-        for (const [pin, on] of this.gpio) await this.applyGpio(pin, on);
-        await this.resetBuffer();
+        try {
+          await this.openAndInit();
+          await this.applyRate();
+          await this.applyGain();
+          await this.settleBiasTee(true, false);
+          await this.resetBuffer();
+        } catch (e) {
+          // A failed start must never leave the bias tee unexamined: try once more, record the outcome, keep the original error.
+          try {
+            await this.settleBiasTee(true, false);
+          } catch {
+            /* outcome recorded in biasOutcome */
+          }
+          throw e;
+        }
       });
       this.cachedInfo = null;
       this.cont = freshContinuity();
     } catch (e) {
       this.running = false;
+      this.forgetGpioState();
       await this.shutdownQuietly();
-      throw e instanceof DspError ? e : new DspError('SourceFailed', (e as Error).message);
+      const err = e instanceof DspError ? e : new DspError('SourceFailed', (e as Error).message);
+      err.message += ` [bias tee: observed ${this.biasObserved}, off-write ${this.biasOutcome}]`;
+      throw err;
     }
     if (this.everStarted) this.pending.push({ kind: 'loss', count: 'unknown', cause: 'unknown' });
     this.everStarted = true;
@@ -909,6 +1135,7 @@ export class RtlsdrWebusbSource implements IqSource {
   }
 
   async stop(): Promise<void> {
+    this.forgetGpioState();
     if (this.running) {
       this.running = false;
       this.pending = [];
@@ -927,7 +1154,7 @@ export class RtlsdrWebusbSource implements IqSource {
   }
 
   /**
-   * Stops, then (best effort) turns off every GPIO this source turned on, puts the tuner in standby and powers the
+   * Stops, then (best effort) puts the tuner in standby and powers the
    * demodulator down (rtlsdr_deinit_baseband), and closes the device.
    */
   async dispose(): Promise<void> {
@@ -938,7 +1165,6 @@ export class RtlsdrWebusbSource implements IqSource {
       try {
         await this.device.claimInterface(0);
         await this.serial(async () => {
-          for (const [pin, on] of this.gpio) if (on) await this.applyGpio(pin, false);
           await this.i2cRepeater(true);
           await this.r82xxStandby();
           await this.i2cRepeater(false);
@@ -987,15 +1213,13 @@ export class RtlsdrWebusbSource implements IqSource {
   }
 
   /**
-   * Drives RTL2832U GPIO `pin` (0 to 7) as an output, as librtlsdr rtlsdr_set_bias_tee_gpio does. GPIO 0 is the bias
-   * tee on RTL-SDR Blog sticks; on a KerberosSDR it switches the calibration noise source. Remembered and applied at
-   * every start when called while stopped.
+   * Clears GPO bit 0 (the bias tee) now and reads it back; the only GPIO operation this driver has. There is no way to
+   * turn it on. Throws `UnsupportedOperation` while stopped (there is no session to act on; start does the same check),
+   * and throws `SourceFailed` if the state cannot be verified.
    */
-  async setGpio(pin: number, on: boolean): Promise<void> {
-    intIn('pin', pin, 0, 7);
-    this.gpio.set(pin, on);
-    this.cachedInfo = null;
-    if (!this.running) return;
-    await this.serial(() => this.applyGpio(pin, on));
+  async forceBiasTeeOff(): Promise<void> {
+    if (!this.running)
+      throw new DspError('UnsupportedOperation', 'forceBiasTeeOff needs a started source; start() already checks the bias tee');
+    await this.serial(() => this.settleBiasTee(true, true));
   }
 }
