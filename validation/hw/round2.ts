@@ -1,9 +1,9 @@
 /**
- * Round 2 plan and capture runner (library). The CLI is round2-run.ts; the plan, its acceptance criteria and the safety limits are
- * documented in validation/hw/ROUND2.md. The runner turns the tinySA output off at the end, on any error and on a signal.
+ * Round 2 measurement plan (library, offline). The CLI is round2-run.ts, which only prints the plan. The plan, its acceptance
+ * criteria and the safety limits are documented in validation/hw/ROUND2.md. The live runner that drove a generator and a receiver
+ * was retired; this module sends nothing to any device.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { checkSafety, inputLevelDbm, SafetyError, type Setting, type TinySa } from './tinysa.js';
+import { checkSafety, inputLevelDbm, type Setting } from './tinysa.js';
 import { toneMeta } from './tone-synth.js';
 
 export const FS = 2_048_000;
@@ -96,7 +96,7 @@ export function formatPlan(plan: PlanPoint[], attenuationDb: number): string {
       const s: Setting = { freqHz: p.toneHz, levelDbm: p.levelDbm, attenuationDb, tunerGainDb: p.tunerGainDb };
       checkSafety(s);
       lines.push(
-        `${p.id}  tinySA ${p.toneHz} Hz ${p.levelDbm} dBm (${inputLevelDbm(s)} dBm at the RTL input)  rtl_sdr -f ${p.centerHz} -s ${FS} -g ${p.tunerGainDb} -n ${Math.round(p.seconds * FS)}  ${p.seconds} s`,
+        `${p.id}  tinySA ${p.toneHz} Hz ${p.levelDbm} dBm (${inputLevelDbm(s)} dBm at the RTL input, declared)  safety: pass  rtl_sdr -f ${p.centerHz} -s ${FS} -g ${p.tunerGainDb} -n ${Math.round(p.seconds * FS)}  ${p.seconds} s`,
       );
     } else
       lines.push(
@@ -108,68 +108,66 @@ export function formatPlan(plan: PlanPoint[], attenuationDb: number): string {
   return lines.join('\n');
 }
 
-/** Records `samples` complex samples to `dataPath` (cu8). Rejects on failure; must stop when `signal` aborts. */
-export type Capture = (a: { centerHz: number; gainDb: number; samples: number; dataPath: string; signal: AbortSignal }) => Promise<void>;
-
-export interface RunOptions {
-  plan: PlanPoint[];
-  tinysa: TinySa;
-  capture: Capture;
-  attenuationDb: number;
-  outDir: string;
-  settleMs: number;
-  sleep?: (ms: number) => Promise<void>;
-  signal?: AbortSignal;
-  log?: (s: string) => void;
+/** SigMF metadata of one plan point. Pure: the attenuation is the operator's declared value, recorded as a claim. */
+export function pointMeta(p: PlanPoint, attenuationDb: number, datetime?: string): Record<string, unknown> {
+  const meta = toneMeta({
+    fs: FS,
+    centerHz: p.centerHz,
+    toneHz: p.toneHz,
+    levelDbm: p.kind === 'tone' ? p.levelDbm : Number.NaN,
+    attenuationDb,
+    gainDb: p.tunerGainDb,
+    hw: 'RTL-SDR (R820T) fed by a tinySA signal generator over cable and attenuators',
+    description:
+      p.kind === 'tone'
+        ? `CW ${p.toneHz} Hz, generator ${p.levelDbm} dBm, step ${p.stepDb} dB`
+        : 'tinySA output off, input terminated by the attenuators',
+    ...(datetime ? { datetime } : {}),
+  });
+  const g = (meta.global ?? {}) as Record<string, unknown>;
+  if (p.kind === 'noise') {
+    g['rftk:kind'] = 'noise';
+    g['rftk:termination'] = 'tinySA output off, attenuators and cable in line';
+    delete g['rftk:tone_hz'];
+    delete g['rftk:generator_level_dbm'];
+    delete g['rftk:attenuation_db'];
+  }
+  return meta;
 }
 
-/** Runs the plan. The output is turned off in `finally`, so it is off after success, a failed point and an abort. */
-export async function runPlan(o: RunOptions): Promise<string[]> {
-  if (!(typeof o.attenuationDb === 'number' && Number.isFinite(o.attenuationDb))) throw new SafetyError('attenuation in line is required');
-  // Check every point before touching the device.
-  formatPlan(o.plan, o.attenuationDb);
-  mkdirSync(o.outDir, { recursive: true });
-  const sleep = o.sleep ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
-  const ctl = new AbortController();
-  o.signal?.addEventListener('abort', () => ctl.abort());
-  const written: string[] = [];
+/** Options of the retired live runner. They are refused, not ignored, so an old command line cannot look like it did something. */
+export const RETIRED_FLAGS = ['--port', '--rtl-sdr', '--out', '--settle-ms'] as const;
+
+export interface PrinterResult {
+  code: number;
+  stdout: string[];
+  stderr: string[];
+}
+
+/** The `hw:round2` command: prints the plan and the safety verdict per point. Pure; opens nothing and spawns nothing. */
+export function printPlan(argv: string[]): PrinterResult {
+  const args = argv.filter((a) => a !== '--');
+  const opt = (flag: string): string | undefined => {
+    const i = args.indexOf(flag);
+    return i >= 0 ? args[i + 1] : undefined;
+  };
+  const retired = RETIRED_FLAGS.filter((f) => args.includes(f));
+  if (retired.length > 0)
+    return {
+      code: 2,
+      stdout: [],
+      stderr: [
+        `refused: ${retired.join(', ')} belonged to the live runner, which was retired. hw:round2 only prints the plan (see ROUND2.md).`,
+      ],
+    };
+  const att = opt('--attenuation-db');
+  if (att === undefined || att.trim() === '' || !Number.isFinite(Number(att)))
+    return { code: 2, stdout: [], stderr: ['refused: --attenuation-db <declared total attenuation in line, dB> is required'] };
+  const only = opt('--only');
+  const plan = buildPlan(DEFAULT_PLAN).filter((p) => !only || p.id.includes(only));
   try {
-    for (const p of o.plan) {
-      if (ctl.signal.aborted) break;
-      if (p.kind === 'tone')
-        await o.tinysa.apply({ freqHz: p.toneHz, levelDbm: p.levelDbm, attenuationDb: o.attenuationDb, tunerGainDb: p.tunerGainDb });
-      else await o.tinysa.off();
-      await sleep(o.settleMs);
-      const dataPath = `${o.outDir}/${p.id}.sigmf-data`;
-      await o.capture({ centerHz: p.centerHz, gainDb: p.tunerGainDb, samples: Math.round(p.seconds * FS), dataPath, signal: ctl.signal });
-      const meta = toneMeta({
-        fs: FS,
-        centerHz: p.centerHz,
-        toneHz: p.toneHz,
-        levelDbm: p.kind === 'tone' ? p.levelDbm : Number.NaN,
-        attenuationDb: o.attenuationDb,
-        gainDb: p.tunerGainDb,
-        hw: 'RTL-SDR (R820T) fed by a tinySA signal generator over cable and attenuators',
-        description:
-          p.kind === 'tone'
-            ? `CW ${p.toneHz} Hz, generator ${p.levelDbm} dBm, step ${p.stepDb} dB`
-            : 'tinySA output off, input terminated by the attenuators',
-        datetime: new Date().toISOString(),
-      });
-      const g = (meta.global ?? {}) as Record<string, unknown>;
-      if (p.kind === 'noise') {
-        g['rftk:kind'] = 'noise';
-        g['rftk:termination'] = 'tinySA output off, attenuators and cable in line';
-        delete g['rftk:tone_hz'];
-        delete g['rftk:generator_level_dbm'];
-        delete g['rftk:attenuation_db'];
-      }
-      writeFileSync(`${o.outDir}/${p.id}.sigmf-meta`, `${JSON.stringify(meta, null, 2)}\n`);
-      written.push(p.id);
-      o.log?.(`recorded ${p.id}`);
-    }
-  } finally {
-    await o.tinysa.off();
+    return { code: 0, stdout: [formatPlan(plan, Number(att))], stderr: [] };
+  } catch (e) {
+    return { code: 1, stdout: [], stderr: [(e as Error).message] };
   }
-  return written;
 }

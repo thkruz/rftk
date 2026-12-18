@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed: validation tooling no longer contains a live generator path (repo-internal)
+
+Repo-internal change to `validation/hw`. Nothing published changes: the npm package ships `dist`, `LICENSE`, `NOTICE` and `README.md` only, and `validation/` is in neither `files` nor `exports`.
+
+- Removed `validation/hw/tinysa-port.ts` (`openFilePort`); from `tinysa.ts`: `TinySa`, `SerialLink`, `PROMPT`, `cmd`; from `round2.ts`: `runPlan`, `RunOptions`, `Capture`. Last present in commit f7dd0b3.
+- `checkSafety` now refuses a setting with any required property missing, undefined, null, non-finite or not a number. It validates a declared plan and is not evidence of wiring.
+- `pnpm hw:round2` only prints the plan and the safety verdict per point. `--port`, `--rtl-sdr`, `--out`, `--settle-ms` are refused and `RTL_SDR_BIN` is no longer read. Added `pointMeta` and `printPlan`.
+- A test fails if a file under `validation/hw` imports child_process (outside a named allow-list), a socket, serial or USB module, or names a serial device path. Mutation record: `validation/hw/MUTATIONS.md`.
+
 ### Added: `@rftk/network` (Experimental), offline network-analyzer data
 
 New private package `packages/network`. Pure data and arithmetic, no device, serial, file-system or network access (an import-graph test enforces it).
