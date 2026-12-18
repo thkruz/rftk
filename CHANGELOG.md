@@ -10,6 +10,26 @@
 - What is reported is the GPO register latch, not the voltage on the connector. Some dongles have an always-on or hard-wired bias tee that no register controls; this driver cannot see or switch those off.
 - Known limitation: GPIO control is removed, so the KerberosSDR noise source (GPIO 0) and GPIO-switched features on other dongles are not available through this driver.
 
+### Changed: validation tooling no longer contains a live generator path (repo-internal)
+
+Repo-internal change to `validation/hw`. Nothing published changes: the npm package ships `dist`, `LICENSE`, `NOTICE` and `README.md` only, and `validation/` is in neither `files` nor `exports`.
+
+- Removed `validation/hw/tinysa-port.ts` (`openFilePort`); from `tinysa.ts`: `TinySa`, `SerialLink`, `PROMPT`, `cmd`; from `round2.ts`: `runPlan`, `RunOptions`, `Capture`. Last present in commit f7dd0b3.
+- `checkSafety` now refuses a setting with any required property missing, undefined, null, non-finite or not a number. It validates a declared plan and is not evidence of wiring.
+- `pnpm hw:round2` only prints the plan and the safety verdict per point. `--port`, `--rtl-sdr`, `--out`, `--settle-ms` are refused and `RTL_SDR_BIN` is no longer read. Added `pointMeta` and `printPlan`.
+- A test fails if a file under `validation/hw` imports child_process (outside a named allow-list), a socket, serial or USB module, or names a serial device path. Mutation record: `validation/hw/MUTATIONS.md`.
+
+### Added: `@rftk/network` (Experimental), offline network-analyzer data
+
+New private package `packages/network`. Pure data and arithmetic, no device, serial, file-system or network access (an import-graph test enforces it).
+
+- `NetworkTrace` and `createNetworkTrace`: strictly increasing frequencies, real positive reference impedance, one or two ports, per-channel complex arrays that are present or absent (never zero-filled), a present-channel set, per-point validity with a reason, explicit port orientation, and `channelsDeclared`. At most 20000 points.
+- Touchstone version 1 reader and writer (`.s1p`, `.s2p`; Hz to GHz, RI, MA, DB, R). Errors name the line. Rejects Y/Z/H/G, version 2 keywords, noise blocks, a second or late option line, non-finite and non-numeric tokens, wrong counts, non-increasing frequencies and oversize input (8 MiB, 20000 points, checked before allocation). The writer refuses a two-port file unless all four channels are present. `measuredChannels` drops the columns an instrument did not measure and marks them absent; `channelsAllZero` warns about undeclared all-zero columns.
+- Native JSON `rftk.network-trace/1` for partial traces; rejects unknown schema versions and unknown fields.
+- Exact-sample `sampleAt` (no interpolation, extrapolation or nearest sample), insertion loss, return loss, SWR and input impedance with explicit null, matched, infinite, open and non-passive results, matched small-signal tone application, a two-tone helper that returns the change in wanted-to-interferer ratio, and a bridge to the four-term `two-port-sparam` that never infers S12 from S21 or S22 from S11.
+- Review fixes: the two-port bridge refuses a trace whose channels are not declared measured and returns the reference impedance; `channelsDeclared` defaults to false (constructor and JSON); traces are registered so only `createNetworkTrace` and the parsers make one; the number-token pattern is linear and number tokens are capped at 64 characters; value counts are bounded per line; errors echo at most 40 characters of input; angles above 1e6 degrees and DB outside +-2000 are refused naming the line; the passivity decision uses one |S11| definition.
+- Evidence: `validation/reference/network-touchstone.py` (NumPy only) writes the expected values and golden fixtures; 20 hand-seeded mutations and a scoped Stryker run are recorded in `packages/network/MUTATIONS.md`. Added to `test:dsp`. Bibliography entry `ibis-touchstone-2-0`.
+
 ### Changed: rx-frontend (Experimental) takes the bench measurement of 2026-12-18
 
 Numbers come from a bench measurement, 2026-12-18, one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input run on the same unit. Still Experimental, still modelled.
