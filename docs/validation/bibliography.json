@@ -2247,6 +2247,23 @@
         }
       ],
       "notes": "R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping."
+    },
+    {
+      "id": "ibis-touchstone-2-0",
+      "type": "standard",
+      "title": "Touchstone File Format Specification, Version 2.0",
+      "organisation": "IBIS Open Forum",
+      "edition": "Rev 2.0 (April 2009)",
+      "year": 2009,
+      "url": "https://ibis.org/touchstone_ver2.0/touchstone_ver2_0.pdf",
+      "retrievedDate": "2026-12-18",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "General Syntax Rules; Option Line; Network Data (version 1.0 forms); Noise Parameter Data",
+          "used": "packages/network Touchstone reader and writer: option line defaults GHz S MA R 50, RI/MA/DB conventions, S11 S21 S12 S22 column order for two ports, wrapped data, comments, line terminators, noise block detection"
+        }
+      ]
     }
   ]
 }

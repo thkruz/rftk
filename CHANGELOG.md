@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added: `@rftk/network` (Experimental), offline network-analyzer data
+
+New private package `packages/network`. Pure data and arithmetic, no device, serial, file-system or network access (an import-graph test enforces it).
+
+- `NetworkTrace` and `createNetworkTrace`: strictly increasing frequencies, real positive reference impedance, one or two ports, per-channel complex arrays that are present or absent (never zero-filled), a present-channel set, per-point validity with a reason, explicit port orientation, and `channelsDeclared`. At most 20000 points.
+- Touchstone version 1 reader and writer (`.s1p`, `.s2p`; Hz to GHz, RI, MA, DB, R). Errors name the line. Rejects Y/Z/H/G, version 2 keywords, noise blocks, a second or late option line, non-finite and non-numeric tokens, wrong counts, non-increasing frequencies and oversize input (8 MiB, 20000 points, checked before allocation). The writer refuses a two-port file unless all four channels are present. `measuredChannels` drops the columns an instrument did not measure and marks them absent; `channelsAllZero` warns about undeclared all-zero columns.
+- Native JSON `rftk.network-trace/1` for partial traces; rejects unknown schema versions and unknown fields.
+- Exact-sample `sampleAt` (no interpolation, extrapolation or nearest sample), insertion loss, return loss, SWR and input impedance with explicit null, matched, infinite, open and non-passive results, matched small-signal tone application, a two-tone helper that returns the change in wanted-to-interferer ratio, and a bridge to the four-term `two-port-sparam` that never infers S12 from S21 or S22 from S11.
+- Evidence: `validation/reference/network-touchstone.py` (NumPy only) writes the expected values and golden fixtures; 17 hand-seeded mutations and a scoped Stryker run are recorded in `packages/network/MUTATIONS.md`. Added to `test:dsp`. Bibliography entry `ibis-touchstone-2-0`.
+
 ### Changed: rx-frontend (Experimental) takes the bench measurement of 2026-12-18
 
 Numbers come from a bench measurement, 2026-12-18, one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input run on the same unit. Still Experimental, still modelled.

@@ -1,0 +1,10 @@
+! Hz, MA, 100 ohm, wrapped rows, comments anywhere, blank lines
+# Hz S MA R 100
+1000000 0.1 0 0.5 -45
+  0.01 90 0.2 180 ! the rest of point one
+
+2000000 0.2 10 0.6 -50 0.02 80
+   0.25 170 ! point two continues
+3000000 0.3 20 0.7 -55
+0.03 70 0.3
+160
