@@ -29,11 +29,12 @@ type Xfer = { status: string; bytes?: number[] | number };
  */
 const fakes: FakeRtl[] = [];
 /** Every fake created in the file; afterEach asserts that none of them ever saw a GPIO bit driven high or an EEPROM write. */
+/** The after-each check: everything the fake saw that a receive-only driver must never cause. Empty means clean. */
+function fakeViolations(f: FakeRtl): string[] {
+  return [...f.highGpioWrites, ...f.eepromWrites.map((a) => `EEPROM write at ${a}`)];
+}
 afterEach(() => {
-  for (const f of fakes.splice(0)) {
-    expect(f.highGpioWrites).toEqual([]);
-    expect(f.eepromWrites).toEqual([]);
-  }
+  for (const f of fakes.splice(0)) expect(fakeViolations(f)).toEqual([]);
 });
 
 class FakeRtl implements UsbDeviceLike {
@@ -109,6 +110,7 @@ class FakeRtl implements UsbDeviceLike {
   async controlTransferOut(s: UsbControlSetup, data?: BufferSource) {
     expect(s.request).toBe(0);
     expect(s.requestType).toBe('vendor');
+    expect(s.recipient).toBe('device');
     const d = data ? Array.from(new Uint8Array(data as ArrayBuffer)) : [];
     if (this.failValue === s.value) return { status: 'stall' };
     if (s.index >= 0x100) {
@@ -125,8 +127,17 @@ class FakeRtl implements UsbDeviceLike {
       }
       this.ops.push({ kind: 'block', dir: 'w', block, addr: s.value, data: d });
       const before = this.drivenHigh();
-      this.block.set(`${block}:${s.value}`, d.length === 2 ? ((d[0] as number) << 8) | (d[1] as number) : (d[0] as number));
-      if (block === 2 && s.value === 0x3001 && (d[0] as number) !== 0) this.highGpioWrites.push(`GPO=${d[0]}`);
+      // Like the chip, a multi-byte write lands byte by byte in consecutive registers, so a spill into GPO is visible.
+      for (let i = 0; i < d.length; i++) {
+        const addr = s.value + i;
+        const byte = d[i] as number;
+        if (block === 2 && addr === 0x3001) {
+          const gpoBefore = this.block.get('2:12289') ?? 0;
+          // Any write that sets bit 0, or any bit that was low, is "driving a GPIO high".
+          if ((byte & 1) !== 0 || (byte & ~gpoBefore & 0xff) !== 0) this.highGpioWrites.push(`GPO=${byte} over ${gpoBefore}`);
+        }
+        this.block.set(`${block}:${addr}`, byte);
+      }
       if (this.drivenHigh() & ~before) this.highGpioWrites.push(`drive high after ${block}:${s.value.toString(16)}`);
       return { status: 'ok', bytesWritten: d.length };
     }
@@ -444,13 +455,14 @@ describe('RtlsdrWebusbSource', () => {
       const u = new FakeRtl();
       const s = mk(u);
       expect('setGpio' in s).toBe(false);
-      await s.forceBiasTeeOff(); // stopped: nothing
+      await expect(s.forceBiasTeeOff()).rejects.toMatchObject({ code: 'UnsupportedOperation' }); // stopped: a clear error, nothing sent
       expect(u.ops.length).toBe(0);
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-checked');
       await s.start(sink());
       expect(u.blockWrites(2, GPO)).toEqual([]); // observed off: no GPIO write at all
       expect(s.biasTeeObserved).toBe('off');
       expect(s.info.hardware?.biasTeeObserved).toBe('off');
-      expect(s.info.hardware?.biasTeeForcedOff).toBe(false);
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-needed');
       await s.forceBiasTeeOff();
       expect(u.blockWrites(2, GPO)).toEqual([0x00]);
       await s.dispose();
@@ -472,7 +484,9 @@ describe('RtlsdrWebusbSource', () => {
       refuse(GPO, [0x01, 0x00], 0x00);
       // allowed: off writes, input directions, unrelated registers
       expect(() => assertReceiveOnlyWrite(GPO, SYS(GPO), w([0x00]), null)).not.toThrow();
-      expect(() => assertReceiveOnlyWrite(GPO, SYS(GPO), w([0x01]), 0x01)).not.toThrow(); // keeping an observed bit is not a new high
+      expect(() => assertReceiveOnlyWrite(GPO, SYS(GPO), w([0x04]), 0x04)).not.toThrow(); // keeping an observed bit is not a new high
+      expect(() => assertReceiveOnlyWrite(GPO, SYS(GPO), w([0x05]), 0x05)).toThrow(/high/u); // but bit 0 is never written high
+      expect(() => assertReceiveOnlyWrite(GPO, SYS(GPO), w([0x04]), 0x05)).not.toThrow(); // clearing only bit 0 passes
       expect(() => assertReceiveOnlyWrite(GPOE, SYS(GPOE), w([0x01]), 0x00)).not.toThrow();
       expect(() => assertReceiveOnlyWrite(GPOE, SYS(GPOE), w([0x00]), null)).not.toThrow();
       expect(() => assertReceiveOnlyWrite(GPD, SYS(GPD), w([0xff]), null)).not.toThrow();
@@ -521,7 +535,7 @@ describe('RtlsdrWebusbSource', () => {
       await s.start(sink());
       expect(s.biasTeeObserved).toBe('on');
       expect(s.info.hardware?.biasTeeObserved).toBe('on');
-      expect(s.info.hardware?.biasTeeForcedOff).toBe(true);
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
       expect(u.blockWrites(2, GPO)).toEqual([0x00]);
       expect(u.block.get('2:12289')).toBe(0);
       expect(u.writeLog.filter((l) => l.startsWith('2:3001'))).toEqual(['2:3001=0']);
@@ -538,67 +552,527 @@ describe('RtlsdrWebusbSource', () => {
       await s.dispose();
     });
 
-    it('attach with a failing GPO read reports unknown and still writes the off value', async () => {
+    const priv = (s: RtlsdrWebusbSource) =>
+      s as unknown as { ctlOut(v: number, i: number, d: Uint8Array): Promise<void>; gpoKnown: number | null };
+    /** Counts GPO reads (wValue 0x3001, wIndex 0x0200) and fails the ones listed (1-based). */
+    const failGpoReads = (u: FakeRtl, nth: number[]) => {
+      let n = 0;
+      const orig = u.controlTransferIn.bind(u);
+      u.controlTransferIn = async (st, len) => {
+        if (st.value === GPO && st.index === 0x0200 && nth.includes(++n)) return { status: 'stall' };
+        return orig(st, len);
+      };
+    };
+
+    it('an unreadable GPO fails the start without any GPIO write, says to unplug the radio, and reports unverified', async () => {
       const u = new FakeRtl();
+      u.block.set('2:12289', 0x05);
       u.failReadValues.add(GPO);
       const s = mk(u);
-      await s.start(sink());
-      expect(s.biasTeeObserved).toBe('unknown');
-      expect(s.info.hardware?.biasTeeObserved).toBe('unknown');
-      expect(u.blockWrites(2, GPO)).toEqual([0x00]);
-      expect(u.ops.filter((o) => o.dir === 'r' && o.kind === 'block' && (o.addr === GPD || o.addr === GPOE))).toEqual([]);
-      expect(u.blockWrites(2, GPD)).toEqual([]); // no read-back, so the pin is not made an output
+      await expect(s.start(sink())).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/unplug the radio.*off-write unverified/su),
+      });
+      expect(u.blockWrites(2, GPO)).toEqual([]); // nothing is known about the other pins: no write at all
+      expect(u.blockWrites(2, GPD)).toEqual([]);
       expect(u.blockWrites(2, GPOE)).toEqual([]);
-      expect(s.info.hardware?.biasTeeForcedOff).toBe(true);
+      expect(s.biasTeeObserved).toBe('unknown');
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('unverified');
+      expect(u.block.get('2:12289')).toBe(0x05);
+      await s.dispose();
+    });
+
+    it('M2: a failed read-back after the off write is unverified: start fails, nothing is reported as forced off', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      failGpoReads(u, [2]); // read 1 (the early observation) works, read 2 (the read-back) stalls
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/not verified.*unplug the radio.*off-write unverified/su),
+      });
+      expect(u.blockWrites(2, GPO)).toEqual([0x00]);
+      expect(u.blockWrites(2, GPD)).toEqual([]); // the pin is not made an output on an unverified result
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('unverified');
+      expect(s.info.hardware?.biasTeeForcedOff).not.toBe('verified');
+      expect(s.info.hardware?.biasTeeForcedOff).not.toBe(true);
+      await s.dispose();
+    });
+
+    it('a stalled read-back with an acknowledged but unapplied write also fails the start', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      const orig = u.controlTransferOut.bind(u);
+      u.controlTransferOut = async (st, d) => (st.value === GPO && st.index === 0x0210 ? { status: 'ok', bytesWritten: 1 } : orig(st, d));
+      failGpoReads(u, [2]);
+      await expect(mk(u).start(sink())).rejects.toMatchObject({ code: 'SourceFailed', message: expect.stringMatching(/unverified/u) });
+    });
+
+    it('M1: a failing tuner probe with GPO 0 high still gets the off write, and the error carries the outcome', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      u.tunerAddr = null; // the probe fails
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toMatchObject({
+        message: expect.stringMatching(/bias tee: observed on, off-write verified/u),
+      });
+      expect(u.blockWrites(2, GPO)).toEqual([0x00]);
+      expect(u.block.get('2:12289')).toBe(0);
+      // the observation came before the tuner probe
+      const firstI2c = u.ops.findIndex((o) => o.kind === 'i2c');
+      const firstGpoWrite = u.ops.findIndex((o) => o.kind === 'block' && o.dir === 'w' && o.addr === GPO);
+      expect(firstGpoWrite).toBeGreaterThanOrEqual(0);
+      expect(firstGpoWrite).toBeLessThan(firstI2c);
+    });
+
+    it('M1: when the early reads fail, the failure path still attempts the off write after the probe fails', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      u.tunerAddr = null;
+      failGpoReads(u, [1, 2]); // before and after baseband init: unreadable
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toMatchObject({ message: expect.stringMatching(/observed on, off-write verified/u) });
+      expect(u.blockWrites(2, GPO)).toEqual([0x00]);
+      const firstI2c = u.ops.findIndex((o) => o.kind === 'i2c');
+      expect(u.ops.findIndex((o) => o.kind === 'block' && o.dir === 'w' && o.addr === GPO)).toBeGreaterThan(firstI2c);
+    });
+
+    it('M1: a failure that happens before the radio can be read reports the bias tee outcome as unverified', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      u.failValue = 0x2000; // the very first write stalls
+      u.failReadValues.add(GPO);
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toMatchObject({ message: expect.stringMatching(/observed unknown, off-write unverified/u) });
+      expect(u.blockWrites(2, GPO)).toEqual([]);
+    });
+
+    it('M3: the off write clears only bit 0: GPO 0x05 gets 0x04, never 0x00; bit 2 is untouched', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x05);
+      u.block.set('2:12292', 0xff);
+      const s = mk(u);
+      await s.start(sink());
+      expect(u.blockWrites(2, GPO)).toEqual([0x04]);
+      expect(u.block.get('2:12289')).toBe(0x04);
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
+      expect(u.blockWrites(2, GPD)).toEqual([0xfe]); // read-modify-write: only bit 0 becomes an output
+      expect(u.blockWrites(2, GPOE)).toEqual([0x01]);
+      await s.dispose();
+    });
+
+    it('M3: GPO 0x04 (bit 0 low) needs no write at all, bit 2 untouched', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x04);
+      const s = mk(u);
+      await s.start(sink());
+      expect(u.writeLog.filter((l) => /^2:300[134]=/u.test(l))).toEqual([]);
+      expect(u.block.get('2:12289')).toBe(0x04);
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-needed');
+      await s.forceBiasTeeOff(); // writes the same value back: bit 2 stays
+      expect(u.blockWrites(2, GPO)).toEqual([0x04]);
+      await s.dispose();
+    });
+
+    it('M3: an output pin held high elsewhere may be kept (read-modify-write) but never newly enabled while high', () => {
+      // GPO 0x04 high, GPOE already has bit 2 as an output, GPD bit 2 already an output: rewriting them is no change
+      expect(() => assertReceiveOnlyWrite(GPOE, SYS(GPOE), w([0x05]), 0x04, { gpoe: 0x04 })).not.toThrow(); // only bit 0 newly enabled, low
+      expect(() => assertReceiveOnlyWrite(GPOE, SYS(GPOE), w([0x04]), 0x04, { gpoe: 0x00 })).toThrow(/output-enable/u); // bit 2 newly enabled while high
+      expect(() => assertReceiveOnlyWrite(GPD, SYS(GPD), w([0xfb]), 0x04, { gpd: 0xff })).toThrow(/direction/u); // bit 2 changes to output while high
+      expect(() => assertReceiveOnlyWrite(GPD, SYS(GPD), w([0xfa]), 0x04, { gpd: 0xfa })).not.toThrow(); // already an output: unchanged
+      expect(() => assertReceiveOnlyWrite(GPD, SYS(GPD), w([0xfe]), 0x04, { gpd: 0xff })).not.toThrow(); // bit 0 becomes output, low
+    });
+
+    it('M4: out-of-range or fractional wValue, wIndex and data bytes are refused before they can wrap to a GPIO address', async () => {
+      const g = (v: number, i: number, d: number[]) => () => assertReceiveOnlyWrite(v, i, w(d), 0x00);
+      expect(g(GPO, 0x10210, [0x01])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(GPO, 0x10210, [0x01])).toThrow(expect.objectContaining({ code: 'UnsupportedOperation' }));
+      expect(g(0x13001, 0x0210, [0x01])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(12289.5, 0x0210, [0x01])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(GPO, 528.5, [0x01])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(-1, 0x0210, [0x00])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(Number.NaN, 0x0210, [0x00])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(0x10000, 0x0210, [0x00])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(GPO, 0x10000, [0x00])).toThrow(/outside 0\.\.0xffff/u);
+      expect(g(0xffff, 0xffff, [0x00])).not.toThrow(); // the largest legal values pass the range check
+      expect(g(0, 0, [0x00])).not.toThrow();
+      expect(() => assertReceiveOnlyWrite(GPO, 0x0210, Uint8Array.from([0x00]), 0)).not.toThrow();
+      const bad = { length: 1, 0: 256 } as unknown as Uint8Array;
+      expect(() => assertReceiveOnlyWrite(GPO, 0x0210, bad, 0)).toThrow(/outside 0\.\.0xff/u);
+      expect(() => assertReceiveOnlyWrite(GPO, 0x0210, { length: 1, 0: 1.5 } as unknown as Uint8Array, 0)).toThrow(/outside 0\.\.0xff/u);
+      expect(() => assertReceiveOnlyWrite(GPO, 0x0210, { length: 1, 0: -1 } as unknown as Uint8Array, 0)).toThrow(/outside 0\.\.0xff/u);
+      expect(() => assertReceiveOnlyWrite(GPO, 0x0210, { length: 2, 0: 0, 1: 0x100 } as unknown as Uint8Array, 0)).toThrow(
+        /outside 0\.\.0xff/u,
+      );
+      // through the driver, with nothing reaching the bus
+      const u = new FakeRtl();
+      const s = mk(u);
+      await s.start(sink());
+      const before = u.writeLog.length;
+      for (const [v, i] of [
+        [GPO, 0x10210],
+        [0x13001, 0x0210],
+        [12289.5, 0x0210],
+      ] as const)
+        await expect(priv(s).ctlOut(v, i, w([0x01]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
+      expect(u.writeLog.length).toBe(before);
+      await s.dispose();
+    });
+
+    it('L1: after a failed start nothing is remembered: a high write is refused, and also during the next start before the re-read', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x05);
+      u.tunerAddr = null;
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toBeDefined();
+      expect(priv(s).gpoKnown).toBeNull(); // it was 0x04 after the off write
+      await expect(priv(s).ctlOut(GPO, 0x0210, w([0x04]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
+      // start again; before the first GPO read comes back, try a high write that stale knowledge (0x04) would have allowed
+      u.tunerAddr = 0x34;
+      let attempt: unknown = 'not attempted';
+      const orig = u.controlTransferIn.bind(u);
+      u.controlTransferIn = async (st, len) => {
+        if (st.value === GPO && st.index === 0x0200 && attempt === 'not attempted')
+          attempt = await priv(s)
+            .ctlOut(GPO, 0x0210, w([0x04]))
+            .then(
+              () => 'written',
+              (e: unknown) => e,
+            );
+        return orig(st, len);
+      };
+      await s.start(sink());
+      expect(attempt).toMatchObject({ code: 'UnsupportedOperation' });
+      await s.dispose();
+    });
+
+    it('L1: stop forgets the tracked GPO value too', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x05);
+      const s = mk(u);
+      await s.start(sink());
+      expect(priv(s).gpoKnown).toBe(0x04);
+      await s.stop();
+      expect(priv(s).gpoKnown).toBeNull();
+      await expect(priv(s).ctlOut(GPO, 0x0210, w([0x04]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
+      await s.dispose();
+    });
+
+    it('L2: the forced-off status is reset at each start, and forceBiasTeeOff updates it while running', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x01);
+      let drop = true;
+      const orig = u.controlTransferOut.bind(u);
+      u.controlTransferOut = async (st, d) =>
+        drop && st.value === GPO && st.index === 0x0210 ? { status: 'ok', bytesWritten: 1 } : orig(st, d);
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toMatchObject({ message: expect.stringMatching(/still reads on.*off-write still-on/su) });
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('still-on');
+      drop = false;
+      u.block.set('2:12289', 0x00); // the radio was power-cycled
+      await s.start(sink());
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-needed'); // not the cached 'still-on'
+      u.block.set('2:12289', 0x01); // another program turns it on while running
+      await s.forceBiasTeeOff();
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified'); // info is not stale
+      expect(u.block.get('2:12289')).toBe(0);
+      await s.dispose();
+    });
+
+    it('L3: the pin-function and status registers are refused; only the registers the driver uses pass', () => {
+      for (const reg of [0x3002, 0x3005, 0x3006, 0x3007, 0x3008, 0x3009, 0x300a, 0x300c])
+        expect(() => assertReceiveOnlyWrite(reg, SYS(reg), w([0x00]), 0), `0x${reg.toString(16)}`).toThrow(/pin function and status/u);
+      expect(() => assertReceiveOnlyWrite(0x300b, SYS(0), w([0x22, 0x00]), 0)).toThrow(/0x300c/u); // spills into IR_SUSPEND
+      expect(() => assertReceiveOnlyWrite(0x3006, SYS(0), w([0x00, 0x00]), 0)).toThrow(/0x3006/u);
+      expect(() => assertReceiveOnlyWrite(0x3000, SYS(0), w([0xe8]), 0)).not.toThrow();
+      expect(() => assertReceiveOnlyWrite(0x3000, SYS(0), w([0x20]), 0)).not.toThrow();
+      expect(() => assertReceiveOnlyWrite(0x300b, SYS(0), w([0x22]), 0)).not.toThrow();
+      // the same register numbers on another block are not the system block
+      expect(() => assertReceiveOnlyWrite(0x3007, 0x0110, w([0x00]), 0)).not.toThrow();
+    });
+
+    it('L4: the fake stores a multi-byte write byte by byte, so a write that spills into GPO is caught by the after-each check', async () => {
+      const bad = new FakeRtl();
+      fakes.splice(fakes.indexOf(bad), 1); // this fake is deliberately dirty: keep it out of the afterEach check
+      const setup = (value: number) => ({ requestType: 'vendor', recipient: 'device', request: 0, value, index: 0x0210 }) as const;
+      expect(fakeViolations(bad)).toEqual([]);
+      await bad.controlTransferOut(setup(0x3000), w([0x20, 0x04])); // DEMOD_CTL, second byte lands in GPO
+      expect(bad.block.get('2:12289')).toBe(0x04);
+      expect(fakeViolations(bad).length).toBeGreaterThan(0);
+      const bit0 = new FakeRtl();
+      fakes.splice(fakes.indexOf(bit0), 1);
+      await bit0.controlTransferOut(setup(0x3001), w([0x01]));
+      expect(fakeViolations(bit0).length).toBeGreaterThan(0);
+      const clean = new FakeRtl();
+      await clean.controlTransferOut(setup(0x3000), w([0x20, 0x00]));
+      await clean.controlTransferOut(setup(0x3001), w([0x00]));
+      expect(fakeViolations(clean)).toEqual([]);
+      const eeprom = new FakeRtl();
+      fakes.splice(fakes.indexOf(eeprom), 1);
+      await eeprom.controlTransferOut({ ...setup(0xa0), index: 0x0610 }, w([0x00, 0x01]));
+      expect(fakeViolations(eeprom).length).toBeGreaterThan(0);
+    });
+
+    it('a failing GPD or GPOE read after the bias tee read on still verifies it off, but does not make the pin an output', async () => {
+      const on = new FakeRtl();
+      on.block.set('2:12289', 0x01);
+      on.failReadValues.add(GPD);
+      const s = mk(on);
+      await s.start(sink());
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
+      expect(on.blockWrites(2, GPO)).toEqual([0x00]);
+      expect(on.blockWrites(2, GPD)).toEqual([]);
+      expect(on.blockWrites(2, GPOE)).toEqual([]);
+      await s.dispose();
+    });
+
+    it('an early GPO read failure is retried after baseband init: no write when the retry reads low', async () => {
+      const u = new FakeRtl();
+      u.failReadNext.set(GPO, 1);
+      const s = mk(u);
+      await s.start(sink());
+      expect(s.biasTeeObserved).toBe('off');
+      expect(u.blockWrites(2, GPO)).toEqual([]);
       await s.dispose();
     });
 
     it('tracks the GPO value it wrote: output enable is refused until GPO is known low, then allowed', async () => {
       const u = new FakeRtl();
-      u.failReadValues.add(GPO);
       const s = mk(u);
       await s.start(sink());
-      const priv = s as unknown as { ctlOut(v: number, i: number, d: Uint8Array): Promise<void> };
-      await expect(priv.ctlOut(GPOE, 0x0210, w([0x01]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
-      await priv.ctlOut(GPO, 0x0210, w([0x00]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x01]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x00]));
+      const p = priv(s) as unknown as {
+        ctlOut(v: number, i: number, d: Uint8Array): Promise<void>;
+        gpoKnown: number | null;
+        gpoeKnown: number | null;
+        gpdKnown: number | null;
+      };
+      p.gpoKnown = null; // forget what the attach read
+      p.gpoeKnown = null;
+      p.gpdKnown = null;
+      const priv2 = p;
+      await expect(priv2.ctlOut(GPOE, 0x0210, w([0x01]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
+      await priv2.ctlOut(GPO, 0x0210, w([0x00]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x01]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x00]));
       // a 16-bit write from DEMOD_CTL covers GPO in its second byte
-      await expect(priv.ctlOut(GPO, 0x0210, w([0x01]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
-      await priv.ctlOut(0x3000, 0x0210, w([0x20, 0x00]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x01]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x00]));
+      await expect(priv2.ctlOut(GPO, 0x0210, w([0x01]))).rejects.toMatchObject({ code: 'UnsupportedOperation' });
+      await priv2.ctlOut(0x3000, 0x0210, w([0x20, 0x00]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x01]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x00]));
       // a one-byte write at DEMOD_CTL ends exactly before GPO and must not touch the record
-      await priv.ctlOut(0x3000, 0x0210, w([0x20]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x01]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x00]));
+      await priv2.ctlOut(0x3000, 0x0210, w([0x20]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x01]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x00]));
       // a write to another block does not touch the record either
-      await priv.ctlOut(0x2000, 0x0110, w([0x09]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x01]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x00]));
-      // a write that ends before GPO, or starts after it, does not touch the record
-      await priv.ctlOut(0x2fff, 0x0210, w([0x00]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x01]));
-      await priv.ctlOut(GPOE, 0x0210, w([0x00]));
-      await priv.ctlOut(GPD, 0x0210, w([0xff]));
-      await expect(priv.ctlOut(GPOE, 0x0210, w([0x01]))).resolves.toBeUndefined();
+      await priv2.ctlOut(0x2000, 0x0110, w([0x09]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x01]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x00]));
+      // a write that starts after GPO does not touch the record
+      await priv2.ctlOut(0x300b, 0x0210, w([0x22]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x01]));
+      await priv2.ctlOut(GPOE, 0x0210, w([0x00]));
+      await priv2.ctlOut(GPD, 0x0210, w([0xff]));
+      await expect(priv2.ctlOut(GPOE, 0x0210, w([0x01]))).resolves.toBeUndefined();
       await s.dispose();
     });
 
-    it('a failing GPD or GPOE read after observing on fails the start; after unknown it does not', async () => {
-      const on = new FakeRtl();
-      on.block.set('2:12289', 0x01);
-      on.failReadValues.add(GPD);
-      await expect(mk(on).start(sink())).rejects.toMatchObject({ code: 'SourceFailed' });
-      const unknown = new FakeRtl();
-      unknown.failReadNext.set(GPO, 1); // first read fails, the read-back works
-      unknown.failReadValues.add(GPD);
-      const s = mk(unknown);
+    it('tracks GPOE and GPD from its own writes, one-byte and two-byte, so a keep-as-is read-modify-write is not refused', async () => {
+      const u = new FakeRtl();
+      const s = mk(u);
       await s.start(sink());
-      expect(s.biasTeeObserved).toBe('unknown');
-      expect(unknown.blockWrites(2, GPO)).toEqual([0x00]);
-      expect(unknown.blockWrites(2, GPOE)).toEqual([]);
+      const p = priv(s) as unknown as Record<string, number | null> & { ctlOut(v: number, i: number, d: Uint8Array): Promise<void> };
+      p.gpoKnown = 0x00;
+      p.gpoeKnown = null;
+      p.gpdKnown = null;
+      await p.ctlOut(GPOE, 0x0210, w([0x04])); // GPO low: allowed, and recorded
+      expect(p.gpoeKnown).toBe(0x04);
+      expect(p.gpdKnown).toBeNull();
+      p.gpoKnown = 0x04;
+      await p.ctlOut(GPOE, 0x0210, w([0x05])); // bit 2 is not a new output, bit 0 is low: allowed only because GPOE is tracked
+      p.gpoKnown = 0x00;
+      p.gpoeKnown = null;
+      await p.ctlOut(GPD, 0x0210, w([0xfb]));
+      expect(p.gpdKnown).toBe(0xfb);
+      expect(p.gpoeKnown).toBeNull(); // a GPD write does not touch GPOE
+      p.gpoKnown = 0x04;
+      await p.ctlOut(GPD, 0x0210, w([0xfa])); // bit 2 already an output: allowed only because GPD is tracked
+      // a two-byte write from GPOE lands GPOE then GPD
+      p.gpoKnown = 0x00;
+      p.gpoeKnown = null;
+      p.gpdKnown = null;
+      await p.ctlOut(GPOE, 0x0210, w([0x10, 0xef]));
+      expect(p.gpoeKnown).toBe(0x10);
+      expect(p.gpdKnown).toBe(0xef);
+      // writes to other registers leave all three alone, and the same register numbers on another block are not these registers
+      await p.ctlOut(0x300b, 0x0210, w([0x22]));
+      await p.ctlOut(0x2000, 0x0110, w([0x09]));
+      for (const reg of [GPO, GPOE, GPD]) await p.ctlOut(reg, 0x0110, w([0x09]));
+      expect([p.gpoKnown, p.gpoeKnown, p.gpdKnown]).toEqual([0x00, 0x10, 0xef]);
       await s.dispose();
+    });
+
+    it('the control-write acknowledgement is checked: stall, short write and missing count', async () => {
+      const u = new FakeRtl();
+      const s = mk(u);
+      await s.start(sink());
+      const p = priv(s);
+      const next: { r: { status: string; bytesWritten?: number } } = { r: { status: 'ok' } };
+      u.controlTransferOut = async () => next.r;
+      next.r = { status: 'stall' };
+      await expect(p.ctlOut(0x3000, 0x0210, w([0x20]))).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/write 0x3000\/0x210 failed: stall/u),
+      });
+      next.r = { status: 'ok', bytesWritten: 1 };
+      await expect(p.ctlOut(0x3000, 0x0210, w([0x20, 0x00]))).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/wrote 1 of 2 bytes/u),
+      });
+      next.r = { status: 'ok', bytesWritten: 3 };
+      await expect(p.ctlOut(0x3000, 0x0210, w([0x20, 0x00]))).rejects.toMatchObject({
+        message: expect.stringMatching(/wrote 3 of 2 bytes/u),
+      });
+      next.r = { status: 'ok', bytesWritten: 2 };
+      await expect(p.ctlOut(0x3000, 0x0210, w([0x20, 0x00]))).resolves.toBeUndefined();
+      next.r = { status: 'ok' };
+      await expect(p.ctlOut(0x3000, 0x0210, w([0x20, 0x00]))).resolves.toBeUndefined(); // the platform did not report a count
+      // an unacknowledged GPO write does not update the tracked value
+      p.gpoKnown = 0x04;
+      next.r = { status: 'ok', bytesWritten: 0 };
+      await expect(p.ctlOut(GPO, 0x0210, w([0x00]))).rejects.toBeDefined();
+      expect(p.gpoKnown).toBe(0x04);
+      next.r = { status: 'stall' };
+      await expect(p.ctlOut(GPO, 0x0210, w([0x00]))).rejects.toBeDefined();
+      expect(p.gpoKnown).toBe(0x04);
+    });
+
+    it('the first write of a session already carries stale-state protection and a reset status', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x05);
+      u.tunerAddr = null;
+      const s = mk(u);
+      await expect(s.start(sink())).rejects.toBeDefined(); // leaves the outcome 'verified'
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
+      priv(s).gpoKnown = 0x04; // stale knowledge planted on a stopped source
+      u.tunerAddr = 0x34;
+      const seen: { info?: unknown; attempt?: unknown; known?: unknown } = {};
+      const orig = u.controlTransferOut.bind(u);
+      u.controlTransferOut = async (st, d) => {
+        if (seen.attempt === undefined) {
+          seen.info = [s.info.hardware?.biasTeeObserved, s.info.hardware?.biasTeeForcedOff];
+          seen.known = priv(s).gpoKnown;
+          seen.attempt = await priv(s)
+            .ctlOut(GPO, 0x0210, w([0x04]))
+            .then(
+              () => 'written',
+              (e: unknown) => e,
+            );
+        }
+        return orig(st, d);
+      };
+      await s.start(sink());
+      expect(seen.info).toEqual(['unknown', 'not-checked']);
+      expect(seen.known).toBeNull();
+      expect(seen.attempt).toMatchObject({ code: 'UnsupportedOperation' });
+      await s.dispose();
+    });
+
+    it('the bias tee is read once when it is off, and a failed check is not repeated by the failure path', async () => {
+      const count = (u: FakeRtl) => {
+        const n = { gpo: 0 };
+        const orig = u.controlTransferIn.bind(u);
+        u.controlTransferIn = async (st, len) => {
+          if (st.value === GPO && st.index === 0x0200) n.gpo++;
+          return orig(st, len);
+        };
+        return n;
+      };
+      const off = new FakeRtl();
+      const nOff = count(off);
+      const s = mk(off);
+      expect(s.info.hardware?.biasTeeObserved).toBe('unknown');
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-checked');
+      await s.start(sink());
+      expect(nOff.gpo).toBe(1);
+      await s.dispose();
+      const unreadable = new FakeRtl();
+      unreadable.failReadValues.add(GPO);
+      const nUnreadable = count(unreadable);
+      await expect(mk(unreadable).start(sink())).rejects.toBeDefined();
+      expect(nUnreadable.gpo).toBe(3); // before init, after init, final: the failure path does not read again
+      const readback = new FakeRtl();
+      readback.block.set('2:12289', 0x01);
+      failGpoReads(readback, [2]);
+      const nReadback = count(readback);
+      await expect(mk(readback).start(sink())).rejects.toMatchObject({ message: expect.stringMatching(/off-write unverified/u) });
+      expect(nReadback.gpo).toBe(2); // observe, read-back; the failure path does not read again
+    });
+
+    it('forceBiasTeeOff: stopped it throws; running it re-reads, reports not-needed on a clean radio, and fails closed when unreadable', async () => {
+      const u = new FakeRtl();
+      u.block.set('2:12289', 0x04);
+      const s = mk(u);
+      await expect(s.forceBiasTeeOff()).rejects.toMatchObject({
+        code: 'UnsupportedOperation',
+        message: expect.stringMatching(/needs a started source/u),
+      });
+      await s.start(sink());
+      await s.forceBiasTeeOff();
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('not-needed');
+      expect(u.blockWrites(2, GPO)).toEqual([0x04]);
+      u.block.set('2:12289', 0x05);
+      await s.forceBiasTeeOff();
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
+      expect(u.block.get('2:12289')).toBe(0x04);
+      u.failReadValues.add(GPO);
+      await expect(s.forceBiasTeeOff()).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/unplug the radio/u),
+      });
+      expect(s.info.hardware?.biasTeeForcedOff).toBe('unverified');
+      expect([priv(s).gpoKnown, (priv(s) as unknown as { gpdKnown: number | null }).gpdKnown]).toEqual([null, null]);
+      u.failReadValues.delete(GPO);
+      // a read-back failure during a forced check also forgets what it knew
+      u.block.set('2:12289', 0x05);
+      failGpoReads(u, [2]);
+      await expect(s.forceBiasTeeOff()).rejects.toMatchObject({ message: expect.stringMatching(/not verified/u) });
+      expect(priv(s).gpoKnown).toBeNull();
+      await s.dispose();
+    });
+
+    it('a GPD or GPOE read that fails alone leaves both unknown and the pin not made an output', async () => {
+      for (const failing of [GPD, 0x3003]) {
+        const u = new FakeRtl();
+        u.block.set('2:12289', 0x01);
+        u.failReadValues.add(failing);
+        const s = mk(u);
+        await s.start(sink());
+        const p = priv(s) as unknown as { gpdKnown: number | null; gpoeKnown: number | null };
+        expect([p.gpdKnown, p.gpoeKnown]).toEqual([null, null]);
+        expect(s.biasTeeObserved).toBe('on');
+        expect(s.info.hardware?.biasTeeForcedOff).toBe('verified');
+        expect(u.blockWrites(2, GPD)).toEqual([]);
+        expect(u.blockWrites(2, GPOE)).toEqual([]);
+        await s.dispose();
+      }
+    });
+
+    it('refusals use the UnsupportedOperation code for every kind of bad write', () => {
+      const code1 = (fn: () => void) => {
+        try {
+          fn();
+        } catch (e) {
+          return (e as { code?: string }).code;
+        }
+        return 'no error';
+      };
+      expect(code1(() => assertReceiveOnlyWrite(GPO, 0x0210, { length: 1, 0: 256 } as unknown as Uint8Array, 0))).toBe(
+        'UnsupportedOperation',
+      );
+      expect(code1(() => assertReceiveOnlyWrite(0x3007, 0x0210, w([0]), 0))).toBe('UnsupportedOperation');
+      expect(code1(() => assertReceiveOnlyWrite(0x3100, 0x0210, w([0]), 0))).toBe('UnsupportedOperation'); // the whole system block is closed
+      expect(code1(() => assertReceiveOnlyWrite(0x2fff, 0x0210, w([0]), 0))).toBe('UnsupportedOperation');
+      expect(code1(() => assertReceiveOnlyWrite(0x3000, 0x0210, w([0]), 0))).toBe('no error');
     });
 
     it('fails the start when the bias tee still reads on after the off write', async () => {
@@ -610,7 +1084,10 @@ describe('RtlsdrWebusbSource', () => {
         return orig(st, d);
       };
       const s = mk(u);
-      await expect(s.start(sink())).rejects.toMatchObject({ code: 'SourceFailed', message: expect.stringMatching(/still reads on/u) });
+      await expect(s.start(sink())).rejects.toMatchObject({
+        code: 'SourceFailed',
+        message: expect.stringMatching(/still reads on.*unplug the radio/su),
+      });
     });
 
     it('never forms an EEPROM write: no public method reaches the I2C block at an EEPROM address', async () => {
@@ -624,7 +1101,14 @@ describe('RtlsdrWebusbSource', () => {
       await s.dispose();
       expect(u.writeLog.filter((l) => /^6:a[0-9a-f]=/u.test(l))).toEqual([]);
       const names = Object.getOwnPropertyNames(RtlsdrWebusbSource.prototype).filter((n) => /eeprom|gpio|bias/iu.test(n));
-      expect(names.sort()).toEqual(['biasTeeObserved', 'forceBiasTeeOff', 'observeBiasTee']);
+      expect(names.sort()).toEqual([
+        'biasTeeObserved',
+        'forceBiasTeeOff',
+        'forgetGpioState',
+        'readGpio',
+        'resetBiasState',
+        'settleBiasTee',
+      ]);
     });
 
     it('property: random sequences of public calls never drive a GPIO high (fixed seed)', async () => {
@@ -642,7 +1126,11 @@ describe('RtlsdrWebusbSource', () => {
             if (failRead) u.failReadValues.add(GPO);
             const s = mk(u);
             const sk = sink();
-            await s.start(sk);
+            try {
+              await s.start(sk);
+            } catch {
+              /* an unreadable GPO fails the start by design */
+            }
             for (const c of calls) {
               try {
                 if (c === 'retune') await s.retune((24_000_000 + calls.length * 1_000_000) as never);
@@ -662,7 +1150,8 @@ describe('RtlsdrWebusbSource', () => {
             await s.dispose();
             const highs = u.highGpioWrites.length;
             u.highGpioWrites.length = 0;
-            return highs === 0 && u.blockWrites(2, GPO).every((v) => v === 0);
+            // every GPO write only clears bits of the starting value, and never leaves bit 0 set
+            return highs === 0 && u.blockWrites(2, GPO).every((v) => (v & ~gpo & 0xff) === 0 && (v & 1) === 0);
           },
         ),
         { seed: 20261218, numRuns: 60 },
