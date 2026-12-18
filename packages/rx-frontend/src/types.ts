@@ -30,6 +30,52 @@ export interface InternalSpur {
   atGainDb: number;
 }
 
+/** Frequency response of the receive chain relative to a reference frequency. Linear in dB against frequency. */
+export interface FrequencyResponseTable {
+  referenceMhz: number;
+  /** Ascending tuned frequencies, MHz. */
+  mhz: readonly number[];
+  /** Level change at each frequency relative to the reference, dB (positive: more gain). */
+  db: readonly number[];
+}
+
+/**
+ * Own-noise floor measured with a terminated input: total output floor (dBFS/Hz) at tuned frequencies and gain steps.
+ * The gain axis is the MEASURED gain relative to the lowest step (see `ReceiverProfile.measuredGainDb`).
+ */
+export interface OwnNoiseTable {
+  /** Ascending tuned frequencies, MHz. */
+  mhz: readonly number[];
+  /** Ascending measured gain relative to the lowest step, dB. */
+  gainDb: readonly number[];
+  /** floorDbfsHz[frequency index][gain index]: total output floor including the converter. */
+  floorDbfsHz: readonly (readonly number[])[];
+  /** Floor at the lowest gain step (converter limited), dBFS/Hz. */
+  flatDbfsHz: number;
+  /** Sample rate the table was measured at; the floor is a density, the spur heights refer to this resolution. */
+  measuredAtSampleRateHz: number;
+  /** Effective noise bandwidth of the measurement's Hann window, Hz (converts a spur's height over floor to a tone power). */
+  measurementEnbwHz: number;
+}
+
+/** A tone at a fixed RF frequency produced inside the radio (tuner mode). Present only while it falls inside the passband. */
+export interface FixedSpur {
+  rfHz: number;
+  /** Height over the own-noise floor (dB, in the measurement's bins) against measured gain relative to the lowest step. */
+  heightOverFloorDb: ReadonlyArray<{ gainDb: number; db: number }>;
+  /** Below the lowest listed gain: 'absent', 'hold' the first height, or 'extrapolate' with the first slope (not below 0 dB). */
+  belowRange: 'absent' | 'hold' | 'extrapolate';
+  /** Above the highest listed gain: 'absent', 'hold' the last height, or 'extrapolate' with the last slope (not below 0 dB). */
+  aboveRange: 'absent' | 'hold' | 'extrapolate';
+}
+
+/** Direct-sampling spurs at fixed fractions of the sample rate about the centre. */
+export interface DirectSpurs {
+  offsetFractionOfSampleRate: readonly number[];
+  /** Tone power each, dBFS (0 dBFS = full-scale complex tone). */
+  powerDbfs: number;
+}
+
 /** A calibration point: full-scale input power at the antenna port, for one gain step at one tuned frequency. */
 export interface FullScalePoint {
   centreHz: number;
@@ -76,7 +122,20 @@ export interface ReceiverProfile {
   minSampleRateHz: number;
   /** Tuner gain steps, dB, ascending. Requested gains snap to the nearest step. */
   gainStepsDb: readonly number[];
-  /** Nominal full-scale input power at gain 0 dB, dBm; nominal full scale at step g is this minus g. */
+  /**
+   * Measured gain of each step relative to the lowest step, dB (same index as `gainStepsDb`). The labels stay the
+   * selector; where present, this replaces the label wherever the label was used as dB. Default: the labels.
+   */
+  measuredGainDb?: readonly number[];
+  /** Frequency response applied to the full scale (tuner mode). Default: flat. */
+  frequencyResponse?: FrequencyResponseTable;
+  /** Own-noise table from a terminated input. Replaces `receiverFloorDbfsHz` when present (tuner mode). */
+  ownNoise?: OwnNoiseTable;
+  /** Internal spurs at fixed RF frequencies (tuner mode, needs `ownNoise`). */
+  fixedSpurs?: readonly FixedSpur[];
+  /** Direct-sampling spurs. */
+  directSpurs?: DirectSpurs;
+  /** Nominal full-scale input power at the lowest step (gain 0 dB), at the reference frequency of `frequencyResponse`, dBm; full scale at step i is this minus the step gain (measured when `measuredGainDb` is set, else the label). */
   nominalFullScaleDbmAtZeroGain: number;
   /**
    * Receiver noise floor at the output, dBFS/Hz, per gain step (same index as `gainStepsDb`), at the passband
@@ -95,6 +154,8 @@ export interface ReceiverProfile {
   adcInputNoiseLsbRms: number;
   /** ADC clip level as an envelope limit, output full-scale units (1 = byte full scale). See `limiter.ts`. */
   adcClipLevel: number;
+  /** Clip level (same meaning) fitted to a broadband multi-signal recording; selected with `FrontendConfig.clip = 'broadband'`. */
+  adcClipLevelBroadband?: number;
   /** Constant offset added to I and Q before quantisation, LSB. */
   dcOffsetLsb: { i: number; q: number };
   /** Passband tables by sample rate, ascending in rate. */
@@ -153,6 +214,11 @@ export interface FrontendConfig {
   seed: number;
   reference: InputReference;
   calibration?: GainCalibration;
+  /**
+   * Clip behaviour (tuner mode). 'single-tone' (default) uses `profile.adcClipLevel`; 'broadband' uses `profile.adcClipLevelBroadband` when the
+   * profile has one (a fit to a multi-signal antenna recording), else the same as 'single-tone'.
+   */
+  clip?: 'single-tone' | 'broadband';
   /** Overrides `profile.clock.offsetPpm`. */
   frequencyErrorPpm?: number;
   stages?: Partial<StageSwitches>;

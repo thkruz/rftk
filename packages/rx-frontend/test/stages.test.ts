@@ -16,7 +16,7 @@ import {
   noiseKey,
   passbandTargetDb,
   quantise,
-  RTLSDR_BLOG_V3,
+  RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
   RTLSDR_V3_FM897_RELATIVE_CALIBRATION,
   RTLSDR_V3_GAIN_STEPS_DB,
   RtlSdrFrontend,
@@ -42,7 +42,7 @@ const FS = 2.4e6;
 
 function fe(stages: Partial<StageSwitches>, extra: Partial<ConstructorParameters<typeof RtlSdrFrontend>[0]> = {}) {
   return new RtlSdrFrontend({
-    profile: RTLSDR_BLOG_V3,
+    profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
     sampleRateHz: FS,
     centreHz: 435e6,
     gainDb: 29.7,
@@ -62,13 +62,13 @@ function gaussIq(n: number, sigma: number, seed: number): Float64Array {
 
 describe('gain steps and levels', () => {
   it('snaps to the nearest step, ties to the lower one, and rejects non-finite requests', () => {
-    expect(snapGainDb(RTLSDR_BLOG_V3, 30)).toBe(29.7);
-    expect(snapGainDb(RTLSDR_BLOG_V3, 31.2)).toBe(29.7);
-    expect(snapGainDb(RTLSDR_BLOG_V3, 31.3)).toBe(32.8);
-    expect(snapGainDb(RTLSDR_BLOG_V3, 0.45)).toBe(0); // exact midpoint of 0.0 and 0.9 goes to the lower step
-    expect(snapGainDb(RTLSDR_BLOG_V3, 100)).toBe(49.6);
-    expect(snapGainDb(RTLSDR_BLOG_V3, -5)).toBe(0);
-    expect(() => gainStepIndex(RTLSDR_BLOG_V3, Number.NaN)).toThrow(RangeError);
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 30)).toBe(29.7);
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 31.2)).toBe(29.7);
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 31.3)).toBe(32.8);
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 0.45)).toBe(0); // exact midpoint of 0.0 and 0.9 goes to the lower step
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 100)).toBe(49.6);
+    expect(snapGainDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, -5)).toBe(0);
+    expect(() => gainStepIndex(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, Number.NaN)).toThrow(RangeError);
   });
 
   it('changes the output level by exactly the nominal step difference', () => {
@@ -85,26 +85,30 @@ describe('gain steps and levels', () => {
   });
 
   it('maps dBm to dBFS through the nominal full scale and back', () => {
-    expect(fullScaleDbm(RTLSDR_BLOG_V3, 49.6, 435e6)).toEqual({ dbm: -40.6 - 49.6, source: 'nominal', anchor: 'assumed' });
-    const d = dbmToDbfs(RTLSDR_BLOG_V3, -100, 29.7, 435e6);
+    expect(fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 49.6, 435e6)).toEqual({
+      dbm: -40.6 - 49.6,
+      source: 'nominal',
+      anchor: 'assumed',
+    });
+    const d = dbmToDbfs(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, -100, 29.7, 435e6);
     expect(d.dbfs).toBeCloseTo(-100 - (-40.6 - 29.7), 12);
-    expect(dbfsToDbm(RTLSDR_BLOG_V3, d.dbfs, 29.7, 435e6).dbm).toBeCloseTo(-100, 12);
+    expect(dbfsToDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, d.dbfs, 29.7, 435e6).dbm).toBeCloseTo(-100, 12);
   });
 
   it('uses calibration points for the snapped step and labels them', () => {
     const c = RTLSDR_V3_FM897_RELATIVE_CALIBRATION;
-    const fs29 = fullScaleDbm(RTLSDR_BLOG_V3, 29.7, 100e6, c);
+    const fs29 = fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 29.7, 100e6, c);
     expect(fs29).toEqual({ dbm: -40.6 - 29.7, source: 'calibrated', anchor: 'assumed' });
     // 0.9 dB is calibrated (measured station -36.1 dBFS, 30.7 dB below the 29.7 dB step); a relative calibration leaves
     // the absolute level on the assumed anchor, and says so.
-    const fs09 = fullScaleDbm(RTLSDR_BLOG_V3, 0.9, 100e6, c);
+    const fs09 = fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 0.9, 100e6, c);
     expect(fs09).toEqual({ dbm: -40.6 - 29.7 + 30.7, source: 'calibrated', anchor: 'assumed' });
     // 0.0 dB has no point: it is held to the 0.9 dB step plus the nominal 0.9 dB difference, not left at the nominal value.
-    const fs00 = fullScaleDbm(RTLSDR_BLOG_V3, 0, 100e6, c);
+    const fs00 = fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 0, 100e6, c);
     expect(fs00.dbm).toBeCloseTo(fs09.dbm + 0.9, 12);
     expect(fs00.heldFromGainDb).toBe(0.9);
     // Above the last calibrated step the hold keeps the nominal offset from 29.7 dB.
-    expect(fullScaleDbm(RTLSDR_BLOG_V3, 49.6, 100e6, c).dbm).toBeCloseTo(-40.6 - 49.6, 12);
+    expect(fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 49.6, 100e6, c).dbm).toBeCloseTo(-40.6 - 49.6, 12);
     const f = fe({ gain: true }, { gainDb: 29.7, reference: { kind: 'dbm', fullScaleDbm: 0 }, calibration: c });
     expect(f.fullScale().source).toBe('calibrated');
     expect(f.dbfsOf(-80)).toBeCloseTo(-80 - fs29.dbm, 12);
@@ -116,7 +120,7 @@ describe('gain steps and levels', () => {
       for (const centre of [89.7e6, 435e6]) {
         let prev = Number.POSITIVE_INFINITY;
         for (const g of RTLSDR_V3_GAIN_STEPS_DB) {
-          const dbm = fullScaleDbm(RTLSDR_BLOG_V3, g, centre, calibration).dbm;
+          const dbm = fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, g, centre, calibration).dbm;
           expect(dbm, `step ${g} dB, calibration ${calibration === undefined ? 'off' : 'on'}`).toBeLessThan(prev);
           prev = dbm;
         }
@@ -240,11 +244,11 @@ describe('frequency error', () => {
   });
 
   it('keeps the drift within offset +- sum of amplitudes and the integral consistent with the rate', () => {
-    const c = new ClockError(RTLSDR_BLOG_V3.clock, noiseKey(5, 1));
-    const bound = RTLSDR_BLOG_V3.clock.drift.reduce((a, d) => a + Math.abs(d.amplitudePpm), 0);
+    const c = new ClockError(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.clock, noiseKey(5, 1));
+    const bound = RTLSDR_BLOG_V3_ANTENNA_2026_12_17.clock.drift.reduce((a, d) => a + Math.abs(d.amplitudePpm), 0);
     for (let t = 0; t < 7200; t += 13.7) {
       const e = c.errorPpm(t);
-      expect(Math.abs(e - RTLSDR_BLOG_V3.clock.offsetPpm)).toBeLessThanOrEqual(bound + 1e-12);
+      expect(Math.abs(e - RTLSDR_BLOG_V3_ANTENNA_2026_12_17.clock.offsetPpm)).toBeLessThanOrEqual(bound + 1e-12);
       const h = 1e-3;
       const d = (c.integralPpmS(t + h) - c.integralPpmS(t - h)) / (2 * h);
       expect(d).toBeCloseTo(e, 6);
@@ -255,7 +259,7 @@ describe('frequency error', () => {
     const fsLow = 250e3;
     const n = 250_000 * 4; // 4 s
     const f = new RtlSdrFrontend({
-      profile: RTLSDR_BLOG_V3,
+      profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
       sampleRateHz: fsLow,
       centreHz: 1.5e9,
       seed: 3,
@@ -265,7 +269,7 @@ describe('frequency error', () => {
     const x = new Float64Array(2 * n);
     for (let j = 0; j < n; j++) x[2 * j] = 0.5;
     const y = f.processFloat(x);
-    const clock = new ClockError(RTLSDR_BLOG_V3.clock, noiseKey(3, 1));
+    const clock = new ClockError(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.clock, noiseKey(3, 1));
     for (const j of [0, 4095, 4096, 100_000, 999_999]) {
       const p = 2 * Math.PI * clock.phaseCycles(j, 1.5e9, fsLow);
       const got = Math.atan2(y[2 * j + 1] as number, y[2 * j] as number);
@@ -281,7 +285,7 @@ describe('frequency error', () => {
 
 describe('envelope limiter (ADC clip of the real low-IF signal)', () => {
   it('matches the first harmonic of a hard-clipped cosine, computed numerically', () => {
-    const c = RTLSDR_BLOG_V3.adcClipLevel;
+    const c = RTLSDR_BLOG_V3_ANTENNA_2026_12_17.adcClipLevel;
     for (const r of [0.5, c, 0.9, 1.2, 2, 5, 50]) {
       const m = 20_000;
       let s = 0;
@@ -309,26 +313,30 @@ describe('passband FIR', () => {
   it('follows the measured roll-off within 0.3 dB at the measured table points, 0.25 to 0.98 of Nyquist', () => {
     // Measured fits: within 0.05 dB at 0.1, 0.15 at 0.25 to 0.98 (probe, 63 taps).
     for (const rate of [1.024e6, 2.048e6, 2.4e6]) {
-      const taps = designPassbandFir(RTLSDR_BLOG_V3.passband, rate);
+      const taps = designPassbandFir(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, rate);
       for (const frac of [0.1, 0.25, 0.5, 0.75, 0.9, 0.98]) {
         const got = 20 * Math.log10(Math.abs(firResponse(taps, frac / 2)));
-        expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, frac)), `${rate} ${frac}`).toBeLessThan(0.3);
+        expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, rate, frac)), `${rate} ${frac}`).toBeLessThan(
+          0.3,
+        );
       }
     }
   });
 
   it('reaches the ASSUMED 1.0 table point (linear extrapolation) only within 0.4 dB: the 63-tap design is 0.31 dB high there', () => {
     for (const rate of [1.024e6, 2.048e6, 2.4e6]) {
-      const taps = designPassbandFir(RTLSDR_BLOG_V3.passband, rate);
+      const taps = designPassbandFir(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, rate);
       const got = 20 * Math.log10(Math.abs(firResponse(taps, 0.5)));
-      expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, 1))).toBeLessThan(0.4);
+      expect(Math.abs(got - passbandTargetDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, rate, 1))).toBeLessThan(0.4);
     }
   });
 
   it('holds the 2.4 MS/s roll-off above 2.4 MS/s (ASSUMED, not measured at 2.56 or 3.2 MS/s)', () => {
     for (const rate of [2.56e6, 3.2e6]) {
       for (const frac of [0.5, 0.9, 0.98]) {
-        expect(passbandTargetDb(RTLSDR_BLOG_V3.passband, rate, frac)).toBe(passbandTargetDb(RTLSDR_BLOG_V3.passband, 2.4e6, frac));
+        expect(passbandTargetDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, rate, frac)).toBe(
+          passbandTargetDb(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband, 2.4e6, frac),
+        );
       }
     }
   });
@@ -357,7 +365,7 @@ describe('internal spur', () => {
 
 describe('IQ image', () => {
   it('adds a mirror at the set rejection when enabled', () => {
-    const profile = { ...RTLSDR_BLOG_V3, imageRejectionDb: 25, imagePhaseRad: 0.3 };
+    const profile = { ...RTLSDR_BLOG_V3_ANTENNA_2026_12_17, imageRejectionDb: 25, imagePhaseRad: 0.3 };
     const f = new RtlSdrFrontend({
       profile,
       sampleRateHz: FS,
@@ -381,14 +389,14 @@ describe('IQ image', () => {
   });
 
   it('is off in the default V3 profile (the measured 20 to 28 dBc is floor-limited, not a small-signal figure)', () => {
-    expect(RTLSDR_BLOG_V3.imageRejectionDb).toBe(Number.POSITIVE_INFINITY);
+    expect(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.imageRejectionDb).toBe(Number.POSITIVE_INFINITY);
   });
 });
 
 describe('direct sampling (Q branch)', () => {
   it('folds the scene above adcClock/2 into the span spectrally inverted', () => {
     const f = new RtlSdrFrontend({
-      profile: RTLSDR_BLOG_V3,
+      profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
       sampleRateHz: FS,
       centreHz: 7.2e6,
       mode: 'direct-q',
@@ -396,7 +404,7 @@ describe('direct sampling (Q branch)', () => {
       reference: { kind: 'scale', scale: 1 },
       stages: { ...ALL_OFF, gain: true },
     });
-    expect(f.fullScale()).toEqual({ dbm: RTLSDR_BLOG_V3.directFullScaleDbm, source: 'assumed', anchor: 'assumed' });
+    expect(f.fullScale()).toEqual({ dbm: RTLSDR_BLOG_V3_ANTENNA_2026_12_17.directFullScaleDbm, source: 'assumed', anchor: 'assumed' });
     expect(f.gainDb).toBe(0);
     const n = 2400;
     const folded = fmCarrier(n, FS, 50e3, 0.25, 0);
@@ -414,7 +422,7 @@ describe('direct sampling (Q branch)', () => {
     // moves by -e*(adcClock - fc) (the sample clock scales the alias, the fold reverses it).
     const e = 1.0; // ppm, fixed; drift off
     const fc = 7.2e6;
-    const adcClock = RTLSDR_BLOG_V3.adcClockHz;
+    const adcClock = RTLSDR_BLOG_V3_ANTENNA_2026_12_17.adcClockHz;
     const n = 1 << 17;
     const tone = (hz: number) => {
       const x = new Float64Array(2 * n);
@@ -441,7 +449,7 @@ describe('direct sampling (Q branch)', () => {
     };
     const make = () =>
       new RtlSdrFrontend({
-        profile: RTLSDR_BLOG_V3,
+        profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
         sampleRateHz: FS,
         centreHz: fc,
         mode: 'direct-q',
@@ -473,7 +481,7 @@ describe('direct sampling (Q branch)', () => {
     expect(
       () =>
         new RtlSdrFrontend({
-          profile: RTLSDR_BLOG_V3,
+          profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
           sampleRateHz: FS,
           centreHz: 30e6,
           mode: 'direct-q',
@@ -488,7 +496,7 @@ describe('direct sampling (Q branch)', () => {
 describe('streaming determinism', () => {
   const full = (seed: number) =>
     new RtlSdrFrontend({
-      profile: RTLSDR_BLOG_V3,
+      profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
       sampleRateHz: FS,
       centreHz: 50.1e6,
       gainDb: 40.2,
@@ -529,7 +537,7 @@ describe('streaming determinism', () => {
 describe('input validation', () => {
   it('rejects bad settings', () => {
     const base = {
-      profile: RTLSDR_BLOG_V3,
+      profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
       sampleRateHz: FS,
       centreHz: 435e6,
       seed: 1,

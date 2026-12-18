@@ -2,6 +2,7 @@
  * Level bookkeeping: gain-step snapping, full scale per step (nominal or calibrated), dBm <-> dBFS, receiver floor
  * and its antenna-referred equivalent. Pure functions of the profile.
  */
+import { ownNoiseExcessDbfsHz, responseDbAt } from './noise.js';
 import type { GainCalibration, ReceiverProfile } from './types.js';
 
 const ln10over10 = Math.LN10 / 10;
@@ -29,6 +30,11 @@ export function snapGainDb(profile: ReceiverProfile, requestedDb: number): numbe
   return profile.gainStepsDb[gainStepIndex(profile, requestedDb)] as number;
 }
 
+/** Gain of step `i` relative to the lowest step, dB: the measured value when the profile has one, else the label. */
+export function stepGainDb(profile: ReceiverProfile, stepIndex: number): number {
+  return profile.measuredGainDb?.[stepIndex] ?? (profile.gainStepsDb[stepIndex] as number);
+}
+
 export interface FullScale {
   /** dBm at the antenna port that lands at 0 dBFS (complex tone, |y| = 1). */
   dbm: number;
@@ -44,6 +50,8 @@ export interface FullScale {
   anchor: 'assumed' | 'calibrated';
   /** Set when the step has no calibration point: the calibrated step it is held to, plus the nominal step difference. */
   heldFromGainDb?: number;
+  /** True when the profile's frequency response was held at its end value because the tuned frequency is outside the measured range. */
+  responseExtrapolated?: boolean;
 }
 
 /**
@@ -52,8 +60,11 @@ export interface FullScale {
  * calibration never shifts uncalibrated steps against calibrated ones.
  */
 export function fullScaleDbm(profile: ReceiverProfile, gainDb: number, centreHz: number, calibration?: GainCalibration): FullScale {
-  const g = snapGainDb(profile, gainDb);
-  const nominal = (x: number) => profile.nominalFullScaleDbmAtZeroGain - x;
+  const gi = gainStepIndex(profile, gainDb);
+  const g = profile.gainStepsDb[gi] as number;
+  const resp = profile.frequencyResponse ? responseDbAt(profile.frequencyResponse, centreHz / 1e6) : { db: 0, extrapolated: false };
+  const respFlag = profile.frequencyResponse ? { responseExtrapolated: resp.extrapolated } : {};
+  const nominal = (label: number) => profile.nominalFullScaleDbmAtZeroGain - stepGainDb(profile, gainStepIndex(profile, label)) - resp.db;
   if (calibration) {
     const calibrated = [...new Set(calibration.points.map((p) => snapGainDb(profile, p.gainDb)))].sort((x, y) => x - y);
     const anchor = calibration.kind === 'absolute' ? 'calibrated' : 'assumed';
@@ -62,11 +73,18 @@ export function fullScaleDbm(profile: ReceiverProfile, gainDb: number, centreHz:
       for (const c of calibrated) if (Math.abs(c - g) < Math.abs(ref - g)) ref = c;
       const pts = calibration.points.filter((p) => snapGainDb(profile, p.gainDb) === ref).sort((x, y) => x.centreHz - y.centreHz);
       const dbm = interpolateHold(pts, centreHz);
-      if (ref === g) return { dbm, source: 'calibrated', anchor };
-      return { dbm: dbm + (nominal(g) - nominal(ref)), source: 'calibrated', anchor, heldFromGainDb: ref };
+      if (ref === g) return { dbm, source: 'calibrated', anchor, ...respFlag };
+      return { dbm: dbm + (nominal(g) - nominal(ref)), source: 'calibrated', anchor, heldFromGainDb: ref, ...respFlag };
     }
   }
-  return { dbm: nominal(g), source: 'nominal', anchor: 'assumed' };
+  // A profile whose own anchor, gain steps and response are measured reports them as calibrated (one unit, see its notes).
+  const measured = profile.sources.fullScale === 'calibrated';
+  return {
+    dbm: nominal(g),
+    source: measured ? 'calibrated' : 'nominal',
+    anchor: measured && profile.sources.fullScaleAnchor === 'calibrated' ? 'calibrated' : 'assumed',
+    ...respFlag,
+  };
 }
 
 function interpolateHold(pts: ReadonlyArray<{ centreHz: number; fullScaleDbm: number }>, f: number): number {
@@ -119,7 +137,8 @@ export const FLOOR_RESOLUTION_DB = 1.0;
  * Steps where the measured floor is less than `FLOOR_RESOLUTION_DB` above the flat floor carry no resolvable excess;
  * for those the excess is extrapolated from the lowest resolvable step with the nominal step difference (ASSUMED).
  */
-export function frontEndFloorDbfsHz(profile: ReceiverProfile, stepIndex: number): number {
+export function frontEndFloorDbfsHz(profile: ReceiverProfile, stepIndex: number, centreHz = 435e6): number {
+  if (profile.ownNoise) return ownNoiseExcessDbfsHz(profile.ownNoise, centreHz / 1e6, stepGainDb(profile, stepIndex)).dbfsHz;
   const floors = profile.receiverFloorDbfsHz;
   const steps = profile.gainStepsDb;
   const flat = profile.adcFloorDbfsHz;
@@ -132,9 +151,9 @@ export function frontEndFloorDbfsHz(profile: ReceiverProfile, stepIndex: number)
 }
 
 /** Total receiver output floor at a step, dBFS/Hz, at the passband reference (gain-dependent part plus flat part). */
-export function receiverFloorDbfsHz(profile: ReceiverProfile, gainDb: number): number {
+export function receiverFloorDbfsHz(profile: ReceiverProfile, gainDb: number, centreHz = 435e6): number {
   const i = gainStepIndex(profile, gainDb);
-  return linToDb(dbToLin(frontEndFloorDbfsHz(profile, i)) + dbToLin(profile.adcFloorDbfsHz));
+  return linToDb(dbToLin(frontEndFloorDbfsHz(profile, i, centreHz)) + dbToLin(profile.adcFloorDbfsHz));
 }
 
 /**
@@ -149,5 +168,5 @@ export function inputReferredNoiseDbmHz(
 ): { dbmHz: number; source: FullScale['source'] } {
   const i = gainStepIndex(profile, gainDb);
   const fs = fullScaleDbm(profile, gainDb, centreHz, calibration);
-  return { dbmHz: frontEndFloorDbfsHz(profile, i) + fs.dbm, source: fs.source };
+  return { dbmHz: frontEndFloorDbfsHz(profile, i, centreHz) + fs.dbm, source: fs.source };
 }
