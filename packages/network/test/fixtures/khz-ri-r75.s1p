@@ -1,0 +1,7 @@
+! lower-case option line, kHz, RI, 75 ohm
+# khz s ri r 75
+
+100	0.1	-0.2
+200 0.3 0.4
+
+300 -0.5 0

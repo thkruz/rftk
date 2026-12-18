@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-97 entries.
+98 entries.
 
 ## itu-r-p1510-1
 
@@ -1445,5 +1445,18 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - besself, Examples: 5th order Bessel band-stop analog filter, besself(5, c(1, 2), 'stop'), freqs over seq(0, 4, length.out = 128): executable published example (no printed response values); edges 1 and 2 rad/s, phase normalisation; the degree-five reverse Bessel polynomial 945, 945, 420, 105, 15, 1 is evaluated independently
 - Notes: R itself was not run; the example is reproduced from the polynomial and the sftrans band-stop mapping.
+- Rows: none cite this entry by refId
+
+## ibis-touchstone-2-0
+
+- Title: Touchstone File Format Specification, Version 2.0
+- Type: standard
+- Organisation: IBIS Open Forum
+- Edition or revision: Rev 2.0 (April 2009)
+- Year: 2009
+- URL: https://ibis.org/touchstone_ver2.0/touchstone_ver2_0.pdf
+- Retrieved: 2026-12-18 (downloaded)
+- Locations used:
+  - General Syntax Rules; Option Line; Network Data (version 1.0 forms); Noise Parameter Data: packages/network Touchstone reader and writer: option line defaults GHz S MA R 50, RI/MA/DB conventions, S11 S21 S12 S22 column order for two ports, wrapped data, comments, line terminators, noise block detection
 - Rows: none cite this entry by refId
 
