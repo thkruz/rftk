@@ -5,7 +5,7 @@
  *   pnpm hw:round2 -- --attenuation-db 60 --port <serial device> --rtl-sdr <path to rtl_sdr> --out <dir>
  *
  * --attenuation-db is required (the total attenuation in line, dB); the runner refuses to start without it. --dry-run prints the plan and
- * the level at the RTL input for every point and touches no device. --only <regex> selects points by id. --settle-ms (default 2000).
+ * the level at the RTL input for every point and touches no device. --only <text> selects points whose id contains the text. --settle-ms (default 2000).
  * The tinySA output is turned off at the end, after any error and on SIGINT/SIGTERM.
  */
 import { spawn } from 'node:child_process';
@@ -28,7 +28,7 @@ async function main(): Promise<number> {
   }
   const attenuationDb = Number(att);
   const only = opt('--only');
-  const plan = buildPlan(DEFAULT_PLAN).filter((p) => !only || new RegExp(only).test(p.id));
+  const plan = buildPlan(DEFAULT_PLAN).filter((p) => !only || p.id.includes(only));
   try {
     console.log(formatPlan(plan, attenuationDb));
   } catch (e) {
