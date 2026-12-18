@@ -172,7 +172,7 @@ export function createNetworkTrace(input: NetworkTraceInput): NetworkTrace {
     channels: Object.freeze(channels),
     validity: Object.freeze(validity),
     orientation: Object.freeze(orientation),
-    channelsDeclared: declared ?? false,
+    channelsDeclared: (declared as boolean | undefined) ?? false,
   });
   REGISTRY.add(trace);
   return trace;

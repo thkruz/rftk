@@ -51,7 +51,7 @@ export function sampleAt(trace: NetworkTrace, channel: Channel, frequencyHz: num
   if (values === undefined) fail(`channel ${channel} is absent from this trace`);
   const i = exactSampleIndex(trace, frequencyHz);
   const v = trace.validity[i] as PointValidity; // one entry per frequency: guaranteed by createNetworkTrace, which requireNetworkTrace enforces
-  if (!v.valid) fail(`point ${i} (${trace.frequenciesHz[i]} Hz) is flagged invalid: ${v.reason}`);
+  if (v.valid === false) fail(`point ${i} (${trace.frequenciesHz[i]} Hz) is flagged invalid: ${v.reason}`);
   const s = values[i] as Complex;
   return { re: s.re, im: s.im };
 }
