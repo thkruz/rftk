@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Breaking: RTL-SDR WebUSB driver is receive-only at the register level (Phase 54c)
+
+- `RtlsdrWebusbSource.setGpio(pin, on)` is removed. Nothing in rftk called it. The only GPIO operation left is `forceBiasTeeOff()`, which drives GPIO 0 low and reads it back; there is no way to turn the bias tee on.
+- Every control write goes through `assertReceiveOnlyWrite` (exported). It refuses a write to GPO (0x3001) that sets a bit not observed high, a GPOE (0x3003) or GPD (0x3004) write that makes an output of a pin whose GPO bit is or may be high, and any I2C write to 0xa0 to 0xaf (the EEPROM that holds the "force bias tee" flag), with `UnsupportedOperation`.
+- At start the driver reads GPO and reports `biasTeeObserved` (`'off' | 'on' | 'unknown'`) and `biasTeeForcedOff` in `info.hardware`; `biasTee: boolean` (software memory) is removed. If the bias tee is observed on, or the read fails, GPO is written to 0x00, read back, and the start fails if GPIO 0 still reads high.
+
 ### Changed: rx-frontend (Experimental) takes the bench measurement of 2026-12-18
 
 Numbers come from a bench measurement, 2026-12-18, one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input run on the same unit. Still Experimental, still modelled.
