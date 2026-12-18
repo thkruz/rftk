@@ -51,11 +51,11 @@ Input is interleaved complex float at the stated sample rate, centred on the tun
 | # | Stage | Model | Parameters from | Confidence |
 | - | ----- | ----- | --------------- | ---------- |
 | 1 | Frequency error | scene shifted by e(t) fc; e = offset + three sinusoids | offset: one weather-radio carrier (dongle plus transmitter error); drift: assumed amplitudes and periods bounded by the observed spread | low |
-| 2 | Tuner gain | 29 steps, snap to nearest, full scale = anchor - step | steps: the driver's nominal table as `rtl_test` listed it (actual step sizes differ, see calibration); anchor: assumed 6 dB system NF | step list nominal, absolute level assumed |
-| 3 | Internal spur | 216.2 kHz line near 50 MHz, scales with gain | one observation at 49.6 dB | low |
-| 4 | Front-end noise | white, per-step level from the 435 MHz floor | measured floor (antenna connected) | medium at 435 MHz, unknown elsewhere |
+| 2 | Tuner gain | 29 labels, snap to nearest; full scale = anchor - measured gain - frequency response | measured gain per label (bench, 2026-12-18; labels 43.9/44.5 and 48.0/49.6 measure equal); anchor: a tone of P dBm at 100 MHz, label 19.7 reads P + 42.9 dBFS (about +/-2 dB); response: 30 to 340 MHz table, linear in dB, end values held outside (reported as extrapolated) | measured, one unit |
+| 3 | Internal spurs | four fixed lines (446.400, 445.503, 1419.51, 1699.2 MHz), height over the floor per gain from the terminated run, only inside the passband, seeded phase; direct sampling: lines at +/- one eighth of the sample rate | terminated measurement, one unit |
+| 4 | Front-end noise | own-noise floor table over frequency (30 to 1700 MHz) and measured gain, interpolated in dB; excess over the flat converter floor is added in power | terminated measurement, one unit |
 | 5 | ADC-input noise | white, 0.323 LSB, gain-independent | derived (fitted to the 0.49 LSB floor through the quantiser); the excess may be antenna noise | medium |
-| 6 | Clip | envelope limiter (first zone of a hard clip of the real IF signal), c = 0.9 | fitted to rail fraction and median envelope on one FM station (medians re-derived from the recordings, not in the stage 0 report) | medium |
+| 6 | Clip | envelope limiter (first zone of a hard clip of the real IF signal), c = 1.17 by default (`clip: 'single-tone'`), then the byte rails | default: fitted to the bench level sweep of a single tone (saturates at +1.35 dBFS, 0.537 of bytes on the rails). `clip: 'broadband'` selects c = 0.9, the earlier fit to one FM station plus assumed-white content on an antenna | measured, one unit |
 | 7 | Passband | 63-tap linear-phase FIR per rate | measured at 1.024, 2.048, 2.4 MS/s | high in shape, one unit |
 | 8 | DC offset | -0.102 LSB on I and Q | measured mean, 12 captures, all gains and both modes | high |
 | 9 | IQ image | y + b conj(y) | off by default (measurement floor-limited) | not modelled by default |
@@ -69,25 +69,25 @@ by +e * fc and a folded one by -e * (28.8 MHz - fc), where e is the apparent err
 
 ## Provenance
 
-Every number in `src/rtlsdr-blog-v3.ts` carries a comment: measured on one unit, 2026-12-17, antenna connected,
-uncalibrated, with the method; or assumed, with the reason. No vendor or driver table is copied: the gain list is the
-`rtl_test` output of that unit (the driver's nominal table, not measured step sizes).
+Every number in `src/rtlsdr-blog-v3.ts` carries a comment. The calibrated numbers are a bench measurement, 2026-12-18,
+one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input
+run on the same unit; the status stays Experimental. The frequency response table includes the generator's own
+flatness (it was not separated). No vendor or driver table is copied.
 
-## Provisional
+## Measured, still modelled, not measured
 
-- Absolute level. The full scale per step is the assumed anchor (-40.6 dBm at 0 dB) minus the nominal step. The unit's
-  measured station level rose 0.7 to 3.8 dB per step more than nominal; `RTLSDR_V3_FM897_RELATIVE_CALIBRATION` holds
-  those relative steps (up to 29.7 dB) as an opt-in calibration. A signal-generator calibration replaces both.
-- Noise floor per step comes from 435 MHz only, antenna connected, so antenna noise is in it and it does not change
-  with frequency. The same unit measured 18 to 25 dB lower floors at 915 to 1575 MHz, not separated into gain and
-  antenna noise.
-- The clip level is fitted on one station at one frequency.
-- The passband roll-off is measured at 1.024, 2.048 and 2.4 MS/s only; it is held at the 2.4 MS/s shape above that
-  (2.56 and 3.2 MS/s, ASSUMED) and at the 1.024 MS/s shape below.
-- The profile is flagged `provisional: true`: one unit, uncalibrated, antenna connected. Gain steps are the driver's
-  nominal table; measured relative steps (0.9 to 29.7 dB, one station) are in the opt-in calibration, and steps with no
-  point are held to the nearest calibrated step plus the nominal difference.
+- Measured on one unit: gain per label, level anchor (+/-2 dB), frequency response 30 to 340 MHz, own noise 30 to
+  1700 MHz at six gains, four internal spurs, direct-sampling spurs, clip behaviour of a single tone.
+- Modelled from those: interpolation between gains and frequencies (linear in dB; the end values are held and flagged
+  `responseExtrapolated` outside 30 to 340 MHz), the spur height at gains in between, the clip shape.
+- Not measured: response above 340 MHz, attenuator and cable loss, generator accuracy, cold start, unit-to-unit spread,
+  the direct-sampling noise floor and DC, the 89.7 and 100.8 MHz lines (8 to 9 dB, not modelled), intermodulation.
+- Clip: a single tone and the earlier broadband scene do not clip alike. With c = 1.17 the single-tone sweep is
+  reproduced (tone within 0.8 dB and rails within 0.17 at every row above -3 dBFS, saturation within 0.03 dB and 0.001).
+  With c = 0.9 (the earlier fit) the single tone saturates at +0.7 dBFS with a third of the bytes on the rails, where the
+  measurement has +1.35 and 54 %. The earlier broadband fit stays selectable and tested.
 - Frequency drift amplitudes and periods are assumed (bounded by the observed spread), not a measured spectrum.
+- The passband roll-off is measured at 1.024, 2.048 and 2.4 MS/s only; it is held at the 2.4 MS/s shape above that.
 
 ## Not modelled
 
@@ -96,5 +96,6 @@ uncalibrated, with the method; or assumed, with the reason. No vendor or driver 
 - The sample-clock part of the frequency error (baseband scaling of at most 2.1 Hz at 2.4 MS/s and the slow sample
   slip): output sample n is input sample n.
 - Temperature: cold-start drift is not in the drift model; the dongle was warm for every measurement.
+- The direct-sampling noise floor (0.20 to 0.24 LSB) and its DC offset.
 - USB sample drops, bias tee, EEPROM settings.
 - Harmonic zones of the clipped IF (only the first zone is kept).

@@ -17,10 +17,11 @@
  * Direct-sampling mode ('direct-q') skips 2 (fixed full scale), 3 and 4, and adds the folded scene (see `process`).
  */
 import { CLOCK_CHUNK, ClockError, ClockRotator } from './clock.js';
-import { dbToLin, frontEndFloorDbfsHz, fullScaleDbm, gainStepIndex } from './levels.js';
+import { dbToLin, frontEndFloorDbfsHz, fullScaleDbm, gainStepIndex, stepGainDb } from './levels.js';
 import { envelopeLimit } from './limiter.js';
+import { spurPowerDbfs } from './noise.js';
 import { designPassbandFir, noisePowerGain, StreamingFir } from './passband.js';
-import { gaussianPair, type NoiseKey, noiseKey } from './rng.js';
+import { gaussianPair, type NoiseKey, noiseKey, uniform } from './rng.js';
 import type { FrontendConfig, FrontendMode, GainCalibration, InputReference, ReceiverProfile, StageSwitches } from './types.js';
 
 const DEFAULT_STAGES: StageSwitches = {
@@ -78,7 +79,10 @@ export class RtlSdrFrontend {
   private scale_ = 1;
   private feSigma_ = 0;
   private adcSigma_ = 0;
-  private spur_: { amp: number; cyclesPerSample: number; phase0: number } | null = null;
+  private spurs_: Array<{ amp: number; cyclesPerSample: number; phase0: number }> = [];
+  private clipLevel_ = 1;
+  private readonly clipMode_: 'single-tone' | 'broadband';
+  private readonly spurKey_: NoiseKey;
 
   constructor(config: FrontendConfig) {
     this.profile = config.profile;
@@ -92,6 +96,8 @@ export class RtlSdrFrontend {
     this.seed = config.seed;
     this.stages = { ...DEFAULT_STAGES, ...config.stages };
     this.noiseKey_ = noiseKey(config.seed, 0);
+    this.spurKey_ = noiseKey(config.seed, 2);
+    this.clipMode_ = config.clip ?? 'single-tone';
     this.clock_ = new ClockError(
       this.profile.clock,
       noiseKey(config.seed, 1),
@@ -129,7 +135,13 @@ export class RtlSdrFrontend {
   }
 
   /** Antenna-port dBm that reaches 0 dBFS now, and whether it is nominal, calibrated or (direct mode) assumed. */
-  fullScale(): { dbm: number; source: 'nominal' | 'calibrated' | 'assumed'; anchor: 'assumed' | 'calibrated'; heldFromGainDb?: number } {
+  fullScale(): {
+    dbm: number;
+    source: 'nominal' | 'calibrated' | 'assumed';
+    anchor: 'assumed' | 'calibrated';
+    heldFromGainDb?: number;
+    responseExtrapolated?: boolean;
+  } {
     if (this.mode === 'direct-q') return { dbm: this.profile.directFullScaleDbm, source: 'assumed', anchor: 'assumed' };
     return fullScaleDbm(this.profile, this.gainDb, this.centreHz_, this.calibration_);
   }
@@ -258,18 +270,19 @@ export class RtlSdrFrontend {
       }
     }
     const s = this.scale_;
-    const sp = this.spur_;
+    const sps = this.spurs_;
     const feS = this.feSigma_;
     const adS = this.adcSigma_;
     const noiseS = Math.sqrt(feS * feS + adS * adS);
-    const c = this.profile.adcClipLevel;
+    const c = this.clipLevel_;
     const lim = this.stages.limiter;
     const g = this.g_;
     let limited = 0;
     for (let j = 0; j < n; j++) {
       let re = (b[2 * j] as number) * s;
       let im = (b[2 * j + 1] as number) * s;
-      if (sp !== null) {
+      for (let k = 0; k < sps.length; k++) {
+        const sp = sps[k] as { amp: number; cyclesPerSample: number; phase0: number };
         const ph = 2 * Math.PI * (sp.phase0 + fracMul(sp.cyclesPerSample, n0 + j));
         re += sp.amp * Math.cos(ph);
         im += sp.amp * Math.sin(ph);
@@ -339,21 +352,44 @@ export class RtlSdrFrontend {
     // Front-end noise: per-branch sigma from the gain-dependent floor (dBFS/Hz at the passband reference).
     this.feSigma_ =
       this.mode === 'tuner' && this.stages.frontEndNoise
-        ? Math.sqrt((dbToLin(frontEndFloorDbfsHz(this.profile, this.gainIndex_)) * fs) / 2)
+        ? Math.sqrt((dbToLin(frontEndFloorDbfsHz(this.profile, this.gainIndex_, this.centreHz_)) * fs) / 2)
         : 0;
     // ADC-input noise: its rms is a property of the output, so undo the FIR's white-noise power gain.
     this.adcSigma_ = this.stages.adcNoise ? this.profile.adcInputNoiseLsbRms / LSB_PER_FULL_SCALE / Math.sqrt(this.firNoiseGain_) : 0;
-    // Spur: in tuner mode near its observed centre; level scaled with the full scale (gain).
-    this.spur_ = null;
+    this.clipLevel_ =
+      this.clipMode_ === 'broadband' && this.profile.adcClipLevelBroadband !== undefined
+        ? this.profile.adcClipLevelBroadband
+        : this.profile.adcClipLevel;
+    // Spurs. Tuner mode: the profile's observed-offset lines (scaled with the full scale) and the fixed-RF-frequency
+    // lines (heights over the measured floor, only while inside the passband). Direct mode: lines at fixed fractions of
+    // the sample rate. Phases are drawn from the seed by spur index, so the output stays deterministic.
+    this.spurs_ = [];
+    const phase = (k: number) => uniform(this.spurKey_, k);
     if (this.mode === 'tuner' && this.stages.spurs) {
       for (const sp of this.profile.spurs) {
         if (Math.abs(this.centreHz_ - sp.observedCentreHz) <= sp.windowHz) {
           const fsAt = fullScaleDbm(this.profile, sp.atGainDb, this.centreHz_, this.calibration_).dbm;
           const pDbfs = sp.powerDbfs + (fsAt - fsDbm);
-          this.spur_ = { amp: Math.sqrt(dbToLin(pDbfs)), cyclesPerSample: sp.offsetHz / fs, phase0: 0 };
+          this.spurs_.push({ amp: Math.sqrt(dbToLin(pDbfs)), cyclesPerSample: sp.offsetHz / fs, phase0: 0 });
           break;
         }
       }
+      const table = this.profile.ownNoise;
+      if (table !== undefined && this.profile.fixedSpurs !== undefined) {
+        const g = stepGainDb(this.profile, this.gainIndex_);
+        this.profile.fixedSpurs.forEach((s, k) => {
+          const off = s.rfHz - this.centreHz_;
+          if (Math.abs(off) >= fs / 2) return;
+          const p = spurPowerDbfs(table, s, g);
+          if (p === null) return;
+          this.spurs_.push({ amp: Math.sqrt(dbToLin(p)), cyclesPerSample: off / fs, phase0: phase(k) });
+        });
+      }
+    } else if (this.mode === 'direct-q' && this.stages.spurs && this.profile.directSpurs !== undefined) {
+      const ds = this.profile.directSpurs;
+      ds.offsetFractionOfSampleRate.forEach((fr, k) => {
+        this.spurs_.push({ amp: Math.sqrt(dbToLin(ds.powerDbfs)), cyclesPerSample: fr, phase0: phase(1000 + k) });
+      });
     }
   }
 }

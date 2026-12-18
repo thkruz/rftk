@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed: rx-frontend (Experimental) takes the bench measurement of 2026-12-18
+
+Numbers come from a bench measurement, 2026-12-18, one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input run on the same unit. Still Experimental, still modelled.
+
+- Gain labels now mean the measured gain of each step (`measuredGainDb`, new `stepGainDb(profile, i)`); labels 43.9/44.5 and 48.0/49.6 are equal. Before, the label was used as dB.
+- Full scale: a tone of P dBm at 100 MHz, label 19.7 now reads P + 42.9 dBFS (about +/-2 dB). The anchor moved from -40.6 dBm (assumed) to -19.50 dBm at the lowest step at 100 MHz. Levels shift accordingly.
+- Full scale includes a frequency response (30 to 340 MHz measured, end values held; `fullScale().responseExtrapolated` marks held values). The table includes the generator's own flatness.
+- Noise: the own-noise floor is a table over frequency and measured gain (`ownNoise`), not one 435 MHz line. `frontEndFloorDbfsHz` and `receiverFloorDbfsHz` take an optional `centreHz` (default 435 MHz). The profile's `receiverFloorDbfsHz` and `adcFloorDbfsHz` (-108.0) changed.
+- The 216.2 kHz spur near 50 MHz is removed (no line there in the terminated run).
+- Clip: the default `adcClipLevel` is 1.17 (single tone, bench sweep) instead of 0.9. The earlier fit (one FM station plus assumed-white content, antenna) stays selectable with `clip: 'broadband'` (`adcClipLevelBroadband` = 0.9).
+- The earlier profile is kept as `RTLSDR_BLOG_V3_ANTENNA_2026_12_17`.
+
+### Added: rx-frontend internal spurs
+
+- Four fixed internal lines (446.400, 445.503, 1419.51, 1699.2 MHz) with measured height over the floor per gain, present only inside the passband, seeded phase; direct-sampling lines at +/- one eighth of the sample rate. New profile fields `fixedSpurs`, `directSpurs`, `frequencyResponse`, `ownNoise`, `measuredGainDb`; exports `ownNoiseTotalDbfsHz`, `ownNoiseExcessDbfsHz`, `spurHeightDb`, `spurPowerDbfs`, `responseDbAt`.
+
 ### Fixed: elliptic accuracy near unit modulus, elliptic stop-band overflow, extreme-scale filter inputs
 
 - `ellipticLowpassPowerRatio`, `ellipticLowpassPhaseRad`, `ellipticLowpassGroupDelayS`, `ellipticLowpassStopbandGeometry`, `ellipticBandstopPowerRatio`: the degree-equation modulus was taken from a nome series truncated at 7 terms, which does not converge when the modulus is near 1 (order 13, Rp 1 dB, Rs 3 dB gave m = 0.9999999994 instead of 0.99999999999985 and an edge power of 0.7203 instead of 0.7943). The modulus now comes from the complementary nome, 1 - m is kept exactly, and zero and pole distances to the pass-band edge are carried in a cancellation-free form. Checked against a 60-digit mpmath solution on orders 1 to 30 and 61 ripple and rejection pairs (edge, nearby frequencies, phase, delay): at most 5e-11 relative error. Designs whose transition band is below the binary64 unit roundoff (1 - m not above 2^-52, for example order 30, Rp 2 dB, Rs 3 dB) now throw `RftkDomainError`. Values at ordinary orders 1 to 10 change by up to the old error (largest 0.15 relative at the edge, for narrow transition bands).

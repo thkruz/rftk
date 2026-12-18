@@ -26,7 +26,13 @@
  *    0.3 dB (unit test); the measured edges carry +-0.3 dB noise; estimator noise on noise-only input.
  */
 import { describe, expect, it } from 'vitest';
-import { fullScaleDbm, RTLSDR_BLOG_V3, RTLSDR_V3_FLOOR_435MHZ_DBFS_HZ, RTLSDR_V3_GAIN_STEPS_DB, RtlSdrFrontend } from '../src/index.js';
+import {
+  fullScaleDbm,
+  RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
+  RTLSDR_V3_FLOOR_435MHZ_DBFS_HZ,
+  RTLSDR_V3_GAIN_STEPS_DB,
+  RtlSdrFrontend,
+} from '../src/index.js';
 import { bandMeanDb, bandMedianDb, decodeCu8, fmCarrier, makeGauss, psd } from './helpers.js';
 
 const FS = 2.4e6;
@@ -34,7 +40,7 @@ const NFFT = 4096;
 
 function receiver(gainDb: number, centreHz: number, sampleRateHz = FS, seed = 1) {
   return new RtlSdrFrontend({
-    profile: RTLSDR_BLOG_V3,
+    profile: RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
     sampleRateHz,
     centreHz,
     gainDb,
@@ -89,7 +95,7 @@ describe('RTL-SDR Blog V3 regression (synthetic input)', () => {
   // (stage 0 report), +250 kHz, 75 kHz deviation, plus other content as ASSUMED-white Gaussian noise of -12.7 dBFS:
   // the total power of the 29.7 dB capture, -4.66 dBFS, re-derived from the recording on 2026-12-17 (the report does not
   // hold it), minus the station. Earlier value -12.9 dBFS; the change moves no model number by more than 0.03.
-  const fs297 = fullScaleDbm(RTLSDR_BLOG_V3, 29.7, 89.45e6).dbm;
+  const fs297 = fullScaleDbm(RTLSDR_BLOG_V3_ANTENNA_2026_12_17, 29.7, 89.45e6).dbm;
   function fmScene(n: number): Float64Array {
     const amp = Math.sqrt(10 ** ((fs297 - 5.4) / 10)); // amplitude in units of 0 dBm full scale
     const x = fmCarrier(n, FS, 250e3, amp, 75e3);
@@ -144,7 +150,7 @@ describe('RTL-SDR Blog V3 regression (synthetic input)', () => {
   });
 
   it('reproduces the passband edges at three sample rates within 1 dB', () => {
-    const table = new Map(RTLSDR_BLOG_V3.passband.map((t) => [t.sampleRateHz, t]));
+    const table = new Map(RTLSDR_BLOG_V3_ANTENNA_2026_12_17.passband.map((t) => [t.sampleRateHz, t]));
     for (const rate of [1.024e6, 2.048e6, 2.4e6]) {
       const n = NFFT * 256;
       const y = decodeCu8(receiver(49.6, 1420e6, rate).process(new Float64Array(2 * n)));
