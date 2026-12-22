@@ -27,15 +27,9 @@
     ],
     "@semantic-release/npm",
     [
-      "@semantic-release/exec",
-      {
-        "prepareCmd": "npx auto-changelog --latest-version v${nextRelease.version}"
-      }
-    ],
-    [
       "@semantic-release/git",
       {
-        "assets": ["package.json", "CHANGELOG.md"],
+        "assets": ["package.json"],
         "message": "chore(release): :wrench: ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ],

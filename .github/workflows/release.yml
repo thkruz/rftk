@@ -3,8 +3,9 @@ name: Release
 # On every push to main, build the package and hand off to semantic-release.
 # It reads the conventional commits since the last tag, computes the bump
 # (feat -> minor, BREAKING CHANGE -> major, everything else -> patch, per
-# .releaserc.json), updates package.json + CHANGELOG.md, tags, creates the
-# GitHub release, and publishes to npm with provenance.
+# .releaserc.json), updates package.json, tags, creates the GitHub release,
+# and publishes to npm with provenance. CHANGELOG.md is written by hand: add the
+# new version's section in the PR that goes to main.
 #
 # Tests are NOT re-run here: ci.yml gates lint/unit/integration on every PR, so
 # main is already verified before this runs. Re-running the full suite in the
@@ -16,7 +17,7 @@ on:
       - main
 
 permissions:
-  contents: write # tag + push CHANGELOG/package.json, create GitHub release
+  contents: write # tag + push package.json, create GitHub release
   issues: write # semantic-release success/failure comments
   pull-requests: write
   id-token: write # npm provenance
@@ -64,8 +65,8 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
 
-  # After a release, semantic-release has pushed the version bump + regenerated
-  # CHANGELOG.md to main. Back-merge main into develop so the source branch never
+  # After a release, semantic-release has pushed the version bump to main.
+  # Back-merge main into develop so the source branch never
   # lags behind the published version. Runs even on no-op releases (then it's a
   # harmless up-to-date merge). Pushes are made with GITHUB_TOKEN, which does NOT
   # re-trigger workflows, so this cannot loop.
