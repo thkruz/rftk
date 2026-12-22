@@ -1,0 +1,798 @@
+{
+ "schema": "rftk-two-tone-timedomain/1",
+ "generator": "validation/benchmarks/two-tone-timedomain.py",
+ "numpy": "2.2.6",
+ "grid": {
+  "nPrimary": 262144,
+  "nCheck": 65536,
+  "f1Bin": 8000,
+  "spacingBins": 16,
+  "window": "none (coherent)"
+ },
+ "powerConvention": "peak complex amplitude squared, mW (Rapp 1991 eqs 9-10)",
+ "cases": [
+  {
+   "name": "saleh-noampm",
+   "model": {
+    "kind": "saleh",
+    "gainDb": 30.0,
+    "psatDbm": 40.0
+   },
+   "rows": [
+    {
+     "totalInputDbm": -50.0,
+     "perToneOutputDbm": -23.01030321384754,
+     "im3Dbm": -161.07210458708727,
+     "carrierToIm3Db": 138.06180137323972,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 7.137113300359488e-06,
+     "gridChangeDb": 6.969804644541e-08,
+     "nyquistSideBinDbm": -279.6112384959844
+    },
+    {
+     "totalInputDbm": -40.0,
+     "perToneOutputDbm": -13.010332528651169,
+     "im3Dbm": -131.07215392939085,
+     "carrierToIm3Db": 118.06182140073969,
+     "toneAsymmetryDb": 5.950795411990839e-13,
+     "im3AsymmetryDb": 7.136933106721699e-07,
+     "gridChangeDb": 7.052676664898172e-09,
+     "nyquistSideBinDbm": -269.6109983125149
+    },
+    {
+     "totalInputDbm": -30.0,
+     "perToneOutputDbm": -3.010625670036898,
+     "im3Dbm": -101.07264254766642,
+     "carrierToIm3Db": 98.06201687762952,
+     "toneAsymmetryDb": 5.977440764581843e-13,
+     "im3AsymmetryDb": 7.137032298487611e-08,
+     "gridChangeDb": 6.970566346353735e-10,
+     "nyquistSideBinDbm": -259.61143598299196
+    },
+    {
+     "totalInputDbm": -20.0,
+     "perToneOutputDbm": 6.986443580952278,
+     "im3Dbm": -71.07752722372024,
+     "carrierToIm3Db": 78.06397080467252,
+     "toneAsymmetryDb": 5.950795411990839e-13,
+     "im3AsymmetryDb": 7.138794444472296e-09,
+     "gridChangeDb": 7.02300440025283e-11,
+     "nyquistSideBinDbm": -249.61521354154826
+    },
+    {
+     "totalInputDbm": -10.0,
+     "perToneOutputDbm": 16.957202364937633,
+     "im3Dbm": -41.126271496562545,
+     "carrierToIm3Db": 58.08347386150018,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 7.152536340981897e-10,
+     "gridChangeDb": 7.034373084024992e-12,
+     "nyquistSideBinDbm": -239.65263629361993
+    },
+    {
+     "totalInputDbm": -5.0,
+     "perToneOutputDbm": 21.88743708144342,
+     "im3Dbm": -26.242627033969327,
+     "carrierToIm3Db": 48.13006411541275,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.2727775217390445e-10,
+     "gridChangeDb": 2.2097879082139116e-12,
+     "nyquistSideBinDbm": -234.74077531031455
+    },
+    {
+     "totalInputDbm": 0.0,
+     "perToneOutputDbm": 26.671214429970156,
+     "im3Dbm": -11.60377055524478,
+     "carrierToIm3Db": 38.274984985214935,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 7.292300097105908e-11,
+     "gridChangeDb": 6.910028105266974e-13,
+     "nyquistSideBinDbm": -230.0134465421669
+    },
+    {
+     "totalInputDbm": 3.0,
+     "perToneOutputDbm": 29.3677584393649,
+     "im3Dbm": -3.1119415071555596,
+     "carrierToIm3Db": 32.479699946520455,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 3.730615816266436e-11,
+     "gridChangeDb": 3.410605131648481e-13,
+     "nyquistSideBinDbm": -227.39031286422943
+    },
+    {
+     "totalInputDbm": 6.0,
+     "perToneOutputDbm": 31.798179374746912,
+     "im3Dbm": 4.930110137641188,
+     "carrierToIm3Db": 26.868069237105722,
+     "toneAsymmetryDb": 6.110667527536862e-13,
+     "im3AsymmetryDb": 1.943423200145844e-11,
+     "gridChangeDb": 1.6697754290362354e-13,
+     "nyquistSideBinDbm": -225.08175910544313
+    },
+    {
+     "totalInputDbm": 8.0,
+     "perToneOutputDbm": 33.183050803796704,
+     "im3Dbm": 9.889628810711505,
+     "carrierToIm3Db": 23.293421993085197,
+     "toneAsymmetryDb": 6.181721801112872e-13,
+     "im3AsymmetryDb": 1.2780887459484802e-11,
+     "gridChangeDb": 1.0125233984581428e-13,
+     "nyquistSideBinDbm": -223.8051389814527
+    },
+    {
+     "totalInputDbm": 10.0,
+     "perToneOutputDbm": 34.30378308041611,
+     "im3Dbm": 14.391974595803145,
+     "carrierToIm3Db": 19.911808484612965,
+     "toneAsymmetryDb": 6.252776074688882e-13,
+     "im3AsymmetryDb": 8.551381824872806e-12,
+     "gridChangeDb": 6.394884621840902e-14,
+     "nyquistSideBinDbm": -222.7980975809873
+    },
+    {
+     "totalInputDbm": 14.0,
+     "perToneOutputDbm": 35.51134245726314,
+     "im3Dbm": 21.559390822070586,
+     "carrierToIm3Db": 13.951951635192554,
+     "toneAsymmetryDb": 6.536993168992922e-13,
+     "im3AsymmetryDb": 4.0891734442993766e-12,
+     "gridChangeDb": 2.4868995751603507e-14,
+     "nyquistSideBinDbm": -221.6603173135138
+    },
+    {
+     "totalInputDbm": 20.0,
+     "perToneOutputDbm": 34.47369029500602,
+     "im3Dbm": 26.94289606613181,
+     "carrierToIm3Db": 7.530794228874214,
+     "toneAsymmetryDb": 7.673861546209082e-13,
+     "im3AsymmetryDb": 1.5347723092418164e-12,
+     "gridChangeDb": 1.4210854715202004e-14,
+     "nyquistSideBinDbm": -221.37485525689155
+    }
+   ]
+  },
+  {
+   "name": "saleh-ampm",
+   "model": {
+    "kind": "saleh",
+    "gainDb": 30.0,
+    "psatDbm": 40.0,
+    "amPm": {
+     "alphaPhi": 1.0471975511965976,
+     "betaPhi": 1.0
+    }
+   },
+   "rows": [
+    {
+     "totalInputDbm": -50.0,
+     "perToneOutputDbm": -23.01030321384761,
+     "im3Dbm": -157.85690341735105,
+     "carrierToIm3Db": 134.84660020350344,
+     "toneAsymmetryDb": 5.897504706808832e-13,
+     "im3AsymmetryDb": 3.405916118026653e-06,
+     "gridChangeDb": 3.562701067494345e-08,
+     "nyquistSideBinDbm": -279.61121141270183
+    },
+    {
+     "totalInputDbm": -40.0,
+     "perToneOutputDbm": -13.01033252865861,
+     "im3Dbm": -127.85696529449318,
+     "carrierToIm3Db": 114.84663276583457,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 3.4057174502777343e-07,
+     "gridChangeDb": 3.598572106966458e-09,
+     "nyquistSideBinDbm": -269.61103620207916
+    },
+    {
+     "totalInputDbm": -30.0,
+     "perToneOutputDbm": -3.0106256707809678,
+     "im3Dbm": -97.85758165814072,
+     "carrierToIm3Db": 94.84695598735975,
+     "toneAsymmetryDb": 5.972999872483342e-13,
+     "im3AsymmetryDb": 3.405942550216423e-08,
+     "gridChangeDb": 3.5441871659713797e-10,
+     "nyquistSideBinDbm": -259.6114570614485
+    },
+    {
+     "totalInputDbm": -20.0,
+     "perToneOutputDbm": 6.986443506620741,
+     "im3Dbm": -67.86374359646916,
+     "carrierToIm3Db": 74.85018710308991,
+     "toneAsymmetryDb": 5.950795411990839e-13,
+     "im3AsymmetryDb": 3.4077061172865797e-09,
+     "gridChangeDb": 3.5782932172878645e-11,
+     "nyquistSideBinDbm": -249.61523404620277
+    },
+    {
+     "totalInputDbm": -10.0,
+     "perToneOutputDbm": 16.957195006466403,
+     "im3Dbm": -37.92521752526275,
+     "carrierToIm3Db": 54.88241253172916,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 3.4211211641377304e-10,
+     "gridChangeDb": 3.602451670303708e-12,
+     "nyquistSideBinDbm": -239.65264225387477
+    },
+    {
+     "totalInputDbm": -5.0,
+     "perToneOutputDbm": 21.887365247650294,
+     "im3Dbm": -23.071839960925644,
+     "carrierToIm3Db": 44.95920520857594,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 1.092388401957578e-10,
+     "gridChangeDb": 1.1368683772161603e-12,
+     "nyquistSideBinDbm": -234.74102790685987
+    },
+    {
+     "totalInputDbm": 0.0,
+     "perToneOutputDbm": 26.6705476952548,
+     "im3Dbm": -8.525839802125034,
+     "carrierToIm3Db": 35.19638749737983,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 3.558042749318702e-11,
+     "gridChangeDb": 3.623767952376511e-13,
+     "nyquistSideBinDbm": -230.01545695401728
+    },
+    {
+     "totalInputDbm": 3.0,
+     "perToneOutputDbm": 29.36536725087421,
+     "im3Dbm": -0.1618357162480309,
+     "carrierToIm3Db": 29.527202967122243,
+     "toneAsymmetryDb": 6.039613253960852e-13,
+     "im3AsymmetryDb": 1.858044273994608e-11,
+     "gridChangeDb": 1.8068879725774423e-13,
+     "nyquistSideBinDbm": -227.3971308759962
+    },
+    {
+     "totalInputDbm": 6.0,
+     "perToneOutputDbm": 31.790348413721926,
+     "im3Dbm": 7.648504500576251,
+     "carrierToIm3Db": 24.141843913145674,
+     "toneAsymmetryDb": 6.039613253960852e-13,
+     "im3AsymmetryDb": 1.0049738818906917e-11,
+     "gridChangeDb": 8.881784197001252e-14,
+     "nyquistSideBinDbm": -225.10460702371597
+    },
+    {
+     "totalInputDbm": 8.0,
+     "perToneOutputDbm": 33.167104374496084,
+     "im3Dbm": 12.370335264039136,
+     "carrierToIm3Db": 20.79676911045695,
+     "toneAsymmetryDb": 6.181721801112872e-13,
+     "im3AsymmetryDb": 6.872724611639569e-12,
+     "gridChangeDb": 5.1514348342607263e-14,
+     "nyquistSideBinDbm": -223.85424492374486
+    },
+    {
+     "totalInputDbm": 10.0,
+     "perToneOutputDbm": 34.27405863239703,
+     "im3Dbm": 16.556319506560282,
+     "carrierToIm3Db": 17.717739125836747,
+     "toneAsymmetryDb": 6.252776074688882e-13,
+     "im3AsymmetryDb": 4.853006885241484e-12,
+     "gridChangeDb": 3.197442310920451e-14,
+     "nyquistSideBinDbm": -222.89718124190952
+    },
+    {
+     "totalInputDbm": 14.0,
+     "perToneOutputDbm": 35.43770546837086,
+     "im3Dbm": 22.900851500074264,
+     "carrierToIm3Db": 12.536853968296594,
+     "toneAsymmetryDb": 6.536993168992922e-13,
+     "im3AsymmetryDb": 2.675193400136777e-12,
+     "gridChangeDb": 1.4210854715202004e-14,
+     "nyquistSideBinDbm": -221.9585025286851
+    },
+    {
+     "totalInputDbm": 20.0,
+     "perToneOutputDbm": 34.35473155182248,
+     "im3Dbm": 27.193693421831924,
+     "carrierToIm3Db": 7.161038129990558,
+     "toneAsymmetryDb": 7.602807272633072e-13,
+     "im3AsymmetryDb": 1.2647660696529783e-12,
+     "gridChangeDb": 3.552713678800501e-15,
+     "nyquistSideBinDbm": -221.97614253037352
+    }
+   ]
+  },
+  {
+   "name": "rapp-s1",
+   "model": {
+    "kind": "rapp",
+    "gainDb": 30.0,
+    "psatDbm": 40.0,
+    "smoothness": 1.0
+   },
+   "rows": [
+    {
+     "totalInputDbm": -50.0,
+     "perToneOutputDbm": -23.010306471051194,
+     "im3Dbm": -155.05151580027638,
+     "carrierToIm3Db": 132.04120932922518,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 3.5684983288319927e-06,
+     "gridChangeDb": 3.5132273978888406e-08,
+     "nyquistSideBinDbm": -279.6112230205001
+    },
+    {
+     "totalInputDbm": -40.0,
+     "perToneOutputDbm": -13.010365100241952,
+     "im3Dbm": -125.05166261540995,
+     "carrierToIm3Db": 112.041297515168,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 3.5684843169292435e-07,
+     "gridChangeDb": 3.517328650559648e-09,
+     "nyquistSideBinDbm": -269.6110657184192
+    },
+    {
+     "totalInputDbm": -30.0,
+     "perToneOutputDbm": -3.0109513413683624,
+     "im3Dbm": -95.05312825250797,
+     "carrierToIm3Db": 92.0421769111396,
+     "toneAsymmetryDb": 5.941913627793838e-13,
+     "im3AsymmetryDb": 3.568861473013385e-08,
+     "gridChangeDb": 3.4941649573738687e-10,
+     "nyquistSideBinDbm": -259.61186638886943
+    },
+    {
+     "totalInputDbm": -20.0,
+     "perToneOutputDbm": 6.983191319267287,
+     "im3Dbm": -65.06777260909249,
+     "carrierToIm3Db": 72.05096392835978,
+     "toneAsymmetryDb": 5.941913627793838e-13,
+     "im3AsymmetryDb": 3.572424134290486e-09,
+     "gridChangeDb": 3.508660029183375e-11,
+     "nyquistSideBinDbm": -249.61935239737448
+    },
+    {
+     "totalInputDbm": -10.0,
+     "perToneOutputDbm": 16.92511899040523,
+     "im3Dbm": -35.21305228608084,
+     "carrierToIm3Db": 52.13817127648607,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 3.6065728181711165e-10,
+     "gridChangeDb": 3.538502824085299e-12,
+     "nyquistSideBinDbm": -239.69328153640078
+    },
+    {
+     "totalInputDbm": -5.0,
+     "perToneOutputDbm": 21.78918459211547,
+     "im3Dbm": -20.55374784282926,
+     "carrierToIm3Db": 42.34293243494473,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 1.1662493193398404e-10,
+     "gridChangeDb": 1.1155520951433573e-12,
+     "nyquistSideBinDbm": -234.86390301883804
+    },
+    {
+     "totalInputDbm": 0.0,
+     "perToneOutputDbm": 26.389127335758186,
+     "im3Dbm": -6.5614511433803475,
+     "carrierToIm3Db": 32.950578479138535,
+     "toneAsymmetryDb": 6.039613253960852e-13,
+     "im3AsymmetryDb": 3.9390712913700554e-11,
+     "gridChangeDb": 3.6504133049675147e-13,
+     "nyquistSideBinDbm": -230.35521431306069
+    },
+    {
+     "totalInputDbm": 3.0,
+     "perToneOutputDbm": 28.873337698672614,
+     "im3Dbm": 1.12854029765651,
+     "carrierToIm3Db": 27.744797401016104,
+     "toneAsymmetryDb": 6.075140390748857e-13,
+     "im3AsymmetryDb": 2.1509460879087783e-11,
+     "gridChangeDb": 1.8740564655672642e-13,
+     "nyquistSideBinDbm": -227.96330258501175
+    },
+    {
+     "totalInputDbm": 6.0,
+     "perToneOutputDbm": 31.014125806099354,
+     "im3Dbm": 7.920530597889938,
+     "carrierToIm3Db": 23.093595208209415,
+     "toneAsymmetryDb": 6.146194664324867e-13,
+     "im3AsymmetryDb": 1.2454037801035156e-11,
+     "gridChangeDb": 1.021405182655144e-13,
+     "nyquistSideBinDbm": -225.9216976114
+    },
+    {
+     "totalInputDbm": 8.0,
+     "perToneOutputDbm": 32.20100060261805,
+     "im3Dbm": 11.802926997557861,
+     "carrierToIm3Db": 20.39807360506019,
+     "toneAsymmetryDb": 6.252776074688882e-13,
+     "im3AsymmetryDb": 9.022116387313872e-12,
+     "gridChangeDb": 7.105427357601002e-14,
+     "nyquistSideBinDbm": -224.77526647210667
+    },
+    {
+     "totalInputDbm": 10.0,
+     "perToneOutputDbm": 33.17964625063762,
+     "im3Dbm": 15.107051876012928,
+     "carrierToIm3Db": 18.07259437462469,
+     "toneAsymmetryDb": 6.323830348264892e-13,
+     "im3AsymmetryDb": 6.7910121970271575e-12,
+     "gridChangeDb": 4.973799150320701e-14,
+     "nyquistSideBinDbm": -223.78685789566262
+    },
+    {
+     "totalInputDbm": 14.0,
+     "perToneOutputDbm": 34.55181986705348,
+     "im3Dbm": 20.00722471309704,
+     "carrierToIm3Db": 14.54459515395644,
+     "toneAsymmetryDb": 6.679101716144942e-13,
+     "im3AsymmetryDb": 4.298783551348606e-12,
+     "gridChangeDb": 2.842170943040401e-14,
+     "nyquistSideBinDbm": -222.1707363099509
+    },
+    {
+     "totalInputDbm": 20.0,
+     "perToneOutputDbm": 35.551391203848034,
+     "im3Dbm": 23.983713645326937,
+     "carrierToIm3Db": 11.567677558521098,
+     "toneAsymmetryDb": 7.318590178329032e-13,
+     "im3AsymmetryDb": 2.7036151095671812e-12,
+     "gridChangeDb": 1.0658141036401503e-14,
+     "nyquistSideBinDbm": -220.26618059278468
+    }
+   ]
+  },
+  {
+   "name": "rapp-s2",
+   "model": {
+    "kind": "rapp",
+    "gainDb": 30.0,
+    "psatDbm": 40.0,
+    "smoothness": 2.0
+   },
+   "rows": [
+    {
+     "totalInputDbm": -50.0,
+     "perToneOutputDbm": -23.0102999566451,
+     "im3Dbm": -272.7904579616038,
+     "carrierToIm3Db": 249.7801580049587,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 2.8101513692790263,
+     "gridChangeDb": 0.027505598228913186,
+     "nyquistSideBinDbm": -279.6111933695443
+    },
+    {
+     "totalInputDbm": -40.0,
+     "perToneOutputDbm": -13.01029995718254,
+     "im3Dbm": -223.1111367383342,
+     "carrierToIm3Db": 210.10083678115166,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 0.02853941193396281,
+     "gridChangeDb": 0.00028205686919591244,
+     "nyquistSideBinDbm": -269.6109953485353
+    },
+    {
+     "totalInputDbm": -30.0,
+     "perToneOutputDbm": -3.0103000109264793,
+     "im3Dbm": -173.1132782094315,
+     "carrierToIm3Db": 170.10297819850504,
+     "toneAsymmetryDb": 5.964118088286341e-13,
+     "im3AsymmetryDb": 0.0002854650875292464,
+     "gridChangeDb": 2.7791496677309624e-06,
+     "nyquistSideBinDbm": -259.6110632491246
+    },
+    {
+     "totalInputDbm": -20.0,
+     "perToneOutputDbm": 6.989694614688297,
+     "im3Dbm": -123.11332210833518,
+     "carrierToIm3Db": 130.10301672302347,
+     "toneAsymmetryDb": 5.950795411990839e-13,
+     "im3AsymmetryDb": 2.8548313792953195e-06,
+     "gridChangeDb": 2.808212684612954e-08,
+     "nyquistSideBinDbm": -249.61110945180909
+    },
+    {
+     "totalInputDbm": -10.0,
+     "perToneOutputDbm": 16.989157265149167,
+     "im3Dbm": -73.11557921124793,
+     "carrierToIm3Db": 90.10473647639711,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.8554268283187412e-08,
+     "gridChangeDb": 2.8111912797612604e-10,
+     "nyquistSideBinDbm": -239.61217376118339
+    },
+    {
+     "totalInputDbm": -5.0,
+     "perToneOutputDbm": 21.98428033232917,
+     "im3Dbm": -48.13606448955895,
+     "carrierToIm3Db": 70.12034482188812,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.860666370452236e-09,
+     "gridChangeDb": 2.8109070626669563e-11,
+     "nyquistSideBinDbm": -234.62004422222162
+    },
+    {
+     "totalInputDbm": 0.0,
+     "perToneOutputDbm": 26.936291609939328,
+     "im3Dbm": -23.33782599499408,
+     "carrierToIm3Db": 50.27411760493341,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 2.9106317356308864e-10,
+     "gridChangeDb": 2.8173019472887972e-12,
+     "nyquistSideBinDbm": -229.70101858268276
+    },
+    {
+     "totalInputDbm": 3.0,
+     "perToneOutputDbm": 29.786617332663074,
+     "im3Dbm": -8.969267758917223,
+     "carrierToIm3Db": 38.755885091580296,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 7.722178452240769e-11,
+     "gridChangeDb": 7.194245199571014e-13,
+     "nyquistSideBinDbm": -226.9452440309894
+    },
+    {
+     "totalInputDbm": 6.0,
+     "perToneOutputDbm": 32.29557930267954,
+     "im3Dbm": 3.9372281552938433,
+     "carrierToIm3Db": 28.358351147385697,
+     "toneAsymmetryDb": 6.039613253960852e-13,
+     "im3AsymmetryDb": 2.3241852886712877e-11,
+     "gridChangeDb": 1.9673151996357774e-13,
+     "nyquistSideBinDbm": -224.68248961185031
+    },
+    {
+     "totalInputDbm": 8.0,
+     "perToneOutputDbm": 33.59416070157244,
+     "im3Dbm": 10.893343259374497,
+     "carrierToIm3Db": 22.700817442197945,
+     "toneAsymmetryDb": 6.110667527536862e-13,
+     "im3AsymmetryDb": 1.2022383089060895e-11,
+     "gridChangeDb": 9.237055564881302e-14,
+     "nyquistSideBinDbm": -223.6002226170434
+    },
+    {
+     "totalInputDbm": 10.0,
+     "perToneOutputDbm": 34.52085266796091,
+     "im3Dbm": 16.129978570433202,
+     "carrierToIm3Db": 18.390874097527707,
+     "toneAsymmetryDb": 6.252776074688882e-13,
+     "im3AsymmetryDb": 7.194245199571014e-12,
+     "gridChangeDb": 4.973799150320701e-14,
+     "nyquistSideBinDbm": -222.79543279075034
+    },
+    {
+     "totalInputDbm": 14.0,
+     "perToneOutputDbm": 35.494990668771955,
+     "im3Dbm": 22.180575158395936,
+     "carrierToIm3Db": 13.31441551037602,
+     "toneAsymmetryDb": 6.536993168992922e-13,
+     "im3AsymmetryDb": 3.7481129311345285e-12,
+     "gridChangeDb": 2.842170943040401e-14,
+     "nyquistSideBinDbm": -221.49411459653015
+    },
+    {
+     "totalInputDbm": 20.0,
+     "perToneOutputDbm": 35.94148916700763,
+     "im3Dbm": 25.401068717911137,
+     "carrierToIm3Db": 10.540420449096494,
+     "toneAsymmetryDb": 7.460698725481052e-13,
+     "im3AsymmetryDb": 2.3234747459355276e-12,
+     "gridChangeDb": 1.4210854715202004e-14,
+     "nyquistSideBinDbm": -219.7459960872999
+    }
+   ]
+  },
+  {
+   "name": "rapp-s5",
+   "model": {
+    "kind": "rapp",
+    "gainDb": 30.0,
+    "psatDbm": 40.0,
+    "smoothness": 5.0
+   },
+   "rows": [
+    {
+     "totalInputDbm": -50.0,
+     "perToneOutputDbm": -23.01029995663967,
+     "im3Dbm": -288.70052536661603,
+     "carrierToIm3Db": 265.6902254099764,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.6396222139312044,
+     "gridChangeDb": 0.06247233454786283,
+     "nyquistSideBinDbm": -279.6112471483429
+    },
+    {
+     "totalInputDbm": -40.0,
+     "perToneOutputDbm": -13.01029995663967,
+     "im3Dbm": -278.7008619830494,
+     "carrierToIm3Db": 265.6905620264097,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 2.639352066527465,
+     "gridChangeDb": 0.06244662775662846,
+     "nyquistSideBinDbm": -269.61096703448277
+    },
+    {
+     "totalInputDbm": -30.0,
+     "perToneOutputDbm": -3.0102999566396704,
+     "im3Dbm": -268.70129803585735,
+     "carrierToIm3Db": 265.6909980792177,
+     "toneAsymmetryDb": 5.95523630408934e-13,
+     "im3AsymmetryDb": 2.637817175359487,
+     "gridChangeDb": 0.0618003809032075,
+     "nyquistSideBinDbm": -259.61105455170605
+    },
+    {
+     "totalInputDbm": -20.0,
+     "perToneOutputDbm": 6.989700043360317,
+     "im3Dbm": -258.67349584733483,
+     "carrierToIm3Db": 265.66319589069514,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.995661284102084,
+     "gridChangeDb": 0.06459599587299181,
+     "nyquistSideBinDbm": -249.61108196805355
+    },
+    {
+     "totalInputDbm": -10.0,
+     "perToneOutputDbm": 16.989700042106307,
+     "im3Dbm": -182.7423676556241,
+     "carrierToIm3Db": 199.7320676977304,
+     "toneAsymmetryDb": 6.004086117172847e-13,
+     "im3AsymmetryDb": 0.008650607404121047,
+     "gridChangeDb": 8.571260229928157e-05,
+     "nyquistSideBinDbm": -239.6112410735843
+    },
+    {
+     "totalInputDbm": -5.0,
+     "perToneOutputDbm": 21.989699646802862,
+     "im3Dbm": -127.7430228665038,
+     "carrierToIm3Db": 149.73272251330667,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 2.7358902627838688e-05,
+     "gridChangeDb": 2.684117816897924e-07,
+     "nyquistSideBinDbm": -234.61084346454354
+    },
+    {
+     "totalInputDbm": 0.0,
+     "perToneOutputDbm": 26.98957465637576,
+     "im3Dbm": -72.74435026852163,
+     "carrierToIm3Db": 99.7339249248974,
+     "toneAsymmetryDb": 5.933031843596837e-13,
+     "im3AsymmetryDb": 8.651701932649303e-08,
+     "gridChangeDb": 8.449489996564807e-10,
+     "nyquistSideBinDbm": -229.61153673134737
+    },
+    {
+     "totalInputDbm": 3.0,
+     "perToneOutputDbm": 29.985749927881763,
+     "im3Dbm": -39.78491011565497,
+     "carrierToIm3Db": 69.77066004353674,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 2.747533756064513e-09,
+     "gridChangeDb": 2.6652458018361358e-11,
+     "nyquistSideBinDbm": -226.6228089466588
+    },
+    {
+     "totalInputDbm": 6.0,
+     "perToneOutputDbm": 32.877503327625114,
+     "im3Dbm": -7.935964223027513,
+     "carrierToIm3Db": 40.813467550652625,
+     "toneAsymmetryDb": 5.968558980384842e-13,
+     "im3AsymmetryDb": 9.799716593761332e-11,
+     "gridChangeDb": 8.828493491819245e-13,
+     "nyquistSideBinDbm": -223.9255437888801
+    },
+    {
+     "totalInputDbm": 8.0,
+     "perToneOutputDbm": 34.33782422170579,
+     "im3Dbm": 8.252361510933031,
+     "carrierToIm3Db": 26.085462710772756,
+     "toneAsymmetryDb": 6.181721801112872e-13,
+     "im3AsymmetryDb": 1.802114013571554e-11,
+     "gridChangeDb": 1.3145040611561853e-13,
+     "nyquistSideBinDbm": -223.02924158065542
+    },
+    {
+     "totalInputDbm": 10.0,
+     "perToneOutputDbm": 35.12389800618589,
+     "im3Dbm": 16.926618177409832,
+     "carrierToIm3Db": 18.197279828776058,
+     "toneAsymmetryDb": 6.323830348264892e-13,
+     "im3AsymmetryDb": 7.158718062783009e-12,
+     "gridChangeDb": 4.618527782440651e-14,
+     "nyquistSideBinDbm": -222.54371220518556
+    },
+    {
+     "totalInputDbm": 14.0,
+     "perToneOutputDbm": 35.741114432454964,
+     "im3Dbm": 23.361560625118827,
+     "carrierToIm3Db": 12.379553807336137,
+     "toneAsymmetryDb": 6.465938895416912e-13,
+     "im3AsymmetryDb": 3.346656285430072e-12,
+     "gridChangeDb": 2.1316282072803006e-14,
+     "nyquistSideBinDbm": -221.34375445444635
+    },
+    {
+     "totalInputDbm": 20.0,
+     "perToneOutputDbm": 35.99695727933274,
+     "im3Dbm": 25.800975863644503,
+     "carrierToIm3Db": 10.195981415688237,
+     "toneAsymmetryDb": 7.531752999057062e-13,
+     "im3AsymmetryDb": 2.184918912462308e-12,
+     "gridChangeDb": 1.4210854715202004e-14,
+     "nyquistSideBinDbm": -219.5714248136797
+    }
+   ]
+  }
+ ],
+ "assumptionStudy": {
+  "realCubic": [
+   {
+    "toneAmplitude": 0.01,
+    "polyCarrier": 0.009999775001265976,
+    "polyIm3": 1.4062500065633214e-13,
+    "closedFormCarrier": 0.009999775001265625,
+    "closedFormIm3": 1.4062500000000004e-13
+   },
+   {
+    "toneAmplitude": 0.05,
+    "polyCarrier": 0.24985939477539934,
+    "polyIm3": 2.1972656254098635e-09,
+    "closedFormCarrier": 0.24985939477539063,
+    "closedFormIm3": 2.1972656250000013e-09
+   },
+   {
+    "toneAmplitude": 0.1,
+    "polyCarrier": 0.9977512656250347,
+    "polyIm3": 1.4062500000655644e-07,
+    "closedFormCarrier": 0.9977512656249999,
+    "closedFormIm3": 1.4062500000000008e-07
+   },
+   {
+    "toneAmplitude": 0.3,
+    "polyCarrier": 8.818672640625303,
+    "polyIm3": 0.00010251562500052904,
+    "closedFormCarrier": 8.818672640625001,
+    "closedFormIm3": 0.00010251562499999997
+   }
+  ],
+  "salehMatchedCubic": [
+   {
+    "totalInputDbm": -50.0,
+    "polyCarrierToIm3Db": 138.0617958745774
+   },
+   {
+    "totalInputDbm": -40.0,
+    "polyCarrierToIm3Db": 118.06176710686759
+   },
+   {
+    "totalInputDbm": -30.0,
+    "polyCarrierToIm3Db": 98.06147400678815
+   },
+   {
+    "totalInputDbm": -20.0,
+    "polyCarrierToIm3Db": 78.05854191973756
+   }
+  ],
+  "harmonicOverlap": [
+   {
+    "f1Bin": 8000,
+    "spacingBins": 16,
+    "carrierToIm3Db": 26.868069237105566
+   },
+   {
+    "f1Bin": 200,
+    "spacingBins": 16,
+    "carrierToIm3Db": 26.868069237107218
+   },
+   {
+    "f1Bin": 60,
+    "spacingBins": 16,
+    "carrierToIm3Db": 26.868069237107157
+   },
+   {
+    "f1Bin": 24,
+    "spacingBins": 16,
+    "carrierToIm3Db": 27.064554695268097
+   }
+  ],
+  "cubicGain": 10.0,
+  "cubicC": 0.5,
+  "matchedC": 1.0540925533894598,
+  "salehGainAmplitude": 31.622776601683793
+ }
+}

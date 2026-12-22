@@ -1,0 +1,36 @@
+[package]
+name = "rftk-dsp"
+version = "0.0.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+publish = false
+description = "rftk production DSP kernels: IQ conversion, NCO, FIR + decimation, windowed FFT, power-averaged spectrum"
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+default = ["conformance"]
+# JSON-driven conformance runner (src/conformance.rs, src/bin/rftk-conformance.rs). The kernels themselves have no serde dependency.
+conformance = ["dep:serde_json"]
+
+[dependencies]
+# PROVISIONAL: speed margins confirm rustfft 6.4.1, but the benchmark never ran on an idle machine.
+# Pinned exactly and kept behind the internal `FftBackend` trait (src/fft.rs) until an idle run decides.
+rustfft = "=6.4.1"
+serde_json = { version = "1", optional = true, features = ["float_roundtrip"] }
+
+[[bin]]
+name = "rftk-conformance"
+path = "src/bin/rftk-conformance.rs"
+required-features = ["conformance"]
+
+[[bin]]
+name = "rftk-fixtures"
+path = "src/bin/rftk-fixtures.rs"
+required-features = ["conformance"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

@@ -9,9 +9,10 @@ defaults or silent clamps. Parameters are named objects with unit-suffixed names
 - What each model covers and how far it is validated: `docs/models/registry.json`, `docs/reports/accuracy-report.md`.
 - Reference coverage and source dispositions: `docs/coverage/`.
 - Inventory of SignalRange RF math and the downlink trace: `docs/inventory/`.
+- Validation matrix (one row per export, enforced by CI): `docs/validation/` (what counts as independent evidence: `docs/validation/README.md`; sources: `docs/validation/BIBLIOGRAPHY.md`).
 - How to add or change a model: `CONTRIBUTING.md`.
 
 Scripts: `pnpm test` (all validation), `pnpm report` (regenerate the accuracy report), `pnpm verify:pack`
 (pack, install in a scratch project, check ESM and CJS).
 
-Licensed AGPL-3.0-or-later (see LICENSE and NOTICE). Not yet published to npm; for local work use `pnpm link`, and never commit a tarball or path dependency.
+Licensed AGPL-3.0-or-later (see LICENSE and NOTICE). Install with `npm install rftk`. For local work use `pnpm link`, and never commit a tarball or path dependency.

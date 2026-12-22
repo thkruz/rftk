@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "lib": ["ES2024", "DOM"], "paths": { "@rftk/dsp-types": ["../dsp-types/src/index.ts"], "@rftk/dsp-wasm": ["../dsp-wasm/src/index.ts"] } },
+  "include": ["src", "test", "scripts/*.ts"]
+}

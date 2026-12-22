@@ -135,6 +135,27 @@ export interface RainAttenuationP618Result {
 export const P618_RAIN_FREQUENCY_RANGE_GHZ = [1, 55] as const;
 export const P618_RAIN_PERCENT_RANGE = [0.001, 5] as const;
 
+/** Effective Earth radius for the P.618-14 step 2 low-elevation slant path, km. */
+export const P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM = 8500;
+
+/**
+ * ITU-R P.618-14 section 2.2.1.1 step 2: slant-path length L_s below the rain height.
+ * Flat-earth form h/sin(theta) for theta >= 5 deg; for theta < 5 deg the curved-earth form
+ * 2h / (sqrt(sin^2(theta) + 2h/Re) + sin(theta)) with Re = 8500 km. The two forms differ by a
+ * step at 5 deg (about 0.53 km for h = 2.5 km); P.618 defines them piecewise and so does this function.
+ * `rainHeightAboveStationKm` is h_R - h_s and must be > 0 (P.618 step 1 gives zero attenuation otherwise,
+ * handled by the caller). Elevation must be in (0, 90] deg. Throws RftkDomainError outside; never clamps.
+ */
+export function rainSlantPathLengthKmP618(input: { rainHeightAboveStationKm: number; elevationDeg: number }): number {
+  const { rainHeightAboveStationKm: h, elevationDeg } = input;
+  requireFinite('rainHeightAboveStationKm', h);
+  if (!(h > 0)) throw new RftkDomainError(`rainHeightAboveStationKm = ${h} must be > 0 km`);
+  requireFinite('elevationDeg', elevationDeg);
+  if (!(elevationDeg > 0 && elevationDeg <= 90)) throw new RftkDomainError(`elevationDeg = ${elevationDeg} must be in (0, 90]`);
+  const sin = Math.sin(elevationDeg * DEG_TO_RAD);
+  return elevationDeg >= 5 ? h / sin : (2 * h) / (Math.sqrt(sin ** 2 + (2 * h) / P618_RAIN_EFFECTIVE_EARTH_RADIUS_KM) + sin);
+}
+
 /**
  * ITU-R P.618-14 section 2.2.1.1, steps 1-10. Returns the attenuation with every intermediate value.
  * Rain height at or below the station, or zero R0.01, gives exactly 0 dB (step 1 and step 4 of the method).
@@ -169,8 +190,7 @@ export function rainAttenuationP618(input: RainAttenuationP618Input): RainAttenu
   const angle = elevationDeg * DEG_TO_RAD;
   const sin = Math.sin(angle);
   const cos = Math.cos(angle);
-  // Step 2: slant path below rain height. Re = 8500 km effective Earth radius for theta < 5 deg.
-  const slant = elevationDeg >= 5 ? thickness / sin : (2 * thickness) / (Math.sqrt(sin ** 2 + (2 * thickness) / 8500) + sin);
+  const slant = rainSlantPathLengthKmP618({ rainHeightAboveStationKm: thickness, elevationDeg }); // Step 2
   const ground = slant * cos; // Step 3
   const gamma = specificRainAttenuationP838({ frequencyGHz: f, rainRateMmPerH: input.rainRate001MmPerH, elevationDeg, tiltDeg }); // Step 4
   const reduction = 1 / (1 + 0.78 * Math.sqrt((ground * gamma) / f) - 0.38 * (1 - Math.exp(-2 * ground))); // Step 5

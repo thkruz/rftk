@@ -93,6 +93,17 @@ def main():
            "note": "hR is mean rain height above mean sea level (km), R001 is the P.837 rate supplied by the sheet."},
           cols, table(ws, 23, ws.max_row, cols, "G"), digest)
 
+    ws = wb["P.618-14 A_Scint"]
+    cols = [("lat", "deg", "C"), ("hs", "km", "E"), ("f", "GHz", "G"), ("el", "deg", "H"), ("D", "m", "I"),
+            ("eta", "1", "J"), ("p", "%", "K"), ("Nwet", "1", "L"), ("sigmaRef", "dB", "M"), ("L", "m", "N"),
+            ("x", "1", "O"), ("gx", "1", "P"), ("sigma", "dB", "Q"), ("As", "dB", "R")]
+    write(out_dir, "p618-14-scintillation.json",
+          {"model": "PROP-SCINT-P618", "method": "ITU-R P.618-14 section 2.4.1", "sheet": ws.title,
+           "edition_match": "same-edition", "inputs": ["f", "el", "D", "eta", "p", "Nwet"],
+           "outputs": ["sigmaRef", "L", "x", "gx", "sigma", "As"],
+           "note": "Nwet is the P.453 median wet refractivity supplied by the sheet."},
+          cols, table(ws, 21, ws.max_row, cols, "G"), digest)
+
     ws = wb["P.676-13 SpAtt"]
     cols = [("f", "GHz", "C"), ("gammaO", "dB/km", "D"), ("gammaW", "dB/km", "E"), ("gamma", "dB/km", "F")]
     cond = {k: ws[c].value for k, c in (("p_dry_hPa", "E20"), ("e_hPa", "E21"), ("T_K", "E22"), ("rho_gm3", "E23"))}

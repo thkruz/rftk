@@ -1,0 +1,10 @@
+{
+  "schema": "rftk-dsp-fixture/1",
+  "format": "cs16",
+  "sampleRateHz": 48000.0,
+  "centerFrequencyHz": null,
+  "startSample": "1099511627781",
+  "label": "demo-recording",
+  "sha256": "f75c4d738042306da1663a26e24a6419f3a254f92522ba4563f18e3ea997b885",
+  "generator": "conformance/dsp/generate.py"
+}

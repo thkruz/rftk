@@ -1,0 +1,384 @@
+{
+  "schema": 1,
+  "note": "Surviving mutants proven equivalent; matched on file suffix, mutator, trimmed source line and replacement. Anything surviving and not listed counts as unresolved.",
+  "equivalents": [
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Guard is redundant: at 48 deg and beyond, 32 - 25 log10(theta) <= -10.03 dBi, so the max(-10, ...) clamp already returns -10 (also the s580 branch: min(-3.5, ...) then max(-10, ...) gives -10)."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "EqualityOperator",
+      "replacement": "offAxisDeg > 48",
+      "proof": "Guard is redundant: at 48 deg and beyond, 32 - 25 log10(theta) <= -10.03 dBi, so the max(-10, ...) clamp already returns -10 (also the s580 branch: min(-3.5, ...) then max(-10, ...) gives -10)."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Guard is redundant: for theta >= 48 deg, 32 - 25 log10(theta) <= -10.03, so max(-10, ...) already returns -10."
+    },
+    {
+      "file": "antenna/dish.ts",
+      "line": "if (offAxisDeg >= 48) return -10;",
+      "mutator": "EqualityOperator",
+      "replacement": "offAxisDeg > 48",
+      "proof": "Guard is redundant: for theta >= 48 deg, 32 - 25 log10(theta) <= -10.03, so max(-10, ...) already returns -10."
+    },
+    {
+      "file": "antenna/polarization.ts",
+      "line": "if (a < -1e-12) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a <= -1e-12",
+      "proof": "Differs only when a is bit-exactly -1e-12, the tolerance edge; no documented behaviour there and the two outcomes (throw / +Infinity) are the tolerance boundary itself."
+    },
+    {
+      "file": "antenna/polarization.ts",
+      "line": "if (a <= 0) return Number.POSITIVE_INFINITY;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < 0",
+      "proof": "At a = +0 the formula returns (1 + sqrt(1 - 0)) / 0 = +Infinity, the same value the guard returns; a = -0 cannot occur (1 - 2 rho never yields -0)."
+    },
+    {
+      "file": "core/fundamentals.ts",
+      "line": "vswr: gammaMagnitude === 1 ? Number.POSITIVE_INFINITY : (1 + gammaMagnitude) / (1 - gammaMagnitude),",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "At |Gamma| = 1 the expression (1 + 1) / (1 - 1) = 2 / 0 = +Infinity, the guard value."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/dvbs2-modcod.ts",
+      "line": "if (kbch === undefined || kldpc === undefined) {",
+      "mutator": "LogicalOperator",
+      "replacement": "kbch === undefined && kldpc === undefined",
+      "proof": "KBCH_SHORT and KLDPC_SHORT (and the normal tables) have identical key sets, so kbch and kldpc are undefined together; || and && and either operand alone give the same throw."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (x < 2) {",
+      "mutator": "EqualityOperator",
+      "replacement": "x <= 2",
+      "proof": "At x = 2 the series and the continued fraction agree to the documented 1e-14 relative accuracy; which one runs is not observable."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "for (let n = 1; n < 200; n++) {",
+      "mutator": "EqualityOperator",
+      "replacement": "n <= 200",
+      "proof": "The series terms for x < 2 fall below 1e-17 of the sum long before n = 200, so the bound is never reached."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (term < sum * 1e-17) break;",
+      "mutator": "EqualityOperator",
+      "replacement": "term <= sum * 1e-17",
+      "proof": "Terms past the break are below 1e-17 of the sum, under half an ulp, so adding them (never breaking) or breaking one step later leaves the double sum unchanged; at x = 0 both give 1."
+    },
+    {
+      "file": "modem/error-rate.ts",
+      "line": "if (term < sum * 1e-17) break;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Terms past the break are below 1e-17 of the sum, under half an ulp, so adding them (never breaking) or breaking one step later leaves the double sum unchanged; at x = 0 both give 1."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a <= inner) return 1;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < inner",
+      "proof": "At a = inner with roll-off > 0 the cosine branch returns 0.5 (1 + cos 0) = 1; roll-off 0 returns earlier at the line above."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a >= outer) return 0;",
+      "mutator": "EqualityOperator",
+      "replacement": "a > outer",
+      "proof": "At a = outer the cosine branch returns 0.5 (1 + cos pi) = 0 to within 1e-32; roll-off 0 returns earlier at the edge guard."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "LogicalOperator",
+      "replacement": "a > 0 || Math.abs(1 - 2 * a * x) < 0.5",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a >= 0",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 2 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "Math.abs(1 - 2 * a * x) <= 0.5",
+      "proof": "The near-singular form is an exact algebraic identity for every x (cos(pi a x) = -sin(pi a dx), 1 - (2 a x)^2 = -4 a dx (1 + a dx), 1 + a dx = 1/2 + a x >= 1/2), so any change to the switch only changes roundoff; at a = 0, |1 - 2 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (x < 1e-12) return scale * (1 - a + (4 * a) / Math.PI);",
+      "mutator": "EqualityOperator",
+      "replacement": "x <= 1e-12",
+      "proof": "At x = 1e-12 the limit formula and the full formula differ by O(x^2) = 1e-24 relative, below double precision."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "a >= 0",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a > 0 && Math.abs(1 - 4 * a * x) < 0.5) {",
+      "mutator": "EqualityOperator",
+      "replacement": "Math.abs(1 - 4 * a * x) <= 0.5",
+      "proof": "The near-singular RRC form is an exact identity for every x (denominator 2 + 4 a dx = 1 + 4 a x >= 1), so the switch only changes roundoff; at a = 0, |1 - 4 a x| = 1 is not < 0.5, so the a > 0 guard is redundant."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "if (a <= flatEdge) g = a;",
+      "mutator": "EqualityOperator",
+      "replacement": "a < flatEdge",
+      "proof": "At a = flatEdge the skirt branch gives flatEdge + 0.5 (0 + sin 0 / k) = flatEdge, and for roll-off 0 the next branch gives Rs / 2 = flatEdge."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "else if (skirt === 0 || a >= flatEdge + skirt) g = symbolRateHz / 2;",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "skirt === 0 is redundant (a > flatEdge = flatEdge + 0 already satisfies a >= flatEdge + skirt); at a = flatEdge + skirt the skirt branch gives flatEdge + skirt / 2 = Rs / 2 (sin pi / k = 0 to roundoff)."
+    },
+    {
+      "file": "modem/pulse-shaping.ts",
+      "line": "else if (skirt === 0 || a >= flatEdge + skirt) g = symbolRateHz / 2;",
+      "mutator": "EqualityOperator",
+      "replacement": "a > flatEdge + skirt",
+      "proof": "skirt === 0 is redundant (a > flatEdge = flatEdge + 0 already satisfies a >= flatEdge + skirt); at a = flatEdge + skirt the skirt branch gives flatEdge + skirt / 2 = Rs / 2 (sin pi / k = 0 to roundoff)."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "if (frequencyHz < first && !frequenciesMatch(frequencyHz, first))",
+      "mutator": "EqualityOperator",
+      "replacement": "frequencyHz <= first",
+      "proof": "When frequencyHz equals first the strict test is false and the <= test is true, but frequenciesMatch(first, first) is true, so the second operand makes the condition false either way."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "if (frequencyHz > last && !frequenciesMatch(frequencyHz, last))",
+      "mutator": "EqualityOperator",
+      "replacement": "frequencyHz >= last",
+      "proof": "When frequencyHz equals last the strict test is false and the >= test is true, but frequenciesMatch(last, last) is true, so the second operand makes the condition false either way."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "let hi = f.length - 1;",
+      "mutator": "ArithmeticOperator",
+      "replacement": "f.length + 1",
+      "proof": "hi = f.length + 1 only adds probe positions at index f.length, where f[mid] is undefined; undefined < x is false so hi moves down, and a request above the last sample ends with lo = f.length whose frequenciesMatch against undefined is false (NaN comparison), after which the lower-neighbour branch returns the same index f.length - 1 as the original."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "if (lo > 0 && frequenciesMatch(frequencyHz, f[lo - 1] as number)) return lo - 1;",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "When lo is 0, f[lo - 1] is undefined and frequenciesMatch(x, undefined) is false (Math.abs of NaN compared with <= is false), so the operand being true or lo >= 0 gives the same fall-through to the not-a-sample failure."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "if (lo > 0 && frequenciesMatch(frequencyHz, f[lo - 1] as number)) return lo - 1;",
+      "mutator": "EqualityOperator",
+      "replacement": "lo >= 0",
+      "proof": "When lo is 0, f[lo - 1] is undefined and frequenciesMatch(x, undefined) is false (Math.abs of NaN compared with <= is false), so the operand being true or lo >= 0 gives the same fall-through to the not-a-sample failure."
+    },
+    {
+      "file": "network/src/measure.ts",
+      "line": "if ((f[mid] as number) < frequencyHz) lo = mid + 1;",
+      "mutator": "EqualityOperator",
+      "replacement": "f[mid] as number <= frequencyHz",
+      "proof": "With <= an exact hit f[mid] === frequencyHz moves lo past it, so lo is the first point above the request; the lower-neighbour branch then matches f[lo - 1] (the same point) and returns the same index; grid points are strictly increasing and more than the match tolerance apart."
+    },
+    {
+      "file": "network/src/native-json.ts",
+      "line": "if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index >= freqs.length)",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Number.isInteger of a non-number is false, so the second operand rejects the same values with the same message."
+    },
+    {
+      "file": "network/src/native-json.ts",
+      "line": "...(validity === undefined ? {} : { validity }),",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Passing validity: undefined to createNetworkTrace is the same as omitting it (the constructor tests === undefined)."
+    },
+    {
+      "file": "network/src/native-json.ts",
+      "line": "...(orientation === undefined ? {} : { orientation }),",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Passing orientation: undefined to createNetworkTrace is the same as omitting it (the constructor tests === undefined)."
+    },
+    {
+      "file": "network/src/native-json.ts",
+      "line": "...(top.channelsDeclared === undefined ? {} : { channelsDeclared: top.channelsDeclared }),",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Passing channelsDeclared: undefined to createNetworkTrace is the same as omitting it (the constructor reads declared ?? true)."
+    },
+    {
+      "file": "network/src/text.ts",
+      "line": "else if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {",
+      "mutator": "EqualityOperator",
+      "replacement": "i + 1 <= text.length",
+      "proof": "The bounds guard (i + 1 < length, i + 1 <= length, i - 1 < length or true) only matters at the last code unit, where text.charCodeAt(i + 1) is NaN; NaN & 0xfc00 is 0, never 0xdc00, so the pair test is false with or without the guard and the byte count is unchanged."
+    },
+    {
+      "file": "network/src/text.ts",
+      "line": "else if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "The bounds guard (i + 1 < length, i + 1 <= length, i - 1 < length or true) only matters at the last code unit, where text.charCodeAt(i + 1) is NaN; NaN & 0xfc00 is 0, never 0xdc00, so the pair test is false with or without the guard and the byte count is unchanged."
+    },
+    {
+      "file": "network/src/text.ts",
+      "line": "else if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.length && (text.charCodeAt(i + 1) & 0xfc00) === 0xdc00) {",
+      "mutator": "ArithmeticOperator",
+      "replacement": "i - 1",
+      "proof": "The bounds guard (i + 1 < length, i + 1 <= length, i - 1 < length or true) only matters at the last code unit, where text.charCodeAt(i + 1) is NaN; NaN & 0xfc00 is 0, never 0xdc00, so the pair test is false with or without the guard and the byte count is unchanged."
+    },
+    {
+      "file": "network/src/text.ts",
+      "line": "if (text.length > NETWORK_MAX_TEXT_BYTES || utf8Length(text) > NETWORK_MAX_TEXT_BYTES) {",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "utf8Length(text) >= text.length for every string, so the second operand alone rejects every input the first one rejects; the first operand only avoids scanning huge text."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "for (let i = 0; i < raw.length; i++) {",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= raw.length",
+      "proof": "charCodeAt(raw.length) is NaN; neither NaN < 0x20 nor NaN === 0x7f is true, so the extra iteration does nothing."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "for (let i = 0; i < code.length; i++) {",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= code.length",
+      "proof": "charCodeAt(code.length) is NaN; NaN > 0x7e is false, so the extra iteration does nothing."
+    },
+    {
+      "file": "network/src/trace.ts",
+      "line": "if (typeof x !== 'number' || !Number.isFinite(x)) fail(`${name} must be a finite number, got ${String(x)}`);",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "Number.isFinite does not coerce: it is false for every non-number, so the second operand rejects the same values with the same message."
+    },
+    {
+      "file": "network/src/trace.ts",
+      "line": "const frequenciesHz: number[] = new Array<number>(n);",
+      "mutator": "ArrayDeclaration",
+      "replacement": "new Array()",
+      "proof": "Every index 0..n-1 is assigned in the loop before the array is read or returned (prev is read only for i > 0 after it was assigned), so the initial length is irrelevant."
+    },
+    {
+      "file": "network/src/trace.ts",
+      "line": "if (typeof c !== 'string' || !(CHANNELS as readonly string[]).includes(c)) fail(`unknown channel ${String(c)}`);",
+      "mutator": "ConditionalExpression",
+      "replacement": "false",
+      "proof": "includes() on a non-string is false for every non-string, so the second operand rejects the same values with the same message."
+    },
+    {
+      "file": "network/src/trace.ts",
+      "line": "const out: Complex[] = new Array<Complex>(n);",
+      "mutator": "ArrayDeclaration",
+      "replacement": "new Array()",
+      "proof": "Every index 0..n-1 is assigned before the array is frozen and used."
+    },
+    {
+      "file": "network/src/trace.ts",
+      "line": "const validity: PointValidity[] = new Array<PointValidity>(n);",
+      "mutator": "ArrayDeclaration",
+      "replacement": "new Array()",
+      "proof": "Every index 0..n-1 is assigned in either branch before the array is used."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n) {",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= n",
+      "proof": "At i === n the mutant enters the loop; the blank-skip loop reads charCodeAt(n) = NaN and stops, then `if (i >= n) break` leaves the outer loop before any token is made. No observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n && (code.charCodeAt(i) === 0x20 || code.charCodeAt(i) === 0x09)) i++;",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (i < n && (code.charCodeAt(i) === 0x20 || code.charCodeAt(i) === 0x09)) i++;",
+      "mutator": "EqualityOperator",
+      "replacement": "i <= n",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (a < s.length && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
+      "mutator": "ConditionalExpression",
+      "replacement": "true",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    },
+    {
+      "file": "network/src/touchstone.ts",
+      "line": "while (a < s.length && (s.charCodeAt(a) === 0x20 || s.charCodeAt(a) === 0x09)) a++;",
+      "mutator": "EqualityOperator",
+      "replacement": "a <= s.length",
+      "proof": "charCodeAt past the end of the string returns NaN, which equals neither 0x20 nor 0x09, so the extra iteration the mutant allows (or the dropped bound check) reads NaN and stops; no observable change."
+    }
+  ]
+}

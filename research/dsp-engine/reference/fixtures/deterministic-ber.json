@@ -1,0 +1,45 @@
+{
+ "schema": "rftk-dsp-deterministic-ber/1",
+ "description": "Exact bit_errors of the independent NumPy receiver (numpy_backend.digital_metrics) on the stored IQ files. check.py requires bit_errors to match exactly and ber == bit_errors / n_bits.",
+ "script": "deterministic_ber.py",
+ "script_sha256": "69541f5842af48f789d788aaca77a841fe09a20f17d5e3f61d75a522e1d5b4cd",
+ "receiver": "numpy_backend.py",
+ "receiver_sha256": "fccc3c712574e30313b90bc019f552b2bd23c6873f111d7c5e3d865cce188f46",
+ "numpy": "2.2.6",
+ "scipy": "1.15.1",
+ "command": "python -I deterministic_ber.py --write   (in a pinned venv)",
+ "fixtures": {
+  "bpsk.cf32": {
+   "bit_errors": 72,
+   "n_bits": 8000,
+   "ber": 0.009,
+   "iq_file": "data/bpsk.cf32",
+   "iq_sha256": "e7c059cc1ac35ce15a725fc1de70946b2ee2f1c11b3118b96447b602c0cd523e",
+   "symbols_sha256": "a58f2523ffd5180a6c7f8d31bf411c331df8c29a1d29f2b3f35fef27e1569da1"
+  },
+  "qam16.cf32": {
+   "bit_errors": 39,
+   "n_bits": 32000,
+   "ber": 0.00121875,
+   "iq_file": "data/qam16.cf32",
+   "iq_sha256": "eddd8e433fb2115fbc51b53d5bc1a62d5a132f8fe404f0e2ab875b18dd83ac77",
+   "symbols_sha256": "b5465c026f49446060c4a9dad01f489dfd6c4279004aac514495d1c002b681ad"
+  },
+  "qpsk.cf32": {
+   "bit_errors": 111,
+   "n_bits": 16000,
+   "ber": 0.0069375,
+   "iq_file": "data/qpsk.cf32",
+   "iq_sha256": "6bcceefab9968a1ee0ef9dd892725154242ddacf1d899ff69b5b27814d7f6db3",
+   "symbols_sha256": "3261599c807f417fc2519668922effe9076aff01cbd099cf383d7042187854ee"
+  },
+  "qpsk.cu8": {
+   "bit_errors": 111,
+   "n_bits": 16000,
+   "ber": 0.0069375,
+   "iq_file": "data/qpsk.cu8",
+   "iq_sha256": "2a6b3801401fe502b2ea8a1b0467e36be10fda2eb933ba177a5931e6dfe8097b",
+   "symbols_sha256": "3261599c807f417fc2519668922effe9076aff01cbd099cf383d7042187854ee"
+  }
+ }
+}

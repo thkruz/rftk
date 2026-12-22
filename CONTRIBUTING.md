@@ -17,10 +17,20 @@
    and mark the case blocked with the reason.
 6. **No forced agreement.** Clamps, fudge factors and unlisted approximations are not accepted. A deliberate
    approximation goes in the registry with its error bound.
-7. **Also add** analytical limits, invalid-input tests and seeded property tests (fast-check, fixed seed).
-8. **Commits** keep extraction (verbatim port) apart from correction, so each numerical change can be reviewed on its own.
+7. **Add the matrix row.** Every new exported function or constant needs a row in `docs/validation/matrix.json`
+   (source with revision, section and equation; quantity and units; domain and boundary tests; evidence; tolerance and
+   justification). `pnpm validate:matrix` runs in CI and fails without it; then run `pnpm matrix:md`. See
+   `docs/validation/README.md`.
+8. **Also add** analytical limits, invalid-input tests and seeded property tests (fast-check, fixed seed).
+9. **Commits** keep extraction (verbatim port) apart from correction, so each numerical change can be reviewed on its own.
 
 ## Licence
 
 rftk is AGPL-3.0-or-later. Contributions are accepted only under the contributor terms the project
 publishes (to be added before the first outside pull request is merged).
+
+## Local CI parity
+
+`pnpm run ci` runs the same steps as `.github/workflows/ci.yml` except the dependency audit, which needs the
+network: run `pnpm run audit:prod` separately (`--ignore-workspace` keeps a parent pnpm workspace's dependencies
+out of the result). The accuracy report reads the results `pnpm test` writes, so run the tests first.

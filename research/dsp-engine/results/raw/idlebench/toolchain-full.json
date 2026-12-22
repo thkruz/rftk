@@ -1,0 +1,33 @@
+{
+ "date": "2026-12-15T03:06:13.379Z",
+ "node": "v24.22.1",
+ "v8": "13.6.233.17-node.58",
+ "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+ "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+ "wasmBindgenCli": "wasm-bindgen 0.2.130",
+ "wasmTargetInstalled": [
+  "wasm32-unknown-unknown",
+  "x86_64-pc-windows-msvc"
+ ],
+ "crates": {
+  "rustfft": "6.4.1",
+  "wasmBindgen": "0.2.130"
+ },
+ "cargoLockSha256": "e0536cb5590c351142641590b9b871084bde2ccde17b3ddb869864c42e48ddfe",
+ "esbuild": "esbuild 0.28.2 (node_modules/.pnpm path pinned in bench/build-bench.mjs)",
+ "tsx": "4.23.16",
+ "brave": "159.1.101.63",
+ "bravePath": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+ "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+ "logicalCpus": 32,
+ "ramGiB": 64,
+ "os": "win32 10.0.26300",
+ "gitHead": "81257da91c54fb6fc2ab03e1096bbace720a4b9f",
+ "gitDirty": true,
+ "fixtureSha256": {
+  "stream.rfxf": "62fcbba561bb54f957a1613906ef2ce515b30fa2a037f7e41d8af5d54e37182c"
+ },
+ "cpuLoadPercentBeforeRun": 95,
+ "machineIdle": false,
+ "note": "machine NOT idle: CPU load 95 percent before the run"
+}

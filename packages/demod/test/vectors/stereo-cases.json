@@ -1,0 +1,149 @@
+{
+  "pilotInjection": 0.09,
+  "cases": [
+    {
+      "name": "192k-48k-75us",
+      "inputRateHz": 192000,
+      "audioRateHz": 48000,
+      "deemphasisS": 7.5e-5,
+      "tones": [
+        {
+          "channel": "left",
+          "hz": 1000.0,
+          "amplitude": 0.4,
+          "expectedAmplitude": 0.36188367167134705,
+          "expectedPhase": -0.4400997314070665
+        },
+        {
+          "channel": "left",
+          "hz": 6000.0,
+          "amplitude": 0.15,
+          "expectedAmplitude": 0.04990828701315966,
+          "expectedPhase": -1.2316078518065825
+        },
+        {
+          "channel": "right",
+          "hz": 2500.0,
+          "amplitude": 0.3,
+          "expectedAmplitude": 0.1941663631108832,
+          "expectedPhase": -0.8668628163738455
+        },
+        {
+          "channel": "right",
+          "hz": 12000.0,
+          "amplitude": 0.1,
+          "expectedAmplitude": 0.017209428869774966,
+          "expectedPhase": -1.3978410430264383
+        }
+      ]
+    },
+    {
+      "name": "250k-50k-75us",
+      "inputRateHz": 250000,
+      "audioRateHz": 50000,
+      "deemphasisS": 7.5e-5,
+      "tones": [
+        {
+          "channel": "left",
+          "hz": 1000.0,
+          "amplitude": 0.4,
+          "expectedAmplitude": 0.361864413763001,
+          "expectedPhase": -0.44021272586724364
+        },
+        {
+          "channel": "left",
+          "hz": 6000.0,
+          "amplitude": 0.15,
+          "expectedAmplitude": 0.049952364460179775,
+          "expectedPhase": -1.23129623142526
+        },
+        {
+          "channel": "right",
+          "hz": 2500.0,
+          "amplitude": 0.3,
+          "expectedAmplitude": 0.1941549875988722,
+          "expectedPhase": -0.8669125572387456
+        },
+        {
+          "channel": "right",
+          "hz": 12000.0,
+          "amplitude": 0.1,
+          "expectedAmplitude": 0.01729341736744437,
+          "expectedPhase": -1.396988373976531
+        }
+      ]
+    },
+    {
+      "name": "240k-48k-50us",
+      "inputRateHz": 240000,
+      "audioRateHz": 48000,
+      "deemphasisS": 5e-5,
+      "tones": [
+        {
+          "channel": "left",
+          "hz": 1000.0,
+          "amplitude": 0.4,
+          "expectedAmplitude": 0.3816269501411509,
+          "expectedPhase": -0.3042651169349436
+        },
+        {
+          "channel": "left",
+          "hz": 6000.0,
+          "amplitude": 0.15,
+          "expectedAmplitude": 0.07021274095714694,
+          "expectedPhase": -1.0836739295110804
+        },
+        {
+          "channel": "right",
+          "hz": 2500.0,
+          "amplitude": 0.3,
+          "expectedAmplitude": 0.235945875605871,
+          "expectedPhase": -0.6656974076739677
+        },
+        {
+          "channel": "right",
+          "hz": 12000.0,
+          "amplitude": 0.1,
+          "expectedAmplitude": 0.025453888135141756,
+          "expectedPhase": -1.3134254775515977
+        }
+      ]
+    },
+    {
+      "name": "228k-38k-0",
+      "inputRateHz": 228000,
+      "audioRateHz": 38000,
+      "deemphasisS": 0.0,
+      "tones": [
+        {
+          "channel": "left",
+          "hz": 1000.0,
+          "amplitude": 0.4,
+          "expectedAmplitude": 0.4,
+          "expectedPhase": 0.0
+        },
+        {
+          "channel": "left",
+          "hz": 6000.0,
+          "amplitude": 0.15,
+          "expectedAmplitude": 0.15,
+          "expectedPhase": 0.0
+        },
+        {
+          "channel": "right",
+          "hz": 2500.0,
+          "amplitude": 0.3,
+          "expectedAmplitude": 0.3,
+          "expectedPhase": 0.0
+        },
+        {
+          "channel": "right",
+          "hz": 12000.0,
+          "amplitude": 0.1,
+          "expectedAmplitude": 0.1,
+          "expectedPhase": 0.0
+        }
+      ]
+    }
+  ]
+}

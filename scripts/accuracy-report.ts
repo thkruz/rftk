@@ -1,4 +1,7 @@
 /**
+ * With `--check` nothing is written: the report is rebuilt in memory and compared with the tracked
+ * docs/reports/accuracy-report.{json,md}; the run fails if they differ (see "Freshness" below).
+ *
  * Builds docs/reports/accuracy-report.{json,md} from per-case results written by the test run
  * (reports/tmp/*.json) and the model registry (docs/models/registry.json).
  *
@@ -7,10 +10,11 @@
  * are rejected (run `pnpm test` first).
  */
 import { execSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CaseResult } from '../validation/lib/fixtures';
 
+const checkOnly = process.argv.includes('--check');
 const root = join(import.meta.dirname, '..');
 const tmp = join(root, 'reports', 'tmp');
 const registry = JSON.parse(readFileSync(join(root, 'docs', 'models', 'registry.json'), 'utf8')) as {
@@ -40,6 +44,8 @@ for (const f of readdirSync(tmp).filter((n) => n.endsWith('.json'))) {
 }
 
 interface Stat {
+  /** `private`: the expected values are ITU-derived data kept outside this repository (docs/validation/PRIVATE-VALIDATION.md). */
+  data?: 'private';
   model: string;
   output: string;
   unit: string;
@@ -59,7 +65,7 @@ interface Stat {
 
 const groups = new Map<string, CaseResult[]>();
 for (const r of results) {
-  const k = `${r.model}\u0000${r.output}`;
+  const k = `${r.model}\u0000${r.output}\u0000${r.data ?? ''}`;
   groups.set(k, [...(groups.get(k) ?? []), r]);
 }
 const stats: Stat[] = [];
@@ -76,6 +82,7 @@ for (const rs of groups.values()) {
       }
   const q = (p: number) => abs[Math.min(abs.length - 1, Math.floor(p * abs.length))] as number;
   stats.push({
+    ...(rs[0]!.data ? { data: rs[0]!.data } : {}),
     model: rs[0]!.model,
     output: rs[0]!.output,
     unit: rs[0]!.unit,
@@ -90,10 +97,27 @@ for (const rs of groups.values()) {
     meanSignedError: rs.reduce((s, r) => s + r.absError, 0) / rs.length,
     worstCase: worst.caseId,
     errorPercentiles: { p50: q(0.5), p95: q(0.95), max: abs[abs.length - 1] as number },
-    domain,
+    // Input ranges of private rows would be min/max of the private fixture inputs: not emitted. The report shows the documented
+    // model domain from the registry for them instead.
+    domain: rs[0]!.data === 'private' ? {} : domain,
   });
 }
-stats.sort((a, b) => (a.model + a.output).localeCompare(b.model + b.output));
+/**
+ * Private-data checks. A run without RFTK_PRIVATE_DATA records no private cases, so their aggregate rows are carried over
+ * from the tracked report (aggregates only: counts, error statistics, domain ranges, never the reference values). A run
+ * with private data recomputes them, and --check then proves the tracked rows are what that data produces.
+ */
+let carriedCases = 0;
+if (!results.some((r) => r.data === 'private')) {
+  const trackedPath = join(root, 'docs', 'reports', 'accuracy-report.json');
+  if (existsSync(trackedPath)) {
+    const carried = (JSON.parse(readFileSync(trackedPath, 'utf8')) as { outputs: Stat[] }).outputs.filter((o) => o.data === 'private');
+    stats.push(...carried);
+    carriedCases = carried.reduce((n, o) => n + o.total, 0);
+  }
+}
+stats.sort((a, b) => (a.model + a.output + (a.data ?? '')).localeCompare(b.model + b.output + (b.data ?? '')));
+const totalCases = results.length + carriedCases;
 
 const problems: string[] = [];
 const models = registry.models.map((m) => {
@@ -113,25 +137,37 @@ try {
     execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim() +
     (execSync('git status --porcelain src validation', { cwd: root }).toString().trim() ? '-dirty' : '');
 } catch {}
+const matrixRows = (
+  JSON.parse(readFileSync(join(root, 'docs', 'validation', 'matrix.json'), 'utf8')) as {
+    rows: { id: string; status: string; modelValidity?: { value: string; basis: string } }[];
+  }
+).rows;
+const modelValidity = matrixRows
+  .filter((r) => r.modelValidity)
+  .map((r) => ({ id: r.id, status: r.status, value: r.modelValidity?.value ?? '', basis: r.modelValidity?.basis ?? '' }))
+  .sort((a, b) => a.id.localeCompare(b.id));
 const report = {
   schema: 'rftk-accuracy-report/1',
   version: pkg.version,
   revision: rev,
   generated: new Date().toISOString(),
   node: process.version,
-  totalCases: results.length,
+  totalCases,
   problems,
   models,
   outputs: stats,
+  modelValidity,
 };
-mkdirSync(join(root, 'docs', 'reports'), { recursive: true });
-writeFileSync(join(root, 'docs', 'reports', 'accuracy-report.json'), `${JSON.stringify(report, null, 1)}\n`);
+const reportsDir = join(root, 'docs', 'reports');
 
+function headerLine(revision: string, generated: string, node: string): string {
+  return `Version ${pkg.version}, revision ${revision}, ${generated}, Node ${node}. ${totalCases} recorded checks.`;
+}
 const g = (n: number | null) => (n === null ? 'n/a' : n === 0 ? '0' : n.toExponential(2));
 const md: string[] = [
   `# rftk numerical accuracy report`,
   '',
-  `Version ${pkg.version}, revision ${rev}, ${report.generated}, Node ${process.version}. ${results.length} recorded checks.`,
+  headerLine(rev, report.generated, process.version),
   '',
   'Numerical agreement with a published standard shows implementation fidelity only. It says nothing about how well the',
   'standard predicts real links; see the "Physical model uncertainty" column in docs/models/*.md.',
@@ -149,24 +185,79 @@ const md: string[] = [
   '',
   '## Outputs',
   '',
-  '| Model | Output | Unit | Checks | Distinct inputs | Pass | Fail | Max abs err | Max rel err | Mean signed | p95 abs | Evidence | Domain covered |',
-  '| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
+  '| Model | Output | Data | Unit | Checks | Distinct inputs | Pass | Fail | Max abs err | Max rel err | Mean signed | p95 abs | Evidence | Domain covered |',
+  '| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
   ...stats.map(
     (s) =>
-      `| ${s.model} | ${s.output} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${Object.entries(
-        s.domain,
-      )
-        .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
-        .join('; ')} |`,
+      `| ${s.model} | ${s.output} | ${s.data ?? 'public'} | ${s.unit} | ${s.total} | ${s.distinctInputs} | ${s.passed} | ${s.failed} | ${g(s.maxAbsError)} | ${g(s.maxRelError)} | ${g(s.meanSignedError)} | ${g(s.errorPercentiles.p95)} | ${s.evidence.join(', ')} | ${
+        s.data === 'private'
+          ? `documented model domain: ${registry.models.find((m) => m.id === s.model)?.domain ?? 'not recorded'}`
+          : Object.entries(s.domain)
+              .map(([k, [a, b]]) => `${k} ${+a.toPrecision(4)}..${+b.toPrecision(4)}`)
+              .join('; ')
+      } |`,
   ),
+  '',
+  '## Physical model validity',
+  '',
+  'Verified in docs/validation/matrix.json means the implementation matches its stated model. It does not mean the model',
+  'matches real hardware. Rows below carry a separate model validity property; a row not listed has not been assessed.',
+  '',
+  ...(modelValidity.length
+    ? [
+        '| Row | Verification status | Model validity | Basis |',
+        '| --- | --- | --- | --- |',
+        ...modelValidity.map((r) => `| ${r.id} | ${r.status} | ${r.value} | ${r.basis} |`),
+      ]
+    : ['No row records a model validity yet.']),
   '',
   '## Sources',
   '',
   ...[...new Set(stats.flatMap((s) => s.editions))].map((e) => `- ${e}`),
   '',
 ];
-writeFileSync(join(root, 'docs', 'reports', 'accuracy-report.md'), md.join('\n'));
-console.log(`${results.length} checks, ${stats.length} outputs, ${problems.length} problems`);
+const jsonText = `${JSON.stringify(report, null, 1)}\n`;
+const mdText = md.join('\n');
+
+/**
+ * Freshness. Three values change on every run or commit without the numbers changing: the generation time, the git
+ * revision (and its -dirty suffix) and the Node version. They are replaced by a fixed token on both sides before the
+ * comparison; every number, model row, source and problem line is compared exactly.
+ */
+const VOLATILE = '<volatile>';
+function normaliseJson(text: string): string {
+  const o = JSON.parse(text) as Record<string, unknown>;
+  o.generated = VOLATILE;
+  o.revision = VOLATILE;
+  o.node = VOLATILE;
+  return JSON.stringify(o);
+}
+function normaliseMd(text: string): string {
+  return text.replace(
+    /^Version (.*?), revision .*?, Node \S+\. (\d+ recorded checks\.)$/mu,
+    `Version $1, revision ${VOLATILE}, ${VOLATILE}, Node ${VOLATILE}. $2`,
+  );
+}
+if (checkOnly) {
+  const stale: string[] = [];
+  const trackedJson = join(reportsDir, 'accuracy-report.json');
+  const trackedMd = join(reportsDir, 'accuracy-report.md');
+  if (!existsSync(trackedJson) || normaliseJson(readFileSync(trackedJson, 'utf8')) !== normaliseJson(jsonText))
+    stale.push('docs/reports/accuracy-report.json');
+  if (!existsSync(trackedMd) || normaliseMd(readFileSync(trackedMd, 'utf8')) !== normaliseMd(mdText))
+    stale.push('docs/reports/accuracy-report.md');
+  if (stale.length) {
+    console.error(`accuracy report is out of date (${stale.join(', ')}): the tracked files differ from a fresh regeneration.`);
+    console.error('Regenerate with `pnpm test && pnpm report`, then commit docs/reports/.');
+    process.exit(1);
+  }
+  console.log('accuracy report: tracked files match a fresh regeneration');
+  process.exit(0);
+}
+mkdirSync(reportsDir, { recursive: true });
+writeFileSync(join(reportsDir, 'accuracy-report.json'), jsonText);
+writeFileSync(join(reportsDir, 'accuracy-report.md'), mdText);
+console.log(`${totalCases} checks, ${stats.length} outputs, ${problems.length} problems`);
 if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);

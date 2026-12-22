@@ -1,0 +1,4329 @@
+{
+ "weak": {
+  "hann": {
+   "ts/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.559125846094471e-7,
+     "errFloorMeanDbc": -181.43004538436543,
+     "errFloorMaxDbc": -153.01674134393562,
+     "implMedianFloorDbc": -177.308742862648,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 132.8567833306333,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": -0.000007999240046741478,
+     "errFloorMeanDbc": -181.35532120779655,
+     "errFloorMaxDbc": -154.56854670417408,
+     "implMedianFloorDbc": -177.3629079892852,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 103.32273191074461,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": -0.00004094420062949923,
+     "errFloorMeanDbc": -181.6595053205898,
+     "errFloorMaxDbc": -149.25417649622207,
+     "implMedianFloorDbc": -177.73571368509252,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 97.70908957654518,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": 3.1908780900087337e-7,
+     "errFloorMeanDbc": -181.45083361306206,
+     "errFloorMaxDbc": -150.86011218519047,
+     "implMedianFloorDbc": -177.5005823910043,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 133.08689019549516,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -0.000041069487393630984,
+     "errFloorMeanDbc": -181.57939788692272,
+     "errFloorMaxDbc": -155.99884874416546,
+     "implMedianFloorDbc": -177.56230593990114,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 102.36627481724928,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": -0.00039976886227538163,
+     "errFloorMeanDbc": -181.184983198427,
+     "errFloorMaxDbc": -149.40643767838307,
+     "implMedianFloorDbc": -177.5561116652439,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 77.61372423799759,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -0.000001676112549385976,
+     "errFloorMeanDbc": -181.55727210107312,
+     "errFloorMaxDbc": -155.6036952398211,
+     "implMedianFloorDbc": -177.53227893287493,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 133.1224585297287,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": -0.000001400100081455723,
+     "errFloorMeanDbc": -181.5189225439035,
+     "errFloorMaxDbc": -149.88515125182832,
+     "implMedianFloorDbc": -177.47293495229155,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 102.40288208043239,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": -0.003258947329655517,
+     "errFloorMeanDbc": -181.4427744358264,
+     "errFloorMaxDbc": -152.92724256390403,
+     "implMedianFloorDbc": -177.640420310252,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 58.6981186236718,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 7.482619065945603e-8,
+     "errFloorMeanDbc": -181.3773032411434,
+     "errFloorMaxDbc": -153.9491278766616,
+     "implMedianFloorDbc": -177.38668608412758,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 132.9772553509411,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": -0.000018865089656138274,
+     "errFloorMeanDbc": -181.33895271643328,
+     "errFloorMaxDbc": -154.44302264108276,
+     "implMedianFloorDbc": -177.27013279505837,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 102.21320488557618,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": -0.0032370416228599532,
+     "errFloorMeanDbc": -181.22146109087646,
+     "errFloorMaxDbc": -149.79493485608367,
+     "implMedianFloorDbc": -177.51025369390774,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 47.77980808808647,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 3.436211783091388e-7,
+     "errFloorMeanDbc": -181.34560286580606,
+     "errFloorMaxDbc": -149.42657081807667,
+     "implMedianFloorDbc": -177.56266104355004,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 133.1532688088815,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": -0.000058515695833300936,
+     "errFloorMeanDbc": -181.52508504815893,
+     "errFloorMaxDbc": -155.48823333964157,
+     "implMedianFloorDbc": -177.45562846186294,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 102.40003449553069,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": 0.014327464583766701,
+     "errFloorMeanDbc": -181.4549618539074,
+     "errFloorMaxDbc": -154.51980432909212,
+     "implMedianFloorDbc": -177.73482424541416,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 46.67812304079163,
+     "detectable": false
+    }
+   ],
+   "ts/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": 1.928654933106574e-15,
+     "errFloorMeanDbc": -352.5804543966976,
+     "errFloorMaxDbc": -320.3538805745149,
+     "implMedianFloorDbc": -184.72249148179873,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 140.2705329056966,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": 3.606584724909144e-13,
+     "errFloorMeanDbc": -352.16125994805026,
+     "errFloorMaxDbc": -320.59322273979876,
+     "implMedianFloorDbc": -185.1046000442041,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 111.06443196490389,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": -1.8177572744529843e-13,
+     "errFloorMeanDbc": -352.1472717875343,
+     "errFloorMaxDbc": -317.82397562809535,
+     "implMedianFloorDbc": -185.29759951135253,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 105.27101634700566,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -1.9286549331065747e-15,
+     "errFloorMeanDbc": -352.32983582657226,
+     "errFloorMaxDbc": -318.17873644715985,
+     "implMedianFloorDbc": -184.8628477307075,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 140.44915521611057,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -1.7357894397959203e-14,
+     "errFloorMeanDbc": -352.1984068864746,
+     "errFloorMaxDbc": -315.1219550920536,
+     "implMedianFloorDbc": -185.0481258116921,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 109.85213575852765,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": -4.339473599489794e-15,
+     "errFloorMeanDbc": -352.2583773260333,
+     "errFloorMaxDbc": -315.7865904784127,
+     "implMedianFloorDbc": -185.24983317095507,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 85.30784551257103,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.40633670284063,
+     "errFloorMaxDbc": -316.6324046571196,
+     "implMedianFloorDbc": -184.9451282253483,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 140.53530949831458,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": 3.182280639625836e-14,
+     "errFloorMeanDbc": -352.52952049987476,
+     "errFloorMaxDbc": -315.6450308373964,
+     "implMedianFloorDbc": -185.1205182766646,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 110.05046680490558,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": 2.2322252195718124e-11,
+     "errFloorMeanDbc": -352.4223877057616,
+     "errFloorMaxDbc": -314.8692512139867,
+     "implMedianFloorDbc": -185.14941683806256,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 66.21037409883431,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 9.64327466553287e-16,
+     "errFloorMeanDbc": -352.15505401713875,
+     "errFloorMaxDbc": -317.6608219031774,
+     "implMedianFloorDbc": -185.03358996251308,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 140.6241591545004,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": 1.1668362345294616e-13,
+     "errFloorMeanDbc": -352.3718031534662,
+     "errFloorMaxDbc": -316.8739432219719,
+     "implMedianFloorDbc": -184.9544739296348,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 109.8975648852423,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 1.3336648862411482e-11,
+     "errFloorMeanDbc": -352.4794390750725,
+     "errFloorMaxDbc": -315.6432097154952,
+     "implMedianFloorDbc": -185.14378836720516,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 55.41657980302011,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 3.857309866213147e-15,
+     "errFloorMeanDbc": -352.60408141121985,
+     "errFloorMaxDbc": -320.3799565135845,
+     "implMedianFloorDbc": -184.9068440059869,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 140.49745142769717,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": 1.4464911998299284e-14,
+     "errFloorMeanDbc": -352.4565237489142,
+     "errFloorMaxDbc": -317.50687909898056,
+     "implMedianFloorDbc": -185.0837701745558,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 110.02823472391935,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": -5.0315714222642326e-11,
+     "errFloorMeanDbc": -352.79772817480597,
+     "errFloorMaxDbc": -322.54585221593425,
+     "implMedianFloorDbc": -185.25252536829822,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 54.18149669904162,
+     "detectable": false
+    }
+   ],
+   "wasm/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.559125846094471e-7,
+     "errFloorMeanDbc": -179.8439794771622,
+     "errFloorMaxDbc": -149.46002609964123,
+     "implMedianFloorDbc": -176.66399806508662,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 132.2120385330719,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": -0.000026382590665996426,
+     "errFloorMeanDbc": -179.5547542673932,
+     "errFloorMaxDbc": -148.0974736921421,
+     "implMedianFloorDbc": -176.90239106759807,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 102.86219660570688,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": 0.00001704454243533074,
+     "errFloorMeanDbc": -179.99785425337228,
+     "errFloorMaxDbc": -149.03262852617758,
+     "implMedianFloorDbc": -177.06658007817825,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 97.04001395837396,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -3.654269165010692e-7,
+     "errFloorMeanDbc": -179.6343481175589,
+     "errFloorMaxDbc": -150.03603615849033,
+     "implMedianFloorDbc": -176.66338380718062,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 132.24969092715673,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -0.00004176934701637027,
+     "errFloorMeanDbc": -179.78016060911526,
+     "errFloorMaxDbc": -149.10836466297215,
+     "implMedianFloorDbc": -176.84461137486434,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 101.64857955235287,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": -0.0009228436785259499,
+     "errFloorMeanDbc": -179.50928524791576,
+     "errFloorMaxDbc": -149.11542453026152,
+     "implMedianFloorDbc": -176.8502245007946,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 76.90731399873206,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -0.0000023600962759800055,
+     "errFloorMeanDbc": -179.77628651224651,
+     "errFloorMaxDbc": -147.08828960690826,
+     "implMedianFloorDbc": -176.8576541527095,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 132.44783306557952,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": -5.048196427037275e-7,
+     "errFloorMeanDbc": -179.65523429219328,
+     "errFloorMaxDbc": -148.1297833601076,
+     "implMedianFloorDbc": -176.81095878999713,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 101.7409068134184,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": -0.007155828590436844,
+     "errFloorMeanDbc": -179.6642362614526,
+     "errFloorMaxDbc": -145.88410241691759,
+     "implMedianFloorDbc": -176.9335867897088,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 57.9873882218678,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 2.251700578389334e-8,
+     "errFloorMeanDbc": -179.59176421457116,
+     "errFloorMaxDbc": -149.8053549735275,
+     "implMedianFloorDbc": -176.74903710878542,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 132.33960632328976,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": -0.000018976333839193617,
+     "errFloorMeanDbc": -179.5460621932688,
+     "errFloorMaxDbc": -149.0294130608645,
+     "implMedianFloorDbc": -176.48948621125624,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 101.43255819052985,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 0.0017065915151343906,
+     "errFloorMeanDbc": -179.53201771967255,
+     "errFloorMaxDbc": -149.05825000993997,
+     "implMedianFloorDbc": -176.9423467670316,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 47.21684479434833,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 3.436211783091388e-7,
+     "errFloorMeanDbc": -179.58609397747082,
+     "errFloorMaxDbc": -147.20076896158864,
+     "implMedianFloorDbc": -176.88273361920528,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 132.47334138453678,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": -0.000058515695833300936,
+     "errFloorMeanDbc": -179.51492249003786,
+     "errFloorMaxDbc": -147.68124019307277,
+     "implMedianFloorDbc": -176.84420572747032,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 101.78861176113804,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": 0.013400251926504854,
+     "errFloorMeanDbc": -179.5654213259778,
+     "errFloorMaxDbc": -148.68818680523293,
+     "implMedianFloorDbc": -177.10019690909922,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 46.04256849181948,
+     "detectable": false
+    }
+   ],
+   "wasm/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.58295682745927,
+     "errFloorMaxDbc": -320.3538805745149,
+     "implMedianFloorDbc": -184.72249148067323,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 140.2705329045711,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": 3.7415905702265925e-13,
+     "errFloorMeanDbc": -352.22256504044054,
+     "errFloorMaxDbc": -320.59322273979876,
+     "implMedianFloorDbc": -185.1046000448251,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 111.06443196552493,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": -1.6200701438095525e-13,
+     "errFloorMeanDbc": -352.12910562055106,
+     "errFloorMaxDbc": -317.04984581271975,
+     "implMedianFloorDbc": -185.29759951335112,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 105.27101634900423,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -1.9286549331065747e-15,
+     "errFloorMeanDbc": -352.33502873821635,
+     "errFloorMaxDbc": -318.17873644715985,
+     "implMedianFloorDbc": -184.8628477312079,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 140.44915521661096,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -1.4947075731575977e-14,
+     "errFloorMeanDbc": -352.2339079988243,
+     "errFloorMaxDbc": -315.1219550920536,
+     "implMedianFloorDbc": -185.048125811453,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 109.85213575828851,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": 2.025087679761898e-14,
+     "errFloorMeanDbc": -352.28579089655307,
+     "errFloorMaxDbc": -315.7865904784127,
+     "implMedianFloorDbc": -185.24983317484018,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 85.30784551645618,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.4650315139812,
+     "errFloorMaxDbc": -316.6324046571196,
+     "implMedianFloorDbc": -184.94512821807675,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 140.53530949104302,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": 4.6287718394557533e-14,
+     "errFloorMeanDbc": -352.5560180683801,
+     "errFloorMaxDbc": -315.6450308373964,
+     "implMedianFloorDbc": -185.1205182824193,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 110.05046681066025,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": 2.289699136578089e-11,
+     "errFloorMeanDbc": -352.4453472723872,
+     "errFloorMaxDbc": -314.8692512139867,
+     "implMedianFloorDbc": -185.14941684157714,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 66.21037410234945,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 9.64327466553287e-16,
+     "errFloorMeanDbc": -352.1280370904947,
+     "errFloorMaxDbc": -317.8300635453202,
+     "implMedianFloorDbc": -185.03358995997593,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 140.62415915196328,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": 1.3114853545124507e-13,
+     "errFloorMeanDbc": -352.3897419795445,
+     "errFloorMaxDbc": -316.8739432219719,
+     "implMedianFloorDbc": -184.954473930426,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 109.89756488603356,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 1.662693417827995e-11,
+     "errFloorMeanDbc": -352.45486349929735,
+     "errFloorMaxDbc": -315.6432097154952,
+     "implMedianFloorDbc": -185.14378836770842,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 55.416579803526645,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 2.8929823996598604e-15,
+     "errFloorMeanDbc": -352.6085722522147,
+     "errFloorMaxDbc": -320.3799565135845,
+     "implMedianFloorDbc": -184.90684400747142,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 140.4974514291817,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": 2.7001169063491955e-14,
+     "errFloorMeanDbc": -352.4012243711476,
+     "errFloorMaxDbc": -317.50687909898056,
+     "implMedianFloorDbc": -185.08377017638657,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 110.02823472575018,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": -5.5082867053606357e-11,
+     "errFloorMeanDbc": -352.8119342114076,
+     "errFloorMaxDbc": -320.3473113897755,
+     "implMedianFloorDbc": -185.25252536733296,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 54.18149669807164,
+     "detectable": false
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.559125846094471e-7,
+     "errFloorMeanDbc": -179.8439794771622,
+     "errFloorMaxDbc": -149.46002609964123,
+     "implMedianFloorDbc": -176.66399806508662,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 132.2120385330719,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": -0.000026382590665996426,
+     "errFloorMeanDbc": -179.5547542673932,
+     "errFloorMaxDbc": -148.0974736921421,
+     "implMedianFloorDbc": -176.90239106759807,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 102.86219660570688,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": 0.00001704454243533074,
+     "errFloorMeanDbc": -179.99785425337228,
+     "errFloorMaxDbc": -149.03262852617758,
+     "implMedianFloorDbc": -177.06658007817825,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 97.04001395837396,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -3.654269165010692e-7,
+     "errFloorMeanDbc": -179.6343481175589,
+     "errFloorMaxDbc": -150.03603615849033,
+     "implMedianFloorDbc": -176.66338380718062,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 132.24969092715673,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -0.00004176934701637027,
+     "errFloorMeanDbc": -179.78016060911526,
+     "errFloorMaxDbc": -149.10836466297215,
+     "implMedianFloorDbc": -176.84461137486434,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 101.64857955235287,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": -0.0009228436785259499,
+     "errFloorMeanDbc": -179.50928524791576,
+     "errFloorMaxDbc": -149.11542453026152,
+     "implMedianFloorDbc": -176.8502245007946,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 76.90731399873206,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -0.0000023600962759800055,
+     "errFloorMeanDbc": -179.77628651224651,
+     "errFloorMaxDbc": -147.08828960690826,
+     "implMedianFloorDbc": -176.8576541527095,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 132.44783306557952,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": -5.048196427037275e-7,
+     "errFloorMeanDbc": -179.65523429219328,
+     "errFloorMaxDbc": -148.1297833601076,
+     "implMedianFloorDbc": -176.81095878999713,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 101.7409068134184,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": -0.007155828590436844,
+     "errFloorMeanDbc": -179.6642362614526,
+     "errFloorMaxDbc": -145.88410241691759,
+     "implMedianFloorDbc": -176.9335867897088,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 57.9873882218678,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 2.251700578389334e-8,
+     "errFloorMeanDbc": -179.59176421457116,
+     "errFloorMaxDbc": -149.8053549735275,
+     "implMedianFloorDbc": -176.74903710878542,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 132.33960632328976,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": -0.000018976333839193617,
+     "errFloorMeanDbc": -179.5460621932688,
+     "errFloorMaxDbc": -149.0294130608645,
+     "implMedianFloorDbc": -176.48948621125624,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 101.43255819052985,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 0.0017065915151343906,
+     "errFloorMeanDbc": -179.53201771967255,
+     "errFloorMaxDbc": -149.05825000993997,
+     "implMedianFloorDbc": -176.9423467670316,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 47.21684479434833,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 3.436211783091388e-7,
+     "errFloorMeanDbc": -179.58609397747082,
+     "errFloorMaxDbc": -147.20076896158864,
+     "implMedianFloorDbc": -176.88273361920528,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 132.47334138453678,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": -0.000058515695833300936,
+     "errFloorMeanDbc": -179.51492249003786,
+     "errFloorMaxDbc": -147.68124019307277,
+     "implMedianFloorDbc": -176.84420572747032,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 101.78861176113804,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": 0.013400251926504854,
+     "errFloorMeanDbc": -179.5654213259778,
+     "errFloorMaxDbc": -148.68818680523293,
+     "implMedianFloorDbc": -177.10019690909922,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 46.04256849181948,
+     "detectable": false
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.58295682745927,
+     "errFloorMaxDbc": -320.3538805745149,
+     "implMedianFloorDbc": -184.72249148067323,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 140.2705329045711,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": 3.7415905702265925e-13,
+     "errFloorMeanDbc": -352.22256504044054,
+     "errFloorMaxDbc": -320.59322273979876,
+     "implMedianFloorDbc": -185.1046000448251,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 111.06443196552493,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": -1.6200701438095525e-13,
+     "errFloorMeanDbc": -352.12910562055106,
+     "errFloorMaxDbc": -317.04984581271975,
+     "implMedianFloorDbc": -185.29759951335112,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 105.27101634900423,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -1.9286549331065747e-15,
+     "errFloorMeanDbc": -352.33502873821635,
+     "errFloorMaxDbc": -318.17873644715985,
+     "implMedianFloorDbc": -184.8628477312079,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 140.44915521661096,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -1.4947075731575977e-14,
+     "errFloorMeanDbc": -352.2339079988243,
+     "errFloorMaxDbc": -315.1219550920536,
+     "implMedianFloorDbc": -185.048125811453,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 109.85213575828851,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": 2.025087679761898e-14,
+     "errFloorMeanDbc": -352.28579089655307,
+     "errFloorMaxDbc": -315.7865904784127,
+     "implMedianFloorDbc": -185.24983317484018,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 85.30784551645618,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.4650315139812,
+     "errFloorMaxDbc": -316.6324046571196,
+     "implMedianFloorDbc": -184.94512821807675,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 140.53530949104302,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": 4.6287718394557533e-14,
+     "errFloorMeanDbc": -352.5560180683801,
+     "errFloorMaxDbc": -315.6450308373964,
+     "implMedianFloorDbc": -185.1205182824193,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 110.05046681066025,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": 2.289699136578089e-11,
+     "errFloorMeanDbc": -352.4453472723872,
+     "errFloorMaxDbc": -314.8692512139867,
+     "implMedianFloorDbc": -185.14941684157714,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 66.21037410234945,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 9.64327466553287e-16,
+     "errFloorMeanDbc": -352.1280370904947,
+     "errFloorMaxDbc": -317.8300635453202,
+     "implMedianFloorDbc": -185.03358995997593,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 140.62415915196328,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": 1.3114853545124507e-13,
+     "errFloorMeanDbc": -352.3897419795445,
+     "errFloorMaxDbc": -316.8739432219719,
+     "implMedianFloorDbc": -184.954473930426,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 109.89756488603356,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 1.662693417827995e-11,
+     "errFloorMeanDbc": -352.45486349929735,
+     "errFloorMaxDbc": -315.6432097154952,
+     "implMedianFloorDbc": -185.14378836770842,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 55.416579803526645,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 2.8929823996598604e-15,
+     "errFloorMeanDbc": -352.6085722522147,
+     "errFloorMaxDbc": -320.3799565135845,
+     "implMedianFloorDbc": -184.90684400747142,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 140.4974514291817,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": 2.7001169063491955e-14,
+     "errFloorMeanDbc": -352.4012243711476,
+     "errFloorMaxDbc": -317.50687909898056,
+     "implMedianFloorDbc": -185.08377017638657,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 110.02823472575018,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": -5.5082867053606357e-11,
+     "errFloorMeanDbc": -352.8119342114076,
+     "errFloorMaxDbc": -320.3473113897755,
+     "implMedianFloorDbc": -185.25252536733296,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 54.18149669807164,
+     "detectable": false
+    }
+   ],
+   "native/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": -9.559125846094471e-7,
+     "errFloorMeanDbc": -179.8439794771622,
+     "errFloorMaxDbc": -149.46002609964123,
+     "implMedianFloorDbc": -176.66399806508662,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 132.2120385330719,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": -0.000026382590665996426,
+     "errFloorMeanDbc": -179.5547542673932,
+     "errFloorMaxDbc": -148.0974736921421,
+     "implMedianFloorDbc": -176.90239106759807,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 102.86219660570688,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": 0.00001704454243533074,
+     "errFloorMeanDbc": -179.99785425337228,
+     "errFloorMaxDbc": -149.03262852617758,
+     "implMedianFloorDbc": -177.06658007817825,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 97.04001395837396,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -3.654269165010692e-7,
+     "errFloorMeanDbc": -179.6343481175589,
+     "errFloorMaxDbc": -150.03603615849033,
+     "implMedianFloorDbc": -176.66338380718062,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 132.24969092715673,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -0.00004176934701637027,
+     "errFloorMeanDbc": -179.78016060911526,
+     "errFloorMaxDbc": -149.10836466297215,
+     "implMedianFloorDbc": -176.84461137486434,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 101.64857955235287,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": -0.0009228436785259499,
+     "errFloorMeanDbc": -179.50928524791576,
+     "errFloorMaxDbc": -149.11542453026152,
+     "implMedianFloorDbc": -176.8502245007946,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 76.90731399873206,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -0.0000023600962759800055,
+     "errFloorMeanDbc": -179.77628651224651,
+     "errFloorMaxDbc": -147.08828960690826,
+     "implMedianFloorDbc": -176.8576541527095,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 132.44783306557952,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": -5.048196427037275e-7,
+     "errFloorMeanDbc": -179.65523429219328,
+     "errFloorMaxDbc": -148.1297833601076,
+     "implMedianFloorDbc": -176.81095878999713,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 101.7409068134184,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": -0.007155828590436844,
+     "errFloorMeanDbc": -179.6642362614526,
+     "errFloorMaxDbc": -145.88410241691759,
+     "implMedianFloorDbc": -176.9335867897088,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 57.9873882218678,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 2.251700578389334e-8,
+     "errFloorMeanDbc": -179.59176421457116,
+     "errFloorMaxDbc": -149.8053549735275,
+     "implMedianFloorDbc": -176.74903710878542,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 132.33960632328976,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": -0.000018976333839193617,
+     "errFloorMeanDbc": -179.5460621932688,
+     "errFloorMaxDbc": -149.0294130608645,
+     "implMedianFloorDbc": -176.48948621125624,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 101.43255819052985,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": 0.0017065915151343906,
+     "errFloorMeanDbc": -179.53201771967255,
+     "errFloorMaxDbc": -149.05825000993997,
+     "implMedianFloorDbc": -176.9423467670316,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 47.21684479434833,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 3.436211783091388e-7,
+     "errFloorMeanDbc": -179.58609397747082,
+     "errFloorMaxDbc": -147.20076896158864,
+     "implMedianFloorDbc": -176.88273361920528,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 132.47334138453678,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": -0.000058515695833300936,
+     "errFloorMeanDbc": -179.51492249003786,
+     "errFloorMaxDbc": -147.68124019307277,
+     "implMedianFloorDbc": -176.84420572747032,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 101.78861176113804,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": 0.013400251926504854,
+     "errFloorMeanDbc": -179.5654213259778,
+     "errFloorMaxDbc": -148.68818680523293,
+     "implMedianFloorDbc": -177.10019690909922,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 46.04256849181948,
+     "detectable": false
+    }
+   ],
+   "native/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.04256989230581674,
+     "levelErrDb": 1.928654933106574e-15,
+     "errFloorMeanDbc": -352.5099333540596,
+     "errFloorMaxDbc": -320.3320612868803,
+     "implMedianFloorDbc": -184.72249148381437,
+     "refMedianFloorDbc": -184.72249146223263,
+     "weakAboveImplFloorDb": 140.27053290771224,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 3.1637983441281015,
+     "levelErrDb": 2.0925906024205825e-13,
+     "errFloorMeanDbc": -352.3111306285239,
+     "errFloorMaxDbc": -319.97123118213693,
+     "implMedianFloorDbc": -185.10460004893676,
+     "refMedianFloorDbc": -185.10460006205034,
+     "weakAboveImplFloorDb": 111.06443196963643,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 51.18407569377802,
+     "levelErrDb": -2.0058011304308835e-13,
+     "errFloorMeanDbc": -352.1833379065778,
+     "errFloorMaxDbc": -316.5436148727347,
+     "implMedianFloorDbc": -185.29759948830394,
+     "refMedianFloorDbc": -185.2975995932441,
+     "weakAboveImplFloorDb": 105.271016323957,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.004303830800632959,
+     "levelErrDb": -1.9286549331065747e-15,
+     "errFloorMeanDbc": -352.4421733292374,
+     "errFloorMaxDbc": -318.02216242729844,
+     "implMedianFloorDbc": -184.86284773887996,
+     "refMedianFloorDbc": -184.86284778510515,
+     "weakAboveImplFloorDb": 140.449155224283,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.14056043835576845,
+     "levelErrDb": -1.976871306434243e-14,
+     "errFloorMeanDbc": -352.3309598906939,
+     "errFloorMaxDbc": -315.8066745777411,
+     "implMedianFloorDbc": -185.04812581312353,
+     "refMedianFloorDbc": -185.04812582209843,
+     "weakAboveImplFloorDb": 109.85213575995904,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 31.268671199740723,
+     "levelErrDb": 1.1311561182668584e-12,
+     "errFloorMeanDbc": -352.33493512889925,
+     "errFloorMaxDbc": -314.78081127845167,
+     "implMedianFloorDbc": -185.24983316964347,
+     "refMedianFloorDbc": -185.249833181101,
+     "weakAboveImplFloorDb": 85.30784551126054,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0004300432374104224,
+     "levelErrDb": -9.643274665532873e-16,
+     "errFloorMeanDbc": -352.60976610568065,
+     "errFloorMaxDbc": -316.12857393433706,
+     "implMedianFloorDbc": -184.9451282104484,
+     "refMedianFloorDbc": -184.94512817436583,
+     "weakAboveImplFloorDb": 140.53530948341466,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.014621856950381403,
+     "levelErrDb": 3.47157887959182e-14,
+     "errFloorMeanDbc": -352.40660987730325,
+     "errFloorMaxDbc": -314.56802248153156,
+     "implMedianFloorDbc": -185.1205182993375,
+     "refMedianFloorDbc": -185.1205182919199,
+     "weakAboveImplFloorDb": 110.05046682757846,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 12.27161611887418,
+     "levelErrDb": 1.716695755954769e-11,
+     "errFloorMeanDbc": -352.42050682941857,
+     "errFloorMaxDbc": -314.85791884254274,
+     "implMedianFloorDbc": -185.14941684116363,
+     "refMedianFloorDbc": -185.14941685431103,
+     "weakAboveImplFloorDb": 66.21037410193023,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.0000421242163657132,
+     "levelErrDb": 9.64327466553287e-16,
+     "errFloorMeanDbc": -352.33318287006165,
+     "errFloorMaxDbc": -317.7764778170625,
+     "implMedianFloorDbc": -185.0335899654722,
+     "refMedianFloorDbc": -185.03358995980764,
+     "weakAboveImplFloorDb": 140.62415915745953,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0014794295838628417,
+     "levelErrDb": 1.3597017278401134e-13,
+     "errFloorMeanDbc": -352.1798964616305,
+     "errFloorMaxDbc": -314.04884109476876,
+     "implMedianFloorDbc": -184.95447393125943,
+     "refMedianFloorDbc": -184.95447394980675,
+     "weakAboveImplFloorDb": 109.89756488686702,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 1.4834502939263374,
+     "levelErrDb": -5.537168312984273e-11,
+     "errFloorMeanDbc": -352.4219168252654,
+     "errFloorMaxDbc": -316.42777791973657,
+     "implMedianFloorDbc": -185.1437883669578,
+     "refMedianFloorDbc": -185.14378837492512,
+     "weakAboveImplFloorDb": 55.416579802704035,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000003894493406863836,
+     "levelErrDb": 5.785964799319719e-15,
+     "errFloorMeanDbc": -352.57011006997635,
+     "errFloorMaxDbc": -317.60438283945894,
+     "implMedianFloorDbc": -184.90684399033216,
+     "refMedianFloorDbc": -184.90684401820613,
+     "weakAboveImplFloorDb": 140.49745141204244,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.00010583582774847787,
+     "levelErrDb": 3.857309866213147e-15,
+     "errFloorMeanDbc": -352.3856700348552,
+     "errFloorMaxDbc": -318.7665829922779,
+     "implMedianFloorDbc": -185.08377017666376,
+     "refMedianFloorDbc": -185.08377016479827,
+     "weakAboveImplFloorDb": 110.02823472602734,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": -0.08990435427453622,
+     "levelErrDb": -3.051614267918598e-11,
+     "errFloorMeanDbc": -352.7298586640958,
+     "errFloorMaxDbc": -320.3473113897755,
+     "implMedianFloorDbc": -185.25252537162055,
+     "refMedianFloorDbc": -185.25252536461463,
+     "weakAboveImplFloorDb": 54.181496702383726,
+     "detectable": false
+    }
+   ]
+  },
+  "bh4": {
+   "ts/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": 0.0000038109072338556054,
+     "errFloorMeanDbc": -180.75801732599353,
+     "errFloorMaxDbc": -154.50517918000213,
+     "implMedianFloorDbc": -146.22892105873052,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.53651691621508,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -0.00008184431451732051,
+     "errFloorMeanDbc": -180.7584560401695,
+     "errFloorMaxDbc": -152.38182875514556,
+     "implMedianFloorDbc": -146.2513603179815,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.40787773858067,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": 0.000010319582620134528,
+     "errFloorMeanDbc": -180.7814778235634,
+     "errFloorMaxDbc": -157.40975913207043,
+     "implMedianFloorDbc": -146.36618674190308,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.33396106506488,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": 0.000006421369024523841,
+     "errFloorMeanDbc": -180.8536576520999,
+     "errFloorMaxDbc": -146.72048419984162,
+     "implMedianFloorDbc": -146.2359478881496,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.93076707570555,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -0.0006192991791383546,
+     "errFloorMeanDbc": -180.5684100026724,
+     "errFloorMaxDbc": -151.00518546632463,
+     "implMedianFloorDbc": -146.23505378960064,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.37738869716779,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": -0.00010353640109930719,
+     "errFloorMeanDbc": -180.65651901025134,
+     "errFloorMaxDbc": -149.62895120187946,
+     "implMedianFloorDbc": -146.36544053351452,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.236073761544674,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 0.000005577362123221289,
+     "errFloorMeanDbc": -180.791712320643,
+     "errFloorMaxDbc": -152.27653876082957,
+     "implMedianFloorDbc": -146.2018933913364,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.94343037303544,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": -0.0009005638173560397,
+     "errFloorMeanDbc": -180.7494600000735,
+     "errFloorMaxDbc": -145.83794940791972,
+     "implMedianFloorDbc": -146.23889561629053,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.379909823705674,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 0.000520495110310322,
+     "errFloorMeanDbc": -180.71271716620197,
+     "errFloorMaxDbc": -152.75441505520948,
+     "implMedianFloorDbc": -146.31417296193268,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.033361613704074,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": 0.000013467406998998748,
+     "errFloorMeanDbc": -180.77240511377192,
+     "errFloorMaxDbc": -151.2554387026969,
+     "implMedianFloorDbc": -146.23519495634844,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.98148320953707,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": 0.0014625238825132134,
+     "errFloorMeanDbc": -180.56720134875036,
+     "errFloorMaxDbc": -146.73060780784405,
+     "implMedianFloorDbc": -146.24820230500254,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.72686526462216,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 0.00230171990286129,
+     "errFloorMeanDbc": -181.08868964702538,
+     "errFloorMaxDbc": -155.08174007973616,
+     "implMedianFloorDbc": -146.3306069008591,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.784146345783597,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -0.000007142362840956296,
+     "errFloorMeanDbc": -180.672097852263,
+     "errFloorMaxDbc": -149.86448328603865,
+     "implMedianFloorDbc": -146.23065192383038,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 80.97738582072301,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": -0.0012488956342072814,
+     "errFloorMeanDbc": -180.6828169374717,
+     "errFloorMaxDbc": -154.15079172377176,
+     "implMedianFloorDbc": -146.22279345784304,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.73907659061298,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": 0.0563776124209793,
+     "errFloorMeanDbc": -180.60134349105013,
+     "errFloorMaxDbc": -146.72877453428796,
+     "implMedianFloorDbc": -146.30488005819248,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.235329140806414,
+     "detectable": false
+    }
+   ],
+   "ts/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": -3.230497012953524e-14,
+     "errFloorMeanDbc": -349.846589453714,
+     "errFloorMaxDbc": -318.44263873275537,
+     "implMedianFloorDbc": -146.2359007631357,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.543492809713,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -4.49376599413855e-13,
+     "errFloorMeanDbc": -350.03977047905664,
+     "errFloorMaxDbc": -317.28042112618334,
+     "implMedianFloorDbc": -146.25867212369644,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.41527138860965,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -2.2661695464002304e-14,
+     "errFloorMeanDbc": -349.9178581197847,
+     "errFloorMaxDbc": -312.434406473963,
+     "implMedianFloorDbc": -146.36617752953813,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.33394153311733,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": -1.253625706519275e-14,
+     "errFloorMeanDbc": -350.1505791840191,
+     "errFloorMaxDbc": -317.1066477199651,
+     "implMedianFloorDbc": -146.25295346016796,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.94776622635487,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -2.8838212887285624e-12,
+     "errFloorMeanDbc": -349.7772670836889,
+     "errFloorMaxDbc": -318.05716956044273,
+     "implMedianFloorDbc": -146.23834858992944,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.38130279667284,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": 2.54871749409959e-12,
+     "errFloorMeanDbc": -349.97338820094006,
+     "errFloorMaxDbc": -313.985500129858,
+     "implMedianFloorDbc": -146.3704502206049,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.24118698503872,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 1.0607602132086145e-14,
+     "errFloorMeanDbc": -349.65285751825695,
+     "errFloorMaxDbc": -316.67942271892457,
+     "implMedianFloorDbc": -146.23578103497914,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.97731243931608,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": 1.2054093331914416e-12,
+     "errFloorMeanDbc": -349.8821419788368,
+     "errFloorMaxDbc": -313.88422735799685,
+     "implMedianFloorDbc": -146.2456218954239,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.387536666657624,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 2.243218552690463e-11,
+     "errFloorMeanDbc": -350.13838849460376,
+     "errFloorMaxDbc": -316.07870307220844,
+     "implMedianFloorDbc": -146.35951944333127,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.07818760001473,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": -3.6644443729025065e-14,
+     "errFloorMeanDbc": -349.80538350870523,
+     "errFloorMaxDbc": -316.528636975574,
+     "implMedianFloorDbc": -146.24302945835575,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.98930424413734,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": -2.3867104797200415e-12,
+     "errFloorMeanDbc": -349.93660811875986,
+     "errFloorMaxDbc": -318.2240196575,
+     "implMedianFloorDbc": -146.25299760256559,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.730198038300315,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 5.4779586064680545e-11,
+     "errFloorMeanDbc": -350.1136641710172,
+     "errFloorMaxDbc": -315.0172149562728,
+     "implMedianFloorDbc": -146.359165112339,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.81040283741538,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -3.471578879591847e-14,
+     "errFloorMeanDbc": -349.8881972512257,
+     "errFloorMaxDbc": -315.1881659043127,
+     "implMedianFloorDbc": -146.2549982075667,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 81.00173924682215,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": -5.163973583393159e-13,
+     "errFloorMeanDbc": -349.76685489716664,
+     "errFloorMaxDbc": -316.5620099842593,
+     "implMedianFloorDbc": -146.2522317161518,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.76976374455546,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": -1.3809169321065024e-11,
+     "errFloorMeanDbc": -349.9982087501103,
+     "errFloorMaxDbc": -314.0130564371548,
+     "implMedianFloorDbc": -146.35939802359078,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.233469493769917,
+     "detectable": false
+    }
+   ],
+   "wasm/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": 0.000003823319990164226,
+     "errFloorMeanDbc": -179.080920221297,
+     "errFloorMaxDbc": -149.63593053466593,
+     "implMedianFloorDbc": -146.2257185080918,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.53331437798914,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -0.00004361781189450352,
+     "errFloorMeanDbc": -178.9949934024234,
+     "errFloorMaxDbc": -148.99310841068936,
+     "implMedianFloorDbc": -146.21719719704066,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.37375284414242,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -0.000011296282126723496,
+     "errFloorMeanDbc": -178.88832114546776,
+     "errFloorMaxDbc": -144.1743742121202,
+     "implMedianFloorDbc": -146.34074332639148,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.30849603368857,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": 0.000005728111769238535,
+     "errFloorMeanDbc": -179.31755424080683,
+     "errFloorMaxDbc": -144.87696154655973,
+     "implMedianFloorDbc": -146.18835806183372,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.88317655613241,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -0.0012462942423585295,
+     "errFloorMeanDbc": -179.0569352671037,
+     "errFloorMaxDbc": -147.42312912525753,
+     "implMedianFloorDbc": -146.21713203710206,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.35883994960602,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": -0.00042498180294351534,
+     "errFloorMeanDbc": -179.03182800252748,
+     "errFloorMaxDbc": -144.2168084201795,
+     "implMedianFloorDbc": -146.34403592738255,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.21434771001087,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 0.000005626097445337956,
+     "errFloorMeanDbc": -179.34141244635956,
+     "errFloorMaxDbc": -150.83859414949063,
+     "implMedianFloorDbc": -146.18825390939213,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.92979093982652,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": -0.0009005638173560397,
+     "errFloorMeanDbc": -178.95421130764777,
+     "errFloorMaxDbc": -145.71357443391557,
+     "implMedianFloorDbc": -146.2055424948258,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.346556702240946,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 0.0005007410730068124,
+     "errFloorMeanDbc": -179.12119355542393,
+     "errFloorMaxDbc": -148.4837485586891,
+     "implMedianFloorDbc": -146.30611807720976,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.02528697494381,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": 0.00001282761609796363,
+     "errFloorMeanDbc": -178.88008345862715,
+     "errFloorMaxDbc": -145.45908779941612,
+     "implMedianFloorDbc": -146.2055470723019,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.95183468569967,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": 0.0014625238825132134,
+     "errFloorMeanDbc": -178.9566730703795,
+     "errFloorMaxDbc": -144.25173373314456,
+     "implMedianFloorDbc": -146.22433973951806,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.703002699137684,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 0.0022905633934571443,
+     "errFloorMeanDbc": -179.00612643119032,
+     "errFloorMaxDbc": -145.3305099709652,
+     "implMedianFloorDbc": -146.3096858700952,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.763214158510237,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -0.000006502630931533374,
+     "errFloorMeanDbc": -178.99921856178986,
+     "errFloorMaxDbc": -148.24907167019032,
+     "implMedianFloorDbc": -146.20708953838198,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 80.95382407500657,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": -0.0012488956342072814,
+     "errFloorMeanDbc": -179.02026813408057,
+     "errFloorMaxDbc": -147.28062127499163,
+     "implMedianFloorDbc": -146.22232943321197,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.73861256598191,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": 0.05639508417540601,
+     "errFloorMeanDbc": -178.8944964438807,
+     "errFloorMaxDbc": -147.44122462939146,
+     "implMedianFloorDbc": -146.28061283904668,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.211079393415048,
+     "detectable": false
+    }
+   ],
+   "wasm/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": -3.5680116262471767e-14,
+     "errFloorMeanDbc": -349.7618672704079,
+     "errFloorMaxDbc": -318.44263873275537,
+     "implMedianFloorDbc": -146.23590076323705,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.54349280981434,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -5.298979428710636e-13,
+     "errFloorMeanDbc": -350.1064280744056,
+     "errFloorMaxDbc": -316.3091139468215,
+     "implMedianFloorDbc": -146.25867212357937,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.41527138849251,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -1.5429239464852623e-14,
+     "errFloorMeanDbc": -349.9777400127525,
+     "errFloorMaxDbc": -312.434406473963,
+     "implMedianFloorDbc": -146.3661775294155,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.33394153299467,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": -1.253625706519275e-14,
+     "errFloorMeanDbc": -350.16319728179013,
+     "errFloorMaxDbc": -317.1066477199651,
+     "implMedianFloorDbc": -146.25295346012018,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.9477662263071,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -2.7912458519393866e-12,
+     "errFloorMeanDbc": -349.7367828371064,
+     "errFloorMaxDbc": -318.28347842987205,
+     "implMedianFloorDbc": -146.2383485898258,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.38130279656927,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": 2.0086941128300325e-12,
+     "errFloorMeanDbc": -349.99341006467523,
+     "errFloorMaxDbc": -313.985500129858,
+     "implMedianFloorDbc": -146.37045022098465,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.241186985417954,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 1.5429239464852566e-14,
+     "errFloorMeanDbc": -349.65244074877666,
+     "errFloorMaxDbc": -316.4226901542106,
+     "implMedianFloorDbc": -146.23578103492733,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.9773124392643,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": 1.6065695592774793e-12,
+     "errFloorMeanDbc": -349.83277396278106,
+     "errFloorMaxDbc": -313.88422735799685,
+     "implMedianFloorDbc": -146.24562189558168,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.38753666681579,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 2.046785047754529e-11,
+     "errFloorMeanDbc": -350.1631752663475,
+     "errFloorMaxDbc": -314.0860911876033,
+     "implMedianFloorDbc": -146.35951944333138,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.078187600012896,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": -3.471578879591847e-14,
+     "errFloorMeanDbc": -349.87856837806027,
+     "errFloorMaxDbc": -316.528636975574,
+     "implMedianFloorDbc": -146.24302945838778,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.98930424416938,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": -1.536655817952935e-12,
+     "errFloorMeanDbc": -349.98942953009083,
+     "errFloorMaxDbc": -318.2240196575,
+     "implMedianFloorDbc": -146.25299760251312,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.73019803824873,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 4.896662009636676e-11,
+     "errFloorMeanDbc": -350.08338530012156,
+     "errFloorMaxDbc": -315.0172149562728,
+     "implMedianFloorDbc": -146.35916511210968,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.81040283718025,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -2.9894151463152004e-14,
+     "errFloorMeanDbc": -349.9074692279245,
+     "errFloorMaxDbc": -315.1881659043127,
+     "implMedianFloorDbc": -146.25499820752856,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 81.00173924678401,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": 5.014502826076804e-13,
+     "errFloorMeanDbc": -349.7407655257294,
+     "errFloorMaxDbc": -316.5620099842593,
+     "implMedianFloorDbc": -146.25223171618302,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.76976374458768,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": -4.7121861653151934e-12,
+     "errFloorMeanDbc": -350.0652599180428,
+     "errFloorMaxDbc": -314.0130564371548,
+     "implMedianFloorDbc": -146.3593980235413,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.23346949372953,
+     "detectable": false
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": 0.000003823319990164226,
+     "errFloorMeanDbc": -179.080920221297,
+     "errFloorMaxDbc": -149.63593053466593,
+     "implMedianFloorDbc": -146.2257185080918,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.53331437798914,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -0.00004361781189450352,
+     "errFloorMeanDbc": -178.9949934024234,
+     "errFloorMaxDbc": -148.99310841068936,
+     "implMedianFloorDbc": -146.21719719704066,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.37375284414242,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -0.000011296282126723496,
+     "errFloorMeanDbc": -178.88832114546776,
+     "errFloorMaxDbc": -144.1743742121202,
+     "implMedianFloorDbc": -146.34074332639148,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.30849603368857,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": 0.000005728111769238535,
+     "errFloorMeanDbc": -179.31755424080683,
+     "errFloorMaxDbc": -144.87696154655973,
+     "implMedianFloorDbc": -146.18835806183372,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.88317655613241,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -0.0012462942423585295,
+     "errFloorMeanDbc": -179.0569352671037,
+     "errFloorMaxDbc": -147.42312912525753,
+     "implMedianFloorDbc": -146.21713203710206,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.35883994960602,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": -0.00042498180294351534,
+     "errFloorMeanDbc": -179.03182800252748,
+     "errFloorMaxDbc": -144.2168084201795,
+     "implMedianFloorDbc": -146.34403592738255,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.21434771001087,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 0.000005626097445337956,
+     "errFloorMeanDbc": -179.34141244635956,
+     "errFloorMaxDbc": -150.83859414949063,
+     "implMedianFloorDbc": -146.18825390939213,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.92979093982652,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": -0.0009005638173560397,
+     "errFloorMeanDbc": -178.95421130764777,
+     "errFloorMaxDbc": -145.71357443391557,
+     "implMedianFloorDbc": -146.2055424948258,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.346556702240946,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 0.0005007410730068124,
+     "errFloorMeanDbc": -179.12119355542393,
+     "errFloorMaxDbc": -148.4837485586891,
+     "implMedianFloorDbc": -146.30611807720976,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.02528697494381,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": 0.00001282761609796363,
+     "errFloorMeanDbc": -178.88008345862715,
+     "errFloorMaxDbc": -145.45908779941612,
+     "implMedianFloorDbc": -146.2055470723019,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.95183468569967,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": 0.0014625238825132134,
+     "errFloorMeanDbc": -178.9566730703795,
+     "errFloorMaxDbc": -144.25173373314456,
+     "implMedianFloorDbc": -146.22433973951806,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.703002699137684,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 0.0022905633934571443,
+     "errFloorMeanDbc": -179.00612643119032,
+     "errFloorMaxDbc": -145.3305099709652,
+     "implMedianFloorDbc": -146.3096858700952,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.763214158510237,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -0.000006502630931533374,
+     "errFloorMeanDbc": -178.99921856178986,
+     "errFloorMaxDbc": -148.24907167019032,
+     "implMedianFloorDbc": -146.20708953838198,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 80.95382407500657,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": -0.0012488956342072814,
+     "errFloorMeanDbc": -179.02026813408057,
+     "errFloorMaxDbc": -147.28062127499163,
+     "implMedianFloorDbc": -146.22232943321197,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.73861256598191,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": 0.05639508417540601,
+     "errFloorMeanDbc": -178.8944964438807,
+     "errFloorMaxDbc": -147.44122462939146,
+     "implMedianFloorDbc": -146.28061283904668,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.211079393415048,
+     "detectable": false
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": -3.5680116262471767e-14,
+     "errFloorMeanDbc": -349.7618672704079,
+     "errFloorMaxDbc": -318.44263873275537,
+     "implMedianFloorDbc": -146.23590076323705,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.54349280981434,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -5.298979428710636e-13,
+     "errFloorMeanDbc": -350.1064280744056,
+     "errFloorMaxDbc": -316.3091139468215,
+     "implMedianFloorDbc": -146.25867212357937,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.41527138849251,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -1.5429239464852623e-14,
+     "errFloorMeanDbc": -349.9777400127525,
+     "errFloorMaxDbc": -312.434406473963,
+     "implMedianFloorDbc": -146.3661775294155,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.33394153299467,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": -1.253625706519275e-14,
+     "errFloorMeanDbc": -350.16319728179013,
+     "errFloorMaxDbc": -317.1066477199651,
+     "implMedianFloorDbc": -146.25295346012018,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.9477662263071,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -2.7912458519393866e-12,
+     "errFloorMeanDbc": -349.7367828371064,
+     "errFloorMaxDbc": -318.28347842987205,
+     "implMedianFloorDbc": -146.2383485898258,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.38130279656927,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": 2.0086941128300325e-12,
+     "errFloorMeanDbc": -349.99341006467523,
+     "errFloorMaxDbc": -313.985500129858,
+     "implMedianFloorDbc": -146.37045022098465,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.241186985417954,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 1.5429239464852566e-14,
+     "errFloorMeanDbc": -349.65244074877666,
+     "errFloorMaxDbc": -316.4226901542106,
+     "implMedianFloorDbc": -146.23578103492733,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.9773124392643,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": 1.6065695592774793e-12,
+     "errFloorMeanDbc": -349.83277396278106,
+     "errFloorMaxDbc": -313.88422735799685,
+     "implMedianFloorDbc": -146.24562189558168,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.38753666681579,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 2.046785047754529e-11,
+     "errFloorMeanDbc": -350.1631752663475,
+     "errFloorMaxDbc": -314.0860911876033,
+     "implMedianFloorDbc": -146.35951944333138,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.078187600012896,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": -3.471578879591847e-14,
+     "errFloorMeanDbc": -349.87856837806027,
+     "errFloorMaxDbc": -316.528636975574,
+     "implMedianFloorDbc": -146.24302945838778,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.98930424416938,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": -1.536655817952935e-12,
+     "errFloorMeanDbc": -349.98942953009083,
+     "errFloorMaxDbc": -318.2240196575,
+     "implMedianFloorDbc": -146.25299760251312,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.73019803824873,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 4.896662009636676e-11,
+     "errFloorMeanDbc": -350.08338530012156,
+     "errFloorMaxDbc": -315.0172149562728,
+     "implMedianFloorDbc": -146.35916511210968,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.81040283718025,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -2.9894151463152004e-14,
+     "errFloorMeanDbc": -349.9074692279245,
+     "errFloorMaxDbc": -315.1881659043127,
+     "implMedianFloorDbc": -146.25499820752856,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 81.00173924678401,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": 5.014502826076804e-13,
+     "errFloorMeanDbc": -349.7407655257294,
+     "errFloorMaxDbc": -316.5620099842593,
+     "implMedianFloorDbc": -146.25223171618302,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.76976374458768,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": -4.7121861653151934e-12,
+     "errFloorMeanDbc": -350.0652599180428,
+     "errFloorMaxDbc": -314.0130564371548,
+     "implMedianFloorDbc": -146.3593980235413,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.23346949372953,
+     "detectable": false
+    }
+   ],
+   "native/f32": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": 0.000003823319990164226,
+     "errFloorMeanDbc": -179.080920221297,
+     "errFloorMaxDbc": -149.63593053466593,
+     "implMedianFloorDbc": -146.2257185080918,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.53331437798914,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -0.00004361781189450352,
+     "errFloorMeanDbc": -178.9949934024234,
+     "errFloorMaxDbc": -148.99310841068936,
+     "implMedianFloorDbc": -146.21719719704066,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.37375284414242,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": -0.000011296282126723496,
+     "errFloorMeanDbc": -178.88832114546776,
+     "errFloorMaxDbc": -144.1743742121202,
+     "implMedianFloorDbc": -146.34074332639148,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.30849603368857,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": 0.000005728111769238535,
+     "errFloorMeanDbc": -179.31755424080683,
+     "errFloorMaxDbc": -144.87696154655973,
+     "implMedianFloorDbc": -146.18835806183372,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.88317655613241,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -0.0012462942423585295,
+     "errFloorMeanDbc": -179.0569352671037,
+     "errFloorMaxDbc": -147.42312912525753,
+     "implMedianFloorDbc": -146.21713203710206,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.35883994960602,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": -0.00042498180294351534,
+     "errFloorMeanDbc": -179.03182800252748,
+     "errFloorMaxDbc": -144.2168084201795,
+     "implMedianFloorDbc": -146.34403592738255,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.21434771001087,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 0.000005626097445337956,
+     "errFloorMeanDbc": -179.34141244635956,
+     "errFloorMaxDbc": -150.83859414949063,
+     "implMedianFloorDbc": -146.18825390939213,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.92979093982652,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": -0.0009005638173560397,
+     "errFloorMeanDbc": -178.95421130764777,
+     "errFloorMaxDbc": -145.71357443391557,
+     "implMedianFloorDbc": -146.2055424948258,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.346556702240946,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 0.0005007410730068124,
+     "errFloorMeanDbc": -179.12119355542393,
+     "errFloorMaxDbc": -148.4837485586891,
+     "implMedianFloorDbc": -146.30611807720976,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.02528697494381,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": 0.00001282761609796363,
+     "errFloorMeanDbc": -178.88008345862715,
+     "errFloorMaxDbc": -145.45908779941612,
+     "implMedianFloorDbc": -146.2055470723019,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.95183468569967,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": 0.0014625238825132134,
+     "errFloorMeanDbc": -178.9566730703795,
+     "errFloorMaxDbc": -144.25173373314456,
+     "implMedianFloorDbc": -146.22433973951806,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.703002699137684,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 0.0022905633934571443,
+     "errFloorMeanDbc": -179.00612643119032,
+     "errFloorMaxDbc": -145.3305099709652,
+     "implMedianFloorDbc": -146.3096858700952,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.763214158510237,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -0.000006502630931533374,
+     "errFloorMeanDbc": -178.99921856178986,
+     "errFloorMaxDbc": -148.24907167019032,
+     "implMedianFloorDbc": -146.20708953838198,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 80.95382407500657,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": -0.0012488956342072814,
+     "errFloorMeanDbc": -179.02026813408057,
+     "errFloorMaxDbc": -147.28062127499163,
+     "implMedianFloorDbc": -146.22232943321197,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.73861256598191,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": 0.05639508417540601,
+     "errFloorMeanDbc": -178.8944964438807,
+     "errFloorMaxDbc": -147.44122462939146,
+     "implMedianFloorDbc": -146.28061283904668,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.211079393415048,
+     "detectable": false
+    }
+   ],
+   "native/f64": [
+    {
+     "levelDbc": -80,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.43919758853469854,
+     "levelErrDb": -4.580555466128138e-14,
+     "errFloorMeanDbc": -349.8656456190572,
+     "errFloorMaxDbc": -318.3921292017482,
+     "implMedianFloorDbc": -146.2359007631699,
+     "refMedianFloorDbc": -146.23590076315895,
+     "weakAboveImplFloorDb": 80.54349280974719,
+     "detectable": false
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 26.124441670295873,
+     "levelErrDb": -2.319207557060717e-13,
+     "errFloorMeanDbc": -350.09178769788144,
+     "errFloorMaxDbc": -316.3091139468215,
+     "implMedianFloorDbc": -146.25867212353427,
+     "refMedianFloorDbc": -146.2586721236895,
+     "weakAboveImplFloorDb": 66.41527138844768,
+     "detectable": true
+    },
+    {
+     "levelDbc": -80,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 47.24975015419525,
+     "levelErrDb": 1.2054093331915922e-13,
+     "errFloorMeanDbc": -349.91352163223735,
+     "errFloorMaxDbc": -315.1029976355486,
+     "implMedianFloorDbc": -146.36617752959535,
+     "refMedianFloorDbc": -146.36617752978327,
+     "weakAboveImplFloorDb": 66.33394153317465,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.05197686892509761,
+     "levelErrDb": -5.785964799319727e-15,
+     "errFloorMeanDbc": -350.1241851387695,
+     "errFloorMaxDbc": -318.9593759196213,
+     "implMedianFloorDbc": -146.25295346008085,
+     "refMedianFloorDbc": -146.25295346042523,
+     "weakAboveImplFloorDb": 80.94776622626776,
+     "detectable": false
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": 8.110796612128507,
+     "levelErrDb": -3.8119864752868166e-12,
+     "errFloorMeanDbc": -349.79564008521356,
+     "errFloorMaxDbc": -318.7344856802399,
+     "implMedianFloorDbc": -146.23834858969929,
+     "refMedianFloorDbc": -146.2383485902677,
+     "weakAboveImplFloorDb": 48.38130279644179,
+     "detectable": true
+    },
+    {
+     "levelDbc": -100,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 27.152722915047317,
+     "levelErrDb": 2.9980940935131343e-12,
+     "errFloorMeanDbc": -350.11444373328186,
+     "errFloorMaxDbc": -315.23760022737855,
+     "implMedianFloorDbc": -146.37045021990156,
+     "refMedianFloorDbc": -146.37045021856235,
+     "weakAboveImplFloorDb": 46.241186984335855,
+     "detectable": true
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.005258230775097399,
+     "levelErrDb": 2.025087679761898e-14,
+     "errFloorMeanDbc": -349.58663809970375,
+     "errFloorMaxDbc": -315.3979984657678,
+     "implMedianFloorDbc": -146.23578103500967,
+     "refMedianFloorDbc": -146.23578103462899,
+     "weakAboveImplFloorDb": 80.97731243934663,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.37886888905421695,
+     "levelErrDb": 1.1041549492033733e-12,
+     "errFloorMeanDbc": -349.8045548934848,
+     "errFloorMaxDbc": -314.7093738149198,
+     "implMedianFloorDbc": -146.24562189570253,
+     "refMedianFloorDbc": -146.24562189483495,
+     "weakAboveImplFloorDb": 42.38753666693614,
+     "detectable": false
+    },
+    {
+     "levelDbc": -120,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 7.902006694283784,
+     "levelErrDb": 1.2975990389921647e-11,
+     "errFloorMeanDbc": -350.483145808579,
+     "errFloorMaxDbc": -318.0080004388494,
+     "implMedianFloorDbc": -146.35951944335125,
+     "refMedianFloorDbc": -146.3595194422284,
+     "weakAboveImplFloorDb": 27.078187600025274,
+     "detectable": true
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.000514849330380763,
+     "levelErrDb": -2.6519005330215477e-14,
+     "errFloorMeanDbc": -350.0366911372321,
+     "errFloorMaxDbc": -317.672820218012,
+     "implMedianFloorDbc": -146.2430294584257,
+     "refMedianFloorDbc": -146.24302945865065,
+     "weakAboveImplFloorDb": 80.9893042442073,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.043583224549603186,
+     "levelErrDb": -1.3592195641070709e-12,
+     "errFloorMeanDbc": -349.9613249873769,
+     "errFloorMaxDbc": -317.9143468679241,
+     "implMedianFloorDbc": -146.25299760240273,
+     "refMedianFloorDbc": -146.25299760223317,
+     "weakAboveImplFloorDb": 42.7301980381385,
+     "detectable": false
+    },
+    {
+     "levelDbc": -140,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.634576262644338,
+     "levelErrDb": 4.17245208226272e-11,
+     "errFloorMeanDbc": -349.89719497174747,
+     "errFloorMaxDbc": -316.65442581408564,
+     "implMedianFloorDbc": -146.35916511223405,
+     "refMedianFloorDbc": -146.35916511243417,
+     "weakAboveImplFloorDb": 19.810402837297374,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 4.37,
+     "refWeakAboveLeakDb": -0.00004859585653292684,
+     "levelErrDb": -2.9894151463152004e-14,
+     "errFloorMeanDbc": -350.04798650018955,
+     "errFloorMaxDbc": -315.6565669142584,
+     "implMedianFloorDbc": -146.25499820786058,
+     "refMedianFloorDbc": -146.25499820730002,
+     "weakAboveImplFloorDb": 81.00173924711603,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 12.37,
+     "refWeakAboveLeakDb": -0.0032516318825726266,
+     "levelErrDb": 5.824537897981464e-13,
+     "errFloorMeanDbc": -349.92720271440044,
+     "errFloorMaxDbc": -315.87051128585455,
+     "implMedianFloorDbc": -146.25223171582684,
+     "refMedianFloorDbc": -146.25223171645177,
+     "weakAboveImplFloorDb": 42.76976374423157,
+     "detectable": false
+    },
+    {
+     "levelDbc": -160,
+     "offsetBins": 100.37,
+     "refWeakAboveLeakDb": 0.05741000781566415,
+     "levelErrDb": -2.3604325562622232e-11,
+     "errFloorMeanDbc": -350.10799066724644,
+     "errFloorMaxDbc": -313.78150451536567,
+     "implMedianFloorDbc": -146.35939802350552,
+     "refMedianFloorDbc": -146.3593980232977,
+     "weakAboveImplFloorDb": 19.233469493674875,
+     "detectable": false
+    }
+   ]
+  }
+ },
+ "leak": {
+  "hann": {
+   "ts/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -147.8271474824962,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -147.8271474824962,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.172815594564014,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -146.93213813629774,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.304983487987606,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -148.00775242838841,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "ts/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.2450514444854,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -167.2450514444854,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.17281525597831,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -150.92457671454733,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.30498347510763,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.97279435892952,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "wasm/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -151.4919456797745,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -151.4919456797745,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.17281558755889,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -149.54589770191004,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.304983487987606,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.5046978753508,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "wasm/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.2450514444854,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -167.2450514444854,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.1728152559783,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -150.92457671472496,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.30498347510763,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.97279435895217,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -151.4919456797745,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -151.4919456797745,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.17281558755889,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -149.54589770191004,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.304983487987606,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.5046978753508,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.2450514444854,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -167.2450514444854,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.1728152559783,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -150.92457671472496,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.30498347510763,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.97279435895217,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "native/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -151.4919456797745,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -151.4919456797745,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.17281558755889,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -149.54589770191004,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.304983487987606,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.5046978753508,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ],
+   "native/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.24505145057952,
+     "refHighestSidelobeDbc": -167.245051480955,
+     "farFloorDbc": -167.24505145057952,
+     "refFarFloorDbc": -167.245051480955
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -32.1728152559783,
+     "refHighestSidelobeDbc": -32.1728152559783,
+     "farFloorDbc": -150.9245767145488,
+     "refFarFloorDbc": -150.92457671463785
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -32.30498347510763,
+     "refHighestSidelobeDbc": -32.30498347510763,
+     "farFloorDbc": -147.9727943590309,
+     "refFarFloorDbc": -147.97279435931932
+    }
+   ]
+  },
+  "bh4": {
+   "ts/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -154.73343508873435,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -154.73343508873435,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74233493401847,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.55595032743537,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03402937084181,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.55794079205384,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "ts/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.24505148098814,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -167.24505148098814,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74369377432288,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.58462118286138,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03383841316321,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5721976045371,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "wasm/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -145.66913902475622,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -145.66913902475622,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74183012339134,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.5773126364723,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03394406948762,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5579413029816,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "wasm/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.24505148150567,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -167.24505148150567,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74369377432322,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.5846211828864,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03383841316331,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5721976045315,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -145.66913902475622,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -145.66913902475622,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74183012339134,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.5773126364723,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03394406948762,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5579413029816,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.24505148150567,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -167.24505148150567,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74369377432322,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.5846211828864,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03383841316331,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5721976045315,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "native/f32": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -145.66913902475622,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -145.66913902475622,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74183012339134,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.5773126364723,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03394406948762,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5579413029816,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ],
+   "native/f64": [
+    {
+     "toneBin": 1000,
+     "highestSidelobeDbc": -167.24505146727745,
+     "refHighestSidelobeDbc": -167.24505146570016,
+     "farFloorDbc": -167.24505146727745,
+     "refFarFloorDbc": -167.24505146570016
+    },
+    {
+     "toneBin": 1000.25,
+     "highestSidelobeDbc": -95.74369377432302,
+     "refHighestSidelobeDbc": -95.7436937743333,
+     "farFloorDbc": -134.58462118289214,
+     "refFarFloorDbc": -134.5846211829247
+    },
+    {
+     "toneBin": 1000.5,
+     "highestSidelobeDbc": -92.03383841315599,
+     "refHighestSidelobeDbc": -92.0338384131545,
+     "farFloorDbc": -131.5721976045479,
+     "refFarFloorDbc": -131.5721976043305
+    }
+   ]
+  }
+ },
+ "noise": {
+  "hann": {
+   "ts/f32": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403170372191,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355228759199917,
+    "linearMeanErrVsRefDb": -2.689661329213777e-7,
+    "logAvgK1BiasDb": -2.4991768027589956,
+    "logAvgK1ErrVsRefDb": -2.710450885956561e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591201665690875,
+    "logAvgK4ErrVsRefDb": -2.6906327832421084e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082129279297305,
+    "logAvgK16ErrVsRefDb": -2.6912319128769013e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "ts/f64": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403143475578,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355497725332839,
+    "linearMeanErrVsRefDb": 0,
+    "logAvgK1BiasDb": -2.499176531713907,
+    "logAvgK1ErrVsRefDb": 0,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591198975058091,
+    "logAvgK4ErrVsRefDb": 0,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082102366978177,
+    "logAvgK16ErrVsRefDb": 0,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm/f32": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403170431838,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355228162727713,
+    "linearMeanErrVsRefDb": -2.695626051263389e-7,
+    "logAvgK1BiasDb": -2.499176802139239,
+    "logAvgK1ErrVsRefDb": -2.704253319052441e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591201667350489,
+    "logAvgK4ErrVsRefDb": -2.6922923979100233e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082129305738022,
+    "logAvgK16ErrVsRefDb": -2.693875984505212e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm/f64": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403143475578,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355497725332839,
+    "linearMeanErrVsRefDb": 0,
+    "logAvgK1BiasDb": -2.499176531713907,
+    "logAvgK1ErrVsRefDb": 0,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591198975058091,
+    "logAvgK4ErrVsRefDb": 0,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082102366978177,
+    "logAvgK16ErrVsRefDb": 0,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm-simd/f32": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403170431838,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355228162727713,
+    "linearMeanErrVsRefDb": -2.695626051263389e-7,
+    "logAvgK1BiasDb": -2.499176802139239,
+    "logAvgK1ErrVsRefDb": -2.704253319052441e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591201667350489,
+    "logAvgK4ErrVsRefDb": -2.6922923979100233e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082129305738022,
+    "logAvgK16ErrVsRefDb": -2.693875984505212e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm-simd/f64": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403143475578,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355497725332839,
+    "linearMeanErrVsRefDb": 0,
+    "logAvgK1BiasDb": -2.499176531713907,
+    "logAvgK1ErrVsRefDb": 0,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591198975058091,
+    "logAvgK4ErrVsRefDb": 0,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082102366978177,
+    "logAvgK16ErrVsRefDb": 0,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "native/f32": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403170431838,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355228162727713,
+    "linearMeanErrVsRefDb": -2.695626051263389e-7,
+    "logAvgK1BiasDb": -2.499176802139239,
+    "logAvgK1ErrVsRefDb": -2.704253319052441e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591201667350489,
+    "logAvgK4ErrVsRefDb": -2.6922923979100233e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082129305738022,
+    "logAvgK16ErrVsRefDb": -2.693875984505212e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "native/f64": {
+    "truthDb": -51.35238693248111,
+    "linearMeanDb": -51.34403143475578,
+    "refLinearMeanDb": -51.34403143475578,
+    "linearMeanErrVsTruthDb": 0.008355497725332839,
+    "linearMeanErrVsRefDb": 0,
+    "logAvgK1BiasDb": -2.499176531713907,
+    "logAvgK1ErrVsRefDb": 0,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5591198975058091,
+    "logAvgK4ErrVsRefDb": 0,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.13082102366978177,
+    "logAvgK16ErrVsRefDb": 0,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   }
+  },
+  "bh4": {
+   "ts/f32": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.08246253341276,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.011095019149195195,
+    "linearMeanErrVsRefDb": -2.807324364084707e-7,
+    "logAvgK1BiasDb": -2.4918145136491745,
+    "logAvgK1ErrVsRefDb": -2.804512249099389e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558705056478317,
+    "logAvgK4ErrVsRefDb": -2.809572805517746e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.12858268346224122,
+    "logAvgK16ErrVsRefDb": -2.8084705405717614e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "ts/f64": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.0824622526803,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.01109529988165292,
+    "linearMeanErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1BiasDb": -2.4918142331979283,
+    "logAvgK1ErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558702246905156,
+    "logAvgK4ErrVsRefDb": 3.552713678800501e-14,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.12858240261515874,
+    "logAvgK16ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm/f32": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.082462533081696,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.011095019480258372,
+    "linearMeanErrVsRefDb": -2.8040137323159797e-7,
+    "logAvgK1BiasDb": -2.4918145141715513,
+    "logAvgK1ErrVsRefDb": -2.80973601718415e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558705059678815,
+    "logAvgK4ErrVsRefDb": -2.81277330316243e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.1285826832421506,
+    "logAvgK16ErrVsRefDb": -2.8062696344477445e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm/f64": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.0824622526803,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.01109529988165292,
+    "linearMeanErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1BiasDb": -2.491814233197921,
+    "logAvgK1ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558702246905156,
+    "logAvgK4ErrVsRefDb": 3.552713678800501e-14,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.12858240261515874,
+    "logAvgK16ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm-simd/f32": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.082462533081696,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.011095019480258372,
+    "linearMeanErrVsRefDb": -2.8040137323159797e-7,
+    "logAvgK1BiasDb": -2.4918145141715513,
+    "logAvgK1ErrVsRefDb": -2.80973601718415e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558705059678815,
+    "logAvgK4ErrVsRefDb": -2.81277330316243e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.1285826832421506,
+    "logAvgK16ErrVsRefDb": -2.8062696344477445e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "wasm-simd/f64": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.0824622526803,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.01109529988165292,
+    "linearMeanErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1BiasDb": -2.491814233197921,
+    "logAvgK1ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558702246905156,
+    "logAvgK4ErrVsRefDb": 3.552713678800501e-14,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.12858240261515874,
+    "logAvgK16ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "native/f32": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.082462533081696,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.011095019480258372,
+    "linearMeanErrVsRefDb": -2.8040137323159797e-7,
+    "logAvgK1BiasDb": -2.4918145141715513,
+    "logAvgK1ErrVsRefDb": -2.80973601718415e-7,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558705059678815,
+    "logAvgK4ErrVsRefDb": -2.81277330316243e-7,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.1285826832421506,
+    "logAvgK16ErrVsRefDb": -2.8062696344477445e-7,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   },
+   "native/f64": {
+    "truthDb": -50.093557552561954,
+    "linearMeanDb": -50.0824622526803,
+    "refLinearMeanDb": -50.08246225268032,
+    "linearMeanErrVsTruthDb": 0.01109529988165292,
+    "linearMeanErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1BiasDb": -2.4918142331979283,
+    "logAvgK1ErrVsRefDb": 2.1316282072803006e-14,
+    "logAvgK1TheoryBiasDb": -2.506815781526274,
+    "logAvgK4BiasDb": -0.5558702246905156,
+    "logAvgK4ErrVsRefDb": 3.552713678800501e-14,
+    "logAvgK4TheoryBiasDb": -0.5653501932462824,
+    "logAvgK16BiasDb": -0.12858240261515874,
+    "logAvgK16ErrVsRefDb": 2.842170943040401e-14,
+    "logAvgK16TheoryBiasDb": -0.13713019340460914
+   }
+  }
+ },
+ "band": {
+  "hann": {
+   "ts/f32": [
+    {
+     "bandBins": 64,
+     "impl": -79.0686594277476,
+     "ref": -79.0686521226946,
+     "errVsRefDb": -0.000007305053003392459,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24252767817425536
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.20398356202736,
+     "ref": -67.20397992218075,
+     "errVsRefDb": -0.0000036398466107812055,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600371733524923
+    }
+   ],
+   "ts/f64": [
+    {
+     "bandBins": 64,
+     "impl": -79.06865212269435,
+     "ref": -79.0686521226946,
+     "errVsRefDb": 2.5579538487363607e-13,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24253498322751454
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.20397992218072,
+     "ref": -67.20397992218075,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600735718188844
+    }
+   ],
+   "wasm/f32": [
+    {
+     "bandBins": 64,
+     "impl": -79.06869591337087,
+     "ref": -79.0686521226946,
+     "errVsRefDb": -0.00004379067627269251,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24249119255098606
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.2039832998629,
+     "ref": -67.20397992218075,
+     "errVsRefDb": -0.0000033776821481978914,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600397949971182
+    }
+   ],
+   "wasm/f64": [
+    {
+     "bandBins": 64,
+     "impl": -79.06865212269436,
+     "ref": -79.0686521226946,
+     "errVsRefDb": 2.4158453015843406e-13,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24253498322750033
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.20397992218072,
+     "ref": -67.20397992218075,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600735718188844
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "bandBins": 64,
+     "impl": -79.06869591337087,
+     "ref": -79.0686521226946,
+     "errVsRefDb": -0.00004379067627269251,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24249119255098606
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.2039832998629,
+     "ref": -67.20397992218075,
+     "errVsRefDb": -0.0000033776821481978914,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600397949971182
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "bandBins": 64,
+     "impl": -79.06865212269436,
+     "ref": -79.0686521226946,
+     "errVsRefDb": 2.4158453015843406e-13,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24253498322750033
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.20397992218072,
+     "ref": -67.20397992218075,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600735718188844
+    }
+   ],
+   "native/f32": [
+    {
+     "bandBins": 64,
+     "impl": -79.06869591337087,
+     "ref": -79.0686521226946,
+     "errVsRefDb": -0.00004379067627269251,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.24249119255098606
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.2039832998629,
+     "ref": -67.20397992218075,
+     "errVsRefDb": -0.0000033776821481978914,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600397949971182
+    }
+   ],
+   "native/f64": [
+    {
+     "bandBins": 64,
+     "impl": -79.06865212269429,
+     "ref": -79.0686521226946,
+     "errVsRefDb": 3.126388037344441e-13,
+     "analytic": -79.31118710592186,
+     "errVsAnalyticDb": 0.2425349832275714
+    },
+    {
+     "bandBins": 1024,
+     "impl": -67.20397992218071,
+     "ref": -67.20397992218075,
+     "errVsRefDb": 4.263256414560601e-14,
+     "analytic": -67.26998727936261,
+     "errVsAnalyticDb": 0.06600735718190265
+    }
+   ]
+  },
+  "bh4": {
+   "ts/f32": [
+    {
+     "bandBins": 64,
+     "impl": -77.7308075868909,
+     "ref": -77.73076374292702,
+     "errVsRefDb": -0.00004384396387990819,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32155013911180674
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413588049211,
+     "ref": -65.93413095762179,
+     "errVsRefDb": -0.00000492287031761407,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702201895135374
+    }
+   ],
+   "ts/f64": [
+    {
+     "bandBins": 64,
+     "impl": -77.73076374292675,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 2.7000623958883807e-13,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32159398307595666
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413095762176,
+     "ref": -65.93413095762179,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702694182169978
+    }
+   ],
+   "wasm/f32": [
+    {
+     "bandBins": 64,
+     "impl": -77.73075961358734,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 0.00000412933968618745,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32159811241537284
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413260683997,
+     "ref": -65.93413095762179,
+     "errVsRefDb": -0.0000016492181771354808,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702529260349422
+    }
+   ],
+   "wasm/f64": [
+    {
+     "bandBins": 64,
+     "impl": -77.73076374292673,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 2.984279490192421e-13,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.3215939830759851
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413095762176,
+     "ref": -65.93413095762179,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702694182169978
+    }
+   ],
+   "wasm-simd/f32": [
+    {
+     "bandBins": 64,
+     "impl": -77.73075961358734,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 0.00000412933968618745,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32159811241537284
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413260683997,
+     "ref": -65.93413095762179,
+     "errVsRefDb": -0.0000016492181771354808,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702529260349422
+    }
+   ],
+   "wasm-simd/f64": [
+    {
+     "bandBins": 64,
+     "impl": -77.73076374292673,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 2.984279490192421e-13,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.3215939830759851
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413095762176,
+     "ref": -65.93413095762179,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702694182169978
+    }
+   ],
+   "native/f32": [
+    {
+     "bandBins": 64,
+     "impl": -77.73075961358734,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 0.00000412933968618745,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32159811241537284
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413260683997,
+     "ref": -65.93413095762179,
+     "errVsRefDb": -0.0000016492181771354808,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702529260349422
+    }
+   ],
+   "native/f64": [
+    {
+     "bandBins": 64,
+     "impl": -77.73076374292677,
+     "ref": -77.73076374292702,
+     "errVsRefDb": 2.5579538487363607e-13,
+     "analytic": -78.05235772600271,
+     "errVsAnalyticDb": 0.32159398307594245
+    },
+    {
+     "bandBins": 1024,
+     "impl": -65.93413095762176,
+     "ref": -65.93413095762179,
+     "errVsRefDb": 2.842170943040401e-14,
+     "analytic": -66.01115789944346,
+     "errVsAnalyticDb": 0.07702694182169978
+    }
+   ]
+  }
+ },
+ "drift": {
+  "nco": {
+   "ts/recurrence": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    },
+    "600s": {
+     "maxComplexErr": 1.6627696897927207e-7,
+     "maxPhaseErrRad": 1.6625869971765925e-7,
+     "samples": 12000000000
+    }
+   },
+   "ts/exact": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    }
+   },
+   "wasm/recurrence": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    },
+    "600s": {
+     "maxComplexErr": 1.6627696897927207e-7,
+     "maxPhaseErrRad": 1.6625869971765925e-7,
+     "samples": 12000000000
+    }
+   },
+   "wasm/exact": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    }
+   },
+   "wasm-simd/recurrence": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    },
+    "600s": {
+     "maxComplexErr": 1.6627696897927207e-7,
+     "maxPhaseErrRad": 1.6625869971765925e-7,
+     "samples": 12000000000
+    }
+   },
+   "wasm-simd/exact": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    }
+   },
+   "native/recurrence": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    },
+    "600s": {
+     "maxComplexErr": 1.6627696897927207e-7,
+     "maxPhaseErrRad": 1.6625869971765925e-7,
+     "samples": 12000000000
+    }
+   },
+   "native/exact": {
+    "1s": {
+     "maxComplexErr": 3.93106746258154e-8,
+     "maxPhaseErrRad": 3.923332646216438e-8,
+     "samples": 20000000
+    },
+    "10s": {
+     "maxComplexErr": 4.1215653523648e-8,
+     "maxPhaseErrRad": 4.114188694319552e-8,
+     "samples": 200000000
+    },
+    "60s": {
+     "maxComplexErr": 5.1803673817100295e-8,
+     "maxPhaseErrRad": 5.1745003520763184e-8,
+     "samples": 1200000000
+    }
+   }
+  },
+  "fir": {
+   "ts/acc64/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 5493
+    }
+   },
+   "wasm/acc64/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 5493
+    }
+   },
+   "wasm/acc32/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 5493
+    }
+   },
+   "wasm/acc64/20MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 45776
+    }
+   },
+   "wasm/acc32/20MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 45776
+    }
+   },
+   "wasm-simd/acc64/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 5493
+    }
+   },
+   "wasm-simd/acc32/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 5493
+    }
+   },
+   "wasm-simd/acc64/20MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 45776
+    }
+   },
+   "wasm-simd/acc32/20MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 45776
+    }
+   },
+   "native/acc64/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 5493
+    }
+   },
+   "native/acc32/2.4MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 9
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 92
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 549
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 5493
+    }
+   },
+   "native/acc64/20MSps": {
+    "1s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 1.4585938235001095e-8,
+     "relToPeak": 4.3587335742593946e-8,
+     "blocksProcessed": 45776
+    }
+   },
+   "native/acc32/20MSps": {
+    "1s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 76
+    },
+    "10s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 763
+    },
+    "60s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 4578
+    },
+    "600s": {
+     "maxAbsErr": 5.409930342592517e-8,
+     "relToPeak": 1.616656031223134e-7,
+     "blocksProcessed": 45776
+    }
+   }
+  },
+  "ncoF32Phase": {
+   "1s": {
+    "native": {
+     "finalPhaseErrCycles": -0.24747848510742188,
+     "finalPhaseErrRad": -1.5549531814700153
+    }
+   },
+   "10s": {
+    "native": {
+     "finalPhaseErrCycles": -0.47478532791137695,
+     "finalPhaseErrRad": -2.9831641963972055
+    }
+   },
+   "60s": {
+    "native": {
+     "finalPhaseErrCycles": 0.15128755569458008,
+     "finalPhaseErrRad": 0.9505677470992989
+    }
+   },
+   "600s": {
+    "native": {
+     "finalPhaseErrCycles": -0.4871246814727783,
+     "finalPhaseErrRad": -3.0606946413942966
+    }
+   }
+  }
+ },
+ "referenceWindowSidelobes": {},
+ "published": {
+  "hann": -31.47,
+  "bh4": -92
+ }
+}
