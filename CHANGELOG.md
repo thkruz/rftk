@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-22)
+
+The npm package is `@thkruz/rftk`. npm does not accept the unscoped name `rftk` because it is too similar to existing packages.
 
 ### Fixed: HackRF One WebUSB driver meets a receive-only requirement (guard, attach order, antenna power)
 

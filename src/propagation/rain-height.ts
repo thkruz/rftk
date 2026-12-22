@@ -22,7 +22,7 @@ export function rainHeightKmP839(isothermHeightKm: number): number {
  * grid points of the P.839-4 map (h0.txt, 1.5 degree, latitude 90 to -90, longitude 0 to 360). Longitude may be given
  * as any value (reduced modulo 360).
  *
- * @param grid the h0.txt map as an {@link ItuMapGrid} (layout `P839_MAP_SPEC` in `rftk/itu-maps-node`)
+ * @param grid the h0.txt map as an {@link ItuMapGrid} (layout `P839_MAP_SPEC` in `@thkruz/rftk/itu-maps-node`)
  * @param latDeg latitude, degrees north
  * @param lonDeg longitude, degrees east
  */

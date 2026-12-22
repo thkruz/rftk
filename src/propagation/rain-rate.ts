@@ -105,7 +105,7 @@ export function rainRateExceededP837(params: RainRateMonthlyParamsP837 & { reado
  * Monthly mean total rainfall MT_ii (mm) at a location: bilinear interpolation of the four surrounding points of the
  * P.837-8 map MT_MonthII.TXT (Annex 1 step 3, citing P.1144 Annex 1). Call once per month with that month's grid.
  *
- * @param grid one MT_MonthII.TXT map (layout `P837_MT_MAP_SPEC` in `rftk/itu-maps-node`)
+ * @param grid one MT_MonthII.TXT map (layout `P837_MT_MAP_SPEC` in `@thkruz/rftk/itu-maps-node`)
  */
 export function monthlyRainfallMapValueP837(grid: ItuMapGrid, latDeg: number, lonDeg: number): number {
   return gridValueBilinearP1144(grid, latDeg, lonDeg);
@@ -116,7 +116,7 @@ export function monthlyRainfallMapValueP837(grid: ItuMapGrid, latDeg: number, lo
  * R001.TXT, by bilinear interpolation (Annex 1 note 1, citing P.1144 Annex 1). The note states this map reproduces the
  * full prediction method to within 0.3 mm/h over more than 99.9 % of the Earth and 1 mm/h over more than 99.99 %.
  *
- * @param grid the R001.TXT map (layout `P837_R001_MAP_SPEC` in `rftk/itu-maps-node`)
+ * @param grid the R001.TXT map (layout `P837_R001_MAP_SPEC` in `@thkruz/rftk/itu-maps-node`)
  */
 export function rainRate001MapValueP837(grid: ItuMapGrid, latDeg: number, lonDeg: number): number {
   return gridValueBilinearP1144(grid, latDeg, lonDeg);

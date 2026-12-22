@@ -1,4 +1,4 @@
-// Packs rftk, installs the tarball into a throwaway project and checks ESM + CJS entry points and a benchmark value.
+// Packs the package, installs the tarball into a throwaway project and checks ESM + CJS entry points and a benchmark value.
 import { execSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,11 +12,11 @@ try {
   execSync(`npm install --no-audit --no-fund "${tgz}"`, { cwd: out, stdio: 'ignore' });
   writeFileSync(
     join(out, 'e.mjs'),
-    "import {freeSpacePathLossDb} from 'rftk'; const v=freeSpacePathLossDb({distanceM:35786000,frequencyHz:4e9}); if(Math.abs(v-195.5632462003662)>1e-9) throw new Error(v); console.log('esm ok', v);",
+    "import {freeSpacePathLossDb} from '@thkruz/rftk'; const v=freeSpacePathLossDb({distanceM:35786000,frequencyHz:4e9}); if(Math.abs(v-195.5632462003662)>1e-9) throw new Error(v); console.log('esm ok', v);",
   );
   writeFileSync(
     join(out, 'c.cjs'),
-    "const {rainAttenuationP618}=require('rftk'); if(typeof rainAttenuationP618!=='function') throw new Error('cjs'); console.log('cjs ok');",
+    "const {rainAttenuationP618}=require('@thkruz/rftk'); if(typeof rainAttenuationP618!=='function') throw new Error('cjs'); console.log('cjs ok');",
   );
   console.log(execSync('node e.mjs && node c.cjs', { cwd: out }).toString().trim());
 } finally {
