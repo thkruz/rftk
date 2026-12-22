@@ -2,7 +2,7 @@
  * ITU-R digital map lookups: spatial bilinear interpolation and exceedance-probability interpolation.
  *
  * rftk ships no ITU map data. The caller supplies each map as an {@link ItuMapGrid} (parsed from the ITU text files
- * with {@link parseItuMapText}, or with `readItuMapFile` from the node-only `rftk/itu-maps-node` subpath).
+ * with {@link parseItuMapText}, or with `readItuMapFile` from the node-only `@thkruz/rftk/itu-maps-node` subpath).
  *
  * - Spatial: the four surrounding grid points are combined by bilinear interpolation, the method that
  *   Recommendations ITU-R P.837-8 (Annex 1 step 3c and note 1), P.839-4 (recommends 2), P.840-9 (4.2.1 c and 4.2.2)

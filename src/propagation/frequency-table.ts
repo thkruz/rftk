@@ -4,7 +4,7 @@
  * rftk does not ship the ITU coefficient data files that some methods interpolate at run time (the P.372-18
  * `Tmr_approx.txt` file and the P.676-13 Part 2 `K_V` file). The caller obtains them and hands them to the functions
  * that need them, either as a parsed {@link FrequencyCoefficientTable} or as text through {@link parseFrequencyTable}.
- * `rftk/itu-tables-node` reads a table from a file path the caller names. There is no default table and nothing is
+ * `@thkruz/rftk/itu-tables-node` reads a table from a file path the caller names. There is no default table and nothing is
  * fetched.
  *
  * Accepted text formats (one table per text):
@@ -35,7 +35,7 @@ export function validateFrequencyTable(table: unknown, spec: FrequencyTableSpec)
   const { name, coefficientCount } = spec;
   if (table === undefined || table === null) {
     throw new RftkDomainError(
-      `${name} table is required: supply it (parse the data file with parseFrequencyTable or read it with the rftk/itu-tables-node loader)`,
+      `${name} table is required: supply it (parse the data file with parseFrequencyTable or read it with the @thkruz/rftk/itu-tables-node loader)`,
     );
   }
   const rows = (table as { rows?: unknown }).rows;

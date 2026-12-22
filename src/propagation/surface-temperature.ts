@@ -4,7 +4,7 @@
  * digital map (P.1510-1 Annex 1 steps a to c, citing Annex 1 paragraph 1b of Recommendation ITU-R P.1144).
  *
  * rftk ships no map data: the caller supplies the grid, parsed from T_Annual.TXT or T_MonthNN.TXT with
- * `readItuMapFile` and `P1510_T_MAP_SPEC` from `rftk/itu-maps-node`.
+ * `readItuMapFile` and `P1510_T_MAP_SPEC` from `@thkruz/rftk/itu-maps-node`.
  */
 import { gridValueBilinearP1144, type ItuMapGrid } from './itu-maps';
 

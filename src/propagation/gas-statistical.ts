@@ -60,7 +60,7 @@ export interface WaterVapourStatisticalAnnex2Input {
   mean: SurfaceConditionsP676;
   /** Integrated water vapour content exceeded for p % of the time, kg/m2 (equivalently mm). */
   integratedWaterVapourKgM2: number;
-  /** Parsed P.676-13 Part 2 K_V data file (`parseP676Part2KvTable`, or `readP676Part2KvTable` from `rftk/itu-tables-node`). Required. */
+  /** Parsed P.676-13 Part 2 K_V data file (`parseP676Part2KvTable`, or `readP676Part2KvTable` from `@thkruz/rftk/itu-tables-node`). Required. */
   kvTable: P676Part2KvTable;
 }
 
