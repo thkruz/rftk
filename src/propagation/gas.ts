@@ -33,7 +33,7 @@ export interface SpecificGasInput {
   dryPressureHPa: number;
   temperatureK: number;
   waterVapourDensityGm3: number;
-  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `rftk/itu-tables-node`). Required. */
+  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `@thkruz/rftk/itu-tables-node`). Required. */
   lines: P676LineTables;
 }
 
@@ -198,7 +198,7 @@ export interface SlantPathAnnex1Input {
    *          SG3 examples A1b. The two differ by about 1e-6 relative for a ground-to-space path.
    */
   layering: 'fixed' | 'scaled';
-  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `rftk/itu-tables-node`). Required. */
+  /** Annex 1 Table 1 and Table 2 line data (`parseP676LineTables`, or `readP676LineTables` from `@thkruz/rftk/itu-tables-node`). Required. */
   lines: P676LineTables;
 }
 
@@ -357,7 +357,7 @@ export interface SlantPathAnnex2Input {
   surfaceWaterVapourDensityGm3: number;
   /** Annex 1 line data, needed for gamma_o and gamma_w (eq. 30, 36). Required. */
   lines: P676LineTables;
-  /** Parsed Part 1 h0 coefficient file (`parseP676H0Table`, or `readP676H0Table` from `rftk/itu-tables-node`). Required. */
+  /** Parsed Part 1 h0 coefficient file (`parseP676H0Table`, or `readP676H0Table` from `@thkruz/rftk/itu-tables-node`). Required. */
   h0Table: P676H0Table;
 }
 

@@ -2,6 +2,8 @@
 
 ## 0.2.0 (2026-12-22)
 
+The npm package is `@thkruz/rftk`. npm does not accept the unscoped name `rftk` because it is too similar to existing packages.
+
 ### Fixed: HackRF One WebUSB driver meets a receive-only requirement (guard, attach order, antenna power)
 
 - Added exports `assertHackrfReceiveOnlyWrite`, `assertHackrfReceiveOnlyRead`, `HACKRF_ONE_BOARD_IDS`, and types `HackrfSafetyStatus`, `HackrfModeObserved`, `HackrfModeOutcome`, `HackrfReceiveOutcome`, `HackrfCommandOutcome`, `HackrfExitOutcome`, `HackrfExitConfirm`. Added `HackrfWebusbSource.safety` and `.serial`, options `requiredSerial`, `modePollMs`, `modeTimeoutMs`, `controlTimeoutMs`, optional `UsbDeviceLike.deviceVersionMajor/Minor/Subminor`, and `info.hardware` fields `modeObserved`, `antennaPowerOff`, `antennaPowerVerified`, `ampOff`, `ampVerified`. `info.hardware.ampEnabled` stays and only says the driver never enables the amp.

@@ -2,7 +2,7 @@
  * Runtime data provider for the ITU-R P.676-13 (08/2022) Annex 1 spectral line tables: Table 1 (oxygen, 44 lines
  * f0, a1..a6) and Table 2 (water vapour, 35 lines f0, b1..b6). rftk does not ship them. The caller obtains the tables
  * and supplies them as `lines` to every function that evaluates the line-by-line specific attenuation (Annex 1
- * equations 1 to 9), through {@link parseP676LineTables} or the `rftk/itu-tables-node` loader.
+ * equations 1 to 9), through {@link parseP676LineTables} or the `@thkruz/rftk/itu-tables-node` loader.
  *
  * The line tables are separate from the Annex 2 coefficient tables (`p676-13-h0-table.ts`, `p676-13-kv-table.ts`):
  * different schema, parser and argument. A caller of Annex 1 supplies only these; a statistical Annex 2 function that
@@ -51,7 +51,7 @@ function validateRows(rows: unknown, name: string): P676LineRows {
 export function validateP676LineTables(tables: unknown): P676LineTables {
   if (tables === undefined || tables === null) {
     throw new RftkDomainError(
-      'P.676-13 Annex 1 line tables are required: supply them as `lines` (parse them with parseP676LineTables or read them with the rftk/itu-tables-node loader)',
+      'P.676-13 Annex 1 line tables are required: supply them as `lines` (parse them with parseP676LineTables or read them with the @thkruz/rftk/itu-tables-node loader)',
     );
   }
   const t = tables as { oxygen?: unknown; waterVapour?: unknown };

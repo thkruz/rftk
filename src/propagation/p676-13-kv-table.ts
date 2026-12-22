@@ -2,7 +2,7 @@
  * Runtime data provider for the ITU-R P.676-13 (08/2022) Annex 2 Part 2 data file: coefficients a_v, b_v, c_v, d_v of
  * the water vapour coefficient K_V, section 2.3 equation 41. rftk does not ship the file. The caller obtains it (it is an
  * integral part of the Recommendation) and supplies it through {@link parseP676Part2KvTable} or the
- * `rftk/itu-tables-node` loader.
+ * `@thkruz/rftk/itu-tables-node` loader.
  *
  * Rows are `[f GHz, a_v, b_v, c_v, d_v]`, 1 to 350 GHz in 0.5 GHz steps (699 rows) in the published file.
  * The functions accept any strictly increasing frequency grid of at least two rows and reject frequencies outside it.
