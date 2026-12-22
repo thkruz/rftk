@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-22)
 
 ### Fixed: HackRF One WebUSB driver meets a receive-only requirement (guard, attach order, antenna power)
 
