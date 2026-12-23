@@ -45,3 +45,18 @@ Measurements: one RTL-SDR Blog V3. `test/stages.test.ts` and `test/regression-v3
 | Spur lines | 0.7 to 2.5 dB | coherent projection over 65536 samples of a noisy floor; absent lines below -75 dBFS (noise level there is about -80) |
 | Direct-sampling spurs | 2.5 dB | single line, -74.3 dBFS each side |
 | Determinism | byte-identical | same seed, any block split |
+
+## HackRF One (`test/hackrf-one.test.ts`)
+
+Checks of the model against hand arithmetic and documents. None of them is a measurement of a HackRF One.
+
+| Check | Value | Why |
+| ----- | ----- | --- |
+| Gain steps, filter choice, RF path boundaries | exact | integer rules of the driver and firmware |
+| Noise figure and full scale, hand-worked cascades | 0.005 dB | rounding of the hand arithmetic (three decimals) |
+| Filter against the data-sheet points, 10 MHz setting | 3 dB | the points are typical or rounded; a fit of one order and one corner ratio |
+| Filter against the documentation, 1.75 MHz setting | 3 dB at 1 MHz, 6.5 dB at 2 MHz | the real narrowest filter is less steep than the fit (2.5 and 6.2 dB off) |
+| Tone, image and center spike level | 0.005 dB | noise-free correlation |
+| Noise density at VGA 40 | 0.5 dB | periodogram mean over 1.2 MHz, filter ripple of the 63-tap FIR |
+| Converter noise per branch | 0.005 LSB | data-sheet signal-to-noise ratio is 0.316 LSB; averaged over 16 dither offsets |
+| Rail fraction, tone 20 dB over full scale | 0.005 | closed form 1 - (2/pi) asin(0.1) |

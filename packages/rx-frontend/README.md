@@ -41,6 +41,36 @@ what the absolute level rests on: `'assumed'` for the profile's anchor (also und
 The 435 MHz noise floor was measured with an antenna connected, so it already contains that antenna's noise. A scene
 that also renders sky or thermal noise counts it twice: render the scene without it or lower the floor accordingly.
 
+## HackRF One (provisional)
+
+`src/hackrf-one.ts` models the receive path of a HackRF One (MAX2837 revisions, not r9) from published documents. No unit
+has been measured. Absolute levels carry about +/-10 dB; use it for how the controls act.
+
+```ts
+import { hackrfOneInputLimits, hackrfOneProfile, RtlSdrFrontend } from '@rftk/rx-frontend';
+
+const setting = { centreHz: 100e6, sampleRateHz: 10e6, ampOn: false, lnaDb: 16 };
+const rx = new RtlSdrFrontend({
+  profile: hackrfOneProfile(setting),
+  sampleRateHz: setting.sampleRateHz,
+  centreHz: setting.centreHz,
+  gainDb: 16, // the VGA ("baseband") gain
+  seed: 1234,
+  reference: { kind: 'dbm', fullScaleDbm: -30 },
+});
+hackrfOneInputLimits(setting.centreHz, { ampOn: false, lnaDb: 16, vgaDb: 16 }).first; // { stage, dbm }
+```
+
+- The profile holds for one tuning, rate, amplifier, LNA and filter setting. Build a new one after changing any of them;
+  only the VGA gain changes on a running front end (`setGainDb`).
+- The output is cu8. The radio delivers signed bytes: XOR each byte with 0x80.
+- Each number names its document and section in the source. `HACKRF_ONE_ESTIMATES` lists the numbers that no document
+  gives, each with a value, a range and the reason.
+- Overload ahead of the converter (transceiver, mixer, amplifier) is reported by `hackrfOneInputLimits`, not applied to the
+  samples. Above -5 dBm the real radio can be damaged.
+- Not modelled: internal spurs, mixer images and harmonics, intermodulation, oscillator leakage, phase noise, filter
+  ripple, the notch around 0 Hz, crystal drift, aliasing through the baseband filter.
+
 ## Chain and conventions
 
 Input is interleaved complex float at the stated sample rate, centred on the tuned frequency, scaled by the
