@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+
+No change to the library code or its API. This is the first release published from GitHub Actions through npm trusted publishing, so the package carries npm provenance.
+
 ## 0.2.0 (2026-12-22)
 
 The npm package is `@thkruz/rftk`. npm does not accept the unscoped name `rftk` because it is too similar to existing packages.
