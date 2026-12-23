@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added: `@rftk/fec` (Experimental), error correction and checksums
+
+New private package `packages/fec`. Pure functions, no I/O. The published npm package does not change.
+
+- `Crc`: any CRC of 1 to 32 bits in the CRC RevEng parameter model, over bytes or single bits, with 21 named algorithms.
+- `ReedSolomon`: systematic codes over GF(4) to GF(256) with any first root and root spacing, shortened words, and decoding of errors and erasures. `CCSDS_RS_255_223` and the CCSDS dual basis conversions.
+- `convolutionalEncode`, `ViterbiDecoder`, `viterbiDecode`: rate 1/n codes of constraint length 2 to 9 with soft decisions, for streams and blocks. `CCSDS_K7_RATE_HALF`.
+- `pnpm test:dsp` runs its tests.
+
 ## 0.2.1 (2026-12-22)
 
 No change to the library code or its API. This is the first release published from GitHub Actions through npm trusted publishing, so the package carries npm provenance.
