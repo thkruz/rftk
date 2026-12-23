@@ -45,7 +45,8 @@ const fixed = code.decode(ccsdsDualToConventional(word), doubtfulIndices); // nu
 - With more errors than a code can correct, `decode` usually returns null, but it can return another valid codeword (about 1 in
   t! for random errors, more often as erasures use up check symbols). Use a checksum on top, or codes with many check symbols.
 - No tail-biting, recursive or punctured-pattern helpers, no interleavers, no frame synchronisation, no LDPC, turbo or BCH codes.
-- Speed on one desktop core (Node.js 22): the K = 7 decoder handles about 2.4 Mbit/s; RS(255,223) with 10 errors takes about
+- Speed on one desktop core (Node.js 22): the K = 7 decoder handles about 3.8 Mbit/s (codes whose outputs do
+  not all use the newest and the oldest bit are slower); RS(255,223) with 10 errors takes about
   0.13 ms per word.
 
 ## Evidence
