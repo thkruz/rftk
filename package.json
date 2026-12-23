@@ -1,6 +1,6 @@
 {
   "name": "@thkruz/rftk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Validated RF engineering mathematics: ITU-R rain and gas propagation, link budgets, noise",
   "type": "module",
   "license": "AGPL-3.0-or-later",
