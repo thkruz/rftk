@@ -20,7 +20,7 @@ permissions:
   contents: write # tag + push package.json, create GitHub release
   issues: write # semantic-release success/failure comments
   pull-requests: write
-  id-token: write # npm provenance
+  id-token: write # npm trusted publishing (no npm token) and provenance
 
 concurrency:
   group: release-${{ github.ref }}
@@ -62,7 +62,6 @@ jobs:
         run: pnpm exec semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: 'true'
 
   # After a release, semantic-release has pushed the version bump to main.
