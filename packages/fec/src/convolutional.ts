@@ -72,6 +72,8 @@ export class ViterbiDecoder {
   private readonly expect0: Uint8Array;
   private readonly expect1: Uint8Array;
   private readonly gains: Int32Array;
+  /** Every output uses the newest and the oldest bit, so a change of either inverts them all. True of the usual codes. */
+  private readonly symmetric: boolean;
   /** The oldest bit of the better path into each state, for each step held. */
   private readonly choice: Uint8Array;
   private metric: Int32Array;
@@ -93,6 +95,7 @@ export class ViterbiDecoder {
     this.expect0 = Uint8Array.from({ length: this.states }, (_, s) => outputs(s << 1));
     this.expect1 = Uint8Array.from({ length: this.states }, (_, s) => outputs((s << 1) | 1));
     this.gains = new Int32Array(2 ** polynomials.length);
+    this.symmetric = polynomials.every((p) => p & 1 && p >> (k - 1));
     this.choice = new Uint8Array((depth + BATCH) * this.states);
     this.metric = new Int32Array(this.states);
     this.next = new Int32Array(this.states);
@@ -150,16 +153,34 @@ export class ViterbiDecoder {
       }
     }
     const row = this.held++ * states;
-    const mask = states - 1;
-    for (let s = 0; s < states; s++) {
-      const before = (s << 1) & mask;
-      const zero = (metric[before] as number) + (gains[expect0[s] as number] as number);
-      const one = (metric[before + 1] as number) + (gains[expect1[s] as number] as number);
-      // The greater of the two without a branch, as the outcome cannot be predicted
-      const d = zero - one;
-      const sign = d >> 31;
-      next[s] = one + (d & ~sign);
-      choice[row + s] = sign & 1;
+    // The greater of two sums is taken without a branch, as the outcome cannot be predicted
+    if (this.symmetric) {
+      // Two new states share two old ones, and one gain with either sign serves all four sums
+      const half = states >> 1;
+      for (let s = 0; s < half; s++) {
+        const gain = gains[expect0[s] as number] as number;
+        const zero = metric[2 * s] as number;
+        const one = metric[2 * s + 1] as number;
+        const d = (zero - one + 2 * gain) | 0;
+        const m = d >> 31;
+        next[s] = one - gain + (d & ~m);
+        choice[row + s] = m & 1;
+        const e = (zero - one - 2 * gain) | 0;
+        const n = e >> 31;
+        next[s + half] = one + gain + (e & ~n);
+        choice[row + s + half] = n & 1;
+      }
+    } else {
+      const mask = states - 1;
+      for (let s = 0; s < states; s++) {
+        const before = (s << 1) & mask;
+        const zero = (metric[before] as number) + (gains[expect0[s] as number] as number);
+        const one = (metric[before + 1] as number) + (gains[expect1[s] as number] as number);
+        const d = zero - one;
+        const sign = d >> 31;
+        next[s] = one + (d & ~sign);
+        choice[row + s] = sign & 1;
+      }
     }
     this.metric = next;
     this.next = metric;
