@@ -1054,3 +1054,17 @@ Independent check: `validation/benchmarks/rc-gaussian-rbw.py` integrates `RC(f) 
 Assumptions: ideal Gaussian filter and ideal RC spectrum. The source cited for the RBW definition is AN 150 chapter 2; the convolution itself is derived here, not printed.
 
 Trace form: `gaussianRbwRaisedCosineTraceDbm` and the single-point function share one core. With `sigma = RBW / (2 sqrt(2 ln2))`, the flat top is `sigma sqrt(2 pi) [Phi((inner - o)/sigma) - Phi((-inner - o)/sigma)]` (difference of normal CDFs; for an offset over 20 sigma past the edge the same difference is written with `erfcx(x) = exp(x^2) erfc(x)` so it does not underflow). In a roll-off band `RC(f) = (1 + cos(k (f - inner)))/2 = sin^2(k (outer - f)/2)` with `k = pi / (a Rs)`. When the Gaussian window `|f - o| < 8.94 sigma` (exp(-40) of the peak) lies wholly inside the band, the band integral is the whole-line integral `sigma sqrt(2 pi) (1 + exp(-k^2 sigma^2 / 2) cos(k (o - inner))) / 2`, because the Fourier transform of a Gaussian is a Gaussian. Within the window of a corner frequency it is composite 10-point Gauss-Legendre over panels of at most 2 sigma. Bins whose window misses the band skip it. Independent check: TRACE_CASES in `validation/benchmarks/rc-gaussian-rbw.py`; test `test/instruments-rc-gaussian-rbw-trace.test.ts`.
+
+## geostationary-geometry
+
+Rows: `GEOSTATIONARY_ORBIT_RADIUS_M`, `geostationaryLookAngles`, `geostationaryTopocentricSeparationDeg`, `geostationaryPolarizationSkewDeg`.
+
+Radius: a circular orbit has `omega^2 r^3 = GM`. With GM = 3.986004418e14 m^3/s^2 and omega = 7.292115e-5 rad/s of WGS 84, r = 42,164.17 km.
+
+Look angles: a site at geodetic latitude `phi` and height `h`, with the x axis at its own longitude, is at `((N + h) cos phi, 0, (N (1 - e^2) + h) sin phi)`, `N = a / sqrt(1 - e^2 sin^2 phi)`. The satellite is at `r (cos dL, sin dL, 0)`. Their difference is the path `d`; its parts along east `(0, 1, 0)`, north `(-sin phi, 0, cos phi)` and up `(cos phi, 0, sin phi)` give azimuth, elevation and range.
+
+Separation: the angle between two such paths. Appendix 8, Annex 1 of the Radio Regulations gets it from the three sides of the triangle on a spherical Earth.
+
+Skew: a satellite's vertical polarization is parallel to the axis `z`. A wave has no field along its path, so the site sees the part of `z` across `d`. Its angle to the part of `up` across `d` is `atan2(d . (up x z), up . z - (up . d)(z . d))` with `d` a unit vector; `d . (up x z) = up_x d_y - up_y d_x`. If the satellite is infinitely far away, `d` is `(cos dL, sin dL, 0)`, `z . d` is 0, and on a sphere this is the common `atan(sin dL / tan phi)`.
+
+Independent check: `validation/reference/geostationary.py` finds the site from the normal of the ellipsoid, the azimuth and the skew from the normals of planes, and the separation from the sides of the triangle. Named tests: `test/geostationary.test.ts`.

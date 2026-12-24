@@ -7,7 +7,7 @@ Matrix rows name their entry in `source.refId`. Access: `downloaded` (read from 
 local RF library copy, url is its origin), `catalogue-entry` (url is the publisher catalogue page), `not-read`
 (cited by a matrix row, never read here; no Verified row may rely on it). Derivations are in `docs/validation/derivations.md`.
 
-98 entries.
+99 entries.
 
 ## itu-r-p1510-1
 
@@ -1459,4 +1459,20 @@ local RF library copy, url is its origin), `catalogue-entry` (url is the publish
 - Locations used:
   - General Syntax Rules; Option Line; Network Data (version 1.0 forms); Noise Parameter Data: packages/network Touchstone reader and writer: option line defaults GHz S MA R 50, RI/MA/DB conventions, S11 S21 S12 S22 column order for two ports, wrapped data, comments, line terminators, noise block detection
 - Rows: none cite this entry by refId
+
+## itu-rr-2024-ap8
+
+- Title: Radio Regulations, volume 2, Appendix 8 (Rev.WRC-15), Method of calculation for determining if coordination is required between geostationary-satellite networks sharing the same frequency bands
+- Type: standard
+- Organisation: International Telecommunication Union
+- Edition or revision: 2024
+- Year: 2024
+- URL: https://www.itu.int/pub/R-REG-RR-2024
+- Retrieved: 2026-12-24 (downloaded)
+- Locations used:
+  - section 2.2.1.1, equations (1) to (3), and section 2.2.3: noise rise at the satellite, at the earth station and over the link; polarization isolation
+  - Annexes 1 and 2: spherical range and topocentric angle, as a check in the tests
+  - Annex 4: worked example, 7.8 percent
+- Notes: Coordination limits are not in rftk. The pattern of Annex 3 has the form of F.699-9 recommends 2.1.1 and 2.2.1.
+- Rows: `interferingEmissionNoiseRiseK`, `equivalentLinkNoiseRiseK`
 
