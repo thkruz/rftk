@@ -34,6 +34,7 @@ export { normalIntervalProbability } from './instruments/special';
 export * from './instruments/spectrum-analyzer';
 export * from './link/doppler';
 export * from './link/flux-density';
+export * from './link/geostationary';
 export * from './link/intercept-cascade';
 export * from './link/interference';
 export * from './link/jamming';

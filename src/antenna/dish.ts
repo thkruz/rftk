@@ -96,8 +96,8 @@ export function s465EnvelopeDbi(offAxisDeg: number): number {
 /**
  * First-sidelobe level G1 = 2 + 15 log10(D / lambda), dBi: "gain of the first side-lobe" in ITU-R F.699-6 (04/2004)
  * recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100), a reference pattern for fixed wireless system antennas,
- * 1 GHz to about 70 GHz. The equation is unnumbered; the same G1 serves both ranges. It is not from the Radio
- * Regulations (earlier versions of this comment said Appendix 8; no such source was found). Later F.699 revisions
+ * 1 GHz to about 70 GHz. The equation is unnumbered; the same G1 serves both ranges. The Radio Regulations (edition of 2024),
+ * Appendix 8, Annex 3 print the same G1 for earth stations. Later F.699 revisions
  * (-7, -8) were not read. S.1428-1 uses -1 + 15 log10(D / lambda) for non-GSO earth stations, 3 dB lower.
  */
 export function firstSidelobeLevelDbi(params: { diameterM: number; frequencyHz: number }): number {

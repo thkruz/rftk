@@ -2264,6 +2264,32 @@
           "used": "packages/network Touchstone reader and writer: option line defaults GHz S MA R 50, RI/MA/DB conventions, S11 S21 S12 S22 column order for two ports, wrapped data, comments, line terminators, noise block detection"
         }
       ]
+    },
+    {
+      "id": "itu-rr-2024-ap8",
+      "type": "standard",
+      "title": "Radio Regulations, volume 2, Appendix 8 (Rev.WRC-15), Method of calculation for determining if coordination is required between geostationary-satellite networks sharing the same frequency bands",
+      "organisation": "International Telecommunication Union",
+      "edition": "2024",
+      "year": 2024,
+      "url": "https://www.itu.int/pub/R-REG-RR-2024",
+      "retrievedDate": "2026-12-24",
+      "access": "downloaded",
+      "locations": [
+        {
+          "where": "section 2.2.1.1, equations (1) to (3), and section 2.2.3",
+          "used": "noise rise at the satellite, at the earth station and over the link; polarization isolation"
+        },
+        {
+          "where": "Annexes 1 and 2",
+          "used": "spherical range and topocentric angle, as a check in the tests"
+        },
+        {
+          "where": "Annex 4",
+          "used": "worked example, 7.8 percent"
+        }
+      ],
+      "notes": "Coordination limits are not in rftk. The pattern of Annex 3 has the form of F.699-9 recommends 2.1.1 and 2.2.1."
     }
   ]
 }
