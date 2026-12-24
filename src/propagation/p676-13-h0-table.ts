@@ -1,7 +1,7 @@
 /**
  * Runtime data provider for the ITU-R P.676-13 (08/2022) Annex 2 Part 1 coefficients a0, b0, c0, d0 of the oxygen
  * equivalent height h_o, section 1.1 equation 31. rftk does not ship them. The caller obtains the coefficient file (an
- * integral part of the Recommendation) and supplies it through {@link parseP676H0Table} or the `rftk/itu-tables-node`
+ * integral part of the Recommendation) and supplies it through {@link parseP676H0Table} or the `@thkruz/rftk/itu-tables-node`
  * loader. This is a coefficient table keyed by frequency, separate from the Annex 1 spectral line tables
  * (`p676-13-line-tables.ts`): an Annex 2 call supplies it as `h0Table`.
  *

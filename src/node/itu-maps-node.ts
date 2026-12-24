@@ -1,6 +1,6 @@
 /**
  * Node-only loader for ITU map text files. Kept out of the main entry point so the browser bundle does not import
- * `node:fs`. Import from `rftk/itu-maps-node`.
+ * `node:fs`. Import from `@thkruz/rftk/itu-maps-node`.
  *
  * rftk does not ship ITU map data: the caller points these functions at a directory of files they have obtained
  * from the ITU supplements of the Recommendations.

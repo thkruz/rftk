@@ -1,7 +1,7 @@
 /**
  * Runtime data provider for the ITU-R P.372-18 data file `Tmr_approx.txt`: coefficients a_t, b_t, c_t, d_t of the mean
  * radiating temperature regression, equations (11) and (13). rftk does not ship the file. The caller obtains it (it is an
- * integral part of the Recommendation) and supplies it through {@link parseP372TmrTable} or the `rftk/itu-tables-node`
+ * integral part of the Recommendation) and supplies it through {@link parseP372TmrTable} or the `@thkruz/rftk/itu-tables-node`
  * loader.
  *
  * Rows are `[f GHz, a_t K, b_t, c_t K/hPa, d_t K m^3/g]`, 1 to 200 GHz in 0.5 GHz steps (399 rows) in the published file.

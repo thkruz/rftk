@@ -36,7 +36,7 @@ export interface MeanRadiatingTemperatureP372Base {
 export type MeanRadiatingTemperatureP372Input =
   | (MeanRadiatingTemperatureP372Base & {
       weather: 'clear';
-      /** Parsed Tmr_approx.txt (`parseP372TmrTable`, or `readP372TmrTable` from `rftk/itu-tables-node`). Required. */
+      /** Parsed Tmr_approx.txt (`parseP372TmrTable`, or `readP372TmrTable` from `@thkruz/rftk/itu-tables-node`). Required. */
       table: P372TmrTable;
     })
   | (MeanRadiatingTemperatureP372Base & { weather: 'rain'; table?: P372TmrTable });

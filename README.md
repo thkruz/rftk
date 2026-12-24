@@ -15,4 +15,4 @@ defaults or silent clamps. Parameters are named objects with unit-suffixed names
 Scripts: `pnpm test` (all validation), `pnpm report` (regenerate the accuracy report), `pnpm verify:pack`
 (pack, install in a scratch project, check ESM and CJS).
 
-Licensed AGPL-3.0-or-later (see LICENSE and NOTICE). Not yet published to npm; for local work use `pnpm link`, and never commit a tarball or path dependency.
+Licensed AGPL-3.0-or-later (see LICENSE and NOTICE). Install with `npm install @thkruz/rftk`. For local work use `pnpm link`, and never commit a tarball or path dependency.

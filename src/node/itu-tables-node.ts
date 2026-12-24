@@ -1,6 +1,6 @@
 /**
  * Node-only loaders for the ITU runtime coefficient tables. Kept out of the main entry point so the browser bundle does
- * not import `node:fs`. Import from `rftk/itu-tables-node`.
+ * not import `node:fs`. Import from `@thkruz/rftk/itu-tables-node`.
  *
  * rftk does not ship these tables and has no default location: the caller names the file they obtained from the
  * Recommendation (P.372-18 `Tmr_approx.txt`, P.676-13 Part 2 data file, P.676-13 Annex 1 line tables and Annex 2 h0 file) or a JSON copy of it. Nothing is fetched.

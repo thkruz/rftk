@@ -1,8 +1,8 @@
 {
-  "name": "@rftk/rf-env",
+  "name": "@rftk/fec",
   "version": "0.0.0",
   "private": true,
-  "description": "Contracts for a composable RF environment: sources, calibration, reservations, continuity (Experimental)",
+  "description": "Forward error correction and checksums: CRC, Reed-Solomon with erasures, convolutional coding with soft Viterbi decoding (Experimental). No I/O.",
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "sideEffects": false,

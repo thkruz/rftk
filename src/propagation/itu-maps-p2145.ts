@@ -12,7 +12,7 @@
  *   integrated water vapour content (`surfaceWeibullWaterVapourP2145`).
  *
  * rftk ships no map data. The caller supplies the grids (`parseItuMapText`, or `readItuMapFile` from the node-only
- * `rftk/itu-maps-node` subpath) and the height of the location. The Recommendation takes that height from local data
+ * `@thkruz/rftk/itu-maps-node` subpath) and the height of the location. The Recommendation takes that height from local data
  * or, if none is available, from ITU-R P.1511; neither choice is made here.
  */
 import { RftkDomainError, requireFinite } from '../core/validate';

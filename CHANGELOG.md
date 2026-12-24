@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+### Added: `@rftk/fec` (Experimental), error correction and checksums
+
+New private package `packages/fec`. Pure functions, no I/O. The published npm package does not change.
+
+- `Crc`: any CRC of 1 to 32 bits in the CRC RevEng parameter model, over bytes or single bits, with 21 named algorithms.
+- `ReedSolomon`: systematic codes over GF(4) to GF(256) with any first root and root spacing, shortened words, and decoding of errors and erasures. `CCSDS_RS_255_223` and the CCSDS dual basis conversions.
+- `convolutionalEncode`, `ViterbiDecoder`, `viterbiDecode`: rate 1/n codes of constraint length 2 to 9 with soft decisions, for streams and blocks. `CCSDS_K7_RATE_HALF`.
+- `pnpm test:dsp` runs its tests.
+
+## 0.2.1 (2026-12-22)
+
+No change to the library code or its API. This is the first release published from GitHub Actions through npm trusted publishing, so the package carries npm provenance.
+
+## 0.2.0 (2026-12-22)
+
+The npm package is `@thkruz/rftk`. npm does not accept the unscoped name `rftk` because it is too similar to existing packages.
+
+### Fixed: HackRF One WebUSB driver meets a receive-only requirement (guard, attach order, antenna power)
+
+- Added exports `assertHackrfReceiveOnlyWrite`, `assertHackrfReceiveOnlyRead`, `HACKRF_ONE_BOARD_IDS`, and types `HackrfSafetyStatus`, `HackrfModeObserved`, `HackrfModeOutcome`, `HackrfReceiveOutcome`, `HackrfCommandOutcome`, `HackrfExitOutcome`, `HackrfExitConfirm`. Added `HackrfWebusbSource.safety` and `.serial`, options `requiredSerial`, `modePollMs`, `modeTimeoutMs`, `controlTimeoutMs`, optional `UsbDeviceLike.deviceVersionMajor/Minor/Subminor`, and `info.hardware` fields `modeObserved`, `antennaPowerOff`, `antennaPowerVerified`, `ampOff`, `ampVerified`. `info.hardware.ampEnabled` stays and only says the driver never enables the amp.
+- Antenna power: on USB API 1.08 or later the firmware's per-direction bias tee option (request 48) is cleared for OFF, RX and TX (value 0x1B6) before the first OFF write. The antenna-off write follows each confirmed mode, so it is the last word.
+
+**Behaviour change** (a consumer can see each of these):
+
+- `start()` now refuses, before sending anything: a device that does not report its USB API version, a USB API below 1.06, and a board id other than 2 or 4. A refused board gets only the interface release.
+- `start()` now fails when the radio's mode cannot be read back, and when the antenna power option cannot be cleared on USB API 1.08 or later (failure or timeout). A brief powered interval on mode entry cannot be excluded in that case, which is why it refuses.
+- `retune`, `setSampleRate` and `setGain` throw `UnsupportedOperation` while `start()` is in progress. `running` is true only after OFF and receive are confirmed. A setter whose transfer fails restores the previous value.
+- Every control transfer and the interface release has a timeout (`controlTimeoutMs`, default 5000 ms). A timeout is a failed step reported as `'timed-out'`.
+- The first write after claiming is the option-clear on 1.08 or later, otherwise mode OFF; antenna power is commanded off after each confirmed mode and at stop. A read-loop error, a failed start and stop all run the same exit: option-clear, OFF, read back, antenna off, release.
+- New safety fields: `antennaOption` (values 'not-sent', 'commanded', 'unsupported', 'failed', 'timed-out'; the all-direction clear), `lastExitOption`, `lastExitOffConfirmed`; `lastExitAntennaOff` has a value `'sent-order-unconfirmed'` for an antenna-off that the firmware may have undone.
+
+What is reported is what was commanded and what the firmware's mode read-back showed, not the voltage on the connector. Fake device only; no real HackRF was used. Mutation record: `packages/iq-sources/MUTATIONS-hackrf.md`.
+
 ### Breaking: RTL-SDR WebUSB driver is receive-only at the register level (Phase 54c)
 
 - `RtlsdrWebusbSource.setGpio(pin, on)` is removed. Nothing in rftk called it. The only GPIO operation left is `forceBiasTeeOff()`, which clears GPO bit 0 and reads it back; there is no way to turn the bias tee on. `forceBiasTeeOff()` while stopped now throws `UnsupportedOperation` instead of doing nothing.
