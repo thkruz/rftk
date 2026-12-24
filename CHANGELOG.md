@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking: `@rftk/rx-frontend` carries no device profiles; `RtlSdrFrontend` is now `ReceiverFrontend`
+
+Private package; the published npm package does not change. rftk holds the math only. The RTL-SDR Blog V3 and HackRF One receive profiles, their helpers, constants and tests moved to KLGS. `RtlSdrFrontend` is renamed to `ReceiverFrontend`, with no alias. The general tests use an invented profile. Earlier changelog entries about the profile's numbers moved with it.
+
 ### Added: `@rftk/fec` (Experimental), error correction and checksums
 
 New private package `packages/fec`. Pure functions, no I/O. The published npm package does not change.
@@ -62,22 +66,6 @@ New private package `packages/network`. Pure data and arithmetic, no device, ser
 - Exact-sample `sampleAt` (no interpolation, extrapolation or nearest sample), insertion loss, return loss, SWR and input impedance with explicit null, matched, infinite, open and non-passive results, matched small-signal tone application, a two-tone helper that returns the change in wanted-to-interferer ratio, and a bridge to the four-term `two-port-sparam` that never infers S12 from S21 or S22 from S11.
 - Review fixes: the two-port bridge refuses a trace whose channels are not declared measured and returns the reference impedance; `channelsDeclared` defaults to false (constructor and JSON); traces are registered so only `createNetworkTrace` and the parsers make one; the number-token pattern is linear and number tokens are capped at 64 characters; value counts are bounded per line; errors echo at most 40 characters of input; angles above 1e6 degrees and DB outside +-2000 are refused naming the line; the passivity decision uses one |S11| definition.
 - Evidence: `validation/reference/network-touchstone.py` (NumPy only) writes the expected values and golden fixtures; 20 hand-seeded mutations and a scoped Stryker run are recorded in `packages/network/MUTATIONS.md`. Added to `test:dsp`. Bibliography entry `ibis-touchstone-2-0`.
-
-### Changed: rx-frontend (Experimental) takes the bench measurement of 2026-12-18
-
-Numbers come from a bench measurement, 2026-12-18, one RTL-SDR Blog V3 unit, signal generator through a 30 dB attenuator, about +/-2 dB absolute, and a terminated-input run on the same unit. Still Experimental, still modelled.
-
-- Gain labels now mean the measured gain of each step (`measuredGainDb`, new `stepGainDb(profile, i)`); labels 43.9/44.5 and 48.0/49.6 are equal. Before, the label was used as dB.
-- Full scale: a tone of P dBm at 100 MHz, label 19.7 now reads P + 42.9 dBFS (about +/-2 dB). The anchor moved from -40.6 dBm (assumed) to -19.50 dBm at the lowest step at 100 MHz. Levels shift accordingly.
-- Full scale includes a frequency response (30 to 340 MHz measured, end values held; `fullScale().responseExtrapolated` marks held values). The table includes the generator's own flatness.
-- Noise: the own-noise floor is a table over frequency and measured gain (`ownNoise`), not one 435 MHz line. `frontEndFloorDbfsHz` and `receiverFloorDbfsHz` take an optional `centreHz` (default 435 MHz). The profile's `receiverFloorDbfsHz` and `adcFloorDbfsHz` (-108.0) changed.
-- The 216.2 kHz spur near 50 MHz is removed (no line there in the terminated run).
-- Clip: the default `adcClipLevel` is 1.17 (single tone, bench sweep) instead of 0.9. The earlier fit (one FM station plus assumed-white content, antenna) stays selectable with `clip: 'broadband'` (`adcClipLevelBroadband` = 0.9).
-- The earlier profile is kept as `RTLSDR_BLOG_V3_ANTENNA_2026_12_17`.
-
-### Added: rx-frontend internal spurs
-
-- Four fixed internal lines (446.400, 445.503, 1419.51, 1699.2 MHz) with measured height over the floor per gain, present only inside the passband, seeded phase; direct-sampling lines at +/- one eighth of the sample rate. New profile fields `fixedSpurs`, `directSpurs`, `frequencyResponse`, `ownNoise`, `measuredGainDb`; exports `ownNoiseTotalDbfsHz`, `ownNoiseExcessDbfsHz`, `spurHeightDb`, `spurPowerDbfs`, `responseDbAt`.
 
 ### Fixed: elliptic accuracy near unit modulus, elliptic stop-band overflow, extreme-scale filter inputs
 
