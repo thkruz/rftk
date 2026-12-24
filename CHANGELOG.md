@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-12-24)
+
+### Removed: the RTL-SDR and HackRF One WebUSB drivers
+
+`packages/iq-sources` no longer has `rtlsdr-webusb` and `hackrf-webusb`. rftk holds the math only, and code that opens a radio belongs in the application that uses it. The npm package never had the drivers, so it does not change. The last version with them is the tag `v0.3.0`. The file, SigMF and synthetic sources stay.
+
+### Added
+
+- Geostationary geometry (`src/link/geostationary.ts`): `GEOSTATIONARY_ORBIT_RADIUS_M`, `geostationaryLookAngles`, `geostationaryTopocentricSeparationDeg` and `geostationaryPolarizationSkewDeg`, for a site on WGS 84.
+- Noise rise between geostationary networks, Radio Regulations Appendix 8 equations (1) to (3): `interferingEmissionNoiseRiseK` and `equivalentLinkNoiseRiseK`. The worked example of its Annex 4 (7.8 percent) is a test. Coordination limits stay with the caller.
+
 ## 0.3.0 (2026-12-23)
 
 ### Breaking: `@rftk/rx-frontend` carries no device profiles; `RtlSdrFrontend` is now `ReceiverFrontend`

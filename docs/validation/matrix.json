@@ -2141,7 +2141,7 @@
         "revision": "F.699-6 (04/2004)",
         "section": "recommends 2.1 (D/lambda > 100) and 2.2 (D/lambda <= 100)",
         "equation": "unnumbered: G1 = 2 + 15 log10(D/lambda)",
-        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Not in Radio Regulations Appendix 8. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read.",
+        "sourceException": "recommends 2.1 and 2.2 print G1 = 2 + 15 log D/lambda as an unnumbered 'where' definition. Radio Regulations (edition of 2024) Appendix 8 Annex 3 prints the same G1. S.1428-1 uses -1 + 15 log(D/lambda). Later F.699 revisions (-7, -8) were not read.",
         "sourceClass": "published-equation",
         "refId": "itu-r-f699-6"
       },
@@ -35562,6 +35562,317 @@
       "testedDomain": "4 coupler parameter sets",
       "limitations": [
         "Mainline loss formula is read from the source description (input over through power); the page does not print it as an equation."
+      ],
+      "defects": []
+    },
+    {
+      "id": "GEOSTATIONARY_ORBIT_RADIUS_M",
+      "kind": "export",
+      "export": "GEOSTATIONARY_ORBIT_RADIUS_M",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Radius of the geostationary orbit from the center of the Earth",
+      "units": "m",
+      "source": {
+        "publication": "WGS 84 geometry, derived in docs/validation/derivations.md#geostationary-geometry",
+        "revision": "WGS 84",
+        "section": "two-body circular orbit with the period of the Earth's rotation",
+        "equation": "r = (GM / omega^2)^(1/3)",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#geostationary-geometry",
+        "sourceException": "Two-body orbit: the oblateness of the Earth and the pull of the Sun and Moon are left out."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "orbit radius is (GM / omega^2)^(1/3) of WGS 84 to within the 10 m of its rounding",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/geostationary.py: 40-digit mpmath with other formulas than the code (ellipsoid normal, triangle sides, plane normals); does not import rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 5 m",
+        "justification": "half of the 10 m to which the constant is rounded"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "constant",
+      "testedDomain": "constant",
+      "limitations": [
+        "Two-body value: real orbits differ by up to a few km from the Earth's oblateness."
+      ],
+      "defects": []
+    },
+    {
+      "id": "geostationaryLookAngles",
+      "kind": "export",
+      "export": "geostationaryLookAngles",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Azimuth, elevation and slant range of a geostationary satellite from a site on WGS 84",
+      "units": "deg, deg, m",
+      "source": {
+        "publication": "WGS 84 geometry, derived in docs/validation/derivations.md#geostationary-geometry",
+        "revision": "WGS 84",
+        "section": "site on the ellipsoid, satellite on the equator",
+        "equation": "topocentric east, north and up parts of the path",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#geostationary-geometry",
+        "sourceException": "WGS 84 ellipsoid, satellite exactly on the equator at the constant radius, no refraction. Appendix 8 Annex 2 prints only a spherical range."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "look angles match 40-digit vector geometry within 1e-10 degrees and 1e-6 m",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/geostationary.py: 40-digit mpmath with other formulas than the code (ellipsoid normal, triangle sides, plane normals); does not import rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "agrees with the printed spherical formulas of Appendix 8 Annexes 1 and 2 within 25 km and 0.5 percent of the angle",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "published",
+          "origin": "Radio Regulations (edition of 2024) Appendix 8, Annexes 1 and 2",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 deg, abs 1e-6 m",
+        "justification": "double precision against 40-digit mpmath; the limit is over 100 times the rounding error of a few trigonometric operations"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "latitude -90 to 90 degrees, any longitude and height",
+      "testedDomain": "latitude 0, 5, 44.5, 65, 89 and -33.9 degrees, height 0 to 4000 m, satellite -60 to 80 degrees from the site in longitude",
+      "limitations": [
+        "No refraction.",
+        "The satellite is exactly on the equator at the mean radius."
+      ],
+      "defects": []
+    },
+    {
+      "id": "geostationaryTopocentricSeparationDeg",
+      "kind": "export",
+      "export": "geostationaryTopocentricSeparationDeg",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Angle between two geostationary satellites as seen from a site",
+      "units": "deg",
+      "source": {
+        "publication": "WGS 84 geometry, derived in docs/validation/derivations.md#geostationary-geometry",
+        "revision": "WGS 84",
+        "section": "angle between the two paths; Appendix 8 Annex 1 gives the spherical form",
+        "equation": "angle between two directions",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#geostationary-geometry",
+        "sourceException": "WGS 84 ellipsoid, both satellites exactly on the equator, no refraction. Appendix 8 Annex 1 prints the spherical form, and the tests compare with it."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "topocentric separation matches the 40-digit triangle within 1e-9 degrees",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/geostationary.py: 40-digit mpmath with other formulas than the code (ellipsoid normal, triangle sides, plane normals); does not import rftk",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "agrees with the printed spherical formulas of Appendix 8 Annexes 1 and 2 within 25 km and 0.5 percent of the angle",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "published",
+          "origin": "Radio Regulations (edition of 2024) Appendix 8, Annexes 1 and 2",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-9 deg",
+        "justification": "double precision against 40-digit mpmath; the limit is over 100 times the rounding error of a few trigonometric operations; an angle of 0.1 degrees from azimuth and elevation loses some digits"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "latitude -90 to 90 degrees, any longitudes",
+      "testedDomain": "latitude 0, 5, 44.5, 65, 89 and -33.9 degrees, height 0 to 4000 m, satellite -60 to 80 degrees from the site in longitude; satellites 0.1 to 90 degrees apart",
+      "limitations": [
+        "No refraction.",
+        "Station-keeping tolerances are not taken off."
+      ],
+      "defects": []
+    },
+    {
+      "id": "geostationaryPolarizationSkewDeg",
+      "kind": "export",
+      "export": "geostationaryPolarizationSkewDeg",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Angle about the line of sight between the local vertical plane and the plane of the Earth's axis",
+      "units": "deg",
+      "source": {
+        "publication": "WGS 84 geometry, derived in docs/validation/derivations.md#geostationary-geometry",
+        "revision": "WGS 84",
+        "section": "polarization skew",
+        "equation": "angle between the local vertical and the axis, both seen along the line of sight",
+        "sourceClass": "independently-derived",
+        "derivation": "docs/validation/derivations.md#geostationary-geometry",
+        "sourceException": "The vertical polarization of the satellite is parallel to the axis of the Earth, and the satellite is at its finite distance. The common atan(sin dL / tan latitude) takes it as infinitely far away."
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "polarization skew matches the 40-digit angle between planes within 1e-10 degrees",
+          "describe": [
+            "geostationary geometry"
+          ],
+          "class": "analytical",
+          "origin": "validation/reference/geostationary.py: 40-digit mpmath with other formulas than the code (ellipsoid normal, triangle sides, plane normals); does not import rftk",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 1e-10 deg",
+        "justification": "double precision against 40-digit mpmath; the limit is over 100 times the rounding error of a few trigonometric operations"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "latitude -90 to 90 degrees, except a satellite at the zenith",
+      "testedDomain": "latitude 0, 5, 44.5, 65, 89 and -33.9 degrees, height 0 to 4000 m, satellite -60 to 80 degrees from the site in longitude",
+      "limitations": [
+        "For a satellite whose vertical polarization is parallel to the axis of the Earth; some satellites are turned by a few degrees."
+      ],
+      "defects": []
+    },
+    {
+      "id": "interferingEmissionNoiseRiseK",
+      "kind": "export",
+      "export": "interferingEmissionNoiseRiseK",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rise of a receiver's noise temperature from an interfering emission",
+      "units": "K",
+      "source": {
+        "publication": "ITU Radio Regulations, volume 2, Appendix 8 (Rev.WRC-15)",
+        "revision": "edition of 2024",
+        "refId": "itu-rr-2024-ap8",
+        "sourceClass": "published-equation",
+        "section": "section 2.2.1.1",
+        "equation": "(1) and (2)"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "Annex 4 example: 145 K at the satellite and 3.6 K at the earth station",
+          "describe": [
+            "Radio Regulations Appendix 8, noise rise between geostationary networks"
+          ],
+          "class": "published",
+          "origin": "Values printed in Radio Regulations (edition of 2024) Appendix 8, Annex 4",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 0.5 K at 145 K, abs 0.05 K at 3.6 K",
+        "justification": "half of the last printed digit"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "any finite values",
+      "testedDomain": "the two cases of the example, 3.95 and 6.175 GHz",
+      "limitations": [
+        "Appendix 8 prints k as 1.38e-23; this uses the exact SI value (0.005 percent higher).",
+        "The power density is the same over the whole wanted band."
+      ],
+      "defects": []
+    },
+    {
+      "id": "equivalentLinkNoiseRiseK",
+      "kind": "export",
+      "export": "equivalentLinkNoiseRiseK",
+      "module": "src/link/geostationary.ts",
+      "area": "link",
+      "exportKind": "function-or-arrow-const",
+      "quantity": "Rise of the equivalent noise temperature of a satellite link through a transponder",
+      "units": "K",
+      "source": {
+        "publication": "ITU Radio Regulations, volume 2, Appendix 8 (Rev.WRC-15)",
+        "revision": "edition of 2024",
+        "refId": "itu-rr-2024-ap8",
+        "sourceClass": "published-equation",
+        "section": "sections 2.2.1.1 and 2.2.3",
+        "equation": "(3), and the Case I expression of 2.2.3"
+      },
+      "status": "Verified",
+      "evidence": [
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "Annex 4 example: 8.2 K for the whole link, which is 7.8 percent of 105 K",
+          "describe": [
+            "Radio Regulations Appendix 8, noise rise between geostationary networks"
+          ],
+          "class": "published",
+          "origin": "Values printed in Radio Regulations (edition of 2024) Appendix 8, Annex 4",
+          "independent": true
+        },
+        {
+          "kind": "test",
+          "testFile": "test/geostationary.test.ts",
+          "testName": "section 2.2.3: isolation divides its own part only",
+          "describe": [
+            "Radio Regulations Appendix 8, noise rise between geostationary networks"
+          ],
+          "class": "analytical",
+          "origin": "Hand arithmetic: 0.1 x 40 + 6 = 10; 0.1 x 40 / 4 + 6 = 7; 0.1 x 40 + 6 / 1.5 = 8.",
+          "independent": true
+        }
+      ],
+      "tolerance": {
+        "value": "abs 0.05 K; abs 5e-13 for the hand arithmetic",
+        "justification": "half of the last printed digit"
+      },
+      "gaps": [],
+      "deps": [],
+      "auditRows": [],
+      "mathematicalDomain": "rises and gain 0 or more, isolation over 0",
+      "testedDomain": "the example, and isolation 1, 1.5 and 4",
+      "limitations": [
+        "Only for a transponder that changes the frequency and nothing else (section 2.2.1.2).",
+        "The isolation values of the Regulations are not included; the caller gives them."
       ],
       "defects": []
     }
