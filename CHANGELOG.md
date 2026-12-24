@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-24)
 
 ### Removed: the RTL-SDR and HackRF One WebUSB drivers
 
