@@ -547,7 +547,6 @@ class RunCore {
           this.atYield = false;
           if (sig.aborted) return;
         }
-        this.lastDisc = this.pipeline.manifest().counters.discontinuities;
       }
     } catch (e) {
       this.status = 'failed';

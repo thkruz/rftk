@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Removed: the RTL-SDR and HackRF One WebUSB drivers
+
+`packages/iq-sources` no longer has `rtlsdr-webusb` and `hackrf-webusb`. rftk holds the math only, and code that opens a radio belongs in the application that uses it. The npm package never had the drivers, so it does not change. The last version with them is the tag `v0.3.0`. The file, SigMF and synthetic sources stay.
+
 ## 0.3.0 (2026-12-23)
 
 ### Breaking: `@rftk/rx-frontend` carries no device profiles; `RtlSdrFrontend` is now `ReceiverFrontend`
