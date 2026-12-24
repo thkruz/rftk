@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-23)
 
 ### Breaking: `@rftk/rx-frontend` carries no device profiles; `RtlSdrFrontend` is now `ReceiverFrontend`
 
