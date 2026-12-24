@@ -52,7 +52,7 @@ export interface BlockStats {
   limitedSamples: number;
 }
 
-export class RtlSdrFrontend {
+export class ReceiverFrontend {
   readonly profile: ReceiverProfile;
   readonly sampleRateHz: number;
   readonly mode: FrontendMode;

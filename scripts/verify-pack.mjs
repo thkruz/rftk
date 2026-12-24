@@ -12,7 +12,7 @@ try {
   execSync(`npm install --no-audit --no-fund "${tgz}"`, { cwd: out, stdio: 'ignore' });
   writeFileSync(
     join(out, 'e.mjs'),
-    "import {freeSpacePathLossDb} from '@thkruz/rftk'; const v=freeSpacePathLossDb({distanceM:35786000,frequencyHz:4e9}); if(Math.abs(v-195.5632462003662)>1e-9) throw new Error(v); console.log('esm ok', v);",
+    "import {freeSpacePathLossDb} from '@thkruz/rftk'; import {ReceiverFrontend} from '@thkruz/rftk/rx-frontend'; if(typeof ReceiverFrontend!=='function') throw new Error('rx-frontend'); const v=freeSpacePathLossDb({distanceM:35786000,frequencyHz:4e9}); if(Math.abs(v-195.5632462003662)>1e-9) throw new Error(v); console.log('esm ok', v);",
   );
   writeFileSync(
     join(out, 'c.cjs'),

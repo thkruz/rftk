@@ -11,6 +11,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./rx-frontend": {
+      "types": "./dist/rx-frontend.d.ts",
+      "import": "./dist/rx-frontend.js",
+      "require": "./dist/rx-frontend.cjs"
+    },
     "./itu-maps-node": {
       "types": "./dist/node/itu-maps-node.d.ts",
       "import": "./dist/node/itu-maps-node.js",
@@ -45,7 +50,7 @@
     "test:dsp-wasm": "node packages/dsp-wasm/scripts/build.mjs && pnpm exec vitest run --root packages/dsp-wasm && pnpm exec vitest run --root packages/dsp",
     "test:dsp-node": "node packages/dsp-node/scripts/build.mjs && pnpm exec vitest run --root packages/dsp-node",
     "test:dsp-browser": "node examples/dsp-browser/build.mjs && node examples/dsp-browser/run-browser.mjs reports/dsp-browser",
-    "test:dsp": "pnpm exec vitest run --root packages/dsp-types && pnpm exec vitest run --root packages/dsp && pnpm exec vitest run --root packages/iq-sources && pnpm exec vitest run --root packages/demod && pnpm exec vitest run --root packages/signal-synth && pnpm exec vitest run --root packages/array && pnpm exec vitest run --root packages/rx-frontend && pnpm exec vitest run --root packages/network",
+    "test:dsp": "pnpm exec vitest run --root packages/dsp-types && pnpm exec vitest run --root packages/dsp && pnpm exec vitest run --root packages/iq-sources && pnpm exec vitest run --root packages/demod && pnpm exec vitest run --root packages/signal-synth && pnpm exec vitest run --root packages/array && pnpm exec vitest run --root packages/rx-frontend && pnpm exec vitest run --root packages/network && pnpm exec vitest run --root packages/fec",
     "conformance:dsp": "node scripts/dsp-conformance.mjs",
     "discontinuity:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-discontinuity.mjs",
     "fixtures:dsp": "tsx --tsconfig examples/dsp/tsconfig.json scripts/dsp-fixtures.mjs",

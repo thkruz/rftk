@@ -2,7 +2,7 @@
   "name": "@rftk/rx-frontend",
   "version": "0.0.0",
   "private": true,
-  "description": "Simulated receiver front ends (Experimental): RTL-SDR Blog V3 gain steps, noise, ADC clipping, frequency error, passband, centre spike and 8-bit cu8 output. No I/O.",
+  "description": "Simulated receiver front end (Experimental): profile-driven gain steps, noise, ADC clipping, frequency error, passband, centre spike and 8-bit cu8 output. No profiles included. No I/O.",
   "type": "module",
   "license": "AGPL-3.0-or-later",
   "sideEffects": false,
