@@ -1,5 +1,10 @@
 /**
- * Receive-only RTL-SDR source over WebUSB: Realtek RTL2832U demodulator with a Rafael Micro R820T or R820T2 tuner.
+ * Receive-only RTL-SDR source over WebUSB: Realtek RTL2832U demodulator with a Rafael Micro R820T or R820T2 tuner, and
+ * the RTL-SDR Blog V4 (R828D) and V4 Lite.
+ *
+ * NOT CONFIRMED ON HARDWARE: the V4 and V4 Lite paths have never run on a real stick. They are checked against register
+ * traces recorded from the reference C code compiled with a simulated chip (test/fixtures/blog-v4/). `info.hardware`
+ * says so with `modelUnconfirmed: true`.
  *
  * Register-level port of librtlsdr, RTL-SDR Blog fork (https://github.com/rtlsdrblog/rtl-sdr-blog), commit
  * 81c394da3c97542734d16899d8b34c2fb62d76ba, files src/librtlsdr.c and src/tuner_r82xx.c.
@@ -12,14 +17,15 @@
  * (filter calibration, system frequency select), mux and PLL programming with the lock check, bandwidth and IF,
  * sample-rate resampler ratio, ppm correction, tuner AGC and manual gain, buffer reset and bulk reads. General GPIO control
  * is deliberately not ported (see "Known limitation" below).
- * Not ported: other tuners (E4000, FC0012, FC0013, FC2580, R828D: start fails with a clear error), direct sampling
- * (frequencies below 24 MHz are rejected instead), offset tuning, the RTL-SDR Blog V4/V4L band switching, the EEPROM
- * "force bias tee" flag and the RTL digital AGC.
+ * Not ported: other tuners (E4000, FC0012, FC0013, FC2580, an R828D on any stick but the Blog V4: start fails with a
+ * clear error), direct sampling (frequencies below 24 MHz are rejected instead, except on the V4 and V4 Lite, whose
+ * upconverter covers them), offset tuning, the EEPROM "force bias tee" flag and the RTL digital AGC.
  *
  * The RTL2832U has no transmit path: it is a receiver and demodulator only, so this module has no transmit code to omit.
  *
  * Receive-only guarantee: the antenna port can carry DC (the bias tee, GPIO 0 on RTL-SDR Blog sticks). This driver can
- * never turn it on, drive any GPIO high or write the EEPROM. Every register or control write goes through `ctlOut`,
+ * never turn it on or write the EEPROM, and drives no GPIO high but one: GPIO 5 on a Blog V4 or V4 Lite, which switches
+ * the HF upconverter on newer batches and is high above 28.8 MHz. Every register or control write goes through `ctlOut`,
  * which calls `assertReceiveOnlyWrite`; see that function for exactly what is refused. At start the driver reads the
  * GPIO output register as early as the init order allows (right after the first dummy write, again after baseband init,
  * and in a `finally`-style path if the start fails for any reason, e.g. a tuner that is not an R820T), reports what it
@@ -32,8 +38,8 @@
  * connector. Some dongles have an always-on bias tee, or a hard-wired DC feed, that no register controls: this driver
  * cannot see or switch those off, and "off" here never proves there is no DC on the connector.
  *
- * Known limitation: because the guard refuses every GPIO write that could drive a pin high, features that need a GPIO
- * output high are not available through this driver. That includes the KerberosSDR noise source (GPIO 0), GPIO-switched
+ * Known limitation: because the guard refuses every GPIO write that could drive a pin high, other features that need
+ * a GPIO output high are not available through this driver. That includes the KerberosSDR noise source (GPIO 0), GPIO-switched
  * band or antenna selection on other dongles, and librtlsdr's GPIO 4 tuner reset and GPIO 6 FC0012 band switch if
  * FC-series tuners are ever ported. The I2C 0xa0 to 0xaf refusal also covers the FC2580 tuner (0xac).
  */
@@ -54,7 +60,7 @@ export const RTLSDR_R820T_GAINS_DB: readonly number[] = [
 ];
 
 export interface RtlsdrWebusbOptions {
-  /** 24 MHz to 1766 MHz (the R820T range without direct sampling), integer Hz. */
+  /** 24 MHz to 1766 MHz (the R820T range without direct sampling), or what `rtlsdrTuningRange` says; integer Hz. */
   centerFrequencyHz: Hz;
   /** Default 2_048_000. Integer Hz in 225_001..300_000 or 900_001..3_200_000 (the resampler's ranges). */
   sampleRateHz?: Hz;
@@ -82,6 +88,23 @@ export interface RtlsdrContinuity {
   shortTransfers: number;
 }
 
+/** Sticks whose USB strings ask for their own handling (rtlsdr_check_dongle_model). */
+export type RtlsdrModel = 'blog-v4' | 'blog-v4l';
+
+/**
+ * The model by its USB manufacturer and product strings, compared exactly as librtlsdr does; null for every other stick.
+ * Known without opening the device.
+ */
+export function rtlsdrModel(device: Pick<UsbDeviceLike, 'manufacturerName' | 'productName'>): RtlsdrModel | null {
+  if (device.manufacturerName !== 'RTLSDRBlog') return null;
+  return device.productName === 'Blog V4' ? 'blog-v4' : device.productName === 'Blog V4L' ? 'blog-v4l' : null;
+}
+
+/** What a stick tunes to, Hz. A Blog V4 or V4 Lite goes down to 500 kHz (V4 datasheet 1.0), any other to 24 MHz. */
+export function rtlsdrTuningRange(device: Pick<UsbDeviceLike, 'manufacturerName' | 'productName'>): { minHz: Hz; maxHz: Hz } {
+  return { minHz: rtlsdrModel(device) ? BLOG_V4_MIN_FREQ_HZ : MIN_FREQ_HZ, maxHz: MAX_FREQ_HZ };
+}
+
 const freshContinuity = (): RtlsdrContinuity => ({ hostBytes: 0, transfers: 0, transportFailures: 0, shortTransfers: 0 });
 
 // ---- RTL2832U (librtlsdr.c) ------------------------------------------------------------------------------------------
@@ -99,6 +122,8 @@ const GPO = 0x3001;
 const GPOE = 0x3003;
 const GPD = 0x3004;
 const DEMOD_CTL_1 = 0x300b;
+/** GPIO 5: the upconverter switch of newer Blog V4 and V4 Lite batches (r82xx_set_freq). Not the bias tee, which is GPIO 0. */
+const BAND_SWITCH_BIT = 1 << 5;
 /** I2C addresses 0xa0 to 0xaf on the IICB block are the 24Cxx EEPROM (librtlsdr EEPROM_ADDR 0xa0). */
 const EEPROM_ADDR_MASK = 0xf0;
 const EEPROM_ADDR = 0xa0;
@@ -128,10 +153,10 @@ const SYSB_WRITABLE: ReadonlySet<number> = new Set([DEMOD_CTL, GPO, GPOE, GPD, D
  *  - any write on the I2C block (IICB) to address 0xa0 to 0xaf: that is the EEPROM, which holds the "force bias tee" flag;
  *  - a write to GPO (0x3001, GPIO output value) that sets bit 0 (the bias tee) in any case, or any other bit the driver
  *    has not observed high. With `known.gpo` null (never read) only 0x00 is allowed; with it known, a bit already high may
- *    be kept high (never bit 0);
+ *    be kept high (never bit 0). With `known.bandSwitch`, set only for a Blog V4 or V4 Lite, bit 5 may be set too;
  *  - a write to GPOE (0x3003, output enable) or GPD (0x3004, direction; a cleared bit is an output) that changes a pin to
  *    an output while its GPO bit is, or may be, high. With the current GPOE or GPD value known only the bits that change
- *    count; with it unknown every bit counts. Turning pins off or back to inputs is always allowed;
+ *    count; with it unknown every bit counts. Bit 5 is exempt with `known.bandSwitch`. Turning pins off or back to inputs is always allowed;
  *  - any other system-block write outside DEMOD_CTL (0x3000) and DEMOD_CTL_1 (0x300b), the only ones the driver makes
  *    (the whole block is closed, not just 0x3000 to 0x30ff: the chip's address decoding is not known to ignore other bits).
  *    That includes GPI (0x3002, input level), SYSINTE/SYSINTS (0x3005, 0x3006, 0x3009, 0x300a), GP_CFG0 and GP_CFG1
@@ -145,7 +170,7 @@ export function assertReceiveOnlyWrite(
   index: number,
   data: Uint8Array,
   knownGpo: number | null,
-  known: { gpoe?: number | null; gpd?: number | null } = {},
+  known: { gpoe?: number | null; gpd?: number | null; bandSwitch?: boolean } = {},
 ): void {
   const int16 = (n: number) => Number.isInteger(n) && n >= 0 && n <= 0xffff;
   if (!int16(value) || !int16(index))
@@ -162,7 +187,8 @@ export function assertReceiveOnlyWrite(
   if (block === IICB && (value & EEPROM_ADDR_MASK) === EEPROM_ADDR)
     throw new DspError('UnsupportedOperation', `RTL-SDR EEPROM writes are refused (I2C address ${hex(value)})`);
   if (block !== SYSB) return;
-  const high = knownGpo ?? 0xff;
+  const free = known.bandSwitch ? BAND_SWITCH_BIT : 0;
+  const high = (knownGpo ?? 0xff) & ~free;
   for (let i = 0; i < data.length; i++) {
     const reg = value + i;
     const b = data[i] as number;
@@ -171,7 +197,7 @@ export function assertReceiveOnlyWrite(
         'UnsupportedOperation',
         `RTL-SDR system register ${hex(reg)} writes are refused (pin function and status registers)`,
       );
-    if (reg === GPO && ((b & 1) !== 0 || (b & ~(knownGpo ?? 0) & 0xff) !== 0))
+    if (reg === GPO && ((b & 1) !== 0 || (b & ~((knownGpo ?? 0) | free) & 0xff) !== 0))
       throw new DspError(
         'UnsupportedOperation',
         `RTL-SDR GPIO write ${hex(b)} would drive a pin high; this driver is receive-only with the bias tee off`,
@@ -243,6 +269,9 @@ const IN_ENDPOINT = 1;
 /** Longest stop() waits for the read loop after releasing the interface, ms. */
 const STOP_WAIT_MS = 1000;
 const MIN_FREQ_HZ = 24_000_000;
+const BLOG_V4_MIN_FREQ_HZ = 500_000;
+/** The Blog V4 and V4 Lite mix anything below this up by as much. */
+const UPCONVERT_HZ = 28_800_000;
 const MAX_FREQ_HZ = 1_766_000_000;
 
 const bad = (msg: string) => new DspError('InvalidParameter', msg);
@@ -274,8 +303,8 @@ export function rtlsdrResamplerRatio(sampleRateHz: Hz): { ratio: number; realRat
   return { ratio, realRateHz: (DEF_RTL_XTAL_FREQ * TWO_POW_22) / realRatio };
 }
 
-function validateFrequency(hz: number): void {
-  intIn('centerFrequencyHz', hz, MIN_FREQ_HZ, MAX_FREQ_HZ);
+function validateFrequency(hz: number, minHz: number): void {
+  intIn('centerFrequencyHz', hz, minHz, MAX_FREQ_HZ);
 }
 function validateRate(hz: number): void {
   if (!Number.isInteger(hz) || hz <= 225_000 || hz > 3_200_000 || (hz > 300_000 && hz <= 900_000))
@@ -295,7 +324,10 @@ export class RtlsdrWebusbSource implements IqSource {
   private readonly transferBytes: number;
   private readonly depth: number;
   private cont: RtlsdrContinuity = freshContinuity();
-  private tunerKind: 'r820t' | 'unknown' = 'unknown';
+  private tunerKind: 'r820t' | 'r828d' | 'unknown' = 'unknown';
+  private readonly model: RtlsdrModel | null;
+  /** r82xx_priv.input on a Blog V4 or V4 Lite: the antenna input in use, null until the first tune after an init. */
+  private band: 'hf' | 'vhf' | 'uhf' | null = null;
   /** r82xx_priv state */
   private regs: number[] = R82XX_INIT_ARRAY.slice();
   private intFreq = R82XX_IF_FREQ;
@@ -326,7 +358,8 @@ export class RtlsdrWebusbSource implements IqSource {
     private readonly device: UsbDeviceLike,
     options: RtlsdrWebusbOptions,
   ) {
-    validateFrequency(options.centerFrequencyHz);
+    this.model = rtlsdrModel(device);
+    validateFrequency(options.centerFrequencyHz, rtlsdrTuningRange(device).minHz);
     this.rate = options.sampleRateHz ?? 2_048_000;
     validateRate(this.rate);
     this.realRate = rtlsdrResamplerRatio(this.rate).realRateHz;
@@ -350,7 +383,7 @@ export class RtlsdrWebusbSource implements IqSource {
     return { ...this.cont };
   }
   /** The tuner found at the last start; 'unknown' before any start. */
-  get tuner(): 'r820t' | 'unknown' {
+  get tuner(): 'r820t' | 'r828d' | 'unknown' {
     return this.tunerKind;
   }
   /** Whether the tuner PLL locked at the last tune; null before the first tune. librtlsdr does not fail an unlocked tune either. */
@@ -374,6 +407,7 @@ export class RtlsdrWebusbSource implements IqSource {
       biasTeeObserved: this.biasObserved,
       biasTeeForcedOff: this.biasOutcome,
     };
+    if (this.model) Object.assign(hardware, { model: this.model, modelUnconfirmed: true });
     if (this.hasLock !== null) hardware.pllLocked = this.hasLock;
     if (this.device.productName) hardware.product = this.device.productName;
     if (this.device.serialNumber) hardware.serial = this.device.serialNumber;
@@ -401,7 +435,11 @@ export class RtlsdrWebusbSource implements IqSource {
     return p;
   }
   private async ctlOut(value: number, index: number, data: Uint8Array): Promise<void> {
-    assertReceiveOnlyWrite(value, index, data, this.gpoKnown, { gpoe: this.gpoeKnown, gpd: this.gpdKnown });
+    assertReceiveOnlyWrite(value, index, data, this.gpoKnown, {
+      gpoe: this.gpoeKnown,
+      gpd: this.gpdKnown,
+      bandSwitch: this.model !== null,
+    });
     const setup: UsbControlSetup = { requestType: 'vendor', recipient: 'device', request: 0, value, index };
     const r = await this.device.controlTransferOut(setup, data);
     if (r.status !== 'ok') throw new DspError('SourceFailed', `RTL2832U write ${hex(value)}/${hex(index)} failed: ${r.status}`);
@@ -461,6 +499,9 @@ export class RtlsdrWebusbSource implements IqSource {
   }
 
   // ---- R820T register access (tuner_r82xx.c) -------------------------------------------------------------------------
+  private get tunerAddr(): number {
+    return this.tunerKind === 'r828d' ? R828D_I2C_ADDR : R820T_I2C_ADDR;
+  }
   /** r82xx_write with shadow_store; split into transfers of at most MAX_I2C_MSG_LEN - 1 data bytes. */
   private async r82xxWrite(reg: number, val: readonly number[]): Promise<void> {
     let r = reg - REG_SHADOW_START;
@@ -481,7 +522,7 @@ export class RtlsdrWebusbSource implements IqSource {
       const buf = new Uint8Array(size + 1);
       buf[0] = cur;
       for (let i = 0; i < size; i++) buf[1 + i] = at(val, pos + i) & 0xff;
-      await this.i2cWrite(R820T_I2C_ADDR, buf);
+      await this.i2cWrite(this.tunerAddr, buf);
       cur += size;
       left -= size;
       pos += size;
@@ -499,8 +540,8 @@ export class RtlsdrWebusbSource implements IqSource {
   }
   /** r82xx_read: writes the register pointer, reads `len` bytes and undoes the chip's bit order. */
   private async r82xxRead(reg: number, len: number): Promise<number[]> {
-    await this.i2cWrite(R820T_I2C_ADDR, Uint8Array.of(reg));
-    const raw = await this.i2cRead(R820T_I2C_ADDR, len);
+    await this.i2cWrite(this.tunerAddr, Uint8Array.of(reg));
+    const raw = await this.i2cRead(this.tunerAddr, len);
     return Array.from(raw, r82xxBitrev);
   }
 
@@ -528,7 +569,7 @@ export class RtlsdrWebusbSource implements IqSource {
     const vcoMin = 1_770_000;
     const vcoMax = vcoMin * 2;
     const ditherBit = 0x00; // priv->disable_dither is 0 unless rtlsdr_set_dithering(0) is called
-    const vcoPowerRef = 2; // R820T (1 only for the R828D and the Blog V4L)
+    const vcoPowerRef = this.tunerKind === 'r828d' || this.model === 'blog-v4l' ? 1 : 2;
     const freqKhz = Math.floor((freqHz + 500) / 1000);
     const pllRef = this.tunerXtal();
     const pllRefKhz = Math.floor((pllRef + 500) / 1000);
@@ -670,6 +711,7 @@ export class RtlsdrWebusbSource implements IqSource {
 
   /** r82xx_init */
   private async r82xxInit(): Promise<void> {
+    this.band = null;
     await this.r82xxWrite(0x05, R82XX_INIT_ARRAY);
     // librtlsdr skips sysfreq_sel (and returns 0) when the calibration PLL does not lock; the same here.
     if (!(await this.r82xxSetTvStandard())) return;
@@ -751,12 +793,52 @@ export class RtlsdrWebusbSource implements IqSource {
     return this.intFreq;
   }
 
-  /** r82xx_set_freq for a plain R820T: LO = RF + IF (the demod's spectrum inversion undoes the high-side mix). */
+  /**
+   * r82xx_set_freq: LO = RF + IF (the demod's spectrum inversion undoes the high-side mix). A Blog V4 or V4 Lite
+   * receives HF through an upconverter, so the tuner sees it 28.8 MHz higher. As in the reference, exactly 28.8 MHz
+   * selects the HF input but is not moved.
+   */
   private async r82xxSetFreq(freqHz: number): Promise<void> {
-    const lo = freqHz + this.intFreq;
+    const lo = freqHz + (this.model && freqHz < UPCONVERT_HZ ? UPCONVERT_HZ : 0) + this.intFreq;
     await this.r82xxSetMux(lo);
     await this.r82xxSetVgaGain();
     await this.r82xxSetPll(lo);
+    if (this.model && this.hasLock) await this.selectBand(freqHz);
+  }
+
+  /** The Blog V4 and V4 Lite part of r82xx_set_freq: notch filters, tracking filter and antenna input. */
+  private async selectBand(freqHz: number): Promise<void> {
+    const v4 = this.model === 'blog-v4';
+    if (v4) {
+      // The broadcast notches are off (0) inside the bands they would take away, on (8) everywhere else
+      const inNotch = freqHz <= 2_200_000 || (freqHz >= 85e6 && freqHz <= 112e6) || (freqHz >= 172e6 && freqHz <= 242e6);
+      await this.r82xxWriteRegMask(0x17, inNotch ? 0x00 : 0x08, 0x08);
+    }
+    const band = freqHz <= UPCONVERT_HZ ? 'hf' : v4 && freqHz < 250e6 ? 'vhf' : 'uhf';
+    if (band === 'hf') {
+      // No tracking filter: r82xx_set_mux has just put it back
+      await this.r82xxWriteRegMask(0x1a, 0x40, 0xc3);
+      await this.r82xxWriteReg(0x1b, 0x00);
+    }
+    if (band === this.band) return;
+    // Unlike the reference, forgotten until every write worked, so that a failed change is made again
+    this.band = null;
+    if (v4) await this.r82xxWriteRegMask(0x06, band === 'hf' ? 0x08 : 0x00, 0x08); // cable 2: HF
+    await this.setBandSwitch(band !== 'hf');
+    await this.r82xxWriteRegMask(0x05, band === (v4 ? 'vhf' : 'hf') ? 0x40 : 0x00, 0x40); // cable 1: VHF, or HF on the Lite
+    await this.r82xxWriteRegMask(0x05, band === 'uhf' ? 0x00 : 0x20, 0x20); // air in: UHF
+    this.band = band;
+  }
+
+  /** rtlsdr_set_bias_tee_gpio(dev, 5, on), which despite its name is the upconverter switch: output first, then its level. */
+  private async setBandSwitch(high: boolean): Promise<void> {
+    this.gpdKnown = await this.readReg(SYSB, GPD);
+    await this.writeReg(SYSB, GPD, this.gpdKnown & ~BAND_SWITCH_BIT, 1);
+    this.gpoeKnown = await this.readReg(SYSB, GPOE);
+    await this.writeReg(SYSB, GPOE, this.gpoeKnown | BAND_SWITCH_BIT, 1);
+    // Read again and not remembered: were the bias tee on by now, the guard refuses this write and the start fails
+    this.gpoKnown = await this.readReg(SYSB, GPO);
+    await this.writeReg(SYSB, GPO, high ? this.gpoKnown | BAND_SWITCH_BIT : this.gpoKnown & ~BAND_SWITCH_BIT, 1);
   }
 
   /** r82xx_standby */
@@ -967,7 +1049,7 @@ export class RtlsdrWebusbSource implements IqSource {
     await this.writeReg(USBB, USB_EPA_CTL, 0x0000, 2);
   }
 
-  /** rtlsdr_open from the dummy write onwards, for an R820T only. */
+  /** rtlsdr_open from the dummy write onwards, for an R820T or the R828D of a Blog V4. */
   private async openAndInit(): Promise<void> {
     await this.writeReg(USBB, USB_SYSCTL, 0x09, 1); // dummy write
     // First attempt to observe the bias tee, before anything that can fail. Whether GPO reads work before baseband init
@@ -977,16 +1059,19 @@ export class RtlsdrWebusbSource implements IqSource {
     await this.settleBiasTee(false, false);
     await this.i2cRepeater(true);
     const id = await this.i2cProbe(R820T_I2C_ADDR, R82XX_CHECK_ADDR);
-    if (id !== R82XX_CHECK_VAL) {
-      const r828d = await this.i2cProbe(R828D_I2C_ADDR, R82XX_CHECK_ADDR);
-      if (r828d === R82XX_CHECK_VAL)
-        throw new DspError('UnsupportedOperation', 'found an R828D tuner (I2C 0x74); only the R820T and R820T2 are supported');
+    if (id === R82XX_CHECK_VAL) this.tunerKind = 'r820t';
+    else if ((await this.i2cProbe(R828D_I2C_ADDR, R82XX_CHECK_ADDR)) === R82XX_CHECK_VAL) {
+      // Others have a 16 MHz crystal and their own input switching
+      if (this.model !== 'blog-v4')
+        throw new DspError('UnsupportedOperation', 'found an R828D tuner (I2C 0x74); it is supported on the RTL-SDR Blog V4 only');
+      this.tunerKind = 'r828d';
+    } else {
+      this.tunerKind = 'unknown';
       throw new DspError(
         'UnsupportedOperation',
         `no R820T/R820T2 tuner at I2C 0x34 (read ${hex(id)}, expected 0x69); other RTL-SDR tuners are not supported`,
       );
     }
-    this.tunerKind = 'r820t';
     this.cachedInfo = null;
     await this.demodWrite(1, 0xb1, 0x1a, 1); // disable Zero-IF
     await this.demodWrite(0, 0x08, 0x4d, 1); // In-phase ADC only
@@ -1184,7 +1269,7 @@ export class RtlsdrWebusbSource implements IqSource {
 
   // ---- live changes --------------------------------------------------------------------------------------------------
   async retune(centerFrequencyHz: Hz): Promise<void> {
-    validateFrequency(centerFrequencyHz);
+    validateFrequency(centerFrequencyHz, rtlsdrTuningRange(this.device).minHz);
     this.freq = centerFrequencyHz;
     this.cachedInfo = null;
     if (!this.running) return;

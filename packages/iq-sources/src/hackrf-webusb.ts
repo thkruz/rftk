@@ -46,6 +46,7 @@ export interface UsbDeviceLike {
   readonly vendorId: number;
   readonly productId: number;
   readonly productName?: string | undefined;
+  readonly manufacturerName?: string | undefined;
   readonly serialNumber?: string | undefined;
   /** WebUSB `USBDevice` bcdDevice fields; libhackrf uses bcdDevice as the firmware's USB API version (0x0108 = 1.08). */
   readonly deviceVersionMajor?: number | undefined;
