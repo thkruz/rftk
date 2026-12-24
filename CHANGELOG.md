@@ -4,7 +4,7 @@
 
 ### Breaking: `@rftk/rx-frontend` carries no device profiles; `RtlSdrFrontend` is now `ReceiverFrontend`
 
-Private package; the published npm package does not change. rftk holds the math only. The RTL-SDR Blog V3 and HackRF One receive profiles, their helpers, constants and tests moved to KLGS. `RtlSdrFrontend` is renamed to `ReceiverFrontend`, with no alias. The general tests use an invented profile. Earlier changelog entries about the profile's numbers moved with it.
+The published npm package gets a new entry, `@thkruz/rftk/rx-frontend` (Experimental: its API may change, and it is not covered by the validation matrix claims for the main entry). rftk holds the math only. The RTL-SDR Blog V3 and HackRF One receive profiles, their helpers, constants and tests moved to KLGS. `RtlSdrFrontend` is renamed to `ReceiverFrontend`, with no alias. The general tests use an invented profile. Earlier changelog entries about the profile's numbers moved with it.
 
 ### Added: `@rftk/fec` (Experimental), error correction and checksums
 

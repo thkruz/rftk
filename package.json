@@ -11,6 +11,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./rx-frontend": {
+      "types": "./dist/rx-frontend.d.ts",
+      "import": "./dist/rx-frontend.js",
+      "require": "./dist/rx-frontend.cjs"
+    },
     "./itu-maps-node": {
       "types": "./dist/node/itu-maps-node.d.ts",
       "import": "./dist/node/itu-maps-node.js",
