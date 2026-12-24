@@ -1,33 +1,5 @@
 export { CLOCK_CHUNK, ClockError, ClockRotator } from './clock.js';
-export { type BlockStats, type IqInput, LSB_PER_FULL_SCALE, quantise, RtlSdrFrontend } from './frontend.js';
-export {
-  HACKRF_ONE,
-  HACKRF_ONE_AMP_NOISE_FIGURE_DB,
-  HACKRF_ONE_ESTIMATES,
-  HACKRF_ONE_FILTER_BANDWIDTHS_HZ,
-  HACKRF_ONE_LNA_STEPS_DB,
-  HACKRF_ONE_MAX_INPUT_DBM,
-  HACKRF_ONE_RECOMMENDED_MIN_SAMPLE_RATE_HZ,
-  HACKRF_ONE_SAMPLE_RATE_RANGE_HZ,
-  HACKRF_ONE_TUNING_RANGE_HZ,
-  HACKRF_ONE_VGA_STEPS_DB,
-  type HackrfOneCascade,
-  type HackrfOneEstimate,
-  type HackrfOneGains,
-  type HackrfOneInputLimits,
-  type HackrfOneLimit,
-  type HackrfOneRfPath,
-  type HackrfOneSettings,
-  hackrfOneAmpGainDb,
-  hackrfOneCascade,
-  hackrfOneDefaultFilterHz,
-  hackrfOneFilterResponseDb,
-  hackrfOneFullScaleDbm,
-  hackrfOneInputLimits,
-  hackrfOneProfile,
-  hackrfOneRfPath,
-  snapHackrfOneGains,
-} from './hackrf-one.js';
+export { type BlockStats, type IqInput, LSB_PER_FULL_SCALE, quantise, ReceiverFrontend } from './frontend.js';
 export {
   dbfsToDbm,
   dbmToDbfs,
@@ -47,22 +19,6 @@ export { envelopeLimit, limiterSaturation } from './limiter.js';
 export { interpolateHeld, ownNoiseExcessDbfsHz, ownNoiseTotalDbfsHz, responseDbAt, spurHeightDb, spurPowerDbfs } from './noise.js';
 export { designPassbandFir, firResponse, noisePowerGain, passbandTargetDb, StreamingFir } from './passband.js';
 export { fmix32, gaussianPair, hashPair, type NoiseKey, noiseKey, uniform } from './rng.js';
-export {
-  RTLSDR_BLOG_V3,
-  RTLSDR_BLOG_V3_ANTENNA_2026_12_17,
-  RTLSDR_V3_ANCHOR_DBFS_MINUS_DBM,
-  RTLSDR_V3_DIRECT_SPURS,
-  RTLSDR_V3_FIXED_SPURS,
-  RTLSDR_V3_FLOOR_435MHZ_DBFS_HZ,
-  RTLSDR_V3_FM897_RELATIVE_CALIBRATION,
-  RTLSDR_V3_FM897_STATION_DBFS,
-  RTLSDR_V3_FREQUENCY_RESPONSE,
-  RTLSDR_V3_FULL_SCALE_DBM_AT_LOWEST_STEP_100MHZ,
-  RTLSDR_V3_GAIN_STEPS_DB,
-  RTLSDR_V3_MEASURED_GAIN_DB,
-  RTLSDR_V3_NOMINAL_FULL_SCALE_DBM_AT_0DB,
-  RTLSDR_V3_OWN_NOISE,
-} from './rtlsdr-blog-v3.js';
 export type {
   ClockModel,
   DirectSpurs,
