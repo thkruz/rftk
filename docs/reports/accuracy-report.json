@@ -1,8 +1,8 @@
 {
  "schema": "rftk-accuracy-report/1",
- "version": "0.3.0",
- "revision": "1314a7b",
- "generated": "2026-12-24T06:57:33.585Z",
+ "version": "0.4.0",
+ "revision": "75e8d3f",
+ "generated": "2026-12-25T06:24:43.063Z",
  "node": "v24.22.1",
  "totalCases": 12235,
  "problems": [],
