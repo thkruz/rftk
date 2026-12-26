@@ -1,53 +1,95 @@
 //! Phase-continuous NCO mixer: y[n] = x[n] * exp(+j 2 pi f n), f in cycles per sample (freqHz / fs), signed.
 //! To bring a signal at +F Hz down to DC, mix with -F.
-//! The phase is an f64 in cycles, advanced by `f` per sample and wrapped to [0,1): the operation sequence is the same for
-//! every chunking, so output is bit-identical across chunk plans. Accumulated phase error is bounded by n * 2^-53 cycles
-//! (about 1e-7 cycles after 1e9 samples).
+//! Samples are taken in groups of 256 counted from the last reset, not from the start of a block. Sine and cosine are
+//! evaluated once per group, at its first sample; the other samples multiply that value by a fixed table of exp(j 2 pi f k).
+//! Nothing is carried from sample to sample inside a group, so the error does not grow along it, and the operations for a
+//! given sample are the same for every chunking, so output is bit-identical across chunk plans. The group phase is an f64
+//! in cycles wrapped to [0,1), advanced by 256 f per group (an exact product): the accumulated error is bounded by
+//! n / 256 * 2^-53 cycles.
 use std::f64::consts::PI;
+
+/// Samples per sine and cosine evaluation.
+const GROUP: usize = 256;
 
 pub struct Nco {
     step: f64,
     phase0: f64,
-    phase: f64,
+    /// Phase of the first sample of the current group.
+    base: f64,
+    /// exp(j 2 pi base) as [cos, sin].
+    base_rot: [f64; 2],
+    /// Samples of the current group already mixed, below `GROUP`.
+    pos: usize,
+    /// exp(j 2 pi step k) as [cos, sin] for k in 0..GROUP.
+    table: Box<[[f64; 2]; GROUP]>,
+}
+
+fn wrap(p: f64) -> f64 {
+    p - p.floor()
+}
+
+fn rotation(cycles: f64) -> [f64; 2] {
+    let (s, c) = (2.0 * PI * cycles).sin_cos();
+    [c, s]
 }
 
 impl Nco {
     pub fn new(cycles_per_sample: f64, phase0_cycles: f64) -> Nco {
-        let p0 = phase0_cycles - phase0_cycles.floor();
+        let p0 = wrap(phase0_cycles);
+        let mut table = Box::new([[0.0; 2]; GROUP]);
+        for (k, t) in table.iter_mut().enumerate() {
+            *t = rotation(wrap(cycles_per_sample * k as f64));
+        }
         Nco {
             step: cycles_per_sample,
             phase0: p0,
-            phase: p0,
+            base: p0,
+            base_rot: rotation(p0),
+            pos: 0,
+            table,
         }
     }
+    fn start_group(&mut self, phase: f64) {
+        self.base = phase;
+        self.base_rot = rotation(phase);
+        self.pos = 0;
+    }
     pub fn reset(&mut self) {
-        self.phase = self.phase0;
+        self.start_group(self.phase0);
     }
     /// Index-anchored phase: sets the phase to frac(phase0 + step * offset) with no rounding until the final conversion to
     /// an f64 in [0,1) (see `exact_phase`). `offset` is the signed sample distance from the phase reference.
     pub fn set_offset(&mut self, offset: i128) {
-        self.phase = exact_phase(self.phase0, self.step, offset);
+        self.start_group(exact_phase(self.phase0, self.step, offset));
     }
     /// Current phase in cycles, [0,1): the phase of the next sample to be mixed.
     pub fn phase(&self) -> f64 {
-        self.phase
+        wrap(self.base + self.step * self.pos as f64)
     }
     /// Mixes `n` interleaved complex samples in place.
     pub fn mix(&mut self, buf: &mut [f32], n: usize) {
         // Bypass: step 0 at phase 0 multiplies every sample by exactly 1+0j and the phase never moves. The f64 product
         // gives the input back exactly, so skipping it changes nothing except a NaN/Inf in one component (which the
         // multiply turned into NaN in the other) and the sign of a -0.0 result.
-        if self.step == 0.0 && self.phase == 0.0 {
+        if self.step == 0.0 && self.base == 0.0 {
             return;
         }
-        for i in 0..n {
-            let (s, c) = (2.0 * PI * self.phase).sin_cos();
-            let xr = buf[2 * i] as f64;
-            let xi = buf[2 * i + 1] as f64;
-            buf[2 * i] = (xr * c - xi * s) as f32;
-            buf[2 * i + 1] = (xr * s + xi * c) as f32;
-            let p = self.phase + self.step;
-            self.phase = p - p.floor();
+        let mut rest = &mut buf[..2 * n];
+        while !rest.is_empty() {
+            let take = (rest.len() / 2).min(GROUP - self.pos);
+            let (now, later) = rest.split_at_mut(2 * take);
+            let [bc, bs] = self.base_rot;
+            for (x, t) in now.as_chunks_mut::<2>().0.iter_mut().zip(&self.table[self.pos..self.pos + take]) {
+                let c = bc * t[0] - bs * t[1];
+                let s = bs * t[0] + bc * t[1];
+                let (xr, xi) = (x[0] as f64, x[1] as f64);
+                *x = [(xr * c - xi * s) as f32, (xr * s + xi * c) as f32];
+            }
+            self.pos += take;
+            if self.pos == GROUP {
+                self.start_group(wrap(self.base + self.step * GROUP as f64));
+            }
+            rest = later;
         }
     }
 }
