@@ -167,8 +167,8 @@ fn spectrum_starting_at_first_valid_output_is_not_warmup_and_indexes_continue() 
 }
 
 // Equivalent mutants (cargo-mutants, recorded not killed):
-// - nco.rs decompose 59:15 `*` -> `+` or `/`, 59:23 delete `-`: the subnormal branch. A subnormal step gives a shift
+// - nco.rs decompose `*` -> `+` or `/`, delete `-`: the subnormal branch. A subnormal step gives a shift
 //   above 127 in exact_phase, which takes the f64 fallback, so the decomposition result is never observed.
-// - nco.rs decompose 61:23 `|` -> `^`: the fraction is below 2^52, so bit 52 is clear and `|` equals `^`.
+// - nco.rs decompose `|` -> `^`: the fraction is below 2^52, so bit 52 is clear and `|` equals `^`.
 // - pipeline.rs 212:46 `>` -> `>=` in the cause ranking: equal ranks name the same reason (Start is never requested),
 //   so replacing the cause by an equal-ranked one changes nothing.

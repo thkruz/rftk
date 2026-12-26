@@ -46,6 +46,17 @@ impl Fir {
         let nt = hl + 1;
         let mut j = self.until_next;
         let mut m = 0;
+        if !self.high_precision {
+            // Four outputs side by side while a whole group fits; the loop below finishes the rest.
+            let d = self.decimation;
+            while j + 3 * d < n {
+                let windows = std::array::from_fn(|i| &self.work[2 * (j + i * d)..2 * (j + i * d + nt)]);
+                let y: [[f32; 2]; 4] = dot(&self.taps32, windows);
+                out[2 * m..2 * m + 8].copy_from_slice(y.as_flattened());
+                m += 4;
+                j += 4 * d;
+            }
+        }
         while j < n {
             let base = hl + j; // work index of x[j]
             if self.high_precision {
@@ -58,14 +69,8 @@ impl Fir {
                 out[2 * m] = ar as f32;
                 out[2 * m + 1] = ai as f32;
             } else {
-                let (mut ar, mut ai) = (0.0f32, 0.0f32);
-                for k in 0..nt {
-                    let h = self.taps32[k];
-                    ar += h * self.work[2 * (base - k)];
-                    ai += h * self.work[2 * (base - k) + 1];
-                }
-                out[2 * m] = ar;
-                out[2 * m + 1] = ai;
+                let y = dot(&self.taps32, [&self.work[2 * j..2 * (base + 1)]]);
+                out[2 * m..2 * m + 2].copy_from_slice(&y[0]);
             }
             m += 1;
             j += self.decimation;
@@ -75,4 +80,23 @@ impl Fir {
         self.work.copy_within(2 * n..2 * (n + hl), 0);
         m
     }
+}
+
+/// Sums taps[k] * x[newest - k] over `L` windows at once. Each window holds exactly `taps.len()` interleaved samples, oldest
+/// first. Every output adds its own terms in the order k = 0, 1, ..., so the result does not depend on `L`: working on
+/// several outputs only lets the processor overlap additions that would otherwise wait for each other.
+#[inline(always)]
+fn dot<const L: usize>(taps: &[f32], windows: [&[f32]; L]) -> [[f32; 2]; L] {
+    let nt = taps.len();
+    // One length check per window; the compiler then drops the check on every tap.
+    let windows = windows.map(|w| &w.as_chunks::<2>().0[..nt]);
+    let mut acc = [[0.0f32; 2]; L];
+    for (k, &h) in taps.iter().enumerate() {
+        for (a, w) in acc.iter_mut().zip(&windows) {
+            let x = w[nt - 1 - k];
+            a[0] += h * x[0];
+            a[1] += h * x[1];
+        }
+    }
+    acc
 }
