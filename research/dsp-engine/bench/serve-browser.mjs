@@ -1,10 +1,22 @@
 // Serves the harness with COOP/COEP (needed for SharedArrayBuffer), launches Brave headless, collects results, exits when done.
 // Usage: node serve-browser.mjs <fixtureDir> <distDir> <jobs.json> <out.json> [port]
 import http from 'node:http';
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
+
+// Windows only: the first time Chrome, Edge or Brave opens a profile, it tests whether the Windows password is blank by signing in
+// with an empty one. Windows counts that as a wrong password, and enough of them lock the account for a while. The browser
+// keeps the answer in "Local State", so it is written there first.
+function prepareProfile(dir) {
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, 'Local State');
+  const state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+  state.password_manager = { os_password_blank: false, os_password_last_changed: '9000000000000000000', ...state.password_manager };
+  writeFileSync(file, JSON.stringify(state));
+  return dir;
+}
 const [fixDir, distDir, jobsFile, outFile, portArg] = process.argv.slice(2);
 const port = Number(portArg ?? 8123);
 const jobs = JSON.parse(readFileSync(jobsFile, 'utf8'));
@@ -41,7 +53,7 @@ const server = http.createServer((req, res) => {
 });
 server.listen(port, '127.0.0.1', () => {
   const prof = join(tmpdir(), 'rftk-brave-profile-' + port);
-  mkdirSync(prof, { recursive: true });
+  prepareProfile(prof);
   brave = spawn('C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe', ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${prof}`, `http://127.0.0.1:${port}/`], { stdio: 'ignore' });
   console.log('brave pid', brave.pid);
 });
